@@ -1,0 +1,90 @@
+#!/bin/bash
+# LuxOS - spousti se pri kazdem prihlaseni do XFCE (autostart)
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/luxos"
+. /usr/lib/luxos/i18n.sh 2>/dev/null || T() { printf "$@"; }
+mkdir -p "$cfg"
+
+# Prvni prihlaseni: standardni adresare a vychozi vzhled
+if [[ ! -e $cfg/initialized ]]; then
+    xdg-user-dirs-update 2>/dev/null
+    luxos-appearance "$(luxos-appearance status)"
+    : > "$cfg/initialized"
+fi
+
+# Starsi profily: klik na uzivatele v nabidce otevre Ucet LuxAI (mugshot neni nainstalovany)
+[[ $(xfconf-query -c xfce4-panel -p /plugins/plugin-1/command-profile 2>/dev/null) == luxos-account ]] ||
+    xfconf-query -c xfce4-panel -p /plugins/plugin-1/command-profile -n -t string -s luxos-account 2>/dev/null
+
+# Svetly/tmavy rezim: automaticky podle vychodu a zapadu slunce (je-li zapnuto)
+if [[ $(luxos-appearance mode) == auto ]]; then
+    m=$(python3 -I /usr/lib/luxos/python/luxos_sun.py mode 2>/dev/null)
+    [[ -n $m && $m != "$(luxos-appearance status)" ]] && luxos-appearance auto
+fi
+luxos-appearance watch &
+
+# Softwarovy jas monitoru (Ovladaci centrum, monitory bez podsviceni)
+if [[ -f $cfg/brightness ]] && ! compgen -G '/sys/class/backlight/*' >/dev/null; then
+    luxos-displays brightness "$(cat "$cfg/brightness")" &
+fi
+
+# Nazev aktivni aplikace v horni liste, prepinani jejich nabidek jednim klikem
+luxos-appname watch &
+# Priznak skryvaneho Docku pro luxos-menubar: Dock se skryva (i "uhyba oknum") -> vysunout u okraje
+if [[ $(gsettings get net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ hide-mode 2>/dev/null) != "'none'" ]]; then
+    : >"$cfg/dock-autohide"
+else
+    rm -f "$cfg/dock-autohide"
+fi
+pgrep -u "$USER" -x luxos-menubar >/dev/null || luxos-menubar &
+# Trezor: hlidac zamykani (zamceni obrazovky, uspani, odhlaseni) a zalozka v Souborech
+if command -v luxos-safe >/dev/null; then
+    systemctl --user start luxos-safe-watch.service 2>/dev/null &
+    bm="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/bookmarks"
+    if [[ -d /safe/$USER ]] && ! grep -qs "^file:///safe/$USER " "$bm"; then
+        mkdir -p "${bm%/*}"
+        printf 'file:///safe/%s %s\n' "$USER" "$(T "Safe")" >>"$bm"
+    fi
+fi
+
+# Ovladaci centrum predem nactene a skryte - klik v liste ho ukaze okamzite
+luxos-control-center --daemon &
+luxos-calendar --daemon &  # Kalendar pod hodinami (klik na hodiny) + pripominky udalosti
+# Sporic dat: merene pripojeni plati jen do odpojeni, po prihlaseni znovu
+luxos-datasaver reapply &
+
+# Tapeta i pro nove pripojene monitory (xfdesktop musi uz bezet)
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    pgrep -u "$USER" -x xfdesktop >/dev/null && break
+    sleep 0.5
+done
+luxos-appearance reapply
+# Pripojeni/odpojeni monitoru (dokovaci stanice, projektor): rozlozeni obrazovek,
+# zachrana oken z odpojeneho monitoru a tapeta (luxos-displays)
+(
+    last=""
+    while sleep 3; do
+        now=$(xrandr --current 2>/dev/null | awk '/ connected/ {print $1}' | sort | tr '\n' ' ')
+        [[ $now != "$last" && -n $last ]] && luxos-displays auto
+        last=$now
+        # Sporic dat i pro nove pripojene site
+        [[ -e ${XDG_CONFIG_HOME:-$HOME/.config}/luxos/datasaver ]] && luxos-datasaver reapply
+    done
+) &
+
+# Live ISO: ikona instalatoru na plose
+if [[ -d /run/archiso ]]; then
+    desk=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+    mkdir -p "$desk"
+    if [[ ! -e $desk/luxos-install.desktop ]]; then
+        install -m755 /usr/share/applications/luxos-install.desktop "$desk/luxos-install.desktop"
+        gio set -t string "$desk/luxos-install.desktop" metadata::xfce-exe-checksum \
+            "$(sha256sum "$desk/luxos-install.desktop" | cut -d' ' -f1)" 2>/dev/null
+    fi
+fi
+
+# Uvitaci okno pri prvnim spusteni
+if [[ ! -e $cfg/welcome-done ]]; then
+    sleep 3
+    luxos-welcome &
+fi
+wait

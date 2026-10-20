@@ -1,0 +1,37 @@
+#!/bin/bash
+# LuxOS - baterie v horni liste (plugin genmon): ikona + procenta, klik = Ovladaci centrum
+. /usr/lib/luxos/i18n.sh
+bat=$(compgen -G '/sys/class/power_supply/BAT*' | head -1)
+if [[ -z $bat ]]; then
+    printf '<txt></txt>\n'
+    exit 0
+fi
+cap=$(<"$bat/capacity") st=$(<"$bat/status")
+
+# Automaticky Sporic baterie pri 20 % (zapina Baterie a napajeni); po pripojeni
+# nabijecky ho zase vypne, ale jen kdyz ho zapnul on
+auto="${XDG_CONFIG_HOME:-$HOME/.config}/luxos/powersaver-auto"
+mark="${XDG_RUNTIME_DIR:-/tmp}/luxos-powersaver-auto-on"
+if [[ -e $auto ]]; then
+    if [[ $st == Discharging && $cap -le 20 && ! -e $mark && $(luxos-powersaver status) == off ]]; then
+        luxos-powersaver on >/dev/null
+        : >"$mark"
+        notify-send -i battery-caution -a LuxOS "$(T "Battery Saver is on")" \
+            "$(T "Battery is at %s %%. Connect the charger." "$cap")" 2>/dev/null
+    elif [[ $st != Discharging && -e $mark ]]; then
+        luxos-powersaver off >/dev/null
+        rm -f "$mark"
+    fi
+fi
+level=$(( (cap + 5) / 10 * 10 ))
+icon="battery-level-$level"
+[[ $st == Charging ]] && icon+="-charging"
+[[ $st == Full || ($st == "Not charging" && cap -ge 95) ]] && icon="battery-level-100-charged"
+case $st in
+    Charging) tip=$(T "Charging") ;;
+    Discharging) tip=$(T "On battery") ;;
+    *) tip=$(T "Fully charged") ;;
+esac
+[[ $(luxos-powersaver status) == on ]] && tip+=" · $(T "Battery Saver")"
+printf '<icon>%s-symbolic</icon><txt> %s %%</txt><tool>%s %s %%</tool><iconclick>luxos-cc-toggle</iconclick><txtclick>luxos-cc-toggle</txtclick>\n' \
+    "$icon" "$cap" "$tip" "$cap"
