@@ -13,14 +13,16 @@ declare -A SHORT=(
     [thunar]=Files [xfce4-terminal]=Terminal [org.xfce.mousepad]="Text Editor" [mousepad]="Text Editor"
     [xfce4-settings-manager]=Settings [xfdesktop]=Desktop [org.xfce.ristretto]="Image Viewer" [ristretto]="Image Viewer"
     [org.gnome.evince]="Document Viewer" [evince]="Document Viewer" [xfce4-taskmanager]="System Monitor"
-    [yad]=LuxOS
+    [yad]=LuxOS [luxos-calendar]=Calendar [luxos-control-center]="Control Center"
 )
 
 markup_escape() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
 
 case ${1:-print} in
 print)
-    printf '<txt>%s</txt>\n' "$(markup_escape "$(cat "$state" 2>/dev/null)")"
+    # Tooltip srozumitelny pro kazdeho (prazdny by genmon nahradil technickym popisem pluginu)
+    name=$(markup_escape "$(cat "$state" 2>/dev/null)")
+    printf '<txt>%s</txt><tool>%s</tool>\n' "$name" "$(T "Active app: %s" "$name")"
     ;;
 
 watch)

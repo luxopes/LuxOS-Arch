@@ -4,7 +4,9 @@
 Nahrazuje xfdesktop-settings (viz /usr/lib/luxos/override-bin). Dock se nastavuje
 pres GSettings Planku, vzhled a pruhlednost pres luxos-appearance.
 """
+import hashlib
 import os
+import struct
 import subprocess
 import sys
 
@@ -19,6 +21,45 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
 WALL_DIRS = ["/usr/share/backgrounds/luxos", os.path.expanduser("~/Pictures/Wallpapers")]
+THUMB_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "luxos", "wallpaper-thumbs")
+THUMB_W, THUMB_H = 150, 94
+
+
+def wallpaper_thumb(path):
+    """Nahled tapety. Dekodovani velkeho JPEG trva desitky ms (gdk-pixbuf pres glycin),
+    proto se nahled uklada jako surove pixely - pristi otevreni bez dekoderu."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    key = hashlib.sha1(f"{path}:{st.st_mtime_ns}:{st.st_size}".encode()).hexdigest()
+    cache = os.path.join(THUMB_DIR, key + ".raw")
+    try:
+        with open(cache, "rb") as f:
+            w, h, stride, alpha = struct.unpack("<4I", f.read(16))
+            data = f.read()
+        if len(data) == stride * h:
+            return GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB,
+                                                   bool(alpha), 8, w, h, stride)
+    except (OSError, struct.error, GLib.Error):
+        pass
+    try:
+        pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, THUMB_W, THUMB_H, False)
+    except GLib.Error:
+        return None
+    try:
+        os.makedirs(THUMB_DIR, exist_ok=True)
+        data = pix.read_pixel_bytes().get_data()
+        tmp = cache + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(struct.pack("<4I", pix.get_width(), pix.get_height(), pix.get_rowstride(),
+                                int(pix.get_has_alpha())))
+            size = pix.get_rowstride() * pix.get_height()    # posledni radek pixbufu nebyva zarovnany
+            f.write(data[:size].ljust(size, b"\0"))
+        os.replace(tmp, cache)
+    except OSError:
+        pass
+    return pix
 DOCK_SCHEMA = "net.launchpad.plank.dock.settings"
 DOCK_PATH = "/net/launchpad/plank/docks/dock1/"
 PREFS = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "luxos/appearance.conf")
@@ -126,6 +167,7 @@ class Settings(Gtk.Window):
         scroll.add(page)
 
         self.build_appearance(page)
+        self.build_boot_screen(page)
         self.build_wallpaper(page)
         if self.dock:
             self.build_dock(page)
@@ -207,6 +249,88 @@ class Settings(Gtk.Window):
             (b.get_style_context().add_class if m == mode else b.get_style_context().remove_class)("current")
         subprocess.Popen(["luxos-appearance", mode], start_new_session=True)
 
+    # ---- Spousteci obrazovka (Plymouth, luxos-splash z luxos-branding) --------
+    def build_boot_screen(self, page):
+        if not os.path.exists("/usr/bin/luxos-splash"):
+            return
+        group = Group(page, _("Boot Screen"))
+        box = Gtk.Box(spacing=8, margin=12, margin_bottom=4, halign=Gtk.Align.START)
+        current = run("luxos-splash", "get")
+        self.splash_buttons = {}
+        self.splash_busy = False
+        for key, label in (("blue", _("Blue")), ("purple", _("Purple")), ("orange", _("Orange")),
+                           ("green", _("Green")), ("light", _("White"))):
+            b = Gtk.Button()
+            b.get_style_context().add_class("mode")
+            inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            try:
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(f"/usr/share/luxos/splash/{key}.png", 104, 58, True)
+                inner.pack_start(Gtk.Image.new_from_pixbuf(pix), False, False, 0)
+            except GLib.Error:
+                pass
+            inner.pack_start(Gtk.Label(label=label), False, False, 0)
+            b.add(inner)
+            b.connect("clicked", lambda _b, k=key: self.set_splash(k))
+            if key == current:
+                b.get_style_context().add_class("current")
+            self.splash_buttons[key] = b
+            box.pack_start(b, False, False, 0)
+        group.pack_start(box, False, False, 0)
+        status = Gtk.Box(spacing=8, margin_start=14, margin_end=14, margin_bottom=10)
+        self.splash_spinner = Gtk.Spinner()
+        self.splash_label = Gtk.Label(label=_("Shown while the computer starts. A change rebuilds the boot image, "
+                                              "which takes about a minute."), xalign=0, wrap=True)
+        self.splash_label.get_style_context().add_class("hint")
+        status.pack_start(self.splash_spinner, False, False, 0)
+        status.pack_start(self.splash_label, True, True, 0)
+        group.pack_start(status, False, False, 0)
+        self.splash_current = current
+
+    def mark_splash(self, key):
+        for k, b in self.splash_buttons.items():
+            (b.get_style_context().add_class if k == key else b.get_style_context().remove_class)("current")
+
+    def set_splash(self, key):
+        if self.splash_busy or key == self.splash_current:
+            return
+        self.splash_busy = True
+        self.mark_splash(key)
+        for b in self.splash_buttons.values():
+            b.set_sensitive(False)
+        self.splash_spinner.start()
+        self.splash_label.set_text(_("Applying the boot screen…"))
+        try:
+            proc = Gio.Subprocess.new(["pkexec", "/usr/bin/luxos-splash", "set", key],
+                                      Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        except GLib.Error:
+            self.splash_done(key, 1, "")
+            return
+        proc.communicate_utf8_async(None, None, self.on_splash_done, key)
+
+    def on_splash_done(self, proc, res, key):
+        try:
+            _ok, out, _err = proc.communicate_utf8_finish(res)
+        except GLib.Error:
+            out = ""
+        code = proc.get_exit_status() if proc.get_if_exited() else 1
+        self.splash_done(key, code, out or "")
+
+    def splash_done(self, key, code, out):
+        self.splash_busy = False
+        self.splash_spinner.stop()
+        for b in self.splash_buttons.values():
+            b.set_sensitive(True)
+        if code == 0:
+            self.splash_current = key
+            self.splash_label.set_text(_("The new boot screen will be shown at the next start."))
+            return
+        self.mark_splash(self.splash_current)
+        if code in (126, 127):      # pkexec: overeni zruseno nebo zamitnuto
+            self.splash_label.set_text(_("Change cancelled."))
+        else:
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            self.splash_label.set_text(_("Could not change the boot screen.") + (f" ({last})" if last else ""))
+
     # ---- Tapeta -------------------------------------------------------------
     def build_wallpaper(self, page):
         group = Group(page, _("Wallpaper"))
@@ -216,6 +340,7 @@ class Settings(Gtk.Window):
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=4,
                            column_spacing=6, row_spacing=6, margin=10, homogeneous=True)
         self.thumbs = {}
+        self.thumb_queue = []
         seen = set()
         for d in WALL_DIRS:
             try:
@@ -242,19 +367,33 @@ class Settings(Gtk.Window):
         return None
 
     def add_thumb(self, flow, path, is_current):
-        try:
-            pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 150, 94, False)
-        except GLib.Error:
-            return
         b = Gtk.Button()
         b.get_style_context().add_class("thumb")
         if is_current:
             b.get_style_context().add_class("current")
-        b.add(Gtk.Image.new_from_pixbuf(pix))
+        # Obrazek az po zobrazeni okna (jeden nahled na volny cyklus smycky)
+        image = Gtk.Image()
+        image.set_size_request(THUMB_W, THUMB_H)
+        b.add(image)
+        if not self.thumb_queue:
+            GLib.idle_add(self.load_thumbs, priority=GLib.PRIORITY_LOW)
+        self.thumb_queue.append((image, path, b))
         b.set_tooltip_text(os.path.basename(path).rsplit(".", 1)[0].replace("luxos-", "").replace("-", " ").title())
         b.connect("clicked", lambda _b: self.set_wallpaper(path))
         self.thumbs[path] = b
         flow.add(b)
+
+    def load_thumbs(self):
+        if not self.thumb_queue:
+            return False
+        image, path, button = self.thumb_queue.pop(0)
+        pix = wallpaper_thumb(path)
+        if pix is not None:
+            image.set_from_pixbuf(pix)
+        else:
+            self.thumbs.pop(path, None)
+            button.destroy()        # nelze nacist (poskozeny soubor)
+        return bool(self.thumb_queue)
 
     def set_wallpaper(self, path):
         for p, b in self.thumbs.items():

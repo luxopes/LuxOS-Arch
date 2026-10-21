@@ -1,5 +1,7 @@
 # LuxOS - zakladni sada baliku instalovaneho systemu
 base
+# pacman z Archu; prikaz pacman je kompatibilni vrstva, spravcem baliku je lux
+luxos-pacman
 linux-zen
 linux-firmware
 sof-firmware
@@ -22,8 +24,10 @@ networkmanager
 pipewire-jack
 noto-fonts
 luxos-greeter
+luxos-printing
 luxos-desktop
 luxdrop
 luxai
 luxos-safe
 luxos-sandbox
+luxos-care

@@ -4,10 +4,13 @@ Rychlý a lehký Linux na Arch Linuxu s prostředím ve stylu macOS.
 
 - **Rychlost a nenáročnost:** Xfce + vestavěný kompozitor xfwm4 (žádný těžký shell), jádro `linux-zen`,
   zram swap (zstd), ladění sysctl, I/O plánovače podle typu disku, systemd-oomd, Btrfs se zstd kompresí,
-  systemd initramfs, squashfs ISO v zstd (rychlý start live systému).
+  systemd initramfs, squashfs ISO v zstd (rychlý start live systému). Relace bez pravidelného dotazování:
+  Ovládací centrum, Kalendář, Trezor, Spořič dat a automatický vzhled v jednom procesu `luxos-daemon`,
+  připojení monitoru hlídá událost RandR, pluginy lišty bez nabídek běží přímo v panelu. Nepoužívaná
+  grafika NVIDIA se uspí (runtime PM), Firefox dekóduje video hardwarově (VA-API).
 - **Vzhled macOS:** horní lišta (logo-menu, název aktivní aplikace, ikony, hodiny), dock Plank se zvětšováním,
   tlačítka oken vlevo (semafor), WhiteSur GTK/ikony/kurzory, písmo Inter, Hledání (`Super+Mezerník`),
-  Launchpad (`Super+A`), zkratky ve stylu Cmd (`Super+Q`, `Super+Shift+4`…), přirozené posouvání na touchpadu,
+  Launchpad (`Super+A`), zkratky ve stylu Cmd (`Super+Q`, `Super+Shift+4`…), touchpad: klepnutí = klik, dvěma prsty = pravé tlačítko, posouvání na okraji,
   přepínání světlého/tmavého režimu.
 - **Bez starostí s ovladači:** `luxos-hwdetect` při instalaci rozpozná GPU (Intel/AMD/NVIDIA včetně hybridní
   grafiky), Wi‑Fi Broadcom, čtečky otisků, akcelerometry a virtualizaci (VirtualBox, VMware, QEMU, Hyper‑V).
@@ -24,10 +27,13 @@ Rychlý a lehký Linux na Arch Linuxu s prostředím ve stylu macOS.
   macOS zvyky: `open`, `pbcopy`, `pbpaste`.
 - **Aplikace a ikony:** vlastní Kalkulačka LuxOS, ikony LuxOS pro Soubory, Nastavení, Poznámky, Launchpad,
   instalátor a Kalkulačku; ostatní z WhiteSur v překreslené variantě (bez napodobenin ikon a loga Apple).
-- **Splash screeny:** Plymouth (černá + logo + tenký progress bar, i pro zadání hesla k LUKS), skrytý zavaděč
+- **Splash screeny:** Plymouth (tónované pozadí + logo se září + tenký progress bar, i pro zadání hesla k LUKS;
+  varianty modrá/fialová/oranžová/zelená/bílá v Nastavení › Plocha a Dock nebo `luxos-splash set <varianta>`), skrytý zavaděč
   (systemd-boot `timeout 0`), přihlašovací obrazovka uprostřed (lightdm-gtk-greeter), ISO boot menu v barvách LuxOS.
-- **`lux`** – správce balíků LuxOS (nad pacmanem, AUR a Flatpakem); `lux` bez parametrů otevře interaktivní
-  obchod v terminálu (TUI) s balíky z repozitářů LuxOS i Arch Linuxu.
+- **`lux`** – správce balíků LuxOS místo pacmanu: repozitáře přes libalpm (`pyalpm`, stejná databáze a podpisy jako pacman),
+  AUR, Flatpak a balíky `.lux`; krátký barevný výstup, příkazy jako u apt; `lux` bez parametrů otevře interaktivní
+  obchod v terminálu (TUI) s balíky z repozitářů LuxOS i Arch Linuxu. Příkaz `pacman` v terminálu ukáže odpovídající
+  příkaz `lux` (`luxos-pacman`, viz níže); skripty, makepkg a pacstrap pacman dostanou beze změny.
 - **Obchod LuxOS** – grafický obchod s aplikacemi z repozitářů LuxOS a Arch Linuxu (metadata AppStream),
   instalace jedním kliknutím, aktualizace.
 - **Ovládací centrum** v horní liště – Wi‑Fi, Bluetooth, Nerušit, tmavý režim, **Spořič dat**
@@ -49,7 +55,7 @@ Rychlý a lehký Linux na Arch Linuxu s prostředím ve stylu macOS.
 - **Účet LuxAI** (`luxos-account`) – jedno přihlášení pro LuxAI, Lux Code a LSL IDE; volitelně už při instalaci.
 - **Trezor** (`luxos-safe`) – šifrovaná složka `/safe/<uživatel>` s vlastním heslem, zamyká se sama.
 - **Sandbox** (`luxos-sandbox`) – izolovaný systém pro nedůvěryhodné aplikace (`/dev/sandbox/<uživatel>`).
-- **LuxDrop** – šifrovaný přenos souborů mezi počítači LuxOS (ověření kódem, připnuté klíče).
+- **LuxDrop** – šifrovaný přenos souborů mezi počítači LuxOS (ověření kódem, připnuté klíče) a s aplikací LocalSend (telefony, tablety, Windows, Linux; protokol v2, HTTPS + mTLS).
 - **Světlý režim** jako výchozí, přepínatelný nebo automatický podle východu a západu slunce;
   spořiče obrazovky (tapety, hodiny, polární záře, fotky, logo).
 - **Čeština i angličtina** – aplikace a skripty LuxOS podle jazyka systému (`luxos-i18n`,
@@ -86,9 +92,20 @@ Průvodce se zeptá na jazyk, klávesnici, časové pásmo, disk, volitelné ši
 
 - Rozdělení: UEFI → ESP 1 GiB (`/boot`, systemd-boot) + Btrfs; BIOS → bios_grub + `/boot` ext4 + Btrfs (GRUB).
 - Btrfs subvolumy `@`, `@home`, `@log`, `@cache`, `noatime,compress=zstd:1`.
-- Pokročilí: připojit vlastní oddíly do `/mnt` a zvolit *Advanced* (např. dual-boot).
+- **Ruční rozdělení** (GUI: Cíl › *Ruční rozdělení*): editor disků, oddílů, LVM a LUKS2 – vytvořit, smazat
+  a zmenšit/zvětšit oddíl (ext4, btrfs, NTFS), šifrovat oddíl nebo LV (LVM na LUKS i LUKS na LVM), skupiny LVM
+  přes více disků, přípojné body (`/`, `/home`, `/var`, `/tmp`, `/opt`, `/srv`, `/var/log`, vlastní), btrfs/ext4/xfs/f2fs,
+  swap (oddíl, LV, nebo jen zram), ponechat existující ESP, VG/LV a odemčený LUKS. Předvolby *Šifrované LVM
+  (/, /home, swap)* a *… se samostatným /var a /tmp*. Kontrola s hláškami (ESP ≥ 300 MB v `/boot` nebo `/efi`,
+  nešifrovaný `/boot` pro GRUB v BIOS režimu, duplicitní body, velikosti, rozdílné šifrování `/` a `/home`);
+  souhrn vypíše vše, co se smaže, a vyžaduje potvrzení. Při startu jedno heslo: svazky pod `/` odemkne initramfs
+  (`sd-encrypt` + `lvm2`, `rd.luks.name`), ostatní klíč v `/etc/cryptsetup-keys.d` na šifrovaném `/`.
 - Bezobslužně: `sudo luxos-install --config install.conf --yes`
-  (vzor: `/usr/share/luxos/installer/install.conf.example`).
+  (vzor: `/usr/share/luxos/installer/install.conf.example`; ruční rozdělení `DISK_MODE=layout` + `LAYOUT`,
+  kontrola bez změn `luxos-install --check-layout soubor`).
+- Pokročilí: připojit vlastní oddíly do `/mnt` a zvolit *Advanced* (např. dual-boot).
+- Testy instalátoru: `packages/luxos-installer/tests/` (bez roota `test-layout.sh`, GUI `gui-smoke.py`,
+  ve virtuálu jako root `vm-layout-test.sh`).
 
 Instalace stahuje aktuální balíky z internetu; balíky LuxOS bere z lokálního repozitáře na ISO
 (`/opt/luxos-repo`, kopíruje se i do nainstalovaného systému).
@@ -100,7 +117,7 @@ LuxOS má dva podepsané repozitáře na `https://lsl.lux-ai.cz/luxos/` (přehle
 - `[luxos]` – systém LuxOS (`packages/*`),
 - `[luxos-apps]` – aplikace ke stažení, např. LSL, LSL IDE, Lux Code (`packages/apps/*`).
 
-Nainstalovaný systém z nich bere aktualizace (`lux update`) a aplikace (`lux install lsl`); pacman ověřuje
+Nainstalovaný systém z nich bere aktualizace (`lux update`) a aplikace (`lux install lsl`); libalpm ověřuje
 podpis každého balíku klíčem z `luxos-keyring`. Live ISO instaluje z kopie repozitářů na médiu.
 
 Přidání aplikace:
@@ -131,18 +148,45 @@ lux install hello-lux                      # z repozitáře LuxOS
 
 ## lux
 
-```
-lux                        # interaktivní obchod v terminálu (Enter instalovat, Ctrl-R odebrat)
-lux install firefox        # repozitáře → AUR → Flathub
-lux remove <balík>
-lux update                 # systém + AUR + Flatpak, nejdřív klíče
-lux search <výraz>
-lux drivers                # doinstaluje chybějící ovladače
-lux doctor                 # kontrola systému
-lux clean | mirrors | history | info | files | owner
-```
+Výchozí správce balíků. Transakce dělá přes libalpm (`pyalpm`, `/usr/lib/lux/lux_alpm.py`) se stejnou
+databází, `pacman.conf`, podpisy a hooky jako pacman. Bez `pyalpm` (nebo `LUX_BACKEND=pacman`) volá skutečný
+pacman `/usr/lib/lux/alpm/pacman`. Obchod LuxOS a LuxOS Care volají `lux_alpm.py --machine` (řádky `@@…`).
+Podrobně: [packages/lux/lux.md](packages/lux/lux.md).
+
+**Pacman** je balík `luxos-pacman`: pacman z Arch Linuxu sestavený ze stejných zdrojů a součtů jako v Archu
+(libalpm, makepkg, `pacman-key`, `pacman-conf`, `vercmp`, `repo-add`, hooky), jen skutečný program je
+`/usr/lib/lux/alpm/pacman` a `/usr/bin/pacman` je kompatibilní vrstva: bez terminálu (skripty, hooky, služby)
+a pro `makepkg`, `pacstrap`, `lux` a AUR pomocníky ho pustí beze změny, člověku v terminálu ukáže příkaz `lux`
+(`pacman -Syu` → `lux update`). Pokročilí: `sudo LUX_ALLOW_PACMAN=1 pacman …` nebo trvale
+`sudo touch /etc/lux/allow-pacman`. `luxos-pacman` nahrazuje balík `pacman` (`replaces`/`provides`) a musí
+držet krok s verzí v Archu (`pyalpm` z Archu se sestavuje proti jeho `libalpm.so`) – `build.sh` varuje, když
+je Arch novější; postup aktualizace je v hlavičce `packages/luxos-pacman/PKGBUILD`.
+Testy: `python3 -m unittest discover -s packages/luxos-pacman/tests`.
+
+| Příkaz | Co dělá |
+|---|---|
+| `lux` | interaktivní obchod v terminálu (Enter instalovat, Ctrl-R odebrat) |
+| `lux install <balík…>` | repozitáře → LuxOS (`.lux`) → AUR → Flathub; i soubor `.lux` / `.pkg.tar.zst` |
+| `lux remove <balík…>` | odebere i nepotřebné závislosti |
+| `lux update` / `lux upgrade` | obnoví databáze, nejdřív klíče, celý systém + AUR + `.lux` + Flatpak |
+| `lux search <výraz>` · `lux info <balík>` | hledání a podrobnosti (repozitáře, LuxOS, AUR) |
+| `lux list [--installed\|--upgradable]` | nainstalované balíky / dostupné aktualizace (`--explicit`, `--aur`, `--orphans`, `--lux`) |
+| `lux reinstall <balík…>` | stejná verze znovu |
+| `lux autoremove` | odebere závislosti, které už nic nepotřebuje |
+| `lux files <balík>` · `lux owns <soubor>` | soubory balíku / komu patří soubor |
+| `lux clean` | vyčistí cache balíků (+ nabídne `autoremove`) |
+| `lux fix` | opraví zamčenou databázi a podpisové klíče |
+| `lux history [počet] [balík]` | poslední změny balíků |
+| `lux drivers` · `lux doctor` · `lux mirrors` · `lux pack` | ovladače, kontrola systému, zrcadla, sestavení `.lux` |
+
+Výstup: `Install 3 packages (12.4 MB download, +48 MB disk)? [Y/n]`, jedna řádka s pruhem na fázi
+(stahování, ověření, instalace) a souhrn `✓ Installed firefox 131.0-1 (+2 deps) in 8.2 s`; chyby jednou
+větou, detaily s `--verbose`. `-y` přeskočí otázky (jinak se `lux` vždy zeptá), práva správce přes
+`sudo`/`pkexec` automaticky, `NO_COLOR` a přesměrovaný výstup bez barev.
 
 Konfigurace `/etc/lux/lux.conf` (AUR, kontrola PKGBUILD, Flatpak, velikost cache).
+
+Testy (bez rootu, napodobenina pyalpm): `python3 -m unittest discover -s packages/lux/tests`.
 
 ## Struktura
 
@@ -164,8 +208,9 @@ packages/                   vlastní balíky LuxOS (lokální repozitář [luxos
   luxos-tweaks              výkon: zram, sysctl, I/O, oomd, journald
   luxos-drivers             luxos-hwdetect
   luxos-installer           luxos-install
-  luxdrop                   LuxDrop – bezpečné posílání souborů v síti (GTK, CLI, protokol)
+  luxdrop                   LuxDrop – bezpečné posílání souborů v síti, kompatibilní s LocalSend (GTK, CLI, protokol)
   lux                       správce balíků
+  luxos-pacman              pacman z Archu (libalpm, makepkg) s příkazem pacman jako kompatibilní vrstvou
   blesh                     ble.sh
 ```
 

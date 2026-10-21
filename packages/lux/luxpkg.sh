@@ -2,7 +2,7 @@
 #
 # Balicek .lux = tar.zst:
 #   lux.json      metadata (format, name, version, release, arch, summary, description, license,
-#                 url, depends.system[] (pacman), depends.lux[], bin{prikaz: cesta v app/})
+#                 url, depends.system[] (repozitare, lux/pacman), depends.lux[], bin{prikaz: cesta v app/})
 #   app/          aplikace -> /opt/lux/<name>/
 #   share/        applications/*.desktop, icons/hicolor/... -> /usr/local/share/
 #   scripts/      post_install, pre_remove (bash, spousti se jako root)
@@ -42,8 +42,8 @@ lp_index() {
     mkdir -p "$dir"
     file=$dir/index.json
     if [[ ! -s $file || -n $(find "$file" -mmin +30 2>/dev/null) || ${LUX_REFRESH:-0} == 1 ]]; then
-        if curl -fsSL --max-time 15 -o "$file.new" "$LUX_INDEX_URL/index.json" &&
-           curl -fsSL --max-time 15 -o "$file.new.sig" "$LUX_INDEX_URL/index.json.sig" &&
+        if curl -fsSL --connect-timeout 5 --max-time 15 -o "$file.new" "$LUX_INDEX_URL/index.json" &&
+           curl -fsSL --connect-timeout 5 --max-time 15 -o "$file.new.sig" "$LUX_INDEX_URL/index.json.sig" &&
            lp_verify "$file.new" "$file.new.sig"; then
             mv "$file.new" "$file"
         else
@@ -105,7 +105,8 @@ lp_install_file() {  # lp_install_file SOUBOR.lux [overeno=1]
     mapfile -t sys < <(jq -r '.depends.system // [] | .[]' <<<"$meta")
     if ((${#sys[@]})); then
         say "$(T "Installing dependencies: %s" "${sys[*]}")"
-        pacman -S --needed --noconfirm -- "${sys[@]}" || die "$(T "Dependencies could not be installed")"
+        # souhlas uz padl (lux install / Obchod) - bez dalsi otazky, pres libalpm nebo pacman
+        (YES=1; repo_install "${sys[@]}") || die "$(T "Dependencies could not be installed")"
     fi
     while read -r dep; do
         [[ -n $dep ]] && ! lp_installed "$dep" && lp_install_name "$dep"

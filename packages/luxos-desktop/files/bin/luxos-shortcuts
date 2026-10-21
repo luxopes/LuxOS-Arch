@@ -1,7 +1,7 @@
 #!/bin/bash
 # LuxOS - prehled klavesovych zkratek
 . /usr/lib/luxos/i18n.sh
-yad --title="$(T "Keyboard Shortcuts")" --window-icon=luxos-app --list --no-selection --width=560 --height=600 --center \
+yad --title="$(T "Keyboard Shortcuts")" --name=luxos-shortcuts --class=luxos-shortcuts --window-icon=luxos-app --list --no-selection --width=560 --height=600 --center \
     --column="$(T "Shortcut")" --column="$(T "Action")" \
     "Super + Space" "$(T "Search")" \
     "Super + A" "Launchpad" \
@@ -21,4 +21,5 @@ yad --title="$(T "Keyboard Shortcuts")" --window-icon=luxos-app --list --no-sele
     "Super + Shift + 4" "$(T "Screenshot of region")" \
     "Super + Shift + 5" "$(T "Screenshot tool")" \
     "Super + Alt + Esc" "$(T "System monitor (force quit)")" \
-    --button="$(T "Close")!window-close:0"
+    --button="$(T "Send Feedback…")!luxos-feedback:3" --button="$(T "Close")!window-close:0"
+[[ $? == 3 ]] && exec luxos-feedback   # Napoveda -> zpetna vazba autorovi

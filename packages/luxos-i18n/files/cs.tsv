@@ -880,3 +880,922 @@ Clock	Hodiny
 Aurora	Polární záře
 Photos	Fotky
 Floating Logo	Plovoucí logo
+# luxos-install-gui (graficky instalator) a nove volby luxos-install
+Swap	Odkládací oddíl
+Encrypted (LUKS)	Šifrovaný (LUKS)
+Unknown	Neznámý
+Back	Zpět
+Please wait until the installation finishes.	Počkejte prosím, až instalace skončí.
+Connect to the internet	Připojte se k internetu
+LuxOS downloads the newest packages during installation. Choose a Wi-Fi network or plug in a network cable.	LuxOS během instalace stahuje nejnovější balíky. Vyberte síť Wi-Fi nebo připojte síťový kabel.
+Connect to the internet to continue.	Pro pokračování se připojte k internetu.
+Choose your keyboard layout. You can try it in the field below.	Vyberte rozložení klávesnice. Vyzkoušet si ho můžete v poli níže.
+Time Zone	Časové pásmo
+Where do you want to install LuxOS?	Kam chcete LuxOS nainstalovat?
+Encryption password	Heslo pro šifrování
+Confirm password	Heslo znovu
+Create your account	Vytvořte si účet
+You will use this account to sign in and to install apps.	Tento účet budete používat k přihlášení a instalaci aplikací.
+User name	Uživatelské jméno
+Log in automatically	Přihlašovat automaticky
+Fill in your name, user name, password and computer name.	Vyplňte jméno, uživatelské jméno, heslo a název počítače.
+Ready to install	Připraveno k instalaci
+Check your choices. Nothing has been changed on the disk yet.	Zkontrolujte svou volbu. Na disku se zatím nic nezměnilo.
+Installing LuxOS	Instaluji LuxOS
+This takes about 10 minutes. You can keep using the computer.	Potrvá to asi 10 minut. Počítač můžete mezitím dál používat.
+LuxOS is being installed	LuxOS se instaluje
+This assistant installs LuxOS on your computer. It takes about 10 minutes.	Tento průvodce nainstaluje LuxOS do vašeho počítače. Potrvá to asi 10 minut.
+Choose your language	Vyberte jazyk
+You are connected to the internet	Jste připojeni k internetu
+Wi-Fi password	Heslo k Wi-Fi
+Checking the connection…	Ověřuji připojení…
+Type here to test your keyboard	Zde si vyzkoušejte klávesnici
+Choose the time zone of your location.	Vyberte časové pásmo, ve kterém se nacházíte.
+Erase disk and install LuxOS	Smazat disk a nainstalovat LuxOS
+Encrypt LuxOS	Šifrovat LuxOS
+Protects your files if the computer is lost. You will enter the password at every start.	Chrání vaše soubory při ztrátě počítače. Heslo zadáte při každém spuštění.
+If you forget this password, your data cannot be recovered.	Pokud heslo zapomenete, data nepůjde obnovit.
+Confirm that the disk will be erased.	Potvrďte, že se disk smaže.
+Enter the encryption password twice.	Zadejte heslo pro šifrování dvakrát.
+With automatic login, anyone who turns on the computer can use your account.	S automatickým přihlášením může váš účet použít každý, kdo počítač zapne.
+You can also skip this and sign in later.	Tento krok můžete přeskočit a přihlásit se později.
+Erase %s and install LuxOS	Smazat %s a nainstalovat LuxOS
+Alongside other systems on %s (%s of free space)	Vedle jiných systémů na %s (%s volného místa)
+Automatic login	Automatické přihlášení
+Starting…	Spouštím…
+The last lines of the installation log:	Poslední řádky záznamu instalace:
+Copy Log	Kopírovat záznam
+Save Log…	Uložit záznam…
+Restart Now	Restartovat
+Passwords do not match.	Hesla se neshodují.
+No Wi-Fi networks found. Plug in a network cable or try again.	Nenalezena žádná síť Wi-Fi. Připojte síťový kabel nebo to zkuste znovu.
+Connected.	Připojeno.
+Still offline.	Stále bez připojení.
+Connecting to %s…	Připojuji k %s…
+Network Settings…	Nastavení sítě…
+Detected time zone: %s	Zjištěné časové pásmo: %s
+No suitable disk found. LuxOS needs a disk with at least 20 GB.	Nenalezen vhodný disk. LuxOS potřebuje disk s alespoň 20 GB.
+The disk is empty.	Disk je prázdný.
+Install alongside other systems	Nainstalovat vedle jiných systémů
+Everything on %s will be deleted.	Vše na disku %s bude smazáno.
+This name is reserved by the system.	Toto jméno je vyhrazené pro systém.
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in now and everything is ready after the first start.	Nepovinné: AI v LuxAI, Lux Code a LSL IDE používá váš účet LuxAI. Přihlaste se teď a po prvním spuštění bude vše připravené.
+Sign-in is not available. You can sign in later in Settings.	Přihlášení není dostupné. Přihlásit se můžete později v Nastavení.
+Installation failed	Instalace selhala
+The installer stopped with exit code %s.	Instalátor skončil s návratovým kódem %s.
+Could not connect. Check the password and try again.	Připojení se nezdařilo. Zkontrolujte heslo a zkuste to znovu.
+Local time: %s	Místní čas: %s
+Looking for disks…	Hledám disky…
+LuxOS (new)	LuxOS (nový)
+Systems found: %s	Nalezené systémy: %s
+LuxOS uses %s of free space. Existing systems and files are kept; you choose the system in a menu when the computer starts.	LuxOS využije %s volného místa. Stávající systémy i soubory zůstanou; systém vyberete v nabídce při spuštění počítače.
+I understand that all data on %s (%s) will be erased.	Rozumím, že všechna data na %s (%s) budou smazána.
+All data on %s will be erased when you click Install.	Po klepnutí na Instalovat budou všechna data na %s smazána.
+… and %s more partitions	… a další oddíly: %s
+Installing alongside other systems is not possible: %s	Instalace vedle jiných systémů není možná: %s
+EFI system partition	Systémový oddíl EFI
+Microsoft reserved	Vyhrazený oddíl Microsoft
+Windows recovery	Obnovení Windows
+Needs a computer started in UEFI mode.	Počítač musí být spuštěný v režimu UEFI.
+The disk does not use a GPT partition table.	Disk nepoužívá tabulku oddílů GPT.
+The partition table has problems.	Tabulka oddílů obsahuje chyby.
+There is no free space of at least 20 GB on this disk.	Na disku není volné místo alespoň 20 GB.
+No EFI system partition found on this disk.	Na disku chybí systémový oddíl EFI.
+The EFI system partition could not be read.	Systémový oddíl EFI nelze přečíst.
+The EFI system partition has less than 250 MB free.	Systémový oddíl EFI má méně než 250 MB volného místa.
+Administrator rights are not available.	Nejsou k dispozici práva správce.
+Fast and light	Rychlý a lehký
+LuxOS starts quickly and leaves more memory for your apps.	LuxOS startuje rychle a nechává víc paměti vašim aplikacím.
+A familiar desktop	Známá plocha
+A dock, a clean top bar and an app grid - everything is where you expect it.	Dok, čistá horní lišta a mřížka aplikací – vše je tam, kde to čekáte.
+LuxAI built in	LuxAI v základu
+Sign in once and use AI in LuxAI, Lux Code and LSL IDE.	Přihlaste se jednou a používejte AI v LuxAI, Lux Code i LSL IDE.
+Drivers included	Ovladače v ceně
+Graphics, Wi-Fi and other drivers are picked automatically for your hardware.	Ovladače grafiky, Wi-Fi a dalších zařízení se vyberou automaticky podle vašeho hardwaru.
+Safe by default	Bezpečný od začátku
+Signed updates, a locked root account and optional full disk encryption.	Podepsané aktualizace, zamčený účet root a volitelné šifrování disku.
+Introduction	Úvod
+Destination	Umístění
+Account	Účet
+Installation	Instalace
+Finish	Dokončení
+%s  (free space, other systems are kept)	%s  (volné místo, ostatní systémy zůstanou)
+no boot loader	bez zavaděče
+Installing alongside other systems needs a computer started in UEFI mode.	Instalace vedle jiných systémů vyžaduje počítač spuštěný v režimu UEFI.
+Disk %s does not use a GPT partition table.	Disk %s nepoužívá tabulku oddílů GPT.
+The partition table on %s has problems. Check it first (sgdisk -v).	Tabulka oddílů na %s obsahuje chyby. Nejdřív ji zkontrolujte (sgdisk -v).
+Disk %s has no free space of at least 20 GB.	Na disku %s není volné místo alespoň 20 GB.
+No EFI system partition found on %s.	Na %s chybí systémový oddíl EFI.
+The EFI system partition %s could not be read.	Systémový oddíl EFI %s nelze přečíst.
+The EFI system partition %s has less than 250 MB free.	Systémový oddíl EFI %s má méně než 250 MB volného místa.
+The partition table on %s is full.	Tabulka oddílů na %s je plná.
+New partition %s: %s GB of free space	Nový oddíl %s: %s GB volného místa
+Unexpected change of existing partitions on %s - stopping.	Nečekaná změna stávajících oddílů na %s – končím.
+systemd-boot on %s is already in the UEFI boot menu.	systemd-boot na %s už je v nabídce spouštění UEFI.
+Could not show the boot menu; hold Space while starting to see it.	Nabídku spouštění nelze zobrazit; při startu ji vyvoláte podržením mezerníku.
+Invalid DISK_MODE (use erase, freespace or manual)	Neplatný DISK_MODE (použijte erase, freespace nebo manual)
+Invalid BOOTLOADER (use auto or none)	Neplatný BOOTLOADER (použijte auto nebo none)
+# luxos-daemon (Bluetooth agent)
+Allow “%s” to pair with this computer?	Povolit spárování zařízení „%s“ s tímto počítačem?
+Allow “%s” to connect?	Povolit připojení zařízení „%s“?
+Only allow devices you know.	Povolujte jen zařízení, která znáte.
+Allow	Povolit
+# LuxOS 2026-10-21: lux, Store, upozorneni na internet
+Sign in to the network to use the internet (click to open the sign-in page)	Pro internet se přihlaste do sítě (kliknutím otevřete přihlašovací stránku)
+Connected to the network, but the internet is not available	Připojeno k síti, ale internet není dostupný
+Sign in to the network to use the internet.	Pro použití internetu se přihlaste do sítě.
+You are connected to the network, but the internet is not available.	Jste připojeni k síti, ale internet není dostupný.
+Server %s is not responding, trying another one…	Server %s neodpovídá, zkouším jiný…
+Download failed, trying again (%s/3)…	Stahování selhalo, zkouším znovu (%s/3)…
+Some packages could not be downloaded. Check your internet connection and try again.	Některé balíčky se nepodařilo stáhnout. Zkontrolujte připojení k internetu a zkuste to znovu.
+Installed: %s	Nainstalováno: %s
+Downloading %d of %d…	Stahuji %d z %d…
+The connection is slow, trying another server…	Připojení je pomalé, zkouším jiný server…
+Download failed, trying again (attempt %s)…	Stahování selhalo, zkouším znovu (pokus %s)…
+The internet connection is too slow or unavailable. Try it again later.	Připojení k internetu je příliš pomalé nebo nedostupné. Zkuste to později.
+unknown error	neznámá chyba
+Looking for the fastest download servers…	Hledám nejrychlejší servery pro stahování…
+Using %s fast download servers near you.	Používám %s rychlých serverů ve vašem okolí.
+Using the default download servers.	Používám výchozí servery pro stahování.
+The server %s is slow, trying another one…	Server %s je pomalý, zkouším jiný…
+The server %s is not responding, trying another one…	Server %s neodpovídá, zkouším jiný…
+Downloading from %s failed, trying another one…	Stahování ze serveru %s selhalo, zkouším jiný…
+The server %s has too many problems, skipping it.	Server %s má příliš mnoho problémů, přeskakuji ho.
+Some files could not be downloaded.	Některé soubory se nepodařilo stáhnout.
+Downloading the packages did not finish.	Stahování balíčků se nedokončilo.
+The package lists could not be downloaded.	Seznamy balíčků se nepodařilo stáhnout.
+about %s min left	zbývá asi %s min
+Downloaded %s of %s	Staženo %s z %s
+Your internet connection is very slow - the installation will take longer. It has not stopped.	Vaše připojení k internetu je velmi pomalé – instalace potrvá déle. Nezastavila se.
+Waiting for the internet connection…	Čekám na připojení k internetu…
+Maintenance	Údržba
+Carefree: updates install automatically in the background (not on metered networks, with Data Saver or on low battery), a previous kernel is kept to fall back on and LuxOS repairs itself.	Bezstarostná: aktualizace se instalují automaticky na pozadí (ne na měřených sítích, při Úspoře dat ani při slabé baterii), předchozí jádro zůstává jako záloha a LuxOS se sám opravuje.
+Classic (for IT professionals): no automatic updates or repairs, standard Arch behaviour; you only get notified about available updates.	Klasická (pro IT profesionály): žádné automatické aktualizace ani opravy, standardní chování Arch Linuxu; dostanete jen upozornění na dostupné aktualizace.
+Carefree (recommended)	Bezstarostná (doporučeno)
+Classic (for IT professionals)	Klasická (pro IT profesionály)
+How should LuxOS be maintained?	Jak se má o LuxOS pečovat?
+Carefree - automatic updates and repairs	Bezstarostná – automatické aktualizace a opravy
+Classic - you manage the system yourself	Klasická – systém spravujete sami
+Invalid CARE_MODE (use carefree or classic)	Neplatný CARE_MODE (použijte carefree nebo classic)
+Carefree	Bezstarostná
+Updates install automatically in the background - not on metered networks, with Data Saver on or on low battery.	Aktualizace se instalují automaticky na pozadí – ne na měřených sítích, se zapnutou Úsporou dat ani při slabé baterii.
+A previous kernel is kept, so the computer always has a working version to start.	Předchozí jádro zůstává uložené, takže počítač má vždy funkční verzi, ze které nastartuje.
+LuxOS repairs itself. Serious problems are diagnosed by LuxAI Flash.	LuxOS se opravuje sám. Vážné problémy diagnostikuje LuxAI Flash.
+No automatic updates or repairs - standard Arch Linux behaviour.	Žádné automatické aktualizace ani opravy – standardní chování Arch Linuxu.
+You manage the system yourself with lux or pacman.	Systém spravujete sami pomocí lux nebo pacman.
+You only get a notification when updates are available.	Jen dostanete upozornění, když jsou k dispozici aktualizace.
+Choose whether LuxOS takes care of itself, or whether you want full control.	Vyberte, jestli se LuxOS má starat sám o sebe, nebo chcete mít plnou kontrolu.
+Downloading %s of %s	Stahuji %s z %s
+waiting for data	čekám na data
+The connection is not responding right now	Připojení teď neodpovídá
+The installation has not stopped. LuxOS keeps trying other servers and continues as soon as data arrives again.	Instalace se nezastavila. LuxOS zkouší další servery a pokračuje, jakmile začnou znovu přicházet data.
+Your internet connection is very slow	Vaše připojení k internetu je velmi pomalé
+The installation will take longer. It has not stopped.	Instalace potrvá déle. Nezastavila se.
+The time depends on your internet connection. You can keep using the computer.	Doba instalace závisí na vašem připojení k internetu. Počítač můžete mezitím dál používat.
+less than a minute left	zbývá méně než minuta
+%s min	%s min
+%s h %s min	%s h %s min
+# luxos-care (Aktualizace softwaru, LuxOS Care)
+never	nikdy
+just now	právě teď
+%d min ago	před %d min
+today at %s	dnes v %s
+Update failed	Aktualizace selhala
+chosen by LuxAI Flash	vybral LuxAI Flash
+built-in rule	vestavěné pravidlo
+The previous kernel could not be prepared	Předchozí jádro se nepodařilo připravit
+A start did not finish correctly	Spuštění systému neproběhlo správně
+Boot menu: LuxOS (previous kernel)	Nabídka zavaděče: LuxOS (předchozí jádro)
+Mode changed to Carefree	Režim změněn na Bezstarostný
+Mode changed to Classic	Režim změněn na Klasický
+Update Now	Aktualizovat
+When updates are installed	Kdy se instalují aktualizace
+Classic	Klasická
+LuxOS installs updates and repairs itself. It waits for an unmetered connection and enough battery, and keeps the previous kernel as a fallback.	LuxOS sám instaluje aktualizace a opravuje se. Počká na neměřené připojení a dostatek baterie a předchozí jádro si nechá jako zálohu.
+LuxOS only checks and tells you about updates and problems. You decide when to update.	LuxOS jen kontroluje a upozorní vás na aktualizace a problémy. Kdy aktualizovat, rozhodujete vy.
+Available updates	Dostupné aktualizace
+System health	Stav systému
+Check for Problems Now	Zkontrolovat problémy
+Repair and update history	Historie oprav a aktualizací
+Updating LuxOS…	Aktualizace LuxOS…
+Last update: %s	Poslední aktualizace: %s
+Last check: %s	Poslední kontrola: %s
+No updates are waiting.	Žádné aktualizace nečekají.
+LuxOS checks for updates automatically.	LuxOS kontroluje aktualizace automaticky.
+Your settings were kept. Compare the files with pacdiff when convenient.	Vaše nastavení zůstalo zachované. Soubory můžete porovnat příkazem pacdiff, až se vám to bude hodit.
+No problems found	Žádné problémy
+Previous kernel	Předchozí jádro
+After the next kernel update the current kernel stays available as a fallback.	Po příští aktualizaci jádra zůstane současné jádro k dispozici jako záloha.
+Nothing yet	Zatím nic
+Updates and repairs will be listed here.	Zde se zobrazí aktualizace a opravy.
+Audit log	Záznam činnosti
+Downloading… %s of %s	Stahování… %s z %s
+Do not turn off the computer.	Nevypínejte počítač.
+The system service is not available.	Systémová služba není dostupná.
+Updated %d packages	Aktualizováno balíčků: %d
+including the kernel	včetně jádra
+Released the kept kernel %s for reinstallation	Uvolněno zachované jádro %s kvůli nové instalaci
+Kept the previous kernel %s	Předchozí jádro %s ponecháno jako záloha
+Restart to finish the update	Restartujte pro dokončení aktualizace
+New configuration file to review: %s	Nový konfigurační soubor ke kontrole: %s
+Switch to Carefree to repair it automatically.	Pro automatickou opravu přepněte na režim Bezstarostná.
+If a new kernel fails to start, LuxOS starts this one automatically.	Když nové jádro nenaběhne, LuxOS automaticky spustí toto.
+If a new kernel fails to start, choose “LuxOS (previous kernel)” in the boot menu.	Když nové jádro nenaběhne, zvolte v nabídce zavaděče „LuxOS (previous kernel)“.
+Show Full Log…	Zobrazit celý záznam…
+Installing %s (%d of %d)	Instalace %s (%d z %d)
+Working…	Probíhá…
+waiting for an unmetered connection (Data Saver)	čeká na neměřené připojení (Spořič dat)
+waiting for the charger or more battery	čeká na nabíječku nebo víc baterie
+waiting for the internet connection	čeká na připojení k internetu
+Automatic update is %s.	Automatická aktualizace %s.
+and %d more	a dalších %d
+Waiting for LuxAI Flash	Čeká na LuxAI Flash
+The repair did not help	Oprava nepomohla
+Previous kernel %s is kept as a fallback	Předchozí jádro %s je připravené jako záloha
+The previous kernel %s could not be prepared	Předchozí jádro %s se nepodařilo připravit
+Could not start: %s	Nelze spustit: %s
+%d updates available	Dostupné aktualizace: %d
+Updates could not be installed	Aktualizace se nepodařilo nainstalovat
+LuxOS is up to date	LuxOS je aktuální
+Updating signing keys…	Aktualizace podpisových klíčů…
+Downloading…	Stahování…
+Installing…	Instalace…
+Finishing…	Dokončování…
+The boot partition is full.	Zaváděcí oddíl je plný.
+LuxOS was updated	LuxOS byl aktualizován
+Updates are available	Jsou dostupné aktualizace
+LuxOS will try again later.	LuxOS to později zkusí znovu.
+Update postponed	Aktualizace odložena
+LuxOS fixed a problem	LuxOS opravil problém
+LuxOS found a problem	LuxOS našel problém
+Restart to finish the kernel update	Restartujte pro dokončení aktualizace jádra
+LuxOS installed a new kernel. Restart when it suits you.	LuxOS nainstaloval nové jádro. Restartujte, až se vám to bude hodit.
+%d packages were updated.	Aktualizováno balíčků: %d.
+%d updates are ready to install.	Aktualizace připravené k instalaci: %d.
+The repair was chosen by LuxAI Flash.	Opravu vybral LuxAI Flash.
+No internet connection.	Bez připojení k internetu.
+The connection is metered (Data Saver).	Připojení je měřené (Spořič dat).
+The battery is low - connect the charger.	Baterie je slabá – připojte nabíječku.
+Sign in to LuxAI to let LuxOS fix unknown problems.	Přihlaste se k LuxAI a LuxOS bude umět opravit i neznámé problémy.
+This command must be run as root.	Tento příkaz musí spustit root.
+Mode: %s	Režim: %s
+Previous kernel: %s	Předchozí jádro: %s
+The package manager was left locked	Správce balíčků zůstal zamčený
+A system update was interrupted	Aktualizace systému byla přerušena
+The kernel boot files are missing	Chybí zaváděcí soubory jádra
+A driver module (DKMS) is not built for the kernel	Modul ovladače (DKMS) není sestavený pro jádro
+The newest kernel did not start, LuxOS used the previous one	Nejnovější jádro nenaběhlo, LuxOS použil předchozí
+The disk is almost full	Disk je téměř plný
+The file system reported errors - back up your data	Souborový systém hlásí chyby – zálohujte svá data
+System updates keep failing	Aktualizace systému opakovaně selhávají
+A system service failed: %s	Selhala systémová služba: %s
+Removed a stale package manager lock	Odstraněn opuštěný zámek správce balíčků
+Released the kept kernel for reinstallation	Zachované jádro uvolněno kvůli nové instalaci
+Finished an interrupted update	Dokončena přerušená aktualizace
+Refreshed the package signing keys	Obnoveny podpisové klíče balíčků
+Rebuilt the kernel boot files	Znovu vytvořeny zaváděcí soubory jádra
+Rebuilt driver modules	Znovu sestaveny moduly ovladačů
+Reinstalled a package	Přeinstalován balíček
+Restarted a service	Restartována služba
+Freed disk space	Uvolněno místo na disku
+Will try the newest kernel again	Nejnovější jádro se zkusí znovu
+Will start the previous kernel	Spustí se předchozí jádro
+Only reported the problem	Problém jen nahlášen
+Boot Screen	Spouštěcí obrazovka
+Blue	Modrá
+Purple	Fialová
+Orange	Oranžová
+Green	Zelená
+White	Bílá
+Shown while the computer starts. A change rebuilds the boot image, which takes about a minute.	Zobrazuje se při startu počítače. Změna znovu sestaví zaváděcí obraz, trvá to asi minutu.
+Applying the boot screen…	Nastavuji spouštěcí obrazovku…
+The new boot screen will be shown at the next start.	Nová spouštěcí obrazovka se ukáže při příštím startu.
+Change cancelled.	Změna zrušena.
+Could not change the boot screen.	Spouštěcí obrazovku se nepodařilo změnit.
+Live system: the boot image is not rebuilt.	Živý systém: zaváděcí obraz se znovu nesestavuje.
+Rebuilding the boot image…	Znovu sestavuji zaváděcí obraz…
+Unknown variant: %s	Neznámá varianta: %s
+Run as root: pkexec luxos-splash set %s	Spusťte jako root: pkexec luxos-splash set %s
+Another change of the boot screen is running.	Už probíhá jiná změna spouštěcí obrazovky.
+Boot screen is already %s.	Spouštěcí obrazovka už je %s.
+Rebuilding the boot image failed, the previous boot screen was restored.	Sestavení zaváděcího obrazu selhalo, vrácena předchozí spouštěcí obrazovka.
+Boot screen set to %s.	Spouštěcí obrazovka nastavena: %s.
+# LuxOS 2026-10-21: LuxAI z Launchpadu, popisek aplikace v liste
+Active app: %s	Aktivní aplikace: %s
+Search apps or ask LuxAI	Hledat aplikace nebo se zeptat LuxAI
+Search or ask LuxAI	Hledat nebo se zeptat LuxAI
+# LuxOS 2026-10-21: pojistka pameti
+Memory is running low	Dochází paměť
+“%s” used too much memory and was closed so the computer would not freeze.	Aplikace „%s“ zabrala příliš mnoho paměti a byla ukončena, aby počítač nezamrzl.
+A program used too much memory and was closed so the computer would not freeze.	Jeden program zabral příliš mnoho paměti a byl ukončen, aby počítač nezamrzl.
+Printers & Scanners	Tiskárny a skenery
+Printing support is not installed.	Podpora tisku není nainstalovaná.
+Offline – make sure the printer is turned on	Nedostupná – zkontrolujte, že je tiskárna zapnutá
+Paused	Pozastavená
+Printing…	Tiskne…
+1 document waiting	1 dokument čeká
+%d documents waiting	Čekající dokumenty: %d
+Print Test Page	Vytisknout zkušební stránku
+Resume	Pokračovat
+Remove Printer…	Odebrat tiskárnu…
+Default printer	Výchozí tiskárna
+Apps print here unless you choose another printer.	Aplikace tisknou sem, pokud nezvolíte jinou tiskárnu.
+Ink and toner	Inkoust a toner
+Print queue	Tisková fronta
+Cancel All	Zrušit vše
+No documents are waiting to print.	Žádné dokumenty nečekají na tisk.
+USB	USB
+Document	Dokument
+Waiting	Čeká
+On hold	Pozdrženo
+Stopped	Zastaveno
+Sending a test page…	Odesílá se zkušební stránka…
+The test page could not be sent: %s	Zkušební stránku se nepodařilo odeslat: %s
+The test page is on its way.	Zkušební stránka je na cestě.
+Kind	Druh
+Quality	Kvalita
+Source	Zdroj
+Scan	Skenovat
+Scanned pages appear here. Scan more pages to save them together.	Zde se objeví naskenované stránky. Naskenujte víc stránek a uložte je společně.
+PDF document	Dokument PDF
+JPEG pictures	Obrázky JPEG
+Show in Folder	Zobrazit ve složce
+Checking the scanner…	Kontroluje se skener…
+The scanner does not respond. Make sure it is turned on.	Skener neodpovídá. Zkontrolujte, že je zapnutý.
+Place the document on the scanner and click Scan.	Položte dokument na skener a klikněte na Skenovat.
+Scanning…	Skenuje se…
+Scanning was cancelled.	Skenování bylo zrušeno.
+Scanning failed: %s	Skenování selhalo: %s
+the scanner does not respond	skener neodpovídá
+This is a preview. Click Scan when the document looks right.	Toto je náhled. Až bude dokument vypadat dobře, klikněte na Skenovat.
+Page %d scanned. Scan another page or save.	Stránka %d je naskenovaná. Naskenujte další nebo uložte.
+Remove page	Odebrat stránku
+Page %d	Stránka %d
+Click Preview to see the document here	Po kliknutí na Náhled se tu zobrazí dokument
+Saving…	Ukládá se…
+Could not save the scan: %s	Sken se nepodařilo uložit: %s
+Saved “%s” in %s	Uloženo „%s“ do složky %s
+Saved %d pictures in %s	Uložené obrázky: %d, složka %s
+Place the next document on the scanner and click Scan.	Položte na skener další dokument a klikněte na Skenovat.
+Add Printer	Přidat tiskárnu
+Printers nearby	Tiskárny v okolí
+Search Again	Hledat znovu
+Turn the printer on and connect it to the same Wi‑Fi network or with a USB cable. Most printers are added automatically.	Zapněte tiskárnu a připojte ji ke stejné síti Wi‑Fi nebo kabelem USB. Většina tiskáren se přidá automaticky.
+Looking for printers…	Hledají se tiskárny…
+Advanced…	Pokročilé…
+Printers that need special setup (LPD, Windows sharing, manual drivers)	Tiskárny se zvláštním nastavením (LPD, sdílení Windows, ruční ovladače)
+Could not search for printers: %s	Tiskárny se nepodařilo vyhledat: %s
+No printers found. Make sure the printer is turned on.	Nenalezena žádná tiskárna. Zkontrolujte, že je zapnutá.
+Added	Přidáno
+Not supported	Nepodporováno
+Adding…	Přidává se…
+The printer could not be added	Tiskárnu se nepodařilo přidat
+Make sure it is turned on and try again.	Zkontrolujte, že je zapnutá, a zkuste to znovu.
+Advanced printer settings for experts	Pokročilé nastavení tiskáren pro odborníky
+Remove Printer	Odebrat tiskárnu
+No printers yet	Zatím žádné tiskárny
+Turn on your printer and connect it to the same Wi‑Fi network or with a USB cable. LuxOS sets it up automatically – no drivers, no questions.	Zapněte tiskárnu a připojte ji ke stejné síti Wi‑Fi nebo kabelem USB. LuxOS ji nastaví sám – bez ovladačů a bez otázek.
+Add Printer…	Přidat tiskárnu…
+Printers	Tiskárny
+Scanners	Skenery
+Default	Výchozí
+Looking for scanners…	Hledají se skenery…
+No scanners found	Nenalezen žádný skener
+Turn the scanner on	Zapněte skener
+The change could not be made	Změnu se nepodařilo provést
+Remove “%s”?	Odebrat „%s“?
+Apps will no longer print to it. You can add it again later with the + button.	Aplikace na ni už nebudou tisknout. Později ji můžete znovu přidat tlačítkem +.
+Could not open advanced settings	Pokročilé nastavení se nepodařilo otevřít
+Paper jam	Uvíznutý papír
+Out of paper	Došel papír
+Out of ink or toner	Došel inkoust nebo toner
+A cover is open	Je otevřený kryt
+Offline	Nedostupná
+Ink, toner or paper is low	Dochází inkoust, toner nebo papír
+Color	Barevně
+Grey	Šedě
+Draft (150 dpi)	Koncept (150 dpi)
+Standard (300 dpi)	Standardní (300 dpi)
+High (600 dpi)	Vysoká (600 dpi)
+Flatbed	Skleněná deska
+ADF	Podavač
+ADF Duplex	Podavač oboustranně
+Flatbed scanner	Stolní skener
+Multi-function peripheral	Multifunkční zařízení
+Virtual device	Virtuální zařízení
+Printer “%s” is ready	Tiskárna „%s“ je připravena
+You can print from any app.	Můžete tisknout z libovolné aplikace.
+Scanner “%s” is ready	Skener „%s“ je připraven
+Open Printers & Scanners to scan a document.	Dokument naskenujete v aplikaci Tiskárny a skenery.
+“%s” is ready	„%s“ je připraveno
+You can print from any app and scan in Printers & Scanners.	Tisknout můžete z libovolné aplikace a skenovat v aplikaci Tiskárny a skenery.
+Printer “%s” needs a driver	Tiskárna „%s“ potřebuje ovladač
+LuxOS will set it up automatically once you are connected to the internet.	LuxOS ji nastaví sám, jakmile budete připojeni k internetu.
+Printer “%s” needs to be set up	Tiskárnu „%s“ je potřeba nastavit
+It does not support driverless printing. Open Printers & Scanners and choose Advanced….	Nepodporuje tisk bez ovladačů. Otevřete Tiskárny a skenery a zvolte Pokročilé….
+Printer “%s” needs an add-on from HP	Tiskárna „%s“ potřebuje doplněk od HP
+Open Terminal and run: hp-plugin	Otevřete Terminál a spusťte: hp-plugin
+Feedback	Zpětná vazba
+Help us improve LuxOS	Pomozte nám vylepšit LuxOS
+Your report goes directly to the author of LuxOS.	Vaše hlášení půjde přímo autorovi LuxOS.
+Bug	Chyba
+Something doesn't work	Něco nefunguje
+What happened? What did you expect? Steps to reproduce help a lot.	Co se stalo? Co jste očekávali? Hodně pomůže postup, jak chybu vyvolat.
+Idea	Nápad
+Suggest an improvement	Navrhnout vylepšení
+What would you like to improve? How would it help you?	Co byste chtěli vylepšit? Jak by vám to pomohlo?
+Something else	Něco jiného
+Question or comment	Dotaz nebo připomínka
+Write your message…	Napište svou zprávu…
+At least %d characters	Alespoň %d znaků
+Your e-mail (optional, if you would like a reply)	Váš e-mail (nepovinné, pokud chcete odpověď)
+Attach a screenshot	Přiložit snímek obrazovky
+Take Again	Pořídit znovu
+The screenshot could not be taken.	Snímek obrazovky se nepodařilo pořídit.
+Attach system information	Přiložit informace o systému
+LuxOS and hardware versions and recent error messages. No personal files, passwords or e-mail addresses.	Verze LuxOS a hardwaru a poslední chybová hlášení. Žádné osobní soubory, hesla ani e-mailové adresy.
+Show what will be sent	Zobrazit, co se odešle
+Collecting…	Shromažďování…
+Send	Odeslat
+Sending…	Odesílání…
+Try Again	Zkusit znovu
+%d saved report(s) from earlier have been sent. Thank you!	Odeslaná dříve uložená hlášení: %d. Děkujeme!
+LuxOS could not reach the server. Check the internet connection.	LuxOS se nemohl spojit se serverem. Zkontrolujte připojení k internetu.
+Sending failed (%s).	Odeslání se nezdařilo (%s).
+You have sent many reports in a short time. Please try again later.	Během krátké doby jste odeslali mnoho hlášení. Zkuste to prosím později.
+The message must have 10 to 8000 characters.	Zpráva musí mít 10 až 8000 znaků.
+The e-mail address does not look valid.	E-mailová adresa nevypadá platně.
+The report is too large. Try it without the screenshot.	Hlášení je příliš velké. Zkuste ho odeslat bez snímku obrazovky.
+The screenshot could not be accepted. Try it without the screenshot.	Snímek obrazovky nebyl přijat. Zkuste hlášení odeslat bez něj.
+Saved for later	Uloženo na později
+You are offline. The report will be sent automatically the next time you open Feedback with an internet connection.	Nejste připojeni k internetu. Hlášení se odešle automaticky, až příště otevřete Zpětnou vazbu s připojením k internetu.
+Thank you for your feedback!	Děkujeme za zpětnou vazbu!
+Your report has been delivered to the author of LuxOS. Every report helps make LuxOS better.	Vaše hlášení bylo doručeno autorovi LuxOS. Každé hlášení pomáhá LuxOS zlepšovat.
+Report ID: %s	ID hlášení: %s
+Send Another	Odeslat další
+Send Feedback…	Odeslat zpětnou vazbu…
+Nothing to send: give files or --text	Není co odeslat: zadejte soubory nebo --text
+Send files securely to nearby LuxOS computers and devices with LocalSend.	Bezpečné posílání souborů na počítače LuxOS a zařízení s LocalSend v okolí.
+send to a LocalSend device (phone, Windows, …)	poslat na zařízení s LocalSend (telefon, Windows, …)
+send a text message	poslat textovou zprávu
+PIN required by the receiver (LocalSend)	PIN požadovaný příjemcem (LocalSend)
+who can send (everyone always asks first)	kdo smí posílat (u everyone se vždy nejdřív zeptá)
+with --mode everyone: only for this many minutes (max. 10)	s --mode everyone: jen na tolik minut (max. 10)
+LocalSend port (default 53317)	port LocalSend (výchozí 53317)
+do not receive from LocalSend apps	nepřijímat z aplikací LocalSend
+no LocalSend multicast discovery	bez hledání LocalSend přes multicast
+require this PIN from LocalSend senders (empty = no PIN)	vyžadovat tento PIN od odesílatelů LocalSend (prázdný = bez PINu)
+also scan the local network (LocalSend devices without multicast)	prohledat i místní síť (zařízení LocalSend bez multicastu)
+with everyone: only for this many minutes (max. 10)	s everyone: jen na tolik minut (max. 10)
+Wrong PIN.	Špatný PIN.
+%s requires a PIN: 	%s vyžaduje PIN: 
+LocalSend: port %d, fingerprint %s	LocalSend: port %d, otisk %s
+unencrypted - not supported	nešifrované – nepodporováno
+No LocalSend device answers at %s	Na adrese %s neodpovídá žádné zařízení LocalSend
+%s is a LuxOS computer - using the LuxDrop protocol	%s je počítač LuxOS – použije se protokol LuxDrop
+Message from %s:	Zpráva od %s:
+Sent with LocalSend from a %s device	Odesláno přes LocalSend ze zařízení typu %s
+LocalSend receiving is not available: port %d is in use (%s)	Příjem z LocalSend není dostupný: port %d je obsazený (%s)
+LocalSend receiving is not available (python-pyopenssl is missing)	Příjem z LocalSend není dostupný (chybí python-pyopenssl)
+identity not verified (old LocalSend version)	totožnost neověřena (stará verze LocalSend)
+LocalSend devices cannot find this computer automatically (%s)	Zařízení LocalSend tento počítač automaticky nenajdou (%s)
+Phone or tablet	Telefon nebo tablet
+Web browser	Webový prohlížeč
+Copy	Kopírovat
+Message	Zpráva
+PIN required	Vyžadován PIN
+The identity of this device cannot be verified (old LocalSend version). Accept only if you expect these files.	Totožnost tohoto zařízení nelze ověřit (stará verze LocalSend). Přijměte jen soubory, které očekáváte.
+Trust this device (save its files without asking next time)	Důvěřovat tomuto zařízení (příště ukládat jeho soubory bez ptaní)
+Message from “%s”	Zpráva od „%s“
+“%s” requires a PIN to receive files.	„%s“ vyžaduje pro příjem souborů PIN.
+Everyone nearby	Všichni v okolí
+Receiving	Přijímání
+Receive	Příjem
+Ready to receive	Připraveno k příjmu
+Who can send	Kdo může posílat
+Every transfer from other devices must be accepted.	Každý přenos z jiných zařízení je nutné potvrdit.
+Quick save	Rychlé uložení
+Save files from trusted devices without asking.	Ukládat soubory z důvěryhodných zařízení bez ptaní.
+Recently received	Nedávno přijaté
+Open folder	Otevřít složku
+Selection	Výběr
+File	Soubor
+Folder	Složka
+Paste	Vložit
+Refresh	Obnovit
+Scan the local network	Prohledat místní síť
+The clipboard is empty.	Schránka je prázdná.
+This LocalSend device has encryption turned off. Turn on “Encryption” in LocalSend settings to send files to it.	Toto zařízení LocalSend má vypnuté šifrování. Pro posílání souborů zapněte v nastavení LocalSend „Šifrování“.
+Scanning the local network for LocalSend devices…	Hledám zařízení LocalSend v místní síti…
+LocalSend app (port %d)	Aplikace LocalSend (port %d)
+LuxOS computer (port %d)	Počítač LuxOS (port %d)
+Files (%d)	Soubory (%d)
+Received from %s	Přijato od %s
+Save to	Ukládat do
+Requests then appear as notifications.	Žádosti se pak zobrazí jako oznámení.
+Work with LocalSend apps	Spolupráce s aplikacemi LocalSend
+Phones, tablets and computers with the LocalSend app. Uses port 53317.	Telefony, tablety a počítače s aplikací LocalSend. Používá port 53317.
+No PIN	Bez PINu
+LocalSend devices must enter this PIN before they can send.	Zařízení LocalSend musí před odesláním zadat tento PIN.
+Trusted devices can use Quick save. Remove a device if it was lost or reinstalled.	Důvěryhodná zařízení mohou využít rychlé uložení. Odeberte zařízení, které se ztratilo nebo bylo přeinstalováno.
+Security	Zabezpečení
+All transfers are encrypted (TLS). LuxOS computers verify each other with a 6-digit code; LocalSend devices are identified by their certificate.	Všechny přenosy jsou šifrované (TLS). Počítače LuxOS se navzájem ověřují šesticiferným kódem, zařízení LocalSend se poznají podle certifikátu.
+Visible to LuxOS computers and LocalSend apps nearby.	Viditelné pro počítače LuxOS a aplikace LocalSend v okolí.
+Choose what to send or drop files here, then tap a device.	Vyberte, co chcete odeslat, nebo sem přetáhněte soubory, a pak klepněte na zařízení.
+Looking for devices… Open LuxDrop or LocalSend on the other device and make sure it is on the same network.	Hledám zařízení… Otevřete LuxDrop nebo LocalSend na druhém zařízení a ověřte, že je ve stejné síti.
+Unencrypted	Nešifrované
+IP address of the other device, e.g. 192.168.1.20	IP adresa druhého zařízení, např. 192.168.1.20
+“%s” presented a different key than expected. Nothing was sent – someone may be impersonating it. If it was reinstalled, remove it in Settings and try again.	„%s“ předložilo jiný klíč, než se čekalo. Nic nebylo odesláno – někdo se za něj může vydávat. Pokud bylo zařízení přeinstalováno, odeberte ho v Nastavení a zkuste to znovu.
+Key fingerprint: %s	Otisk klíče: %s
+Receiving is turned off. Other devices cannot see this computer.	Příjem je vypnutý. Ostatní zařízení tento počítač nevidí.
+%d characters	%d znaků
+Cannot receive from LuxOS computers: port %d is in use (%s).	Nelze přijímat z počítačů LuxOS: port %d je obsazený (%s).
+No device answers at %s.	Na adrese %s neodpovídá žádné zařízení.
+Cannot receive from LocalSend apps: port %d is in use. Is LocalSend running on this computer?	Nelze přijímat z aplikací LocalSend: port %d je obsazený. Neběží na tomto počítači LocalSend?
+LocalSend compatibility needs the python-pyopenssl package.	Kompatibilita s LocalSend vyžaduje balíček python-pyopenssl.
+%d:%02d left	zbývá %d:%02d
+Nearby LuxOS computers cannot be found because avahi-daemon is not running.	Počítače LuxOS v okolí nelze najít, protože neběží avahi-daemon.
+Automatic discovery of LocalSend devices is not available (%s). Use “Scan the local network”.	Automatické hledání zařízení LocalSend není k dispozici (%s). Použijte „Prohledat místní síť“.
+LuxDrop: message from %s	LuxDrop: zpráva od %s
+%s remaining	zbývá %s
+%s until full	%s do nabití
+# LuxOS 2026-10-21: instalator - sablony softwaru
+Software	Software
+Choose apps to preinstall (Space selects, Enter confirms). Select nothing for only the essentials.	Vyberte aplikace k předinstalaci (mezerník vybírá, Enter potvrdí). Bez výběru se nainstaluje jen základ.
+What will you use LuxOS for?	K čemu budete LuxOS používat?
+Unknown software template %s - skipped.	Neznámá šablona softwaru %s – přeskočeno.
+Only the essentials	Jen základ
+Package %s is not available - skipped.	Balíček %s není k dispozici – přeskočeno.
+Installing additional software	Instalace dalšího softwaru
+Enabled the multilib repository.	Zapnut repozitář multilib.
+Additional software was skipped. You can install it later in the LuxOS Store.	Další software byl přeskočen. Můžete ho nainstalovat později v Obchodě LuxOS.
+Installing the apps one by one…	Instaluji aplikace po jedné…
+Some apps could not be installed: %s. You can install them later in the LuxOS Store.	Některé aplikace se nepodařilo nainstalovat: %s. Můžete je nainstalovat později v Obchodě LuxOS.
+Everyday	Každodenní použití
+Office suite for documents, spreadsheets and presentations, an e-mail client and a calculator.	Kancelářský balík pro dokumenty, tabulky a prezentace, e-mailový klient a kalkulačka.
+Programming	Programování
+A code editor, Git, compilers, Python and Node.js for software development.	Editor kódu, Git, kompilátory, Python a Node.js pro vývoj softwaru.
+Video & Photo	Video a foto
+Edit videos, photos and graphics, record the screen and work with audio.	Úprava videí, fotek a grafiky, nahrávání obrazovky a práce se zvukem.
+Gaming	Hry
+Steam with Proton for Windows games, GameMode for better performance and the MangoHud overlay.	Steam s Protonem pro hry z Windows, GameMode pro vyšší výkon a překryv MangoHud.
+Security & Networking	Bezpečnost a sítě
+Network analysis and system hardening: Nmap, Wireshark, firewall settings, a security audit and a password manager.	Analýza sítě a zabezpečení systému: Nmap, Wireshark, nastavení firewallu, bezpečnostní audit a správce hesel.
+Choose your software	Vyberte software
+Pick ready-made app sets to install with LuxOS. You can combine several or skip this. Apps can be added or removed later in the LuxOS Store.	Vyberte hotové sady aplikací, které se nainstalují s LuxOS. Můžete jich zkombinovat několik, nebo krok přeskočit. Aplikace lze později přidat či odebrat v Obchodě LuxOS.
+Web browser, files, media player, text editor and LuxAI - nothing extra.	Webový prohlížeč, soubory, přehrávač médií, textový editor a LuxAI – nic navíc.
+Additional download: about %s	Ke stažení navíc: asi %s
+about %s to download	asi %s ke stažení
+# lux - spravce baliku (libalpm)
+1 package	1 balík
+%d packages	%d balíků
+%d packages|few	%d balíky
+%s download	%s ke stažení
+%s disk	%s na disku
+Install %s?	Nainstalovat %s?
+Upgrade %s?	Aktualizovat %s?
+Reinstall %s?	Znovu nainstalovat %s?
+Download %s?	Stáhnout %s?
+Installed %s	Nainstalováno: %s
+Upgraded %s	Aktualizováno: %s
+Reinstalled %s	Znovu nainstalováno: %s
+Removed %s	Odebráno: %s
+Downloaded %s	Staženo: %s
++%d deps	+%d závislostí
+in %s	za %s
++%d more	+%d dalších
+Refreshing	Obnovuji
+Downloading	Stahuji
+Verifying	Ověřuji
+Installing	Instaluji
+Removing	Odebírám
+Checking…	Kontroluji…
+Already installed: %s	Už nainstalováno: %s
+Also removes: %s	Odebere také: %s
+Data Saver is on - this downloads %s.	Spořič dat je zapnutý – stáhne se %s.
+Confirmation is needed: run the command in a terminal or add -y.	Je potřeba potvrzení: spusťte příkaz v terminálu nebo přidejte -y.
+The package database is locked: another package manager is running, or a previous one crashed. If nothing else is running: lux fix	Databáze balíků je zamčená: běží jiný správce balíků, nebo předchozí spadl. Pokud nic jiného neběží: lux fix
+This needs administrator rights.	K tomu jsou potřeba práva správce.
+This needs administrator rights (sudo or pkexec).	K tomu jsou potřeba práva správce (sudo nebo pkexec).
+Not enough free disk space. Free some space (lux clean) and try again.	Na disku není dost místa. Uvolněte místo (lux clean) a zkuste to znovu.
+Not enough free disk space.	Na disku není dost místa.
+Some files of the new packages already exist on the system (file conflict).	Některé soubory nových balíků už v systému existují (konflikt souborů).
+The selected packages conflict with installed packages.	Vybrané balíky jsou v konfliktu s nainstalovanými.
+Dependencies can not be satisfied: %s	Závislosti nelze splnit: %s
+Dependencies can not be satisfied.	Závislosti nelze splnit.
+A downloaded package is damaged. Try again; if it repeats, run: lux clean	Stažený balík je poškozený. Zkuste to znovu; když se to opakuje, spusťte: lux clean
+A package signature could not be verified. Repair the signing keys with: lux fix	Podpis balíku se nepodařilo ověřit. Opravte klíče příkazem: lux fix
+A package signature could not be verified. Run in Terminal: lux fix	Podpis balíku se nepodařilo ověřit. Spusťte v Terminálu: lux fix
+Package not found.	Balík nebyl nalezen.
+The package operation failed.	Operace s balíky se nezdařila.
+Details: run the command again with --verbose	Podrobnosti: spusťte příkaz znovu s --verbose
+Replace a package with its successor?	Nahradit balík jeho nástupcem?
+Remove a conflicting package?	Odebrat konfliktní balík?
+Delete the damaged downloaded package?	Smazat poškozený stažený balík?
+Import the missing signing key?	Importovat chybějící podpisový klíč?
+Install a package from IgnorePkg anyway?	Přesto nainstalovat balík z IgnorePkg?
+These packages are essential for the system: %s	Tyto balíky jsou pro systém nezbytné: %s
+Remove them anyway?	Přesto je odebrat?
+New config files to review: %d (run: pacdiff)	Nové konfigurační soubory ke kontrole: %d (spusťte: pacdiff)
+Stopping after the current package…	Zastavím po dokončení aktuálního balíku…
+Installing from a URL is not supported, download the file first: %s	Instalace z URL není podporovaná, nejdřív soubor stáhněte: %s
+Cannot read package file %s	Soubor balíku %s nelze přečíst
+Package '%s' is not installed	Balík '%s' není nainstalovaný
+%s %s is not in the repositories or the package cache	%s %s není v repozitářích ani v mezipaměti balíků
+System packages are up to date	Systémové balíky jsou aktuální
+Updating signing keys	Aktualizuji podpisové klíče
+installed	nainstalováno
+not in repositories (AUR or local)	není v repozitářích (AUR nebo místní)
+Description	Popis
+Repository	Repozitář
+URL	URL
+License	Licence
+Groups	Skupiny
+Provides	Poskytuje
+Depends on	Závisí na
+Optional deps	Volitelné závislosti
+Conflicts with	V konfliktu s
+Replaces	Nahrazuje
+Required by	Vyžadováno balíky
+Installed size	Velikost po instalaci
+Download size	Velikost ke stažení
+Install reason	Důvod instalace
+explicitly installed	nainstalováno výslovně
+as a dependency	jako závislost
+Packager	Sestavil
+Build date	Datum sestavení
+No package owns %s	Soubor %s nepatří žádnému balíku
+is owned by	patří balíku
+Usage: lux files <package>	Použití: lux files <balík>
+Usage: lux owns <file>	Použití: lux owns <soubor>
+Usage: lux reinstall <package...>	Použití: lux reinstall <balík...>
+Checking the package database	Kontroluji databázi balíků
+Another package manager is running (%s) - wait until it finishes.	Běží jiný správce balíků (%s) – počkejte, až skončí.
+The package database is locked, but no package manager is running. Remove the stale lock?	Databáze balíků je zamčená, ale žádný správce balíků neběží. Odstranit starý zámek?
+Removed the stale database lock	Starý zámek databáze odstraněn
+The package database is not locked	Databáze balíků není zamčená
+Repairing the package signing keys	Opravuji podpisové klíče balíků
+Could not create the signing keyring	Klíčenku pro podpisy se nepodařilo vytvořit
+Could not load the signing keys	Podpisové klíče se nepodařilo načíst
+Signing keys loaded	Podpisové klíče načteny
+The system clock is not synchronized, signature checks can fail. Turn it on: timedatectl set-ntp true	Systémové hodiny nejsou synchronizované, ověření podpisů může selhat. Zapněte: timedatectl set-ntp true
+Package manager repaired	Správce balíků opraven
+list available updates	vypíše dostupné aktualizace
+list LuxOS (.lux) or AUR packages	vypíše balíky LuxOS (.lux) nebo z AUR
+install the same version again	znovu nainstaluje stejnou verzi
+remove dependencies nothing needs any more	odebere závislosti, které už nic nepotřebuje
+repair a locked database and the signing keys	opraví zamčenou databázi a podpisové klíče
+show all details (and raw errors)	zobrazí všechny podrobnosti (i původní chyby)
+pacman stays available for advanced use; lux and pacman share the same package database.	pacman zůstává k dispozici pro pokročilé; lux a pacman sdílejí stejnou databázi balíků.
+Another app is installing software right now. Try it again in a moment.	Jiná aplikace právě instaluje software. Zkuste to za chvíli znovu.
+The app conflicts with files of another package.	Aplikace je v konfliktu se soubory jiného balíku.
+The app conflicts with an installed package.	Aplikace je v konfliktu s nainstalovaným balíkem.
+Some required packages are not available.	Některé potřebné balíky nejsou k dispozici.
+The app is no longer available in the repository.	Aplikace už v repozitáři není.
+Camera	Kamera
+Photo	Fotka
+Video	Video
+Take Photo	Vyfotit
+Start recording	Spustit nahrávání
+Stop recording	Zastavit nahrávání
+Mirror preview	Zrcadlit náhled
+Choose camera	Vybrat kameru
+Open last capture	Otevřít poslední snímek
+Take the picture after 3 seconds	Vyfotit po 3 sekundách
+Starting the camera…	Spouštím kameru…
+No camera found	Nenalezena žádná kamera
+Connect a webcam, or check that the built-in camera is turned on. Some laptops have a camera switch, a privacy shutter or a key with a camera symbol.	Připojte webkameru nebo zkontrolujte, že je vestavěná kamera zapnutá. Některé notebooky mají vypínač kamery, krytku nebo klávesu se symbolem kamery.
+The camera is being used by another app	Kameru používá jiná aplikace
+Close the other app that uses the camera (a video call, a browser tab…) and try again.	Zavřete jinou aplikaci, která kameru používá (videohovor, panel prohlížeče…), a zkuste to znovu.
+Camera access is not allowed	Přístup ke kameře není povolen
+Your user account is not allowed to use the camera. Log out and log in again; if that does not help, add yourself to the video group and restart:	Váš uživatelský účet nemá oprávnění používat kameru. Odhlaste se a znovu přihlaste; pokud to nepomůže, přidejte se do skupiny video a restartujte počítač:
+The camera could not be started	Kameru se nepodařilo spustit
+The GStreamer plugin for cameras (gst-plugins-good) is missing.	Chybí plugin GStreamer pro kamery (gst-plugins-good).
+The photo could not be taken.	Fotku se nepodařilo pořídit.
+The photo could not be saved: %s	Fotku se nepodařilo uložit: %s
+The video could not be saved: %s	Video se nepodařilo uložit: %s
+No video encoder is installed (gst-plugins-good).	Není nainstalován žádný kodér videa (gst-plugins-good).
+Unlock Safe	Odemknout Trezor
+The Safe is locked. Files cannot be saved here until you unlock it.	Trezor je zamčený. Dokud ho neodemknete, nelze sem nic uložit.
+Could not protect the locked Safe folder (%s).	Zamčenou složku Trezoru se nepodařilo ochránit (%s).
+Unencrypted files found	Nalezeny nešifrované soubory
+Files saved in %s while the Safe was locked were not encrypted. They were moved to %s.	Soubory uložené do %s, když byl Trezor zamčený, nebyly zašifrované. Byly přesunuty do %s.
+Import them into the Safe? The unencrypted copies will then be deleted.	Přesunout je do Trezoru? Nešifrované kopie se pak smažou.
+Keep in Home Folder	Ponechat v domovské složce
+Import into Safe	Přesunout do Trezoru
+The files were imported into the Safe.	Soubory byly přesunuty do Trezoru.
+Could not import the files (%s).	Soubory se nepodařilo přesunout (%s).
+These apps keep files in the Safe open: %s. Close them and try again.	Tyto aplikace mají otevřené soubory v Trezoru: %s. Zavřete je a zkuste to znovu.
+The Safe could not be locked	Trezor se nepodařilo zamknout
+LuxOS Tour	Prohlídka LuxOS
+Skip Tour	Přeskočit prohlídku
+Get Started	Začít
+Show on Screen	Ukázat na obrazovce
+Open Control Center	Otevřít Ovládací centrum
+Open Launchpad	Otevřít Launchpad
+Open Search	Otevřít hledání
+Open Files	Otevřít Soubory
+Open LuxOS Store	Otevřít Obchod LuxOS
+Open Settings	Otevřít Nastavení
+Open LuxDrop	Otevřít LuxDrop
+Notifications	Oznámení
+System menu	Systémová nabídka
+App menus	Nabídky aplikace
+Wi-Fi, sound, battery	Wi-Fi, zvuk, baterie
+82 % · 3:12 h left	82 % · zbývá 3:12 h
+● = app is running	● = aplikace běží
+How do I connect a printer?	Jak připojím tiskárnu?
+Space	Mezerník
+Home	Domů
+Documents	Dokumenty
+Downloads	Stažené
+Music	Hudba
+Videos	Videa
+Encrypted	Šifrováno
+works with LocalSend	funguje s LocalSend
+plug in and print	připojte a tiskněte
+Edit	Úpravy
+View	Zobrazení
+Go	Přejít
+The Menu Bar	Horní lišta
+The Dock	Dock
+Launchpad and Search	Launchpad a hledání
+Files and Safe	Soubory a Trezor
+Installing Apps	Instalace aplikací
+Light, Dark or Auto	Světlý, tmavý, nebo automaticky
+Share and Print	Sdílení a tisk
+Help and Shortcuts	Pomoc a zkratky
+This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Tato krátká prohlídka vám ukáže, kde co najdete. Zabere asi minutu – kdykoli ji můžete přeskočit a znovu ji otevřít z Launchpadu jako Prohlídka LuxOS.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Logo LuxOS otevírá systémovou nabídku s položkami O tomto počítači, Nastavení, uspání a vypnutí. Vedle něj jsou nabídky aktivní aplikace. Vpravo: Wi-Fi, zvuk, baterie se zbývajícím časem, Ovládací centrum pro rychlé nastavení, oznámení a kalendář.
+Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	Oblíbené aplikace máte dole na obrazovce. Kliknutím na ikonu aplikaci otevřete – tečka pod ní znamená, že aplikace běží. Aplikace přetáhněte z Launchpadu do Docku, přetažením ven je odeberete.
+Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	Super + A otevře Launchpad se všemi aplikacemi. Super + mezerník hledá aplikace, soubory a okna. Napište místo toho otázku a odpoví vám LuxAI – Ctrl + Enter se vždy zeptá LuxAI.
+Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	Soubory (Super + E) uchovávají vaše dokumenty, stažené soubory a obrázky. Trezor je šifrovaná složka pro soukromé věci – sám se zamkne, když se odhlásíte, zamknete obrazovku nebo se počítač uspí.
+LuxOS Store offers apps sorted into categories with one-click installs and updates. In the Terminal (Super + T) the lux command does the same: lux install, lux search, lux update.	Obchod LuxOS nabízí aplikace roztříděné do kategorií s instalací a aktualizacemi na jedno kliknutí. V Terminálu (Super + T) totéž umí příkaz lux: lux install, lux search, lux update.
+Choose how LuxOS looks. Auto switches between light and dark at sunrise and sunset. Wallpaper, Dock and much more are in Settings (Super + ,).	Vyberte si vzhled LuxOS. Automaticky přepíná mezi světlým a tmavým při východu a západu slunce. Tapeta, Dock a mnohem víc jsou v Nastavení (Super + ,).
+LuxDrop sends files to computers and phones nearby – it also works with the LocalSend app. Printers & Scanners finds devices on your network or USB by itself: just plug in and print.	LuxDrop posílá soubory do počítačů a telefonů v okolí – funguje i s aplikací LocalSend. Tiskárny a skenery samy najdou zařízení v síti nebo na USB: stačí připojit a tisknout.
+Found a bug or have an idea? Feedback sends it straight to the author of LuxOS. All keyboard shortcuts are listed in Keyboard Shortcuts. Enjoy LuxOS!	Našli jste chybu nebo máte nápad? Zpětná vazba ji pošle přímo autorovi LuxOS. Všechny klávesové zkratky najdete v Klávesových zkratkách. Užijte si LuxOS!
+LuxOS uses lux to manage software.	LuxOS spravuje software pomocí lux.
+All lux commands: %s	Všechny příkazy lux: %s
+Experts can still run pacman directly: %s	Pokročilí mohou pacman dál spustit přímo: %s
+The package manager core is missing (%s). Repair it with: %s	Chybí jádro správce balíků (%s). Opravíte ho příkazem: %s
+pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman je jen pro pokročilé (LUX_ALLOW_PACMAN=1 pacman …); lux a pacman sdílejí stejnou databázi balíků.
+The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	Jádro správce balíků %s je starší než pacman v Arch Linuxu %s (aktualizace LuxOS bude následovat)
+You manage the system yourself with lux.	Systém spravujete sami pomocí lux.
+# Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
+Layout line %s is not valid.	Řádek rozložení %s není platný.
+Layout line %s has an invalid id.	Řádek rozložení %s má neplatné id.
+The id %s is used twice in the layout.	Id %s je v rozložení použito dvakrát.
+The layout refers to %s, which does not exist.	Rozložení odkazuje na %s, které neexistuje.
+%s cannot be used here.	%s zde nelze použít.
+%s is used for two things at once.	%s je použito pro dvě věci najednou.
+Invalid device %s.	Neplatné zařízení %s.
+The device %s is listed twice.	Zařízení %s je uvedeno dvakrát.
+Invalid size for %s.	Neplatná velikost pro %s.
+Only one volume on %s can use the remaining space.	Zbytek místa na %s může použít jen jeden svazek.
+Invalid partition type for %s.	Neplatný typ oddílu pro %s.
+Invalid name for %s.	Neplatný název pro %s.
+The name %s is used twice.	Název %s je použit dvakrát.
+%s is marked as existing but sits on a new volume.	%s je označeno jako existující, ale leží na novém svazku.
+The volume group %s has no physical volumes.	Skupina svazků %s nemá žádné fyzické svazky.
+%s is on a disk that will be erased.	%s je na disku, který bude smazán.
+%s is not a valid mount point.	%s není platný přípojný bod.
+%s cannot be a separate partition.	%s nemůže být samostatný oddíl.
+The mount point %s is used twice.	Přípojný bod %s je použit dvakrát.
+Unsupported file system for %s.	Nepodporovaný souborový systém pro %s.
+The root file system (/) must be formatted.	Kořenový souborový systém (/) musí být naformátován.
+Choose a volume for the root file system (/).	Vyberte svazek pro kořenový souborový systém (/).
+An EFI system partition (FAT32, at least 300 MB) mounted at /boot or /efi is needed.	Je potřeba systémový oddíl EFI (FAT32, alespoň 300 MB) připojený v /boot nebo /efi.
+The EFI system partition must be a plain partition (not encrypted, not LVM).	Systémový oddíl EFI musí být obyčejný oddíl (ne šifrovaný, ne LVM).
+The partition mounted at /boot or /efi must be an EFI system partition.	Oddíl připojený v /boot nebo /efi musí být systémový oddíl EFI.
+The EFI system partition must use FAT32.	Systémový oddíl EFI musí používat FAT32.
+The EFI system partition must have at least 300 MB.	Systémový oddíl EFI musí mít alespoň 300 MB.
+With the EFI partition at /boot, there cannot be another /boot. Mount the EFI partition at /efi instead.	Když je oddíl EFI v /boot, nemůže být jiný /boot. Připojte oddíl EFI místo toho do /efi.
+The boot loader (GRUB) cannot open encrypted volumes: add an unencrypted /boot partition.	Zavaděč (GRUB) neumí otevřít šifrované svazky: přidejte nešifrovaný oddíl /boot.
+A BIOS boot partition (1 MB) is needed to start from this disk.	Ke spuštění z tohoto disku je potřeba oddíl BIOS boot (1 MB).
+The root file system (/) needs at least 8 GB.	Kořenový souborový systém (/) potřebuje alespoň 8 GB.
+The root file system (/) has less than 20 GB; apps may not fit.	Kořenový souborový systém (/) má méně než 20 GB; aplikace se nemusí vejít.
+/boot needs at least 300 MB.	/boot potřebuje alespoň 300 MB.
+/ and %s are not encrypted the same way: files in the unencrypted one are not protected.	/ a %s nejsou šifrované stejně: soubory v nešifrovaném nejsou chráněné.
+The swap is not encrypted although / is: memory contents can leak to the disk.	Swap není šifrovaný, i když / je: obsah paměti může uniknout na disk.
+Enter a passphrase for the encrypted volume %s.	Zadejte heslo pro šifrovaný svazek %s.
+%s is created but not used.	%s se vytvoří, ale nepoužije.
+%s does not exist.	%s neexistuje.
+%s does not use a GPT partition table.	%s nepoužívá tabulku oddílů GPT.
+%s is in use (mounted). Unmount it first.	%s se používá (je připojeno). Nejdřív ho odpojte.
+%s is not an encrypted (LUKS) volume.	%s není šifrovaný svazek (LUKS).
+The passphrase for %s is wrong.	Heslo pro %s je špatné.
+A volume group named %s already exists.	Skupina svazků %s už existuje.
+The volume group %s was not found.	Skupina svazků %s nebyla nalezena.
+The logical volume %s was not found.	Logický svazek %s nebyl nalezen.
+The name %s is already used by an open volume.	Název %s už používá otevřený svazek.
+%s cannot be resized (only ext4, btrfs and NTFS).	Velikost %s nelze změnit (jen ext4, btrfs a NTFS).
+The kept EFI system partition %s is not FAT32.	Ponechaný systémový oddíl EFI %s není FAT32.
+The EFI system partition %s is smaller than 300 MB.	Systémový oddíl EFI %s je menší než 300 MB.
+ERASE the whole disk %s	SMAZAT celý disk %s
+DELETE logical volume %s	SMAZAT logický svazek %s
+DELETE partition %s	SMAZAT oddíl %s
+Resize %s to %s	Změnit velikost %s na %s
+ERASE %s (new encrypted volume)	SMAZAT %s (nový šifrovaný svazek)
+ERASE %s (new LVM physical volume)	SMAZAT %s (nový fyzický svazek LVM)
+FORMAT %s	NAFORMÁTOVAT %s
+ERASE logical volume %s	SMAZAT logický svazek %s
+FORMAT logical volume %s	NAFORMÁTOVAT logický svazek %s
+keep data	ponechat data
+Could not read partition %s.	Oddíl %s nelze přečíst.
+Resizing %s to %s	Měním velikost %s na %s
+The file system on %s has errors.	Souborový systém na %s obsahuje chyby.
+%s cannot be shrunk that much.	%s nelze zmenšit tolik.
+Encrypting %s	Šifruji %s
+Creating volume group %s	Vytvářím skupinu svazků %s
+Not enough free space on %s.	Na %s není dost volného místa.
+Preparing disks	Příprava disků
+Encrypting volumes	Šifrování svazků
+Setting up LVM	Nastavení LVM
+Formatting %s as %s (%s)	Formátuji %s jako %s (%s)
+Advanced: manual partitioning from a layout file (LVM, encryption)	Pokročilé: ruční rozdělení podle souboru s rozložením (LVM, šifrování)
+manual partitioning	ruční rozdělení
+Partitions:	Oddíly:
+Will be erased or changed:	Bude smazáno nebo změněno:
+Cannot read %s	Nelze přečíst %s
+DISK_MODE=layout needs LAYOUT or LAYOUT_FILE	DISK_MODE=layout potřebuje LAYOUT nebo LAYOUT_FILE
+Warning: %s	Varování: %s
+Path to the partition layout file (LAYOUT format)	Cesta k souboru s rozložením oddílů (formát LAYOUT)
+Invalid DISK_MODE (use erase, freespace, layout or manual)	Neplatný DISK_MODE (použijte erase, freespace, layout nebo manual)
+Manual partitioning (advanced)	Ruční rozdělení (pokročilé)
+Choose partitions yourself: separate /home, /var and other directories, LVM and encryption (LUKS2), keep existing partitions.	Oddíly si zvolte sami: samostatné /home, /var a další adresáře, LVM a šifrování (LUKS2), ponechání existujících oddílů.
+You set up the partitions in the next step. Nothing is changed before you confirm the summary.	Oddíly nastavíte v dalším kroku. Nic se nezmění, dokud nepotvrdíte souhrn.
+Manual partitioning	Ruční rozdělení
+Choose where each part of LuxOS goes. Nothing is written to the disks before you confirm the summary.	Zvolte, kam přijde která část LuxOS. Na disky se nic nezapíše, dokud nepotvrdíte souhrn.
+No disks found.	Nebyly nalezeny žádné disky.
+Quick setup on	Rychlé nastavení na
+Encrypted LVM (/, /home, swap)	Šifrované LVM (/, /home, swap)
+Encrypted LVM with separate /var and /tmp	Šifrované LVM se samostatným /var a /tmp
+Erases the chosen disk in the plan; you can still change everything.	V plánu smaže zvolený disk; vše můžete dál upravit.
+Locked - unlock to use	Zamčeno - pro použití odemkněte
+Encrypted (LUKS2)	Šifrováno (LUKS2)
+not used	nepoužito
+Encrypted volume	Šifrovaný svazek
+new partition table	nová tabulka oddílů
+erase	smazat
+Free space	Volné místo
+LVM volume group	Skupina svazků LVM
+new	nový
+create	vytvořit
+Contents	Obsah
+Mount point	Přípojný bod
+Add…	Přidat…
+Edit…	Upravit…
+Unlock…	Odemknout…
+Erase Disk	Smazat disk
+New Volume Group…	Nová skupina svazků…
+Undo All Changes	Vrátit všechny změny
+Encryption passphrase	Heslo pro šifrování
+Use the same passphrase for all encrypted volumes (one prompt at start)	Stejné heslo pro všechny šifrované svazky (jeden dotaz při startu)
+New partition	Nový oddíl
+will be deleted	bude smazán
+BIOS boot partition	Oddíl BIOS boot
+LVM physical volume	Fyzický svazek LVM
+LVM physical volume (%s)	Fyzický svazek LVM (%s)
+delete	smazat
+resize to %s	změnit na %s
+format	formátovat
+Keep	Ponechat
+Keep Partitions	Ponechat oddíly
+Delete %s?	Smazat %s?
+All data on it will be lost when you click Install.	Po kliknutí na Instalovat budou všechna data na něm ztracena.
+Erase %s?	Smazat %s?
+All partitions on this disk will be deleted when you click Install.	Po kliknutí na Instalovat budou všechny oddíly na tomto disku smazány.
+New Volume	Nový svazek
+Edit %s	Upravit %s
+Use all remaining space	Použít všechno zbývající místo
+Available: %s	K dispozici: %s
+Use as	Použít jako
+for example /data	například /data
+recommended	doporučeno
+File system	Souborový systém
+Format (erases the data on it)	Naformátovat (smaže data na něm)
+Encrypt (LUKS2)	Šifrovat (LUKS2)
+Passphrase for this volume	Heslo pro tento svazek
+Passphrase	Heslo
+Resize to	Změnit velikost na
+Shrinking keeps the data, but back up important files first.	Zmenšení data zachová, ale důležité soubory si předem zálohujte.
+The used space could not be checked.	Obsazené místo se nepodařilo zjistit.
+New Volume Group	Nová skupina svazků
+Create	Vytvořit
+LVM joins one or more partitions (or encrypted volumes) into a group, from which you create logical volumes for /, /home, swap and more.	LVM spojí jeden či více oddílů (nebo šifrovaných svazků) do skupiny, ze které vytvoříte logické svazky pro /, /home, swap a další.
+Existing data on the chosen volumes will be erased when you click Install.	Po kliknutí na Instalovat budou data na zvolených svazcích smazána.
+Unlock %s	Odemknout %s
+Enter the passphrase to see what is inside. Nothing is changed.	Zadejte heslo, abyste viděli obsah. Nic se nezmění.
+The passphrase is wrong.	Heslo je špatné.
+The layout is ready.	Rozložení je připravené.
+Partitions	Oddíly
+Will be erased or changed when you click Install:	Po kliknutí na Instalovat bude smazáno nebo změněno:
+I understand that the data listed above will be lost.	Rozumím, že výše uvedená data budou ztracena.
+Confirm that the listed data will be erased.	Potvrďte, že uvedená data budou smazána.
+There is not enough free space on %s.	Na %s není dost volného místa.
+The volume group %s does not have enough free space.	Skupina svazků %s nemá dost volného místa.
+Unlock %s first or choose another volume.	Nejdřív odemkněte %s, nebo zvolte jiný svazek.
+The passphrases do not match.	Hesla se neshodují.
+Do not use (for example for LVM)	Nepoužít (např. pro LVM)
+encrypted	šifrováno
+The disk %s is too small for this layout (it needs at least %s).	Disk %s je pro toto rozložení příliš malý (potřebuje alespoň %s).

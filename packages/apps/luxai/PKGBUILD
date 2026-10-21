@@ -4,7 +4,7 @@
 
 pkgname=luxai
 pkgver=1.0.0
-pkgrel=1
+pkgrel=6
 pkgdesc="LuxAI - AI assistant that can work with your computer (chat and agent mode)"
 arch=(any)
 url="https://lux-ai.cz"
@@ -15,7 +15,7 @@ optdepends=('libnotify: desktop notifications from the agent'
             'xclip: clipboard fallback outside GTK'
             'grim: screenshots on Wayland')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('e36d5e154aac387f6e19386b8c1986df39a4c994d0596e2e90a9de2c3a9f63b1')
+sha256sums=('1650e907dd39a458e8cda5e1329e50e49f1cb209ebc49dbb1fe7af150b77758a')
 
 package() {
     cd "$pkgname-$pkgver"
@@ -32,6 +32,10 @@ exec python3 /usr/lib/luxai/luxai/__main__.py "$@"
 SH
     chmod 755 "$pkgdir/usr/bin/luxai"
     install -Dm644 data/luxai.desktop "$pkgdir/usr/share/applications/luxai.desktop"
-    install -Dm644 data/luxai.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/luxai.svg"
+    install -Dm644 data/luxai.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/luxai.png"
+    local s
+    for s in 256 128 64 48 32 24 16; do
+        install -Dm644 "data/icons/luxai-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x$s/apps/luxai.png"
+    done
     install -Dm644 README.md "$pkgdir/usr/share/doc/luxai/README.md"
 }
