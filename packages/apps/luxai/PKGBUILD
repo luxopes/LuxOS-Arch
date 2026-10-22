@@ -4,18 +4,18 @@
 
 pkgname=luxai
 pkgver=1.0.0
-pkgrel=6
+pkgrel=9
 pkgdesc="LuxAI - AI assistant that can work with your computer (chat and agent mode)"
 arch=(any)
 url="https://lux-ai.cz"
 license=(custom)
-depends=(python python-gobject gtk3 xdotool wmctrl luxos-account luxos-i18n)
+depends=(python python-gobject gtk3 xdotool wmctrl luxos-account luxos-i18n luxos-docs)
 optdepends=('libnotify: desktop notifications from the agent'
             'xdg-utils: open links and files'
             'xclip: clipboard fallback outside GTK'
             'grim: screenshots on Wayland')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('1650e907dd39a458e8cda5e1329e50e49f1cb209ebc49dbb1fe7af150b77758a')
+sha256sums=('6cbd6e924199778675f6f70e65c511cc2e4470d98123f06c4481d8d84ceaf7d6')
 
 package() {
     cd "$pkgname-$pkgver"
