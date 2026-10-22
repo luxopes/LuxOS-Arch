@@ -511,6 +511,66 @@ class Transactions(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("@@RETRY 2", out)
 
+    # ---- zamcena databaze: cekani na jinou aktualizaci, opusteny zamek, presne hlasky ----
+    def _locked(self, procs, argv=("--machine", "sync")):
+        import tempfile
+        d = tempfile.mkdtemp(prefix="lux-lock-")
+        open(os.path.join(d, "db.lck"), "w").close()
+        old = lux_alpm.running_package_managers
+        lux_alpm.running_package_managers = lambda: procs
+        try:
+            rc, out, h = run(list(argv), prepare=lambda h: setattr(h, "dbpath", d))
+        finally:
+            lux_alpm.running_package_managers = old
+        return rc, out, os.path.exists(os.path.join(d, "db.lck"))
+
+    def test_stale_lock_removed(self):
+        rc, out, still = self._locked([])
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(still)
+
+    def test_running_update_waits_then_explains(self):
+        old = lux_alpm.LOCK_WAIT
+        lux_alpm.LOCK_WAIT = 0
+        try:
+            rc, out, still = self._locked(["LuxOS Care"], argv=("sync",))
+        finally:
+            lux_alpm.LOCK_WAIT = old
+        self.assertEqual(rc, 1)
+        self.assertTrue(still)                                   # cizi zamek se nemaze
+        self.assertIn("Another update is still running (LuxOS Care)", out)
+        self.assertNotIn("internet", out)
+
+    def test_unknown_refresh_error_is_not_network(self):
+        api = make_api()
+        orig = api.Handle.register_syncdb
+
+        def reg(self, name, sig):
+            db = orig(self, name, sig)
+            db.update_errors.extend(fake.error("unable to update database", 99, None) for _ in range(3))
+            return db
+        api.Handle.register_syncdb = reg
+        rc, out, _h = run(["sync"], api=api)
+        self.assertEqual(rc, 1)
+        self.assertIn("The package lists could not be refreshed: unable to update database", out)
+        self.assertNotIn("internet", out)
+
+    def test_running_package_managers_scan(self):
+        import tempfile
+        proc = tempfile.mkdtemp(prefix="lux-proc-")
+
+        def add(pid, comm, *argv):
+            os.makedirs(os.path.join(proc, str(pid)))
+            with open(os.path.join(proc, str(pid), "comm"), "w") as f:
+                f.write(comm + "\n")
+            with open(os.path.join(proc, str(pid), "cmdline"), "wb") as f:
+                f.write(b"\0".join(a.encode() for a in argv) + b"\0")
+        add(101, "python3", "/usr/bin/python3", "/usr/lib/luxos/luxos_care.py", "update")
+        add(102, "pacman", "pacman", "-Syu")
+        add(103, "python3", "python3", "/usr/bin/other.py")
+        add(os.getpid(), "python3", "python3", "/usr/lib/lux/lux_alpm.py")   # vlastni proces se nepocita
+        self.assertEqual(lux_alpm.running_package_managers(proc), ["LuxOS Care", "pacman"])
+
     def test_remove_recursive_and_holdpkg(self):
         def prep(h):
             pass
@@ -570,6 +630,107 @@ class Transactions(unittest.TestCase):
         rc = lux_alpm.main(["install", "htop"], api=api, conf=lux_alpm.PacmanConf(CONF), out=out, inp=Boom())
         self.assertEqual(rc, 130)
         self.assertTrue(api.Handle.last.transactions[-1].released)
+
+
+# ---- prechod luxos-pacman (LuxOS 0.9) -> lux-engine ---------------------------------------
+ENGINE_VER = "7.1.0.r9.g54d9411-3.1"
+
+
+def engine_world(h):
+    """Nainstalovany LuxOS 0.9 (luxos-pacman) a repozitar [luxos] s lux-engine (replaces luxos-pacman)."""
+    luxos = next(db for db in h.sync if db.name == "luxos")
+    luxos.add(fake.Package("lux-engine", ENGINE_VER, "Package engine of lux", depends=["glibc"],
+                           provides=["pacman=7.1.0.r9.g54d9411", "libalpm.so", "luxos-pacman=7.1.0.r9.g54d9411"],
+                           conflicts=["pacman", "luxos-pacman"], replaces=["pacman", "luxos-pacman"]))
+    luxos.add(fake.Package("lux", "0.3.0-9", "LuxOS package manager", depends=["lux-engine", "pyalpm"]))
+    loc = h.local
+    loc.pkgcache = [p for p in loc.pkgcache if p.name != "pacman"]
+    loc.add(fake.Package("luxos-pacman", ENGINE_VER, provides=["pacman=7.1.0.r9.g54d9411", "libalpm.so"],
+                         depends=["glibc"], files=["usr/bin/pacman", "usr/lib/lux/alpm/pacman"]))
+    loc.add(fake.Package("pyalpm", "0.11-1", depends=["pacman>=6"], reason=1))
+    loc.add(fake.Package("lux", "0.3.0-8", depends=["pacman", "pyalpm"]))
+    # stejna verze pacmanu je i v [core]: nesmi vratit Arch pacman misto lux-engine
+    core = next(db for db in h.sync if db.name == "core")
+    core.add(fake.Package("pacman", "7.1.0.r9.g54d9411-3", "package manager", replaces=[]))
+
+
+def engine_api():
+    api = make_api()
+    orig = api.Handle.register_syncdb
+
+    def register(self, name, sig):
+        db = orig(self, name, sig)
+        if name == "extra":           # posledni repozitar: world() uz probehl
+            engine_world(self)
+        return db
+    api.Handle.register_syncdb = register
+    return api
+
+
+class EngineReplacement(unittest.TestCase):
+    """Upgrade LuxOS 0.9: sysupgrade nahradi luxos-pacman balikem lux-engine (replaces). Overuje
+    obsluhu otazky na nahrazeni v lux; samotne nahrazeni tu simuluje fake_pyalpm podle libalpm."""
+
+    def test_update_replaces_luxos_pacman(self):
+        rc, out, h = run(["-y", "update"], api=engine_api())
+        self.assertEqual(rc, 0, out)
+        t = h.transactions[-1]
+        self.assertIn("luxos-pacman", [p.name for p in t.to_remove])
+        self.assertIn("lux-engine", [p.name for p in t.to_add])
+        self.assertIn("lux", [p.name for p in t.to_add])
+        self.assertNotIn("pacman", [p.name for p in t.to_add])
+        self.assertIsNone(h.local.get_pkg("luxos-pacman"))
+        self.assertEqual(h.local.get_pkg("lux-engine").version, ENGINE_VER)
+
+    def test_update_replaces_arch_pacman(self):
+        """System s pacmanem z Archu (bez luxos-pacman): lux-engine nahradi i balik pacman."""
+        api = make_api()
+        orig = api.Handle.register_syncdb
+
+        def register(self, name, sig):
+            db = orig(self, name, sig)
+            if name == "extra":
+                engine_world(self)
+                self.local.pkgcache = [p for p in self.local.pkgcache if p.name != "luxos-pacman"]
+                self.local.add(fake.Package("pacman", "7.1.0.r9.g54d9411-3", provides=["libalpm.so"]))
+            return db
+        api.Handle.register_syncdb = register
+        rc, out, h = run(["-y", "update"], api=api)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("pacman", [p.name for p in h.transactions[-1].to_remove])
+        self.assertIsNone(h.local.get_pkg("pacman"))
+        self.assertIsNotNone(h.local.get_pkg("lux-engine"))
+
+    def test_machine_mode_replaces_without_question(self):
+        rc, out, h = run(["--machine", "-y", "update"], api=engine_api())
+        self.assertEqual(rc, 0, out)
+        self.assertIsNotNone(h.local.get_pkg("lux-engine"))
+        self.assertIsNone(h.local.get_pkg("luxos-pacman"))
+
+    def test_interactive_asks_before_replacing(self):
+        rc, out, h = run(["update"], tty=True, answer="y\ny\n", api=engine_api())
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Replace a package with its successor?", strip(out))
+        self.assertIsNotNone(h.local.get_pkg("lux-engine"))
+
+    def test_hooks_get_engine_tools_on_path(self):
+        old = os.environ.get("PATH")
+        try:
+            os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/bin"    # jako po sudo
+            rc, out, h = run(["-y", "update"], api=engine_api())
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(h.transactions[-1].env_path,
+                             "/usr/lib/lux/alpm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin")
+        finally:
+            os.environ["PATH"] = old
+
+    def test_engine_path(self):
+        ep = lux_alpm.engine_path
+        self.assertEqual(ep("/usr/bin"), "/usr/lib/lux/alpm/bin:/usr/bin")
+        self.assertEqual(ep("/usr/lib/lux/alpm/bin:/usr/bin"), "/usr/lib/lux/alpm/bin:/usr/bin")
+        self.assertEqual(ep("/usr/bin:/usr/lib/lux/alpm/bin"), "/usr/lib/lux/alpm/bin:/usr/bin")
+        self.assertEqual(ep(""), "/usr/lib/lux/alpm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin")
+        self.assertEqual(ep(None), "/usr/lib/lux/alpm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin")
 
 
 class Queries(unittest.TestCase):
@@ -663,3 +824,53 @@ class CallbackShapes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GpuProviders(unittest.TestCase):
+    """Zavislost na vulkan-driver nesmi na ne-NVIDIA stroji vybrat ovladac NVIDIA z [luxos]."""
+
+    def gpu_world(self, h):
+        by = {db.name: db for db in h.sync}
+        by["luxos"].add(fake.Package("lib32-nvidia-470xx-utils", "470.256-1", provides=["lib32-vulkan-driver"]))
+        by["extra"].add(fake.Package("steam", "1.0-1", depends=["lib32-vulkan-driver"]))
+        by["extra"].add(fake.Package("lib32-vulkan-swrast", "25.0-1", provides=["lib32-vulkan-driver"]))
+        by["extra"].add(fake.Package("lib32-vulkan-radeon", "25.0-1", provides=["lib32-vulkan-driver"]))
+        by["extra"].add(fake.Package("lib32-nvidia-utils", "615.0-1", provides=["lib32-vulkan-driver"]))
+
+    def install(self, hw):
+        old = lux_alpm.Lux.hw_packages
+        lux_alpm.Lux.hw_packages = lambda self: list(hw)
+        try:
+            api = make_api()
+            reg = api.Handle.register_syncdb
+
+            def register(h, name, sig):
+                db = reg(h, name, sig)
+                if name == "extra":
+                    self.gpu_world(h)
+                return db
+            api.Handle.register_syncdb = register
+            rc, out, h = run(["-y", "--machine", "install", "steam"], api=api)
+        finally:
+            lux_alpm.Lux.hw_packages = old
+        self.assertEqual(rc, 0, out)
+        return {p.name for p in h.local.pkgcache}
+
+    def test_amd_gets_radeon(self):
+        got = self.install(["vulkan-radeon", "amd-ucode"])
+        self.assertIn("lib32-vulkan-radeon", got)
+        self.assertNotIn("lib32-nvidia-470xx-utils", got)
+
+    def test_vm_gets_software_vulkan(self):
+        got = self.install(["qemu-guest-agent"])
+        self.assertIn("lib32-vulkan-swrast", got)
+        self.assertNotIn("lib32-nvidia-470xx-utils", got)
+
+    def test_modern_nvidia_gets_current_driver(self):
+        got = self.install(["nvidia-open-dkms", "nvidia-utils"])
+        self.assertIn("lib32-nvidia-utils", got)
+        self.assertNotIn("lib32-nvidia-470xx-utils", got)
+
+    def test_kepler_keeps_legacy(self):
+        got = self.install(["lib32-nvidia-470xx-utils", "nvidia-470xx-dkms"])
+        self.assertIn("lib32-nvidia-470xx-utils", got)

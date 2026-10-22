@@ -1626,7 +1626,7 @@ Light, Dark or Auto	Világos, sötét vagy automatikus
 Share and Print	Megosztás és nyomtatás
 Help and Shortcuts	Segítség és billentyűparancsok
 This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Ez a rövid bemutató megmutatja, mi hol található. Körülbelül egy perc – bármikor kihagyhatod, és később újra megnyithatod a Launchpadből LuxOS bemutató néven.
-The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	A LuxOS logó nyitja a rendszermenüt: A számítógép névjegye, Beállítások, alvás és leállítás. Mellette az aktív alkalmazás menüi vannak. Jobb oldalon: Wi-Fi, hang, akkumulátor a hátralévő idővel, a Vezérlőközpont a gyors beállításokhoz, értesítések és a naptár.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it is the name of the active app and icons of your open windows – click one to switch to it. On the right: keyboard layout, network, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	A LuxOS logó megnyitja a rendszermenüt: A számítógépről, Beállítások, alvás és leállítás. Mellette az aktív alkalmazás neve és a megnyitott ablakok ikonjai láthatók – kattints egy ikonra az ablakra váltáshoz. Jobb oldalon: billentyűzetkiosztás, hálózat, hang, akkumulátor a hátralévő idővel, Vezérlőközpont a gyors beállításokhoz, értesítések és a naptár.
 Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	A kedvenc alkalmazásaid a képernyő alján vannak. Kattints egy ikonra a megnyitáshoz – az alatta lévő pont jelzi, hogy az alkalmazás fut. Húzz alkalmazásokat a Launchpadből a Dockra, és húzd ki őket az eltávolításhoz.
 Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	A Super + A megnyitja a Launchpadet az összes alkalmazással. A Super + szóköz alkalmazásokat, fájlokat és ablakokat keres. Írj be inkább egy kérdést, és a LuxAI válaszol – a Ctrl + Enter mindig a LuxAI-t kérdezi.
 Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	A Fájlok (Super + E) tárolja a dokumentumaidat, letöltéseidet és képeidet. A Széf titkosított mappa a személyes dolgokhoz – magától bezáródik, amikor kijelentkezel, zárolod a képernyőt vagy a gép alvó állapotba kerül.
@@ -1639,7 +1639,7 @@ All lux commands: %s	Az összes lux parancs: %s
 Experts can still run pacman directly: %s	Haladó felhasználók továbbra is közvetlenül futtathatják a pacmant: %s
 The package manager core is missing (%s). Repair it with: %s	Hiányzik a csomagkezelő magja (%s). Javítsd ezzel: %s
 pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	A pacman csak haladóknak való (LUX_ALLOW_PACMAN=1 pacman …); a lux és a pacman ugyanazt a csomagadatbázist használja.
-The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	A csomagkezelő magja (%s) régebbi, mint az Arch Linux pacman (%s) – hamarosan érkezik LuxOS-frissítés
+The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	A csomagkezelő magja (%s) régebbi, mint az Arch Linuxé (%s) – hamarosan érkezik LuxOS-frissítés
 You manage the system yourself with lux.	A rendszert te magad kezeled a lux segítségével.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
 Layout line %s is not valid.	A(z) %s. elrendezési sor érvénytelen.
@@ -1799,3 +1799,422 @@ The passphrases do not match.	A jelmondatok nem egyeznek.
 Do not use (for example for LVM)	Nincs használva (például LVM-hez)
 encrypted	titkosított
 The disk %s is too small for this layout (it needs at least %s).	A(z) %s lemez túl kicsi ehhez az elrendezéshez (legalább %s kell).
+# Ovladace (luxos-drivers)
+Drivers	Illesztőprogramok
+Detecting hardware…	Hardver felismerése…
+Additional drivers are available for your hardware	További illesztőprogramok érhetők el a hardverhez
+Additional drivers are available	További illesztőprogramok érhetők el
+Restart to finish installing drivers	Indítsa újra a gépet az illesztőprogramok telepítésének befejezéséhez
+Install recommended drivers	Ajánlott illesztőprogramok telepítése
+Working	Működik
+Restart required	Újraindítás szükséges
+Driver available	Illesztőprogram elérhető
+Drivers are installed automatically when you install LuxOS.	Az illesztőprogramok a LuxOS telepítésekor automatikusan települnek.
+Packages: %s	Csomagok: %s
+Hardware detection failed: %s	A hardver felismerése sikertelen: %s
+No special drivers needed	Nincs szükség külön illesztőprogramra
+Using: %s	Használatban: %s
+Other option: %s…	Másik lehetőség: %s…
+Installing drivers…	Illesztőprogramok telepítése…
+Updating the system first (the kernel headers must match the kernel)…	Először a rendszer frissítése (a kernelfejléceknek egyezniük kell a kernellel)…
+Building the driver for the kernel (this can take a few minutes)…	Az illesztőprogram fordítása a kernelhez (ez néhány percig tarthat)…
+Open Drivers to install them with one click.	Nyissa meg az Illesztőprogramok alkalmazást, és telepítse őket egy kattintással.
+Show drivers	Illesztőprogramok megjelenítése
+Don't remind me	Ne emlékeztessen
+Intel graphics: Vulkan + hardware video decoding	Intel grafika: Vulkan + hardveres videódekódolás
+AMD graphics: Vulkan (RADV) + hardware video decoding	AMD grafika: Vulkan (RADV) + hardveres videódekódolás
+NVIDIA (Turing or newer): nvidia-open driver	NVIDIA (Turing vagy újabb): nvidia-open illesztőprogram
+NVIDIA (Maxwell/Pascal/Volta): legacy NVIDIA 580 driver	NVIDIA (Maxwell/Pascal/Volta): régebbi NVIDIA 580 illesztőprogram
+NVIDIA (Kepler): open-source nouveau driver; the legacy NVIDIA 470 driver is optional	NVIDIA (Kepler): nyílt forrású nouveau illesztőprogram; a régebbi NVIDIA 470 választható
+NVIDIA (older generation): open-source nouveau driver (NVIDIA has no driver for current kernels)	NVIDIA (régebbi generáció): nyílt forrású nouveau (az NVIDIA-nak nincs illesztőprogramja a mai kernelekhez)
+Hybrid graphics: run 'prime-run <app>' to use the NVIDIA GPU	Hibrid grafika: az NVIDIA GPU használatához futtassa: 'prime-run <alkalmazás>'
+VMware graphics: built into the kernel	VMware grafika: a kernel része
+VirtualBox graphics: built into the kernel	VirtualBox grafika: a kernel része
+Virtual GPU (QEMU/virtio)	Virtuális GPU (QEMU/virtio)
+Broadcom Wi-Fi: broadcom-wl driver	Broadcom Wi-Fi: broadcom-wl illesztőprogram
+Intel Smart Sound audio: SOF firmware (speakers and microphones)	Intel Smart Sound hang: SOF firmware (hangszórók és mikrofonok)
+Intel IPU6 camera: works through libcamera/PipeWire (Firefox, apps with PipeWire camera support); apps that open the camera directly may not see it	Intel IPU6 kamera: libcamera/PipeWire segítségével működik (Firefox, PipeWire-kamerát támogató alkalmazások); a kamerát közvetlenül megnyitó alkalmazások nem biztos, hogy látják
+Intel IPU7 camera: Linux support is still experimental - the built-in camera may not work yet	Intel IPU7 kamera: a Linux-támogatás még kísérleti – a beépített kamera lehet, hogy még nem működik
+USB Wi-Fi adapter in driver-CD mode: usb_modeswitch switches it to Wi-Fi	USB Wi-Fi adapter illesztőprogram-CD módban: a usb_modeswitch Wi-Fi módba kapcsolja
+Thunderbolt: bolt (authorizes docks and other devices)	Thunderbolt: bolt (engedélyezi a dokkolókat és más eszközöket)
+Intel processor: microcode updates	Intel processzor: mikrokód-frissítések
+AMD processor: microcode updates	AMD processzor: mikrokód-frissítések
+Intel laptop: thermald (thermal management)	Intel laptop: thermald (hőkezelés)
+VirtualBox: guest additions	VirtualBox: vendég kiegészítések
+VMware: open-vm-tools	VMware: open-vm-tools
+QEMU/KVM: guest agent + SPICE (clipboard, resolution)	QEMU/KVM: vendégügynök + SPICE (vágólap, felbontás)
+Hyper-V: integration services	Hyper-V: integrációs szolgáltatások
+Fingerprint reader: fprintd (set up with fprintd-enroll)	Ujjlenyomat-olvasó: fprintd (beállítás: fprintd-enroll)
+Accelerometer: automatic screen rotation	Gyorsulásmérő: automatikus képernyőforgatás
+NVIDIA 470 legacy driver	Régebbi NVIDIA 470 illesztőprogram
+Faster 3D, Xorg only. NVIDIA no longer maintains it; a kernel update can break it until the community fixes it.	Gyorsabb 3D, csak Xorg. Az NVIDIA már nem tartja karban; egy kernelfrissítés elronthatja, amíg a közösség ki nem javítja.
+Intel graphics	Intel grafika
+AMD graphics	AMD grafika
+NVIDIA graphics	NVIDIA grafika
+Broadcom Wi-Fi	Broadcom Wi-Fi
+VirtualBox graphics	VirtualBox grafika
+Virtual GPU	Virtuális GPU
+Intel Smart Sound audio	Intel Smart Sound hang
+Intel IPU6 camera	Intel IPU6 kamera
+Intel IPU7 camera	Intel IPU7 kamera
+USB Wi-Fi adapter	USB Wi-Fi adapter
+Thunderbolt / USB4	Thunderbolt / USB4
+Intel processor	Intel processzor
+AMD processor	AMD processzor
+Fingerprint reader	Ujjlenyomat-olvasó
+Accelerometer	Gyorsulásmérő
+Downloading the NVIDIA driver…	Az NVIDIA illesztőprogram letöltése…
+The NVIDIA driver could not be installed. The open-source driver is used for now; install it later in Drivers.	Az NVIDIA illesztőprogramot nem sikerült telepíteni. Egyelőre a nyílt forrású illesztőprogram működik; később telepítse az Illesztőprogramok alkalmazásban.
+Scanner	Szkenner
+Choose scanner	Szkenner kiválasztása
+Glass (flatbed)	Üveglap (síkágyas)
+Document feeder	Lapadagoló
+Document feeder, both sides	Lapadagoló, mindkét oldal
+No scanner found	Nem található szkenner
+Turn the scanner on and connect it with a USB cable or to the same Wi‑Fi network as this computer. Then click Try Again.	Kapcsold be a szkennert, és csatlakoztasd USB-kábellel vagy ugyanahhoz a Wi‑Fi-hálózathoz, mint ezt a számítógépet. Ezután kattints az Újrapróbálás gombra.
+Scanning support is not installed	A szkennelés támogatása nincs telepítve
+Install the luxos-printing package from the Store.	Telepítsd a luxos-printing csomagot az Áruházból.
+Scanners could not be found	Nem sikerült szkennereket keresni
+Something went wrong while looking for scanners. Try again in a moment.	Hiba történt a szkennerek keresése közben. Próbáld újra egy kis idő múlva.
+Scan as	Beolvasás mint
+Colours	Színek
+Colour	Színes
+Black & white	Fekete-fehér
+Paper	Papír
+Start Over	Újrakezdés
+Show in Files	Megjelenítés a Fájlokban
+Scanned pages appear here. Click Scan Another Page to add more pages to the same document.	A beolvasott oldalak itt jelennek meg. Kattints a További oldal beolvasása gombra, ha további oldalakat szeretnél ugyanahhoz a dokumentumhoz adni.
+Move page left	Oldal mozgatása balra
+Move page right	Oldal mozgatása jobbra
+JPEG picture	JPEG-kép
+PNG picture	PNG-kép
+Print…	Nyomtatás…
+Getting the scanner ready…	Szkenner előkészítése…
+1 page scanned.	1 oldal beolvasva.
+%d pages scanned.	Beolvasott oldalak: %d.
+Scan More Pages	További oldalak beolvasása
+Scan All Pages	Összes oldal beolvasása
+Scan Another Page	További oldal beolvasása
+For letters, forms and receipts.	Levelekhez, űrlapokhoz és nyugtákhoz.
+For photos and pictures, in more detail.	Fényképekhez és képekhez, részletesebben.
+Place the document face down on the scanner glass, then click Scan.	Helyezd a dokumentumot képpel lefelé a szkenner üveglapjára, majd kattints a Beolvasás gombra.
+The scan could not be saved	A beolvasott anyagot nem sikerült menteni
+Check that there is enough free space in your Documents folder.	Ellenőrizd, hogy van-e elég szabad hely a Dokumentumok mappában.
+The scan could not be printed	A beolvasott anyagot nem sikerült kinyomtatni
+Close without saving the scanned pages?	Bezárod a beolvasott oldalak mentése nélkül?
+The pages you scanned have not been saved yet.	A beolvasott oldalak még nincsenek mentve.
+Close Without Saving	Bezárás mentés nélkül
+The scanner is busy	A szkenner foglalt
+Another app or computer is using it right now. Wait a moment and try again.	Most egy másik alkalmazás vagy számítógép használja. Várj egy kicsit, és próbáld újra.
+The paper is jammed	Papírelakadás
+Open the document feeder, carefully remove the paper and try again.	Nyisd ki a lapadagolót, óvatosan vedd ki a papírt, és próbáld újra.
+The document feeder is empty	A lapadagoló üres
+Put the pages in the document feeder, or choose the glass as the source.	Tedd az oldalakat a lapadagolóba, vagy válaszd forrásként az üveglapot.
+The scanner cover is open	A szkenner fedele nyitva van
+Close the cover and try again.	Csukd le a fedelet, és próbáld újra.
+The scanner cannot be used	A szkenner nem használható
+Your user account is not allowed to use this scanner. Log out and log in again.	A felhasználói fiókod nem férhet hozzá ehhez a szkennerhez. Jelentkezz ki, majd be újra.
+Not enough memory or disk space	Nincs elég memória vagy lemezterület
+Close some apps or free up disk space, or scan with lower quality.	Zárj be néhány alkalmazást, szabadíts fel lemezterületet, vagy olvass be alacsonyabb minőségben.
+The scanner does not respond	A szkenner nem válaszol
+Make sure it is turned on and connected with a USB cable or to the same Wi‑Fi network.	Ellenőrizd, hogy be van-e kapcsolva, és USB-kábellel vagy ugyanahhoz a Wi‑Fi-hálózathoz csatlakozik-e.
+The connection to the scanner was lost	Megszakadt a kapcsolat a szkennerrel
+Check the cable or Wi‑Fi connection, turn the scanner off and on again and try once more.	Ellenőrizd a kábelt vagy a Wi‑Fi-kapcsolatot, kapcsold ki és be a szkennert, majd próbáld újra.
+Scanning was cancelled	A beolvasás megszakadt
+Something went wrong while scanning	Hiba történt a beolvasás közben
+Turn the scanner off and on again and try once more.	Kapcsold ki és be a szkennert, majd próbáld újra.
+Scan %s	Beolvasás %s
+Scan…	Beolvasás…
+Open in the Scanner app	Megnyitás a Szkenner alkalmazásban
+Could not open the Scanner app	Nem sikerült megnyitni a Szkenner alkalmazást
+Open the Scanner app to scan a document.	Nyisd meg a Szkenner alkalmazást egy dokumentum beolvasásához.
+Open windows	Megnyitott ablakok
+Keyboard, network, sound, battery	Billentyűzet, hálózat, hang, akkumulátor
+# LuxAI: prihlaseni kodem a zalozeni uctu (instalator, Ucet LuxAI)
+An account with this e-mail already exists. Sign in instead.	Ezzel az e-mail-címmel már van fiók. Jelentkezz be.
+At least %d characters (%d more).	Legalább %d karakter (még %d).
+At least %d characters.	Legalább %d karakter.
+Create Account	Fiók létrehozása
+Create a new account	Új fiók létrehozása
+Creating an account from LuxOS is not available yet - create it at %s	A fiók létrehozása a LuxOS-ből még nem érhető el - hozd létre itt: %s
+E-mail Code	Kód e-mailben
+Easy to guess - use different characters.	Könnyen kitalálható - használj különböző karaktereket.
+Enter a valid e-mail address.	Adj meg egy érvényes e-mail-címet.
+Enter the 6-digit code (leave empty to send a new one)	Írd be a 6 jegyű kódot (üresen hagyva új kódot küld)
+Enter your name.	Add meg a neved.
+Forgot password? Sign in with a code	Elfelejtetted a jelszót? Jelentkezz be kóddal
+Good password. Longer is even better.	Jó jelszó. A hosszabb még jobb.
+Hide password	Jelszó elrejtése
+I Agree	Elfogadom
+I agree to the LuxAI Terms	Elfogadom a LuxAI feltételeit
+Loading the terms…	Feltételek betöltése…
+LuxAI Terms of Use	A LuxAI felhasználási feltételei
+LuxAI is having problems right now. Try again later.	A LuxAI-nál most problémák vannak. Próbáld újra később.
+New Account	Új fiók
+No internet connection. You can skip this step and sign in later in Settings.	Nincs internetkapcsolat. Ezt a lépést kihagyhatod, és később a Beállításokban jelentkezhetsz be.
+Open %s	%s megnyitása
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in or create an account now and everything is ready after the first start.	Nem kötelező: a LuxAI, a Lux Code és az LSL IDE AI-funkciói a LuxAI-fiókodat használják. Jelentkezz be vagy hozz létre fiókot most, és az első indítás után minden készen áll.
+Password (at least %d characters)	Jelszó (legalább %d karakter)
+Read the terms	Feltételek elolvasása
+Resend code	Kód újraküldése
+Resend code in %d s	Újraküldés %d mp múlva
+Send Code	Kód küldése
+Show password	Jelszó megjelenítése
+Sign in with a code from e-mail	Bejelentkezés e-mailben kapott kóddal
+Sign in with a password	Bejelentkezés jelszóval
+Strong password.	Erős jelszó.
+The account could not be saved (%s).	A fiókot nem sikerült menteni (%s).
+The code is valid for 10 minutes. Check also the spam folder.	A kód 10 percig érvényes. Nézd meg a spam mappát is.
+The e-mail check is temporarily unavailable. Try again later.	Az e-mail ellenőrzése átmenetileg nem érhető el. Próbáld újra később.
+The password can have at most %d characters.	A jelszó legfeljebb %d karakter lehet.
+The password must have at least 12 characters.	A jelszónak legalább 12 karakterből kell állnia.
+The server did not finish the sign-in. Try again.	A szerver nem fejezte be a bejelentkezést. Próbáld újra.
+This e-mail domain cannot be used for a LuxAI account.	Ez az e-mail-domain nem használható LuxAI-fiókhoz.
+This e-mail domain cannot be verified yet. Please use another address.	Ezt az e-mail-domaint még nem tudjuk ellenőrizni. Használj másik címet.
+Use a different e-mail	Másik e-mail-cím használata
+We sent a code to %s.	Elküldtük a kódot ide: %s.
+We sent a new code.	Új kódot küldtünk.
+We will e-mail you a 6-digit code - no password needed.	E-mailben küldünk egy 6 jegyű kódot - jelszó nem kell.
+You can also read them at %s	Itt is elolvashatod: %s
+You can skip this step and sign in to LuxAI later in Settings.	Ezt a lépést kihagyhatod, és később a Beállításokban jelentkezhetsz be a LuxAI-ba.
+You need to agree to the LuxAI Terms.	El kell fogadnod a LuxAI feltételeit.
+Your name	Neved
+DISK_MODE=partition needs ROOT_PART	A DISK_MODE=partition módhoz ROOT_PART szükséges
+%s cannot be used for LuxOS: %s	A(z) %s nem használható a LuxOS-hez: %s
+%s cannot be used as /home: %s	A(z) %s nem használható /home-ként: %s
+does not exist	nem létezik
+not a partition	nem partíció
+installation medium	telepítő adathordozó
+in use (mounted)	használatban (csatolva)
+extended partition	kiterjesztett partíció
+system partition (reserved or recovery)	rendszerpartíció (fenntartott vagy helyreállító)
+part of LVM	LVM része
+encrypted (LUKS)	titkosított (LUKS)
+part of RAID or a storage pool	RAID vagy tárolókészlet része
+smaller than 20 GB	kisebb mint 20 GB
+no Linux file system for /home	nincs rajta Linux fájlrendszer a /home számára
+already chosen for LuxOS	már ki van választva a LuxOS-hez
+Operating system: %s	Operációs rendszer: %s
+Encrypted with BitLocker (Windows)	BitLockerrel titkosítva (Windows)
+Files (no operating system found)	Fájlok (operációs rendszer nem található)
+Empty file system	Üres fájlrendszer
+Empty (no file system)	Üres (nincs fájlrendszer)
+Swap space	Cserehely (swap)
+Contents could not be checked	A tartalom nem ellenőrizhető
+Installing into an existing partition needs a computer started in UEFI mode.	A meglévő partícióra telepítéshez UEFI módban indított számítógép szükséges.
+No EFI system partition found. Installing into an existing partition shares it with the other systems; use Erase disk or Manual partitioning instead.	Nem található EFI-rendszerpartíció. A meglévő partícióra telepítés megosztja azt a többi rendszerrel; használd helyette a Lemez törlése vagy a Kézi particionálás lehetőséget.
+ERASE partition %s: %s	A(z) %s partíció TÖRLÉSE: %s
+All other partitions are kept unchanged.	Az összes többi partíció változatlan marad.
+WARNING: %s contains %s. It will be deleted and will no longer start.	FIGYELEM: a(z) %s tartalmazza ezt: %s. Ez a rendszer törlődik, és többé nem indul el.
+WARNING: the contents of %s could not be checked. Make sure it holds nothing you need.	FIGYELEM: a(z) %s tartalma nem ellenőrizhető. Győződj meg róla, hogy nincs rajta semmi, amire szükséged van.
+Looking for partitions…	Partíciók keresése…
+Partitions that cannot be used:	Nem használható partíciók:
+No partition can be used for LuxOS (at least 20 GB, not in use, not a system partition).	Egyik partíció sem használható a LuxOS-hez (legalább 20 GB, nincs használatban, nem rendszerpartíció).
+Which partition should LuxOS replace? Everything on it will be erased.	Melyik partíciót cserélje le a LuxOS? Minden törlődik rajta.
+All data on %s will be erased. Other partitions are kept.	A(z) %s összes adata törlődik. A többi partíció megmarad.
+No - keep /home on the LuxOS partition	Nem - a /home maradjon a LuxOS partícióján
+Use an existing partition as /home (its files are kept)?	Meglévő partíciót használsz /home-ként (a fájljai megmaradnak)?
+partition %s  (will be ERASED, other partitions are kept)	%s partíció  (TÖRLŐDIK, a többi partíció megmarad)
+Install into an existing partition (other partitions are kept)	Telepítés meglévő partícióra (a többi partíció megmarad)
+Encrypt LuxOS? (you will enter a password at every start)	Titkosítod a LuxOS-t? (minden indításkor meg kell adnod egy jelszót)
+Invalid DISK_MODE (use erase, freespace, partition, layout or manual)	Érvénytelen DISK_MODE (erase, freespace, partition, layout vagy manual lehet)
+Replace an existing partition	Meglévő partíció lecserélése
+LuxOS is installed into one partition you choose; everything on it is erased. Other partitions and systems are kept.	A LuxOS az általad választott partícióra települ; minden törlődik rajta. A többi partíció és rendszer megmarad.
+Choose a partition for LuxOS.	Válassz partíciót a LuxOS-hez.
+Partition for LuxOS	Partíció a LuxOS-hez
+Not available: %s	Nem elérhető: %s
+No partition on this disk can be used for LuxOS.	Ezen a lemezen egyik partíció sem használható a LuxOS-hez.
+The EFI system partition %s is shared with the other systems and is not formatted.	A(z) %s EFI-rendszerpartíciót a többi rendszerrel közösen használja, és nem lesz formázva.
+Replace partition %s with LuxOS; other partitions are kept	A(z) %s partíció lecserélése LuxOS-re; a többi partíció megmarad
+Could not set the partition type of %s; LuxOS works anyway.	A(z) %s partíciótípusát nem sikerült beállítani; a LuxOS így is működik.
+Downloading the list of available software first	Először letöltöm az elérhető szoftverek listáját
+Version %s	Verzió: %s
+build %s	build: %s
+Displays	Kijelzők
+Displays…	Kijelzők…
+Built-in Display	Beépített kijelző
+Revert	Visszaállítás
+Keep Changes	Módosítások megtartása
+Keep these display settings?	Megtartja ezeket a kijelzőbeállításokat?
+The previous settings will be restored in %d seconds.	Az előző beállítások %d másodperc múlva visszaállnak.
+No displays found. Display settings need an X11 session.	Nem található kijelző. A kijelzőbeállításokhoz X11-munkamenet kell.
+Multiple Displays	Több kijelző
+You can also switch with Super+P.	Super+P billentyűvel is válthat.
+This display is turned off.	Ez a kijelző ki van kapcsolva.
+Turn it on with Super+P or under Multiple Displays.	Kapcsolja be a Super+P billentyűvel vagy a Több kijelző résznél.
+%s (Recommended)	%s (ajánlott)
+Resolution	Felbontás
+A lower resolution makes everything larger; the recommended one is the sharpest.	Kisebb felbontásnál minden nagyobb; az ajánlott a legélesebb.
+Refresh rate	Frissítési gyakoriság
+Standard	Normál
+Rotation	Elforgatás
+The display could not use this setting.	A kijelző nem tudta használni ezt a beállítást.
+The previous settings were restored.	Az előző beállítások visszaálltak.
+Text Size	Szövegméret
+Smaller	Kisebb
+Large	Nagy
+Larger	Nagyobb
+Largest	Legnagyobb
+Changes the size of text in the menu bar, window titles and apps. Some apps need to be reopened.	Megváltoztatja a szöveg méretét a menüsorban, az ablakcímekben és az alkalmazásokban. Egyes alkalmazásokat újra kell nyitni.
+Fingerprint Login	Bejelentkezés ujjlenyomattal
+Touch the fingerprint sensor or enter your password	Érintse meg az ujjlenyomat-olvasót, vagy adja meg a jelszavát
+Fingerprint not recognized. Try again or enter your password.	Az ujjlenyomat nem ismerhető fel. Próbálja újra, vagy adja meg a jelszavát.
+Set Up…	Beállítás…
+Unlock and log in with your fingerprint instead of the password.	Feloldás és bejelentkezés ujjlenyomattal jelszó helyett.
+Fingerprint reader: fprintd (set up in Settings > Fingerprint)	Ujjlenyomat-olvasó: fprintd (beállítás: Beállítások > Ujjlenyomat)
+You are not allowed to change fingerprints.	Nincs jogosultsága az ujjlenyomatok módosításához.
+The fingerprint reader is being used by another app. Try again later.	Az ujjlenyomat-olvasót egy másik alkalmazás használja. Próbálja újra később.
+The fingerprint reader is not available.	Az ujjlenyomat-olvasó nem érhető el.
+Could not remove the fingerprint.	Az ujjlenyomatot nem sikerült eltávolítani.
+Something went wrong. Try again.	Valami hiba történt. Próbálja újra.
+Looking for a fingerprint reader…	Ujjlenyomat-olvasó keresése…
+Use your fingerprint to log in, unlock the screen and approve administrator actions. Your password always works too.	Ujjlenyomattal bejelentkezhet, feloldhatja a képernyőt és jóváhagyhatja a rendszergazdai műveleteket. A jelszava továbbra is működik.
+Fingerprints	Ujjlenyomatok
+Add Fingerprint…	Ujjlenyomat hozzáadása…
+Remove All	Összes eltávolítása
+This computer has no supported fingerprint reader. If you connect one, open Drivers to set it up.	Ebben a számítógépben nincs támogatott ujjlenyomat-olvasó. Ha csatlakoztat egyet, a beállításhoz nyissa meg az Illesztőprogramok alkalmazást.
+Fingerprint support is not installed. Drivers installs it automatically when your computer has a supported fingerprint reader.	Az ujjlenyomat-támogatás nincs telepítve. Az Illesztőprogramok automatikusan telepíti, ha a számítógépben van támogatott olvasó.
+No fingerprint reader found	Nem található ujjlenyomat-olvasó
+Open Drivers	Illesztőprogramok megnyitása
+No fingerprints added yet.	Még nincs hozzáadott ujjlenyomat.
+Remove the fingerprint “%s”?	Eltávolítja a(z) „%s” ujjlenyomatot?
+You will no longer be able to use this finger to log in.	Ezzel az ujjal többé nem tud bejelentkezni.
+Removing…	Eltávolítás…
+Remove all fingerprints?	Eltávolítja az összes ujjlenyomatot?
+You will need your password to log in.	A bejelentkezéshez a jelszavára lesz szüksége.
+Add Fingerprint	Ujjlenyomat hozzáadása
+Which finger do you want to add?	Melyik ujját szeretné hozzáadni?
+Swipe your finger across the sensor.	Húzza végig az ujját az érzékelőn.
+Place your finger on the sensor, then lift it.	Helyezze az ujját az érzékelőre, majd emelje fel.
+Step %d of %d	%d. lépés / %d
+Right index finger	Jobb mutatóujj
+Left index finger	Bal mutatóujj
+Right thumb	Jobb hüvelykujj
+Left thumb	Bal hüvelykujj
+Right middle finger	Jobb középső ujj
+Left middle finger	Bal középső ujj
+Right ring finger	Jobb gyűrűsujj
+Left ring finger	Bal gyűrűsujj
+Right little finger	Jobb kisujj
+Left little finger	Bal kisujj
+Lift your finger, then touch the sensor again	Emelje fel az ujját, majd érintse meg újra az érzékelőt
+Didn't catch that. Touch the sensor again.	Nem sikerült beolvasni. Érintse meg újra az érzékelőt.
+Swipe was too short. Try again.	Túl rövid volt a húzás. Próbálja újra.
+Center your finger on the sensor and try again.	Helyezze az ujját az érzékelő közepére, és próbálja újra.
+Lift your finger and try again.	Emelje fel az ujját, és próbálja újra.
+Fingerprint added	Ujjlenyomat hozzáadva
+Could not add the fingerprint. Try again.	Az ujjlenyomatot nem sikerült hozzáadni. Próbálja újra.
+The reader cannot store more fingerprints. Remove one first.	Az olvasó nem tud több ujjlenyomatot tárolni. Előbb távolítson el egyet.
+This fingerprint is already added.	Ez az ujjlenyomat már hozzá van adva.
+The fingerprint reader was disconnected.	Az ujjlenyomat-olvasó le lett választva.
+Swipe your finger again	Húzza végig újra az ujját
+What's New	Újdonságok
+What's New in LuxOS %s	A LuxOS %s újdonságai
+LuxOS %s	LuxOS %s
+No release notes are available.	Nincsenek elérhető kiadási megjegyzések.
+Could not check for updates. Check your internet connection and try again.	Nem sikerült frissítéseket keresni. Ellenőrizze az internetkapcsolatot, és próbálja újra.
+Capture	Rögzítés
+Capture Entire Screen	Teljes képernyő rögzítése
+Capture Selected Window	Kijelölt ablak rögzítése
+Capture Selected Portion	Kijelölt terület rögzítése
+Record	Felvétel
+Record Entire Screen	Teljes képernyő felvétele
+Record Selected Portion	Kijelölt terület felvétele
+Options	Beállítások
+Timer	Időzítő
+None	Nincs
+5 Seconds	5 másodperc
+10 Seconds	10 másodperc
+Clipboard	Vágólap
+Choose a Folder	Mappa kiválasztása
+Show Mouse Pointer	Egérmutató megjelenítése
+Remember Last Selection	Utolsó kijelölés megjegyzése
+Screenshot %s at %s	Képernyőkép %s %s
+Screen Recording %s at %s	Képernyőfelvétel %s %s
+Stop	Leállítás
+Stop Recording	Felvétel leállítása
+Screen recording is not available: ffmpeg was not found.	A képernyőfelvétel nem érhető el: az ffmpeg nem található.
+The screen recording failed.	A képernyőfelvétel sikertelen.
+The screenshot could not be saved.	A képernyőkép nem menthető.
+%s .pacnew config file(s) to merge - run: lux configs	Összefésülendő .pacnew konfigurációs fájlok: %s - futtasd: lux configs
+Your settings were kept. Merge the files when convenient: lux configs	A beállításaid megmaradtak. Ha alkalmas, fésüld össze a fájlokat: lux configs
+review and merge new config files (.pacnew)	új konfigurációs fájlok (.pacnew) áttekintése és összefésülése
+Keyboard Layouts	Billentyűzetkiosztások
+Layouts	Kiosztások
+Add Layout	Kiosztás hozzáadása
+Add Layout…	Kiosztás hozzáadása…
+Add as another layout	Hozzáadás további kiosztásként
+Alt + Shift	Alt + Shift
+Ctrl + Shift	Ctrl + Shift
+Both Shift keys	Mindkét Shift billentyű
+Caps Lock	Caps Lock
+Menu key	Menü billentyű
+Only by clicking the flag in the menu bar	Csak a menüsor zászlójára kattintva
+Apply to All Users and the Login Screen	Alkalmazás minden felhasználóra és a bejelentkezési képernyőre
+At most %d keyboard layouts are possible.	Legfeljebb %d billentyűzetkiosztás lehetséges.
+At most %d layouts are possible.	Legfeljebb %d kiosztás lehetséges.
+Choose your keyboard layout. Add more layouts with + to switch between them; the first one is the default.	Válassza ki a billentyűzetkiosztást. A + gombbal további kiosztásokat adhat hozzá, amelyek között válthat; az első az alapértelmezett.
+Could not save the keyboard layouts: %s	A billentyűzetkiosztásokat nem sikerült menteni: %s
+Invalid XKB_OPTIONS: %s	Érvénytelen XKB_OPTIONS: %s
+Invalid keyboard layout: %s	Érvénytelen billentyűzetkiosztás: %s
+Key repeat and other keyboard settings	Billentyűismétlés és egyéb billentyűzetbeállítások
+Make default	Beállítás alapértelmezettként
+More Keyboard Settings…	További billentyűzetbeállítások…
+More layouts? Space selects, Enter confirms (switch with Alt+Shift)	További kiosztások? Szóköz kijelöl, Enter jóváhagy (váltás: Alt+Shift)
+Move down	Lejjebb
+Move up	Feljebb
+Not saved: administrator authentication was cancelled.	Nincs mentve: a rendszergazdai hitelesítés megszakadt.
+Only %s	Csak %s
+Saved for all users and the login screen.	Mentve minden felhasználónak és a bejelentkezési képernyőnek.
+Switch layouts with	Kiosztásváltás ezzel
+Switching	Váltás
+The first layout is the default. Switch between them with the shortcut below or by clicking the flag in the menu bar.	Az első kiosztás az alapértelmezett. Az alábbi billentyűparanccsal vagy a menüsor zászlójára kattintva válthat közöttük.
+Your account uses its own keyboard layouts from Xfce settings. Applying switches it back to the layouts set here.	A fiókja saját billentyűzetkiosztást használ az Xfce beállításaiból. Az alkalmazással visszaáll az itt beállított kiosztásokra.
+default	alapértelmezett
+Add Shortcut	Billentyűparancs hozzáadása
+Add Shortcut…	Billentyűparancs hozzáadása…
+Already used by “%s” - it will be replaced.	Már használja: „%s” – le lesz cserélve.
+Apps & System	Alkalmazások és rendszer
+Choose App	Alkalmazás kiválasztása
+Choose App…	Alkalmazás kiválasztása…
+Click to change the shortcut	Kattintson a billentyűparancs módosításához
+Custom Shortcuts	Saját billentyűparancsok
+Delete the shortcut “%s”?	Törli a(z) „%s” billentyűparancsot?
+Edit Shortcut	Billentyűparancs szerkesztése
+Esc cancels, Backspace turns the shortcut off.	Esc: mégse, Backspace: billentyűparancs kikapcsolása.
+Esc cancels.	Esc: mégse.
+Go to workspace %d	Ugrás a(z) %d. munkaterületre
+Log out or shut down	Kijelentkezés vagy leállítás
+Maximize window	Ablak maximalizálása
+New Shortcut	Új billentyűparancs
+Next workspace	Következő munkaterület
+Other Xfce Shortcuts	További Xfce-billentyűparancsok
+Press the new shortcut for “%s”	Nyomja le az új billentyűparancsot ehhez: „%s”
+Previous workspace	Előző munkaterület
+Record Shortcut…	Billentyűparancs rögzítése…
+Replace	Csere
+Replace it? The other action will lose this shortcut.	Lecseréli? A másik művelet elveszíti ezt a billentyűparancsot.
+Restore All Defaults…	Minden alapértelmezés visszaállítása…
+Restore Default	Alapértelmezés visszaállítása
+Restore Defaults	Alapértelmezések visszaállítása
+Restore all shortcuts to their defaults?	Visszaállítja az összes billentyűparancsot az alapértelmezésre?
+Screenshots	Képernyőképek
+Set together with the keyboard layouts.	A billentyűzetkiosztásokkal együtt állítható be.
+Shortcuts could not be read from the Xfce settings service. Changes will not be saved.	A billentyűparancsokat nem sikerült beolvasni az Xfce beállítási szolgáltatásból. A módosítások nem lesznek mentve.
+Standard Xfce shortcuts kept for compatibility.	Szabványos Xfce-billentyűparancsok a kompatibilitás érdekében.
+Switch windows backwards	Ablakváltás visszafelé
+Switch windows of the same app	Váltás ugyanazon alkalmazás ablakai között
+The shortcut could not be saved.	A billentyűparancsot nem sikerült menteni.
+Tile window left	Ablak igazítása balra
+Tile window right	Ablak igazítása jobbra
+Use at least one of Ctrl, Alt or Super.	Használja a Ctrl, Alt vagy Super billentyűk legalább egyikét.
+Your custom shortcuts are kept unless their keys are needed by a default shortcut.	A saját billentyűparancsok megmaradnak, hacsak egy alapértelmezett parancsnak nincs szüksége a billentyűikre.
+Your own shortcuts that open an app or run a command.	Saját billentyűparancsok alkalmazás megnyitásához vagy parancs futtatásához.
+e.g. Open my notes	pl. Jegyzeteim megnyitása
+“%s” is already used by “%s”.	A(z) „%s” billentyűparancsot már használja: „%s”.
+View and change keyboard shortcuts	Billentyűparancsok megtekintése és módosítása
+Another update is still running (%s). Try again when it finishes.	Még fut egy másik frissítés (%s). Próbálja újra, ha befejeződött.
+The package lists could not be refreshed: %s	A csomaglisták nem frissíthetők: %s
+The package lists could not be refreshed.	A csomaglisták nem frissíthetők.
+Removed a stale database lock left by an interrupted update.	Eltávolítva egy megszakadt frissítés után maradt adatbázis-zárolás.
+Waiting for another update to finish (%s)…	Várakozás egy másik frissítés befejezésére (%s)…

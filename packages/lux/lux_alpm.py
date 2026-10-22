@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 """lux_alpm - transakce a dotazy balicku pro lux pres libalpm (pyalpm), bez CLI pacmanu.
 
-Pouziva stejnou databazi (/var/lib/pacman), konfiguraci (/etc/pacman.conf, nactenou pres
-pacman-conf - presne jako ji cte pacman), overovani podpisu, cache a hooky jako pacman, takze
-lux i pacman spravuji tentyz system. Spousti ho /usr/bin/lux; Obchod LuxOS a LuxOS Care s --machine.
+Pouziva databazi (/var/lib/pacman), konfiguraci (/etc/pacman.conf, nactenou pres pacman-conf
+z jadra lux-engine - presne jako ji cte pacman), overovani podpisu, cache a hooky jako pacman
+v Arch Linuxu. Spousti ho /usr/bin/lux; Obchod LuxOS a LuxOS Care s --machine.
 
   lux_alpm.py [volby] PRIKAZ [argumenty]
 
@@ -33,6 +33,16 @@ import time
 
 VERSION = "0.3.0"
 EXIT_UNAVAILABLE = 3
+# Nastroje jadra (pacman-conf, pacman-key... z lux-engine) jsou mimo PATH; potrebuje je lux_alpm
+# i hooky a skriptlety transakci (dedi prostredi tohoto procesu)
+ENGINE_BIN = "/usr/lib/lux/alpm/bin"
+DEFAULT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/bin"
+
+
+def engine_path(path):
+    """PATH s nastroji jadra na zacatku (bez duplicit)."""
+    parts = [p for p in (path or DEFAULT_PATH).split(":") if p and p != ENGINE_BIN]
+    return ":".join([ENGINE_BIN] + parts)
 
 # ---- preklady (luxos-i18n) -----------------------------------------------------------------
 _TR = None
@@ -170,6 +180,55 @@ ERROR_KINDS = [  # (text v chybe libalpm/pacmanu, druh) - stejne texty cte LuxOS
 ]
 
 
+# Spravci baliku, kteri drzi zamek databaze (jmeno procesu), a nastroje LuxOS v Pythonu (skript v argumentech)
+PKG_MANAGERS = {"pacman", "makepkg", "pacstrap", "yay", "paru", "pamac", "pamac-daemon", "packagekitd"}
+PKG_SCRIPTS = {"lux_alpm.py": "lux", "luxos-care": "LuxOS Care", "luxos_care.py": "LuxOS Care",
+               "luxos-update": "LuxOS Care", "luxos-store-helper": "LuxOS Store"}
+LOCK_WAIT = float(os.environ.get("LUX_LOCK_WAIT", "300"))     # s: jak dlouho cekat na jinou aktualizaci
+
+
+def _ancestors(pid):
+    """PID procesu a vsech jeho predku (vlastni lux, sudo, Obchod... nejsou "jiny spravce baliku")."""
+    out = set()
+    while pid > 1 and pid not in out:
+        out.add(pid)
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                pid = int(f.read().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return out
+
+
+def running_package_managers(proc="/proc"):
+    """Nazvy jinych bezicich spravcu baliku (bez tohoto procesu a jeho predku)."""
+    mine = _ancestors(os.getpid())
+    names = set()
+    try:
+        pids = [int(d) for d in os.listdir(proc) if d.isdigit()]
+    except OSError:
+        return []
+    for pid in pids:
+        if pid in mine:
+            continue
+        try:
+            with open(f"{proc}/{pid}/comm") as f:
+                comm = f.read().strip()
+            with open(f"{proc}/{pid}/cmdline", "rb") as f:
+                argv = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+        except OSError:
+            continue
+        if comm in PKG_MANAGERS:
+            names.add(comm)
+            continue
+        for a in argv[:3]:
+            label = PKG_SCRIPTS.get(os.path.basename(a))
+            if label:
+                names.add(label)
+                break
+    return sorted(names)
+
+
 def classify(text):
     low = (text or "").lower()
     for needle, kind in ERROR_KINDS:
@@ -180,8 +239,11 @@ def classify(text):
 
 def plain_message(kind, detail=""):
     m = {
-        "locked": _("The package database is locked: another package manager is running, "
-                    "or a previous one crashed. If nothing else is running: lux fix"),
+        "locked": _("Another update is still running (%s). Try again when it finishes.") % detail if detail else
+        _("The package database is locked: another package manager is running, "
+          "or a previous one crashed. If nothing else is running: lux fix"),
+        "refresh": _("The package lists could not be refreshed: %s") % detail if detail else
+        _("The package lists could not be refreshed."),
         "permission": _("This needs administrator rights."),
         "disk": _("Not enough free disk space. Free some space (lux clean) and try again."),
         "conflict": _("Some files of the new packages already exist on the system (file conflict)."),
@@ -868,6 +930,7 @@ class Lux:
     # -- obnoveni databazi
     def refresh(self, force=False, attempts=3):
         self.need_root()
+        self.wait_for_lock()
         dbs = self.syncdbs("Sync")
         for attempt in range(1, attempts + 1):
             self.cb.reset("refresh")
@@ -888,14 +951,53 @@ class Lux:
             text = "\n".join(f"{n}: {m}" for n, m, _d in failed) + "\n" + "\n".join(self.cb.log_errors)
             kind = classify(text)
             if kind == "unknown":
-                kind = "network"
+                # libalpm hlasi jen "unable to update database": zamek pozna podle souboru, jinak se
+                # opakuje jako sit, ale zprava rika skutecny duvod
+                kind = "locked" if os.path.exists(self.lock_path()) else "refresh"
             self.ui.phase_done(False)
             for n, m, _d in failed:
                 self.ui.compat(f"error: failed to update {n} ({m})")
             self.ui.compat("error: failed to synchronize all databases")
-            if kind != "network" or attempt == attempts:
-                raise LuxError(kind, plain_message(kind), [f"{n}: {m}" for n, m, _d in failed] + self.cb.log_errors)
+            if kind not in ("network", "refresh") or attempt == attempts:
+                detail = (self.cb.log_errors or [failed[0][1]])[0] if kind == "refresh" else ""
+                raise LuxError(kind, plain_message(kind, detail),
+                               [f"{n}: {m}" for n, m, _d in failed] + self.cb.log_errors)
             self.retry_notice(attempt + 1, attempts)
+
+    def lock_path(self):
+        try:
+            dbpath = self.h.dbpath
+        except AttributeError:
+            dbpath = (self.conf.get("DBPath") if self.conf is not None else None) or "/var/lib/pacman/"
+        return os.path.join(dbpath, "db.lck")
+
+    def wait_for_lock(self):
+        """Zamcena databaze: pocka, az jina aktualizace (LuxOS Care, Obchod...) skonci; zamek po
+        prerusene operaci (zadny spravce baliku nebezi) odstrani - jinak by libalpm hlasil jen
+        "unable to update database" a vypadalo by to jako chyba site."""
+        lock = self.lock_path()
+        deadline = time.time() + LOCK_WAIT
+        waiting = False
+        while os.path.exists(lock):
+            procs = running_package_managers()
+            if not procs:
+                try:
+                    os.unlink(lock)
+                except FileNotFoundError:
+                    return
+                except OSError as e:
+                    raise LuxError("locked", plain_message("locked"), [f"{lock}: {e}"])
+                self.ui.note(_("Removed a stale database lock left by an interrupted update."))
+                return
+            if time.time() > deadline:
+                raise LuxError("locked", plain_message("locked", ", ".join(procs)), [lock])
+            if not waiting:
+                waiting = True
+                self.ui.emit("WAIT", ",".join(procs))
+                self.ui.say(_("Waiting for another update to finish (%s)…") % ", ".join(procs))
+            if self.interrupted:
+                raise LuxError("interrupted", _("Cancelled"), rc=130)
+            time.sleep(1)
 
     def retry_notice(self, attempt, attempts):
         self.ui.emit("RETRY", attempt)
@@ -946,6 +1048,49 @@ class Lux:
                            if kind not in ("unknown", "notfound") else _("Cannot read package file %s") % path,
                            [f"error: {msg}"] + det)
 
+    # -- graficke ovladace jako zavislosti
+    def hw_packages(self):
+        """Baliky doporucene detekci hardwaru (prazdne, kdyz detekce chybi)."""
+        try:
+            r = subprocess.run(["luxos-hwdetect", "--packages"], capture_output=True, text=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return []
+        return r.stdout.split() if r.returncode == 0 else []
+
+    def better_gpu_providers(self, add, to_add):
+        """Kdyz zavislost typu vulkan-driver vybrala ovladac NVIDIA (prvni poskytovatel v [luxos]),
+        ktery k tomuto hardwaru nepatri, vrati vhodnejsi poskytovatele. Jinak prazdny seznam."""
+        asked = {p.name for p in add}
+        local = self.localdb
+        pulled = [p for p in to_add if GPU_VENDOR_PKG.match(p.name)
+                  and p.name not in asked and local.get_pkg(p.name) is None]
+        if not pulled:
+            return []
+        hw = self.hw_packages()
+        if any(p.name in hw for p in pulled):
+            return []
+        dbs = self.syncdbs("Install")
+        planned = {p.name for p in to_add}
+        # doporucene baliky maji prednost, vcetne 32bit variant (multilib se mohl zapnout az ted)
+        prefer = hw + ["lib32-" + n for n in hw if not n.startswith("lib32-")]
+        extra = []
+        for p in pulled:
+            for prov in p.provides:
+                virt = re.split(r"[<>=]", prov, 1)[0]
+                if not virt.endswith("-driver"):
+                    continue
+                for name in prefer + GPU_FALLBACK.get(virt, []):
+                    if name in planned:
+                        continue
+                    cand = next((db.get_pkg(name) for db in dbs if db.get_pkg(name)), None)
+                    if cand is None:
+                        continue
+                    if name == virt or any(re.split(r"[<>=]", x, 1)[0] == virt for x in cand.provides):
+                        extra.append(cand)
+                        planned.add(name)
+                        break
+        return extra
+
     # -- transakce
     def transaction(self, action, add=(), remove=(), sysupgrade=False, flags=None, explicit=(), attempts=3):
         """Jedna transakce jako pacman: init -> cile -> prepare -> otazka -> commit. Pri chybe site se
@@ -953,19 +1098,29 @@ class Lux:
         self.need_root()
         flags = dict(flags or {})
         confirmed = False
-        for attempt in range(1, attempts + 1):
+        add = list(add)
+        check_gpu = True
+        attempt = 1
+        while True:
             try:
-                return self._transaction(action, add, remove, sysupgrade, flags, explicit, confirmed)
+                return self._transaction(action, add, remove, sysupgrade, flags, explicit, confirmed, check_gpu)
+            except _Reprovide as r:
+                # jen jednou a nepocita se mezi opakovani pri chybe site
+                check_gpu = False
+                add += r.extra
+                continue
             except _Retry as r:
                 confirmed = True
                 if attempt == attempts:
                     raise r.error
-                self.retry_notice(attempt + 1, attempts)
+                attempt += 1
+                self.retry_notice(attempt, attempts)
 
-    def _transaction(self, action, add, remove, sysupgrade, flags, explicit, confirmed):
+    def _transaction(self, action, add, remove, sysupgrade, flags, explicit, confirmed, check_gpu=False):
         h = self.h
         api, ui = self.api, self.ui
         self.cb.reset()
+        self.wait_for_lock()
         try:
             t = h.init_transaction(**flags)
         except api.error as e:
@@ -997,6 +1152,10 @@ class Lux:
             to_remove = list(t.to_remove)
             if not to_add and not to_remove:
                 return 0
+            if check_gpu:
+                extra = self.better_gpu_providers(add, to_add)
+                if extra:
+                    raise _Reprovide(extra)
             plan = self.plan(to_add, to_remove)
             if not confirmed:
                 self.show_plan(action, plan, to_add, to_remove)
@@ -1146,6 +1305,26 @@ class Lux:
                 signal.signal(s, handler)
             except (ValueError, OSError):
                 pass
+
+
+# Ovladace NVIDIA, ktere libalpm vybere jako prvniho poskytovatele vulkan-driver apod.
+GPU_VENDOR_PKG = re.compile(r"^(lib32-)?(opencl-)?nvidia(-\d+xx)?(-utils|-dkms|-open.*)?$")
+# Nahradni poskytovatele, kdyz detekce hardwaru nic vhodneho nedoporuci (napr. ve VM)
+GPU_FALLBACK = {
+    "vulkan-driver": ["vulkan-swrast"],
+    "lib32-vulkan-driver": ["lib32-vulkan-swrast"],
+    "opengl-driver": ["mesa"],
+    "lib32-opengl-driver": ["lib32-mesa"],
+    "opencl-driver": ["opencl-mesa"],
+    "lib32-opencl-driver": ["lib32-opencl-mesa"],
+}
+
+
+class _Reprovide(Exception):
+    """Transakce si vybrala nevhodny graficky ovladac -> zopakovat s lepsimi poskytovateli."""
+    def __init__(self, extra):
+        super().__init__("reprovide")
+        self.extra = extra
 
 
 class _Retry(Exception):
@@ -1631,6 +1810,7 @@ def build_parser():
 
 
 def main(argv=None, api=None, conf=None, out=None, inp=None):
+    os.environ["PATH"] = engine_path(os.environ.get("PATH"))
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:

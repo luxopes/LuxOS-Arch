@@ -1627,7 +1627,7 @@ Light, Dark or Auto	Svetlý, tmavý alebo automaticky
 Share and Print	Zdieľanie a tlač
 Help and Shortcuts	Pomoc a skratky
 This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Táto krátka prehliadka vám ukáže, kde čo nájdete. Zaberie asi minútu – kedykoľvek ju môžete preskočiť a znova ju otvoriť z Launchpadu ako Prehliadka LuxOS.
-The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Logo LuxOS otvára systémovú ponuku s položkami O tomto počítači, Nastavenia, uspanie a vypnutie. Vedľa neho sú ponuky aktívnej aplikácie. Vpravo: Wi-Fi, zvuk, batéria so zostávajúcim časom, Ovládacie centrum na rýchle nastavenia, upozornenia a kalendár.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it is the name of the active app and icons of your open windows – click one to switch to it. On the right: keyboard layout, network, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Logo LuxOS otvára systémovú ponuku s položkami O tomto počítači, Nastavenia, uspanie a vypnutie. Vedľa neho je názov aktívnej aplikácie a ikony otvorených okien – kliknutím na ikonu sa do okna prepneš. Vpravo: rozloženie klávesnice, sieť, zvuk, batéria so zostávajúcim časom, Ovládacie centrum na rýchle nastavenia, oznámenia a kalendár.
 Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	Obľúbené aplikácie máte dole na obrazovke. Kliknutím na ikonu aplikáciu otvoríte – bodka pod ňou znamená, že aplikácia beží. Aplikácie pretiahnite z Launchpadu do Docku, pretiahnutím von ich odstránite.
 Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	Super + A otvorí Launchpad so všetkými aplikáciami. Super + medzerník hľadá aplikácie, súbory a okná. Napíšte namiesto toho otázku a odpovie vám LuxAI – Ctrl + Enter sa vždy opýta LuxAI.
 Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	Súbory (Super + E) uchovávajú vaše dokumenty, stiahnuté súbory a obrázky. Trezor je šifrovaný priečinok pre súkromné veci – sám sa zamkne, keď sa odhlásite, zamknete obrazovku alebo sa počítač uspí.
@@ -1640,7 +1640,7 @@ All lux commands: %s	Všetky príkazy lux: %s
 Experts can still run pacman directly: %s	Pokročilí môžu pacman naďalej spustiť priamo: %s
 The package manager core is missing (%s). Repair it with: %s	Chýba jadro správcu balíkov (%s). Opravíte ho príkazom: %s
 pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman je len pre pokročilých (LUX_ALLOW_PACMAN=1 pacman …); lux a pacman zdieľajú rovnakú databázu balíkov.
-The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	Jadro správcu balíkov %s je staršie ako pacman v Arch Linuxe %s (aktualizácia LuxOS bude nasledovať)
+The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	Jadro správcu balíkov %s je staršie ako v Arch Linuxe (%s); aktualizácia LuxOS bude nasledovať
 You manage the system yourself with lux.	Systém spravujete sami pomocou lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
 Layout line %s is not valid.	Riadok rozloženia %s nie je platný.
@@ -1800,3 +1800,422 @@ The passphrases do not match.	Heslá sa nezhodujú.
 Do not use (for example for LVM)	Nepoužiť (napr. pre LVM)
 encrypted	šifrované
 The disk %s is too small for this layout (it needs at least %s).	Disk %s je pre toto rozloženie príliš malý (potrebuje aspoň %s).
+# Ovladace (luxos-drivers)
+Drivers	Ovládače
+Detecting hardware…	Rozpoznávam hardvér…
+Additional drivers are available for your hardware	Pre váš hardvér sú k dispozícii ďalšie ovládače
+Additional drivers are available	K dispozícii sú ďalšie ovládače
+Restart to finish installing drivers	Na dokončenie inštalácie ovládačov reštartujte počítač
+Install recommended drivers	Nainštalovať odporúčané ovládače
+Working	Funguje
+Restart required	Vyžaduje reštart
+Driver available	Ovládač k dispozícii
+Drivers are installed automatically when you install LuxOS.	Ovládače sa nainštalujú automaticky pri inštalácii LuxOS.
+Packages: %s	Balíky: %s
+Hardware detection failed: %s	Rozpoznanie hardvéru zlyhalo: %s
+No special drivers needed	Nie sú potrebné žiadne špeciálne ovládače
+Using: %s	Používa sa: %s
+Other option: %s…	Iná možnosť: %s…
+Installing drivers…	Inštalujem ovládače…
+Updating the system first (the kernel headers must match the kernel)…	Najprv aktualizujem systém (hlavičky jadra musia zodpovedať jadru)…
+Building the driver for the kernel (this can take a few minutes)…	Zostavujem ovládač pre jadro (môže to trvať niekoľko minút)…
+Open Drivers to install them with one click.	Otvorte Ovládače a nainštalujte ich jedným kliknutím.
+Show drivers	Zobraziť ovládače
+Don't remind me	Nepripomínať
+Intel graphics: Vulkan + hardware video decoding	Grafika Intel: Vulkan + hardvérové dekódovanie videa
+AMD graphics: Vulkan (RADV) + hardware video decoding	Grafika AMD: Vulkan (RADV) + hardvérové dekódovanie videa
+NVIDIA (Turing or newer): nvidia-open driver	NVIDIA (Turing a novšie): ovládač nvidia-open
+NVIDIA (Maxwell/Pascal/Volta): legacy NVIDIA 580 driver	NVIDIA (Maxwell/Pascal/Volta): starší ovládač NVIDIA 580
+NVIDIA (Kepler): open-source nouveau driver; the legacy NVIDIA 470 driver is optional	NVIDIA (Kepler): otvorený ovládač nouveau; starší ovládač NVIDIA 470 je voliteľný
+NVIDIA (older generation): open-source nouveau driver (NVIDIA has no driver for current kernels)	NVIDIA (staršia generácia): otvorený ovládač nouveau (NVIDIA pre súčasné jadrá ovládač nemá)
+Hybrid graphics: run 'prime-run <app>' to use the NVIDIA GPU	Hybridná grafika: grafiku NVIDIA použijete príkazom 'prime-run <aplikácia>'
+VMware graphics: built into the kernel	Grafika VMware: súčasť jadra
+VirtualBox graphics: built into the kernel	Grafika VirtualBox: súčasť jadra
+Virtual GPU (QEMU/virtio)	Virtuálna grafika (QEMU/virtio)
+Broadcom Wi-Fi: broadcom-wl driver	Wi-Fi Broadcom: ovládač broadcom-wl
+Intel Smart Sound audio: SOF firmware (speakers and microphones)	Zvuk Intel Smart Sound: firmvér SOF (reproduktory a mikrofóny)
+Intel IPU6 camera: works through libcamera/PipeWire (Firefox, apps with PipeWire camera support); apps that open the camera directly may not see it	Kamera Intel IPU6: funguje cez libcamera/PipeWire (Firefox, aplikácie s podporou kamery cez PipeWire); aplikácie, ktoré kameru otvárajú priamo, ju nemusia vidieť
+Intel IPU7 camera: Linux support is still experimental - the built-in camera may not work yet	Kamera Intel IPU7: podpora v Linuxe je zatiaľ experimentálna – vstavaná kamera ešte nemusí fungovať
+USB Wi-Fi adapter in driver-CD mode: usb_modeswitch switches it to Wi-Fi	USB adaptér Wi-Fi v režime CD s ovládačom: usb_modeswitch ho prepne na Wi-Fi
+Thunderbolt: bolt (authorizes docks and other devices)	Thunderbolt: bolt (povoľuje doky a ďalšie zariadenia)
+Intel processor: microcode updates	Procesor Intel: aktualizácie mikrokódu
+AMD processor: microcode updates	Procesor AMD: aktualizácie mikrokódu
+Intel laptop: thermald (thermal management)	Notebook Intel: thermald (riadenie teploty)
+VirtualBox: guest additions	VirtualBox: doplnky pre hosťa
+VMware: open-vm-tools	VMware: open-vm-tools
+QEMU/KVM: guest agent + SPICE (clipboard, resolution)	QEMU/KVM: agent hosťa + SPICE (schránka, rozlíšenie)
+Hyper-V: integration services	Hyper-V: integračné služby
+Fingerprint reader: fprintd (set up with fprintd-enroll)	Čítačka odtlačkov prstov: fprintd (nastavenie príkazom fprintd-enroll)
+Accelerometer: automatic screen rotation	Akcelerometer: automatické otáčanie obrazovky
+NVIDIA 470 legacy driver	Starší ovládač NVIDIA 470
+Faster 3D, Xorg only. NVIDIA no longer maintains it; a kernel update can break it until the community fixes it.	Rýchlejšie 3D, len Xorg. NVIDIA ho už neudržiava; aktualizácia jadra ho môže pokaziť, kým ho komunita neopraví.
+Intel graphics	Grafika Intel
+AMD graphics	Grafika AMD
+NVIDIA graphics	Grafika NVIDIA
+Broadcom Wi-Fi	Wi-Fi Broadcom
+VirtualBox graphics	Grafika VirtualBox
+Virtual GPU	Virtuálna grafika
+Intel Smart Sound audio	Zvuk Intel Smart Sound
+Intel IPU6 camera	Kamera Intel IPU6
+Intel IPU7 camera	Kamera Intel IPU7
+USB Wi-Fi adapter	USB adaptér Wi-Fi
+Thunderbolt / USB4	Thunderbolt / USB4
+Intel processor	Procesor Intel
+AMD processor	Procesor AMD
+Fingerprint reader	Čítačka odtlačkov prstov
+Accelerometer	Akcelerometer
+Downloading the NVIDIA driver…	Sťahujem ovládač NVIDIA…
+The NVIDIA driver could not be installed. The open-source driver is used for now; install it later in Drivers.	Ovládač NVIDIA sa nepodarilo nainštalovať. Zatiaľ sa použije otvorený ovládač; nainštalujte ho neskôr v aplikácii Ovládače.
+Scanner	Skener
+Choose scanner	Vybrať skener
+Glass (flatbed)	Sklo (plochý skener)
+Document feeder	Podávač dokumentov
+Document feeder, both sides	Podávač dokumentov, obe strany
+No scanner found	Nenašiel sa žiadny skener
+Turn the scanner on and connect it with a USB cable or to the same Wi‑Fi network as this computer. Then click Try Again.	Zapnite skener a pripojte ho káblom USB alebo k rovnakej sieti Wi‑Fi ako tento počítač. Potom kliknite na Skúsiť znova.
+Scanning support is not installed	Podpora skenovania nie je nainštalovaná
+Install the luxos-printing package from the Store.	Nainštalujte balík luxos-printing z Obchodu.
+Scanners could not be found	Skenery sa nepodarilo vyhľadať
+Something went wrong while looking for scanners. Try again in a moment.	Pri hľadaní skenerov sa niečo pokazilo. Skúste to o chvíľu znova.
+Scan as	Skenovať ako
+Colours	Farby
+Colour	Farebne
+Black & white	Čiernobielo
+Paper	Papier
+Start Over	Začať odznova
+Show in Files	Zobraziť v Súboroch
+Scanned pages appear here. Click Scan Another Page to add more pages to the same document.	Tu sa zobrazia naskenované strany. Kliknutím na Skenovať ďalšiu stranu pridáte ďalšie strany do rovnakého dokumentu.
+Move page left	Posunúť stranu doľava
+Move page right	Posunúť stranu doprava
+JPEG picture	Obrázok JPEG
+PNG picture	Obrázok PNG
+Print…	Tlačiť…
+Getting the scanner ready…	Pripravujem skener…
+1 page scanned.	Naskenovaná 1 strana.
+%d pages scanned.	Naskenované strany: %d.
+Scan More Pages	Skenovať ďalšie strany
+Scan All Pages	Skenovať všetky strany
+Scan Another Page	Skenovať ďalšiu stranu
+For letters, forms and receipts.	Na listy, formuláre a účtenky.
+For photos and pictures, in more detail.	Na fotky a obrázky, s viac detailmi.
+Place the document face down on the scanner glass, then click Scan.	Položte dokument lícom nadol na sklo skenera a kliknite na Skenovať.
+The scan could not be saved	Sken sa nepodarilo uložiť
+Check that there is enough free space in your Documents folder.	Skontrolujte, či je v priečinku Dokumenty dosť voľného miesta.
+The scan could not be printed	Sken sa nepodarilo vytlačiť
+Close without saving the scanned pages?	Zavrieť bez uloženia naskenovaných strán?
+The pages you scanned have not been saved yet.	Naskenované strany ešte nie sú uložené.
+Close Without Saving	Zavrieť bez uloženia
+The scanner is busy	Skener je zaneprázdnený
+Another app or computer is using it right now. Wait a moment and try again.	Práve ho používa iná aplikácia alebo iný počítač. Chvíľu počkajte a skúste to znova.
+The paper is jammed	Papier sa zasekol
+Open the document feeder, carefully remove the paper and try again.	Otvorte podávač dokumentov, opatrne vyberte papier a skúste to znova.
+The document feeder is empty	Podávač dokumentov je prázdny
+Put the pages in the document feeder, or choose the glass as the source.	Vložte strany do podávača dokumentov alebo ako zdroj vyberte sklo.
+The scanner cover is open	Veko skenera je otvorené
+Close the cover and try again.	Zatvorte veko a skúste to znova.
+The scanner cannot be used	Skener sa nedá použiť
+Your user account is not allowed to use this scanner. Log out and log in again.	Váš používateľský účet nemá prístup k tomuto skeneru. Odhláste sa a znova sa prihláste.
+Not enough memory or disk space	Nedostatok pamäte alebo miesta na disku
+Close some apps or free up disk space, or scan with lower quality.	Zatvorte niektoré aplikácie alebo uvoľnite miesto na disku, prípadne skenujte v nižšej kvalite.
+The scanner does not respond	Skener neodpovedá
+Make sure it is turned on and connected with a USB cable or to the same Wi‑Fi network.	Skontrolujte, či je zapnutý a pripojený káblom USB alebo k rovnakej sieti Wi‑Fi.
+The connection to the scanner was lost	Spojenie so skenerom sa prerušilo
+Check the cable or Wi‑Fi connection, turn the scanner off and on again and try once more.	Skontrolujte kábel alebo pripojenie Wi‑Fi, vypnite a zapnite skener a skúste to znova.
+Scanning was cancelled	Skenovanie bolo zrušené
+Something went wrong while scanning	Pri skenovaní sa niečo pokazilo
+Turn the scanner off and on again and try once more.	Vypnite a zapnite skener a skúste to znova.
+Scan %s	Sken %s
+Scan…	Skenovať…
+Open in the Scanner app	Otvoriť v aplikácii Skener
+Could not open the Scanner app	Aplikáciu Skener sa nepodarilo otvoriť
+Open the Scanner app to scan a document.	Dokument naskenujete v aplikácii Skener.
+Open windows	Otvorené okná
+Keyboard, network, sound, battery	Klávesnica, sieť, zvuk, batéria
+# LuxAI: prihlaseni kodem a zalozeni uctu (instalator, Ucet LuxAI)
+An account with this e-mail already exists. Sign in instead.	Účet s týmto e-mailom už existuje. Prihláste sa.
+At least %d characters (%d more).	Aspoň %d znakov (ešte %d).
+At least %d characters.	Aspoň %d znakov.
+Create Account	Vytvoriť účet
+Create a new account	Vytvoriť nový účet
+Creating an account from LuxOS is not available yet - create it at %s	Vytvorenie účtu z LuxOS zatiaľ nie je dostupné - vytvorte si ho na %s
+E-mail Code	Kód e-mailom
+Easy to guess - use different characters.	Ľahko uhádnuteľné - použite rôzne znaky.
+Enter a valid e-mail address.	Zadajte platnú e-mailovú adresu.
+Enter the 6-digit code (leave empty to send a new one)	Zadajte šesťmiestny kód (prázdne = poslať nový)
+Enter your name.	Zadajte svoje meno.
+Forgot password? Sign in with a code	Zabudnuté heslo? Prihláste sa kódom
+Good password. Longer is even better.	Dobré heslo. Dlhšie je ešte lepšie.
+Hide password	Skryť heslo
+I Agree	Súhlasím
+I agree to the LuxAI Terms	Súhlasím s podmienkami LuxAI
+Loading the terms…	Načítavam podmienky…
+LuxAI Terms of Use	Podmienky používania LuxAI
+LuxAI is having problems right now. Try again later.	LuxAI má práve problémy. Skúste to neskôr.
+New Account	Nový účet
+No internet connection. You can skip this step and sign in later in Settings.	Nie ste pripojení na internet. Tento krok môžete preskočiť a prihlásiť sa neskôr v Nastaveniach.
+Open %s	Otvoriť %s
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in or create an account now and everything is ready after the first start.	Nepovinné: AI v LuxAI, Lux Code a LSL IDE používa váš účet LuxAI. Prihláste sa alebo si vytvorte účet teraz a po prvom spustení bude všetko pripravené.
+Password (at least %d characters)	Heslo (aspoň %d znakov)
+Read the terms	Prečítať podmienky
+Resend code	Poslať kód znova
+Resend code in %d s	Poslať znova o %d s
+Send Code	Poslať kód
+Show password	Zobraziť heslo
+Sign in with a code from e-mail	Prihlásiť sa kódom z e-mailu
+Sign in with a password	Prihlásiť sa heslom
+Strong password.	Silné heslo.
+The account could not be saved (%s).	Účet sa nepodarilo uložiť (%s).
+The code is valid for 10 minutes. Check also the spam folder.	Kód platí 10 minút. Pozrite sa aj do priečinka so spamom.
+The e-mail check is temporarily unavailable. Try again later.	Kontrola e-mailu je dočasne nedostupná. Skúste to neskôr.
+The password can have at most %d characters.	Heslo môže mať najviac %d znakov.
+The password must have at least 12 characters.	Heslo musí mať aspoň 12 znakov.
+The server did not finish the sign-in. Try again.	Server prihlásenie nedokončil. Skúste to znova.
+This e-mail domain cannot be used for a LuxAI account.	Túto e-mailovú doménu nemožno použiť pre účet LuxAI.
+This e-mail domain cannot be verified yet. Please use another address.	Túto e-mailovú doménu zatiaľ nemožno overiť. Použite inú adresu.
+Use a different e-mail	Použiť iný e-mail
+We sent a code to %s.	Kód sme poslali na %s.
+We sent a new code.	Poslali sme nový kód.
+We will e-mail you a 6-digit code - no password needed.	Pošleme vám e-mailom šesťmiestny kód - heslo netreba.
+You can also read them at %s	Nájdete ich aj na %s
+You can skip this step and sign in to LuxAI later in Settings.	Tento krok môžete preskočiť a do LuxAI sa prihlásiť neskôr v Nastaveniach.
+You need to agree to the LuxAI Terms.	Je potrebné súhlasiť s podmienkami LuxAI.
+Your name	Vaše meno
+DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition vyžaduje ROOT_PART
+%s cannot be used for LuxOS: %s	%s nemožno použiť pre LuxOS: %s
+%s cannot be used as /home: %s	%s nemožno použiť ako /home: %s
+does not exist	neexistuje
+not a partition	nie je oddiel
+installation medium	inštalačné médium
+in use (mounted)	používa sa (pripojené)
+extended partition	rozšírený oddiel
+system partition (reserved or recovery)	systémový oddiel (rezervovaný alebo na obnovenie)
+part of LVM	súčasť LVM
+encrypted (LUKS)	šifrovaný (LUKS)
+part of RAID or a storage pool	súčasť RAID alebo úložného fondu
+smaller than 20 GB	menší ako 20 GB
+no Linux file system for /home	chýba linuxový súborový systém pre /home
+already chosen for LuxOS	už je vybraný pre LuxOS
+Operating system: %s	Operačný systém: %s
+Encrypted with BitLocker (Windows)	Šifrované pomocou BitLocker (Windows)
+Files (no operating system found)	Súbory (operačný systém sa nenašiel)
+Empty file system	Prázdny súborový systém
+Empty (no file system)	Prázdny (bez súborového systému)
+Swap space	Odkladací priestor (swap)
+Contents could not be checked	Obsah sa nedá zistiť
+Installing into an existing partition needs a computer started in UEFI mode.	Inštalácia do existujúceho oddielu vyžaduje počítač spustený v režime UEFI.
+No EFI system partition found. Installing into an existing partition shares it with the other systems; use Erase disk or Manual partitioning instead.	Nenašiel sa systémový oddiel EFI. Inštalácia do existujúceho oddielu ho zdieľa s ostatnými systémami; použite radšej Vymazať disk alebo Ručné rozdelenie.
+ERASE partition %s: %s	VYMAZAŤ oddiel %s: %s
+All other partitions are kept unchanged.	Všetky ostatné oddiely zostanú bez zmeny.
+WARNING: %s contains %s. It will be deleted and will no longer start.	VAROVANIE: %s obsahuje %s. Tento systém bude vymazaný a už sa nespustí.
+WARNING: the contents of %s could not be checked. Make sure it holds nothing you need.	VAROVANIE: obsah %s sa nedá zistiť. Uistite sa, že na ňom nie je nič, čo potrebujete.
+Looking for partitions…	Hľadám oddiely…
+Partitions that cannot be used:	Oddiely, ktoré nemožno použiť:
+No partition can be used for LuxOS (at least 20 GB, not in use, not a system partition).	Pre LuxOS nemožno použiť žiadny oddiel (aspoň 20 GB, nepoužívaný, nie systémový).
+Which partition should LuxOS replace? Everything on it will be erased.	Ktorý oddiel má LuxOS nahradiť? Všetko na ňom bude vymazané.
+All data on %s will be erased. Other partitions are kept.	Všetky dáta na %s budú vymazané. Ostatné oddiely zostanú zachované.
+No - keep /home on the LuxOS partition	Nie - /home zostane na oddieli LuxOS
+Use an existing partition as /home (its files are kept)?	Použiť existujúci oddiel ako /home (jeho súbory zostanú zachované)?
+partition %s  (will be ERASED, other partitions are kept)	oddiel %s  (bude VYMAZANÝ, ostatné oddiely zostanú)
+Install into an existing partition (other partitions are kept)	Nainštalovať do existujúceho oddielu (ostatné oddiely zostanú)
+Encrypt LuxOS? (you will enter a password at every start)	Zašifrovať LuxOS? (heslo zadáte pri každom štarte)
+Invalid DISK_MODE (use erase, freespace, partition, layout or manual)	Neplatný DISK_MODE (použite erase, freespace, partition, layout alebo manual)
+Replace an existing partition	Nahradiť existujúci oddiel
+LuxOS is installed into one partition you choose; everything on it is erased. Other partitions and systems are kept.	LuxOS sa nainštaluje do jedného oddielu, ktorý vyberiete; všetko na ňom bude vymazané. Ostatné oddiely a systémy zostanú zachované.
+Choose a partition for LuxOS.	Vyberte oddiel pre LuxOS.
+Partition for LuxOS	Oddiel pre LuxOS
+Not available: %s	Nedostupné: %s
+No partition on this disk can be used for LuxOS.	Žiadny oddiel na tomto disku nemožno pre LuxOS použiť.
+The EFI system partition %s is shared with the other systems and is not formatted.	Systémový oddiel EFI %s sa zdieľa s ostatnými systémami a nebude naformátovaný.
+Replace partition %s with LuxOS; other partitions are kept	Nahradiť oddiel %s systémom LuxOS; ostatné oddiely zostanú zachované
+Could not set the partition type of %s; LuxOS works anyway.	Typ oddielu %s sa nepodarilo nastaviť; LuxOS bude aj tak fungovať.
+Downloading the list of available software first	Najprv sťahujem zoznam dostupného softvéru
+Version %s	Verzia %s
+build %s	zostavenie %s
+Displays	Monitory
+Displays…	Monitory…
+Built-in Display	Vstavaný displej
+Revert	Vrátiť
+Keep Changes	Ponechať zmeny
+Keep these display settings?	Ponechať toto nastavenie monitora?
+The previous settings will be restored in %d seconds.	Pôvodné nastavenie sa obnoví o %d s.
+No displays found. Display settings need an X11 session.	Nenašiel sa žiadny monitor. Nastavenie monitorov potrebuje reláciu X11.
+Multiple Displays	Viac monitorov
+You can also switch with Super+P.	Prepínať môžete aj klávesmi Super+P.
+This display is turned off.	Tento monitor je vypnutý.
+Turn it on with Super+P or under Multiple Displays.	Zapnite ho klávesmi Super+P alebo v časti Viac monitorov.
+%s (Recommended)	%s (odporúčané)
+Resolution	Rozlíšenie
+A lower resolution makes everything larger; the recommended one is the sharpest.	Nižšie rozlíšenie všetko zväčší; odporúčané je najostrejšie.
+Refresh rate	Obnovovacia frekvencia
+Standard	Štandardné
+Rotation	Otočenie
+The display could not use this setting.	Monitor toto nastavenie nemohol použiť.
+The previous settings were restored.	Pôvodné nastavenie bolo obnovené.
+Text Size	Veľkosť textu
+Smaller	Menší
+Large	Veľký
+Larger	Väčší
+Largest	Najväčší
+Changes the size of text in the menu bar, window titles and apps. Some apps need to be reopened.	Zmení veľkosť textu v hornej lište, titulkoch okien a aplikáciách. Niektoré aplikácie treba znova otvoriť.
+Fingerprint Login	Prihlásenie odtlačkom prsta
+Touch the fingerprint sensor or enter your password	Dotknite sa snímača odtlačkov prstov alebo zadajte heslo
+Fingerprint not recognized. Try again or enter your password.	Odtlačok nebol rozpoznaný. Skúste to znova alebo zadajte heslo.
+Set Up…	Nastaviť…
+Unlock and log in with your fingerprint instead of the password.	Odomykanie a prihlásenie odtlačkom prsta namiesto hesla.
+Fingerprint reader: fprintd (set up in Settings > Fingerprint)	Čítačka odtlačkov prstov: fprintd (nastavenie v Nastavenia > Odtlačok prsta)
+You are not allowed to change fingerprints.	Nemáte oprávnenie meniť odtlačky prstov.
+The fingerprint reader is being used by another app. Try again later.	Čítačku odtlačkov práve používa iná aplikácia. Skúste to neskôr.
+The fingerprint reader is not available.	Čítačka odtlačkov prstov nie je dostupná.
+Could not remove the fingerprint.	Odtlačok sa nepodarilo odstrániť.
+Something went wrong. Try again.	Niečo sa pokazilo. Skúste to znova.
+Looking for a fingerprint reader…	Hľadám čítačku odtlačkov prstov…
+Use your fingerprint to log in, unlock the screen and approve administrator actions. Your password always works too.	Odtlačkom prsta sa môžete prihlásiť, odomknúť obrazovku a potvrdzovať akcie správcu. Heslo funguje vždy tiež.
+Fingerprints	Odtlačky prstov
+Add Fingerprint…	Pridať odtlačok…
+Remove All	Odstrániť všetko
+This computer has no supported fingerprint reader. If you connect one, open Drivers to set it up.	Tento počítač nemá podporovanú čítačku odtlačkov prstov. Ak nejakú pripojíte, nastavte ju v aplikácii Ovládače.
+Fingerprint support is not installed. Drivers installs it automatically when your computer has a supported fingerprint reader.	Podpora odtlačkov prstov nie je nainštalovaná. Aplikácia Ovládače ju nainštaluje automaticky, ak má počítač podporovanú čítačku.
+No fingerprint reader found	Nenašla sa žiadna čítačka odtlačkov prstov
+Open Drivers	Otvoriť Ovládače
+No fingerprints added yet.	Zatiaľ nie sú pridané žiadne odtlačky.
+Remove the fingerprint “%s”?	Odstrániť odtlačok „%s“?
+You will no longer be able to use this finger to log in.	Týmto prstom sa už nebudete môcť prihlásiť.
+Removing…	Odstraňujem…
+Remove all fingerprints?	Odstrániť všetky odtlačky?
+You will need your password to log in.	Na prihlásenie budete potrebovať heslo.
+Add Fingerprint	Pridať odtlačok
+Which finger do you want to add?	Ktorý prst chcete pridať?
+Swipe your finger across the sensor.	Prejdite prstom cez snímač.
+Place your finger on the sensor, then lift it.	Položte prst na snímač a potom ho zdvihnite.
+Step %d of %d	Krok %d z %d
+Right index finger	Pravý ukazovák
+Left index finger	Ľavý ukazovák
+Right thumb	Pravý palec
+Left thumb	Ľavý palec
+Right middle finger	Pravý prostredník
+Left middle finger	Ľavý prostredník
+Right ring finger	Pravý prstenník
+Left ring finger	Ľavý prstenník
+Right little finger	Pravý malíček
+Left little finger	Ľavý malíček
+Lift your finger, then touch the sensor again	Zdvihnite prst a znova sa dotknite snímača
+Didn't catch that. Touch the sensor again.	Nepodarilo sa načítať. Dotknite sa snímača znova.
+Swipe was too short. Try again.	Ťah bol príliš krátky. Skúste to znova.
+Center your finger on the sensor and try again.	Položte prst doprostred snímača a skúste to znova.
+Lift your finger and try again.	Zdvihnite prst a skúste to znova.
+Fingerprint added	Odtlačok bol pridaný
+Could not add the fingerprint. Try again.	Odtlačok sa nepodarilo pridať. Skúste to znova.
+The reader cannot store more fingerprints. Remove one first.	Čítačka už neuloží ďalšie odtlačky. Najprv nejaký odstráňte.
+This fingerprint is already added.	Tento odtlačok už je pridaný.
+The fingerprint reader was disconnected.	Čítačka odtlačkov prstov bola odpojená.
+Swipe your finger again	Prejdite prstom znova
+What's New	Čo je nové
+What's New in LuxOS %s	Čo je nové v LuxOS %s
+LuxOS %s	LuxOS %s
+No release notes are available.	Poznámky k vydaniu nie sú k dispozícii.
+Could not check for updates. Check your internet connection and try again.	Aktualizácie sa nepodarilo skontrolovať. Skontrolujte pripojenie na internet a skúste to znova.
+Capture	Zachytiť
+Capture Entire Screen	Celá obrazovka
+Capture Selected Window	Vybrané okno
+Capture Selected Portion	Vybraná oblasť
+Record	Nahrať
+Record Entire Screen	Nahrať celú obrazovku
+Record Selected Portion	Nahrať vybranú oblasť
+Options	Voľby
+Timer	Časovač
+None	Žiadny
+5 Seconds	5 sekúnd
+10 Seconds	10 sekúnd
+Clipboard	Schránka
+Choose a Folder	Vyberte priečinok
+Show Mouse Pointer	Zobraziť ukazovateľ myši
+Remember Last Selection	Pamätať posledný výber
+Screenshot %s at %s	Snímka obrazovky %s o %s
+Screen Recording %s at %s	Nahrávka obrazovky %s o %s
+Stop	Zastaviť
+Stop Recording	Zastaviť nahrávanie
+Screen recording is not available: ffmpeg was not found.	Nahrávanie obrazovky nie je k dispozícii: chýba ffmpeg.
+The screen recording failed.	Nahrávanie obrazovky zlyhalo.
+The screenshot could not be saved.	Snímku obrazovky sa nepodarilo uložiť.
+%s .pacnew config file(s) to merge - run: lux configs	Konfiguračné súbory .pacnew na zlúčenie: %s - spustite: lux configs
+Your settings were kept. Merge the files when convenient: lux configs	Vaše nastavenia zostali zachované. Súbory môžete zlúčiť, keď sa vám to bude hodiť: lux configs
+review and merge new config files (.pacnew)	porovná a zlúči nové konfiguračné súbory (.pacnew)
+Keyboard Layouts	Rozloženia klávesnice
+Layouts	Rozloženia
+Add Layout	Pridať rozloženie
+Add Layout…	Pridať rozloženie…
+Add as another layout	Pridať ako ďalšie rozloženie
+Alt + Shift	Alt + Shift
+Ctrl + Shift	Ctrl + Shift
+Both Shift keys	Obe klávesy Shift
+Caps Lock	Caps Lock
+Menu key	Kláves Menu
+Only by clicking the flag in the menu bar	Len kliknutím na vlajku v hornej lište
+Apply to All Users and the Login Screen	Použiť pre všetkých používateľov a prihlasovaciu obrazovku
+At most %d keyboard layouts are possible.	Možno nastaviť najviac %d rozložení klávesnice.
+At most %d layouts are possible.	Možno nastaviť najviac %d rozložení.
+Choose your keyboard layout. Add more layouts with + to switch between them; the first one is the default.	Vyberte rozloženie klávesnice. Tlačidlom + pridáte ďalšie rozloženia, medzi ktorými možno prepínať; prvé je predvolené.
+Could not save the keyboard layouts: %s	Rozloženia klávesnice sa nepodarilo uložiť: %s
+Invalid XKB_OPTIONS: %s	Neplatné XKB_OPTIONS: %s
+Invalid keyboard layout: %s	Neplatné rozloženie klávesnice: %s
+Key repeat and other keyboard settings	Opakovanie klávesov a ďalšie nastavenia klávesnice
+Make default	Nastaviť ako predvolené
+More Keyboard Settings…	Ďalšie nastavenia klávesnice…
+More layouts? Space selects, Enter confirms (switch with Alt+Shift)	Ďalšie rozloženia? Medzerník vyberá, Enter potvrdí (prepínanie Alt+Shift)
+Move down	Posunúť nadol
+Move up	Posunúť nahor
+Not saved: administrator authentication was cancelled.	Neuložené: overenie správcu bolo zrušené.
+Only %s	Len %s
+Saved for all users and the login screen.	Uložené pre všetkých používateľov a prihlasovaciu obrazovku.
+Switch layouts with	Prepínať rozloženia pomocou
+Switching	Prepínanie
+The first layout is the default. Switch between them with the shortcut below or by clicking the flag in the menu bar.	Prvé rozloženie je predvolené. Prepínať medzi nimi môžete skratkou nižšie alebo kliknutím na vlajku v hornej lište.
+Your account uses its own keyboard layouts from Xfce settings. Applying switches it back to the layouts set here.	Váš účet používa vlastné rozloženia klávesnice z nastavení Xfce. Použitím sa vráti k rozloženiam nastaveným tu.
+default	predvolené
+Add Shortcut	Pridať skratku
+Add Shortcut…	Pridať skratku…
+Already used by “%s” - it will be replaced.	Už ju používa „%s“ – bude nahradená.
+Apps & System	Aplikácie a systém
+Choose App	Vyberte aplikáciu
+Choose App…	Vybrať aplikáciu…
+Click to change the shortcut	Kliknutím skratku zmeníte
+Custom Shortcuts	Vlastné skratky
+Delete the shortcut “%s”?	Odstrániť skratku „%s“?
+Edit Shortcut	Upraviť skratku
+Esc cancels, Backspace turns the shortcut off.	Esc zruší, Backspace skratku vypne.
+Esc cancels.	Esc zruší.
+Go to workspace %d	Prejsť na plochu %d
+Log out or shut down	Odhlásiť alebo vypnúť
+Maximize window	Maximalizovať okno
+New Shortcut	Nová skratka
+Next workspace	Ďalšia plocha
+Other Xfce Shortcuts	Ďalšie skratky Xfce
+Press the new shortcut for “%s”	Stlačte novú skratku pre „%s“
+Previous workspace	Predchádzajúca plocha
+Record Shortcut…	Nahrať skratku…
+Replace	Nahradiť
+Replace it? The other action will lose this shortcut.	Nahradiť? Druhá akcia túto skratku stratí.
+Restore All Defaults…	Obnoviť všetko na predvolené…
+Restore Default	Obnoviť predvolené
+Restore Defaults	Obnoviť predvolené
+Restore all shortcuts to their defaults?	Obnoviť všetky skratky na predvolené?
+Screenshots	Snímky obrazovky
+Set together with the keyboard layouts.	Nastavuje sa spolu s rozložením klávesnice.
+Shortcuts could not be read from the Xfce settings service. Changes will not be saved.	Skratky sa nepodarilo načítať zo služby nastavení Xfce. Zmeny sa neuložia.
+Standard Xfce shortcuts kept for compatibility.	Štandardné skratky Xfce zachované kvôli kompatibilite.
+Switch windows backwards	Prepínať okná dozadu
+Switch windows of the same app	Prepínať okná rovnakej aplikácie
+The shortcut could not be saved.	Skratku sa nepodarilo uložiť.
+Tile window left	Okno na ľavú polovicu
+Tile window right	Okno na pravú polovicu
+Use at least one of Ctrl, Alt or Super.	Použite aspoň jeden z klávesov Ctrl, Alt alebo Super.
+Your custom shortcuts are kept unless their keys are needed by a default shortcut.	Vlastné skratky zostanú, ak ich klávesy nepotrebuje niektorá predvolená skratka.
+Your own shortcuts that open an app or run a command.	Vaše skratky, ktoré otvoria aplikáciu alebo spustia príkaz.
+e.g. Open my notes	napr. Otvoriť poznámky
+“%s” is already used by “%s”.	„%s“ už používa „%s“.
+View and change keyboard shortcuts	Zobrazenie a zmena klávesových skratiek
+Another update is still running (%s). Try again when it finishes.	Ešte beží iná aktualizácia (%s). Skúste to znova, keď skončí.
+The package lists could not be refreshed: %s	Zoznamy balíkov sa nepodarilo obnoviť: %s
+The package lists could not be refreshed.	Zoznamy balíkov sa nepodarilo obnoviť.
+Removed a stale database lock left by an interrupted update.	Odstránený zámok databázy, ktorý zostal po prerušenej aktualizácii.
+Waiting for another update to finish (%s)…	Čakám, kým skončí iná aktualizácia (%s)…

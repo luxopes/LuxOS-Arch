@@ -2,11 +2,13 @@
 
 pkgname=lux
 pkgver=0.3.0
-pkgrel=6
+pkgrel=10
 pkgdesc="LuxOS package manager (libalpm via pyalpm, AUR, Flatpak and .lux apps)"
 arch=(any)
 url="https://github.com/luxos"
 license=(MIT)
+# "pacman" = virtualni zavislost (lux-engine, drive luxos-pacman i pacman z Archu): starsi lux/Obchod,
+# ktere nahrazeni baliku odmitnou, tak aktualizuji vse ostatni a lux-engine nahradi az novy lux
 depends=(bash python pyalpm pacman pacman-contrib curl jq sudo reflector expac fzf tar zstd gnupg luxos-drivers luxos-keyring luxos-i18n)
 optdepends=('base-devel: build packages from AUR'
             'git: build packages from AUR'
@@ -17,6 +19,7 @@ package() {
     install -Dm755 "$startdir/lux" "$pkgdir/usr/bin/lux"
     install -Dm644 "$startdir/luxpkg.sh" "$pkgdir/usr/lib/lux/luxpkg.sh"
     install -Dm755 "$startdir/lux_alpm.py" "$pkgdir/usr/lib/lux/lux_alpm.py"
+    install -Dm755 "$startdir/pacman-hint" "$pkgdir/usr/lib/lux/pacman-hint"
     install -Dm644 "$startdir/lux.md" "$pkgdir/usr/share/doc/lux/lux.md"
     install -Dm644 "$startdir/lux-package-format.md" "$pkgdir/usr/share/doc/lux/lux-package-format.md"
     install -dm755 "$pkgdir/opt/lux" "$pkgdir/var/lib/lux/installed"

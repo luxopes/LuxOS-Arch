@@ -1626,7 +1626,7 @@ Light, Dark or Auto	Licht, donker of automatisch
 Share and Print	Delen en printen
 Help and Shortcuts	Hulp en sneltoetsen
 This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Deze korte rondleiding laat zien waar alles zit. Het duurt ongeveer een minuut – je kunt hem altijd overslaan en later opnieuw openen via Launchpad als Rondleiding door LuxOS.
-The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Het LuxOS-logo opent het systeemmenu met Over deze computer, Instellingen, sluimer en uitschakelen. Daarnaast staan de menu’s van de actieve app. Rechts: wifi, geluid, batterij met resterende tijd, het Bedieningspaneel voor snelle instellingen, meldingen en de kalender.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it is the name of the active app and icons of your open windows – click one to switch to it. On the right: keyboard layout, network, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Het LuxOS-logo opent het systeemmenu met Over deze computer, Instellingen, slaapstand en uitschakelen. Daarnaast staan de naam van de actieve app en de pictogrammen van je geopende vensters – klik op een pictogram om naar dat venster te gaan. Rechts: toetsenbordindeling, netwerk, geluid, batterij met resterende tijd, Bedieningspaneel voor snelle instellingen, meldingen en de agenda.
 Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	Je favoriete apps staan onderaan het scherm. Klik op een symbool om de app te openen – een stip eronder betekent dat de app geopend is. Sleep apps vanuit Launchpad naar het Dock en sleep ze eruit om ze te verwijderen.
 Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	Super + A opent Launchpad met al je apps. Super + spatie zoekt apps, bestanden en vensters. Typ in plaats daarvan een vraag en LuxAI beantwoordt hem – Ctrl + Enter vraagt het altijd aan LuxAI.
 Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	Bestanden (Super + E) bewaart je documenten, downloads en afbeeldingen. De Kluis is een versleutelde map voor privézaken – hij vergrendelt zichzelf als je uitlogt, het scherm vergrendelt of de computer gaat sluimeren.
@@ -1639,7 +1639,7 @@ All lux commands: %s	Alle lux-opdrachten: %s
 Experts can still run pacman directly: %s	Experts kunnen pacman nog steeds direct uitvoeren: %s
 The package manager core is missing (%s). Repair it with: %s	De kern van het pakketbeheer ontbreekt (%s). Herstel met: %s
 pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman is alleen voor experts (LUX_ALLOW_PACMAN=1 pacman …); lux en pacman delen dezelfde pakketdatabase.
-The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	De kern van het pakketbeheer %s is ouder dan pacman van Arch Linux %s (een LuxOS-update volgt)
+The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	De kern van het pakketbeheer %s is ouder dan die van Arch Linux (%s); een LuxOS-update volgt
 You manage the system yourself with lux.	Je beheert het systeem zelf met lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
 Layout line %s is not valid.	Regel %s van de indeling is ongeldig.
@@ -1799,3 +1799,422 @@ The passphrases do not match.	De wachtwoordzinnen komen niet overeen.
 Do not use (for example for LVM)	Niet gebruiken (bijvoorbeeld voor LVM)
 encrypted	versleuteld
 The disk %s is too small for this layout (it needs at least %s).	De schijf %s is te klein voor deze indeling (er is minstens %s nodig).
+# Ovladace (luxos-drivers)
+Drivers	Stuurprogramma's
+Detecting hardware…	Hardware wordt gedetecteerd…
+Additional drivers are available for your hardware	Er zijn extra stuurprogramma's beschikbaar voor uw hardware
+Additional drivers are available	Er zijn extra stuurprogramma's beschikbaar
+Restart to finish installing drivers	Herstart om de installatie van stuurprogramma's te voltooien
+Install recommended drivers	Aanbevolen stuurprogramma's installeren
+Working	Werkt
+Restart required	Herstart vereist
+Driver available	Stuurprogramma beschikbaar
+Drivers are installed automatically when you install LuxOS.	Stuurprogramma's worden automatisch geïnstalleerd wanneer u LuxOS installeert.
+Packages: %s	Pakketten: %s
+Hardware detection failed: %s	Hardwaredetectie mislukt: %s
+No special drivers needed	Geen speciale stuurprogramma's nodig
+Using: %s	In gebruik: %s
+Other option: %s…	Andere optie: %s…
+Installing drivers…	Stuurprogramma's worden geïnstalleerd…
+Updating the system first (the kernel headers must match the kernel)…	Eerst wordt het systeem bijgewerkt (de kernelheaders moeten bij de kernel passen)…
+Building the driver for the kernel (this can take a few minutes)…	Stuurprogramma wordt voor de kernel gebouwd (dit kan enkele minuten duren)…
+Open Drivers to install them with one click.	Open Stuurprogramma's om ze met één klik te installeren.
+Show drivers	Stuurprogramma's tonen
+Don't remind me	Niet meer herinneren
+Intel graphics: Vulkan + hardware video decoding	Intel-graphics: Vulkan + hardwarematige videodecodering
+AMD graphics: Vulkan (RADV) + hardware video decoding	AMD-graphics: Vulkan (RADV) + hardwarematige videodecodering
+NVIDIA (Turing or newer): nvidia-open driver	NVIDIA (Turing of nieuwer): stuurprogramma nvidia-open
+NVIDIA (Maxwell/Pascal/Volta): legacy NVIDIA 580 driver	NVIDIA (Maxwell/Pascal/Volta): verouderd stuurprogramma NVIDIA 580
+NVIDIA (Kepler): open-source nouveau driver; the legacy NVIDIA 470 driver is optional	NVIDIA (Kepler): opensource-stuurprogramma nouveau; het verouderde NVIDIA 470 is optioneel
+NVIDIA (older generation): open-source nouveau driver (NVIDIA has no driver for current kernels)	NVIDIA (oudere generatie): opensource-stuurprogramma nouveau (NVIDIA heeft geen stuurprogramma voor huidige kernels)
+Hybrid graphics: run 'prime-run <app>' to use the NVIDIA GPU	Hybride graphics: voer 'prime-run <app>' uit om de NVIDIA-GPU te gebruiken
+VMware graphics: built into the kernel	VMware-graphics: ingebouwd in de kernel
+VirtualBox graphics: built into the kernel	VirtualBox-graphics: ingebouwd in de kernel
+Virtual GPU (QEMU/virtio)	Virtuele GPU (QEMU/virtio)
+Broadcom Wi-Fi: broadcom-wl driver	Broadcom-wifi: stuurprogramma broadcom-wl
+Intel Smart Sound audio: SOF firmware (speakers and microphones)	Intel Smart Sound-audio: SOF-firmware (luidsprekers en microfoons)
+Intel IPU6 camera: works through libcamera/PipeWire (Firefox, apps with PipeWire camera support); apps that open the camera directly may not see it	Intel IPU6-camera: werkt via libcamera/PipeWire (Firefox, apps met PipeWire-camera); apps die de camera direct openen, zien hem mogelijk niet
+Intel IPU7 camera: Linux support is still experimental - the built-in camera may not work yet	Intel IPU7-camera: Linux-ondersteuning is nog experimenteel – de ingebouwde camera werkt mogelijk nog niet
+USB Wi-Fi adapter in driver-CD mode: usb_modeswitch switches it to Wi-Fi	USB-wifi-adapter in stuurprogramma-cd-modus: usb_modeswitch schakelt hem naar wifi
+Thunderbolt: bolt (authorizes docks and other devices)	Thunderbolt: bolt (autoriseert docks en andere apparaten)
+Intel processor: microcode updates	Intel-processor: microcode-updates
+AMD processor: microcode updates	AMD-processor: microcode-updates
+Intel laptop: thermald (thermal management)	Intel-laptop: thermald (temperatuurbeheer)
+VirtualBox: guest additions	VirtualBox: gasttoevoegingen
+VMware: open-vm-tools	VMware: open-vm-tools
+QEMU/KVM: guest agent + SPICE (clipboard, resolution)	QEMU/KVM: gastagent + SPICE (klembord, resolutie)
+Hyper-V: integration services	Hyper-V: integratieservices
+Fingerprint reader: fprintd (set up with fprintd-enroll)	Vingerafdruklezer: fprintd (instellen met fprintd-enroll)
+Accelerometer: automatic screen rotation	Versnellingsmeter: automatische schermrotatie
+NVIDIA 470 legacy driver	Verouderd stuurprogramma NVIDIA 470
+Faster 3D, Xorg only. NVIDIA no longer maintains it; a kernel update can break it until the community fixes it.	Snellere 3D, alleen Xorg. NVIDIA onderhoudt het niet meer; een kernelupdate kan het breken totdat de community het repareert.
+Intel graphics	Intel-graphics
+AMD graphics	AMD-graphics
+NVIDIA graphics	NVIDIA-graphics
+Broadcom Wi-Fi	Broadcom-wifi
+VirtualBox graphics	VirtualBox-graphics
+Virtual GPU	Virtuele GPU
+Intel Smart Sound audio	Intel Smart Sound-audio
+Intel IPU6 camera	Intel IPU6-camera
+Intel IPU7 camera	Intel IPU7-camera
+USB Wi-Fi adapter	USB-wifi-adapter
+Thunderbolt / USB4	Thunderbolt / USB4
+Intel processor	Intel-processor
+AMD processor	AMD-processor
+Fingerprint reader	Vingerafdruklezer
+Accelerometer	Versnellingsmeter
+Downloading the NVIDIA driver…	NVIDIA-stuurprogramma wordt gedownload…
+The NVIDIA driver could not be installed. The open-source driver is used for now; install it later in Drivers.	Het NVIDIA-stuurprogramma kon niet worden geïnstalleerd. Voorlopig wordt het opensource-stuurprogramma gebruikt; installeer het later in Stuurprogramma's.
+Scanner	Scanner
+Choose scanner	Scanner kiezen
+Glass (flatbed)	Glasplaat (flatbed)
+Document feeder	Documentinvoer
+Document feeder, both sides	Documentinvoer, dubbelzijdig
+No scanner found	Geen scanner gevonden
+Turn the scanner on and connect it with a USB cable or to the same Wi‑Fi network as this computer. Then click Try Again.	Zet de scanner aan en sluit hem aan met een USB-kabel of op hetzelfde wifinetwerk als deze computer. Klik daarna op Opnieuw proberen.
+Scanning support is not installed	Ondersteuning voor scannen is niet geïnstalleerd
+Install the luxos-printing package from the Store.	Installeer het pakket luxos-printing via de Store.
+Scanners could not be found	Kan niet naar scanners zoeken
+Something went wrong while looking for scanners. Try again in a moment.	Er ging iets mis bij het zoeken naar scanners. Probeer het zo meteen opnieuw.
+Scan as	Scannen als
+Colours	Kleuren
+Colour	Kleur
+Black & white	Zwart-wit
+Paper	Papier
+Start Over	Opnieuw beginnen
+Show in Files	Toon in Bestanden
+Scanned pages appear here. Click Scan Another Page to add more pages to the same document.	Gescande pagina’s verschijnen hier. Klik op Nog een pagina scannen om pagina’s aan hetzelfde document toe te voegen.
+Move page left	Pagina naar links
+Move page right	Pagina naar rechts
+JPEG picture	JPEG-afbeelding
+PNG picture	PNG-afbeelding
+Print…	Afdrukken…
+Getting the scanner ready…	Scanner voorbereiden…
+1 page scanned.	1 pagina gescand.
+%d pages scanned.	Gescande pagina’s: %d.
+Scan More Pages	Meer pagina’s scannen
+Scan All Pages	Alle pagina’s scannen
+Scan Another Page	Nog een pagina scannen
+For letters, forms and receipts.	Voor brieven, formulieren en bonnetjes.
+For photos and pictures, in more detail.	Voor foto’s en afbeeldingen, met meer detail.
+Place the document face down on the scanner glass, then click Scan.	Leg het document met de bedrukte kant naar beneden op de glasplaat en klik op Scan.
+The scan could not be saved	Kan de scan niet bewaren
+Check that there is enough free space in your Documents folder.	Controleer of er genoeg vrije ruimte is in je map Documenten.
+The scan could not be printed	Kan de scan niet afdrukken
+Close without saving the scanned pages?	Sluiten zonder de gescande pagina’s te bewaren?
+The pages you scanned have not been saved yet.	De gescande pagina’s zijn nog niet bewaard.
+Close Without Saving	Sluiten zonder bewaren
+The scanner is busy	De scanner is bezet
+Another app or computer is using it right now. Wait a moment and try again.	Een andere app of computer gebruikt hem op dit moment. Wacht even en probeer het opnieuw.
+The paper is jammed	Het papier is vastgelopen
+Open the document feeder, carefully remove the paper and try again.	Open de documentinvoer, verwijder voorzichtig het papier en probeer het opnieuw.
+The document feeder is empty	De documentinvoer is leeg
+Put the pages in the document feeder, or choose the glass as the source.	Leg de pagina’s in de documentinvoer of kies de glasplaat als bron.
+The scanner cover is open	De klep van de scanner is open
+Close the cover and try again.	Sluit de klep en probeer het opnieuw.
+The scanner cannot be used	De scanner kan niet worden gebruikt
+Your user account is not allowed to use this scanner. Log out and log in again.	Je gebruikersaccount heeft geen toegang tot deze scanner. Log uit en opnieuw in.
+Not enough memory or disk space	Niet genoeg geheugen of schijfruimte
+Close some apps or free up disk space, or scan with lower quality.	Sluit enkele apps, maak schijfruimte vrij of scan met een lagere kwaliteit.
+The scanner does not respond	De scanner reageert niet
+Make sure it is turned on and connected with a USB cable or to the same Wi‑Fi network.	Controleer of hij aanstaat en is aangesloten met een USB-kabel of op hetzelfde wifinetwerk.
+The connection to the scanner was lost	De verbinding met de scanner is verbroken
+Check the cable or Wi‑Fi connection, turn the scanner off and on again and try once more.	Controleer de kabel of de wifiverbinding, zet de scanner uit en weer aan en probeer het opnieuw.
+Scanning was cancelled	Scannen is geannuleerd
+Something went wrong while scanning	Er ging iets mis tijdens het scannen
+Turn the scanner off and on again and try once more.	Zet de scanner uit en weer aan en probeer het opnieuw.
+Scan %s	Scan %s
+Scan…	Scannen…
+Open in the Scanner app	Openen in de app Scanner
+Could not open the Scanner app	Kan de app Scanner niet openen
+Open the Scanner app to scan a document.	Open de app Scanner om een document te scannen.
+Open windows	Geopende vensters
+Keyboard, network, sound, battery	Toetsenbord, netwerk, geluid, batterij
+# LuxAI: prihlaseni kodem a zalozeni uctu (instalator, Ucet LuxAI)
+An account with this e-mail already exists. Sign in instead.	Er bestaat al een account met dit e-mailadres. Log in.
+At least %d characters (%d more).	Minstens %d tekens (nog %d).
+At least %d characters.	Minstens %d tekens.
+Create Account	Account aanmaken
+Create a new account	Nieuw account aanmaken
+Creating an account from LuxOS is not available yet - create it at %s	Een account aanmaken vanuit LuxOS kan nog niet - maak het aan op %s
+E-mail Code	Code per e-mail
+Easy to guess - use different characters.	Makkelijk te raden - gebruik verschillende tekens.
+Enter a valid e-mail address.	Voer een geldig e-mailadres in.
+Enter the 6-digit code (leave empty to send a new one)	Voer de 6-cijferige code in (leeg = nieuwe sturen)
+Enter your name.	Voer je naam in.
+Forgot password? Sign in with a code	Wachtwoord vergeten? Log in met een code
+Good password. Longer is even better.	Goed wachtwoord. Langer is nog beter.
+Hide password	Wachtwoord verbergen
+I Agree	Akkoord
+I agree to the LuxAI Terms	Ik ga akkoord met de LuxAI-voorwaarden
+Loading the terms…	Voorwaarden laden…
+LuxAI Terms of Use	LuxAI-gebruiksvoorwaarden
+LuxAI is having problems right now. Try again later.	LuxAI heeft nu problemen. Probeer het later opnieuw.
+New Account	Nieuw account
+No internet connection. You can skip this step and sign in later in Settings.	Geen internetverbinding. Je kunt deze stap overslaan en later inloggen via Instellingen.
+Open %s	%s openen
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in or create an account now and everything is ready after the first start.	Optioneel: AI in LuxAI, Lux Code en LSL IDE gebruikt je LuxAI-account. Log nu in of maak een account aan en alles is klaar na de eerste start.
+Password (at least %d characters)	Wachtwoord (minstens %d tekens)
+Read the terms	Voorwaarden lezen
+Resend code	Code opnieuw sturen
+Resend code in %d s	Opnieuw sturen over %d s
+Send Code	Code sturen
+Show password	Wachtwoord tonen
+Sign in with a code from e-mail	Inloggen met een code per e-mail
+Sign in with a password	Inloggen met wachtwoord
+Strong password.	Sterk wachtwoord.
+The account could not be saved (%s).	Het account kon niet worden opgeslagen (%s).
+The code is valid for 10 minutes. Check also the spam folder.	De code is 10 minuten geldig. Kijk ook in de spammap.
+The e-mail check is temporarily unavailable. Try again later.	De e-mailcontrole is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+The password can have at most %d characters.	Het wachtwoord mag hoogstens %d tekens hebben.
+The password must have at least 12 characters.	Het wachtwoord moet minstens 12 tekens hebben.
+The server did not finish the sign-in. Try again.	De server heeft het inloggen niet afgerond. Probeer het opnieuw.
+This e-mail domain cannot be used for a LuxAI account.	Dit e-maildomein kan niet worden gebruikt voor een LuxAI-account.
+This e-mail domain cannot be verified yet. Please use another address.	Dit e-maildomein kan nog niet worden gecontroleerd. Gebruik een ander adres.
+Use a different e-mail	Ander e-mailadres gebruiken
+We sent a code to %s.	We hebben een code gestuurd naar %s.
+We sent a new code.	We hebben een nieuwe code gestuurd.
+We will e-mail you a 6-digit code - no password needed.	We sturen je een 6-cijferige code per e-mail - geen wachtwoord nodig.
+You can also read them at %s	Je kunt ze ook lezen op %s
+You can skip this step and sign in to LuxAI later in Settings.	Je kunt deze stap overslaan en later via Instellingen inloggen bij LuxAI.
+You need to agree to the LuxAI Terms.	Je moet akkoord gaan met de LuxAI-voorwaarden.
+Your name	Je naam
+DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition vereist ROOT_PART
+%s cannot be used for LuxOS: %s	%s kan niet worden gebruikt voor LuxOS: %s
+%s cannot be used as /home: %s	%s kan niet worden gebruikt als /home: %s
+does not exist	bestaat niet
+not a partition	geen partitie
+installation medium	installatiemedium
+in use (mounted)	in gebruik (gekoppeld)
+extended partition	uitgebreide partitie
+system partition (reserved or recovery)	systeempartitie (gereserveerd of herstel)
+part of LVM	onderdeel van LVM
+encrypted (LUKS)	versleuteld (LUKS)
+part of RAID or a storage pool	onderdeel van RAID of een opslagpool
+smaller than 20 GB	kleiner dan 20 GB
+no Linux file system for /home	geen Linux-bestandssysteem voor /home
+already chosen for LuxOS	al gekozen voor LuxOS
+Operating system: %s	Besturingssysteem: %s
+Encrypted with BitLocker (Windows)	Versleuteld met BitLocker (Windows)
+Files (no operating system found)	Bestanden (geen besturingssysteem gevonden)
+Empty file system	Leeg bestandssysteem
+Empty (no file system)	Leeg (geen bestandssysteem)
+Swap space	Wisselgeheugen (swap)
+Contents could not be checked	Inhoud kon niet worden gecontroleerd
+Installing into an existing partition needs a computer started in UEFI mode.	Installeren in een bestaande partitie vereist een computer die in UEFI-modus is gestart.
+No EFI system partition found. Installing into an existing partition shares it with the other systems; use Erase disk or Manual partitioning instead.	Geen EFI-systeempartitie gevonden. Installeren in een bestaande partitie deelt deze met de andere systemen; gebruik in plaats daarvan Wis schijf of Handmatig partitioneren.
+ERASE partition %s: %s	Partitie %s WISSEN: %s
+All other partitions are kept unchanged.	Alle andere partities blijven ongewijzigd.
+WARNING: %s contains %s. It will be deleted and will no longer start.	WAARSCHUWING: %s bevat %s. Dit systeem wordt verwijderd en start niet meer.
+WARNING: the contents of %s could not be checked. Make sure it holds nothing you need.	WAARSCHUWING: de inhoud van %s kon niet worden gecontroleerd. Zorg dat er niets op staat dat je nodig hebt.
+Looking for partitions…	Partities zoeken…
+Partitions that cannot be used:	Partities die niet kunnen worden gebruikt:
+No partition can be used for LuxOS (at least 20 GB, not in use, not a system partition).	Geen enkele partitie kan worden gebruikt voor LuxOS (minstens 20 GB, niet in gebruik, geen systeempartitie).
+Which partition should LuxOS replace? Everything on it will be erased.	Welke partitie moet LuxOS vervangen? Alles erop wordt gewist.
+All data on %s will be erased. Other partitions are kept.	Alle gegevens op %s worden gewist. Andere partities blijven behouden.
+No - keep /home on the LuxOS partition	Nee - /home op de LuxOS-partitie houden
+Use an existing partition as /home (its files are kept)?	Een bestaande partitie als /home gebruiken (de bestanden blijven behouden)?
+partition %s  (will be ERASED, other partitions are kept)	partitie %s  (wordt GEWIST, andere partities blijven behouden)
+Install into an existing partition (other partitions are kept)	Installeer in een bestaande partitie (andere partities blijven behouden)
+Encrypt LuxOS? (you will enter a password at every start)	LuxOS versleutelen? (je voert bij elke start een wachtwoord in)
+Invalid DISK_MODE (use erase, freespace, partition, layout or manual)	Ongeldige DISK_MODE (gebruik erase, freespace, partition, layout of manual)
+Replace an existing partition	Vervang een bestaande partitie
+LuxOS is installed into one partition you choose; everything on it is erased. Other partitions and systems are kept.	LuxOS wordt geïnstalleerd in één partitie naar keuze; alles erop wordt gewist. Andere partities en systemen blijven behouden.
+Choose a partition for LuxOS.	Kies een partitie voor LuxOS.
+Partition for LuxOS	Partitie voor LuxOS
+Not available: %s	Niet beschikbaar: %s
+No partition on this disk can be used for LuxOS.	Geen enkele partitie op deze schijf kan worden gebruikt voor LuxOS.
+The EFI system partition %s is shared with the other systems and is not formatted.	De EFI-systeempartitie %s wordt gedeeld met de andere systemen en wordt niet geformatteerd.
+Replace partition %s with LuxOS; other partitions are kept	Partitie %s vervangen door LuxOS; andere partities blijven behouden
+Could not set the partition type of %s; LuxOS works anyway.	Het partitietype van %s kon niet worden ingesteld; LuxOS werkt toch.
+Downloading the list of available software first	Eerst wordt de lijst met beschikbare software gedownload
+Version %s	Versie %s
+build %s	build %s
+Displays	Beeldschermen
+Displays…	Beeldschermen…
+Built-in Display	Ingebouwd beeldscherm
+Revert	Terugzetten
+Keep Changes	Wijzigingen behouden
+Keep these display settings?	Deze beeldscherminstellingen behouden?
+The previous settings will be restored in %d seconds.	De vorige instellingen worden over %d seconden hersteld.
+No displays found. Display settings need an X11 session.	Geen beeldschermen gevonden. Beeldscherminstellingen vereisen een X11-sessie.
+Multiple Displays	Meerdere beeldschermen
+You can also switch with Super+P.	U kunt ook wisselen met Super+P.
+This display is turned off.	Dit beeldscherm staat uit.
+Turn it on with Super+P or under Multiple Displays.	Zet het aan met Super+P of onder Meerdere beeldschermen.
+%s (Recommended)	%s (aanbevolen)
+Resolution	Resolutie
+A lower resolution makes everything larger; the recommended one is the sharpest.	Een lagere resolutie maakt alles groter; de aanbevolen resolutie is het scherpst.
+Refresh rate	Verversingssnelheid
+Standard	Standaard
+Rotation	Draaiing
+The display could not use this setting.	Het beeldscherm kon deze instelling niet gebruiken.
+The previous settings were restored.	De vorige instellingen zijn hersteld.
+Text Size	Tekstgrootte
+Smaller	Kleiner
+Large	Groot
+Larger	Groter
+Largest	Grootst
+Changes the size of text in the menu bar, window titles and apps. Some apps need to be reopened.	Wijzigt de tekstgrootte in de menubalk, venstertitels en apps. Sommige apps moeten opnieuw worden geopend.
+Fingerprint Login	Inloggen met vingerafdruk
+Touch the fingerprint sensor or enter your password	Raak de vingerafdruksensor aan of voer je wachtwoord in
+Fingerprint not recognized. Try again or enter your password.	Vingerafdruk niet herkend. Probeer het opnieuw of voer je wachtwoord in.
+Set Up…	Instellen…
+Unlock and log in with your fingerprint instead of the password.	Ontgrendel en log in met je vingerafdruk in plaats van je wachtwoord.
+Fingerprint reader: fprintd (set up in Settings > Fingerprint)	Vingerafdruklezer: fprintd (instellen via Instellingen > Vingerafdruk)
+You are not allowed to change fingerprints.	Je mag vingerafdrukken niet wijzigen.
+The fingerprint reader is being used by another app. Try again later.	De vingerafdruklezer wordt door een andere app gebruikt. Probeer het later opnieuw.
+The fingerprint reader is not available.	De vingerafdruklezer is niet beschikbaar.
+Could not remove the fingerprint.	Kan de vingerafdruk niet verwijderen.
+Something went wrong. Try again.	Er is iets misgegaan. Probeer het opnieuw.
+Looking for a fingerprint reader…	Zoeken naar een vingerafdruklezer…
+Use your fingerprint to log in, unlock the screen and approve administrator actions. Your password always works too.	Gebruik je vingerafdruk om in te loggen, het scherm te ontgrendelen en beheerdersacties goed te keuren. Je wachtwoord werkt ook altijd.
+Fingerprints	Vingerafdrukken
+Add Fingerprint…	Vingerafdruk toevoegen…
+Remove All	Alles verwijderen
+This computer has no supported fingerprint reader. If you connect one, open Drivers to set it up.	Deze computer heeft geen ondersteunde vingerafdruklezer. Sluit je er een aan, open dan Stuurprogramma’s om hem in te stellen.
+Fingerprint support is not installed. Drivers installs it automatically when your computer has a supported fingerprint reader.	Ondersteuning voor vingerafdrukken is niet geïnstalleerd. Stuurprogramma’s installeert die automatisch als je computer een ondersteunde lezer heeft.
+No fingerprint reader found	Geen vingerafdruklezer gevonden
+Open Drivers	Stuurprogramma’s openen
+No fingerprints added yet.	Nog geen vingerafdrukken toegevoegd.
+Remove the fingerprint “%s”?	Vingerafdruk ‘%s’ verwijderen?
+You will no longer be able to use this finger to log in.	Je kunt dan niet meer met deze vinger inloggen.
+Removing…	Verwijderen…
+Remove all fingerprints?	Alle vingerafdrukken verwijderen?
+You will need your password to log in.	Je hebt dan je wachtwoord nodig om in te loggen.
+Add Fingerprint	Vingerafdruk toevoegen
+Which finger do you want to add?	Welke vinger wil je toevoegen?
+Swipe your finger across the sensor.	Haal je vinger over de sensor.
+Place your finger on the sensor, then lift it.	Leg je vinger op de sensor en til hem daarna op.
+Step %d of %d	Stap %d van %d
+Right index finger	Rechterwijsvinger
+Left index finger	Linkerwijsvinger
+Right thumb	Rechterduim
+Left thumb	Linkerduim
+Right middle finger	Rechtermiddelvinger
+Left middle finger	Linkermiddelvinger
+Right ring finger	Rechterringvinger
+Left ring finger	Linkerringvinger
+Right little finger	Rechterpink
+Left little finger	Linkerpink
+Lift your finger, then touch the sensor again	Til je vinger op en raak de sensor opnieuw aan
+Didn't catch that. Touch the sensor again.	Niet goed gelezen. Raak de sensor opnieuw aan.
+Swipe was too short. Try again.	Te korte veegbeweging. Probeer het opnieuw.
+Center your finger on the sensor and try again.	Leg je vinger midden op de sensor en probeer het opnieuw.
+Lift your finger and try again.	Til je vinger op en probeer het opnieuw.
+Fingerprint added	Vingerafdruk toegevoegd
+Could not add the fingerprint. Try again.	Kan de vingerafdruk niet toevoegen. Probeer het opnieuw.
+The reader cannot store more fingerprints. Remove one first.	De lezer kan geen vingerafdrukken meer opslaan. Verwijder er eerst een.
+This fingerprint is already added.	Deze vingerafdruk is al toegevoegd.
+The fingerprint reader was disconnected.	De vingerafdruklezer is losgekoppeld.
+Swipe your finger again	Haal je vinger nogmaals over de sensor
+What's New	Wat is er nieuw
+What's New in LuxOS %s	Nieuw in LuxOS %s
+LuxOS %s	LuxOS %s
+No release notes are available.	Er zijn geen release-opmerkingen beschikbaar.
+Could not check for updates. Check your internet connection and try again.	Kan niet controleren op updates. Controleer de internetverbinding en probeer het opnieuw.
+Capture	Vastleggen
+Capture Entire Screen	Volledig scherm vastleggen
+Capture Selected Window	Geselecteerd venster vastleggen
+Capture Selected Portion	Geselecteerd gebied vastleggen
+Record	Opnemen
+Record Entire Screen	Volledig scherm opnemen
+Record Selected Portion	Geselecteerd gebied opnemen
+Options	Opties
+Timer	Timer
+None	Geen
+5 Seconds	5 seconden
+10 Seconds	10 seconden
+Clipboard	Klembord
+Choose a Folder	Kies een map
+Show Mouse Pointer	Muisaanwijzer tonen
+Remember Last Selection	Laatste selectie onthouden
+Screenshot %s at %s	Schermafbeelding %s om %s
+Screen Recording %s at %s	Schermopname %s om %s
+Stop	Stoppen
+Stop Recording	Opname stoppen
+Screen recording is not available: ffmpeg was not found.	Schermopname is niet beschikbaar: ffmpeg niet gevonden.
+The screen recording failed.	De schermopname is mislukt.
+The screenshot could not be saved.	De schermafbeelding kon niet worden opgeslagen.
+%s .pacnew config file(s) to merge - run: lux configs	%s .pacnew-configuratiebestand(en) om samen te voegen - voer uit: lux configs
+Your settings were kept. Merge the files when convenient: lux configs	Je instellingen zijn bewaard. Voeg de bestanden samen wanneer het je uitkomt: lux configs
+review and merge new config files (.pacnew)	nieuwe configuratiebestanden (.pacnew) bekijken en samenvoegen
+Keyboard Layouts	Toetsenbordindelingen
+Layouts	Indelingen
+Add Layout	Indeling toevoegen
+Add Layout…	Indeling toevoegen…
+Add as another layout	Toevoegen als extra indeling
+Alt + Shift	Alt + Shift
+Ctrl + Shift	Ctrl + Shift
+Both Shift keys	Beide Shift-toetsen
+Caps Lock	Caps Lock
+Menu key	Menutoets
+Only by clicking the flag in the menu bar	Alleen door op de vlag in de menubalk te klikken
+Apply to All Users and the Login Screen	Toepassen op alle gebruikers en het aanmeldscherm
+At most %d keyboard layouts are possible.	Maximaal %d toetsenbordindelingen zijn mogelijk.
+At most %d layouts are possible.	Maximaal %d indelingen zijn mogelijk.
+Choose your keyboard layout. Add more layouts with + to switch between them; the first one is the default.	Kies je toetsenbordindeling. Voeg met + meer indelingen toe om ertussen te wisselen; de eerste is de standaard.
+Could not save the keyboard layouts: %s	De toetsenbordindelingen konden niet worden opgeslagen: %s
+Invalid XKB_OPTIONS: %s	Ongeldige XKB_OPTIONS: %s
+Invalid keyboard layout: %s	Ongeldige toetsenbordindeling: %s
+Key repeat and other keyboard settings	Toetsherhaling en andere toetsenbordinstellingen
+Make default	Als standaard instellen
+More Keyboard Settings…	Meer toetsenbordinstellingen…
+More layouts? Space selects, Enter confirms (switch with Alt+Shift)	Meer indelingen? Spatie selecteert, Enter bevestigt (wisselen met Alt+Shift)
+Move down	Omlaag
+Move up	Omhoog
+Not saved: administrator authentication was cancelled.	Niet opgeslagen: beheerdersverificatie is geannuleerd.
+Only %s	Alleen %s
+Saved for all users and the login screen.	Opgeslagen voor alle gebruikers en het aanmeldscherm.
+Switch layouts with	Wissel van indeling met
+Switching	Wisselen
+The first layout is the default. Switch between them with the shortcut below or by clicking the flag in the menu bar.	De eerste indeling is de standaard. Wissel met de sneltoets hieronder of door op de vlag in de menubalk te klikken.
+Your account uses its own keyboard layouts from Xfce settings. Applying switches it back to the layouts set here.	Je account gebruikt eigen toetsenbordindelingen uit de Xfce-instellingen. Toepassen zet het terug naar de indelingen die hier zijn ingesteld.
+default	standaard
+Add Shortcut	Toetscombinatie toevoegen
+Add Shortcut…	Toetscombinatie toevoegen…
+Already used by “%s” - it will be replaced.	Al in gebruik door ‘%s’ – wordt vervangen.
+Apps & System	Apps en systeem
+Choose App	App kiezen
+Choose App…	App kiezen…
+Click to change the shortcut	Klik om de toetscombinatie te wijzigen
+Custom Shortcuts	Eigen toetscombinaties
+Delete the shortcut “%s”?	Toetscombinatie ‘%s’ verwijderen?
+Edit Shortcut	Toetscombinatie bewerken
+Esc cancels, Backspace turns the shortcut off.	Esc annuleert, Backspace schakelt de toetscombinatie uit.
+Esc cancels.	Esc annuleert.
+Go to workspace %d	Naar werkblad %d
+Log out or shut down	Afmelden of uitschakelen
+Maximize window	Venster maximaliseren
+New Shortcut	Nieuwe toetscombinatie
+Next workspace	Volgend werkblad
+Other Xfce Shortcuts	Overige Xfce-toetscombinaties
+Press the new shortcut for “%s”	Druk op de nieuwe toetscombinatie voor ‘%s’
+Previous workspace	Vorig werkblad
+Record Shortcut…	Toetscombinatie opnemen…
+Replace	Vervangen
+Replace it? The other action will lose this shortcut.	Vervangen? De andere actie verliest deze toetscombinatie.
+Restore All Defaults…	Alle standaarden herstellen…
+Restore Default	Standaard herstellen
+Restore Defaults	Standaarden herstellen
+Restore all shortcuts to their defaults?	Alle toetscombinaties naar de standaard herstellen?
+Screenshots	Schermafbeeldingen
+Set together with the keyboard layouts.	Wordt ingesteld samen met de toetsenbordindelingen.
+Shortcuts could not be read from the Xfce settings service. Changes will not be saved.	Toetscombinaties konden niet worden gelezen uit de Xfce-instellingendienst. Wijzigingen worden niet opgeslagen.
+Standard Xfce shortcuts kept for compatibility.	Standaard Xfce-toetscombinaties, behouden voor compatibiliteit.
+Switch windows backwards	Vensters achteruit wisselen
+Switch windows of the same app	Wisselen tussen vensters van dezelfde app
+The shortcut could not be saved.	De toetscombinatie kon niet worden opgeslagen.
+Tile window left	Venster links tegelen
+Tile window right	Venster rechts tegelen
+Use at least one of Ctrl, Alt or Super.	Gebruik minstens Ctrl, Alt of Super.
+Your custom shortcuts are kept unless their keys are needed by a default shortcut.	Je eigen toetscombinaties blijven behouden, tenzij een standaardcombinatie hun toetsen nodig heeft.
+Your own shortcuts that open an app or run a command.	Je eigen toetscombinaties om een app te openen of een opdracht uit te voeren.
+e.g. Open my notes	bijv. Mijn notities openen
+“%s” is already used by “%s”.	‘%s’ wordt al gebruikt door ‘%s’.
+View and change keyboard shortcuts	Toetscombinaties bekijken en wijzigen
+Another update is still running (%s). Try again when it finishes.	Er loopt nog een andere update (%s). Probeer het opnieuw wanneer die klaar is.
+The package lists could not be refreshed: %s	De pakketlijsten konden niet worden vernieuwd: %s
+The package lists could not be refreshed.	De pakketlijsten konden niet worden vernieuwd.
+Removed a stale database lock left by an interrupted update.	Een databasevergrendeling van een onderbroken update is verwijderd.
+Waiting for another update to finish (%s)…	Wachten tot een andere update klaar is (%s)…

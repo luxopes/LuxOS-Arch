@@ -1626,7 +1626,7 @@ Light, Dark or Auto	Hell, dunkel oder automatisch
 Share and Print	Teilen und Drucken
 Help and Shortcuts	Hilfe und Tastenkürzel
 This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Diese kurze Tour zeigt Ihnen, wo Sie was finden. Sie dauert etwa eine Minute – Sie können sie jederzeit überspringen und später im Launchpad als LuxOS-Tour wieder öffnen.
-The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Das LuxOS-Logo öffnet das Systemmenü mit „Über diesen Computer“, Einstellungen, Ruhezustand und Ausschalten. Daneben stehen die Menüs der aktiven App. Rechts: WLAN, Ton, Batterie mit Restlaufzeit, das Kontrollzentrum für schnelle Einstellungen, Mitteilungen und der Kalender.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it is the name of the active app and icons of your open windows – click one to switch to it. On the right: keyboard layout, network, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Das LuxOS-Logo öffnet das Systemmenü mit „Über diesen Computer“, Einstellungen, Ruhezustand und Ausschalten. Daneben stehen der Name der aktiven App und die Symbole deiner geöffneten Fenster – klicke auf eines, um zu ihm zu wechseln. Rechts: Tastaturbelegung, Netzwerk, Ton, Batterie mit Restzeit, das Kontrollzentrum für schnelle Einstellungen, Mitteilungen und der Kalender.
 Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	Ihre Lieblings-Apps liegen unten am Bildschirm. Klicken Sie auf ein Symbol, um die App zu öffnen – ein Punkt darunter bedeutet, dass sie läuft. Ziehen Sie Apps aus dem Launchpad ins Dock und zum Entfernen wieder heraus.
 Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	Super + A öffnet das Launchpad mit allen Apps. Super + Leertaste sucht Apps, Dateien und Fenster. Tippen Sie stattdessen eine Frage ein, beantwortet sie LuxAI – Strg + Eingabe fragt immer LuxAI.
 Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	Dateien (Super + E) enthält Ihre Dokumente, Downloads und Bilder. Der Tresor ist ein verschlüsselter Ordner für Privates – er sperrt sich selbst, wenn Sie sich abmelden, den Bildschirm sperren oder der Computer in den Ruhezustand geht.
@@ -1639,7 +1639,7 @@ All lux commands: %s	Alle lux-Befehle: %s
 Experts can still run pacman directly: %s	Experten können pacman weiterhin direkt ausführen: %s
 The package manager core is missing (%s). Repair it with: %s	Der Kern der Paketverwaltung fehlt (%s). Reparieren mit: %s
 pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman ist nur für Experten (LUX_ALLOW_PACMAN=1 pacman …); lux und pacman nutzen dieselbe Paketdatenbank.
-The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	Der Paketverwaltungskern %s ist älter als pacman in Arch Linux %s (ein LuxOS-Update folgt)
+The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	Der Paketverwaltungskern %s ist älter als der in Arch Linux (%s); ein LuxOS-Update folgt
 You manage the system yourself with lux.	Sie verwalten das System selbst mit lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
 Layout line %s is not valid.	Zeile %s des Layouts ist ungültig.
@@ -1799,3 +1799,422 @@ The passphrases do not match.	Die Passphrasen stimmen nicht überein.
 Do not use (for example for LVM)	Nicht verwenden (z. B. für LVM)
 encrypted	verschlüsselt
 The disk %s is too small for this layout (it needs at least %s).	Die Festplatte %s ist für dieses Layout zu klein (benötigt mindestens %s).
+# Ovladace (luxos-drivers)
+Drivers	Treiber
+Detecting hardware…	Hardware wird erkannt…
+Additional drivers are available for your hardware	Für Ihre Hardware sind zusätzliche Treiber verfügbar
+Additional drivers are available	Zusätzliche Treiber verfügbar
+Restart to finish installing drivers	Neu starten, um die Treiberinstallation abzuschließen
+Install recommended drivers	Empfohlene Treiber installieren
+Working	Funktioniert
+Restart required	Neustart erforderlich
+Driver available	Treiber verfügbar
+Drivers are installed automatically when you install LuxOS.	Treiber werden bei der Installation von LuxOS automatisch installiert.
+Packages: %s	Pakete: %s
+Hardware detection failed: %s	Hardwareerkennung fehlgeschlagen: %s
+No special drivers needed	Keine speziellen Treiber erforderlich
+Using: %s	Verwendet: %s
+Other option: %s…	Andere Möglichkeit: %s…
+Installing drivers…	Treiber werden installiert…
+Updating the system first (the kernel headers must match the kernel)…	Zuerst wird das System aktualisiert (die Kernel-Header müssen zum Kernel passen)…
+Building the driver for the kernel (this can take a few minutes)…	Treiber wird für den Kernel gebaut (das kann einige Minuten dauern)…
+Open Drivers to install them with one click.	Öffnen Sie „Treiber“, um sie mit einem Klick zu installieren.
+Show drivers	Treiber anzeigen
+Don't remind me	Nicht mehr erinnern
+Intel graphics: Vulkan + hardware video decoding	Intel-Grafik: Vulkan + Hardware-Videodekodierung
+AMD graphics: Vulkan (RADV) + hardware video decoding	AMD-Grafik: Vulkan (RADV) + Hardware-Videodekodierung
+NVIDIA (Turing or newer): nvidia-open driver	NVIDIA (Turing oder neuer): Treiber nvidia-open
+NVIDIA (Maxwell/Pascal/Volta): legacy NVIDIA 580 driver	NVIDIA (Maxwell/Pascal/Volta): Legacy-Treiber NVIDIA 580
+NVIDIA (Kepler): open-source nouveau driver; the legacy NVIDIA 470 driver is optional	NVIDIA (Kepler): quelloffener Treiber nouveau; der Legacy-Treiber NVIDIA 470 ist optional
+NVIDIA (older generation): open-source nouveau driver (NVIDIA has no driver for current kernels)	NVIDIA (ältere Generation): quelloffener Treiber nouveau (NVIDIA hat keinen Treiber für aktuelle Kernel)
+Hybrid graphics: run 'prime-run <app>' to use the NVIDIA GPU	Hybridgrafik: mit 'prime-run <App>' die NVIDIA-GPU verwenden
+VMware graphics: built into the kernel	VMware-Grafik: im Kernel enthalten
+VirtualBox graphics: built into the kernel	VirtualBox-Grafik: im Kernel enthalten
+Virtual GPU (QEMU/virtio)	Virtuelle GPU (QEMU/virtio)
+Broadcom Wi-Fi: broadcom-wl driver	Broadcom-WLAN: Treiber broadcom-wl
+Intel Smart Sound audio: SOF firmware (speakers and microphones)	Intel-Smart-Sound-Audio: SOF-Firmware (Lautsprecher und Mikrofone)
+Intel IPU6 camera: works through libcamera/PipeWire (Firefox, apps with PipeWire camera support); apps that open the camera directly may not see it	Intel-IPU6-Kamera: funktioniert über libcamera/PipeWire (Firefox, Apps mit PipeWire-Kamera); Apps, die die Kamera direkt öffnen, sehen sie eventuell nicht
+Intel IPU7 camera: Linux support is still experimental - the built-in camera may not work yet	Intel-IPU7-Kamera: Die Linux-Unterstützung ist noch experimentell – die eingebaute Kamera funktioniert eventuell noch nicht
+USB Wi-Fi adapter in driver-CD mode: usb_modeswitch switches it to Wi-Fi	USB-WLAN-Adapter im Treiber-CD-Modus: usb_modeswitch schaltet ihn auf WLAN um
+Thunderbolt: bolt (authorizes docks and other devices)	Thunderbolt: bolt (autorisiert Docks und andere Geräte)
+Intel processor: microcode updates	Intel-Prozessor: Microcode-Updates
+AMD processor: microcode updates	AMD-Prozessor: Microcode-Updates
+Intel laptop: thermald (thermal management)	Intel-Laptop: thermald (Temperaturverwaltung)
+VirtualBox: guest additions	VirtualBox: Gasterweiterungen
+VMware: open-vm-tools	VMware: open-vm-tools
+QEMU/KVM: guest agent + SPICE (clipboard, resolution)	QEMU/KVM: Gast-Agent + SPICE (Zwischenablage, Auflösung)
+Hyper-V: integration services	Hyper-V: Integrationsdienste
+Fingerprint reader: fprintd (set up with fprintd-enroll)	Fingerabdruckleser: fprintd (Einrichtung mit fprintd-enroll)
+Accelerometer: automatic screen rotation	Beschleunigungssensor: automatische Bildschirmdrehung
+NVIDIA 470 legacy driver	Legacy-Treiber NVIDIA 470
+Faster 3D, Xorg only. NVIDIA no longer maintains it; a kernel update can break it until the community fixes it.	Schnelleres 3D, nur Xorg. NVIDIA pflegt ihn nicht mehr; ein Kernel-Update kann ihn beschädigen, bis die Community ihn repariert.
+Intel graphics	Intel-Grafik
+AMD graphics	AMD-Grafik
+NVIDIA graphics	NVIDIA-Grafik
+Broadcom Wi-Fi	Broadcom-WLAN
+VirtualBox graphics	VirtualBox-Grafik
+Virtual GPU	Virtuelle GPU
+Intel Smart Sound audio	Intel-Smart-Sound-Audio
+Intel IPU6 camera	Intel-IPU6-Kamera
+Intel IPU7 camera	Intel-IPU7-Kamera
+USB Wi-Fi adapter	USB-WLAN-Adapter
+Thunderbolt / USB4	Thunderbolt / USB4
+Intel processor	Intel-Prozessor
+AMD processor	AMD-Prozessor
+Fingerprint reader	Fingerabdruckleser
+Accelerometer	Beschleunigungssensor
+Downloading the NVIDIA driver…	NVIDIA-Treiber wird heruntergeladen…
+The NVIDIA driver could not be installed. The open-source driver is used for now; install it later in Drivers.	Der NVIDIA-Treiber konnte nicht installiert werden. Vorerst wird der quelloffene Treiber verwendet; installieren Sie ihn später unter „Treiber“.
+Scanner	Scanner
+Choose scanner	Scanner auswählen
+Glass (flatbed)	Glas (Flachbett)
+Document feeder	Dokumenteneinzug
+Document feeder, both sides	Dokumenteneinzug, beidseitig
+No scanner found	Kein Scanner gefunden
+Turn the scanner on and connect it with a USB cable or to the same Wi‑Fi network as this computer. Then click Try Again.	Schalten Sie den Scanner ein und verbinden Sie ihn per USB-Kabel oder mit demselben WLAN wie diesen Computer. Klicken Sie dann auf Erneut versuchen.
+Scanning support is not installed	Die Scan-Unterstützung ist nicht installiert
+Install the luxos-printing package from the Store.	Installieren Sie das Paket luxos-printing aus dem Store.
+Scanners could not be found	Scanner konnten nicht gesucht werden
+Something went wrong while looking for scanners. Try again in a moment.	Bei der Suche nach Scannern ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal.
+Scan as	Scannen als
+Colours	Farben
+Colour	Farbe
+Black & white	Schwarzweiß
+Paper	Papier
+Start Over	Neu beginnen
+Show in Files	In Dateien zeigen
+Scanned pages appear here. Click Scan Another Page to add more pages to the same document.	Gescannte Seiten erscheinen hier. Klicken Sie auf Weitere Seite scannen, um demselben Dokument Seiten hinzuzufügen.
+Move page left	Seite nach links verschieben
+Move page right	Seite nach rechts verschieben
+JPEG picture	JPEG-Bild
+PNG picture	PNG-Bild
+Print…	Drucken…
+Getting the scanner ready…	Scanner wird vorbereitet…
+1 page scanned.	1 Seite gescannt.
+%d pages scanned.	Gescannte Seiten: %d.
+Scan More Pages	Weitere Seiten scannen
+Scan All Pages	Alle Seiten scannen
+Scan Another Page	Weitere Seite scannen
+For letters, forms and receipts.	Für Briefe, Formulare und Belege.
+For photos and pictures, in more detail.	Für Fotos und Bilder, mit mehr Details.
+Place the document face down on the scanner glass, then click Scan.	Legen Sie das Dokument mit der Vorderseite nach unten auf das Scannerglas und klicken Sie auf Scannen.
+The scan could not be saved	Der Scan konnte nicht gesichert werden
+Check that there is enough free space in your Documents folder.	Prüfen Sie, ob im Ordner Dokumente genug freier Speicherplatz ist.
+The scan could not be printed	Der Scan konnte nicht gedruckt werden
+Close without saving the scanned pages?	Schließen, ohne die gescannten Seiten zu sichern?
+The pages you scanned have not been saved yet.	Die gescannten Seiten wurden noch nicht gesichert.
+Close Without Saving	Schließen ohne Sichern
+The scanner is busy	Der Scanner ist belegt
+Another app or computer is using it right now. Wait a moment and try again.	Gerade verwendet ihn eine andere App oder ein anderer Computer. Warten Sie einen Moment und versuchen Sie es erneut.
+The paper is jammed	Papierstau
+Open the document feeder, carefully remove the paper and try again.	Öffnen Sie den Dokumenteneinzug, entfernen Sie vorsichtig das Papier und versuchen Sie es erneut.
+The document feeder is empty	Der Dokumenteneinzug ist leer
+Put the pages in the document feeder, or choose the glass as the source.	Legen Sie die Seiten in den Dokumenteneinzug ein oder wählen Sie das Glas als Quelle.
+The scanner cover is open	Der Scannerdeckel ist offen
+Close the cover and try again.	Schließen Sie den Deckel und versuchen Sie es erneut.
+The scanner cannot be used	Der Scanner kann nicht verwendet werden
+Your user account is not allowed to use this scanner. Log out and log in again.	Ihr Benutzerkonto darf diesen Scanner nicht verwenden. Melden Sie sich ab und wieder an.
+Not enough memory or disk space	Nicht genug Arbeitsspeicher oder Speicherplatz
+Close some apps or free up disk space, or scan with lower quality.	Schließen Sie einige Apps, geben Sie Speicherplatz frei oder scannen Sie mit geringerer Qualität.
+The scanner does not respond	Der Scanner antwortet nicht
+Make sure it is turned on and connected with a USB cable or to the same Wi‑Fi network.	Stellen Sie sicher, dass er eingeschaltet und per USB-Kabel oder mit demselben WLAN verbunden ist.
+The connection to the scanner was lost	Die Verbindung zum Scanner wurde unterbrochen
+Check the cable or Wi‑Fi connection, turn the scanner off and on again and try once more.	Prüfen Sie das Kabel oder die WLAN-Verbindung, schalten Sie den Scanner aus und wieder ein und versuchen Sie es erneut.
+Scanning was cancelled	Das Scannen wurde abgebrochen
+Something went wrong while scanning	Beim Scannen ist etwas schiefgelaufen
+Turn the scanner off and on again and try once more.	Schalten Sie den Scanner aus und wieder ein und versuchen Sie es erneut.
+Scan %s	Scan %s
+Scan…	Scannen…
+Open in the Scanner app	In der App Scanner öffnen
+Could not open the Scanner app	Die App Scanner konnte nicht geöffnet werden
+Open the Scanner app to scan a document.	Öffnen Sie die App Scanner, um ein Dokument zu scannen.
+Open windows	Geöffnete Fenster
+Keyboard, network, sound, battery	Tastatur, Netzwerk, Ton, Batterie
+# LuxAI: prihlaseni kodem a zalozeni uctu (instalator, Ucet LuxAI)
+An account with this e-mail already exists. Sign in instead.	Ein Account mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich an.
+At least %d characters (%d more).	Mindestens %d Zeichen (noch %d).
+At least %d characters.	Mindestens %d Zeichen.
+Create Account	Account erstellen
+Create a new account	Neuen Account erstellen
+Creating an account from LuxOS is not available yet - create it at %s	Das Erstellen eines Accounts aus LuxOS ist noch nicht verfügbar - erstellen Sie ihn auf %s
+E-mail Code	E-Mail-Code
+Easy to guess - use different characters.	Leicht zu erraten - verwenden Sie unterschiedliche Zeichen.
+Enter a valid e-mail address.	Geben Sie eine gültige E-Mail-Adresse ein.
+Enter the 6-digit code (leave empty to send a new one)	Geben Sie den 6-stelligen Code ein (leer = neuen senden)
+Enter your name.	Geben Sie Ihren Namen ein.
+Forgot password? Sign in with a code	Passwort vergessen? Mit einem Code anmelden
+Good password. Longer is even better.	Gutes Passwort. Länger ist noch besser.
+Hide password	Passwort verbergen
+I Agree	Zustimmen
+I agree to the LuxAI Terms	Ich stimme den LuxAI-Nutzungsbedingungen zu
+Loading the terms…	Nutzungsbedingungen werden geladen…
+LuxAI Terms of Use	LuxAI-Nutzungsbedingungen
+LuxAI is having problems right now. Try again later.	LuxAI hat gerade Probleme. Versuchen Sie es später erneut.
+New Account	Neuer Account
+No internet connection. You can skip this step and sign in later in Settings.	Keine Internetverbindung. Sie können diesen Schritt überspringen und sich später in den Einstellungen anmelden.
+Open %s	%s öffnen
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in or create an account now and everything is ready after the first start.	Optional: KI in LuxAI, Lux Code und LSL IDE nutzt Ihren LuxAI-Account. Melden Sie sich jetzt an oder erstellen Sie einen Account, dann ist nach dem ersten Start alles bereit.
+Password (at least %d characters)	Passwort (mindestens %d Zeichen)
+Read the terms	Bedingungen lesen
+Resend code	Code erneut senden
+Resend code in %d s	Erneut senden in %d s
+Send Code	Code senden
+Show password	Passwort anzeigen
+Sign in with a code from e-mail	Mit einem Code per E-Mail anmelden
+Sign in with a password	Mit Passwort anmelden
+Strong password.	Starkes Passwort.
+The account could not be saved (%s).	Der Account konnte nicht gespeichert werden (%s).
+The code is valid for 10 minutes. Check also the spam folder.	Der Code ist 10 Minuten gültig. Sehen Sie auch im Spam-Ordner nach.
+The e-mail check is temporarily unavailable. Try again later.	Die E-Mail-Prüfung ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.
+The password can have at most %d characters.	Das Passwort darf höchstens %d Zeichen haben.
+The password must have at least 12 characters.	Das Passwort muss mindestens 12 Zeichen haben.
+The server did not finish the sign-in. Try again.	Der Server hat die Anmeldung nicht abgeschlossen. Versuchen Sie es erneut.
+This e-mail domain cannot be used for a LuxAI account.	Diese E-Mail-Domain kann für einen LuxAI-Account nicht verwendet werden.
+This e-mail domain cannot be verified yet. Please use another address.	Diese E-Mail-Domain kann noch nicht überprüft werden. Verwenden Sie eine andere Adresse.
+Use a different e-mail	Andere E-Mail-Adresse verwenden
+We sent a code to %s.	Wir haben einen Code an %s gesendet.
+We sent a new code.	Wir haben einen neuen Code gesendet.
+We will e-mail you a 6-digit code - no password needed.	Wir senden Ihnen einen 6-stelligen Code per E-Mail - kein Passwort nötig.
+You can also read them at %s	Sie finden sie auch unter %s
+You can skip this step and sign in to LuxAI later in Settings.	Sie können diesen Schritt überspringen und sich später in den Einstellungen bei LuxAI anmelden.
+You need to agree to the LuxAI Terms.	Sie müssen den LuxAI-Nutzungsbedingungen zustimmen.
+Your name	Ihr Name
+DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition benötigt ROOT_PART
+%s cannot be used for LuxOS: %s	%s kann nicht für LuxOS verwendet werden: %s
+%s cannot be used as /home: %s	%s kann nicht als /home verwendet werden: %s
+does not exist	existiert nicht
+not a partition	keine Partition
+installation medium	Installationsmedium
+in use (mounted)	in Benutzung (eingehängt)
+extended partition	erweiterte Partition
+system partition (reserved or recovery)	Systempartition (reserviert oder Wiederherstellung)
+part of LVM	Teil von LVM
+encrypted (LUKS)	verschlüsselt (LUKS)
+part of RAID or a storage pool	Teil eines RAID oder Speicherpools
+smaller than 20 GB	kleiner als 20 GB
+no Linux file system for /home	kein Linux-Dateisystem für /home
+already chosen for LuxOS	bereits für LuxOS gewählt
+Operating system: %s	Betriebssystem: %s
+Encrypted with BitLocker (Windows)	Mit BitLocker verschlüsselt (Windows)
+Files (no operating system found)	Dateien (kein Betriebssystem gefunden)
+Empty file system	Leeres Dateisystem
+Empty (no file system)	Leer (kein Dateisystem)
+Swap space	Auslagerungsbereich (Swap)
+Contents could not be checked	Inhalt konnte nicht geprüft werden
+Installing into an existing partition needs a computer started in UEFI mode.	Die Installation in eine vorhandene Partition erfordert einen im UEFI-Modus gestarteten Computer.
+No EFI system partition found. Installing into an existing partition shares it with the other systems; use Erase disk or Manual partitioning instead.	Keine EFI-Systempartition gefunden. Die Installation in eine vorhandene Partition teilt sie mit den anderen Systemen; verwenden Sie stattdessen „Festplatte löschen“ oder „Manuelle Partitionierung“.
+ERASE partition %s: %s	Partition %s LÖSCHEN: %s
+All other partitions are kept unchanged.	Alle anderen Partitionen bleiben unverändert.
+WARNING: %s contains %s. It will be deleted and will no longer start.	WARNUNG: %s enthält %s. Dieses System wird gelöscht und startet nicht mehr.
+WARNING: the contents of %s could not be checked. Make sure it holds nothing you need.	WARNUNG: Der Inhalt von %s konnte nicht geprüft werden. Stellen Sie sicher, dass nichts Benötigtes darauf ist.
+Looking for partitions…	Suche nach Partitionen…
+Partitions that cannot be used:	Partitionen, die nicht verwendet werden können:
+No partition can be used for LuxOS (at least 20 GB, not in use, not a system partition).	Keine Partition kann für LuxOS verwendet werden (mindestens 20 GB, nicht in Benutzung, keine Systempartition).
+Which partition should LuxOS replace? Everything on it will be erased.	Welche Partition soll LuxOS ersetzen? Alles darauf wird gelöscht.
+All data on %s will be erased. Other partitions are kept.	Alle Daten auf %s werden gelöscht. Andere Partitionen bleiben erhalten.
+No - keep /home on the LuxOS partition	Nein - /home bleibt auf der LuxOS-Partition
+Use an existing partition as /home (its files are kept)?	Eine vorhandene Partition als /home verwenden (ihre Dateien bleiben erhalten)?
+partition %s  (will be ERASED, other partitions are kept)	Partition %s  (wird GELÖSCHT, andere Partitionen bleiben erhalten)
+Install into an existing partition (other partitions are kept)	In eine vorhandene Partition installieren (andere Partitionen bleiben erhalten)
+Encrypt LuxOS? (you will enter a password at every start)	LuxOS verschlüsseln? (Sie geben bei jedem Start ein Passwort ein)
+Invalid DISK_MODE (use erase, freespace, partition, layout or manual)	Ungültiger DISK_MODE (erase, freespace, partition, layout oder manual verwenden)
+Replace an existing partition	Vorhandene Partition ersetzen
+LuxOS is installed into one partition you choose; everything on it is erased. Other partitions and systems are kept.	LuxOS wird in eine Partition Ihrer Wahl installiert; alles darauf wird gelöscht. Andere Partitionen und Systeme bleiben erhalten.
+Choose a partition for LuxOS.	Wählen Sie eine Partition für LuxOS.
+Partition for LuxOS	Partition für LuxOS
+Not available: %s	Nicht verfügbar: %s
+No partition on this disk can be used for LuxOS.	Keine Partition auf dieser Festplatte kann für LuxOS verwendet werden.
+The EFI system partition %s is shared with the other systems and is not formatted.	Die EFI-Systempartition %s wird mit den anderen Systemen geteilt und nicht formatiert.
+Replace partition %s with LuxOS; other partitions are kept	Partition %s durch LuxOS ersetzen; andere Partitionen bleiben erhalten
+Could not set the partition type of %s; LuxOS works anyway.	Der Partitionstyp von %s konnte nicht gesetzt werden; LuxOS funktioniert trotzdem.
+Downloading the list of available software first	Zuerst wird die Liste verfügbarer Software geladen
+Version %s	Version %s
+build %s	Build %s
+Displays	Bildschirme
+Displays…	Bildschirme…
+Built-in Display	Integrierter Bildschirm
+Revert	Zurücksetzen
+Keep Changes	Änderungen behalten
+Keep these display settings?	Diese Bildschirmeinstellungen behalten?
+The previous settings will be restored in %d seconds.	Die vorherigen Einstellungen werden in %d Sekunden wiederhergestellt.
+No displays found. Display settings need an X11 session.	Keine Bildschirme gefunden. Die Bildschirmeinstellungen benötigen eine X11-Sitzung.
+Multiple Displays	Mehrere Bildschirme
+You can also switch with Super+P.	Sie können auch mit Super+P umschalten.
+This display is turned off.	Dieser Bildschirm ist ausgeschaltet.
+Turn it on with Super+P or under Multiple Displays.	Schalten Sie ihn mit Super+P oder unter „Mehrere Bildschirme“ ein.
+%s (Recommended)	%s (empfohlen)
+Resolution	Auflösung
+A lower resolution makes everything larger; the recommended one is the sharpest.	Eine niedrigere Auflösung macht alles größer; die empfohlene ist am schärfsten.
+Refresh rate	Bildwiederholrate
+Standard	Standard
+Rotation	Drehung
+The display could not use this setting.	Der Bildschirm konnte diese Einstellung nicht verwenden.
+The previous settings were restored.	Die vorherigen Einstellungen wurden wiederhergestellt.
+Text Size	Textgröße
+Smaller	Kleiner
+Large	Groß
+Larger	Größer
+Largest	Am größten
+Changes the size of text in the menu bar, window titles and apps. Some apps need to be reopened.	Ändert die Textgröße in der Menüleiste, in Fenstertiteln und Apps. Manche Apps müssen neu geöffnet werden.
+Fingerprint Login	Anmeldung per Fingerabdruck
+Touch the fingerprint sensor or enter your password	Berühren Sie den Fingerabdrucksensor oder geben Sie Ihr Passwort ein
+Fingerprint not recognized. Try again or enter your password.	Fingerabdruck nicht erkannt. Versuchen Sie es erneut oder geben Sie Ihr Passwort ein.
+Set Up…	Einrichten…
+Unlock and log in with your fingerprint instead of the password.	Mit dem Fingerabdruck statt mit dem Passwort entsperren und anmelden.
+Fingerprint reader: fprintd (set up in Settings > Fingerprint)	Fingerabdruckleser: fprintd (einrichten unter Einstellungen > Fingerabdruck)
+You are not allowed to change fingerprints.	Sie dürfen Fingerabdrücke nicht ändern.
+The fingerprint reader is being used by another app. Try again later.	Der Fingerabdruckleser wird von einer anderen App verwendet. Versuchen Sie es später erneut.
+The fingerprint reader is not available.	Der Fingerabdruckleser ist nicht verfügbar.
+Could not remove the fingerprint.	Der Fingerabdruck konnte nicht entfernt werden.
+Something went wrong. Try again.	Etwas ist schiefgelaufen. Versuchen Sie es erneut.
+Looking for a fingerprint reader…	Fingerabdruckleser wird gesucht…
+Use your fingerprint to log in, unlock the screen and approve administrator actions. Your password always works too.	Melden Sie sich mit Ihrem Fingerabdruck an, entsperren Sie den Bildschirm und bestätigen Sie Administratoraktionen. Ihr Passwort funktioniert weiterhin.
+Fingerprints	Fingerabdrücke
+Add Fingerprint…	Fingerabdruck hinzufügen…
+Remove All	Alle entfernen
+This computer has no supported fingerprint reader. If you connect one, open Drivers to set it up.	Dieser Computer hat keinen unterstützten Fingerabdruckleser. Wenn Sie einen anschließen, richten Sie ihn in „Treiber“ ein.
+Fingerprint support is not installed. Drivers installs it automatically when your computer has a supported fingerprint reader.	Die Fingerabdruck-Unterstützung ist nicht installiert. „Treiber“ installiert sie automatisch, wenn Ihr Computer einen unterstützten Fingerabdruckleser hat.
+No fingerprint reader found	Kein Fingerabdruckleser gefunden
+Open Drivers	Treiber öffnen
+No fingerprints added yet.	Noch keine Fingerabdrücke hinzugefügt.
+Remove the fingerprint “%s”?	Fingerabdruck „%s“ entfernen?
+You will no longer be able to use this finger to log in.	Sie können sich dann nicht mehr mit diesem Finger anmelden.
+Removing…	Wird entfernt…
+Remove all fingerprints?	Alle Fingerabdrücke entfernen?
+You will need your password to log in.	Zum Anmelden benötigen Sie dann Ihr Passwort.
+Add Fingerprint	Fingerabdruck hinzufügen
+Which finger do you want to add?	Welchen Finger möchten Sie hinzufügen?
+Swipe your finger across the sensor.	Ziehen Sie den Finger über den Sensor.
+Place your finger on the sensor, then lift it.	Legen Sie den Finger auf den Sensor und heben Sie ihn dann an.
+Step %d of %d	Schritt %d von %d
+Right index finger	Rechter Zeigefinger
+Left index finger	Linker Zeigefinger
+Right thumb	Rechter Daumen
+Left thumb	Linker Daumen
+Right middle finger	Rechter Mittelfinger
+Left middle finger	Linker Mittelfinger
+Right ring finger	Rechter Ringfinger
+Left ring finger	Linker Ringfinger
+Right little finger	Rechter kleiner Finger
+Left little finger	Linker kleiner Finger
+Lift your finger, then touch the sensor again	Heben Sie den Finger an und berühren Sie den Sensor erneut
+Didn't catch that. Touch the sensor again.	Nicht erkannt. Berühren Sie den Sensor erneut.
+Swipe was too short. Try again.	Wischbewegung zu kurz. Versuchen Sie es erneut.
+Center your finger on the sensor and try again.	Legen Sie den Finger mittig auf den Sensor und versuchen Sie es erneut.
+Lift your finger and try again.	Heben Sie den Finger an und versuchen Sie es erneut.
+Fingerprint added	Fingerabdruck hinzugefügt
+Could not add the fingerprint. Try again.	Der Fingerabdruck konnte nicht hinzugefügt werden. Versuchen Sie es erneut.
+The reader cannot store more fingerprints. Remove one first.	Der Leser kann keine weiteren Fingerabdrücke speichern. Entfernen Sie zuerst einen.
+This fingerprint is already added.	Dieser Fingerabdruck ist bereits hinzugefügt.
+The fingerprint reader was disconnected.	Der Fingerabdruckleser wurde getrennt.
+Swipe your finger again	Ziehen Sie den Finger erneut darüber
+What's New	Neuigkeiten
+What's New in LuxOS %s	Neu in LuxOS %s
+LuxOS %s	LuxOS %s
+No release notes are available.	Keine Versionshinweise verfügbar.
+Could not check for updates. Check your internet connection and try again.	Updates konnten nicht geprüft werden. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.
+Capture	Aufnehmen
+Capture Entire Screen	Ganzen Bildschirm aufnehmen
+Capture Selected Window	Ausgewähltes Fenster aufnehmen
+Capture Selected Portion	Ausgewählten Bereich aufnehmen
+Record	Aufzeichnen
+Record Entire Screen	Ganzen Bildschirm aufzeichnen
+Record Selected Portion	Ausgewählten Bereich aufzeichnen
+Options	Optionen
+Timer	Timer
+None	Keiner
+5 Seconds	5 Sekunden
+10 Seconds	10 Sekunden
+Clipboard	Zwischenablage
+Choose a Folder	Ordner auswählen
+Show Mouse Pointer	Mauszeiger anzeigen
+Remember Last Selection	Letzte Auswahl merken
+Screenshot %s at %s	Bildschirmfoto %s um %s
+Screen Recording %s at %s	Bildschirmaufnahme %s um %s
+Stop	Stopp
+Stop Recording	Aufzeichnung beenden
+Screen recording is not available: ffmpeg was not found.	Bildschirmaufnahme nicht verfügbar: ffmpeg wurde nicht gefunden.
+The screen recording failed.	Die Bildschirmaufnahme ist fehlgeschlagen.
+The screenshot could not be saved.	Das Bildschirmfoto konnte nicht gespeichert werden.
+%s .pacnew config file(s) to merge - run: lux configs	Zu zusammenführende .pacnew-Konfigurationsdateien: %s – ausführen: lux configs
+Your settings were kept. Merge the files when convenient: lux configs	Ihre Einstellungen wurden beibehalten. Führen Sie die Dateien bei Gelegenheit zusammen: lux configs
+review and merge new config files (.pacnew)	neue Konfigurationsdateien (.pacnew) prüfen und zusammenführen
+Keyboard Layouts	Tastaturbelegungen
+Layouts	Belegungen
+Add Layout	Belegung hinzufügen
+Add Layout…	Belegung hinzufügen …
+Add as another layout	Als weitere Belegung hinzufügen
+Alt + Shift	Alt + Umschalt
+Ctrl + Shift	Strg + Umschalt
+Both Shift keys	Beide Umschalttasten
+Caps Lock	Feststelltaste
+Menu key	Menütaste
+Only by clicking the flag in the menu bar	Nur durch Klick auf die Flagge in der Menüleiste
+Apply to All Users and the Login Screen	Für alle Benutzer und den Anmeldebildschirm übernehmen
+At most %d keyboard layouts are possible.	Höchstens %d Tastaturbelegungen sind möglich.
+At most %d layouts are possible.	Höchstens %d Belegungen sind möglich.
+Choose your keyboard layout. Add more layouts with + to switch between them; the first one is the default.	Wählen Sie Ihre Tastaturbelegung. Mit + fügen Sie weitere Belegungen hinzu, zwischen denen Sie wechseln können; die erste ist die Standardbelegung.
+Could not save the keyboard layouts: %s	Die Tastaturbelegungen konnten nicht gespeichert werden: %s
+Invalid XKB_OPTIONS: %s	Ungültige XKB_OPTIONS: %s
+Invalid keyboard layout: %s	Ungültige Tastaturbelegung: %s
+Key repeat and other keyboard settings	Tastenwiederholung und weitere Tastatureinstellungen
+Make default	Als Standard festlegen
+More Keyboard Settings…	Weitere Tastatureinstellungen …
+More layouts? Space selects, Enter confirms (switch with Alt+Shift)	Weitere Belegungen? Leertaste wählt, Eingabe bestätigt (Wechsel mit Alt+Umschalt)
+Move down	Nach unten
+Move up	Nach oben
+Not saved: administrator authentication was cancelled.	Nicht gespeichert: Die Administrator-Authentifizierung wurde abgebrochen.
+Only %s	Nur %s
+Saved for all users and the login screen.	Für alle Benutzer und den Anmeldebildschirm gespeichert.
+Switch layouts with	Belegung wechseln mit
+Switching	Wechseln
+The first layout is the default. Switch between them with the shortcut below or by clicking the flag in the menu bar.	Die erste Belegung ist die Standardbelegung. Wechseln Sie mit dem Kürzel unten oder per Klick auf die Flagge in der Menüleiste.
+Your account uses its own keyboard layouts from Xfce settings. Applying switches it back to the layouts set here.	Ihr Konto verwendet eigene Tastaturbelegungen aus den Xfce-Einstellungen. Durch Übernehmen werden wieder die hier festgelegten Belegungen verwendet.
+default	Standard
+Add Shortcut	Kurzbefehl hinzufügen
+Add Shortcut…	Kurzbefehl hinzufügen …
+Already used by “%s” - it will be replaced.	Wird bereits von „%s“ verwendet – wird ersetzt.
+Apps & System	Apps & System
+Choose App	App auswählen
+Choose App…	App auswählen …
+Click to change the shortcut	Klicken, um den Kurzbefehl zu ändern
+Custom Shortcuts	Eigene Kurzbefehle
+Delete the shortcut “%s”?	Kurzbefehl „%s“ löschen?
+Edit Shortcut	Kurzbefehl bearbeiten
+Esc cancels, Backspace turns the shortcut off.	Esc bricht ab, Rücktaste schaltet den Kurzbefehl aus.
+Esc cancels.	Esc bricht ab.
+Go to workspace %d	Zu Arbeitsfläche %d wechseln
+Log out or shut down	Abmelden oder ausschalten
+Maximize window	Fenster maximieren
+New Shortcut	Neuer Kurzbefehl
+Next workspace	Nächste Arbeitsfläche
+Other Xfce Shortcuts	Weitere Xfce-Kurzbefehle
+Press the new shortcut for “%s”	Neuen Kurzbefehl für „%s“ drücken
+Previous workspace	Vorherige Arbeitsfläche
+Record Shortcut…	Kurzbefehl aufnehmen …
+Replace	Ersetzen
+Replace it? The other action will lose this shortcut.	Ersetzen? Die andere Aktion verliert diesen Kurzbefehl.
+Restore All Defaults…	Alle Standards wiederherstellen …
+Restore Default	Standard wiederherstellen
+Restore Defaults	Standards wiederherstellen
+Restore all shortcuts to their defaults?	Alle Kurzbefehle auf die Standards zurücksetzen?
+Screenshots	Bildschirmfotos
+Set together with the keyboard layouts.	Wird zusammen mit den Tastaturbelegungen eingestellt.
+Shortcuts could not be read from the Xfce settings service. Changes will not be saved.	Kurzbefehle konnten nicht vom Xfce-Einstellungsdienst gelesen werden. Änderungen werden nicht gespeichert.
+Standard Xfce shortcuts kept for compatibility.	Standard-Kurzbefehle von Xfce, aus Kompatibilitätsgründen beibehalten.
+Switch windows backwards	Fenster rückwärts wechseln
+Switch windows of the same app	Fenster derselben App wechseln
+The shortcut could not be saved.	Der Kurzbefehl konnte nicht gespeichert werden.
+Tile window left	Fenster links anordnen
+Tile window right	Fenster rechts anordnen
+Use at least one of Ctrl, Alt or Super.	Mindestens Strg, Alt oder Super verwenden.
+Your custom shortcuts are kept unless their keys are needed by a default shortcut.	Eigene Kurzbefehle bleiben erhalten, sofern ihre Tasten nicht von einem Standard-Kurzbefehl benötigt werden.
+Your own shortcuts that open an app or run a command.	Eigene Kurzbefehle, die eine App öffnen oder einen Befehl ausführen.
+e.g. Open my notes	z. B. Notizen öffnen
+“%s” is already used by “%s”.	„%s“ wird bereits von „%s“ verwendet.
+View and change keyboard shortcuts	Tastaturkurzbefehle anzeigen und ändern
+Another update is still running (%s). Try again when it finishes.	Eine andere Aktualisierung läuft noch (%s). Versuchen Sie es erneut, wenn sie fertig ist.
+The package lists could not be refreshed: %s	Die Paketlisten konnten nicht aktualisiert werden: %s
+The package lists could not be refreshed.	Die Paketlisten konnten nicht aktualisiert werden.
+Removed a stale database lock left by an interrupted update.	Eine von einer abgebrochenen Aktualisierung übrig gebliebene Datenbanksperre wurde entfernt.
+Waiting for another update to finish (%s)…	Warte, bis eine andere Aktualisierung fertig ist (%s)…

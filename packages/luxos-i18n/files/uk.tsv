@@ -1627,7 +1627,7 @@ Light, Dark or Auto	Світлий, темний або авто
 Share and Print	Обмін і друк
 Help and Shortcuts	Допомога і скорочення
 This short tour shows you where everything is. It takes about a minute – you can skip it anytime and open it again from Launchpad as LuxOS Tour.	Цей короткий огляд покаже, де що знаходиться. Він триває близько хвилини – його можна будь-коли пропустити й знову відкрити з Launchpad як «Огляд LuxOS».
-The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it are the menus of the active app. On the right: Wi-Fi, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Логотип LuxOS відкриває системне меню: Про цей комп’ютер, Параметри, сон і вимкнення. Поруч – меню активного застосунку. Праворуч: Wi-Fi, звук, батарея із залишком часу, Центр керування зі швидкими налаштуваннями, сповіщення та календар.
+The LuxOS logo opens the system menu with About This Computer, Settings, sleep and shut down. Next to it is the name of the active app and icons of your open windows – click one to switch to it. On the right: keyboard layout, network, sound, battery with the time left, Control Center for quick settings, notifications and the calendar.	Логотип LuxOS відкриває системне меню з пунктами «Про цей комп’ютер», «Налаштування», сон і вимкнення. Поруч — назва активної програми та значки відкритих вікон: клацніть значок, щоб перейти до вікна. Праворуч: розкладка клавіатури, мережа, звук, батарея із залишком часу, Центр керування для швидких налаштувань, сповіщення й календар.
 Your favourite apps are at the bottom of the screen. Click an icon to open the app – a dot below it means the app is running. Drag apps from Launchpad to the Dock, drag them out to remove them.	Улюблені застосунки – внизу екрана. Клацніть значок, щоб відкрити застосунок; крапка під ним означає, що він працює. Перетягніть застосунки з Launchpad у Dock, а щоб прибрати – витягніть їх.
 Super + A opens Launchpad with all your apps. Super + Space searches apps, files and windows. Type a question instead and LuxAI will answer it – Ctrl + Enter always asks LuxAI.	Super + A відкриває Launchpad з усіма застосунками. Super + пробіл шукає застосунки, файли та вікна. Натомість введіть запитання – і LuxAI відповість; Ctrl + Enter завжди запитує LuxAI.
 Files (Super + E) keeps your documents, downloads and pictures. The Safe is an encrypted folder for private things – it locks itself when you log out, lock the screen or the computer goes to sleep.	Файли (Super + E) зберігають ваші документи, завантаження й зображення. Сейф – це зашифрована тека для особистого; він сам блокується, коли ви виходите із системи, блокуєте екран або комп’ютер засинає.
@@ -1640,7 +1640,7 @@ All lux commands: %s	Усі команди lux: %s
 Experts can still run pacman directly: %s	Досвідчені користувачі й далі можуть запускати pacman напряму: %s
 The package manager core is missing (%s). Repair it with: %s	Відсутнє ядро менеджера пакетів (%s). Відновіть його командою: %s
 pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman — лише для досвідчених (LUX_ALLOW_PACMAN=1 pacman …); lux і pacman використовують одну базу пакетів.
-The package manager core %s is older than Arch Linux pacman %s (a LuxOS update will follow)	Ядро менеджера пакетів %s старіше за pacman в Arch Linux %s (оновлення LuxOS незабаром)
+The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	Ядро менеджера пакетів %s старіше, ніж в Arch Linux (%s); оновлення LuxOS незабаром
 You manage the system yourself with lux.	Ви самі керуєте системою за допомогою lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
 Layout line %s is not valid.	Рядок розмітки %s недійсний.
@@ -1800,3 +1800,422 @@ The passphrases do not match.	Паролі не збігаються.
 Do not use (for example for LVM)	Не використовувати (наприклад, для LVM)
 encrypted	зашифровано
 The disk %s is too small for this layout (it needs at least %s).	Диск %s замалий для цієї розмітки (потрібно щонайменше %s).
+# Ovladace (luxos-drivers)
+Drivers	Драйвери
+Detecting hardware…	Виявлення обладнання…
+Additional drivers are available for your hardware	Для вашого обладнання доступні додаткові драйвери
+Additional drivers are available	Доступні додаткові драйвери
+Restart to finish installing drivers	Перезапустіть, щоб завершити встановлення драйверів
+Install recommended drivers	Встановити рекомендовані драйвери
+Working	Працює
+Restart required	Потрібен перезапуск
+Driver available	Драйвер доступний
+Drivers are installed automatically when you install LuxOS.	Драйвери встановляться автоматично під час встановлення LuxOS.
+Packages: %s	Пакунки: %s
+Hardware detection failed: %s	Не вдалося виявити обладнання: %s
+No special drivers needed	Спеціальні драйвери не потрібні
+Using: %s	Використовується: %s
+Other option: %s…	Інший варіант: %s…
+Installing drivers…	Встановлення драйверів…
+Updating the system first (the kernel headers must match the kernel)…	Спершу оновлення системи (заголовки ядра мають відповідати ядру)…
+Building the driver for the kernel (this can take a few minutes)…	Збирання драйвера для ядра (це може тривати кілька хвилин)…
+Open Drivers to install them with one click.	Відкрийте Драйвери, щоб встановити їх одним клацанням.
+Show drivers	Показати драйвери
+Don't remind me	Не нагадувати
+Intel graphics: Vulkan + hardware video decoding	Графіка Intel: Vulkan + апаратне декодування відео
+AMD graphics: Vulkan (RADV) + hardware video decoding	Графіка AMD: Vulkan (RADV) + апаратне декодування відео
+NVIDIA (Turing or newer): nvidia-open driver	NVIDIA (Turing або новіші): драйвер nvidia-open
+NVIDIA (Maxwell/Pascal/Volta): legacy NVIDIA 580 driver	NVIDIA (Maxwell/Pascal/Volta): застарілий драйвер NVIDIA 580
+NVIDIA (Kepler): open-source nouveau driver; the legacy NVIDIA 470 driver is optional	NVIDIA (Kepler): відкритий драйвер nouveau; застарілий драйвер NVIDIA 470 — за бажанням
+NVIDIA (older generation): open-source nouveau driver (NVIDIA has no driver for current kernels)	NVIDIA (старше покоління): відкритий драйвер nouveau (NVIDIA не має драйвера для сучасних ядер)
+Hybrid graphics: run 'prime-run <app>' to use the NVIDIA GPU	Гібридна графіка: щоб використати GPU NVIDIA, запустіть 'prime-run <програма>'
+VMware graphics: built into the kernel	Графіка VMware: вбудована в ядро
+VirtualBox graphics: built into the kernel	Графіка VirtualBox: вбудована в ядро
+Virtual GPU (QEMU/virtio)	Віртуальний GPU (QEMU/virtio)
+Broadcom Wi-Fi: broadcom-wl driver	Wi-Fi Broadcom: драйвер broadcom-wl
+Intel Smart Sound audio: SOF firmware (speakers and microphones)	Звук Intel Smart Sound: мікропрограма SOF (динаміки й мікрофони)
+Intel IPU6 camera: works through libcamera/PipeWire (Firefox, apps with PipeWire camera support); apps that open the camera directly may not see it	Камера Intel IPU6: працює через libcamera/PipeWire (Firefox, програми з підтримкою камери PipeWire); програми, що відкривають камеру напряму, можуть її не бачити
+Intel IPU7 camera: Linux support is still experimental - the built-in camera may not work yet	Камера Intel IPU7: підтримка в Linux поки експериментальна – вбудована камера може ще не працювати
+USB Wi-Fi adapter in driver-CD mode: usb_modeswitch switches it to Wi-Fi	USB-адаптер Wi-Fi у режимі диска з драйвером: usb_modeswitch перемикає його на Wi-Fi
+Thunderbolt: bolt (authorizes docks and other devices)	Thunderbolt: bolt (авторизує док-станції та інші пристрої)
+Intel processor: microcode updates	Процесор Intel: оновлення мікрокоду
+AMD processor: microcode updates	Процесор AMD: оновлення мікрокоду
+Intel laptop: thermald (thermal management)	Ноутбук Intel: thermald (керування температурою)
+VirtualBox: guest additions	VirtualBox: доповнення гостьової ОС
+VMware: open-vm-tools	VMware: open-vm-tools
+QEMU/KVM: guest agent + SPICE (clipboard, resolution)	QEMU/KVM: гостьовий агент + SPICE (буфер обміну, роздільність)
+Hyper-V: integration services	Hyper-V: служби інтеграції
+Fingerprint reader: fprintd (set up with fprintd-enroll)	Сканер відбитків пальців: fprintd (налаштування: fprintd-enroll)
+Accelerometer: automatic screen rotation	Акселерометр: автоматичний поворот екрана
+NVIDIA 470 legacy driver	Застарілий драйвер NVIDIA 470
+Faster 3D, Xorg only. NVIDIA no longer maintains it; a kernel update can break it until the community fixes it.	Швидше 3D, лише Xorg. NVIDIA його більше не підтримує; оновлення ядра може його зламати, доки спільнота не виправить.
+Intel graphics	Графіка Intel
+AMD graphics	Графіка AMD
+NVIDIA graphics	Графіка NVIDIA
+Broadcom Wi-Fi	Wi-Fi Broadcom
+VirtualBox graphics	Графіка VirtualBox
+Virtual GPU	Віртуальний GPU
+Intel Smart Sound audio	Звук Intel Smart Sound
+Intel IPU6 camera	Камера Intel IPU6
+Intel IPU7 camera	Камера Intel IPU7
+USB Wi-Fi adapter	USB-адаптер Wi-Fi
+Thunderbolt / USB4	Thunderbolt / USB4
+Intel processor	Процесор Intel
+AMD processor	Процесор AMD
+Fingerprint reader	Сканер відбитків пальців
+Accelerometer	Акселерометр
+Downloading the NVIDIA driver…	Завантаження драйвера NVIDIA…
+The NVIDIA driver could not be installed. The open-source driver is used for now; install it later in Drivers.	Не вдалося встановити драйвер NVIDIA. Поки що використовується відкритий драйвер; встановіть його пізніше в програмі Драйвери.
+Scanner	Сканер
+Choose scanner	Вибрати сканер
+Glass (flatbed)	Скло (планшетний сканер)
+Document feeder	Автоподавач документів
+Document feeder, both sides	Автоподавач документів, обидві сторони
+No scanner found	Сканер не знайдено
+Turn the scanner on and connect it with a USB cable or to the same Wi‑Fi network as this computer. Then click Try Again.	Увімкніть сканер і під’єднайте його кабелем USB або до тієї ж мережі Wi‑Fi, що й цей комп’ютер. Потім натисніть «Спробувати ще раз».
+Scanning support is not installed	Підтримку сканування не встановлено
+Install the luxos-printing package from the Store.	Встановіть пакет luxos-printing з Крамниці.
+Scanners could not be found	Не вдалося знайти сканери
+Something went wrong while looking for scanners. Try again in a moment.	Під час пошуку сканерів щось пішло не так. Спробуйте ще раз за мить.
+Scan as	Сканувати як
+Colours	Кольори
+Colour	Кольорово
+Black & white	Чорно-біле
+Paper	Папір
+Start Over	Почати знову
+Show in Files	Показати у Файлах
+Scanned pages appear here. Click Scan Another Page to add more pages to the same document.	Тут з’являтимуться відскановані сторінки. Натисніть «Сканувати ще сторінку», щоб додати сторінки до того самого документа.
+Move page left	Посунути сторінку ліворуч
+Move page right	Посунути сторінку праворуч
+JPEG picture	Зображення JPEG
+PNG picture	Зображення PNG
+Print…	Друк…
+Getting the scanner ready…	Підготовка сканера…
+1 page scanned.	Відскановано 1 сторінку.
+%d pages scanned.	Відскановано сторінок: %d.
+Scan More Pages	Сканувати ще сторінки
+Scan All Pages	Сканувати всі сторінки
+Scan Another Page	Сканувати ще сторінку
+For letters, forms and receipts.	Для листів, бланків і чеків.
+For photos and pictures, in more detail.	Для фото й зображень, з більшою деталізацією.
+Place the document face down on the scanner glass, then click Scan.	Покладіть документ лицьовим боком донизу на скло сканера й натисніть «Сканувати».
+The scan could not be saved	Не вдалося зберегти скан
+Check that there is enough free space in your Documents folder.	Перевірте, чи достатньо вільного місця в папці «Документи».
+The scan could not be printed	Не вдалося надрукувати скан
+Close without saving the scanned pages?	Закрити, не зберігши відскановані сторінки?
+The pages you scanned have not been saved yet.	Відскановані сторінки ще не збережено.
+Close Without Saving	Закрити без збереження
+The scanner is busy	Сканер зайнятий
+Another app or computer is using it right now. Wait a moment and try again.	Ним зараз користується інша програма або інший комп’ютер. Зачекайте трохи й спробуйте ще раз.
+The paper is jammed	Папір застряг
+Open the document feeder, carefully remove the paper and try again.	Відкрийте автоподавач, обережно вийміть папір і спробуйте ще раз.
+The document feeder is empty	Автоподавач документів порожній
+Put the pages in the document feeder, or choose the glass as the source.	Покладіть сторінки в автоподавач або виберіть скло як джерело.
+The scanner cover is open	Кришку сканера відкрито
+Close the cover and try again.	Закрийте кришку й спробуйте ще раз.
+The scanner cannot be used	Сканер не можна використати
+Your user account is not allowed to use this scanner. Log out and log in again.	Ваш обліковий запис не має доступу до цього сканера. Вийдіть із системи й увійдіть знову.
+Not enough memory or disk space	Недостатньо пам’яті або місця на диску
+Close some apps or free up disk space, or scan with lower quality.	Закрийте деякі програми чи звільніть місце на диску або скануйте з нижчою якістю.
+The scanner does not respond	Сканер не відповідає
+Make sure it is turned on and connected with a USB cable or to the same Wi‑Fi network.	Переконайтеся, що його увімкнено й під’єднано кабелем USB або до тієї ж мережі Wi‑Fi.
+The connection to the scanner was lost	З’єднання зі сканером втрачено
+Check the cable or Wi‑Fi connection, turn the scanner off and on again and try once more.	Перевірте кабель або з’єднання Wi‑Fi, вимкніть і ввімкніть сканер і спробуйте ще раз.
+Scanning was cancelled	Сканування скасовано
+Something went wrong while scanning	Під час сканування щось пішло не так
+Turn the scanner off and on again and try once more.	Вимкніть і ввімкніть сканер і спробуйте ще раз.
+Scan %s	Скан %s
+Scan…	Сканувати…
+Open in the Scanner app	Відкрити в програмі «Сканер»
+Could not open the Scanner app	Не вдалося відкрити програму «Сканер»
+Open the Scanner app to scan a document.	Відкрийте програму «Сканер», щоб відсканувати документ.
+Open windows	Відкриті вікна
+Keyboard, network, sound, battery	Клавіатура, мережа, звук, батарея
+# LuxAI: prihlaseni kodem a zalozeni uctu (instalator, Ucet LuxAI)
+An account with this e-mail already exists. Sign in instead.	Обліковий запис із цією адресою вже існує. Увійдіть.
+At least %d characters (%d more).	Щонайменше %d символів (ще %d).
+At least %d characters.	Щонайменше %d символів.
+Create Account	Створити обліковий запис
+Create a new account	Створити новий обліковий запис
+Creating an account from LuxOS is not available yet - create it at %s	Створення облікового запису з LuxOS поки недоступне - створіть його на %s
+E-mail Code	Код e-mail
+Easy to guess - use different characters.	Легко вгадати - використайте різні символи.
+Enter a valid e-mail address.	Введіть дійсну адресу e-mail.
+Enter the 6-digit code (leave empty to send a new one)	Введіть 6-значний код (порожньо = надіслати новий)
+Enter your name.	Введіть своє ім’я.
+Forgot password? Sign in with a code	Забули пароль? Увійдіть за кодом
+Good password. Longer is even better.	Добрий пароль. Довший - ще краще.
+Hide password	Сховати пароль
+I Agree	Погоджуюся
+I agree to the LuxAI Terms	Я погоджуюся з умовами LuxAI
+Loading the terms…	Завантаження умов…
+LuxAI Terms of Use	Умови використання LuxAI
+LuxAI is having problems right now. Try again later.	У LuxAI зараз проблеми. Спробуйте пізніше.
+New Account	Новий обліковий запис
+No internet connection. You can skip this step and sign in later in Settings.	Немає підключення до інтернету. Цей крок можна пропустити й увійти пізніше в Налаштуваннях.
+Open %s	Відкрити %s
+Optional: AI in LuxAI, Lux Code and LSL IDE uses your LuxAI account. Sign in or create an account now and everything is ready after the first start.	Необов’язково: ШІ в LuxAI, Lux Code і LSL IDE використовує ваш обліковий запис LuxAI. Увійдіть або створіть обліковий запис зараз, і все буде готово після першого запуску.
+Password (at least %d characters)	Пароль (щонайменше %d символів)
+Read the terms	Прочитати умови
+Resend code	Надіслати код ще раз
+Resend code in %d s	Надіслати ще раз через %d с
+Send Code	Надіслати код
+Show password	Показати пароль
+Sign in with a code from e-mail	Увійти за кодом з e-mail
+Sign in with a password	Увійти з паролем
+Strong password.	Надійний пароль.
+The account could not be saved (%s).	Не вдалося зберегти обліковий запис (%s).
+The code is valid for 10 minutes. Check also the spam folder.	Код дійсний 10 хвилин. Перевірте також папку зі спамом.
+The e-mail check is temporarily unavailable. Try again later.	Перевірка e-mail тимчасово недоступна. Спробуйте пізніше.
+The password can have at most %d characters.	Пароль може мати щонайбільше %d символів.
+The password must have at least 12 characters.	Пароль має містити щонайменше 12 символів.
+The server did not finish the sign-in. Try again.	Сервер не завершив вхід. Спробуйте ще раз.
+This e-mail domain cannot be used for a LuxAI account.	Цей домен e-mail не можна використати для облікового запису LuxAI.
+This e-mail domain cannot be verified yet. Please use another address.	Цей домен e-mail поки не вдається перевірити. Використайте іншу адресу.
+Use a different e-mail	Використати інший e-mail
+We sent a code to %s.	Ми надіслали код на %s.
+We sent a new code.	Ми надіслали новий код.
+We will e-mail you a 6-digit code - no password needed.	Ми надішлемо вам на e-mail 6-значний код - пароль не потрібен.
+You can also read them at %s	Їх також можна прочитати на %s
+You can skip this step and sign in to LuxAI later in Settings.	Цей крок можна пропустити й увійти в LuxAI пізніше в Налаштуваннях.
+You need to agree to the LuxAI Terms.	Потрібно погодитися з умовами LuxAI.
+Your name	Ваше ім’я
+DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition потребує ROOT_PART
+%s cannot be used for LuxOS: %s	%s не можна використати для LuxOS: %s
+%s cannot be used as /home: %s	%s не можна використати як /home: %s
+does not exist	не існує
+not a partition	не розділ
+installation medium	інсталяційний носій
+in use (mounted)	використовується (змонтовано)
+extended partition	розширений розділ
+system partition (reserved or recovery)	системний розділ (зарезервований або відновлення)
+part of LVM	частина LVM
+encrypted (LUKS)	зашифрований (LUKS)
+part of RAID or a storage pool	частина RAID або пулу сховища
+smaller than 20 GB	менше 20 ГБ
+no Linux file system for /home	немає файлової системи Linux для /home
+already chosen for LuxOS	вже вибрано для LuxOS
+Operating system: %s	Операційна система: %s
+Encrypted with BitLocker (Windows)	Зашифровано BitLocker (Windows)
+Files (no operating system found)	Файли (операційну систему не знайдено)
+Empty file system	Порожня файлова система
+Empty (no file system)	Порожній (без файлової системи)
+Swap space	Простір підкачки (swap)
+Contents could not be checked	Не вдалося перевірити вміст
+Installing into an existing partition needs a computer started in UEFI mode.	Інсталяція в наявний розділ потребує комп’ютера, запущеного в режимі UEFI.
+No EFI system partition found. Installing into an existing partition shares it with the other systems; use Erase disk or Manual partitioning instead.	Системний розділ EFI не знайдено. Інсталяція в наявний розділ спільно використовує його з іншими системами; натомість скористайтеся Стерти диск або Ручна розмітка.
+ERASE partition %s: %s	СТЕРТИ розділ %s: %s
+All other partitions are kept unchanged.	Усі інші розділи залишаться без змін.
+WARNING: %s contains %s. It will be deleted and will no longer start.	УВАГА: %s містить %s. Цю систему буде видалено, і вона більше не запуститься.
+WARNING: the contents of %s could not be checked. Make sure it holds nothing you need.	УВАГА: не вдалося перевірити вміст %s. Переконайтеся, що на ньому немає нічого потрібного.
+Looking for partitions…	Пошук розділів…
+Partitions that cannot be used:	Розділи, які не можна використати:
+No partition can be used for LuxOS (at least 20 GB, not in use, not a system partition).	Жоден розділ не можна використати для LuxOS (щонайменше 20 ГБ, не використовується, не системний).
+Which partition should LuxOS replace? Everything on it will be erased.	Який розділ має замінити LuxOS? Усе на ньому буде стерто.
+All data on %s will be erased. Other partitions are kept.	Усі дані на %s буде стерто. Інші розділи збережуться.
+No - keep /home on the LuxOS partition	Ні - залишити /home на розділі LuxOS
+Use an existing partition as /home (its files are kept)?	Використати наявний розділ як /home (його файли збережуться)?
+partition %s  (will be ERASED, other partitions are kept)	розділ %s  (буде СТЕРТО, інші розділи збережуться)
+Install into an existing partition (other partitions are kept)	Інсталювати в наявний розділ (інші розділи збережуться)
+Encrypt LuxOS? (you will enter a password at every start)	Зашифрувати LuxOS? (пароль потрібно буде вводити під час кожного запуску)
+Invalid DISK_MODE (use erase, freespace, partition, layout or manual)	Недійсний DISK_MODE (використайте erase, freespace, partition, layout або manual)
+Replace an existing partition	Замінити наявний розділ
+LuxOS is installed into one partition you choose; everything on it is erased. Other partitions and systems are kept.	LuxOS буде інстальовано в розділ, який ви виберете; усе на ньому буде стерто. Інші розділи та системи збережуться.
+Choose a partition for LuxOS.	Виберіть розділ для LuxOS.
+Partition for LuxOS	Розділ для LuxOS
+Not available: %s	Недоступно: %s
+No partition on this disk can be used for LuxOS.	Жоден розділ на цьому диску не можна використати для LuxOS.
+The EFI system partition %s is shared with the other systems and is not formatted.	Системний розділ EFI %s спільно використовується з іншими системами і не форматується.
+Replace partition %s with LuxOS; other partitions are kept	Замінити розділ %s на LuxOS; інші розділи збережуться
+Could not set the partition type of %s; LuxOS works anyway.	Не вдалося встановити тип розділу %s; LuxOS усе одно працюватиме.
+Downloading the list of available software first	Спершу завантажую список доступних програм
+Version %s	Версія %s
+build %s	збірка %s
+Displays	Дисплеї
+Displays…	Дисплеї…
+Built-in Display	Вбудований дисплей
+Revert	Повернути
+Keep Changes	Зберегти зміни
+Keep these display settings?	Зберегти ці налаштування дисплея?
+The previous settings will be restored in %d seconds.	Попередні налаштування буде відновлено через %d с.
+No displays found. Display settings need an X11 session.	Дисплеї не знайдено. Налаштування дисплея потребують сеансу X11.
+Multiple Displays	Кілька дисплеїв
+You can also switch with Super+P.	Також можна перемикати клавішами Super+P.
+This display is turned off.	Цей дисплей вимкнено.
+Turn it on with Super+P or under Multiple Displays.	Увімкніть його клавішами Super+P або в розділі «Кілька дисплеїв».
+%s (Recommended)	%s (рекомендовано)
+Resolution	Роздільна здатність
+A lower resolution makes everything larger; the recommended one is the sharpest.	Нижча роздільна здатність збільшує все; рекомендована найчіткіша.
+Refresh rate	Частота оновлення
+Standard	Стандартний
+Rotation	Поворот
+The display could not use this setting.	Дисплей не зміг використати це налаштування.
+The previous settings were restored.	Попередні налаштування відновлено.
+Text Size	Розмір тексту
+Smaller	Менший
+Large	Великий
+Larger	Більший
+Largest	Найбільший
+Changes the size of text in the menu bar, window titles and apps. Some apps need to be reopened.	Змінює розмір тексту в рядку меню, заголовках вікон і програмах. Деякі програми потрібно відкрити знову.
+Fingerprint Login	Вхід за відбитком пальця
+Touch the fingerprint sensor or enter your password	Торкніться сканера відбитків або введіть пароль
+Fingerprint not recognized. Try again or enter your password.	Відбиток не розпізнано. Спробуйте ще раз або введіть пароль.
+Set Up…	Налаштувати…
+Unlock and log in with your fingerprint instead of the password.	Розблоковуйте та входьте за відбитком пальця замість пароля.
+Fingerprint reader: fprintd (set up in Settings > Fingerprint)	Сканер відбитків: fprintd (налаштування в Параметри > Відбиток пальця)
+You are not allowed to change fingerprints.	Ви не маєте дозволу змінювати відбитки пальців.
+The fingerprint reader is being used by another app. Try again later.	Сканер відбитків використовує інший застосунок. Спробуйте пізніше.
+The fingerprint reader is not available.	Сканер відбитків недоступний.
+Could not remove the fingerprint.	Не вдалося видалити відбиток.
+Something went wrong. Try again.	Щось пішло не так. Спробуйте ще раз.
+Looking for a fingerprint reader…	Пошук сканера відбитків…
+Use your fingerprint to log in, unlock the screen and approve administrator actions. Your password always works too.	Використовуйте відбиток пальця для входу, розблокування екрана та підтвердження дій адміністратора. Пароль теж завжди працює.
+Fingerprints	Відбитки пальців
+Add Fingerprint…	Додати відбиток…
+Remove All	Видалити все
+This computer has no supported fingerprint reader. If you connect one, open Drivers to set it up.	Цей комп’ютер не має підтримуваного сканера відбитків. Якщо ви під’єднаєте його, відкрийте «Драйвери», щоб налаштувати.
+Fingerprint support is not installed. Drivers installs it automatically when your computer has a supported fingerprint reader.	Підтримку відбитків не встановлено. «Драйвери» встановлять її автоматично, якщо комп’ютер має підтримуваний сканер.
+No fingerprint reader found	Сканер відбитків не знайдено
+Open Drivers	Відкрити «Драйвери»
+No fingerprints added yet.	Відбитків ще не додано.
+Remove the fingerprint “%s”?	Видалити відбиток «%s»?
+You will no longer be able to use this finger to log in.	Ви більше не зможете входити цим пальцем.
+Removing…	Видалення…
+Remove all fingerprints?	Видалити всі відбитки?
+You will need your password to log in.	Для входу знадобиться пароль.
+Add Fingerprint	Додати відбиток
+Which finger do you want to add?	Який палець додати?
+Swipe your finger across the sensor.	Проведіть пальцем по сканеру.
+Place your finger on the sensor, then lift it.	Прикладіть палець до сканера, потім підніміть його.
+Step %d of %d	Крок %d з %d
+Right index finger	Правий вказівний палець
+Left index finger	Лівий вказівний палець
+Right thumb	Правий великий палець
+Left thumb	Лівий великий палець
+Right middle finger	Правий середній палець
+Left middle finger	Лівий середній палець
+Right ring finger	Правий безіменний палець
+Left ring finger	Лівий безіменний палець
+Right little finger	Правий мізинець
+Left little finger	Лівий мізинець
+Lift your finger, then touch the sensor again	Підніміть палець і знову торкніться сканера
+Didn't catch that. Touch the sensor again.	Не вдалося зчитати. Торкніться сканера ще раз.
+Swipe was too short. Try again.	Проведення було закоротким. Спробуйте ще раз.
+Center your finger on the sensor and try again.	Розмістіть палець по центру сканера й спробуйте ще раз.
+Lift your finger and try again.	Підніміть палець і спробуйте ще раз.
+Fingerprint added	Відбиток додано
+Could not add the fingerprint. Try again.	Не вдалося додати відбиток. Спробуйте ще раз.
+The reader cannot store more fingerprints. Remove one first.	Сканер не може зберегти більше відбитків. Спершу видаліть один.
+This fingerprint is already added.	Цей відбиток уже додано.
+The fingerprint reader was disconnected.	Сканер відбитків від’єднано.
+Swipe your finger again	Проведіть пальцем ще раз
+What's New	Що нового
+What's New in LuxOS %s	Що нового в LuxOS %s
+LuxOS %s	LuxOS %s
+No release notes are available.	Примітки до випуску недоступні.
+Could not check for updates. Check your internet connection and try again.	Не вдалося перевірити оновлення. Перевірте з'єднання з інтернетом і спробуйте ще раз.
+Capture	Зняти
+Capture Entire Screen	Знімок усього екрана
+Capture Selected Window	Знімок вибраного вікна
+Capture Selected Portion	Знімок вибраної області
+Record	Записати
+Record Entire Screen	Записати весь екран
+Record Selected Portion	Записати вибрану область
+Options	Параметри
+Timer	Таймер
+None	Немає
+5 Seconds	5 секунд
+10 Seconds	10 секунд
+Clipboard	Буфер обміну
+Choose a Folder	Виберіть теку
+Show Mouse Pointer	Показувати вказівник миші
+Remember Last Selection	Запам'ятати останній вибір
+Screenshot %s at %s	Знімок екрана %s о %s
+Screen Recording %s at %s	Запис екрана %s о %s
+Stop	Зупинити
+Stop Recording	Зупинити запис
+Screen recording is not available: ffmpeg was not found.	Запис екрана недоступний: ffmpeg не знайдено.
+The screen recording failed.	Не вдалося записати екран.
+The screenshot could not be saved.	Не вдалося зберегти знімок екрана.
+%s .pacnew config file(s) to merge - run: lux configs	Файли конфігурації .pacnew для об’єднання: %s – запустіть: lux configs
+Your settings were kept. Merge the files when convenient: lux configs	Ваші налаштування збережено. Коли буде зручно, об’єднайте файли: lux configs
+review and merge new config files (.pacnew)	переглянути й об’єднати нові файли конфігурації (.pacnew)
+Keyboard Layouts	Розкладки клавіатури
+Layouts	Розкладки
+Add Layout	Додати розкладку
+Add Layout…	Додати розкладку…
+Add as another layout	Додати як ще одну розкладку
+Alt + Shift	Alt + Shift
+Ctrl + Shift	Ctrl + Shift
+Both Shift keys	Обидві клавіші Shift
+Caps Lock	Caps Lock
+Menu key	Клавіша меню
+Only by clicking the flag in the menu bar	Лише клацанням прапорця на панелі меню
+Apply to All Users and the Login Screen	Застосувати для всіх користувачів і екрана входу
+At most %d keyboard layouts are possible.	Можливо щонайбільше %d розкладки клавіатури.
+At most %d layouts are possible.	Можливо щонайбільше %d розкладки.
+Choose your keyboard layout. Add more layouts with + to switch between them; the first one is the default.	Виберіть розкладку клавіатури. Кнопкою + додайте інші розкладки, між якими можна перемикатися; перша — типова.
+Could not save the keyboard layouts: %s	Не вдалося зберегти розкладки клавіатури: %s
+Invalid XKB_OPTIONS: %s	Недійсні XKB_OPTIONS: %s
+Invalid keyboard layout: %s	Недійсна розкладка клавіатури: %s
+Key repeat and other keyboard settings	Повторення клавіш та інші налаштування клавіатури
+Make default	Зробити типовою
+More Keyboard Settings…	Інші налаштування клавіатури…
+More layouts? Space selects, Enter confirms (switch with Alt+Shift)	Ще розкладки? Пробіл вибирає, Enter підтверджує (перемикання Alt+Shift)
+Move down	Перемістити вниз
+Move up	Перемістити вгору
+Not saved: administrator authentication was cancelled.	Не збережено: автентифікацію адміністратора скасовано.
+Only %s	Лише %s
+Saved for all users and the login screen.	Збережено для всіх користувачів і екрана входу.
+Switch layouts with	Перемикати розкладки за допомогою
+Switching	Перемикання
+The first layout is the default. Switch between them with the shortcut below or by clicking the flag in the menu bar.	Перша розкладка — типова. Перемикайтеся між ними сполученням клавіш нижче або клацанням прапорця на панелі меню.
+Your account uses its own keyboard layouts from Xfce settings. Applying switches it back to the layouts set here.	Ваш обліковий запис використовує власні розкладки клавіатури з налаштувань Xfce. Застосування поверне його до розкладок, заданих тут.
+default	типова
+Add Shortcut	Додати скорочення
+Add Shortcut…	Додати скорочення…
+Already used by “%s” - it will be replaced.	Уже використовується «%s» – буде замінено.
+Apps & System	Застосунки та система
+Choose App	Вибрати застосунок
+Choose App…	Вибрати застосунок…
+Click to change the shortcut	Натисніть, щоб змінити скорочення
+Custom Shortcuts	Власні скорочення
+Delete the shortcut “%s”?	Видалити скорочення «%s»?
+Edit Shortcut	Змінити скорочення
+Esc cancels, Backspace turns the shortcut off.	Esc скасовує, Backspace вимикає скорочення.
+Esc cancels.	Esc скасовує.
+Go to workspace %d	Перейти до робочого простору %d
+Log out or shut down	Вийти або вимкнути
+Maximize window	Розгорнути вікно
+New Shortcut	Нове скорочення
+Next workspace	Наступний робочий простір
+Other Xfce Shortcuts	Інші скорочення Xfce
+Press the new shortcut for “%s”	Натисніть нове скорочення для «%s»
+Previous workspace	Попередній робочий простір
+Record Shortcut…	Записати скорочення…
+Replace	Замінити
+Replace it? The other action will lose this shortcut.	Замінити? Інша дія втратить це скорочення.
+Restore All Defaults…	Відновити всі типові…
+Restore Default	Відновити типове
+Restore Defaults	Відновити типові
+Restore all shortcuts to their defaults?	Відновити всі скорочення до типових?
+Screenshots	Знімки екрана
+Set together with the keyboard layouts.	Налаштовується разом із розкладками клавіатури.
+Shortcuts could not be read from the Xfce settings service. Changes will not be saved.	Не вдалося прочитати скорочення зі служби налаштувань Xfce. Зміни не буде збережено.
+Standard Xfce shortcuts kept for compatibility.	Стандартні скорочення Xfce, збережені для сумісності.
+Switch windows backwards	Перемикати вікна назад
+Switch windows of the same app	Перемикати вікна одного застосунку
+The shortcut could not be saved.	Не вдалося зберегти скорочення.
+Tile window left	Розмістити вікно ліворуч
+Tile window right	Розмістити вікно праворуч
+Use at least one of Ctrl, Alt or Super.	Використайте принаймні Ctrl, Alt або Super.
+Your custom shortcuts are kept unless their keys are needed by a default shortcut.	Власні скорочення збережуться, якщо їхні клавіші не потрібні типовому скороченню.
+Your own shortcuts that open an app or run a command.	Ваші скорочення, що відкривають застосунок або виконують команду.
+e.g. Open my notes	напр. Відкрити нотатки
+“%s” is already used by “%s”.	«%s» уже використовується «%s».
+View and change keyboard shortcuts	Перегляд і зміна клавіатурних скорочень
+Another update is still running (%s). Try again when it finishes.	Ще триває інше оновлення (%s). Спробуйте знову, коли воно завершиться.
+The package lists could not be refreshed: %s	Не вдалося оновити списки пакетів: %s
+The package lists could not be refreshed.	Не вдалося оновити списки пакетів.
+Removed a stale database lock left by an interrupted update.	Видалено блокування бази даних, що залишилося після перерваного оновлення.
+Waiting for another update to finish (%s)…	Очікування завершення іншого оновлення (%s)…

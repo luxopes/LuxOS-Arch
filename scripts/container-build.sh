@@ -13,8 +13,13 @@ PROFILE=/tmp/luxos-profile
 target=${1:-all}
 
 # Repozitar [luxos]: system LuxOS, poradi = zavislosti vlastnich baliku prvni
-# (luxos-pacman = pacman z Archu s /usr/bin/pacman jako kompatibilni vrstvou; potrebuji ho lux, pyalpm i base)
-PACKAGES=(luxos-pacman luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-printing luxos-desktop luxos-installer)
+# (lux-engine = jadro lux: libalpm a nastroje pacmanu z Archu bez prikazu pacman; potrebuji ho lux, pyalpm i base)
+PACKAGES=(lux-engine luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-printing luxos-desktop luxos-installer
+          # Legacy ovladace NVIDIA z AUR (Maxwell/Pascal/Volta 580xx, Kepler 470xx) - jen online, ne v ISO
+          nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-470xx-utils lib32-nvidia-470xx-utils)
+# Baliky, ktere se nekopiruji do mistniho repozitare v ISO (velke, potrebuje je jen malo pocitacu;
+# instalator je stahuje z online [luxos], viz install_online_drivers v luxos-install)
+ISO_ONLINE_ONLY='*nvidia-[0-9]*xx*'
 # Repozitar [luxos-apps]: aplikace ke stazeni (kazdy adresar v packages/apps)
 mapfile -t APPS < <(find "$ROOT/packages/apps" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
 ARCH=x86_64
@@ -39,6 +44,8 @@ build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
     msg "Building package $p"
     rm -rf "${BUILD:?}/$p"
     cp -r "$src" "$BUILD/$p"
+    # mezipameti Pythonu z testu (py_compile, import skriptu) do balicku nepatri - a "install -t dir/*" na nich selze
+    find "$BUILD/$p" -name __pycache__ -type d -prune -exec rm -rf {} +
     chown -R builder: "$BUILD/$p"
     # makepkg bezi s --nodeps (zavislosti na vlastnich balicich), makedepends a checkdepends instalujeme zvlast
     (set +u; makedepends=(); checkdepends=(); source "$BUILD/$p/PKGBUILD"
@@ -133,16 +140,16 @@ PY
     msg "Repository [lux]: $(find "$dir" -name '*.lux' | wc -l) packages in out/repo/lux"
 }
 
-# luxos-pacman musi drzet krok s pacmanem Arch Linuxu: pyalpm a dalsi baliky z Archu se sestavuji
+# lux-engine musi drzet krok s pacmanem Arch Linuxu: pyalpm a dalsi baliky z Archu se sestavuji
 # proti jeho libalpm.so. Kontejner je po -Syu aktualni Arch, takze jeho [core]/pacman je Arch.
 check_pacman_version() {
     local arch ours
     arch=$(LC_ALL=C pacman -Si core/pacman 2>/dev/null | awk -F': ' '/^Version/ {print $2; exit}')
-    ours=$(set +u; source "$ROOT/packages/luxos-pacman/PKGBUILD"; echo "$pkgver-$pkgrel")
+    ours=$(set +u; source "$ROOT/packages/lux-engine/PKGBUILD"; echo "$pkgver-$pkgrel")
     [[ -n $arch ]] || { msg "WARNING: cannot read the Arch Linux pacman version"; return 0; }
     if (($(vercmp "$arch" "$ours") > 0)); then
-        msg "WARNING: Arch Linux has pacman $arch, luxos-pacman is $ours"
-        printf '    Update packages/luxos-pacman/PKGBUILD from the Arch tag (see its header) before publishing.\n' >&2
+        msg "WARNING: Arch Linux has pacman $arch, lux-engine is $ours"
+        printf '    Update packages/lux-engine/PKGBUILD from the Arch tag (see its header) before publishing.\n' >&2
     fi
 }
 
@@ -198,6 +205,10 @@ build_iso() {
     rm -rf "$PROFILE"
     cp -a "$ROOT/archiso" "$PROFILE"
     sed -i "s|@LUXOS_REPO@|$REPO|" "$PROFILE/pacman.conf"
+    # ISO pojmenovane podle verze LuxOS (packages/luxos-branding/files/version): luxos-0.9.0-x86_64.iso
+    local VERSION
+    VERSION=$(. "$ROOT/packages/luxos-branding/files/version" && echo "$VERSION")
+    sed -i "s|^iso_version=.*|iso_version=\"$VERSION\"|" "$PROFILE/profiledef.sh"
     # Starsi sestaveni vlastnich baliku (stejna verze, jiny obsah) z cache pacmanu pryc
     local f
     for f in "$REPO"/*/"$ARCH"/*.pkg.tar.zst; do
@@ -206,12 +217,31 @@ build_iso() {
     # Lokalni repozitar i v live systemu (instalator z nej instaluje baliky LuxOS)
     mkdir -p "$PROFILE/airootfs/opt/luxos-repo"
     cp -a "$REPO"/. "$PROFILE/airootfs/opt/luxos-repo/"
+    iso_drop_online_only "$PROFILE/airootfs/opt/luxos-repo/luxos/$ARCH"
     rsvg-convert "$ROOT/packages/luxos-branding/files/syslinux/splash.svg" -o "$PROFILE/syslinux/splash.png"
 
     msg "Building ISO (mkarchiso)"
     mkarchiso -v -w "$WORK" -o "$OUT" "$PROFILE"
     cleanup_work
     ls -lh "$OUT"/*.iso
+}
+
+# Z kopie repozitaru [luxos] v ISO odebere baliky jen pro online instalaci (ISO_ONLINE_ONLY).
+# Live system ma pro [luxos] SigLevel Optional: neplatny podpis databaze se smaze.
+iso_drop_online_only() {  # iso_drop_online_only ADRESAR_REPOZITARE
+    local dir=$1 f n
+    local -a names=()
+    shopt -s nullglob
+    for f in "$dir"/$ISO_ONLINE_ONLY.pkg.tar.zst; do
+        n=$(tar --zstd -xOf "$f" .PKGINFO | awk -F' = ' '$1 == "pkgname" {print $2; exit}')
+        [[ -n $n ]] && names+=("$n")
+        rm -f "$f" "$f.sig" "$dir/icons/$n".*
+    done
+    shopt -u nullglob
+    ((${#names[@]})) || return 0
+    repo-remove -q "$dir/luxos.db.tar.gz" "${names[@]}"
+    rm -f "$dir"/luxos.db.sig "$dir"/luxos.db.tar.gz.sig "$dir"/luxos.files.sig "$dir"/luxos.files.tar.gz.sig
+    msg "ISO: left out of the local [luxos] repository (installed online): ${names[*]}"
 }
 
 # Pripadne zbyle pripojeni (dev, proc...) odpojit pred mazanim pracovniho adresare
