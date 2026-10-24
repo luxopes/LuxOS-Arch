@@ -79,7 +79,7 @@ contain defaults for the **Plank Dock** (`net.launchpad.plank.dock.settings`
 | `dock-zoom` | luxos-powersaver (older versions) | Dock zoom value to restore |
 | `powersaver.saved` | luxos-powersaver | original values restored when Battery Saver turns off |
 | `sleep-while-playing` | Battery & Power | flag: sleep even while media plays (option off) |
-| `sleep-override` | luxos-daemon | xfce4-power-manager values replaced while media plays |
+| `sleep-override` | luxos-hub | xfce4-power-manager values replaced while media plays |
 | `datasaver` | luxos-datasaver | flag: Data Saver on |
 | `powersaver` | luxos-powersaver | flag: Battery Saver on |
 | `powersaver-auto` | Battery & Power | flag: automatic Battery Saver at 20 % |
@@ -93,7 +93,7 @@ contain defaults for the **Plank Dock** (`net.launchpad.plank.dock.settings`
 | `safe.json` | Safe | `idle_minutes`, `lock_on_screen_lock` |
 | `shell.conf` | bash/lsh/zsh setup | `LUXOS_BLESH=0`, `LUXOS_FASTFETCH=0` |
 | `drivers-ignored` | Drivers notifier | hardware the user chose to ignore |
-| `netcheck-added` | luxos-daemon | top-bar network check plugin added |
+| `netcheck-added` | luxos-hub | top-bar network check plugin added |
 | `calendar-clock-migrated` | Calendar | one-time migration flag |
 | `tour-done`, `welcome-done` | Tour / Welcome | first-login windows already shown |
 | `whats-new-seen` | What's New | last version whose news were shown |
@@ -116,8 +116,9 @@ Other per-user locations:
 
 | Path | Owner | Purpose |
 |---|---|---|
-| `/etc/lux/lux.conf` | lux | `AUR=1`, `REVIEW_PKGBUILD=1`, `FLATPAK=1`, `CLEAN_KEEP=2` (bash `KEY=value`) |
-| `/etc/pacman.conf`, `/etc/pacman.d/` | lux-engine | repositories and mirrors used by lux (libalpm) |
+| `/etc/lux/lux.conf` | lux-engine | package manager configuration in LuxOS format (`key value`, `repo NAME` blocks): repositories, signatures, `hold`, `aur`, `flatpak`, `clean-keep` – see [package-management.md](package-management.md#configuration-etcluxluxconf) |
+| `/etc/lux/conf.d/*.conf`, `/etc/lux/mirrorlist` | admin / lux-engine | extra repositories; Arch mirrors (one address per line, `lux mirrors`) |
+| `/run/lux/engine.conf` | lux-config | generated engine config – never edit (there is no `/etc/pacman.conf`) |
 | `/etc/luxos/care.conf` | LuxOS Care | `MODE=carefree` (default if missing) or `classic` |
 | `/etc/luxos/esp.conf` | installer / LuxOS Care | EFI system partition directory and kernel (`ESP_DIR`, `KERNEL`) |
 | `/etc/luxos/templates.conf` | installer | app sets chosen at installation (`TEMPLATES=…`) |

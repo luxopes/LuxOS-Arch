@@ -758,7 +758,7 @@ Transfer failed: %s (%s)	Trasferimento non riuscito: %s (%s)
 WARNING: someone may be impersonating this device. Nothing was sent. If the device was reinstalled, remove it with 'luxdrop trust remove ID' and pair again.	ATTENZIONE: qualcuno potrebbe spacciarsi per questo dispositivo. Non è stato inviato nulla. Se il dispositivo è stato reinstallato, rimuovilo con “luxdrop trust remove ID” e abbinalo di nuovo.
 Receiving as "%s" (ID %s) on port %d, mode: %s, folder: %s	Ricezione come “%s” (ID %s) sulla porta %d, modalità: %s, cartella: %s
 Nearby devices:	Dispositivi nelle vicinanze:
-No devices found nearby (is avahi-daemon running?).	Nessun dispositivo trovato nelle vicinanze (avahi-daemon è in esecuzione?).
+No devices found nearby (is Avahi running?).	Nessun dispositivo trovato nelle vicinanze (Avahi è in esecuzione?).
 No trusted devices.	Nessun dispositivo attendibile.
 Name: %s	Nome: %s
 ID: %s	ID: %s
@@ -832,7 +832,7 @@ Clear	Cancella
 Received	Ricevuti
 Choose folder	Scegli cartella
 Choose files	Scegli file
-Nearby devices cannot be found because avahi-daemon is not running. You can still connect by address.	Impossibile trovare dispositivi nelle vicinanze perché avahi-daemon non è in esecuzione. Puoi comunque connetterti tramite indirizzo.
+Nearby devices cannot be found because Avahi is not running. You can still connect by address.	Impossibile trovare dispositivi nelle vicinanze perché Avahi non è in esecuzione. Puoi comunque connetterti tramite indirizzo.
 Connect by address	Connetti tramite indirizzo
 Verify code	Verifica codice
 Remember this device (no code next time)	Ricorda questo dispositivo (la prossima volta senza codice)
@@ -995,7 +995,7 @@ systemd-boot on %s is already in the UEFI boot menu.	systemd-boot su %s è già 
 Could not show the boot menu; hold Space while starting to see it.	Impossibile mostrare il menu di avvio; per vederlo tieni premuta la barra spaziatrice durante l’avvio.
 Invalid DISK_MODE (use erase, freespace or manual)	DISK_MODE non valido (usa erase, freespace o manual)
 Invalid BOOTLOADER (use auto or none)	BOOTLOADER non valido (usa auto o none)
-# luxos-daemon (Bluetooth agent)
+# luxos-hub (Bluetooth agent)
 Allow “%s” to pair with this computer?	Consentire a “%s” di abbinarsi a questo computer?
 Allow “%s” to connect?	Consentire a “%s” di connettersi?
 Only allow devices you know.	Consenti solo dispositivi che conosci.
@@ -1042,7 +1042,6 @@ Updates install automatically in the background - not on metered networks, with 
 A previous kernel is kept, so the computer always has a working version to start.	Il kernel precedente viene mantenuto, così il computer ha sempre una versione funzionante da avviare.
 LuxOS repairs itself. Serious problems are diagnosed by LuxAI Flash.	LuxOS si ripara da solo. I problemi gravi vengono diagnosticati da LuxAI Flash.
 No automatic updates or repairs - standard Arch Linux behaviour.	Nessun aggiornamento o riparazione automatici - comportamento standard di Arch Linux.
-You manage the system yourself with lux or pacman.	Gestisci tu il sistema con lux o pacman.
 You only get a notification when updates are available.	Ricevi solo una notifica quando sono disponibili aggiornamenti.
 Choose whether LuxOS takes care of itself, or whether you want full control.	Scegli se LuxOS deve prendersi cura di sé da solo o se preferisci il controllo completo.
 Downloading %s of %s	Download di %s di %s
@@ -1415,7 +1414,7 @@ No device answers at %s.	Nessun dispositivo risponde all’indirizzo %s.
 Cannot receive from LocalSend apps: port %d is in use. Is LocalSend running on this computer?	Impossibile ricevere dalle app LocalSend: la porta %d è in uso. LocalSend è in esecuzione su questo computer?
 LocalSend compatibility needs the python-pyopenssl package.	La compatibilità con LocalSend richiede il pacchetto python-pyopenssl.
 %d:%02d left	%d:%02d rimanenti
-Nearby LuxOS computers cannot be found because avahi-daemon is not running.	Impossibile trovare computer LuxOS nelle vicinanze perché avahi-daemon non è in esecuzione.
+Nearby LuxOS computers cannot be found because Avahi is not running.	Impossibile trovare computer LuxOS nelle vicinanze perché Avahi non è in esecuzione.
 Automatic discovery of LocalSend devices is not available (%s). Use “Scan the local network”.	Il rilevamento automatico dei dispositivi LocalSend non è disponibile (%s). Usa “Analizza la rete locale”.
 LuxDrop: message from %s	LuxDrop: messaggio da %s
 %s remaining	%s rimanenti
@@ -1496,7 +1495,7 @@ Import the missing signing key?	Importare la chiave di firma mancante?
 Install a package from IgnorePkg anyway?	Installare comunque un pacchetto in IgnorePkg?
 These packages are essential for the system: %s	Questi pacchetti sono essenziali per il sistema: %s
 Remove them anyway?	Rimuoverli comunque?
-New config files to review: %d (run: pacdiff)	Nuovi file di configurazione da controllare: %d (esegui: pacdiff)
+New config files to review: %d (run: lux configs)	Nuovi file di configurazione da controllare: %d (esegui: lux configs)
 Stopping after the current package…	Arresto dopo il pacchetto corrente…
 Installing from a URL is not supported, download the file first: %s	L’installazione da URL non è supportata, scarica prima il file: %s
 Cannot read package file %s	Impossibile leggere il file del pacchetto %s
@@ -1546,7 +1545,6 @@ install the same version again	reinstalla la stessa versione
 remove dependencies nothing needs any more	rimuove le dipendenze non più necessarie
 repair a locked database and the signing keys	ripara un database bloccato e le chiavi di firma
 show all details (and raw errors)	mostra tutti i dettagli (e gli errori grezzi)
-pacman stays available for advanced use; lux and pacman share the same package database.	pacman resta disponibile per gli utenti esperti; lux e pacman condividono lo stesso database dei pacchetti.
 Another app is installing software right now. Try it again in a moment.	Un’altra app sta installando software. Riprova tra poco.
 The app conflicts with files of another package.	L’app è in conflitto con i file di un altro pacchetto.
 The app conflicts with an installed package.	L’app è in conflitto con un pacchetto installato.
@@ -1636,9 +1634,7 @@ LuxDrop sends files to computers and phones nearby – it also works with the Lo
 Found a bug or have an idea? Feedback sends it straight to the author of LuxOS. All keyboard shortcuts are listed in Keyboard Shortcuts. Enjoy LuxOS!	Hai trovato un bug o hai un’idea? Feedback la invia direttamente all’autore di LuxOS. Tutte le scorciatoie sono in Abbreviazioni da tastiera. Buon divertimento con LuxOS!
 LuxOS uses lux to manage software.	LuxOS gestisce il software con lux.
 All lux commands: %s	Tutti i comandi lux: %s
-Experts can still run pacman directly: %s	Gli esperti possono ancora eseguire pacman direttamente: %s
 The package manager core is missing (%s). Repair it with: %s	Manca il nucleo del gestore dei pacchetti (%s). Riparalo con: %s
-pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman è solo per esperti (LUX_ALLOW_PACMAN=1 pacman …); lux e pacman condividono lo stesso database dei pacchetti.
 The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	Il nucleo del gestore dei pacchetti %s è più vecchio di quello di Arch Linux (%s); seguirà un aggiornamento di LuxOS
 You manage the system yourself with lux.	Gestisci tu il sistema con lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
@@ -2391,3 +2387,183 @@ Save Screenshot	Salva istantanea dello schermo
 Save Recording	Salva registrazione
 The screenshot could not be copied to the clipboard.	Impossibile copiare l’istantanea negli appunti.
 The file could not be moved to the Trash.	Impossibile spostare il file nel cestino.
+lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux non funzionerà finché la configurazione non sarà corretta (/etc/lux/lux.conf). Controllala con: lux config check
+Usage: lux config [check|show|edit|engine]	Uso: lux config [check|show|edit|engine]
+check or edit /etc/lux/lux.conf	controllare o modificare /etc/lux/lux.conf
+reflector is not installed (lux install reflector)	reflector non è installato (lux install reflector)
+New version of %s from an update	Nuova versione di %s da un aggiornamento
+[u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] usa la nuova versione  [k] mantieni la tua  [e] modifica la tua  [s] salta: 
+Using the new version (yours is saved as %s)	Nuova versione in uso (la tua è salvata come %s)
+Kept your version	La tua versione è stata mantenuta
+Saved configuration of a removed package: %s	Configurazione salvata di un pacchetto rimosso: %s
+[d] delete it  [r] restore it as %s  [s] skip: 	[d] elimina  [r] ripristina come %s  [s] salta: 
+Deleted	Eliminato
+Restored	Ripristinato
+Package manager configuration OK	Configurazione del gestore pacchetti corretta
+The package manager configuration has an error - run: lux config check	La configurazione del gestore pacchetti contiene un errore – esegui: lux config check
+Old package manager files are cleaned up after the next restart	I vecchi file del gestore pacchetti verranno rimossi al prossimo riavvio
+The package manager configuration has an error: %s	La configurazione del gestore pacchetti contiene un errore: %s
+Fix it and check it with: lux config check	Correggila e controllala con: lux config check
+The package manager configuration has an error. Check it with: lux config check	La configurazione del gestore pacchetti contiene un errore. Controllala con: lux config check
+Removed %d old package files from the cache (%s freed)	Rimossi %d vecchi file di pacchetti dalla cache (%s liberati)
+The package cache is already clean	La cache dei pacchetti è già pulita
+The package manager uses /etc/lux and /var/lib/lux	Il gestore pacchetti usa /etc/lux e /var/lib/lux
+The package manager configuration of the live system is broken.	La configurazione del gestore pacchetti del sistema live è danneggiata.
+Another update check is still running. Try again later.	Un altro controllo degli aggiornamenti è ancora in corso. Riprova più tardi.
+The package lists could not be refreshed. Check your internet connection and try again.	Non è stato possibile aggiornare gli elenchi dei pacchetti. Controlla la connessione a Internet e riprova.
+Would restore %d files (%d unchanged or newer kept).	Verrebbero ripristinati %d file (%d invariati o più recenti mantenuti).
+Restored %d files from %s (%d unchanged or newer kept).	Ripristinati %d file da %s (%d invariati o più recenti mantenuti).
+Lux Guard: not running	Lux Guard: non in esecuzione
+Lux Guard: active	Lux Guard: attivo
+Usage: luxos-guard scan FILE...	Uso: luxos-guard scan FILE...
+Usage: luxos-guard allow FILE	Uso: luxos-guard allow FILE
+Lux Guard is not running.	Lux Guard non è in esecuzione.
+Allowed: %s	Consentito: %s
+No watched files.	Nessun file sorvegliato.
+allowed	consentito
+No snapshots.	Nessuna istantanea.
+No snapshot that old.	Nessuna istantanea così vecchia.
+Run restore as the user whose files you restore, not root.	Eseguire il ripristino come l'utente proprietario dei file, non come root.
+Only files in your home folder can be restored.	Si possono ripristinare solo i file della cartella home.
+Snapshots are made by the system (root).	Le istantanee sono create dal sistema (root).
+protection against harmful programs from downloads, attachments and USB drives	protezione dai programmi dannosi da download, allegati e unità USB
+protection and snapshot status	stato della protezione e delle istantanee
+check a file	controllare un file
+allow a risky file (like Run Anyway)	consentire un file rischioso (come Esegui comunque)
+watched files and recent decisions	file sorvegliati e decisioni recenti
+times of /home snapshots	orari delle istantanee di /home
+restore files from a snapshot (without --overwrite only missing files)	ripristinare file da un'istantanea (senza --overwrite solo quelli mancanti)
+CRITICAL - blocked outside the sandbox	CRITICO – bloccato fuori dalla sandbox
+RISKY - asks before running	RISCHIOSO – chiede prima dell'esecuzione
+Watched files: %d (critical: %d)	File sorvegliati: %d (critici: %d)
+Warning: the Lux Guard session helper is not running - risky programs are blocked without asking.	Attenzione: l'assistente di sessione di Lux Guard non è in esecuzione – i programmi rischiosi vengono bloccati senza chiedere.
+Snapshots of /home: %d, newest %s	Istantanee di /home: %d, la più recente %s
+Snapshots of /home: none yet	Istantanee di /home: ancora nessuna
+Snapshots of /home: not available (needs btrfs)	Istantanee di /home: non disponibili (serve btrfs)
+This file belongs to another user.	Questo file appartiene a un altro utente.
+Recent decisions:	Decisioni recenti:
+Unknown time: %s	Ora sconosciuta: %s
+%s is not in the snapshot from %s.	%s non è nell'istantanea del %s.
+Removable media: %s	Supporti rimovibili: %s
+Not a program or script - Lux Guard does not check it.	Non è un programma né uno script – Lux Guard non lo controlla.
+program	programma
+script	script
+launcher	lanciatore
+Java program	programma Java
+Windows program	programma Windows
+Type: %s	Tipo: %s
+No dangerous behaviour found.	Nessun comportamento pericoloso trovato.
+This file is critical - it can only be run in the sandbox: luxos-sandbox run %s	Questo file è critico – può essere eseguito solo nella sandbox: luxos-sandbox run %s
+Dangerous: %s	Pericoloso: %s
+Notes: %s	Note: %s
+Origin: %s	Origine: %s
+Lux Guard: not from outside this computer, not watched	Lux Guard: non proviene dall'esterno, non sorvegliato
+Lux Guard: %s	Lux Guard: %s
+Lux Guard: dangerous file	Lux Guard: file pericoloso
+It will not run outside the sandbox.	Non verrà eseguito fuori dalla sandbox.
+Lux Guard blocked a dangerous program	Lux Guard ha bloccato un programma pericoloso
+Run a program from outside this computer?	Eseguire un programma proveniente dall'esterno?
+Watched files	File sorvegliati
+Recent decisions	Decisioni recenti
+Restore files	Ripristina file
+found	rilevato
+blocked	bloccato
+not run	non eseguito
+run in sandbox	eseguito nella sandbox
+moved to trash	spostato nel cestino
+not run (no session)	non eseguito (nessuna sessione)
+Files changed since then (for example encrypted by ransomware) are replaced by the saved version. Files created later are kept.	I file modificati da allora (ad esempio cifrati da un ransomware) vengono sostituiti dalla versione salvata. I file creati dopo restano.
+Restore	Ripristina
+Restoring files…	Ripristino dei file…
+Don't Run	Non eseguire
+Checks programs from downloads, e-mail attachments and USB drives before they run. Dangerous ones run only in the sandbox.	Controlla i programmi da download, allegati e-mail e unità USB prima dell'esecuzione. Quelli pericolosi vengono eseguiti solo nella sandbox.
+Active	Attivo
+Not running	Non in esecuzione
+“%s” (%s) – %s.	«%s» (%s) – %s.
+It cannot run outside the sandbox. In the sandbox it cannot see or delete your files.	Non può essere eseguito fuori dalla sandbox. Nella sandbox non può vedere né cancellare i tuoi file.
+Lux Guard does not know this program. Programs from unknown sources can delete or steal your files. Run it only if you trust where it came from.	Lux Guard non conosce questo programma. I programmi di origine sconosciuta possono cancellare o rubare i tuoi file. Eseguilo solo se ti fidi della provenienza.
+Run in Sandbox starts it in an isolated system without access to your files.	«Esegui nella sandbox» lo avvia in un sistema isolato senza accesso ai tuoi file.
+Move to Trash	Sposta nel cestino
+Run in Sandbox	Esegui nella sandbox
+Run Anyway	Esegui comunque
+No programs from outside this computer yet.	Ancora nessun programma dall'esterno.
+Nothing yet.	Ancora niente.
+Snapshots need the btrfs file system (standard LuxOS installation).	Le istantanee richiedono il file system btrfs (installazione standard di LuxOS).
+Restore all files to %s?	Ripristinare tutti i file allo stato del %s?
+This program:	Questo programma:
+Allowed	Consentito
+No snapshots yet. Lux Guard saves your home folder every hour.	Ancora nessuna istantanea. Lux Guard salva la cartella home ogni ora.
+Lux Guard saves your home folder every hour (kept 1 day, then one per day for 7 days). Programs cannot change or delete these copies.	Lux Guard salva la cartella home ogni ora (conservate 1 giorno, poi una al giorno per 7 giorni). I programmi non possono modificare né cancellare queste copie.
+Critical	Critico
+Risky	Rischioso
+Show Files	Mostra file
+Restore Deleted	Ripristina eliminati
+Restore All…	Ripristina tutto…
+Sandbox is not installed	La sandbox non è installata
+Install the luxos-sandbox package.	Installa il pacchetto luxos-sandbox.
+Create the sandbox first	Crea prima la sandbox
+The Sandbox window opens. Click Create, then try the program again.	Si apre la finestra Sandbox. Fai clic su Crea, poi riprova il programma.
+Moved to Trash	Spostato nel cestino
+Could not move to Trash	Impossibile spostare nel cestino
+Sandbox	Sandbox
+deletes your files, your home folder or the whole system	cancella i tuoi file, la cartella home o l'intero sistema
+removes the bootloader, kernels or core system packages	rimuove il bootloader, i kernel o pacchetti di sistema essenziali
+formats, wipes or overwrites a disk	formatta, cancella o sovrascrive un disco
+freezes the computer (fork bomb)	blocca il computer (fork bomb)
+breaks permissions of the whole system or a system folder	danneggia i permessi dell'intero sistema o di una cartella di sistema
+crashes or instantly restarts the computer	manda in crash o riavvia subito il computer
+changes sudo, polkit or login (PAM) security settings	modifica le impostazioni di sicurezza di sudo, polkit o dell'accesso (PAM)
+tries to switch off Lux Guard or delete its backups	cerca di disattivare Lux Guard o di cancellarne i backup
+downloads code from the internet and runs it immediately without any check	scarica codice da internet e lo esegue subito senza alcun controllo
+runs hidden (encoded) code	esegue codice nascosto (codificato)
+encrypts your files (ransomware behaviour)	cifra i tuoi file (comportamento da ransomware)
+changes user accounts or passwords	modifica account utente o password
+disables package signature checks	disattiva il controllo delle firme dei pacchetti
+feeds a password to sudo or su	passa una password a sudo o su
+downloads more code from the internet and runs it	scarica altro codice da internet e lo esegue
+asks for administrator rights	richiede i diritti di amministratore
+adds a program to startup	aggiunge un programma all'avvio
+downloaded from the internet	scaricato da internet
+an e-mail or web attachment	un allegato e-mail o web
+from a USB drive or memory card	da un'unità USB o una scheda di memoria
+from the sandbox shared folder	dalla cartella condivisa della sandbox
+a copy of a file from outside this computer	una copia di un file proveniente dall'esterno
+created by a program from outside this computer	creato da un programma proveniente dall'esterno
+from outside this computer	dall'esterno
+Sign in to the network	Accesso alla rete
+This network requires you to sign in before you can use the internet.	Questa rete richiede l'accesso prima di poter usare Internet.
+Connected to the internet	Connesso a Internet
+You are signed in to the network.	Hai effettuato l'accesso alla rete.
+Step after the update failed:	Un passaggio dopo l'aggiornamento non è riuscito:
+%d updates	%d aggiornamenti
+1 update	1 aggiornamento
+Updating your computer…	Aggiornamento del computer…
+You can keep working. Some apps may need to be restarted afterwards.	Puoi continuare a lavorare. Alcune app potrebbero dover essere riavviate dopo.
+Preparing…	Preparazione…
+Your computer is up to date	Il computer è aggiornato
+All updates were installed.	Tutti gli aggiornamenti sono stati installati.
+Restart your computer to finish the update.	Riavvia il computer per completare l’aggiornamento.
+Updated	Aggiornato
+The update was cancelled	L’aggiornamento è stato annullato
+The update could not be finished	Impossibile completare l’aggiornamento
+Check Again	Controlla di nuovo
+Could not check for updates	Impossibile cercare aggiornamenti
+1 update available	1 aggiornamento disponibile
+Updates bring new features, fixes and security improvements.	Gli aggiornamenti portano novità, correzioni e più sicurezza.
+The time changes tonight	Stanotte cambia l’ora
+Summer time starts tonight	Stanotte inizia l’ora legale
+Winter time starts tonight	Stanotte inizia l’ora solare
+Clocks go back from %s to %s. Your computer changes the time automatically.	Gli orologi tornano indietro dalle %s alle %s. Il computer cambia l’ora automaticamente.
+Clocks go forward from %s to %s. Your computer changes the time automatically.	Gli orologi vanno avanti dalle %s alle %s. Il computer cambia l’ora automaticamente.
+The time has changed	L’ora è cambiata
+Summer time has started	È iniziata l’ora legale
+Winter time has started	È iniziata l’ora solare
+Clocks went back from %s to %s.	Gli orologi sono tornati indietro dalle %s alle %s.
+Clocks went forward from %s to %s.	Gli orologi sono andati avanti dalle %s alle %s.
+Turn Off	Disattiva
+Notify about summer and winter time	Avvisa del cambio tra ora legale e solare
+In the evening before the clocks change and in the morning after.	La sera prima del cambio dell’ora e la mattina dopo.
+Brightness	Luminosità
+Lower the screen to 60 Hz	Ridurre lo schermo a 60 Hz
+A little more battery on 90-165 Hz screens. The screen goes dark for a moment when Battery Saver turns on or off.	Un po’ più di batteria sugli schermi da 90–165 Hz. Lo schermo si oscura per un istante quando il Risparmio batteria si attiva o si disattiva.
+Longer battery life: slower processor without turbo, slightly lower brightness, no animations, idle devices sleep and background tasks pause.	Batteria più duratura: processore più lento senza turbo, luminosità leggermente ridotta, niente animazioni, i dispositivi inutilizzati vanno in sospensione e le attività in background si mettono in pausa.

@@ -758,7 +758,7 @@ Transfer failed: %s (%s)	Az átvitel nem sikerült: %s (%s)
 WARNING: someone may be impersonating this device. Nothing was sent. If the device was reinstalled, remove it with 'luxdrop trust remove ID' and pair again.	FIGYELEM: lehet, hogy valaki ennek az eszköznek adja ki magát. Semmi sem lett elküldve. Ha az eszközt újratelepítették, távolítsd el a „luxdrop trust remove ID” paranccsal, és párosítsd újra.
 Receiving as "%s" (ID %s) on port %d, mode: %s, folder: %s	Fogadás „%s” néven (ID: %s) a(z) %d porton, mód: %s, mappa: %s
 Nearby devices:	Közeli eszközök:
-No devices found nearby (is avahi-daemon running?).	Nem található eszköz a közelben (fut az avahi-daemon?).
+No devices found nearby (is Avahi running?).	Nem található eszköz a közelben (fut az Avahi?).
 No trusted devices.	Nincsenek megbízható eszközök.
 Name: %s	Név: %s
 ID: %s	ID: %s
@@ -832,7 +832,7 @@ Clear	Törlés
 Received	Fogadva
 Choose folder	Válassz mappát
 Choose files	Válassz fájlokat
-Nearby devices cannot be found because avahi-daemon is not running. You can still connect by address.	A közeli eszközök nem kereshetők, mert az avahi-daemon nem fut. Cím alapján továbbra is csatlakozhatsz.
+Nearby devices cannot be found because Avahi is not running. You can still connect by address.	A közeli eszközök nem kereshetők, mert az Avahi nem fut. Cím alapján továbbra is csatlakozhatsz.
 Connect by address	Csatlakozás cím alapján
 Verify code	Kód ellenőrzése
 Remember this device (no code next time)	Eszköz megjegyzése (legközelebb kód nélkül)
@@ -995,7 +995,7 @@ systemd-boot on %s is already in the UEFI boot menu.	A(z) %s systemd-boot már s
 Could not show the boot menu; hold Space while starting to see it.	Nem sikerült megjeleníteni a rendszerindító menüt; indításkor tartsd lenyomva a szóközt a megjelenítéséhez.
 Invalid DISK_MODE (use erase, freespace or manual)	Érvénytelen DISK_MODE (használd: erase, freespace vagy manual)
 Invalid BOOTLOADER (use auto or none)	Érvénytelen BOOTLOADER (használd: auto vagy none)
-# luxos-daemon (Bluetooth agent)
+# luxos-hub (Bluetooth agent)
 Allow “%s” to pair with this computer?	Engedélyezed, hogy a(z) „%s” párosodjon ezzel a számítógéppel?
 Allow “%s” to connect?	Engedélyezed a(z) „%s” csatlakozását?
 Only allow devices you know.	Csak olyan eszközöket engedélyezz, amelyeket ismersz.
@@ -1042,7 +1042,6 @@ Updates install automatically in the background - not on metered networks, with 
 A previous kernel is kept, so the computer always has a working version to start.	Az előző kernel megmarad, így a számítógépnek mindig van működő, indítható verziója.
 LuxOS repairs itself. Serious problems are diagnosed by LuxAI Flash.	A LuxOS megjavítja önmagát. A súlyos problémákat a LuxAI Flash diagnosztizálja.
 No automatic updates or repairs - standard Arch Linux behaviour.	Nincs automatikus frissítés vagy javítás – szabványos Arch Linux-működés.
-You manage the system yourself with lux or pacman.	A rendszert te magad kezeled a lux vagy a pacman segítségével.
 You only get a notification when updates are available.	Csak értesítést kapsz, ha frissítések érhetők el.
 Choose whether LuxOS takes care of itself, or whether you want full control.	Válaszd ki, hogy a LuxOS gondoskodjon-e önmagáról, vagy te szeretnéd teljesen irányítani.
 Downloading %s of %s	Letöltés: %s / %s
@@ -1415,7 +1414,7 @@ No device answers at %s.	A(z) %s címen nem válaszol eszköz.
 Cannot receive from LocalSend apps: port %d is in use. Is LocalSend running on this computer?	Nem lehet fogadni LocalSend appokból: a(z) %d port foglalt. Fut a LocalSend ezen a számítógépen?
 LocalSend compatibility needs the python-pyopenssl package.	A LocalSend-kompatibilitáshoz a python-pyopenssl csomag szükséges.
 %d:%02d left	%d:%02d van hátra
-Nearby LuxOS computers cannot be found because avahi-daemon is not running.	A közeli, LuxOS-t futtató számítógépek nem kereshetők, mert az avahi-daemon nem fut.
+Nearby LuxOS computers cannot be found because Avahi is not running.	A közeli, LuxOS-t futtató számítógépek nem kereshetők, mert az Avahi nem fut.
 Automatic discovery of LocalSend devices is not available (%s). Use “Scan the local network”.	A LocalSend-eszközök automatikus keresése nem érhető el (%s). Használd a „Helyi hálózat átvizsgálása” lehetőséget.
 LuxDrop: message from %s	LuxDrop: üzenet tőle: %s
 %s remaining	%s van hátra
@@ -1496,7 +1495,7 @@ Import the missing signing key?	Importálod a hiányzó aláíró kulcsot?
 Install a package from IgnorePkg anyway?	Mégis telepíted az IgnorePkg-ben szereplő csomagot?
 These packages are essential for the system: %s	Ezek a csomagok nélkülözhetetlenek a rendszerhez: %s
 Remove them anyway?	Mégis eltávolítod őket?
-New config files to review: %d (run: pacdiff)	Átnézendő új konfigurációs fájlok: %d (futtasd: pacdiff)
+New config files to review: %d (run: lux configs)	Átnézendő új konfigurációs fájlok: %d (futtasd: lux configs)
 Stopping after the current package…	Leállás az aktuális csomag után…
 Installing from a URL is not supported, download the file first: %s	Az URL-ről történő telepítés nem támogatott, előbb töltsd le a fájlt: %s
 Cannot read package file %s	A(z) %s csomagfájl nem olvasható
@@ -1546,7 +1545,6 @@ install the same version again	ugyanazt a verziót újratelepíti
 remove dependencies nothing needs any more	eltávolítja a már nem szükséges függőségeket
 repair a locked database and the signing keys	javítja a zárolt adatbázist és az aláíró kulcsokat
 show all details (and raw errors)	minden részlet (és a nyers hibák) megjelenítése
-pacman stays available for advanced use; lux and pacman share the same package database.	a pacman haladóknak továbbra is elérhető; a lux és a pacman ugyanazt a csomagadatbázist használja.
 Another app is installing software right now. Try it again in a moment.	Egy másik alkalmazás éppen szoftvert telepít. Próbáld újra egy kicsit később.
 The app conflicts with files of another package.	Az alkalmazás ütközik egy másik csomag fájljaival.
 The app conflicts with an installed package.	Az alkalmazás ütközik egy telepített csomaggal.
@@ -1636,9 +1634,7 @@ LuxDrop sends files to computers and phones nearby – it also works with the Lo
 Found a bug or have an idea? Feedback sends it straight to the author of LuxOS. All keyboard shortcuts are listed in Keyboard Shortcuts. Enjoy LuxOS!	Hibát találtál, vagy ötleted van? A Visszajelzés egyenesen a LuxOS szerzőjének küldi. Az összes billentyűparancs a Billentyűparancsok között található. Jó szórakozást a LuxOS-hez!
 LuxOS uses lux to manage software.	A LuxOS a lux segítségével kezeli a szoftvereket.
 All lux commands: %s	Az összes lux parancs: %s
-Experts can still run pacman directly: %s	Haladó felhasználók továbbra is közvetlenül futtathatják a pacmant: %s
 The package manager core is missing (%s). Repair it with: %s	Hiányzik a csomagkezelő magja (%s). Javítsd ezzel: %s
-pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	A pacman csak haladóknak való (LUX_ALLOW_PACMAN=1 pacman …); a lux és a pacman ugyanazt a csomagadatbázist használja.
 The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	A csomagkezelő magja (%s) régebbi, mint az Arch Linuxé (%s) – hamarosan érkezik LuxOS-frissítés
 You manage the system yourself with lux.	A rendszert te magad kezeled a lux segítségével.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
@@ -2391,3 +2387,183 @@ Save Screenshot	Képernyőkép mentése
 Save Recording	Felvétel mentése
 The screenshot could not be copied to the clipboard.	A képernyőkép nem másolható a vágólapra.
 The file could not be moved to the Trash.	A fájl nem helyezhető a Kukába.
+lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	A lux addig nem működik, amíg a beállítás nincs javítva (/etc/lux/lux.conf). Ellenőrzés: lux config check
+Usage: lux config [check|show|edit|engine]	Használat: lux config [check|show|edit|engine]
+check or edit /etc/lux/lux.conf	az /etc/lux/lux.conf ellenőrzése vagy szerkesztése
+reflector is not installed (lux install reflector)	A reflector nincs telepítve (lux install reflector)
+New version of %s from an update	%s új változata egy frissítésből
+[u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] új változat használata  [k] saját megtartása  [e] saját szerkesztése  [s] kihagyás: 
+Using the new version (yours is saved as %s)	Az új változat van használatban (a sajátja mentve: %s)
+Kept your version	A saját változat megmaradt
+Saved configuration of a removed package: %s	Eltávolított csomag mentett beállításai: %s
+[d] delete it  [r] restore it as %s  [s] skip: 	[d] törlés  [r] visszaállítás ide: %s  [s] kihagyás: 
+Deleted	Törölve
+Restored	Visszaállítva
+Package manager configuration OK	A csomagkezelő beállításai rendben vannak
+The package manager configuration has an error - run: lux config check	A csomagkezelő beállításaiban hiba van – futtassa: lux config check
+Old package manager files are cleaned up after the next restart	A csomagkezelő régi fájljai a következő újraindítás után törlődnek
+The package manager configuration has an error: %s	A csomagkezelő beállításaiban hiba van: %s
+Fix it and check it with: lux config check	Javítsa, majd ellenőrizze: lux config check
+The package manager configuration has an error. Check it with: lux config check	A csomagkezelő beállításaiban hiba van. Ellenőrzés: lux config check
+Removed %d old package files from the cache (%s freed)	%d régi csomagfájl törölve a gyorsítótárból (%s felszabadítva)
+The package cache is already clean	A csomag-gyorsítótár már tiszta
+The package manager uses /etc/lux and /var/lib/lux	A csomagkezelő az /etc/lux és a /var/lib/lux könyvtárat használja
+The package manager configuration of the live system is broken.	Az élő rendszer csomagkezelő-beállítása sérült.
+Another update check is still running. Try again later.	Még fut egy másik frissítéskeresés. Próbálja újra később.
+The package lists could not be refreshed. Check your internet connection and try again.	A csomaglistákat nem sikerült frissíteni. Ellenőrizze az internetkapcsolatot, és próbálja újra.
+Would restore %d files (%d unchanged or newer kept).	%d fájl lenne visszaállítva (%d változatlan vagy újabb megmarad).
+Restored %d files from %s (%d unchanged or newer kept).	%d fájl visszaállítva (%s állapot; %d változatlan vagy újabb megmaradt).
+Lux Guard: not running	Lux Guard: nem fut
+Lux Guard: active	Lux Guard: aktív
+Usage: luxos-guard scan FILE...	Használat: luxos-guard scan FÁJL...
+Usage: luxos-guard allow FILE	Használat: luxos-guard allow FÁJL
+Lux Guard is not running.	A Lux Guard nem fut.
+Allowed: %s	Engedélyezve: %s
+No watched files.	Nincs figyelt fájl.
+allowed	engedélyezve
+No snapshots.	Nincsenek pillanatképek.
+No snapshot that old.	Nincs ilyen régi pillanatkép.
+Run restore as the user whose files you restore, not root.	A visszaállítást annak a felhasználónak a nevében futtassa, akinek a fájljait visszaállítja, ne rootként.
+Only files in your home folder can be restored.	Csak a saját mappájában lévő fájlok állíthatók vissza.
+Snapshots are made by the system (root).	A pillanatképeket a rendszer készíti (root).
+protection against harmful programs from downloads, attachments and USB drives	védelem a letöltésekből, mellékletekből és USB-meghajtókról érkező kártékony programok ellen
+protection and snapshot status	a védelem és a pillanatképek állapota
+check a file	fájl ellenőrzése
+allow a risky file (like Run Anyway)	kockázatos fájl engedélyezése (mint a Futtatás mégis)
+watched files and recent decisions	figyelt fájlok és legutóbbi döntések
+times of /home snapshots	a /home pillanatképeinek időpontjai
+restore files from a snapshot (without --overwrite only missing files)	fájlok visszaállítása pillanatképből (--overwrite nélkül csak a hiányzók)
+CRITICAL - blocked outside the sandbox	KRITIKUS – a sandboxon kívül tiltva
+RISKY - asks before running	KOCKÁZATOS – futtatás előtt rákérdez
+Watched files: %d (critical: %d)	Figyelt fájlok: %d (kritikus: %d)
+Warning: the Lux Guard session helper is not running - risky programs are blocked without asking.	Figyelem: a Lux Guard munkamenet-segéd nem fut – a kockázatos programok kérdés nélkül tiltva lesznek.
+Snapshots of /home: %d, newest %s	/home pillanatképei: %d, legújabb %s
+Snapshots of /home: none yet	/home pillanatképei: még nincs
+Snapshots of /home: not available (needs btrfs)	/home pillanatképei: nem érhetők el (btrfs szükséges)
+This file belongs to another user.	Ez a fájl egy másik felhasználóé.
+Recent decisions:	Legutóbbi döntések:
+Unknown time: %s	Ismeretlen időpont: %s
+%s is not in the snapshot from %s.	%s nincs benne a(z) %s pillanatképben.
+Removable media: %s	Cserélhető adathordozók: %s
+Not a program or script - Lux Guard does not check it.	Nem program vagy szkript – a Lux Guard nem ellenőrzi.
+program	program
+script	szkript
+launcher	indító
+Java program	Java-program
+Windows program	Windows-program
+Type: %s	Típus: %s
+No dangerous behaviour found.	Veszélyes viselkedés nem található.
+This file is critical - it can only be run in the sandbox: luxos-sandbox run %s	Ez a fájl kritikus – csak a sandboxban futtatható: luxos-sandbox run %s
+Dangerous: %s	Veszélyes: %s
+Notes: %s	Megjegyzések: %s
+Origin: %s	Eredet: %s
+Lux Guard: not from outside this computer, not watched	Lux Guard: nem kívülről érkezett, nincs figyelve
+Lux Guard: %s	Lux Guard: %s
+Lux Guard: dangerous file	Lux Guard: veszélyes fájl
+It will not run outside the sandbox.	A sandboxon kívül nem fog futni.
+Lux Guard blocked a dangerous program	A Lux Guard letiltott egy veszélyes programot
+Run a program from outside this computer?	Futtat egy kívülről érkezett programot?
+Watched files	Figyelt fájlok
+Recent decisions	Legutóbbi döntések
+Restore files	Fájlok visszaállítása
+found	észlelve
+blocked	letiltva
+not run	nem futott
+run in sandbox	sandboxban futott
+moved to trash	a kukába került
+not run (no session)	nem futott (nincs munkamenet)
+Files changed since then (for example encrypted by ransomware) are replaced by the saved version. Files created later are kept.	Az azóta módosult fájlokat (például zsarolóvírus által titkosítottakat) a mentett változat váltja fel. A később létrehozott fájlok megmaradnak.
+Restore	Visszaállítás
+Restoring files…	Fájlok visszaállítása…
+Don't Run	Ne futtassa
+Checks programs from downloads, e-mail attachments and USB drives before they run. Dangerous ones run only in the sandbox.	Futtatás előtt ellenőrzi a letöltésekből, e-mail-mellékletekből és USB-meghajtókról származó programokat. A veszélyesek csak a sandboxban futnak.
+Active	Aktív
+Not running	Nem fut
+“%s” (%s) – %s.	„%s” (%s) – %s.
+It cannot run outside the sandbox. In the sandbox it cannot see or delete your files.	A sandboxon kívül nem futhat. A sandboxban nem látja és nem törölheti a fájljait.
+Lux Guard does not know this program. Programs from unknown sources can delete or steal your files. Run it only if you trust where it came from.	A Lux Guard nem ismeri ezt a programot. Az ismeretlen forrásból származó programok törölhetik vagy ellophatják a fájljait. Csak akkor futtassa, ha megbízik a forrásában.
+Run in Sandbox starts it in an isolated system without access to your files.	A „Futtatás sandboxban” elszigetelt rendszerben indítja, a fájljaihoz való hozzáférés nélkül.
+Move to Trash	Áthelyezés a kukába
+Run in Sandbox	Futtatás sandboxban
+Run Anyway	Futtatás mégis
+No programs from outside this computer yet.	Még nincs kívülről érkezett program.
+Nothing yet.	Még semmi.
+Snapshots need the btrfs file system (standard LuxOS installation).	A pillanatképekhez btrfs fájlrendszer szükséges (szabványos LuxOS-telepítés).
+Restore all files to %s?	Minden fájl visszaállítása a(z) %s állapotra?
+This program:	Ez a program:
+Allowed	Engedélyezve
+No snapshots yet. Lux Guard saves your home folder every hour.	Még nincs pillanatkép. A Lux Guard óránként menti a saját mappáját.
+Lux Guard saves your home folder every hour (kept 1 day, then one per day for 7 days). Programs cannot change or delete these copies.	A Lux Guard óránként menti a saját mappáját (1 napig, utána napi egyet 7 napig őriz). A programok ezeket a másolatokat nem módosíthatják és nem törölhetik.
+Critical	Kritikus
+Risky	Kockázatos
+Show Files	Fájlok megjelenítése
+Restore Deleted	Töröltek visszaállítása
+Restore All…	Összes visszaállítása…
+Sandbox is not installed	A sandbox nincs telepítve
+Install the luxos-sandbox package.	Telepítse a luxos-sandbox csomagot.
+Create the sandbox first	Először hozza létre a sandboxot
+The Sandbox window opens. Click Create, then try the program again.	Megnyílik a Sandbox ablak. Kattintson a Létrehozás gombra, majd próbálja újra.
+Moved to Trash	Áthelyezve a kukába
+Could not move to Trash	Nem sikerült a kukába helyezni
+Sandbox	Sandbox
+deletes your files, your home folder or the whole system	törli a fájljait, a saját mappáját vagy az egész rendszert
+removes the bootloader, kernels or core system packages	eltávolítja a rendszerbetöltőt, a kerneleket vagy alapvető rendszercsomagokat
+formats, wipes or overwrites a disk	formáz, töröl vagy felülír egy lemezt
+freezes the computer (fork bomb)	lefagyasztja a számítógépet (fork bomba)
+breaks permissions of the whole system or a system folder	tönkreteszi az egész rendszer vagy egy rendszermappa jogosultságait
+crashes or instantly restarts the computer	lefagyasztja vagy azonnal újraindítja a számítógépet
+changes sudo, polkit or login (PAM) security settings	módosítja a sudo, a polkit vagy a bejelentkezés (PAM) biztonsági beállításait
+tries to switch off Lux Guard or delete its backups	megpróbálja kikapcsolni a Lux Guardot vagy törölni a mentéseit
+downloads code from the internet and runs it immediately without any check	kódot tölt le az internetről, és ellenőrzés nélkül azonnal futtatja
+runs hidden (encoded) code	rejtett (kódolt) kódot futtat
+encrypts your files (ransomware behaviour)	titkosítja a fájljait (zsarolóvírus-viselkedés)
+changes user accounts or passwords	felhasználói fiókokat vagy jelszavakat módosít
+disables package signature checks	kikapcsolja a csomagaláírások ellenőrzését
+feeds a password to sudo or su	jelszót ad át a sudónak vagy a su-nak
+downloads more code from the internet and runs it	további kódot tölt le az internetről és futtatja
+asks for administrator rights	rendszergazdai jogokat kér
+adds a program to startup	programot ad az automatikus indításhoz
+downloaded from the internet	az internetről letöltve
+an e-mail or web attachment	e-mail- vagy webes melléklet
+from a USB drive or memory card	USB-meghajtóról vagy memóriakártyáról
+from the sandbox shared folder	a sandbox megosztott mappájából
+a copy of a file from outside this computer	egy kívülről érkezett fájl másolata
+created by a program from outside this computer	kívülről érkezett program hozta létre
+from outside this computer	kívülről
+Sign in to the network	Bejelentkezés a hálózatba
+This network requires you to sign in before you can use the internet.	Ez a hálózat bejelentkezést kér, mielőtt használhatná az internetet.
+Connected to the internet	Csatlakozva az internethez
+You are signed in to the network.	Bejelentkezett a hálózatba.
+Step after the update failed:	A frissítés utáni lépés nem sikerült:
+%d updates	%d frissítés
+1 update	1 frissítés
+Updating your computer…	A számítógép frissítése…
+You can keep working. Some apps may need to be restarted afterwards.	Nyugodtan dolgozhat tovább. Egyes alkalmazásokat utána újra kell indítani.
+Preparing…	Előkészítés…
+Your computer is up to date	A számítógép naprakész
+All updates were installed.	Minden frissítés telepítve.
+Restart your computer to finish the update.	A frissítés befejezéséhez indítsa újra a számítógépet.
+Updated	Frissítve
+The update was cancelled	A frissítés megszakadt
+The update could not be finished	A frissítést nem sikerült befejezni
+Check Again	Ellenőrzés újra
+Could not check for updates	Nem sikerült frissítéseket keresni
+1 update available	1 frissítés érhető el
+Updates bring new features, fixes and security improvements.	A frissítések újdonságokat, javításokat és jobb biztonságot hoznak.
+The time changes tonight	Ma éjjel átállítják az órát
+Summer time starts tonight	Ma éjjel kezdődik a nyári időszámítás
+Winter time starts tonight	Ma éjjel kezdődik a téli időszámítás
+Clocks go back from %s to %s. Your computer changes the time automatically.	Az órát %s-ról %s-ra visszaállítják. A számítógép automatikusan átállítja az időt.
+Clocks go forward from %s to %s. Your computer changes the time automatically.	Az órát %s-ról %s-ra előreállítják. A számítógép automatikusan átállítja az időt.
+The time has changed	Az idő megváltozott
+Summer time has started	Elkezdődött a nyári időszámítás
+Winter time has started	Elkezdődött a téli időszámítás
+Clocks went back from %s to %s.	Az órát %s-ról %s-ra visszaállították.
+Clocks went forward from %s to %s.	Az órát %s-ról %s-ra előreállították.
+Turn Off	Kikapcsolás
+Notify about summer and winter time	Értesítés a nyári és téli időszámításról
+In the evening before the clocks change and in the morning after.	Az óraátállítás előtti estén és utána reggel.
+Brightness	Fényerő
+Lower the screen to 60 Hz	Képernyő 60 Hz-re csökkentése
+A little more battery on 90-165 Hz screens. The screen goes dark for a moment when Battery Saver turns on or off.	Kicsit hosszabb üzemidő 90–165 Hz-es képernyőkön. Az Akkumulátorkímélő be- és kikapcsolásakor a képernyő egy pillanatra elsötétül.
+Longer battery life: slower processor without turbo, slightly lower brightness, no animations, idle devices sleep and background tasks pause.	Hosszabb akkumulátor-üzemidő: lassabb processzor turbó nélkül, kissé alacsonyabb fényerő, animációk nélkül, a nem használt eszközök alvó módba lépnek, a háttérfeladatok szünetelnek.

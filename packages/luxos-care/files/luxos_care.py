@@ -8,7 +8,7 @@ Rezim je v /etc/luxos/care.conf (MODE=carefree|classic, chybi = carefree):
 
 Stav pro aplikaci a relaci (vse citelne pro uzivatele, nic tajneho):
   /var/lib/luxos-care/state.json     posledni aktualizace, cekajici aktualizace, problemy
-  /var/lib/luxos-care/events.json    posledni udalosti pro upozorneni (luxos-daemon)
+  /var/lib/luxos-care/events.json    posledni udalosti pro upozorneni (luxos-hub)
   /var/lib/luxos-care/history.jsonl  auditni zaznam (aktualizace, opravy, rozhodnuti AI)
   /run/luxos-care/progress.json      prubeh prave bezici aktualizace
 
@@ -48,14 +48,14 @@ LOCK = RUN_DIR + "/lock"
 KSTATE = STATE_DIR + "/kernel"
 STAGING = KSTATE + "/staging"
 MODULES = "/usr/lib/modules"
-PACMAN_LOCK = "/var/lib/pacman/db.lck"
-PACMAN_LOG = "/var/log/pacman.log"
-PKG_CACHE = "/var/cache/pacman/pkg"
-# Nastroje jadra lux (pacman, pacman-key, pacman-conf z lux-engine) jsou mimo PATH. Spoustene prikazy
-# (lux, pacman, checkupdates, paccache) i hooky transakci je dostanou v PATH (engine_env); proces
-# sam PATH nemeni (modul nacita i aplikace v relaci uzivatele). Jinde nez v LuxOS pacman z PATH.
+DB_LOCK = "/var/lib/lux/db.lck"
+ENGINE_LOG = "/var/log/lux.log"
+PKG_CACHE = "/var/cache/lux/pkg"
+# Nastroje jadra lux (lux-engine, lux-engine-key, lux-engine-conf) jsou mimo PATH. Spoustene prikazy
+# (lux, lux-engine) i hooky transakci je dostanou v PATH (engine_env); proces sam PATH nemeni (modul
+# nacita i aplikace v relaci uzivatele). Konfiguraci jadra (/run/lux/engine.conf) zajisti nastroje samy.
 ENGINE_BIN = "/usr/lib/lux/alpm/bin"
-PACMAN = ENGINE_BIN + "/pacman" if os.access(ENGINE_BIN + "/pacman", os.X_OK) else "pacman"
+ENGINE = ENGINE_BIN + "/lux-engine"
 
 
 def engine_env(**extra):
@@ -182,7 +182,7 @@ def update_state(**kw):
 
 
 def add_event(kind, **data):
-    """Udalost pro upozorneni v relaci; luxos-daemon si pamatuje posledni videne seq."""
+    """Udalost pro upozorneni v relaci; luxos-hub si pamatuje posledni videne seq."""
     ev = read_json(EVENTS, {"seq": 0, "events": []})
     ev["seq"] = int(ev.get("seq", 0)) + 1
     item = {"seq": ev["seq"], "time": now(), "kind": kind}
@@ -427,12 +427,13 @@ def update_due(st, t=None, every=UPDATE_EVERY):
     return t - last >= every
 
 
-# ---- pacman: blokovani a aktualizace -----------------------------------------------------
-PKG_MANAGERS = {"pacman", "yay", "paru", "pamac", "pacman-key", "makepkg", "pacstrap", "lux_alpm.py"}
+# ---- spravce baliku: blokovani a aktualizace ---------------------------------------------------
+PKG_MANAGERS = {"lux-engine", "lux-engine-key", "pacman", "yay", "paru", "pamac", "pacman-key", "makepkg",
+                "pacstrap", "lux_alpm.py"}
 
-# Transakce dela lux (libalpm: stejna databaze, podpisy a hooky jako pacman) ve strojovem rezimu;
-# jeho vystup obsahuje i radky ve stylu pacmanu ("upgrading x...", "error: ...", "x: /f exists in
-# filesystem"), takze prubeh i rozpoznani chyb zustavaji stejne. Bez lux/pyalpm se pouzije pacman.
+# Transakce dela lux (libalpm: stejna databaze, podpisy a hooky jako jadro) ve strojovem rezimu;
+# jeho vystup obsahuje i radky ve stylu jadra ("upgrading x...", "error: ...", "x: /f exists in
+# filesystem"), takze prubeh i rozpoznani chyb zustavaji stejne. Bez lux/pyalpm se pouzije lux-engine.
 LUX_ALPM = os.environ.get("LUXOS_CARE_LUX_ALPM", "/usr/lib/lux/lux_alpm.py")
 _lux_ok = None
 
@@ -445,7 +446,7 @@ def lux_available():
 
 
 def lux_command(args):
-    """Argumenty pacmanu, ktere LuxOS Care pouziva -> prikaz lux; None = jen pacman."""
+    """Argumenty jadra, ktere LuxOS Care pouziva -> prikaz lux; None = jen lux-engine."""
     a = [x for x in args if x not in ("--noconfirm", "--noprogressbar")]
     base = [LUX_ALPM, "--machine", "-y", "--color=never"]
     if not a:
@@ -468,13 +469,13 @@ def lux_command(args):
 
 
 def pm(args):
-    """Prikaz pro transakci: lux, kdyz je k dispozici, jinak pacman (bez otazek a progress baru)."""
+    """Prikaz pro transakci: lux, kdyz je k dispozici, jinak lux-engine (bez otazek a progress baru)."""
     cmd = lux_command(args) if lux_available() else None
-    return cmd or [PACMAN, "--noconfirm", "--noprogressbar", "--color", "never"] + \
+    return cmd or [ENGINE, "--noconfirm", "--noprogressbar", "--color", "never"] + \
         [x for x in args if x not in ("--noconfirm", "--noprogressbar")]
 
 
-def pacman_running():
+def engine_running():
     for pid in os.listdir("/proc"):
         if not pid.isdigit() or int(pid) == os.getpid():
             continue
@@ -493,21 +494,50 @@ def stale_lock(lock_exists, manager_running, lock_age, min_age=120):
 
 
 def remove_stale_lock():
-    path = P(PACMAN_LOCK)
+    path = P(DB_LOCK)
     try:
         age = time.time() - os.stat(path).st_mtime
     except OSError:
         return False
-    if stale_lock(True, pacman_running(), age):
+    if stale_lock(True, engine_running(), age):
         os.unlink(path)
         return True
     return False
 
 
+def check_updates_db():
+    """Docasna databaze lux_alpm.py check-updates (stejna cesta jako check_updates_db v lux_alpm)."""
+    return os.path.join(os.environ.get("TMPDIR") or "/tmp", f"lux-checkupdates-{os.getuid()}")
+
+
+def check_updates_engine():
+    """Zaloha bez pyalpm: totez nastrojem jadra (docasna kopie databaze, systemova se nemeni)."""
+    db = check_updates_db()
+    try:
+        os.makedirs(os.path.join(db, "sync"), mode=0o700, exist_ok=True)
+        if not os.path.lexists(os.path.join(db, "local")):
+            os.symlink("/var/lib/lux/local", os.path.join(db, "local"))
+        for f in os.listdir("/var/lib/lux/sync"):
+            src = os.path.join("/var/lib/lux/sync", f)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(db, "sync", f))
+    except OSError as e:
+        return 1, str(e)
+    rc, out = run([ENGINE, "-Sy", "--dbpath", db, "--logfile", "/dev/null", "--disable-sandbox"], timeout=600)
+    if rc != 0:
+        return 1, out
+    rc, out = run([ENGINE, "-Qu", "--dbpath", db], timeout=120)
+    return (0 if out.strip() else 2), out
+
+
 def check_updates():
     """Seznam cekajicich aktualizaci [(nazev, stara, nova)] bez zasahu do systemove databaze
-    (checkupdates synchronizuje do docasne kopie). None = nepodarilo se zjistit."""
-    rc, out = run(["checkupdates", "--nocolor"], timeout=600)
+    (lux check-updates synchronizuje do docasne kopie). None = nepodarilo se zjistit."""
+    if not os.access(LUX_ALPM, os.X_OK):
+        return None
+    rc, out = run([LUX_ALPM, "--color=never", "check-updates", "--db", check_updates_db()], timeout=600)
+    if rc == 3:
+        rc, out = check_updates_engine()
     if rc not in (0, 2):          # 2 = zadne aktualizace
         return None
     res = []
@@ -518,7 +548,7 @@ def check_updates():
     return res
 
 
-PACMAN_ERRORS = [
+ENGINE_ERRORS = [
     ("unable to lock database", "locked"),
     ("could not lock database", "locked"),
     ("signature from", "keyring"),
@@ -538,8 +568,8 @@ PACMAN_ERRORS = [
 ]
 
 
-def classify_pacman_error(output):
-    for needle, kind in PACMAN_ERRORS:
+def classify_engine_error(output):
+    for needle, kind in ENGINE_ERRORS:
         if needle.lower() in (output or "").lower():
             return kind
     return "unknown"
@@ -561,8 +591,8 @@ class Updater:
         if p is not None and getattr(p, "luxos_phase", "") == "download" and p.poll() is None:
             p.send_signal(signal.SIGINT)
 
-    def pacman(self, args, phase, total=0, sizes=None, base=0.0, span=1.0, timeout=7200):
-        """Spusti transakci (lux, jinak pacman) a z vystupu pocita prubeh. Vraci (rc, vystup)."""
+    def transact(self, args, phase, total=0, sizes=None, base=0.0, span=1.0, timeout=7200):
+        """Spusti transakci (lux, jinak lux-engine) a z vystupu pocita prubeh. Vraci (rc, vystup)."""
         cmd = pm(args)
         if have("systemd-inhibit") and os.path.exists("/run/systemd/system") and phase == "install":
             cmd = ["systemd-inhibit", "--what=shutdown:sleep:handle-lid-switch", "--who=LuxOS",
@@ -616,7 +646,7 @@ class Updater:
 
     def download_plan(self):
         """{nazev souboru: velikost} pro balicky, ktere jeste nejsou v cache."""
-        rc, out = run([PACMAN, "-Sup", "--print-format", "%l %s"], timeout=120)
+        rc, out = run([ENGINE, "-Sup", "--print-format", "%l %s"], timeout=120)
         sizes = {}
         if rc != 0:
             return sizes
@@ -631,9 +661,9 @@ class Updater:
     def run_update(self):
         """-> dict(result=ok|nothing|failed|stopped, error, packages, kernel)"""
         set_progress("check", 0.02, "")
-        if pacman_running():
+        if engine_running():
             return {"result": "busy"}              # uzivatel prave pracuje s balicky - pozdeji
-        if os.path.exists(P(PACMAN_LOCK)):
+        if os.path.exists(P(DB_LOCK)):
             if not remove_stale_lock():
                 return {"result": "failed", "error": "locked"}
             history("repair", action="remove_db_lock", source="rule", ok=True, title="Removed a stale package manager lock")
@@ -649,29 +679,29 @@ class Updater:
         keyrings = [k for k in ("archlinux-keyring", "luxos-keyring") if k in names]
         if keyrings and not self.stopping:
             set_progress("keyring", 0.06, " ".join(keyrings))
-            rc, out = self.retry(lambda: self.pacman(["-Sy", "--needed"] + keyrings, "keyring"))
+            rc, out = self.retry(lambda: self.transact(["-Sy", "--needed"] + keyrings, "keyring"))
             if rc != 0:
-                return {"result": "failed", "error": classify_pacman_error(out), "packages": names}
+                return {"result": "failed", "error": classify_engine_error(out), "packages": names}
 
         # 2. Stazeni vseho (synchronizace databaze + -w); preruseni je bezpecne
         if self.stopping:
             return {"result": "stopped"}
         sizes = self.download_plan_after_sync()
-        rc, out = self.retry(lambda: self.pacman(["-Syuw"], "download", sizes=sizes, base=0.08, span=0.52))
+        rc, out = self.retry(lambda: self.transact(["-Syuw"], "download", sizes=sizes, base=0.08, span=0.52))
         if self.stopping:
             return {"result": "stopped"}
         if rc != 0:
-            return {"result": "failed", "error": classify_pacman_error(out), "packages": names}
+            return {"result": "failed", "error": classify_engine_error(out), "packages": names}
 
         # 3. Instalace z cache (bez site, nepreruzi se vypnutim - viz TimeoutStopSec)
-        rc, out = run([PACMAN, "-Qu"], timeout=60)
+        rc, out = run([ENGINE, "-Qu"], timeout=60)
         total = len([x for x in out.splitlines() if x.strip()]) if rc == 0 else len(names)
         kernel_before = installed_version(config()["KERNEL"])
-        rc, out = self.pacman(["-Su"], "install", total=max(total, 1), base=0.6, span=0.37)
+        rc, out = self.transact(["-Su"], "install", total=max(total, 1), base=0.6, span=0.37)
         if rc != 0 and release_kept_conflicts(out):
-            rc, out = self.pacman(["-Su"], "install", total=max(total, 1), base=0.6, span=0.37)
+            rc, out = self.transact(["-Su"], "install", total=max(total, 1), base=0.6, span=0.37)
         if rc != 0:
-            return {"result": "failed", "error": classify_pacman_error(out), "packages": names}
+            return {"result": "failed", "error": classify_engine_error(out), "packages": names}
         kernel_after = installed_version(config()["KERNEL"])
         set_progress("cleanup", 0.98, "")
         clean_cache()
@@ -679,10 +709,10 @@ class Updater:
                 "kernel_version": kernel_after}
 
     def download_plan_after_sync(self):
-        # Velikosti stahovani zname az po synchronizaci; -Sup s docasnou databazi z checkupdates
-        dbpath = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"checkup-db-{os.getuid()}")
+        # Velikosti stahovani zname az po synchronizaci; -Sup s docasnou databazi z check-updates
+        dbpath = check_updates_db()
         if os.path.isdir(dbpath):
-            rc, out = run([PACMAN, "-Sup", "--dbpath", dbpath, "--logfile", "/dev/null",
+            rc, out = run([ENGINE, "-Sup", "--dbpath", dbpath, "--logfile", "/dev/null",
                            "--print-format", "%l %s"], timeout=120)
             sizes = {}
             if rc == 0:
@@ -700,7 +730,7 @@ class Updater:
         rc, out = 1, ""
         for i in range(attempts):
             rc, out = fn()
-            if rc == 0 or self.stopping or classify_pacman_error(out) != "network":
+            if rc == 0 or self.stopping or classify_engine_error(out) != "network":
                 return rc, out
             if i < attempts - 1:
                 time.sleep(delays[min(i, len(delays) - 1)])
@@ -708,15 +738,15 @@ class Updater:
 
 
 def installed_version(pkg):
-    rc, out = run([PACMAN, "-Q", pkg], timeout=30)
+    rc, out = run([ENGINE, "-Q", pkg], timeout=30)
     return out.split()[1] if rc == 0 and len(out.split()) >= 2 else ""
 
 
-def clean_cache():
-    """Cache pacmanu: 2 posledni verze instalovanych (oprava z cache), odinstalovane pryc."""
-    if have("paccache"):
-        run(["paccache", "-rk2"], timeout=300)
-        run(["paccache", "-ruk0"], timeout=300)
+def clean_cache(keep=2):
+    """Cache balicku: posledni verze instalovanych (oprava z cache), odinstalovane pryc."""
+    if os.access(LUX_ALPM, os.X_OK):
+        run([LUX_ALPM, "--machine", "--color=never", "clean", "--keep", str(keep), "--keep-uninstalled", "0"],
+            timeout=300)
 
 
 def find_pacnew():
@@ -792,6 +822,13 @@ def do_update(manual=False):
         save_state(st)
         if r == "ok":
             safe_check(after_update=True)
+        try:
+            with CareLock():
+                kernel_migrate()
+        except BlockingIOError:
+            pass
+        except Exception as e:  # noqa: BLE001 - prechod jadra nesmi rozbit aktualizaci
+            log(f"kernel switch failed: {e}")
         return 0
     if r in ("stopped", "busy"):
         save_state(st)
@@ -858,7 +895,7 @@ def pkgbase(ver):
 
 
 def owned_by_package(path):
-    rc, _o = run([PACMAN, "-Qoq", "--", path], timeout=60)
+    rc, _o = run([ENGINE, "-Qoq", "--", path], timeout=60)
     return rc == 0
 
 
@@ -902,7 +939,9 @@ def copy_tree_linked(src, dst):
 def kernel_pre(targets):
     """PreTransaction: odebirane jadro, se kterym system naposled nabehl, odlozit do STAGING."""
     kernel = config()["KERNEL"]
-    removed = [v for v in versions_from_targets(targets) if pkgbase(v) == kernel]
+    # Pri prechodu na jine jadro (kernel_switch) se odebirane puvodni jadro stane zaloznim
+    kernels = {kernel, kread("switch_from")} - {""}
+    removed = [v for v in versions_from_targets(targets) if pkgbase(v) in kernels]
     if not removed:
         return 0
     good = kread("good")
@@ -917,9 +956,9 @@ def kernel_pre(targets):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     copy_tree_linked(src, dst)
     # Initramfs, se kterym jadro opravdu nabehlo (jen pokud /boot patri k teto verzi)
-    for bootdir in ("/boot",):
-        vml = P(f"{bootdir}/vmlinuz-{kernel}")
-        img = P(f"{bootdir}/initramfs-{kernel}.img")
+    for name in sorted(kernels):
+        vml = P(f"/boot/vmlinuz-{name}")
+        img = P(f"/boot/initramfs-{name}.img")
         if os.path.isfile(vml) and os.path.isfile(img) and _same_file(vml, os.path.join(src, "vmlinuz")):
             shutil.copy2(img, os.path.join(dst, ".luxos-initramfs.img"))
     log(f"saved kernel {keep} as the previous kernel")
@@ -1272,6 +1311,87 @@ def update_grub(force):
         log(f"grub-mkconfig failed: {out[-500:]}")
 
 
+# -- casovac procesoru (TSC) --
+TSC_PARAM = "tsc=nowatchdog"
+TSC_UNSTABLE_RE = re.compile(r"Marking clocksource '?tsc(?:-early)?'? (?:as )?unstable")
+
+
+def tsc_false_alarm(kernel_log, cpuinfo, cmdline, clocksource):
+    """Jadro pri startu oznacilo TSC za nestabilni (kontrola proti HPET), i kdyz procesor ma
+    invariantni TSC (constant_tsc + nonstop_tsc) - znamy plany poplach napr. u notebooku s Ryzen
+    5000. Cas pak cte pomaly HPET (systemove volani misto vDSO) a zpomaluje vse, co se casto pta na cas."""
+    if "tsc=" in cmdline or clocksource.strip() == "tsc":
+        return False
+    flags = set()
+    for line in cpuinfo.splitlines():
+        if line.startswith("flags"):
+            flags = set(line.split(":", 1)[1].split())
+            break
+    if not {"constant_tsc", "nonstop_tsc"} <= flags:
+        return False
+    return bool(TSC_UNSTABLE_RE.search(kernel_log))
+
+
+def add_kernel_param(text, param):
+    """options radky polozky systemd-boot: pridat parametr (jen jednou)."""
+    out = []
+    for line in text.splitlines():
+        s = line.strip()
+        if s.split(None, 1)[0:1] == ["options"] and param not in s.split():
+            line = line.rstrip() + " " + param
+        out.append(line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def tsc_fix():
+    """Po startu: pri planem poplachu TSC jednou doplnit tsc=nowatchdog do polozek LuxOS
+    (plati od dalsiho startu, puvodni hodnota v historii). -> True, kdyz se neco zmenilo."""
+    try:
+        with open(P("/proc/cpuinfo")) as f:
+            cpuinfo = f.read()
+        with open(P("/proc/cmdline")) as f:
+            cmdline = f.read()
+        with open(P("/sys/devices/system/clocksource/clocksource0/current_clocksource")) as f:
+            clocksource = f.read()
+    except OSError:
+        return False
+    rc, klog = run(["journalctl", "-k", "-b", "0", "-o", "cat", "--no-pager", "-g", "clocksource"], timeout=60)
+    if rc != 0 or not tsc_false_alarm(klog, cpuinfo, cmdline, clocksource):
+        return False
+    lay = detect_layout()
+    changed = []
+    if lay["kind"] == "sdboot" and lay.get("main"):
+        entries = P(lay["entries"])
+        for f in sorted(os.listdir(entries)):
+            if not (f.startswith(lay["name"]) and f.endswith(".conf")):
+                continue
+            path = os.path.join(entries, f)
+            with open(path) as fh:
+                text = fh.read()
+            new = add_kernel_param(text, TSC_PARAM)
+            if new != text:
+                atomic_write(path, new)
+                changed.append(f)
+    elif lay["kind"] == "grub":
+        path = P("/etc/default/grub")
+        try:
+            with open(path) as fh:
+                text = fh.read()
+        except OSError:
+            return False
+        new = re.sub(r'^(GRUB_CMDLINE_LINUX_DEFAULT=")([^"]*)"',
+                     lambda m: m.group(0) if TSC_PARAM in m.group(2).split()
+                     else f'{m.group(1)}{(m.group(2) + " " + TSC_PARAM).strip()}"', text, flags=re.M)
+        if new != text:
+            atomic_write(path, new)
+            update_grub(force=True)
+            changed.append("grub")
+    if changed:
+        log(f"TSC falsely marked unstable (clocksource {clocksource.strip()}): added {TSC_PARAM} to {' '.join(changed)}")
+        history("tsc_fix", ok=True, entries=changed, clocksource=clocksource.strip())
+    return bool(changed)
+
+
 def arm_trial(lay):
     """Nove jadro: 3 pokusy o start, pak zavadec sam pouzije zalozni (automatic boot assessment)."""
     if lay["kind"] == "sdboot" and lay.get("main"):
@@ -1346,9 +1466,181 @@ def kernel_post(targets):
         if lay["kind"] != "none":
             history("kernel", ok=False, prev=prev, error=why)
         return 0
-    if kernel_changed and installed_version(kernel):
+    switched = bool(kread("switch_from")) and restored
+    if switched:
+        kwrite("switch_from", "")
+    if (kernel_changed or switched) and installed_version(kernel):
         arm_trial(lay)
         history("kernel", ok=True, prev=prev, new=installed_version(kernel), layout=lay["kind"])
+    return 0
+
+
+# ---- prechod na jadro LuxOS ----------------------------------------------------------------
+LUXOS_KERNEL = "linux-luxos"
+
+
+def set_conf_key(path, key, value):
+    """KEY=hodnota v jednoduchem konfiguracnim souboru (ostatni radky beze zmeny)."""
+    lines, found = [], False
+    try:
+        with open(P(path)) as f:
+            for line in f:
+                if line.strip().startswith(key + "="):
+                    if not found:
+                        lines.append(f"{key}={value}\n")
+                    found = True
+                else:
+                    lines.append(line)
+    except OSError:
+        pass
+    if not found:
+        lines.append(f"{key}={value}\n")
+    atomic_write(P(path), "".join(lines), 0o644)
+
+
+def rename_kernel_paths(text, old, new):
+    """linux/initrd radky polozky zavadece: vmlinuz-OLD -> vmlinuz-NEW, initramfs-OLD* -> initramfs-NEW*."""
+    out = []
+    for line in text.splitlines():
+        key = line.strip().split(None, 1)[0] if line.strip() else ""
+        if key in ("linux", "initrd"):
+            line = re.sub(r"(vmlinuz-)" + re.escape(old) + r"(?=$|[^A-Za-z0-9_.-])", r"\g<1>" + new, line)
+            line = re.sub(r"(initramfs-)" + re.escape(old) + r"((?:-fallback)?\.img)", r"\g<1>" + new + r"\2", line)
+        out.append(line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def dkms_ready(new_ver):
+    """Moduly DKMS (napr. NVIDIA) jsou sestavene i pro nove jadro - jinak by po prechodu chybel ovladac."""
+    try:
+        srcs = [d for d in os.listdir(P("/usr/src")) if os.path.isfile(P(f"/usr/src/{d}/dkms.conf"))]
+    except OSError:
+        srcs = []
+    if not srcs:
+        return True, []
+    if not have("dkms"):
+        return False, srcs
+    rc, out = run(["dkms", "status", "-k", new_ver], timeout=60)
+    missing = []
+    for d in srcs:
+        name = d.rsplit("-", 1)[0]
+        if not re.search(r"^" + re.escape(name) + r"[/,].*installed", out, re.M):
+            missing.append(d)
+    return not missing, missing
+
+
+def kernel_switch(target=LUXOS_KERNEL, install=True):
+    """Prechod nainstalovaneho systemu na jine jadro (linux-zen -> linux-luxos) bez rizika:
+    1. doinstaluje jadro (a hlavicky, kdyz se pouzivaji moduly DKMS), 2. overi initramfs a DKMS,
+    3. prepise polozky zavadece a KERNEL, 4. odebere puvodni jadro - hook kernel_pre si ho necha
+    jako zalozni ("LuxOS (previous kernel)") a nove jadro dostane 3 pokusy o start.
+    -> (ok, duvod). Pri chybe pred krokem 3 zustava system beze zmeny na puvodnim jadru."""
+    old = config()["KERNEL"]
+    if old == target:
+        return True, "already"
+    want = [target]
+    if installed_version(f"{old}-headers"):
+        want.append(f"{target}-headers")
+    missing = [p for p in want if not installed_version(p)]
+    if missing:
+        if not install:
+            return False, "not_installed"
+        # spusteno po aktualizaci (luxos-care.install): pockat, az transakce skonci
+        for _i in range(360):
+            if not os.path.exists(P(DB_LOCK)):
+                break
+            time.sleep(5)
+        else:
+            return False, "locked"
+        log(f"switching to the LuxOS kernel: installing {' '.join(missing)}")
+        rc, out = run([ENGINE, "-S", "--needed", "--noconfirm", *missing], timeout=3600, env=engine_env(LC_ALL="C"))
+        if rc != 0:
+            log(f"installing {' '.join(missing)} failed: {out[-800:]}")
+            return False, "install_failed"
+    new_ver = installed_kernels_of(target)
+    if not new_ver or not os.path.isfile(P(f"/boot/vmlinuz-{target}")) or \
+            not os.path.isfile(P(f"/boot/initramfs-{target}.img")):
+        return False, "no_initramfs"
+    ok, why = dkms_ready(new_ver)
+    if not ok:
+        log(f"DKMS modules not built for {new_ver}: {' '.join(why)}")
+        return False, "dkms"
+
+    lay = detect_layout()
+    esp = read_kv(ESP_CONF)
+    # stary "previous kernel" (verze puvodniho jadra) - jeho misto zaujme puvodni jadro samo
+    remove_prev_boot(lay)
+    for f in ("prev", "kept"):
+        kwrite(f, "")
+    if lay["kind"] == "sdboot" and lay.get("main"):
+        entries = P(lay["entries"])
+        for f in os.listdir(entries):
+            if f == lay["main"] or (f.startswith(lay["name"] + "-fallback") and f.endswith(".conf")):
+                path = os.path.join(entries, f)
+                with open(path) as fh:
+                    text = fh.read()
+                atomic_write(path, rename_kernel_paths(text, old, target))
+    if esp.get("ESP_DIR"):
+        # sdileny ESP: jen vychozi initramfs (jako u puvodniho jadra) a kopie noveho jadra na ESP
+        preset = P(f"/etc/mkinitcpio.d/{target}.preset")
+        if os.path.isfile(preset):
+            with open(preset) as f:
+                ptext = f.read()
+            atomic_write(preset, re.sub(r"^PRESETS=.*$", "PRESETS=('default')", ptext, flags=re.M))
+            try:
+                os.unlink(P(f"/boot/initramfs-{target}-fallback.img"))
+            except OSError:
+                pass
+        set_conf_key(ESP_CONF, "KERNEL", target)
+        if os.access(P("/usr/local/sbin/luxos-esp-sync"), os.X_OK):
+            run(["/usr/local/sbin/luxos-esp-sync"], timeout=300)
+    set_conf_key(CONF, "KERNEL", target)
+    kwrite("switch_from", old)
+    history("kernel_switch", ok=True, old=old, new=target, layout=lay["kind"])
+
+    log(f"boot entries now use {target}; removing {old} (kept as the previous kernel)")
+    # puvodni jadro pryc: kernel_pre (switch_from) ho odlozi jako zalozni, kernel_post udela polozku
+    remove = [p for p in (old, f"{old}-headers") if installed_version(p)]
+    rc, out = run([ENGINE, "-R", "--noconfirm", *remove], timeout=1800, env=engine_env(LC_ALL="C"))
+    if rc != 0:
+        log(f"removing {' '.join(remove)} failed (the old kernel stays installed): {out[-800:]}")
+    if esp.get("ESP_DIR"):
+        for f in (f"vmlinuz-{old}", f"initramfs-{old}.img"):
+            try:
+                os.unlink(P(f"{esp['ESP_DIR']}/{f}"))
+            except OSError:
+                pass
+    if lay["kind"] == "grub":
+        update_grub(force=True)
+    update_state(needs_reboot=True)
+    add_event("updated", count=0, reboot=True)
+    return True, ""
+
+
+def installed_kernels_of(pkg):
+    """Verze (adresar v /usr/lib/modules) nainstalovaneho jadra daneho pkgbase."""
+    try:
+        for v in sorted(os.listdir(P(MODULES)), key=_verkey, reverse=True):
+            if pkgbase(v) == pkg and os.path.isfile(P(f"{MODULES}/{v}/vmlinuz")):
+                return v
+    except OSError:
+        pass
+    return ""
+
+
+def kernel_migrate():
+    """Automaticky prechod na jadro LuxOS (po aktualizaci systemu): jen kdyz je v repozitari."""
+    if config()["KERNEL"] == LUXOS_KERNEL:
+        return 0
+    rc, _o = run([ENGINE, "-Si", LUXOS_KERNEL], timeout=60)
+    if rc != 0:
+        return 0
+    ok, why = kernel_switch()
+    if not ok:
+        log(f"switch to {LUXOS_KERNEL} postponed: {why}")
+        update_state(kernel_switch_error=why)
+        return 1
+    update_state(kernel_switch_error="")
     return 0
 
 
@@ -1487,14 +1779,14 @@ def execute_action(action, target=None):
     if action == "remove_db_lock":
         return remove_stale_lock(), ""
     if action == "complete_upgrade":
-        if pacman_running():
+        if engine_running():
             return False, "busy"
         rc, out = run(pm(["-Syu"]), timeout=7200)
         if rc != 0 and release_kept_conflicts(out):
             rc, out = run(pm(["-Su"]), timeout=7200)
         return rc == 0, out[-3000:]
     if action == "refresh_keyring":
-        rc1, o1 = run(["pacman-key", "--populate"], timeout=600)
+        rc1, o1 = run(["lux-engine-key", "--populate"], timeout=600)
         rc2, o2 = run(pm(["-Sy", "--needed", "archlinux-keyring"]), timeout=1200)
         return rc1 == 0 and rc2 == 0, (o1 + o2)[-3000:]
     if action == "rebuild_initramfs":
@@ -1511,7 +1803,7 @@ def execute_action(action, target=None):
         rc, out = run(["dkms", "autoinstall", "-k", target], timeout=3600)
         return rc == 0, out[-3000:]
     if action == "reinstall_package":
-        rc, _o = run([PACMAN, "-Q", target], timeout=30)
+        rc, _o = run([ENGINE, "-Q", target], timeout=30)
         if rc != 0:
             return False, "not installed"
         ver = installed_version(target)
@@ -1532,9 +1824,7 @@ def execute_action(action, target=None):
             return a in ("active", "activating", "inactive"), out
         return False, out
     if action == "clean_cache":
-        clean_cache()
-        if have("paccache"):
-            run(["paccache", "-rk1"], timeout=300)
+        clean_cache(keep=1)
         run(["journalctl", "--vacuum-size=200M"], timeout=300)
         return True, ""
     if action == "retry_new_kernel":
@@ -1603,12 +1893,12 @@ def unit_package(unit):
     path = out.strip()
     if rc != 0 or not path.startswith("/usr/"):
         return ""
-    rc, out = run([PACMAN, "-Qoq", path], timeout=30)
+    rc, out = run([ENGINE, "-Qoq", path], timeout=30)
     return out.strip() if rc == 0 and PKG_RE.match(out.strip()) else ""
 
 
 def interrupted_transaction(log_tail):
-    """Posledni transakce v pacman.log zacala, ale neskoncila."""
+    """Posledni transakce v logu jadra (lux.log) zacala, ale neskoncila."""
     started = completed = -1
     for i, line in enumerate(log_tail):
         if "[ALPM] transaction started" in line:
@@ -1681,15 +1971,15 @@ def detect_problems():
 
     # 1. Opusteny zamek databaze balicku
     try:
-        age = time.time() - os.stat(P(PACMAN_LOCK)).st_mtime
-        if stale_lock(True, pacman_running(), age, min_age=600):
+        age = time.time() - os.stat(P(DB_LOCK)).st_mtime
+        if stale_lock(True, engine_running(), age, min_age=600):
             probs.append(make_problem("stale_lock", "The package manager was left locked",
                                       rules=["remove_db_lock"], options=[("remove_db_lock", None)]))
     except OSError:
         pass
 
     # 2. Prerusena aktualizace (napr. vypnuti uprostred)
-    if not pacman_running() and interrupted_transaction(tail(PACMAN_LOG)):
+    if not engine_running() and interrupted_transaction(tail(ENGINE_LOG)):
         probs.append(make_problem("interrupted_update", "A system update was interrupted",
                                   rules=["remove_db_lock", "complete_upgrade"],
                                   options=[("complete_upgrade", None), ("refresh_keyring", None)]))
@@ -1733,7 +2023,7 @@ def detect_problems():
                                   options=opts, unit=u, args=[u]))
 
     # 7. Plny disk
-    for mnt, limit in (("/", 2 * 1024 ** 3), ("/var/cache/pacman/pkg", 1024 ** 3)):
+    for mnt, limit in (("/", 2 * 1024 ** 3), (PKG_CACHE, 1024 ** 3)):
         try:
             s = os.statvfs(P(mnt))
         except OSError:
@@ -1792,7 +2082,7 @@ def diagnosis(problem):
                       "--no-hostname"], timeout=30)
         parts.append(f"journal of {u}:\n{o}")
     elif pid in ("interrupted_update",) or pid.startswith("update_failing"):
-        parts.append("pacman.log:\n" + "".join(tail(PACMAN_LOG, 40)))
+        parts.append("lux.log (package manager log):\n" + "".join(tail(ENGINE_LOG, 40)))
         parts.append("last error output:\n" + str(load_state().get("last_error_output", ""))[-1500:])
     elif pid in ("fallback_kernel", "dkms_failed", "initramfs_missing"):
         _rc, o = run(["dkms", "status"], timeout=60) if have("dkms") else (0, "")

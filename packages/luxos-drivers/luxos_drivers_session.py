@@ -1,4 +1,4 @@
-"""LuxOS Ovladace - kontrola po prihlaseni (bezi uvnitr luxos-daemon, zadny dalsi proces).
+"""LuxOS Ovladace - kontrola po prihlaseni (bezi uvnitr luxos-hub, zadny dalsi proces).
 
 Nejvys jednou za start pocitace (boot_id) chvili po prihlaseni spusti luxos-hwdetect --json
 (~0,1 s, jen sysfs) a porovna ho s nainstalovanymi baliky. Kdyz nejaky ovladac chybi
@@ -28,7 +28,7 @@ _state = {"bus": None, "ids": set()}
 
 
 def log(msg):
-    print(f"luxos-daemon: drivers: {msg}", file=sys.stderr, flush=True)
+    print(f"luxos-hub: drivers: {msg}", file=sys.stderr, flush=True)
 
 
 def _read(path):
@@ -110,7 +110,7 @@ def check():
         return
     try:
         states = drv.evaluate(drv.detect(timeout=30))
-    except Exception as e:  # noqa: BLE001 - kontrola nesmi shodit luxos-daemon
+    except Exception as e:  # noqa: BLE001 - kontrola nesmi shodit luxos-hub
         log(f"detect: {e}")
         return
     try:
@@ -122,7 +122,7 @@ def check():
 
 
 def subscribe():
-    """Volano z luxos-daemon pri startu relace."""
+    """Volano z luxos-hub pri startu relace."""
     try:
         _state["bus"] = Gio.bus_get_sync(Gio.BusType.SESSION)
         _state["bus"].signal_subscribe("org.freedesktop.Notifications", "org.freedesktop.Notifications",
@@ -130,3 +130,41 @@ def subscribe():
     except GLib.Error as e:
         log(f"session bus: {e.message}")
     GLib.timeout_add_seconds(DELAY, lambda: threading.Thread(target=check, daemon=True).start() or False)
+
+
+# ---- pomocny program pro luxos-hub v LSL -------------------------------------------------------------
+def check_main():
+    """`luxos_drivers_session.py check`: detekce a porovnani s nainstalovanymi baliky (jednou za start
+    pocitace); vypise JSON {"notify": bool, "names": [nazvy zarizeni], "key": chybejici baliky}.
+    Upozorneni a jeho akce obsluhuje luxos-hub."""
+    import json
+    out = {"notify": False, "names": [], "key": ""}
+    boot = drv.boot_id()
+    if should_check(boot):
+        try:
+            states = drv.evaluate(drv.detect(timeout=30))
+        except Exception as e:  # noqa: BLE001
+            log(f"detect: {e}")
+            print(json.dumps(out), flush=True)
+            return 1
+        try:
+            _write(CHECKED, boot)
+        except OSError as e:
+            log(f"state: {e}")
+        if should_notify(states, _read(IGNORED)):
+            names = []
+            for s in states:
+                if s["status"] == drv.AVAILABLE:
+                    t = _(s["device"].get("title", ""))
+                    if t and t not in names:
+                        names.append(t)
+            out = {"notify": True, "names": names, "key": drv.notify_key(states)}
+    print(json.dumps(out), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "check":
+        sys.exit(check_main())
+    print(__doc__)
+    sys.exit(2)

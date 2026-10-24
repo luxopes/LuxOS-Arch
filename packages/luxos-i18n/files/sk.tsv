@@ -758,7 +758,7 @@ Transfer failed: %s (%s)	Prenos sa nepodaril: %s (%s)
 WARNING: someone may be impersonating this device. Nothing was sent. If the device was reinstalled, remove it with 'luxdrop trust remove ID' and pair again.	VAROVANIE: niekto sa možno vydáva za toto zariadenie. Nič nebolo odoslané. Ak bolo zariadenie preinštalované, odstráňte ho príkazom „luxdrop trust remove ID“ a spárujte znova.
 Receiving as "%s" (ID %s) on port %d, mode: %s, folder: %s	Príjem ako „%s“ (ID %s) na porte %d, režim: %s, priečinok: %s
 Nearby devices:	Zariadenia v okolí:
-No devices found nearby (is avahi-daemon running?).	V okolí sa nenašli žiadne zariadenia (beží avahi-daemon?).
+No devices found nearby (is Avahi running?).	V okolí sa nenašli žiadne zariadenia (beží Avahi?).
 No trusted devices.	Žiadne dôveryhodné zariadenia.
 Name: %s	Názov: %s
 ID: %s	ID: %s
@@ -832,7 +832,7 @@ Clear	Vymazať
 Received	Prijaté
 Choose folder	Vyberte priečinok
 Choose files	Vyberte súbory
-Nearby devices cannot be found because avahi-daemon is not running. You can still connect by address.	Zariadenia v okolí sa nedajú nájsť, pretože nebeží avahi-daemon. Pripojiť sa môžete adresou.
+Nearby devices cannot be found because Avahi is not running. You can still connect by address.	Zariadenia v okolí sa nedajú nájsť, pretože nebeží Avahi. Pripojiť sa môžete adresou.
 Connect by address	Pripojiť adresou
 Verify code	Overenie kódu
 Remember this device (no code next time)	Zapamätať si zariadenie (nabudúce bez kódu)
@@ -995,7 +995,7 @@ systemd-boot on %s is already in the UEFI boot menu.	systemd-boot na %s už je v
 Could not show the boot menu; hold Space while starting to see it.	Ponuku spúšťania nemožno zobraziť; pri štarte ju vyvoláte podržaním medzerníka.
 Invalid DISK_MODE (use erase, freespace or manual)	Neplatný DISK_MODE (použite erase, freespace alebo manual)
 Invalid BOOTLOADER (use auto or none)	Neplatný BOOTLOADER (použite auto alebo none)
-# luxos-daemon (Bluetooth agent)
+# luxos-hub (Bluetooth agent)
 Allow “%s” to pair with this computer?	Povoliť spárovanie zariadenia „%s“ s týmto počítačom?
 Allow “%s” to connect?	Povoliť pripojenie zariadenia „%s“?
 Only allow devices you know.	Povoľujte len zariadenia, ktoré poznáte.
@@ -1042,7 +1042,6 @@ Updates install automatically in the background - not on metered networks, with 
 A previous kernel is kept, so the computer always has a working version to start.	Predchádzajúce jadro zostáva uložené, takže počítač má vždy funkčnú verziu, z ktorej naštartuje.
 LuxOS repairs itself. Serious problems are diagnosed by LuxAI Flash.	LuxOS sa opravuje sám. Vážne problémy diagnostikuje LuxAI Flash.
 No automatic updates or repairs - standard Arch Linux behaviour.	Žiadne automatické aktualizácie ani opravy – štandardné správanie Arch Linuxu.
-You manage the system yourself with lux or pacman.	Systém spravujete sami pomocou lux alebo pacman.
 You only get a notification when updates are available.	Len dostanete upozornenie, keď sú k dispozícii aktualizácie.
 Choose whether LuxOS takes care of itself, or whether you want full control.	Vyberte, či sa LuxOS má starať sám o seba, alebo chcete mať plnú kontrolu.
 Downloading %s of %s	Sťahujem %s z %s
@@ -1415,7 +1414,7 @@ No device answers at %s.	Na adrese %s neodpovedá žiadne zariadenie.
 Cannot receive from LocalSend apps: port %d is in use. Is LocalSend running on this computer?	Nedá sa prijímať z aplikácií LocalSend: port %d je obsadený. Nebeží na tomto počítači LocalSend?
 LocalSend compatibility needs the python-pyopenssl package.	Kompatibilita s LocalSend vyžaduje balík python-pyopenssl.
 %d:%02d left	zostáva %d:%02d
-Nearby LuxOS computers cannot be found because avahi-daemon is not running.	Počítače s LuxOS v okolí sa nedajú nájsť, pretože nebeží avahi-daemon.
+Nearby LuxOS computers cannot be found because Avahi is not running.	Počítače s LuxOS v okolí sa nedajú nájsť, pretože nebeží Avahi.
 Automatic discovery of LocalSend devices is not available (%s). Use “Scan the local network”.	Automatické hľadanie zariadení LocalSend nie je k dispozícii (%s). Použite „Prehľadať miestnu sieť“.
 LuxDrop: message from %s	LuxDrop: správa od %s
 %s remaining	zostáva %s
@@ -1497,7 +1496,7 @@ Import the missing signing key?	Importovať chýbajúci podpisový kľúč?
 Install a package from IgnorePkg anyway?	Napriek tomu nainštalovať balík z IgnorePkg?
 These packages are essential for the system: %s	Tieto balíky sú pre systém nevyhnutné: %s
 Remove them anyway?	Napriek tomu ich odstrániť?
-New config files to review: %d (run: pacdiff)	Nové konfiguračné súbory na kontrolu: %d (spustite: pacdiff)
+New config files to review: %d (run: lux configs)	Nové konfiguračné súbory na kontrolu: %d (spustite: lux configs)
 Stopping after the current package…	Zastavím po dokončení aktuálneho balíka…
 Installing from a URL is not supported, download the file first: %s	Inštalácia z URL nie je podporovaná, najprv súbor stiahnite: %s
 Cannot read package file %s	Súbor balíka %s nemožno prečítať
@@ -1547,7 +1546,6 @@ install the same version again	znova nainštaluje rovnakú verziu
 remove dependencies nothing needs any more	odstráni závislosti, ktoré už nič nepotrebuje
 repair a locked database and the signing keys	opraví zamknutú databázu a podpisové kľúče
 show all details (and raw errors)	zobrazí všetky podrobnosti (aj pôvodné chyby)
-pacman stays available for advanced use; lux and pacman share the same package database.	pacman zostáva k dispozícii pre pokročilých; lux a pacman zdieľajú rovnakú databázu balíkov.
 Another app is installing software right now. Try it again in a moment.	Iná aplikácia práve inštaluje softvér. Skúste to o chvíľu znova.
 The app conflicts with files of another package.	Aplikácia je v konflikte so súbormi iného balíka.
 The app conflicts with an installed package.	Aplikácia je v konflikte s nainštalovaným balíkom.
@@ -1637,9 +1635,7 @@ LuxDrop sends files to computers and phones nearby – it also works with the Lo
 Found a bug or have an idea? Feedback sends it straight to the author of LuxOS. All keyboard shortcuts are listed in Keyboard Shortcuts. Enjoy LuxOS!	Našli ste chybu alebo máte nápad? Spätná väzba ju pošle priamo autorovi LuxOS. Všetky klávesové skratky nájdete v Klávesových skratkách. Užite si LuxOS!
 LuxOS uses lux to manage software.	LuxOS spravuje softvér pomocou lux.
 All lux commands: %s	Všetky príkazy lux: %s
-Experts can still run pacman directly: %s	Pokročilí môžu pacman naďalej spustiť priamo: %s
 The package manager core is missing (%s). Repair it with: %s	Chýba jadro správcu balíkov (%s). Opravíte ho príkazom: %s
-pacman is for experts only (LUX_ALLOW_PACMAN=1 pacman …); lux and pacman share the same package database.	pacman je len pre pokročilých (LUX_ALLOW_PACMAN=1 pacman …); lux a pacman zdieľajú rovnakú databázu balíkov.
 The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow	Jadro správcu balíkov %s je staršie ako v Arch Linuxe (%s); aktualizácia LuxOS bude nasledovať
 You manage the system yourself with lux.	Systém spravujete sami pomocou lux.
 # Instalator: rucni rozdeleni disku (LVM, LUKS2, oddily)
@@ -2392,3 +2388,183 @@ Save Screenshot	Uložiť snímku obrazovky
 Save Recording	Uložiť nahrávku
 The screenshot could not be copied to the clipboard.	Snímku obrazovky sa nepodarilo skopírovať do schránky.
 The file could not be moved to the Trash.	Súbor sa nepodarilo presunúť do koša.
+lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux nič nevykoná, kým nebude konfigurácia opravená (/etc/lux/lux.conf). Skontrolujte ju: lux config check
+Usage: lux config [check|show|edit|engine]	Použitie: lux config [check|show|edit|engine]
+check or edit /etc/lux/lux.conf	kontrola alebo úprava /etc/lux/lux.conf
+reflector is not installed (lux install reflector)	reflector nie je nainštalovaný (lux install reflector)
+New version of %s from an update	Nová verzia %s z aktualizácie
+[u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] použiť novú verziu  [k] ponechať svoju  [e] upraviť svoju  [s] preskočiť: 
+Using the new version (yours is saved as %s)	Použitá nová verzia (vaša je uložená ako %s)
+Kept your version	Vaša verzia zostala
+Saved configuration of a removed package: %s	Uložená konfigurácia odstráneného balíka: %s
+[d] delete it  [r] restore it as %s  [s] skip: 	[d] zmazať  [r] obnoviť ako %s  [s] preskočiť: 
+Deleted	Zmazané
+Restored	Obnovené
+Package manager configuration OK	Konfigurácia správcu balíkov je v poriadku
+The package manager configuration has an error - run: lux config check	Konfigurácia správcu balíkov obsahuje chybu – spustite: lux config check
+Old package manager files are cleaned up after the next restart	Staré súbory správcu balíkov sa upracú po ďalšom reštarte
+The package manager configuration has an error: %s	Konfigurácia správcu balíkov obsahuje chybu: %s
+Fix it and check it with: lux config check	Opravte ju a skontrolujte: lux config check
+The package manager configuration has an error. Check it with: lux config check	Konfigurácia správcu balíkov obsahuje chybu. Skontrolujte ju: lux config check
+Removed %d old package files from the cache (%s freed)	Z cache odstránených %d starých súborov balíkov (uvoľnené %s)
+The package cache is already clean	Cache balíkov už je čistá
+The package manager uses /etc/lux and /var/lib/lux	Správca balíkov používa /etc/lux a /var/lib/lux
+The package manager configuration of the live system is broken.	Konfigurácia správcu balíkov v živom systéme je poškodená.
+Another update check is still running. Try again later.	Ešte beží iná kontrola aktualizácií. Skúste to neskôr.
+The package lists could not be refreshed. Check your internet connection and try again.	Zoznamy balíkov sa nepodarilo obnoviť. Skontrolujte pripojenie na internet a skúste to znova.
+Would restore %d files (%d unchanged or newer kept).	Obnovilo by sa %d súborov (%d bez zmeny alebo novších zostane).
+Restored %d files from %s (%d unchanged or newer kept).	Obnovených %d súborov zo stavu %s (%d bez zmeny alebo novších zostalo).
+Lux Guard: not running	Lux Guard: nebeží
+Lux Guard: active	Lux Guard: aktívny
+Usage: luxos-guard scan FILE...	Použitie: luxos-guard scan SÚBOR...
+Usage: luxos-guard allow FILE	Použitie: luxos-guard allow SÚBOR
+Lux Guard is not running.	Lux Guard nebeží.
+Allowed: %s	Povolené: %s
+No watched files.	Žiadne strážené súbory.
+allowed	povolené
+No snapshots.	Žiadne snímky.
+No snapshot that old.	Taký starý snímok neexistuje.
+Run restore as the user whose files you restore, not root.	Obnovu spustite ako používateľ, ktorého súbory obnovujete, nie ako root.
+Only files in your home folder can be restored.	Obnoviť možno iba súbory vo vašom domovskom priečinku.
+Snapshots are made by the system (root).	Snímky vytvára systém (root).
+protection against harmful programs from downloads, attachments and USB drives	ochrana pred škodlivými programami zo stiahnutých súborov, príloh a USB diskov
+protection and snapshot status	stav ochrany a snímok
+check a file	skontrolovať súbor
+allow a risky file (like Run Anyway)	povoliť rizikový súbor (ako Napriek tomu spustiť)
+watched files and recent decisions	strážené súbory a posledné rozhodnutia
+times of /home snapshots	časy snímok /home
+restore files from a snapshot (without --overwrite only missing files)	obnoviť súbory zo snímky (bez --overwrite iba chýbajúce)
+CRITICAL - blocked outside the sandbox	KRITICKÝ – mimo sandboxu zablokovaný
+RISKY - asks before running	RIZIKOVÝ – pred spustením sa opýta
+Watched files: %d (critical: %d)	Strážené súbory: %d (kritické: %d)
+Warning: the Lux Guard session helper is not running - risky programs are blocked without asking.	Upozornenie: pomocník Lux Guard v relácii nebeží – rizikové programy sa blokujú bez opýtania.
+Snapshots of /home: %d, newest %s	Snímky /home: %d, najnovšia %s
+Snapshots of /home: none yet	Snímky /home: zatiaľ žiadne
+Snapshots of /home: not available (needs btrfs)	Snímky /home: nie sú k dispozícii (vyžadujú btrfs)
+This file belongs to another user.	Tento súbor patrí inému používateľovi.
+Recent decisions:	Posledné rozhodnutia:
+Unknown time: %s	Neznámy čas: %s
+%s is not in the snapshot from %s.	%s nie je v snímke z %s.
+Removable media: %s	Vymeniteľné médiá: %s
+Not a program or script - Lux Guard does not check it.	Nie je to program ani skript – Lux Guard ho nekontroluje.
+program	program
+script	skript
+launcher	spúšťač
+Java program	program v Jave
+Windows program	program pre Windows
+Type: %s	Typ: %s
+No dangerous behaviour found.	Nebezpečné správanie sa nenašlo.
+This file is critical - it can only be run in the sandbox: luxos-sandbox run %s	Tento súbor je kritický – dá sa spustiť iba v sandboxe: luxos-sandbox run %s
+Dangerous: %s	Nebezpečné: %s
+Notes: %s	Poznámky: %s
+Origin: %s	Pôvod: %s
+Lux Guard: not from outside this computer, not watched	Lux Guard: neprišiel zvonku, nestráži sa
+Lux Guard: %s	Lux Guard: %s
+Lux Guard: dangerous file	Lux Guard: nebezpečný súbor
+It will not run outside the sandbox.	Mimo sandboxu sa nespustí.
+Lux Guard blocked a dangerous program	Lux Guard zablokoval nebezpečný program
+Run a program from outside this computer?	Spustiť program, ktorý prišiel zvonku?
+Watched files	Strážené súbory
+Recent decisions	Posledné rozhodnutia
+Restore files	Obnoviť súbory
+found	nájdený
+blocked	zablokovaný
+not run	nespustený
+run in sandbox	spustený v sandboxe
+moved to trash	presunutý do koša
+not run (no session)	nespustený (bez relácie)
+Files changed since then (for example encrypted by ransomware) are replaced by the saved version. Files created later are kept.	Súbory zmenené odvtedy (napr. zašifrované ransomvérom) sa nahradia uloženou verziou. Neskôr vytvorené súbory zostanú.
+Restore	Obnoviť
+Restoring files…	Obnovujem súbory…
+Don't Run	Nespúšťať
+Checks programs from downloads, e-mail attachments and USB drives before they run. Dangerous ones run only in the sandbox.	Kontroluje programy zo stiahnutých súborov, príloh e-mailov a USB diskov pred spustením. Nebezpečné pobežia iba v sandboxe.
+Active	Aktívny
+Not running	Nebeží
+“%s” (%s) – %s.	„%s“ (%s) – %s.
+It cannot run outside the sandbox. In the sandbox it cannot see or delete your files.	Mimo sandboxu sa spustiť nemôže. V sandboxe nevidí vaše súbory a nemôže ich vymazať.
+Lux Guard does not know this program. Programs from unknown sources can delete or steal your files. Run it only if you trust where it came from.	Lux Guard tento program nepozná. Programy z neznámych zdrojov môžu vymazať alebo ukradnúť vaše súbory. Spustite ho, iba ak dôverujete jeho pôvodu.
+Run in Sandbox starts it in an isolated system without access to your files.	Spustiť v sandboxe ho spustí v oddelenom systéme bez prístupu k vašim súborom.
+Move to Trash	Presunúť do koša
+Run in Sandbox	Spustiť v sandboxe
+Run Anyway	Napriek tomu spustiť
+No programs from outside this computer yet.	Zatiaľ žiadne programy zvonku.
+Nothing yet.	Zatiaľ nič.
+Snapshots need the btrfs file system (standard LuxOS installation).	Snímky vyžadujú súborový systém btrfs (bežná inštalácia LuxOS).
+Restore all files to %s?	Obnoviť všetky súbory do stavu %s?
+This program:	Tento program:
+Allowed	Povolené
+No snapshots yet. Lux Guard saves your home folder every hour.	Zatiaľ žiadne snímky. Lux Guard ukladá váš domovský priečinok každú hodinu.
+Lux Guard saves your home folder every hour (kept 1 day, then one per day for 7 days). Programs cannot change or delete these copies.	Lux Guard ukladá váš domovský priečinok každú hodinu (uchováva 1 deň, potom jednu denne 7 dní). Programy tieto kópie nemôžu zmeniť ani vymazať.
+Critical	Kritický
+Risky	Rizikový
+Show Files	Zobraziť súbory
+Restore Deleted	Obnoviť vymazané
+Restore All…	Obnoviť všetko…
+Sandbox is not installed	Sandbox nie je nainštalovaný
+Install the luxos-sandbox package.	Nainštalujte balík luxos-sandbox.
+Create the sandbox first	Najprv vytvorte sandbox
+The Sandbox window opens. Click Create, then try the program again.	Otvorí sa okno Sandbox. Kliknite na Vytvoriť a potom program skúste znova.
+Moved to Trash	Presunuté do koša
+Could not move to Trash	Presun do koša zlyhal
+Sandbox	Sandbox
+deletes your files, your home folder or the whole system	vymaže vaše súbory, domovský priečinok alebo celý systém
+removes the bootloader, kernels or core system packages	odstráni zavádzač, jadrá alebo základné balíky systému
+formats, wipes or overwrites a disk	naformátuje, vymaže alebo prepíše disk
+freezes the computer (fork bomb)	zahltí a zamrazí počítač (fork bomba)
+breaks permissions of the whole system or a system folder	pokazí oprávnenia celého systému alebo systémového priečinka
+crashes or instantly restarts the computer	zhodí alebo okamžite reštartuje počítač
+changes sudo, polkit or login (PAM) security settings	mení bezpečnostné nastavenia sudo, polkit alebo prihlásenia (PAM)
+tries to switch off Lux Guard or delete its backups	snaží sa vypnúť Lux Guard alebo vymazať jeho zálohy
+downloads code from the internet and runs it immediately without any check	stiahne kód z internetu a hneď ho bez kontroly spustí
+runs hidden (encoded) code	spúšťa skrytý (zakódovaný) kód
+encrypts your files (ransomware behaviour)	šifruje vaše súbory (správanie ransomvéru)
+changes user accounts or passwords	mení používateľské účty alebo heslá
+disables package signature checks	vypína kontrolu podpisov balíkov
+feeds a password to sudo or su	odovzdáva heslo programu sudo alebo su
+downloads more code from the internet and runs it	sťahuje z internetu ďalší kód a spúšťa ho
+asks for administrator rights	žiada o práva správcu
+adds a program to startup	pridáva program do automatického spúšťania
+downloaded from the internet	stiahnuté z internetu
+an e-mail or web attachment	príloha e-mailu alebo webu
+from a USB drive or memory card	z USB disku alebo pamäťovej karty
+from the sandbox shared folder	zo zdieľaného priečinka sandboxu
+a copy of a file from outside this computer	kópia súboru, ktorý prišiel zvonku
+created by a program from outside this computer	vytvorené programom, ktorý prišiel zvonku
+from outside this computer	zvonku
+Sign in to the network	Prihlásenie do siete
+This network requires you to sign in before you can use the internet.	Táto sieť vyžaduje prihlásenie, než budete môcť používať internet.
+Connected to the internet	Pripojené na internet
+You are signed in to the network.	Ste prihlásení do siete.
+Step after the update failed:	Krok po aktualizácii zlyhal:
+%d updates	Aktualizácie: %d
+1 update	1 aktualizácia
+Updating your computer…	Aktualizujem počítač…
+You can keep working. Some apps may need to be restarted afterwards.	Môžete ďalej pracovať. Niektoré aplikácie bude potom potrebné znova spustiť.
+Preparing…	Pripravujem…
+Your computer is up to date	Počítač je aktuálny
+All updates were installed.	Všetky aktualizácie boli nainštalované.
+Restart your computer to finish the update.	Aktualizáciu dokončíte reštartom počítača.
+Updated	Aktualizované
+The update was cancelled	Aktualizácia bola zrušená
+The update could not be finished	Aktualizáciu sa nepodarilo dokončiť
+Check Again	Skontrolovať znova
+Could not check for updates	Aktualizácie sa nepodarilo skontrolovať
+1 update available	Dostupná 1 aktualizácia
+Updates bring new features, fixes and security improvements.	Aktualizácie prinášajú novinky, opravy a lepšie zabezpečenie.
+The time changes tonight	Dnes v noci sa mení čas
+Summer time starts tonight	Dnes v noci začína letný čas
+Winter time starts tonight	Dnes v noci začína zimný čas
+Clocks go back from %s to %s. Your computer changes the time automatically.	Hodiny sa posunú späť z %s na %s. Počítač zmení čas sám.
+Clocks go forward from %s to %s. Your computer changes the time automatically.	Hodiny sa posunú dopredu z %s na %s. Počítač zmení čas sám.
+The time has changed	Čas sa zmenil
+Summer time has started	Začal letný čas
+Winter time has started	Začal zimný čas
+Clocks went back from %s to %s.	Hodiny sa posunuli späť z %s na %s.
+Clocks went forward from %s to %s.	Hodiny sa posunuli dopredu z %s na %s.
+Turn Off	Vypnúť
+Notify about summer and winter time	Upozorňovať na letný a zimný čas
+In the evening before the clocks change and in the morning after.	Večer pred zmenou času a ráno po nej.
+Brightness	Jas
+Lower the screen to 60 Hz	Znížiť obrazovku na 60 Hz
+A little more battery on 90-165 Hz screens. The screen goes dark for a moment when Battery Saver turns on or off.	O niečo dlhšia výdrž pri obrazovkách 90–165 Hz. Pri zapnutí a vypnutí Šetriča batérie obrazovka na okamih stmavne.
+Longer battery life: slower processor without turbo, slightly lower brightness, no animations, idle devices sleep and background tasks pause.	Dlhšia výdrž batérie: pomalší procesor bez turba, o niečo nižší jas, bez animácií, nepoužívané zariadenia sa uspia a úlohy na pozadí sa pozastavia.

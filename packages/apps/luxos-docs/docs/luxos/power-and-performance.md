@@ -17,14 +17,15 @@ What it does:
 - State file `~/.config/luxos/datasaver` (exists = on).
 - Marks every active NetworkManager connection as **metered** (`nmcli device modify <dev>
   connection.metered yes`), so apps that honour metered connections limit background downloads.
-- Networks connected later are marked too: `luxos-daemon` watches NetworkManager and runs
+- Networks connected later are marked too: `luxos-hub` watches NetworkManager and runs
   `luxos-datasaver reapply`; `luxos-session` also reapplies it at login.
 - **LuxOS Care** does not update automatically on a metered connection (reason shown: "The connection
   is metered (Data Saver)").
 - **LuxOS Store** shows "Data Saver is on - updates are not checked automatically."
 - `lux` still downloads when you run it yourself (passes `--datasaver` to the backend, which only
   reminds you of the download size before asking).
-- System background downloads `reflector.service` (mirror list) and `archlinux-keyring-wkd-sync.service`
+- System background downloads `reflector.service` (mirror list `/etc/lux/mirrorlist`, converted by
+  the `luxos-tweaks` drop-in) and `archlinux-keyring-wkd-sync.service`
   are skipped on any metered connection (Data Saver, or a phone hotspot NetworkManager guesses as
   metered): drop-in `ExecCondition=/usr/lib/luxos/luxos-unmetered` (package `luxos-tweaks`). They run
   again at the next timer elapse on an unmetered connection.
@@ -43,7 +44,9 @@ luxos-powersaver on|off|toggle|status
 - State file `~/.config/luxos/powersaver`; original values in `~/.config/luxos/powersaver.saved`.
 - On (like macOS Low Power Mode), session part:
   - power-profiles-daemon profile **power-saver** (EPP "power", platform_profile low-power);
-  - built-in display (eDP/LVDS/DSI) above 60 Hz is switched to ~60 Hz (also after monitor changes);
+  - only when `~/.config/luxos/powersaver-60hz` exists (Battery & Power, off by default - the mode
+    change blanks the screen for a moment): built-in display (eDP/LVDS/DSI) above 60 Hz is switched
+    to ~60 Hz (also after monitor changes);
   - backlight dimmed by 20 % (not below 40 %, only when above 40 %);
   - GTK animations off (xsettings `/Gtk/EnableAnimations`), no Dock magnification.
 - System part `luxos-powersaver.service` (root, started without a password by polkit rule
@@ -76,10 +79,10 @@ automatically (marker `$XDG_RUNTIME_DIR/luxos-powersaver-auto-on`).
 
 Battery & Power › Screen and sleep › *Stay awake while music or video is playing* (default on; off =
 `~/.config/luxos/sleep-while-playing` exists). xfce4-power-manager handles the lid (it holds logind's
-`handle-lid-switch` inhibitor), so `luxos-daemon` watches MPRIS players over D-Bus (no polling) and
+`handle-lid-switch` inhibitor), so `luxos-hub` watches MPRIS players over D-Bus (no polling) and
 while something plays temporarily sets xfce4-power-manager's lid action to *Turn off the screen* (if it
 was Sleep/Hibernate) and sleep-on-inactivity to *Never*. The originals are in
-`~/.config/luxos/sleep-override` (restored after 30 s without playback, and at daemon start after a
+`~/.config/luxos/sleep-override` (restored after 30 s without playback, and at luxos-hub start after a
 crash). If the lid was closed while playing, the computer then goes to sleep (via
 xfce4-power-manager, which locks the screen). Battery & Power edits the originals while the override
 is active.
@@ -100,11 +103,11 @@ earlyoom -m 4,2 -s 8,4 -r 0 -n --avoid "<protected>" --prefer "<preferred>"
 - When free RAM < 4 % **and** free swap (zram) < 8 %, the largest process gets `SIGTERM`; below 2 % / 4 %
   it gets `SIGKILL`.
 - Protected (`--avoid`): Xorg/Xwayland, lightdm, systemd*, xfce4-session, xfwm4, xfce4-panel,
-  xfdesktop, xfsettingsd, plank, luxos-daemon, luxos-menubar, luxos-greeter, PipeWire, WirePlumber,
+  xfdesktop, xfsettingsd, plank, luxos-hub, luxos-menubar, luxos-greeter, PipeWire, WirePlumber,
   NetworkManager, wpa_supplicant, D-Bus, polkitd, udisksd, sshd, earlyoom.
 - Preferred victims (`--prefer`): browser tabs/content processes, chromium/chrome, electron, code,
   node, java, qemu-system-x86.
-- `luxos-daemon` shows a critical notification **"Memory is running low – “<app>” used too much memory
+- `luxos-hub` shows a critical notification **"Memory is running low – “<app>” used too much memory
   and was closed so the computer would not freeze."**
 
 Related cgroup limits:
@@ -155,7 +158,20 @@ udev rule `60-luxos-ioschedulers.rules`: NVMe → `none`, SSD/eMMC → `mq-deadl
 
 ## Kernel, file system, builds
 
-- The installer installs the **linux-zen** kernel.
+- The kernel is **linux-luxos** (since LuxOS 0.9.7): vanilla stable Linux from kernel.org (signature
+  checked), Arch Linux's configuration as the base (every driver as a module – any hardware works
+  out of the box) plus LuxOS settings (`recipe/config-luxos`: BBR TCP congestion control, `NR_CPUS=512`
+  instead of 8192, transparent huge pages only on request). No out-of-tree patches.
+- Built and released automatically by GitHub Actions (<https://github.com/luxopes/luxos-kernel>): every
+  6 hours it checks kernel.org, builds the chosen version, boots it in QEMU and loads ~50 typical
+  drivers (storage, USB, graphics, Wi-Fi, Bluetooth, sound) before publishing. Version policy: newest
+  stable series once it has at least 3 point releases (e.g. 7.3.3), until then the newest point
+  release of the current series; never a release candidate, never an older series.
+- The LuxOS repository picks a release up only after checking its SHA256SUMS and build provenance
+  attestation (`scripts/fetch-kernel.sh`), then signs it with the LuxOS key.
+- Headers for DKMS drivers (NVIDIA): `linux-luxos-headers` (installed together with the driver).
+- Older installs used `linux-zen`; LuxOS Care switches them automatically (see
+  [Care and updates](care-updates.md), "Switch to the LuxOS kernel").
 - Btrfs with `compress=zstd:1,noatime` (subvolumes `@`, `@home`, `@log`, `@cache`) – see
   [Installer](installer.md).
 - `/etc/makepkg.conf.d/luxos.conf`: `MAKEFLAGS="-j$(nproc)"`, multithreaded zstd, LTO – faster AUR
@@ -164,7 +180,7 @@ udev rule `60-luxos-ioschedulers.rules`: NVMe → `none`, SSD/eMMC → `mq-deadl
 ## Services enabled by the installer
 
 From `/usr/lib/luxos/services`: NetworkManager, lightdm, bluetooth, cups.socket, avahi-daemon,
-power-profiles-daemon, systemd-timesyncd, earlyoom, fstrim.timer, paccache.timer, reflector.timer.
+power-profiles-daemon, systemd-timesyncd, earlyoom, fstrim.timer, reflector.timer (writes `/etc/lux/mirrorlist`; the package cache is cleaned by LuxOS Care, not `paccache.timer`).
 
 ## NVIDIA runtime power management
 

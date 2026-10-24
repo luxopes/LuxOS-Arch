@@ -26,6 +26,7 @@ translations) and the light/dark mode.
 | Software Update | `luxos-update` | updates ([care-updates.md](care-updates.md)) |
 | LuxOS Store | `luxos-store` | install apps ([store.md](store.md)) |
 | Safe, Sandbox | `luxos-safe`, `luxos-sandbox` | [safe.md](safe.md), [sandbox.md](sandbox.md) |
+| Lux Guard | `luxos-guard-gui` | watched downloaded programs, recent decisions, restore files from snapshots ([guard.md](guard.md)) |
 | Settings apps | `luxos-settings`, `luxos-display-settings`, … | [settings-apps.md](settings-apps.md) |
 
 Standard apps that are installed by default: Firefox, Files (Thunar), Terminal (xfce4-terminal with
@@ -104,8 +105,8 @@ Click the clock in the top bar (`luxos-calendar-toggle`), or run `luxos-calendar
   Supported: VEVENT with SUMMARY, DTSTART/DTEND/DURATION, time zones, RRULE (DAILY, WEEKLY,
   MONTHLY, YEARLY with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH), EXDATE, RECURRENCE-ID,
   COLOR, VALARM. Unknown properties are kept unchanged.
-- Reminders are sent as desktop notifications by the calendar running inside `luxos-daemon` (or
-  `luxos-calendar --daemon`).
+- Reminders are sent as desktop notifications by the calendar running inside `luxos-hub` (or
+  `luxos-calendar --background`).
 
 ## Camera
 

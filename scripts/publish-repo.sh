@@ -6,14 +6,14 @@
 #                                      z aktualniho vydani na serveru (po ./build.sh apps)
 #
 # Na serveru: /srv/luxos-repo/releases/<cas>/{luxos,luxos-apps}/x86_64, odkaz current
-# ukazuje na posledni vydani (Caddy: https://lsl.lux-ai.cz/luxos/). Prepnuti je
+# ukazuje na posledni vydani (Caddy: https://luxos.lux-ai.cz/repo/). Prepnuti je
 # atomicke a ponechavaji se 3 posledni vydani pro pripadny navrat.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
 HOST=${LUXOS_REPO_HOST:-root@185.183.156.25}
 BASE=${LUXOS_REPO_DIR:-/srv/luxos-repo}
-URL=${LUXOS_REPO_URL:-https://lsl.lux-ai.cz/luxos}
+URL=${LUXOS_REPO_URL:-https://luxos.lux-ai.cz/repo}
 REPO=out/repo
 KEEP=3
 apps_only=0
@@ -78,12 +78,15 @@ Last update: $(date -u '+%Y-%m-%d %H:%M UTC').</p>
 <table>$(luxlist)</table>
 <h2>System <small>[luxos]</small></h2>
 <table>$(pkglist luxos)</table>
-<h2>pacman.conf</h2>
-<pre>[luxos]
-Server = $URL/\$repo/\$arch
+<h2>Repositories</h2>
+<p>LuxOS has both repositories set up already in <code>/etc/lux/lux.conf</code>. To add them again
+(for example after editing the file), put this into <code>/etc/lux/conf.d/luxos.conf</code> and run
+<code>lux config check</code>:</p>
+<pre>repo luxos
+    server  $URL/\$repo/\$arch
 
-[luxos-apps]
-Server = $URL/\$repo/\$arch</pre>
+repo luxos-apps
+    server  $URL/\$repo/\$arch</pre>
 <p>Signing key: <a href="luxos.gpg">luxos.gpg</a> (package <code>luxos-keyring</code>).</p>
 </body></html>
 EOF

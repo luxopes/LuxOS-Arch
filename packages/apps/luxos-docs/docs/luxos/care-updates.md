@@ -42,7 +42,8 @@ The app switches mode through `pkexec /usr/lib/luxos/care/luxos-care-helper set-
 ## How an update is done
 
 1. If another package manager is running → postponed (`busy`). A stale `db.lck` is removed.
-2. `checkupdates` lists pending updates.
+2. `lux_alpm.py check-updates` lists pending updates (refresh into a temporary database copy,
+   the system database is not touched).
 3. `archlinux-keyring` / `luxos-keyring` are updated first.
 4. Everything is downloaded (`-Syuw`); download is safe to interrupt (shutdown stops it).
 5. Installation from the cache (`-Su`) under `systemd-inhibit` (blocks shutdown, sleep and lid
@@ -51,7 +52,8 @@ The app switches mode through `pkexec /usr/lib/luxos/care/luxos-care-helper set-
 7. Old cache cleaned, `.pacnew` files recorded, reboot flagged if the kernel changed, then a
    problem check runs.
 
-Updates go through `lux` (libalpm) when available, otherwise the internal pacman. Network errors are
+Updates go through `lux` (libalpm) when available, otherwise the internal tool `lux-engine`.
+The log of all transactions is `/var/log/lux.log`, the lock `/var/lib/lux/db.lck`. Network errors are
 retried within one run (after 20 s and 90 s).
 
 ## Software Update app
@@ -99,9 +101,9 @@ Useful one-liners: `systemctl start luxos-care-update-now.service` (needs wheel)
 
 ## Previous kernel fallback
 
-- pacman hook `10-luxos-care-kernel-pre.hook`: when the kernel package (`linux-zen` by default,
-  `KERNEL=` in care.conf or `/etc/luxos/esp.conf`) is replaced, the version that last booted
-  successfully is saved.
+- libalpm hook `10-luxos-care-kernel-pre.hook`: when the kernel package (`KERNEL=` in care.conf or
+  `/etc/luxos/esp.conf`: `linux-luxos`; `linux-zen` on older installs until they switch) is replaced,
+  the version that last booted successfully is saved.
 - `95-luxos-care-kernel-post.hook`: it is restored as a boot entry **"LuxOS (previous kernel)"**
   (systemd-boot entry, or `/etc/grub.d/11_luxos_previous` with files in `/boot/luxos-prev`).
 - A new kernel gets 3 boot attempts: systemd-boot boot counting (`+3` entry) or GRUB variable
@@ -111,6 +113,26 @@ Useful one-liners: `systemctl start luxos-care-update-now.service` (needs wheel)
 - Automatic fallback works with GRUB and with a LuxOS-owned systemd-boot; with a shared ESP owned by
   another system the user picks "LuxOS (previous kernel)" in the boot menu manually.
 - If the boot partition is full the entry cannot be prepared ("The boot partition is full.").
+
+
+## Switch to the LuxOS kernel
+
+Installs from before LuxOS 0.9.7 run `linux-zen`. After an update (`lux update` runs
+`/usr/lib/lux/after-update.d/50-luxos-kernel`, LuxOS Care after its automatic update) LuxOS Care
+switches them to `linux-luxos` (`luxos-care kernel-switch`, root):
+
+1. installs `linux-luxos` (and `linux-luxos-headers` when `linux-zen-headers` was installed for DKMS
+   drivers such as NVIDIA);
+2. checks that the initramfs exists and every DKMS module is built for the new kernel – otherwise it
+   stops and the system stays on `linux-zen` unchanged (state `kernel_switch_error` in
+   `luxos-care status --json`; it tries again after the next update);
+3. points the boot entries (`linux`/`initrd` lines, safe mode entry, shared ESP copy) at
+   `linux-luxos` and writes `KERNEL=linux-luxos` to `/etc/luxos/care.conf`;
+4. removes `linux-zen`; the kernel pre hook keeps it (modules, DKMS modules and the initramfs it
+   booted with) as **"LuxOS (previous kernel)"**, and the new kernel gets 3 boot attempts – if it does
+   not start, the boot loader goes back to `linux-zen` by itself.
+
+A restart finishes the switch ("Restart to finish the kernel update").
 
 ## Self-repair
 
@@ -130,15 +152,15 @@ update and at boot). Detected serious problems:
 In Carefree mode built-in rules run at most once per day per problem. Only actions from a fixed
 catalog are ever executed: remove stale lock, finish interrupted upgrade, refresh signing keys,
 rebuild initramfs (`mkinitcpio -P`), `dkms autoinstall`, reinstall a package, restart a failed unit,
-clean cache (paccache + journal vacuum to 200 MB), retry the new kernel, use the previous kernel.
-For unknown serious problems the session part (in `luxos-daemon`) sends a redacted diagnosis to
+clean cache (`lux_alpm.py clean` + journal vacuum to 200 MB), retry the new kernel, use the previous kernel.
+For unknown serious problems the session part (in `luxos-hub`) sends a redacted diagnosis to
 LuxAI Flash with the user's LuxAI account; the AI may only pick the number of one of the prepared
 options, root re-validates it, max 3 AI actions per day. Without a LuxAI account the user gets a
 notification "Sign in to LuxAI to let LuxOS fix unknown problems."
 
 ## Notifications
 
-Shown by `luxos-daemon` in the user session: "LuxOS was updated", "Restart to finish the kernel
+Shown by `luxos-hub` in the user session: "LuxOS was updated", "Restart to finish the kernel
 update" (Restart / Details), "Updates are available" (Classic), "Updates could not be installed",
 "Update postponed", "LuxOS fixed a problem", "LuxOS found a problem". Details opens Software Update.
 
@@ -147,3 +169,15 @@ update" (Restart / Details), "Updates are available" (Classic), "Updates could n
 Prefer Classic mode. To stop the timers completely:
 `sudo systemctl disable --now luxos-care-update.timer luxos-care-check.timer` (and
 `luxos-care-boot.service` disables boot confirmation). The package re-enables the units on upgrade.
+
+## Processor timer (TSC) false alarm
+
+Some laptops (for example with AMD Ryzen 5000) mark the processor timer (TSC) as unstable at
+boot ("Marking clocksource tsc unstable due to frequency skew") even though the CPU has an
+invariant TSC (`constant_tsc` + `nonstop_tsc`). The kernel then reads time from the slow HPET,
+which makes everything that asks for the time often a little slower. After a successful boot
+`luxos-care boot-check` detects this case and adds `tsc=nowatchdog` once to the LuxOS boot
+entries (systemd-boot `options` lines of `luxos*.conf`, or `GRUB_CMDLINE_LINUX_DEFAULT` +
+`grub-mkconfig`). It applies from the next boot; the change is logged in the Care history
+(`tsc_fix`). Nothing changes if the parameter `tsc=` is already set or the alarm did not happen.
+To undo it, remove `tsc=nowatchdog` from the entry and add `tsc=unstable` there instead (Care then leaves it alone).

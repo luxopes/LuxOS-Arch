@@ -1,4 +1,4 @@
-"""LuxOS Care - cast v relaci uzivatele (bezi uvnitr luxos-daemon, zadny dalsi proces).
+"""LuxOS Care - cast v relaci uzivatele (bezi uvnitr luxos-hub, zadny dalsi proces).
 
 - hlida /var/lib/luxos-care (udalost souboru, zadne dotazovani) a ukazuje upozorneni
   ("LuxOS byl aktualizovan", "Restartujte pro dokonceni aktualizace jadra", "LuxOS opravil problem"),
@@ -32,7 +32,7 @@ _state = {"bus": None, "sys": None, "actions": {}, "asking": False, "monitor": N
 
 
 def log(msg):
-    print(f"luxos-daemon: care: {msg}", file=sys.stderr, flush=True)
+    print(f"luxos-hub: care: {msg}", file=sys.stderr, flush=True)
 
 
 def read_json(name, default):
@@ -121,7 +121,7 @@ def notify(title, body, actions=()):
             _state["actions"][b.call_finish(res).unpack()[0]] = True
         except GLib.Error as e:
             log(f"notify: {e.message}")
-    # Asynchronne: zaseknuty server upozorneni nesmi blokovat luxos-daemon
+    # Asynchronne: zaseknuty server upozorneni nesmi blokovat luxos-hub
     bus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
              "org.freedesktop.Notifications", "Notify",
              GLib.Variant("(susssasa{sv}i)", ("LuxOS", 0, "system-software-update", title, body, acts,
@@ -302,7 +302,7 @@ def on_change(*_a):
 
 
 def subscribe():
-    """Volano z luxos-daemon pri startu relace."""
+    """Volano z luxos-hub pri startu relace."""
     try:
         _state["bus"] = Gio.bus_get_sync(Gio.BusType.SESSION)
         _state["bus"].signal_subscribe("org.freedesktop.Notifications", "org.freedesktop.Notifications",
@@ -334,3 +334,34 @@ def subscribe():
         log(f"monitor: {e.message}")
     # Po prihlaseni: co se stalo pred chvili (napr. oprava pri startu)
     GLib.timeout_add_seconds(20, on_change)
+
+
+# ---- pomocny program pro luxos-hub v LSL -------------------------------------------------------------
+def ask_main(request_id):
+    """`luxos_care_session.py ask <request_id>`: dotaz na LuxAI Flash pro cekajici problem a spusteni
+    zvolene opravy; vypise JSON {"option": cislo nebo null, "info": duvod, "started": bool}.
+    Hub v LSL ho spousti jen pro tuto chvili (LSL nema TLS), token uzivatele zustava v tomto procesu."""
+    out = {"option": None, "info": "unknown_request", "started": False}
+    if ID_RE.match(request_id):
+        try:
+            _state["sys"] = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+        except GLib.Error as e:
+            log(f"system bus: {e.message}")
+        st = read_json("state.json", {})
+        for p in st.get("problems", []):
+            req = p.get("ai") or {}
+            if req.get("request_id") == request_id and req.get("status") == "pending":
+                n, info = ask_ai(p)
+                out = {"option": n, "info": info, "started": False}
+                if n is not None and _state["sys"] is not None:
+                    out["started"] = start_apply(request_id, n)
+                break
+    print(json.dumps(out), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "ask":
+        sys.exit(ask_main(sys.argv[2]))
+    print(__doc__)
+    sys.exit(2)
