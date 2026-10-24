@@ -115,6 +115,22 @@ class Drivers(unittest.TestCase):
         self.assertEqual(lp.driver_package("Hewlett-Packard"), "hplip")
         self.assertEqual(lp.driver_package("Canon"), "gutenprint")
 
+    def test_samsung_spl(self):
+        """Samsung Xpress M2026: v repozitarich nic (SPL, zadny obecny jazyk) -> ovladac z AUR, PPD rady."""
+        did = "MFG:Samsung;CMD:SPL,FWV,PIC,BDN,EXT;MDL:M2020 Series;CLS:PRINTER;"
+        self.assertIsNone(lp.pick_ppd(self.models, did))
+        self.assertIsNone(lp.generic_ppd(did))
+        self.assertEqual(lp.aur_driver(did), "samsung-unified-driver-printer")
+        self.assertIsNone(lp.aur_driver("MFG:HP;MDL:LaserJet;"))
+        uld = lp.parse_lpinfo('Model: name = uld-samsung/Samsung_M2020_Series.ppd\n'
+                              '        natural_language = en\n        make-and-model = Samsung M2020 Series\n'
+                              '        device-id = \n', "Model")
+        self.assertEqual(lp.pick_ppd(uld, did), "uld-samsung/Samsung_M2020_Series.ppd")
+        # model z rady (Xpress M2026) -> PPD cele rady M2020; jina rada ne
+        self.assertEqual(lp.pick_ppd(uld, "MFG:Samsung;MDL:Xpress M2026;CMD:SPL;"),
+                         "uld-samsung/Samsung_M2020_Series.ppd")
+        self.assertIsNone(lp.pick_ppd(uld, "MFG:Samsung;MDL:Xpress M2070;CMD:SPL;"))
+
     def test_usb_serial(self):
         self.assertEqual(lp.usb_serial("usb://HP/LaserJet%201020?serial=AB%2012&interface=1"), "AB 12")
 
@@ -213,3 +229,158 @@ class ScanOptions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HelperAurDriver(unittest.TestCase):
+    """luxos-printing-helper: USB tiskarna s ovladacem jen v AUR -> zadna fronta, upozorneni s balikem."""
+
+    def setUp(self):
+        import importlib.machinery
+        import importlib.util
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        os.environ["LUXOS_PRINTING_NOTIFY_LOG"] = os.path.join(self.tmp, "notify")
+        os.environ["LUXOS_PRINTING_STATE"] = os.path.join(self.tmp, "state.json")
+        os.environ["LUXOS_PRINTING_LOCK"] = os.path.join(self.tmp, "lock")
+        path = os.path.join(HERE, "..", "files", "luxos-printing-helper")
+        loader = importlib.machinery.SourceFileLoader("luxos_printing_helper", path)
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        self.h = importlib.util.module_from_spec(spec)
+        loader.exec_module(self.h)
+        did = "MFG:Samsung;CMD:SPL,FWV,PIC,BDN,EXT;MDL:M2020 Series;CLS:PRINTER;"
+        self.dev = {"key": "usb://Samsung/M2020%20Series?serial=08HV", "uri": "usb://Samsung/M2020%20Series?serial=08HV",
+                    "name": "Samsung M2020 Series", "model": "Samsung M2020 Series", "usb": True, "classic": True,
+                    "device_id": did}
+        h = self.h
+        h.cups_queues = lambda: {}
+        h.cups_default = lambda: None
+        h.usb_printers = lambda: [dict(self.dev)]
+        h.usb_scanners = lambda: {}
+        h.browse = lambda types: ""
+        h.models = lambda: []
+        h.installed = lambda pkg: False
+        h.install_driver = lambda pkg: False
+        h.available = lambda pkg: False          # bez [luxos-drivers] (starsi lux.conf, bez internetu)
+        h.drivers_index = lambda: {}
+        self.cmds = []
+        h.run = lambda cmd, timeout=60: (self.cmds.append(cmd), (0, "", ""))[1]
+
+    def tearDown(self):
+        import shutil
+        for k in ("LUXOS_PRINTING_NOTIFY_LOG", "LUXOS_PRINTING_STATE", "LUXOS_PRINTING_LOCK"):
+            os.environ.pop(k, None)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def notes(self):
+        try:
+            with open(os.environ["LUXOS_PRINTING_NOTIFY_LOG"]) as f:
+                return f.read().splitlines()
+        except OSError:
+            return []
+
+    def test_sync_notifies_aur_driver_once(self):
+        st = self.h.load_state()
+        self.assertEqual(self.h.cmd_sync(st), [])
+        self.assertFalse(any(c[:1] == ["lpadmin"] for c in self.cmds))       # zadna rozbita fronta
+        self.assertEqual(self.notes(), ["aurdriver\tSamsung M2020 Series\tsamsung-unified-driver-printer"])
+        self.h.cmd_sync(st)
+        self.assertEqual(len(self.notes()), 1)                               # stejny den znovu ne
+
+    def test_add_reports_package(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        geteuid = os.geteuid
+        os.geteuid = lambda: 0
+        try:
+            with contextlib.redirect_stdout(out):
+                rc = self.h.main(["add", self.dev["key"]])
+        finally:
+            os.geteuid = geteuid
+        self.assertEqual(rc, 1)
+        import json
+        res = json.loads(out.getvalue())
+        self.assertEqual((res["queue"], res["needs"], res["package"]),
+                         (None, "aurdriver", "samsung-unified-driver-printer"))
+
+
+class VerifiedDrivers(unittest.TestCase):
+    """Overene ovladace z [luxos-drivers]: mapa z PPD (luxos-drivers-index) -> balik."""
+    INDEX = {"format": 1, "printers": [
+        {"mfg": "Samsung", "mdl": "M2020 Series", "package": "samsung-unified-driver-printer"},
+        {"mfg": "Brother", "mdl": "Brother MFC-L2710DW", "package": "brother-mfc-l2710dw"},
+        {"mfg": "Canon", "mdl": "Canon i-SENSYS MF650C Series", "package": "cnrdrvcups-lb"}]}
+
+    def test_exact_model(self):
+        self.assertEqual(lp.verified_driver("MFG:Brother;CMD:PJL;MDL:MFC-L2710DW series;CLS:PRINTER;", self.INDEX),
+                         "brother-mfc-l2710dw")
+
+    def test_compact_model_from_ppd(self):
+        idx = {"format": 1, "printers": [{"mfg": "Brother", "mdl": "MFCL2350DW", "package": "brother-mfc-l2350dw"}]}
+        self.assertEqual(lp.verified_driver("MFG:Brother;MDL:MFC-L2350DW series;", idx), "brother-mfc-l2350dw")
+        self.assertIsNone(lp.verified_driver("MFG:Brother;MDL:MFC-L2350DWX;", idx))
+
+    def test_samsung_family(self):
+        self.assertEqual(lp.verified_driver("MFG:Samsung;MDL:Xpress M2026;", self.INDEX),
+                         "samsung-unified-driver-printer")
+
+    def test_other_maker_same_model_name_no_match(self):
+        self.assertIsNone(lp.verified_driver("MFG:HP;MDL:MFC-L2710DW;", self.INDEX))
+
+    def test_unknown_and_empty(self):
+        self.assertIsNone(lp.verified_driver("MFG:Brother;MDL:HL-9999;", self.INDEX))
+        self.assertIsNone(lp.verified_driver("MFG:Brother;MDL:MFC-L2710DW;", {}))
+        self.assertIsNone(lp.verified_driver("", self.INDEX))
+
+    def test_load_index(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            f.write("not json")
+        self.assertEqual(lp.load_drivers_index(f.name), {})
+        with open(f.name, "w") as g:
+            import json
+            json.dump(self.INDEX, g)
+        self.assertEqual(lp.load_drivers_index(f.name)["printers"][0]["package"], "samsung-unified-driver-printer")
+        os.unlink(f.name)
+        self.assertEqual(lp.load_drivers_index("/nonexistent/x.json"), {})
+
+
+class HelperVerifiedDriver(HelperAurDriver):
+    """S [luxos-drivers]: ovladac se nainstaluje sam a fronta vznikne bez upozorneni na AUR."""
+
+    def setUp(self):
+        super().setUp()
+        h = self.h
+        self.installed_pkgs = set()
+        ppd = 'Model: name = uld-samsung/Samsung_M2020_Series.ppd\n        device-id = MFG:Samsung;MDL:M2020 Series;\n' \
+              '        make-and-model = Samsung M2020 Series\n'
+        h.models = lambda: lp.parse_lpinfo(ppd, "Model") if "samsung-unified-driver-printer" in self.installed_pkgs else []
+        h.installed = lambda pkg: pkg in self.installed_pkgs
+        h.available = lambda pkg: pkg == "samsung-unified-driver-printer"
+        h.drivers_index = lambda: VerifiedDrivers.INDEX
+
+        def install(pkg):
+            self.installed_pkgs.add(pkg)
+            return True
+        h.install_driver = install
+
+    def test_sync_notifies_aur_driver_once(self):
+        st = self.h.load_state()
+        added = self.h.cmd_sync(st)
+        self.assertIn("samsung-unified-driver-printer", self.installed_pkgs)
+        lpadmin = [c for c in self.cmds if c[:1] == ["lpadmin"] and "-p" in c]
+        self.assertEqual(len(lpadmin), 1)
+        self.assertIn("uld-samsung/Samsung_M2020_Series.ppd", lpadmin[0])
+        self.assertFalse(any(n.startswith("aurdriver") for n in self.notes()))
+        self.assertEqual(len(added), 1)
+
+    def test_add_reports_package(self):
+        pass
+
+    def test_not_available_falls_back_to_aur_notice(self):
+        self.h.available = lambda pkg: False
+        st = self.h.load_state()
+        self.assertEqual(self.h.cmd_sync(st), [])
+        self.assertEqual(self.notes(), ["aurdriver\tSamsung M2020 Series\tsamsung-unified-driver-printer"])
+        self.assertNotIn("samsung-unified-driver-printer", self.installed_pkgs)
+

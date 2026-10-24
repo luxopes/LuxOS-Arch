@@ -4,6 +4,52 @@ Verze: `X.Y.Z` – `Y` roste s každým novým ISO, `Z` s opravami chyb. Každá
 Číslo verze je v `packages/luxos-branding/files/version` (os-release, O tomto počítači, fastfetch, název ISO).
 LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z jakého stavu systém vychází.
 
+## 0.9.11 „Polaris“ – 2026-10-24 (beta)
+
+### Nové
+- **LuxAI hledá na webu** (`web_search`, `web_fetch`) ve všech režimech: hledání přes server LuxAI, jinak DuckDuckGo; čtení stránek jen veřejných adres (žádná domácí síť ani localhost, i po přesměrování), max. 2 MB. Obsah z webu je označený jako nedůvěryhodná data; jakmile je v konverzaci, každý příkaz v režimu Agent vyžaduje potvrzení (i v režimu správce) a adresy, které nenapsal uživatel ani nevrátilo hledání, se otevřou jen po potvrzení.
+- LuxAI: vzorce LaTeX se vykreslí (zlomky, sumy, integrály, indexy, řecká písmena), barevné zvýraznění kódu (Python, LSL, Bash, JS, C/C++ a další), kopírování textu (Ctrl+C, tlačítko Kopírovat u odpovědí a bloků kódu).
+- **Manuálové stránky** z dokumentace LuxOS: `man luxos`, `man lux.conf`, `man lsl`, `man 7 lsl`, `man lslc`, `man luxos-sandbox`, `luxos-safe`, `luxos-guard`, `luxos-care`, `luxdrop`.
+- **Historie oznámení** – zvonek v horní liště uchová posledních 100 oznámení (změna času, Kalendář, LuxOS Care…); hlasitost a jas se neukládají.
+- Instalátor: větší sady **Každodenní použití** (VLC a kodeky, KeePassXC, PDF Arranger, Disky, Transmission, písma kompatibilní s Office) a **Programování** (openssh, curl, wget, rsync, clang, cmake, gdb, Go, Rust, Podman, neovim, tmux, ripgrep, fzf, …).
+
+### Opraveno
+- **Jas posouváním na ikoně baterie** – tlačítka ikony a procent v `xfce4-genmon-plugin` neposílala události kolečka dál (oprava 0.9.8 fungovala jen na prázdném okraji). Po aktualizaci je potřeba se jednou odhlásit.
+- **Launchpad** zvýrazňuje aplikaci pod myší, aniž by se mřížka sama posouvala (upravené `rofi`, volba `-hover-no-scroll`); Launchpad už neukazuje sám sebe.
+- **Zamčená a přihlašovací obrazovka** ukazují tapetu plochy uživatele (podle světlého/tmavého režimu) místo střídání jiných tapet; nový výchozí spořič „Tapeta plochy a hodiny“.
+- **Snímky obrazovky** se ukládají do Obrázky › Snímky obrazovky, ne na plochu.
+- Účet LuxAI: silné heslo je zelené (ne červené), na kartě Nový účet chybí zbytečný odkaz „Vytvořit účet“.
+
+## 0.9.10 „Polaris“ – 2026-10-24 (beta)
+
+### Nové
+- **Ověřené ovladače tiskáren a skenerů** – nový podepsaný repozitář `[luxos-drivers]`: ovladače výrobců z AUR (Brother, Canon, Epson, Kyocera, Ricoh, Samsung, Xerox) kontroluje `drivers/luxdrv.py` (povolené zdroje výrobců, instalační skripty, změny proti poslední schválené verzi při každé aktualizaci), sestavují se bez sítě z ověřených souborů. 689 ovladačů, index 4 354 modelů tiskáren a 233 USB ID skenerů. Po připojení tiskárny se ovladač nainstaluje sám (např. Samsung Xpress M2026 → `samsung-unified-driver-printer`), bez hesla. Stávající instalace dostanou repozitář při aktualizaci `lux-engine`.
+- **Komunitní balíčky (AUR) bezpečně** – `lux install` hledá v pořadí: repozitáře LuxOS/Arch → aplikace `.lux` → Flathub → komunita (AUR). Skript balíčku zkontrolují pevná pravidla (všechny soubory balíčku, i instalační skript s libovolným jménem; symbolické odkazy zakázané) a LuxAI Lite; sestaví a nainstaluje se v Sandboxu, do systému jen s `--system` nebo napsáním slova „system“ v terminálu, nikdy nebezpečný skript. LuxAI komunitní balíčky neinstaluje.
+- **Flathub v lux a Lux Store** – např. `lux install zoom`; velikost včetně sdíleného runtime, `lux remove` odebere i aplikace Flatpak (s potvrzením) a nepoužívané runtimy, `lux update` je uklidí také.
+
+### Opraveno
+- **Heslo už nezamyká účet** – místo výchozích 3 chyb / 10 minut zamkne `pam_faillock` jen tempo útoku hrubou silou (20 chyb za 30 s) na 1 minutu; nepovedený otisk prstu ani zavřený dialog zámku tak účet nezamknou. Přihlašovací obrazovka při zámku napíše „Příliš mnoho neúspěšných pokusů…“ místo „Nesprávné heslo“.
+- `lux check`: zámek databáze se uvolňoval příliš brzy.
+
+## 0.9.9 „Polaris“ – 2026-10-24 (beta)
+
+### Nové
+- **Šifrovaný disk nikdy nespadne potichu** (hook `luxos-boot` v `luxos-tweaks`): při špatném hesle hláška „Spatne heslo, zkuste to znovu.“ na úvodní obrazovce i v konzoli, pokusů neomezeně (`systemd-cryptsetup@` se po 3 chybách spustí znovu), na zařízení se při psaní hesla nečeká s limitem. Když se systémový disk neobjeví do 90 s nebo start skončí v nouzovém režimu, uloží se záznam startu na EFI oddíl (`\EFI\LuxOS\boot-failure-*.log`, posledních 5) a vypíše se vysvětlení a co dělat.
+- `lux check` (dostupné aktualizace bez instalace), manuálová stránka `man lux`; poškozený stažený balíček lux sám smaže a stáhne znovu (i v Lux Store).
+- Instalátor přidá ostatní systémy ze sdíleného EFI oddílu (Debian, Ubuntu, Fedora, …) do nabídky při startu a dá LuxOS na první místo v pořadí UEFI.
+- Tiskárny, pro které je ovladač jen u výrobce (AUR, např. Samsung Xpress M2026/SPL): místo nefunkční tiskárny upozornění s tlačítkem „Nainstalovat ovladač“.
+- Skener: kamera už není nabízena jako skener, skener zapnutý později se najde sám (hledání každých 6 s, tlačítko „Hledat znovu“). Otisk prstu: tlačítko „Zkusit znovu“ po neúspěšném snímání.
+
+### Opravy
+- **Instalace vedle jiného systému do existujícího LUKS + LVM** (Debian): chybělo odemčení disku při startu (`rd.luks.name`, `sd-encrypt`) – systém skončil v nouzovém režimu; instalace z konfiguračního souboru se zastavila na kontrole zamčené skupiny LVM; jméno nového svazku se neuložilo (vždy „root“, kolize se svazkem Debianu).
+- Instalátor: ikona oka u všech polí s heslem, větší okno (pole pro heslo šifrování viditelná bez celé obrazovky).
+- Ventoy v běžném režimu („INIT NOT FOUND“): initramfs live ISO bez hooku `kms` (229 → 66 MB), ISO 2,42 → 2,10 GB.
+- Lux Store „Aktualizace se nepodařilo zkontrolovat“: na počítačích se sdíleným EFI odmítal `lux_alpm` kvůli `HookDir` (jen pro transakce), ověření podpisů pod uživatelem (kopie klíčů), nesouhlasná kopie databáze a podpisu (stáhne se načisto).
+- Lux Guard v živém systému z USB neběží (varoval před vlastním instalátorem).
+- Launchpad a Hledání: bez výběru najetím myši – neposouvá se samo a Enter spustí první (nejlepší) shodu.
+- „Internet není k dispozici“ po každém přihlášení: upozornění až po 20 s trvalého výpadku, ne v první minutě.
+- LuxAI 1.0.0-12: agent neohlásí akci bez provedení (jednou se sám dovede k akci), příkazy roota bez `pkexec` (režim správce).
+
 ## 0.9.8 „Polaris“ – 2026-10-24 (beta)
 
 ### Nové
