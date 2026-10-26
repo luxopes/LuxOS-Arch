@@ -3,14 +3,14 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=37
+pkgrel=40
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
 # ("exec format error"); programy a knihovny z C se zmensi rucne v build()
 options=(!debug !strip)
-url="https://github.com/luxos"
-license=(MIT)
+url="https://github.com/luxopes/LuxOS-Arch"
+license=(GPL-3.0-or-later)
 # lsl >= 0.10.6: prekladac lslc s moduly glib/gio/gtk/cairo/pango (cil linux-x86_64-gnu) pro programy v files/lsl;
 # balik z [luxos-apps] (packages/apps/lsl), container-build.sh ho do kontejneru nainstaluje z tohoto sestaveni
 makedepends=(python xfce4-settings xfce4-session libxi libxtst libxrandr libxfixes gtk3 cairo pango pkgconf 'lsl>=0.10.6')
@@ -25,7 +25,9 @@ depends=(
     # Xfce (jen potrebne casti)
     xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings xfconf xfce4-notifyd
     xfce4-power-manager xfce4-screensaver xfce4-terminal ffmpeg xfce4-taskmanager
-    xfce4-whiskermenu-plugin xfce4-genmon-plugin xfce4-pulseaudio-plugin xfce4-xkb-plugin xorg-setxkbmap xorg-xprop libxi libxtst libxrandr
+    xfce4-whiskermenu-plugin xfce4-genmon-plugin xfce4-pulseaudio-plugin xfce4-xkb-plugin
+    xfce4-cpugraph-plugin  # graf vytizeni CPU (jde pridat do listy, ve vychozi liste neni)
+    xorg-setxkbmap xorg-xprop libxi libxtst libxrandr
     brightnessctl luxos-i18n luxos-store luxos-account
     # Lux Guard: kontrola stazenych programu a snimky /home (i u starsich instalaci pres lux update)
     luxos-guard
