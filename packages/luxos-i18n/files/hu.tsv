@@ -745,6 +745,7 @@ of November	november
 of December	december
 Enter Password	Add meg a jelszót
 Shut Down	Leállítás
+Switch User	Felhasználóváltás
 Guest	Vendég
 Username	Felhasználónév
 Log In	Bejelentkezés
@@ -2702,3 +2703,768 @@ More details: run the command again with --verbose	További részletek: futtassa
 The list of apps is out of date. Install the updates first, then try again.	Az alkalmazáslista elavult. Előbb telepítse a frissítéseket, majd próbálja újra.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	A számítógép dátuma és ideje hibás, ezért nem lehetséges biztonságos kapcsolat. Ellenőrizze az időbeállításokat.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Hosszabb akkumulátor-üzemidő: lassabb processzor turbó nélkül, kissé kisebb fényerő, nincs nagyítás a Dockban, a nem használt eszközök alvó állapotba kerülnek, a háttérfeladatok szünetelnek.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Akkumulátoros üzemben szünetel – töltés közben ment
+Paused by Battery Saver	Az Akkukímélő miatt szünetel
+Paused on a metered connection	Forgalomkorlátos kapcsolaton szünetel
+Backup disk is not connected	A mentési lemez nincs csatlakoztatva
+Automatic backups are off	Az automatikus mentés ki van kapcsolva
+No backup disk	Nincs mentési lemez
+Backups	Biztonsági mentések
+restored %s	visszaállítva %s
+Use this disk for backups?	Ezt a lemezt használod a mentésekhez?
+There are no backups yet.	Még nincsenek mentések.
+Unknown backup time: %s	Ismeretlen mentési időpont: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Nincs beállítva mentési lemez. Hozzáadás: luxos-backup disk add
+Unknown backup disk: %s	Ismeretlen mentési lemez: %s
+Use a network address like smb://user@server/share	Adj meg egy hálózati címet, például smb://user@server/share
+The network disk is not available.	A hálózati lemez nem érhető el.
+No backup disk is set up.	Nincs beállítva mentési lemez.
+A backup is already running.	Már fut egy mentés.
+Several computers have backups here, choose one with --machine: %s	Itt több számítógép mentései is vannak, válassz egyet a --machine kapcsolóval: %s
+Home folder restored from the backup from %s.	A saját mappa visszaállítva a(z) %s időpontú mentésből.
+Use a network address like sftp://user@server/folder	Adj meg egy hálózati címet, például sftp://user@server/folder
+Backup disk	Mentési lemez
+%s can keep automatic backups of your files.	A(z) %s automatikusan biztonsági mentést tud készíteni a fájljaidról.
+No backup from %s or earlier.	Nincs mentés %s időpontból vagy korábbról.
+Could not save the password in the keyring: %s	Nem sikerült menteni a jelszót a kulcstartóba: %s
+Could not mount %s	Nem sikerült csatolni: %s
+Could not unlock the backup disk	Nem sikerült feloldani a mentési lemezt
+The backup disk is not connected.	A mentési lemez nincs csatlakoztatva.
+The backup image was not found on the network disk.	A mentési képfájl nem található a hálózati lemezen.
+Could not connect to the server.	Nem sikerült kapcsolódni a kiszolgálóhoz.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Ez a lemez %s fájlrendszert használ, amely nem alkalmas a hatékony mentésre. Előbb készítsd elő (töröld) a mentésekhez.
+Disk is full - deleting the oldest backup %s	A lemez megtelt – a legrégebbi mentés törlése: %s
+Old backups deleted	Régi mentések törölve
+Connect your backup disk to back up this computer.	Csatlakoztasd a mentési lemezt a számítógép mentéséhez.
+No backups of %s in %s	Nincs mentés erről: %s, itt: %s
+Invalid path: %s	Érvénytelen útvonal: %s
+To restore the whole home folder use: luxos-backup restore --all	A teljes saját mappa visszaállítása: luxos-backup restore --all
+Restored %s to %s	%s visszaállítva ide: %s
+Replaced files were moved to %s	A lecserélt fájlok áthelyezve ide: %s
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	A régi rendszerre telepített alkalmazások: %s (telepítés: lux install $(cat FILE))
+Folder not found: %s	A mappa nem található: %s
+This disk is already used for backups.	Ez a lemez már mentésre van használva.
+LuxOS Backups: %s	LuxOS Biztonsági mentések: %s
+The network disk needs at least 8 GB of free space.	A hálózati lemezen legalább 8 GB szabad hely kell.
+Could not open the backup image	Nem sikerült megnyitni a mentési képfájlt
+%s is not an external disk.	%s nem külső lemez.
+%s holds the running system.	%s tartalmazza a futó rendszert.
+Use for Backups	Használat mentéshez
+The backup disk is not mounted.	A mentési lemez nincs csatolva.
+Could not create the backup folder on the server.	Nem sikerült létrehozni a mentési mappát a kiszolgálón.
+Could not create the backup folder: %s	Nem sikerült létrehozni a mentési mappát: %s
+The backup disk was full, so the oldest backups were deleted (%d).	A mentési lemez megtelt, ezért a legrégebbi mentések törlődtek (%d).
+No backup for %d days	%d napja nincs mentés
+No LuxOS backups found in %s	Nem található LuxOS-mentés itt: %s
+%s is not in the backup from %s	%s nincs benne a(z) %s időpontú mentésben
+Cannot write to %s: %s	Nem lehet írni ide: %s: %s
+Could not prepare the disk: %s	Nem sikerült előkészíteni a lemezt: %s
+The backup disk is locked.	A mentési lemez zárolva van.
+The password for the encrypted backup disk is not in the keyring.	A titkosított mentési lemez jelszava nincs a kulcstartóban.
+Backing up to %s…	Mentés ide: %s…
+Backup failed	A mentés nem sikerült
+Backup finished: %s	A mentés kész: %s
+The server needs rsync for backups.	A kiszolgálón rsync szükséges a mentéshez.
+The backup disk is full.	A mentési lemez megtelt.
+The backup disk %s is full even after deleting old backups.	A(z) %s mentési lemez a régi mentések törlése után is megtelt.
+Backup to %s failed: %s	A(z) %s helyre történő mentés nem sikerült: %s
+(%d files could not be read)	(%d fájl nem olvasható)
+Automatic backups: %s	Automatikus mentés: %s
+Last backup: %s	Utolsó mentés: %s
+on	be
+off	ki
+LuxOS Backups	LuxOS Biztonsági mentések
+Backing up… %d %%	Mentés… %d %%
+Give the files to restore, or --all for the whole home folder.	Add meg a visszaállítandó fájlokat, vagy a --all kapcsolót a teljes saját mappához.
+Backups will go to %s (%s).	A mentések helye: %s (%s).
+Password for the backup disk: 	A mentési lemez jelszava: 
+%s is no longer used for backups. Backups already on it were kept.	A(z) %s többé nem mentési lemez. A rajta lévő mentések megmaradtak.
+Last backup failed: %s	Az utolsó mentés nem sikerült: %s
+Password for %s: 	%s jelszava: 
+Everything on %s will be erased. Continue? [y/N] 	A(z) %s teljes tartalma törlődik. Folytatod? [y/N] 
+%d existing files were kept (use --replace to replace them).	%d meglévő fájl megmaradt (cseréhez használd a --replace kapcsolót).
+A password is needed for encryption.	A titkosításhoz jelszó szükséges.
+Repeat the password: 	Jelszó újra: 
+The passwords do not match.	A jelszavak nem egyeznek.
+Everything on %s will be erased. Add --yes to confirm.	A(z) %s teljes tartalma törlődik. A megerősítéshez add hozzá a --yes kapcsolót.
+Yesterday	Tegnap
+Today %s	Ma %s
+Yesterday %s	Tegnap %s
+Use Disk	Lemez használata
+Server address	Kiszolgáló címe
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	A jelszó a kulcstartóban tárolódik. Megosztott mappán (SMB) a mentés egyetlen képfájlba kerül.
+Encrypt backups	Mentések titkosítása
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	A lemez törlődik, és jelszóval lesz védve. Jelszó nélkül senki sem olvashatja a mentéseket – őrizd meg biztonságos helyen.
+Backup disks	Mentési lemezek
+Excluded folders	Kizárt mappák
+Exclude	Kizárás
+Preparing the disk…	A lemez előkészítése…
+Up	Fel
+Connecting to the backup disk…	Kapcsolódás a mentési lemezhez…
+Restore Here	Visszaállítás ide
+Restoring…	Visszaállítás…
+Add Backup Disk	Mentési lemez hozzáadása
+External disks	Külső lemezek
+empty	üres
+No external disk is connected.	Nincs csatlakoztatva külső lemez.
+Network disk	Hálózati lemez
+Password for the backup disk	A mentési lemez jelszava
+Repeat the password	Jelszó újra
+Back Up Now	Mentés most
+Restore Files…	Fájlok visszaállítása…
+Add Disk…	Lemez hozzáadása…
+Back up automatically	Automatikus mentés
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Óránként, amíg a számítógép töltődik. Akkumulátoros üzemben, Akkukímélő módban és – hálózati lemeznél – forgalomkorlátos kapcsolaton szünetel.
+Back up system settings	Rendszerbeállítások mentése
+Readable files from /etc and the list of installed apps.	Az /etc olvasható fájljai és a telepített alkalmazások listája.
+Back up the Downloads folder	A Letöltések mappa mentése
+Back up virtual machines	Virtuális gépek mentése
+Disk images of virtual machines are very large.	A virtuális gépek lemezképei nagyon nagyok.
+Caches and the trash are never backed up.	A gyorsítótárak és a Kuka sosem kerülnek mentésre.
+Exclude Folder…	Mappa kizárása…
+No backup disk yet	Még nincs mentési lemez
+Stop using this disk	Lemez használatának befejezése
+Nothing excluded	Nincs kizárt mappa
+Back up again	Mentés újra
+Backing up…	Mentés…
+You can keep working, or close this window.	Dolgozhatsz tovább, vagy bezárhatod ezt az ablakot.
+Backups already on the disk are kept.	A lemezen lévő mentések megmaradnak.
+Stop Using	Nem használom
+Exclude Folder	Mappa kizárása
+Modified	Módosítva
+Restore Everything…	Minden visszaállítása…
+Restore To…	Visszaállítás máshová…
+Restore To	Visszaállítás máshová
+Restored %d items.	%d elem visszaállítva.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	A teljes saját mappa visszaáll ebből a mentésből. Az eltérő fájlok lecserélődnek; a jelenlegi változatok a saját mappád .luxos-backup-replaced mappájába kerülnek, semmi sem törlődik.
+Restore Everything	Minden visszaállítása
+Everything was restored. Log out and back in to load the restored settings.	Minden visszaállítva. Jelentkezz ki, majd be újra a visszaállított beállítások betöltéséhez.
+Connect a USB disk, or use a network disk.	Csatlakoztass egy USB-lemezt, vagy használj hálózati lemezt.
+Add an external or network disk to start backing up.	Adj hozzá egy külső vagy hálózati lemezt a mentés indításához.
+No backups yet	Még nincsenek mentések
+Add a backup disk to protect your files.	Adj hozzá egy mentési lemezt a fájljaid védelméhez.
+Stop backing up to %s?	Leállítod a mentést ide: %s?
+Type the same password twice.	Írd be kétszer ugyanazt a jelszót.
+Encryption needs an empty disk.	A titkosításhoz üres lemez kell.
+The disk could not be used	A lemez nem használható
+Back up now?	Mentés most?
+The first backup can take a while. You can keep working.	Az első mentés eltarthat egy ideig. Közben dolgozhatsz tovább.
+Backup from %s	Mentés: %s
+Restore failed	A visszaállítás nem sikerült
+Files that already exist were kept; the restored copies have “restored” in their name.	A már létező fájlok megmaradtak; a visszaállított másolatok nevében szerepel a „visszaállítva” szó.
+Restore everything from %s?	Mindent visszaállítasz a(z) %s időpontú mentésből?
+External disk	Külső lemez
+Network disk (SFTP)	Hálózati lemez (SFTP)
+Network disk (SMB)	Hálózati lemez (SMB)
+This disk is not ready for backups (%s).	Ez a lemez nem áll készen a mentésre (%s).
+Erase and Use	Törlés és használat
+empty folder	üres mappa
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	A rajta lévő összes adat törlődik, és a lemez előkészül a mentésekhez. Ez nem vonható vissza.
+Backs up every hour.	Óránként készít mentést.
+Profile Picture	Profilkép
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Megjelenik a bejelentkezési és a zárolási képernyőn, a LuxOS menüben és a Vezérlőközpontban.
+Choose Photo…	Fénykép kiválasztása…
+Choose Photo	Fénykép kiválasztása
+Remove Picture	Kép eltávolítása
+Images	Képek
+This file is not a picture LuxOS can open.	Ez a fájl nem olyan kép, amelyet a LuxOS meg tud nyitni.
+The picture could not be removed: %s	A képet nem sikerült eltávolítani: %s
+Picture removed.	Kép eltávolítva.
+Drag to move the photo, scroll to zoom.	Húzással mozgathatod a képet, görgetéssel nagyíthatsz.
+Zoom	Nagyítás
+The picture is saved, but the login screen could not be updated: %s	A kép mentve, de a bejelentkezési képernyőt nem sikerült frissíteni: %s
+Saved. The new picture appears on the login screen and in the menu.	Mentve. Az új kép megjelenik a bejelentkezési képernyőn és a menüben.
+Change Picture	Kép módosítása
+Account on this computer	Fiók ezen a számítógépen
+Extreme	Extrém
+Low	Alacsony
+Moderate	Mérsékelt
+High	Magas
+Very High	Nagyon magas
+Weather	Időjárás
+Finding your city…	A város keresése…
+Searching…	Keresés…
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Az Időjárás megkérdezi az ipinfo.io szolgáltatást, hol van az internetcíme. A cím eljut ehhez a szolgáltatáshoz; a hely csak közelítő (általában a városa vagy a szolgáltatója).
+Use Location	Hely használata
+Finding your location…	A hely meghatározása…
+Feels like	Hőérzet
+Add a location	Hely hozzáadása
+Menu	Menü
+Search for a city	Város keresése
+Use My Approximate Location…	Közelítő helyem használata…
+Search failed. Check your internet connection.	A keresés nem sikerült. Ellenőrizze az internetkapcsolatot.
+No city found.	Nincs találat.
+Use your approximate location?	Használja a közelítő helyét?
+Your location could not be found	A helyet nem sikerült meghatározni
+Search for your city with the + button instead.	Keresse meg inkább a városát a + gombbal.
+Add a city	Adjon hozzá egy várost
+Search for a city with the + button to see its weather.	Keressen várost a + gombbal, és megjelenik az időjárása.
+Add a City…	Város hozzáadása…
+Units	Mértékegységek
+Automatic	Automatikus
+Celsius (°C, km/h)	Celsius (°C, km/h)
+Fahrenheit (°F, mph)	Fahrenheit (°F, mph)
+Remove Location	Hely eltávolítása
+Weather data: Open-Meteo.com (CC BY 4.0)	Időjárásadatok: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Előrejelzés betöltése…
+Hourly forecast	Óránkénti előrejelzés
+7-day forecast	7 napos előrejelzés
+Humidity	Páratartalom
+Wind	Szél
+Precipitation	Csapadék
+UV index	UV-index
+Pressure	Légnyomás
+Sunrise	Napkelte
+Remove “%s”	„%s” eltávolítása
+The forecast could not be loaded	Az előrejelzést nem sikerült betölteni
+Check your internet connection and try again.	Ellenőrizze az internetkapcsolatot, és próbálja újra.
+H: %s  L: %s	Max. %s  Min. %s
+Sunset: %s	Napnyugta: %s
+Updated at %s · Open-Meteo.com	Frissítve: %s · Open-Meteo.com
+Offline – showing the forecast from %s	Offline – előrejelzés ekkorról: %s
+Scan the code with a phone camera to join this network.	Olvassa be a kódot a telefon kamerájával, és csatlakozzon a hálózathoz.
+Scan a Wi-Fi QR code with the camera and connect	Wi‑Fi QR-kód beolvasása kamerával és csatlakozás
+Reading the network settings…	Hálózati beállítások olvasása…
+Wi-Fi QR Code	Wi‑Fi QR-kód
+Copy QR code image	QR-kód képének másolása
+Show Password…	Jelszó megjelenítése…
+Join a Network with a QR Code…	Csatlakozás hálózathoz QR-kóddal…
+QR codes are not available	A QR-kódok nem érhetők el
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	Hiányzik a zxing-cpp könyvtár. Telepítse ezzel: lux install zxing-cpp
+Not connected to Wi-Fi	Nincs Wi‑Fi-kapcsolat
+Connect to a Wi-Fi network to share it with a QR code.	Csatlakozzon egy Wi‑Fi-hálózathoz, hogy QR-kóddal megoszthassa.
+The network settings could not be read	A hálózati beállításokat nem sikerült beolvasni
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Ez a hálózat céges vagy iskolai bejelentkezést használ (802.1X). QR-kóddal nem osztható meg.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	A Wi‑Fi-jelszó az egész számítógéphez van mentve. A QR-kódban való megjelenítéshez erősítse meg a rendszergazdai jelszóval.
+Open network – no password needed.	Nyílt hálózat – nem kell jelszó.
+Password:	Jelszó:
+The QR code could not be created	A QR-kódot nem sikerült létrehozni
+Join Wi-Fi with QR Code	Wi‑Fi-csatlakozás QR-kóddal
+Hold a Wi-Fi QR code in front of the camera.	Tartson egy Wi‑Fi QR-kódot a kamera elé.
+Join	Csatlakozás
+You can close this window.	Bezárhatja ezt az ablakot.
+The network could not be joined	Nem sikerült csatlakozni a hálózathoz
+This QR code is not a Wi-Fi network.	Ez a QR-kód nem Wi‑Fi-hálózat.
+Joining “%s”…	Csatlakozás: „%s”…
+Connected to “%s”	Csatlakozva: „%s”
+Join the Wi-Fi network “%s”?	Csatlakozik a(z) „%s” Wi‑Fi-hálózathoz?
+Could not join “%s”: %s	Nem sikerült csatlakozni ehhez: „%s”: %s
+Share Wi-Fi with QR Code…	Wi‑Fi megosztása QR-kóddal…
+Join Wi-Fi with QR Code…	Csatlakozás Wi‑Fi-hez QR-kóddal…
+Clear Sky	Derült
+Mostly Clear	Többnyire derült
+Partly Cloudy	Részben felhős
+Cloudy	Borult
+Fog	Köd
+Freezing Fog	Zúzmarás köd
+Light Drizzle	Gyenge szitálás
+Drizzle	Szitálás
+Heavy Drizzle	Erős szitálás
+Freezing Drizzle	Ónos szitálás
+Light Rain	Gyenge eső
+Rain	Eső
+Heavy Rain	Erős eső
+Freezing Rain	Ónos eső
+Light Snow	Gyenge havazás
+Snow	Havazás
+Heavy Snow	Erős havazás
+Snow Grains	Szemcsés hó
+Showers	Záporok
+Heavy Showers	Erős záporok
+Snow Showers	Hózáporok
+Heavy Snow Showers	Erős hózáporok
+Thunderstorm	Zivatar
+Thunderstorm with Hail	Zivatar jégesővel
+North wind	Északi szél
+Northeast wind	Északkeleti szél
+East wind	Keleti szél
+Southeast wind	Délkeleti szél
+South wind	Déli szél
+Southwest wind	Délnyugati szél
+West wind	Nyugati szél
+Northwest wind	Északnyugati szél
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Nyelv és régió beállítása
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Az első indításkor a tulajdonos kiválasztja a nyelvet, a billentyűzetet, a Wi‑Fi-t, és létrehozza a fiókját.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Az első indításkor a tulajdonos egy beállítási varázslót lát: nyelv, billentyűzet, Wi‑Fi, időzóna, saját fiók és lemezjelszó. Ezután a LuxOS a bemutatóval indul.
+Choose a password for the disk.	Válasszon jelszót a lemezhez.
+Continue? [y/N] 	Folytatja? [i/N] 
+Could not create the account.	Nem sikerült létrehozni a fiókot.
+Could not delete the account %s.	Nem sikerült törölni a(z) %s fiókot.
+Could not enable %s.	Nem sikerült engedélyezni: %s.
+Could not rebuild the boot image.	Nem sikerült újra létrehozni a rendszerindító képet.
+Could not remove the temporary disk key.	Nem sikerült eltávolítani az ideiglenes lemezkulcsot.
+Could not seal the system for the owner.	Nem sikerült lezárni a rendszert a tulajdonos számára.
+Could not set the disk password.	Nem sikerült beállítani a lemezjelszót.
+Could not set the keyboard layout.	Nem sikerült beállítani a billentyűzetkiosztást.
+Could not set the password.	Nem sikerült beállítani a jelszót.
+Creating your account	A fiók létrehozása
+Disk Password	Lemezjelszó
+Disk password	Lemezjelszó
+Enter the disk password twice.	Írja be kétszer a lemezjelszót.
+Enter the password for the temporary account oem twice.	Írja be kétszer az ideiglenes oem fiók jelszavát.
+Finish Setup	Beállítás befejezése
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	Boltoknak és IT-nak: a LuxOS személyes fiók nélkül települ. Az első indításkor a tulajdonos kiválasztja a nyelvet, a Wi‑Fi-t, és létrehozza a fiókját.
+Go back and choose your account password.	Lépjen vissza, és válasszon fiókjelszót.
+Invalid OEM (use 0 or 1)	Érvénytelen OEM (0 vagy 1)
+Invalid OEM_SEAL (use 1 or 0)	Érvénytelen OEM_SEAL (1 vagy 0)
+Invalid computer name.	Érvénytelen számítógépnév.
+Invalid language.	Érvénytelen nyelv.
+Invalid setup data.	Érvénytelen beállítási adatok.
+Invalid time zone.	Érvénytelen időzóna.
+Invalid user name.	Érvénytelen felhasználónév.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Mentett Wi‑Fi-hálózatok megtartása (jelszavaik a számítógépen maradnak)
+Let's set up your computer. It only takes a few minutes.	Állítsuk be a számítógépet. Csak néhány percet vesz igénybe.
+Logs, caches and command history are removed.	A naplók, gyorsítótárak és a parancselőzmények törlődnek.
+Me - set up my account now	Én – a fiókom létrehozása most
+New SSH keys and a new machine ID are created at the next start.	A következő indításkor új SSH-kulcsok és új gépazonosító jön létre.
+Not Now	Most nem
+Nothing is lost: go back to change something or try again.	Semmi sem veszett el: lépjen vissza a módosításhoz, vagy próbálja újra.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	Az OEM_SEAL=0 PASSWORD-ot igényel (ideiglenes oem fiók)
+Password for the temporary account oem	Az ideiglenes oem fiók jelszava
+Photo (optional)	Fénykép (nem kötelező)
+Prepare first	Előbb előkészítés
+Prepare for another person	Előkészítés más személy számára
+Prepare for another person (OEM)	Előkészítés más személy számára (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Előbb előkészíti a számítógépet (ideiglenes oem fiók, majd Lezárás az ügyfél számára)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	A más személy számára történő előkészítés (OEM) nem támogatja a titkosítást kézi particionálásnál. Használja helyette a LuxOS titkosítása lehetőséget.
+Preparing the encrypted disk	A titkosított lemez előkészítése
+Ready to hand over this computer?	Készen áll a számítógép átadására?
+Run as root (sudo).	Futtassa rootként (sudo).
+Seal and Shut Down	Lezárás és leállítás
+Seal for Customer	Lezárás az ügyfél számára
+Seal for customer:	Lezárás az ügyfél számára:
+Seal now	Lezárás most
+Sealed. At the next start the setup assistant welcomes the owner.	Lezárva. A következő indításkor a beállítási varázsló üdvözli a tulajdonost.
+Sealing failed.	A lezárás nem sikerült.
+Set Up LuxOS	LuxOS beállítása
+Setting the disk password	A lemezjelszó beállítása
+Setting up your computer	A számítógép beállítása
+Setup could not be finished (exit code %s).	A beállítást nem sikerült befejezni (kilépési kód: %s).
+Shut Down or Restart	Leállítás vagy újraindítás
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Jelentkezzen be oem-ként, telepítsen alkalmazásokat és tesztelje a hardvert, majd kattintson a Lezárás az ügyfél számára gombra (vagy futtassa: luxos-oem seal).
+Signing in…	Bejelentkezés…
+Some of your entries contain unsupported characters.	Néhány megadott adat nem támogatott karaktert tartalmaz.
+The computer is ready to hand over right after the installation.	A számítógép közvetlenül a telepítés után átadható.
+The encrypted disk was not found.	A titkosított lemez nem található.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	A lemezjelszót a tulajdonos választja ki a beállítási varázslóban az első indításkor. Addig a számítógép kérdés nélkül indul.
+The owner chooses the disk password in the setup assistant.	A lemezjelszót a tulajdonos választja ki a beállítási varázslóban.
+The owner creates their account in the setup assistant at the first start.	A tulajdonos az első indításkor a beállítási varázslóban hozza létre a fiókját.
+The setup assistant has already finished on this computer.	A beállítási varázsló ezen a számítógépen már lefutott.
+The setup assistant is not active on this computer.	A beállítási varázsló ezen a számítógépen nem aktív.
+The temporary account oem is deleted at the next start.	Az ideiglenes oem fiók a következő indításkor törlődik.
+The temporary disk key does not work.	Az ideiglenes lemezkulcs nem működik.
+The user name %s is already taken.	A(z) %s felhasználónév már foglalt.
+This computer was not installed for another person (OEM). Nothing to seal.	Ez a számítógép nem más személy számára lett telepítve (OEM). Nincs mit lezárni.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Ez a számítógép más személy számára készült. Telepítsen alkalmazásokat és tesztelje a hardvert, majd zárja le. A számítógép leáll; a következő indításkor a tulajdonos létrehozza a fiókját.
+This picture cannot be used.	Ez a kép nem használható.
+This takes a moment. Please do not turn off the computer.	Ez eltart egy ideig. Kérjük, ne kapcsolja ki a számítógépet.
+Use my account password	A fiókom jelszavának használata
+Welcome	Üdvözöljük
+Welcome, %s!	Üdvözöljük, %s!
+Who will use this computer?	Ki fogja használni ezt a számítógépet?
+You can also skip this and connect later in the top bar.	Ezt ki is hagyhatja, és később csatlakozhat a felső sávban.
+Your account is ready. Restart the computer and sign in with your new password.	A fiókja elkészült. Indítsa újra a számítógépet, és jelentkezzen be az új jelszóval.
+Your disk is encrypted. You will enter this password every time the computer starts.	A lemeze titkosított. Ezt a jelszót minden indításkor meg kell adnia.
+at the next start the owner creates their account in the setup assistant	a következő indításkor a tulajdonos a beállítási varázslóban hozza létre a fiókját
+logs, caches and command history are removed	a naplók, gyorsítótárak és a parancselőzmények törlődnek
+saved Wi-Fi networks and their passwords are removed	a mentett Wi‑Fi-hálózatok és jelszavaik törlődnek
+the owner creates it at the first start (OEM)	a tulajdonos hozza létre az első indításkor (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	a tulajdonos hozza létre az első indításkor (OEM); a lezárásig ideiglenes fiók: %s
+the temporary account %s is deleted at the next start	az ideiglenes %s fiók a következő indításkor törlődik
+Router (app name)	Hálózatkezelés
+Router	Router
+Overview	Áttekintés
+Devices	Eszközök
+Replies	Válaszol
+Could not run ping	A ping nem indítható
+No reply	Nincs válasz
+%s ms	%s ms
+%d %% lost	%d %% elveszett
+Reload	Újratöltés
+Connect to the router with HTTP or HTTPS	Csatlakozás a routerhez HTTP-n vagy HTTPS-en
+Open in Browser	Megnyitás böngészőben
+Connection	Kapcsolat
+Interface	Interfész
+IP address	IP-cím
+Router (gateway)	Router (átjáró)
+IPv6 gateway	IPv6-átjáró
+DNS servers	DNS-kiszolgálók
+MAC address	MAC-cím
+Wi-Fi network	Wi‑Fi-hálózat
+Ethernet (cable)	Ethernet (kábel)
+Public IP address	Nyilvános IP-cím
+Asks an internet service (ipify.org) for the address your network is seen from.	Megkérdezi egy internetes szolgáltatástól (ipify.org), milyen címről látszik a hálózata.
+Quick Tests	Gyors tesztek
+Ping router	Router pingelése
+Ping internet	Internet pingelése
+Sends 4 packets to %s.	4 csomagot küld ide: %s.
+Name lookup (DNS)	Névfeloldás (DNS)
+Looks up %s using your DNS servers.	Feloldja a(z) %s nevet az Ön DNS-kiszolgálóival.
+Download speed	Letöltési sebesség
+Estimate: downloads 10 MB from speed.cloudflare.com.	Becslés: 10 MB-ot tölt le a speed.cloudflare.com oldalról.
+Test	Teszt
+Measure	Mérés
+Name lookup failed	A névfeloldás sikertelen
+Works (%s ms)	Működik (%s ms)
+Measurement failed	A mérés sikertelen
+%s Mbit/s	%s Mbit/s
+Search Network	Hálózat keresése
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Röviden megszólít minden címet az otthoni hálózatban, hogy a csendes eszközök is megjelenjenek.
+Address	Cím
+State	Állapot
+Seen recently	Nemrég látva
+Checking	Ellenőrzés
+Fixed	Rögzített
+%d devices	%d eszköz
+Searching %d addresses…	%d cím keresése…
+Private address (random MAC)	Privát cím (véletlen MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	A beépített webnézet (WebKitGTK) nem érhető el. A router beállításai a böngészőben nyílnak meg.
+Not connected to a network.	Nincs hálózati kapcsolat.
+The link leads outside your home network, so it was opened in your web browser.	A hivatkozás az otthoni hálózaton kívülre mutat, ezért a böngészőben nyílt meg.
+The page wanted to open an address outside your home network: %s	Az oldal az otthoni hálózaton kívüli címet akart megnyitni: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	A(z) %s kapcsolat nem biztonságos (nem megbízható tanúsítvány). Csak a router saját címe engedélyezhető.
+The router uses its own security certificate	A router saját biztonsági tanúsítványt használ
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	A routereknek általában saját aláírású tanúsítványuk van, amely nem ellenőrizhető. Csak akkor folytassa, ha a(z) %s az Ön routere. A kivétel csak erre a címre és az alkalmazás bezárásáig érvényes.
+The router does not answer over HTTP. Try HTTPS.	A router nem válaszol HTTP-n. Próbálja HTTPS-sel.
+The page could not be loaded: %s	Az oldal nem tölthető be: %s
+%s asks for a user name and password. They are not saved.	A(z) %s felhasználónevet és jelszót kér. Ezeket nem mentjük.
+Encrypted connection (HTTPS)	Titkosított kapcsolat (HTTPS)
+Encrypted connection, certificate allowed by you	Titkosított kapcsolat, a tanúsítványt Ön engedélyezte
+Unencrypted connection (HTTP) inside your home network	Titkosítatlan kapcsolat (HTTP) az otthoni hálózaton belül
+No router (default gateway) found.	Nem található router (alapértelmezett átjáró).
+Router: %s	Router: %s
+Open Router Settings	Router-beállítások megnyitása
+Saved to Downloads: %s	Mentve a Letöltések mappába: %s
+Arrangement	Elrendezés
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Húzza a kijelzőket az elrendezéshez. A fehér sávot másik kijelzőre húzva oda kerül a menüsor és a Dock.
+Main display	Fő kijelző
+The menu bar and Dock appear on the main display.	A menüsor és a Dock a fő kijelzőn jelenik meg.
+Mirror displays	Kijelzők tükrözése
+Show the same picture on all displays.	Ugyanaz a kép minden kijelzőn.
+The displays show the same picture. Turn off mirroring to arrange them.	A kijelzők ugyanazt a képet mutatják. Az elrendezéshez kapcsolja ki a tükrözést.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Csak egy kijelző van használatban. Az elrendezéshez válassza a Kiterjesztés lehetőséget a Több kijelző részben.
+LuxAI adapts the length and detail to how complex your question is.	A LuxAI a kérdés összetettségéhez igazítja a válasz hosszát és részletességét.
+Concise	Tömör
+Answers are as direct as possible, without repetition or filler.	A válaszok a lehető legegyenesebbek, ismétlés és töltelék nélkül.
+Detailed	Részletes
+LuxAI adds more context, explanations, caveats and suitable examples.	A LuxAI több hátteret, magyarázatot, kikötést és megfelelő példát ad.
+Technical	Technikai
+Answers prefer precise terminology, assumptions and implementation details.	A válaszok a pontos szakszavakat, feltételezéseket és megvalósítási részleteket részesítik előnyben.
+Friendly	Barátságos
+Answers are more approachable and friendly, but still accurate and professional.	A válaszok közvetlenebbek és barátságosabbak, de továbbra is pontosak és szakszerűek.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	A LuxAI-fiók nyilvános azonosítója, a kapcsolt szolgáltatások is megkapják. 3–32 kisbetű, számjegy és . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	A módosítás után a többi munkamenetet kijelentkeztetjük, ez a számítógép bejelentkezve marad. Ha most e-mailes kóddal jelentkezett be, a jelenlegi jelszót üresen hagyhatja.
+New password again	Új jelszó újra
+Sessions and Devices	Munkamenetek és eszközök
+Changing the password…	Jelszó módosítása…
+AI Answer Style	AI-válaszok stílusa
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Az új LuxAI-csevegőválaszokra vonatkozik. Nem változtatja a kiválasztott modellt és a tokenkeretet.
+Appearance on the Web	Megjelenés a weben
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	A LuxAI-fiókba kerül, és a lux-ai.cz oldalon minden eszközén érvényes. A LuxOS kinézetét a Beállítások › Megjelenés részen állíthatja.
+Export Your Data	Adatok exportálása
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	A profilt, a beállításokat, az AI-használatot és a LuxAI webes csevegési előzményeit JSON-fájlba menti ezen a számítógépen. A bejelentkezési token sosem kerül bele.
+Terms and Privacy	Feltételek és adatvédelem
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	A LuxAI felhasználási feltételei azt is leírják, milyen személyes adatokat kezel a LuxAI és miért.
+Delete Account	Fiók törlése
+Exporting…	Exportálás…
+Open on the Web	Megnyitás a weben
+Profile	Profil
+Password & Security	Jelszó és biztonság
+Preferences	Beállítások
+Privacy & Data	Adatvédelem és adatok
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	A LuxAI egyelőre nem teszi lehetővé az e-mail-cím módosítását. Ha módosítani kell, írjon a LuxAI ügyfélszolgálatának.
+Contact Support	Kapcsolat az ügyfélszolgálattal
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	A kép ezen a számítógépen tárolódik (bejelentkezési képernyő, menü, LuxAI-fiók). A LuxAI webhelye nem használ profilképet.
+The username is saved.	A felhasználónév elmentve.
+New password (at least %d characters)	Új jelszó (legalább %d karakter)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	A LuxAI egyelőre nem tudja listázni a többi eszközét és böngészőjét. Mindegyik kijelentkeztetéséhez módosítsa a jelszavát.
+The new passwords do not match.	Az új jelszavak nem egyeznek.
+The password was changed and other sessions were signed out.	A jelszó módosult, a többi munkamenet kijelentkezett.
+The answer style is saved.	A válaszstílus elmentve.
+The appearance is saved.	A megjelenés elmentve.
+Export…	Exportálás…
+Read the Terms	Feltételek elolvasása
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	A LuxAI az ügyfélszolgálatnak (%s) küldött kérésre törli a fiókokat. A fiók, a csevegési előzmények és a beállítások törlődnek, és a LuxAI, a Lux Code és az LSL IDE nem működik tovább vele.
+Request Account Deletion…	Fióktörlés kérése…
+Delete LuxAI Account	LuxAI-fiók törlése
+I understand that my LuxAI account and data will be deleted	Tudomásul veszem, hogy a LuxAI-fiókom és adataim törlődnek
+Write Deletion Request	Törlési kérés megírása
+Light mode	Világos mód
+Exported to %s (web chats: %d).	Exportálva ide: %s (webes csevegések: %d).
+Exported to %s. The web chat history could not be included.	Exportálva ide: %s. A webes csevegési előzményeket nem sikerült hozzáadni.
+Deleting the account cannot be undone.	A fiók törlése nem vonható vissza.
+Type your e-mail address to confirm:	A megerősítéshez írja be az e-mail-címét:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Megnyílik a levelezőprogram egy előkészített kéréssel ide: %s. A fiók az elküldése után törlődik.
+Your e-mail program opened with the deletion request. Send it to finish.	Megnyílt a levelezőprogram a törlési kéréssel. A befejezéshez küldje el.
+smarter, can see images	okosabb, látja a képeket
+faster, larger limit	gyorsabb, nagyobb keret
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	A(z) %s összes csevegése, beállítása és használati előzménye törlődik. Ha meg szeretné tartani, előbb exportálja az adatait.
+The limits reset on %s (in %d days).	A keretek ekkor állnak vissza: %s (hátralévő napok: %d).
+Downloading chat %d of %d…	%d. csevegés letöltése ennyiből: %d…
+%s of %s tokens	%s / %s token
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Használjon 3–32 kisbetűt, számjegyet vagy . _ - jelet; az első karakter betű vagy számjegy legyen.
+This username is already used by another account.	Ezt a felhasználónevet már egy másik fiók használja.
+The current password is not correct.	A jelenlegi jelszó nem helyes.
+The new password must be different from the current one.	Az új jelszónak különböznie kell a jelenlegitől.
+This change is not available from LuxOS yet. Make it on the web.	Ez a módosítás egyelőre nem érhető el a LuxOS-ből. Végezze el a weben.
+The new password must have at least 12 characters.	Az új jelszónak legalább 12 karakterből kell állnia.
+The change could not be saved (%s).	A módosítást nem sikerült menteni (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	A konfiguráció beolvasása túl sokáig tartott (végtelen ciklus?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Szerkessze (sudo lux system edit), majd: lux system diff és sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	A konfiguráció beolvasásához LSL szükséges (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	A konfigurációnak be kell állítania: config = { ... } (szótár).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Tipp: a lista [ ] elemeit vessző választja el, az utolsó után nincs vessző.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Egyik felhasználó sem lenne rendszergazda (wheel csoport). Adja hozzá a „wheel” csoportot egy felhasználóhoz.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	A kernelparaméterek csak rendszergazdai jogokkal olvashatók (a lux system diff kéri őket).
+LuxOS Care is not installed (lux install luxos-care).	A LuxOS Care nincs telepítve (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	A rendszer már megfelel a konfigurációnak. Nincs teendő.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – az egész rendszer konfigurációja egy fájlban (LSL)
+Check: lux system check   ·   What would change: lux system diff	Ellenőrzés: lux system check   ·   Mi változna: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Alkalmazás: sudo lux system apply (előbb pillanatkép készül, visszavonás: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	A törölt beállítást a rendszer többé nem kezeli (marad, ahogy van). Súgó: man luxos-system
+Computer name in the network	A számítógép neve a hálózaton
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Csomagok a LuxOS és az Arch Linux tárolóiból (lux search NÉV)
+Deleting a line removes the package at the next apply.	A törölt sor a következő apply-nál eltávolítja a csomagot.
+True = also remove packages and apps that are not listed here (careful)	True = az itt nem szereplő csomagok és alkalmazások eltávolítása is (óvatosan)
+Services started at boot (a removed line turns the service off at the next apply)	Indításkor futó szolgáltatások (a törölt sor a következő apply-nál kikapcsolja a szolgáltatást)
+Extra groups	További csoportok
+Users (passwords never go here; "wheel" = administrator).	Felhasználók (jelszó soha nem kerül ide; „wheel” = rendszergazda).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Opcionális „password_hash”: az 'openssl passwd -6' kimenete. Felhasználót sosem töröl.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: „carefree” = automatikus frissítések, „classic” = csak értesítés
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Tűzfal (ufw): engedélyezett bejövő portok, pl. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Ehhez rendszergazdai jogok kellenek (futtassa a lux system ... paranccsal).
+Written %s from this computer.	%s megírva erről a számítógépről.
+The configuration %s is valid.	A(z) %s konfiguráció rendben van.
+Done: %d changes.	Kész: %d módosítás.
+Restart the computer to use the new kernel parameters.	Indítsa újra a számítógépet az új kernelparaméterek használatához.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	A(z) %s konfigurációs fájl nem létezik. Hozza létre erről a számítógépről: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Tipp: a konfiguráció csak a 'load config'-ot használhatja; nem futtathat programokat és nem olvashat fájlokat.
+computer name: %s → %s	számítógépnév: %s → %s
+time zone: %s → %s	időzóna: %s → %s
+language (locale): %s → %s	nyelv (locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	A(z) %s csoport még nem létezik; létrejön, ha egy csomag nem hozza létre.
+The firewall (ufw) is not installed; add "ufw" to packages.	A tűzfal (ufw) nincs telepítve; adja hozzá az „ufw”-t a packages listához.
+turn on the firewall	tűzfal bekapcsolása
+turn off the firewall	tűzfal kikapcsolása
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Kernelparaméterek: nem található LuxOS rendszerbetöltő-bejegyzés (systemd-boot vagy GRUB).
+(after a restart)	(újraindítás után)
+Generated by 'lux system show' on %s from this computer.	A 'lux system show' készítette %s napon erről a számítógépről.
+Time zone (list: timedatectl list-timezones)	Időzóna (lista: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Nyelv és formátumok (pl. "hu_HU.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Billentyűzetkiosztások (az első az alapértelmezett, legfeljebb 4) és váltásuk módja
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Alkalmazások a Flathubról (alkalmazásazonosító, pl. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: védelem a kártékony letöltések ellen, óránkénti pillanatképek a /home-ról
+Kernel parameters: run 'sudo lux system show' to include them	Kernelparaméterek: futtassa a 'sudo lux system show' parancsot, hogy bekerüljenek
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s már létezik. A különbségeket mutatja: lux system diff (vagy az init --force felülírja).
+The previous file was kept as %s	Az előző fájl megmaradt ezen a néven: %s
+Taking a system snapshot first	Előbb rendszer-pillanatkép készül
+%s failed (exit code %d)	%s sikertelen (kilépési kód: %d)
+Hint: the configuration cannot run programs, read files or use the network.	Tipp: a konfiguráció nem futtathat programokat, nem olvashat fájlokat és nem használhat hálózatot.
+(did you mean "%s"?)	("%s"-re gondolt?)
+unknown setting "%s"	ismeretlen beállítás: "%s"
+must be %s	ennek kell lennie: %s
+"%s" is not a valid %s	"%s" nem érvényes érték: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	ismeretlen időzóna: "%s" (pl. "Europe/Budapest")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	ismeretlen nyelvi beállítás: "%s" (pl. "hu_HU.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	legalább egy kiosztás kell (pl. ["us", "hu"])
+Cannot read the installed packages: %s	A telepített csomagok nem olvashatók: %s
+The package lists could not be checked; run lux update if installing fails.	A csomaglisták nem ellenőrizhetők; ha a telepítés sikertelen, futtassa: lux update.
+install: %s	telepítés: %s
+keep as wanted (now only a dependency): %s	megtartás kívántként (most csak függőség): %s
+remove: %s	eltávolítás: %s
+keyboard layouts: %s → %s	billentyűzetkiosztások: %s → %s
+create group %s	%s csoport létrehozása
+turn on %s	%s bekapcsolása
+turn off %s	%s kikapcsolása
+create user %s	%s felhasználó létrehozása
+Another lux system apply is running.	Már fut egy másik lux system apply.
+Kernel parameters (disk and encryption parameters are not managed here)	Kernelparaméterek (a lemez és a titkosítás paramétereit itt nem kezeli)
+Managed: %s	Kezelve: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Semmi sem változott. Terminál nélkül erősítse meg a -y kapcsolóval.
+Apply these changes?	Alkalmazza ezeket a módosításokat?
+Cancelled. Nothing was changed.	Megszakítva. Semmi sem változott.
+Cannot read the configuration: %s	A konfiguráció nem olvasható: %s
+Error in the configuration %s:	Hiba a(z) %s konfigurációban:
+computer name	számítógépnév
+at most 4 layouts	legfeljebb 4 kiosztás
+%s is both in enable and disable	%s az enable és a disable listában is szerepel
+%s is set in "guard"; remove it from services	%s a „guard” részben van beállítva; törölje a services részből
+%s is set in "firewall"; remove it from services	%s a „firewall” részben van beállítva; törölje a services részből
+Cannot read the services: %s	A szolgáltatások nem olvashatók: %s
+Kept, LuxOS needs them: %s	Megtartva, a LuxOS-nek szüksége van rájuk: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	%d telepített csomag nincs a fájlban; megmaradnak (a „remove_unlisted”: True eltávolítaná őket).
+%d installed Flathub apps are not in the file; they stay.	%d telepített Flathub-alkalmazás nincs a fájlban; megmaradnak.
+Unknown service %s (no such unit on this computer).	Ismeretlen szolgáltatás: %s (nincs ilyen egység ezen a számítógépen).
+Lux Guard is not installed (lux install luxos-guard).	A Lux Guard nincs telepítve (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	%s felhasználónak még nincs jelszava; állítsa be: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: ez rendszerfiók, itt nem kezelhető.
+%s: set password (from password_hash)	%s: jelszó beállítása (password_hash alapján)
+allow incoming %s	bejövő %s engedélyezése
+stop allowing incoming %s	bejövő %s engedélyezésének megszüntetése
+The snapshot could not be taken: %s	Nem sikerült pillanatképet készíteni: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Semmi sem változott. Pillanatkép nélküli alkalmazáshoz használja: --no-snapshot.
+Continue without a snapshot (no way back with lux rollback)?	Folytatja pillanatkép nélkül (a lux rollback nem tud visszaállni)?
+%d of %d changes were made.	%d / %d módosítás elkészült.
+Snapshot before the change: %s (undo: lux rollback %s)	Pillanatkép a módosítás előtt: %s (visszavonás: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s a LuxOS működéséhez kell, itt nem kapcsolható ki
+must not contain ':' or control characters	nem tartalmazhat ':' vagy vezérlőkaraktert
+must be between 1000 and 59999	1000 és 59999 között kell lennie
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	ez nem jelszó-hash (ezzel kell kezdődnie: $y$, $6$ ...; létrehozás: openssl passwd -6)
+must be "carefree" or "classic"	"carefree" vagy "classic" lehet
+%s is set by the installer (disk, encryption) and cannot be changed here	%s értékét a telepítő állítja be (lemez, titkosítás), itt nem módosítható
+Check the names with: lux search NAME	Ellenőrizze a neveket: lux search NÉV
+%s: full name → %s	%s: teljes név → %s
+%s: shell %s → %s	%s: héj %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: a felhasználó már létezik %d UID-vel; a módosítás nem támogatott.
+service name	szolgáltatásnév
+user name	felhasználónév
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	soha ne írjon jelszót a fájlba; használja a password_hash-t (openssl passwd -6) vagy állítsa be a jelszót: sudo passwd %s
+"%s" is not in /etc/shells	"%s" nincs az /etc/shells fájlban
+%s: add to groups %s	%s: hozzáadás a csoportokhoz: %s
+%s: remove from groups %s	%s: eltávolítás a csoportokból: %s
+Back to the state before: lux rollback %s	Vissza a korábbi állapotra: lux rollback %s
+must be between 2 and 50	2 és 50 között kell lennie
+These packages are not in the repositories: %s	Ezek a csomagok nincsenek a tárolókban: %s
+Unknown option %s	Ismeretlen kapcsoló: %s
+port (e.g. "22/tcp")	port (pl. "22/tcp")
+Too many arguments	Túl sok argumentum
+Packages	Csomagok
+Flathub apps	Flathub-alkalmazások
+Users and groups	Felhasználók és csoportok
+Services	Szolgáltatások
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Tűzfal
+Kernel parameters	Kernelparaméterek
+a text	szöveg
+a list of texts	szöveglista
+a dictionary { }	szótár { }
+True or False	True vagy False
+a number	szám
+package name	csomagnév
+Flathub app ID	Flathub-alkalmazásazonosító
+group name	csoportnév
+keyboard layout	billentyűzetkiosztás
+keyboard option	billentyűzetbeállítás
+kernel parameter	kernelparaméter
+%s does not exist yet. Create it from this computer with: lux system init	%s még nem létezik. Hozza létre erről a számítógépről: lux system init
+Show the changes with: lux system diff	A módosításokat mutatja: lux system diff
+print a configuration file made from this computer	konfigurációs fájl kiírása erről a számítógépről
+write /etc/luxos/system.lsl from this computer	/etc/luxos/system.lsl megírása erről a számítógépről
+edit /etc/luxos/system.lsl and check it	/etc/luxos/system.lsl szerkesztése és ellenőrzése
+check the configuration without changing anything	a konfiguráció ellenőrzése módosítás nélkül
+show what apply would change	megmutatja, mit módosítana az apply
+take a snapshot, show the changes, confirm and apply	pillanatkép, módosítások megjelenítése, megerősítés és alkalmazás
+Undo the last apply: lux rollback · Help: man luxos-system	Az utolsó apply visszavonása: lux rollback · Súgó: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	az egész rendszer egy fájlban: /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	A LuxOS pillanatképről fut, a módosítások újraindítás után elvesznének. A verzió megtartásához futtassa: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Megosztott mappák
+Share folders	Mappák megosztása
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Más LuxOS-gépek az engedélyed után megnyithatják ezeket a mappákat. Csak olvasható, hacsak a módosítást is nem engedélyezed.
+Add folder…	Mappa hozzáadása…
+Connect to Computer…	Csatlakozás számítógéphez…
+Connect to Computer	Csatlakozás számítógéphez
+Computers with access	Hozzáféréssel rendelkező gépek
+Computers with access:	Hozzáféréssel rendelkező gépek:
+Share your whole home folder?	Megosztod a teljes saját mappádat?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	A rejtett fájlok és mappák (beállítások, kulcsok, jelszavak) soha nincsenek megosztva. Minden gépnek továbbra is az engedélyedre van szüksége.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Csak a saját mappádban vagy külső meghajtón lévő mappák oszthatók meg, rejtett mappák nem.
+No shared folders.	Nincs megosztott mappa.
+No computers yet. Each new computer must be allowed first.	Még nincs gép. Minden új gépet előbb engedélyezni kell.
+Can change files	Módosíthat fájlokat
+can change files	módosíthat fájlokat
+Read-only	Csak olvasható
+read-only	csak olvasható
+Read-only.	Csak olvasható.
+Share	Megosztás
+Deny	Elutasítás
+Allow once	Engedélyezés egyszer
+Always allow	Mindig engedélyez
+Access to shared folders	Hozzáférés a megosztott mappákhoz
+LuxDrop: access to shared folders	LuxDrop: hozzáférés a megosztott mappákhoz
+“%s” wants to access your shared folders	A(z) „%s” hozzá szeretne férni a megosztott mappáidhoz
+“%s” wants to access and change your shared folders	A(z) „%s” hozzá szeretne férni a megosztott mappáidhoz, és módosítani szeretné őket
+Allow only if the other computer shows the same code.	Csak akkor engedélyezd, ha a másik gép ugyanazt a kódot mutatja.
+Also allow changes (copy in, rename and delete files)	Módosítások engedélyezése is (bemásolás, átnevezés és fájlok törlése)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Módosítások engedélyezése is (bemásolás, átnevezés és fájlok törlése)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Csak olvasható: a másik gép megnyithatja és másolhatja a megosztott fájljaidat, de nem módosíthatja őket.
+Allow? [o]nce / [a]lways / [N]o: 	Engedélyezed? [o] egyszer / [a] mindig / [N] nem: 
+The other computer cancelled the request.	A másik gép visszavonta a kérést.
+Sharing is turned off. Turn it on with: luxdrop share on	A megosztás ki van kapcsolva. Bekapcsolás: luxdrop share on
+sftp-server (openssh) is not installed	Az sftp-server (openssh) nincs telepítve
+Sharing as "%s" (ID %s) on port %d: %s	Megosztás „%s” néven (ID %s), port: %d: %s
+Sharing is off.	A megosztás ki van kapcsolva.
+Sharing is on: %s	A megosztás be van kapcsolva: %s
+Sharing: %s	Megosztás: %s
+Shared: %s	Megosztva: %s
+Removed %d folder(s)	%d mappa eltávolítva
+Changed %d device(s)	%d eszköz módosítva
+None (every connection is asked first).	Nincs (minden kapcsolat előtt rákérdez).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Megosztod a teljes saját mappádat? A rejtett fájlok és mappák (beállítások, kulcsok, jelszavak) soha nincsenek megosztva.
+Share the home folder? [y/N]: 	Megosztod a saját mappát? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	A(z) „%s” gép nem található a hálózaton. Használd a címét: luxdrop connect HOST
+Connected to %s (%s): %s	Csatlakozva: %s (%s): %s
+Connected to %s	Csatlakozva: %s
+Disconnected from %s	Leválasztva: %s
+Disconnected %d computer(s)	%d gép leválasztva
+Not connected to any computer.	Nincs csatlakoztatott gép.
+Cannot connect: %s (%s)	Nem sikerült csatlakozni: %s (%s)
+Cannot connect: %s	Nem sikerült csatlakozni: %s
+Cannot connect to %s: %s	Nem sikerült csatlakozni ehhez: %s: %s
+share folders with other LuxOS computers	mappák megosztása más LuxOS-gépekkel
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	mappa (add/remove) vagy eszközazonosító/név (forget/allow-write/read-only)
+do not ask before sharing the home folder	ne kérdezzen rá a saját mappa megosztása előtt
+open the shared folders of another LuxOS computer in Files	egy másik LuxOS-gép megosztott mappáinak megnyitása a Fájlokban
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	gépnév, ID, HOST[:PORT] vagy NÉV@HOST[:PORT]; nélküle ablak nyílik meg
+ask for permission to change files	engedély kérése fájlok módosítására
+Ask for permission to change files	Engedély kérése fájlok módosítására
+do not open a Files window	ne nyisson Fájlok ablakot
+disconnect from another computer	leválasztás egy másik gépről
+list connected computers	csatlakoztatott gépek listázása
+Waiting for “%s” to allow access…	Várakozás, hogy a(z) „%s” engedélyezze a hozzáférést…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	A másik gépnek meg kell osztania mappákat (LuxDrop › Beállítások › Mappák megosztása), és engedélyeznie kell a hozzáférésedet.
+Computers nearby	Közeli gépek
+Address, e.g. 192.168.1.20	Cím, pl. 192.168.1.20
+Cancelled: the codes were not confirmed.	Megszakítva: a kódokat nem erősítetted meg.
+Open the files of another LuxOS computer next to yours	Nyisd meg egy másik LuxOS-gép fájljait a sajátjaid mellett
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Gépek keresése… A másik gépen kapcsold be: LuxDrop › Beállítások › Mappák megosztása.
+Opening the shared folders…	A megosztott mappák megnyitása…
+The files of “%s” are in the sidebar of Files.	A(z) „%s” fájljai a Fájlok oldalsávjában vannak.
+“%s” denied access.	A(z) „%s” elutasította a hozzáférést.
+“%s” did not answer in time.	A(z) „%s” nem válaszolt időben.
+“%s” is busy. Try again later.	A(z) „%s” foglalt. Próbáld újra később.
+“%s” does not share any folders.	A(z) „%s” nem oszt meg mappákat.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	A(z) „%s” a vártnál eltérő kulcsot mutatott. Lehet, hogy valaki kiadja magát érte. Ha újratelepítették, távolítsd el a Megbízható eszközök közül, és próbáld újra.
+Enter the address of the other computer.	Add meg a másik gép címét.
+Continue only if “%s” shows the same code.	Csak akkor folytasd, ha a(z) „%s” ugyanazt a kódot mutatja.
+The connection was closed.	A kapcsolat megszakadt.
+Search applications…	Alkalmazások keresése…
+Lock Screen	Képernyő zárolása
+Power Off	Kikapcsolás
+# Terminal LuxOS (luxos-terminal)
+New Tab	Új lap
+New Window	Új ablak
+Close Tab	Lap bezárása
+Select All	Az összes kijelölése
+Find…	Keresés…
+Find	Keresés
+Find Previous	Előző találat
+Find Next	Következő találat
+Open Link	Hivatkozás megnyitása
+Copy Link Address	Hivatkozás címének másolása
+Close this tab?	Bezárja ezt a lapot?
+Close this window?	Bezárja ezt az ablakot?
+A process is still running in this tab: %s	Ezen a lapon még fut egy folyamat: %s
+A process is still running in this window: %s	Ebben az ablakban még fut egy folyamat: %s
+Processes are still running in this window.	Ebben az ablakban még futnak folyamatok.
+Process completed	A folyamat befejeződött
+No graphical session of this user is running.	Ennek a felhasználónak nem fut grafikus munkamenete.
+Collecting information about the frozen desktop…	Információk gyűjtése a lefagyott asztalról…
+Report saved:	Jelentés mentve:
+The window manager and the panel were restarted. Open apps keep running.	Az ablakkezelő és a panel újraindult. A megnyitott alkalmazások tovább futnak.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	A grafikus kiszolgáló nem válaszol. Mentse a munkáját más munkamenetekben, és indítsa újra a számítógépet: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Vissza az asztalra: Ctrl+Alt+F1 (vagy F7).

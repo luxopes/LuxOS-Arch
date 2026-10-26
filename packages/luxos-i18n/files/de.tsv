@@ -745,6 +745,7 @@ of November	November
 of December	Dezember
 Enter Password	Passwort eingeben
 Shut Down	Ausschalten
+Switch User	Benutzer wechseln
 Guest	Gast
 Username	Benutzername
 Log In	Anmelden
@@ -2702,3 +2703,768 @@ More details: run the command again with --verbose	Weitere Details: Befehl erneu
 The list of apps is out of date. Install the updates first, then try again.	Die App-Liste ist veraltet. Installieren Sie zuerst die Updates und versuchen Sie es dann erneut.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Datum und Uhrzeit des Computers sind falsch, daher ist keine sichere Verbindung möglich. Prüfen Sie die Zeiteinstellungen.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Längere Akkulaufzeit: langsamerer Prozessor ohne Turbo, etwas geringere Helligkeit, keine Dock-Vergrößerung, ungenutzte Geräte ruhen und Hintergrundaufgaben pausieren.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Im Akkubetrieb pausiert – sichert, wenn der Computer lädt
+Paused by Battery Saver	Durch Stromsparmodus pausiert
+Paused on a metered connection	In getakteter Verbindung pausiert
+Backup disk is not connected	Sicherungsfestplatte ist nicht verbunden
+Automatic backups are off	Automatische Sicherungen sind aus
+No backup disk	Keine Sicherungsfestplatte
+Backups	Datensicherung
+restored %s	wiederhergestellt %s
+Use this disk for backups?	Diese Festplatte für Sicherungen verwenden?
+There are no backups yet.	Es gibt noch keine Sicherungen.
+Unknown backup time: %s	Unbekannter Sicherungszeitpunkt: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Keine Sicherungsfestplatte eingerichtet. Fügen Sie eine hinzu mit: luxos-backup disk add
+Unknown backup disk: %s	Unbekannte Sicherungsfestplatte: %s
+Use a network address like smb://user@server/share	Verwenden Sie eine Netzwerkadresse wie smb://user@server/share
+The network disk is not available.	Die Netzwerkfestplatte ist nicht verfügbar.
+No backup disk is set up.	Keine Sicherungsfestplatte eingerichtet.
+A backup is already running.	Es läuft bereits eine Sicherung.
+Several computers have backups here, choose one with --machine: %s	Hier liegen Sicherungen mehrerer Computer, wählen Sie einen mit --machine: %s
+Home folder restored from the backup from %s.	Persönlicher Ordner aus der Sicherung vom %s wiederhergestellt.
+Use a network address like sftp://user@server/folder	Verwenden Sie eine Netzwerkadresse wie sftp://user@server/folder
+Backup disk	Sicherungsfestplatte
+%s can keep automatic backups of your files.	%s kann automatisch Sicherungen Ihrer Dateien anlegen.
+No backup from %s or earlier.	Keine Sicherung vom %s oder früher.
+Could not save the password in the keyring: %s	Passwort konnte nicht im Schlüsselbund gespeichert werden: %s
+Could not mount %s	%s konnte nicht eingehängt werden
+Could not unlock the backup disk	Sicherungsfestplatte konnte nicht entsperrt werden
+The backup disk is not connected.	Die Sicherungsfestplatte ist nicht verbunden.
+The backup image was not found on the network disk.	Das Sicherungsabbild wurde auf der Netzwerkfestplatte nicht gefunden.
+Could not connect to the server.	Verbindung zum Server fehlgeschlagen.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Diese Festplatte verwendet %s und kann Sicherungen nicht effizient speichern. Bereiten Sie sie zuerst für Sicherungen vor (dabei wird sie gelöscht).
+Disk is full - deleting the oldest backup %s	Festplatte ist voll – älteste Sicherung %s wird gelöscht
+Old backups deleted	Alte Sicherungen gelöscht
+Connect your backup disk to back up this computer.	Verbinden Sie Ihre Sicherungsfestplatte, um diesen Computer zu sichern.
+No backups of %s in %s	Keine Sicherungen von %s in %s
+Invalid path: %s	Ungültiger Pfad: %s
+To restore the whole home folder use: luxos-backup restore --all	Um den gesamten persönlichen Ordner wiederherzustellen: luxos-backup restore --all
+Restored %s to %s	%s wiederhergestellt nach %s
+Replaced files were moved to %s	Ersetzte Dateien wurden nach %s verschoben
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	Auf dem alten System installierte Apps: %s (installieren mit: lux install $(cat FILE))
+Folder not found: %s	Ordner nicht gefunden: %s
+This disk is already used for backups.	Diese Festplatte wird bereits für Sicherungen verwendet.
+LuxOS Backups: %s	LuxOS Datensicherung: %s
+The network disk needs at least 8 GB of free space.	Die Netzwerkfestplatte benötigt mindestens 8 GB freien Speicher.
+Could not open the backup image	Sicherungsabbild konnte nicht geöffnet werden
+%s is not an external disk.	%s ist keine externe Festplatte.
+%s holds the running system.	%s enthält das laufende System.
+Use for Backups	Für Sicherungen verwenden
+The backup disk is not mounted.	Die Sicherungsfestplatte ist nicht eingehängt.
+Could not create the backup folder on the server.	Sicherungsordner konnte auf dem Server nicht erstellt werden.
+Could not create the backup folder: %s	Sicherungsordner konnte nicht erstellt werden: %s
+The backup disk was full, so the oldest backups were deleted (%d).	Die Sicherungsfestplatte war voll, daher wurden die ältesten Sicherungen gelöscht (%d).
+No backup for %d days	Seit %d Tagen keine Sicherung
+No LuxOS backups found in %s	Keine LuxOS-Sicherungen in %s gefunden
+%s is not in the backup from %s	%s ist nicht in der Sicherung vom %s enthalten
+Cannot write to %s: %s	In %s kann nicht geschrieben werden: %s
+Could not prepare the disk: %s	Festplatte konnte nicht vorbereitet werden: %s
+The backup disk is locked.	Die Sicherungsfestplatte ist gesperrt.
+The password for the encrypted backup disk is not in the keyring.	Das Passwort für die verschlüsselte Sicherungsfestplatte ist nicht im Schlüsselbund.
+Backing up to %s…	Sichern auf %s…
+Backup failed	Sicherung fehlgeschlagen
+Backup finished: %s	Sicherung abgeschlossen: %s
+The server needs rsync for backups.	Der Server benötigt rsync für Sicherungen.
+The backup disk is full.	Die Sicherungsfestplatte ist voll.
+The backup disk %s is full even after deleting old backups.	Die Sicherungsfestplatte %s ist auch nach dem Löschen alter Sicherungen voll.
+Backup to %s failed: %s	Sicherung auf %s fehlgeschlagen: %s
+(%d files could not be read)	(%d Dateien konnten nicht gelesen werden)
+Automatic backups: %s	Automatische Sicherungen: %s
+Last backup: %s	Letzte Sicherung: %s
+on	an
+off	aus
+LuxOS Backups	LuxOS Datensicherung
+Backing up… %d %%	Wird gesichert… %d %%
+Give the files to restore, or --all for the whole home folder.	Geben Sie die wiederherzustellenden Dateien an oder --all für den gesamten persönlichen Ordner.
+Backups will go to %s (%s).	Sicherungen werden auf %s (%s) gespeichert.
+Password for the backup disk: 	Passwort für die Sicherungsfestplatte: 
+%s is no longer used for backups. Backups already on it were kept.	%s wird nicht mehr für Sicherungen verwendet. Vorhandene Sicherungen darauf wurden behalten.
+Last backup failed: %s	Letzte Sicherung fehlgeschlagen: %s
+Password for %s: 	Passwort für %s: 
+Everything on %s will be erased. Continue? [y/N] 	Alles auf %s wird gelöscht. Fortfahren? [y/N] 
+%d existing files were kept (use --replace to replace them).	%d vorhandene Dateien wurden behalten (mit --replace ersetzen).
+A password is needed for encryption.	Für die Verschlüsselung wird ein Passwort benötigt.
+Repeat the password: 	Passwort wiederholen: 
+The passwords do not match.	Die Passwörter stimmen nicht überein.
+Everything on %s will be erased. Add --yes to confirm.	Alles auf %s wird gelöscht. Fügen Sie zur Bestätigung --yes hinzu.
+Yesterday	Gestern
+Today %s	Heute %s
+Yesterday %s	Gestern %s
+Use Disk	Festplatte verwenden
+Server address	Serveradresse
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	Das Passwort wird im Schlüsselbund gespeichert. Ein freigegebener Ordner (SMB) erhält eine einzelne Sicherungsabbild-Datei.
+Encrypt backups	Sicherungen verschlüsseln
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	Die Festplatte wird gelöscht und mit einem Passwort geschützt. Ohne das Passwort kann niemand die Sicherungen lesen – bewahren Sie es sicher auf.
+Backup disks	Sicherungsfestplatten
+Excluded folders	Ausgeschlossene Ordner
+Exclude	Ausschließen
+Preparing the disk…	Festplatte wird vorbereitet…
+Up	Nach oben
+Connecting to the backup disk…	Verbindung mit der Sicherungsfestplatte…
+Restore Here	Hier wiederherstellen
+Restoring…	Wird wiederhergestellt…
+Add Backup Disk	Sicherungsfestplatte hinzufügen
+External disks	Externe Festplatten
+empty	leer
+No external disk is connected.	Keine externe Festplatte verbunden.
+Network disk	Netzwerkfestplatte
+Password for the backup disk	Passwort für die Sicherungsfestplatte
+Repeat the password	Passwort wiederholen
+Back Up Now	Jetzt sichern
+Restore Files…	Dateien wiederherstellen…
+Add Disk…	Festplatte hinzufügen…
+Back up automatically	Automatisch sichern
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Stündlich, während der Computer lädt. Pausiert im Akkubetrieb, im Stromsparmodus und – bei Netzwerkfestplatten – in getakteten Verbindungen.
+Back up system settings	Systemeinstellungen sichern
+Readable files from /etc and the list of installed apps.	Lesbare Dateien aus /etc und die Liste der installierten Apps.
+Back up the Downloads folder	Den Ordner Downloads sichern
+Back up virtual machines	Virtuelle Maschinen sichern
+Disk images of virtual machines are very large.	Festplattenabbilder virtueller Maschinen sind sehr groß.
+Caches and the trash are never backed up.	Caches und der Papierkorb werden nie gesichert.
+Exclude Folder…	Ordner ausschließen…
+No backup disk yet	Noch keine Sicherungsfestplatte
+Stop using this disk	Diese Festplatte nicht mehr verwenden
+Nothing excluded	Nichts ausgeschlossen
+Back up again	Erneut sichern
+Backing up…	Wird gesichert…
+You can keep working, or close this window.	Sie können weiterarbeiten oder dieses Fenster schließen.
+Backups already on the disk are kept.	Vorhandene Sicherungen auf der Festplatte bleiben erhalten.
+Stop Using	Nicht mehr verwenden
+Exclude Folder	Ordner ausschließen
+Modified	Geändert
+Restore Everything…	Alles wiederherstellen…
+Restore To…	Wiederherstellen nach…
+Restore To	Wiederherstellen nach
+Restored %d items.	%d Objekte wiederhergestellt.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	Der gesamte persönliche Ordner wird aus dieser Sicherung wiederhergestellt. Abweichende Dateien werden ersetzt; die aktuellen Versionen werden in den Ordner .luxos-backup-replaced in Ihrem persönlichen Ordner verschoben, nichts wird gelöscht.
+Restore Everything	Alles wiederherstellen
+Everything was restored. Log out and back in to load the restored settings.	Alles wurde wiederhergestellt. Melden Sie sich ab und wieder an, um die wiederhergestellten Einstellungen zu laden.
+Connect a USB disk, or use a network disk.	Schließen Sie eine USB-Festplatte an oder verwenden Sie eine Netzwerkfestplatte.
+Add an external or network disk to start backing up.	Fügen Sie eine externe oder Netzwerkfestplatte hinzu, um mit der Sicherung zu beginnen.
+No backups yet	Noch keine Sicherungen
+Add a backup disk to protect your files.	Fügen Sie eine Sicherungsfestplatte hinzu, um Ihre Dateien zu schützen.
+Stop backing up to %s?	Sicherung auf %s beenden?
+Type the same password twice.	Geben Sie zweimal dasselbe Passwort ein.
+Encryption needs an empty disk.	Für die Verschlüsselung wird eine leere Festplatte benötigt.
+The disk could not be used	Die Festplatte konnte nicht verwendet werden
+Back up now?	Jetzt sichern?
+The first backup can take a while. You can keep working.	Die erste Sicherung kann eine Weile dauern. Sie können weiterarbeiten.
+Backup from %s	Sicherung vom %s
+Restore failed	Wiederherstellung fehlgeschlagen
+Files that already exist were kept; the restored copies have “restored” in their name.	Bereits vorhandene Dateien wurden behalten; die wiederhergestellten Kopien enthalten „wiederhergestellt“ im Namen.
+Restore everything from %s?	Alles aus der Sicherung vom %s wiederherstellen?
+External disk	Externe Festplatte
+Network disk (SFTP)	Netzwerkfestplatte (SFTP)
+Network disk (SMB)	Netzwerkfestplatte (SMB)
+This disk is not ready for backups (%s).	Diese Festplatte ist nicht für Sicherungen bereit (%s).
+Erase and Use	Löschen und verwenden
+empty folder	leerer Ordner
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	Alles darauf wird gelöscht und sie wird für Sicherungen vorbereitet. Dies kann nicht rückgängig gemacht werden.
+Backs up every hour.	Sichert stündlich.
+Profile Picture	Profilbild
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Wird auf dem Anmelde- und Sperrbildschirm, im LuxOS-Menü und im Kontrollzentrum angezeigt.
+Choose Photo…	Foto auswählen…
+Choose Photo	Foto auswählen
+Remove Picture	Bild entfernen
+Images	Bilder
+This file is not a picture LuxOS can open.	Diese Datei ist kein Bild, das LuxOS öffnen kann.
+The picture could not be removed: %s	Das Bild konnte nicht entfernt werden: %s
+Picture removed.	Bild entfernt.
+Drag to move the photo, scroll to zoom.	Ziehen, um das Foto zu verschieben, scrollen zum Zoomen.
+Zoom	Zoom
+The picture is saved, but the login screen could not be updated: %s	Das Bild ist gespeichert, aber der Anmeldebildschirm konnte nicht aktualisiert werden: %s
+Saved. The new picture appears on the login screen and in the menu.	Gespeichert. Das neue Bild erscheint auf dem Anmeldebildschirm und im Menü.
+Change Picture	Bild ändern
+Account on this computer	Konto auf diesem Computer
+Extreme	Extrem
+Low	Niedrig
+Moderate	Mäßig
+High	Hoch
+Very High	Sehr hoch
+Weather	Wetter
+Finding your city…	Ihre Stadt wird gesucht …
+Searching…	Suche …
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Wetter fragt den Dienst ipinfo.io, wo sich Ihre Internetadresse befindet. Ihre Adresse wird an diesen Dienst gesendet; der Standort ist nur ungefähr (meist Ihre Stadt oder Ihr Anbieter).
+Use Location	Standort verwenden
+Finding your location…	Standort wird ermittelt …
+Feels like	Gefühlt
+Add a location	Ort hinzufügen
+Menu	Menü
+Search for a city	Stadt suchen
+Use My Approximate Location…	Meinen ungefähren Standort verwenden …
+Search failed. Check your internet connection.	Suche fehlgeschlagen. Prüfen Sie Ihre Internetverbindung.
+No city found.	Keine Stadt gefunden.
+Use your approximate location?	Ungefähren Standort verwenden?
+Your location could not be found	Ihr Standort konnte nicht ermittelt werden
+Search for your city with the + button instead.	Suchen Sie Ihre Stadt stattdessen mit der Taste +.
+Add a city	Stadt hinzufügen
+Search for a city with the + button to see its weather.	Suchen Sie mit der Taste + eine Stadt, um ihr Wetter zu sehen.
+Add a City…	Stadt hinzufügen …
+Units	Einheiten
+Automatic	Automatisch
+Celsius (°C, km/h)	Celsius (°C, km/h)
+Fahrenheit (°F, mph)	Fahrenheit (°F, mph)
+Remove Location	Ort entfernen
+Weather data: Open-Meteo.com (CC BY 4.0)	Wetterdaten: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Vorhersage wird geladen …
+Hourly forecast	Stündliche Vorhersage
+7-day forecast	7-Tage-Vorhersage
+Humidity	Luftfeuchtigkeit
+Wind	Wind
+Precipitation	Niederschlag
+UV index	UV-Index
+Pressure	Luftdruck
+Sunrise	Sonnenaufgang
+Remove “%s”	„%s“ entfernen
+The forecast could not be loaded	Die Vorhersage konnte nicht geladen werden
+Check your internet connection and try again.	Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.
+H: %s  L: %s	H: %s  T: %s
+Sunset: %s	Untergang: %s
+Updated at %s · Open-Meteo.com	Aktualisiert um %s · Open-Meteo.com
+Offline – showing the forecast from %s	Offline – Vorhersage von %s
+Scan the code with a phone camera to join this network.	Scannen Sie den Code mit der Handykamera, um sich mit diesem Netzwerk zu verbinden.
+Scan a Wi-Fi QR code with the camera and connect	WLAN-QR-Code mit der Kamera scannen und verbinden
+Reading the network settings…	Netzwerkeinstellungen werden gelesen …
+Wi-Fi QR Code	WLAN-QR-Code
+Copy QR code image	QR-Code-Bild kopieren
+Show Password…	Passwort anzeigen …
+Join a Network with a QR Code…	Mit QR-Code einem Netzwerk beitreten …
+QR codes are not available	QR-Codes sind nicht verfügbar
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	Die Bibliothek zxing-cpp fehlt. Installieren Sie sie mit: lux install zxing-cpp
+Not connected to Wi-Fi	Nicht mit einem WLAN verbunden
+Connect to a Wi-Fi network to share it with a QR code.	Verbinden Sie sich mit einem WLAN, um es per QR-Code zu teilen.
+The network settings could not be read	Die Netzwerkeinstellungen konnten nicht gelesen werden
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Dieses Netzwerk nutzt eine Firmen- oder Schulanmeldung (802.1X). Es kann nicht per QR-Code geteilt werden.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	Das WLAN-Passwort ist für den ganzen Computer gespeichert. Bestätigen Sie mit dem Administratorpasswort, um es im QR-Code anzuzeigen.
+Open network – no password needed.	Offenes Netzwerk – kein Passwort nötig.
+Password:	Passwort:
+The QR code could not be created	Der QR-Code konnte nicht erstellt werden
+Join Wi-Fi with QR Code	WLAN per QR-Code beitreten
+Hold a Wi-Fi QR code in front of the camera.	Halten Sie einen WLAN-QR-Code vor die Kamera.
+Join	Beitreten
+You can close this window.	Sie können dieses Fenster schließen.
+The network could not be joined	Verbindung mit dem Netzwerk fehlgeschlagen
+This QR code is not a Wi-Fi network.	Dieser QR-Code ist kein WLAN.
+Joining “%s”…	Verbindung mit „%s“ …
+Connected to “%s”	Mit „%s“ verbunden
+Join the Wi-Fi network “%s”?	Dem WLAN „%s“ beitreten?
+Could not join “%s”: %s	Verbindung mit „%s“ fehlgeschlagen: %s
+Share Wi-Fi with QR Code…	WLAN per QR-Code teilen …
+Join Wi-Fi with QR Code…	WLAN per QR-Code beitreten …
+Clear Sky	Klar
+Mostly Clear	Überwiegend klar
+Partly Cloudy	Teilweise bewölkt
+Cloudy	Bewölkt
+Fog	Nebel
+Freezing Fog	Gefrierender Nebel
+Light Drizzle	Leichter Nieselregen
+Drizzle	Nieselregen
+Heavy Drizzle	Starker Nieselregen
+Freezing Drizzle	Gefrierender Nieselregen
+Light Rain	Leichter Regen
+Rain	Regen
+Heavy Rain	Starker Regen
+Freezing Rain	Gefrierender Regen
+Light Snow	Leichter Schneefall
+Snow	Schnee
+Heavy Snow	Starker Schneefall
+Snow Grains	Schneegriesel
+Showers	Schauer
+Heavy Showers	Starke Schauer
+Snow Showers	Schneeschauer
+Heavy Snow Showers	Starke Schneeschauer
+Thunderstorm	Gewitter
+Thunderstorm with Hail	Gewitter mit Hagel
+North wind	Nordwind
+Northeast wind	Nordostwind
+East wind	Ostwind
+Southeast wind	Südostwind
+South wind	Südwind
+Southwest wind	Südwestwind
+West wind	Westwind
+Northwest wind	Nordwestwind
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Sprache und Region werden angewendet
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Beim ersten Start wählt der Besitzer Sprache, Tastatur und WLAN und erstellt sein Konto.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Beim ersten Start sieht der Besitzer einen Einrichtungsassistenten: Sprache, Tastatur, WLAN, Zeitzone, eigenes Konto und Festplattenpasswort. Danach startet LuxOS mit der Tour.
+Choose a password for the disk.	Wählen Sie ein Passwort für die Festplatte.
+Continue? [y/N] 	Fortfahren? [j/N] 
+Could not create the account.	Das Konto konnte nicht erstellt werden.
+Could not delete the account %s.	Das Konto %s konnte nicht gelöscht werden.
+Could not enable %s.	%s konnte nicht aktiviert werden.
+Could not rebuild the boot image.	Das Startabbild konnte nicht neu erstellt werden.
+Could not remove the temporary disk key.	Der vorläufige Festplattenschlüssel konnte nicht entfernt werden.
+Could not seal the system for the owner.	Das System konnte nicht für den Besitzer versiegelt werden.
+Could not set the disk password.	Das Festplattenpasswort konnte nicht festgelegt werden.
+Could not set the keyboard layout.	Das Tastaturlayout konnte nicht festgelegt werden.
+Could not set the password.	Das Passwort konnte nicht festgelegt werden.
+Creating your account	Ihr Konto wird erstellt
+Disk Password	Festplattenpasswort
+Disk password	Festplattenpasswort
+Enter the disk password twice.	Geben Sie das Festplattenpasswort zweimal ein.
+Enter the password for the temporary account oem twice.	Geben Sie das Passwort für das vorläufige Konto oem zweimal ein.
+Finish Setup	Einrichtung abschließen
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	Für Händler und IT: LuxOS wird ohne persönliches Konto installiert. Beim ersten Start wählt der Besitzer Sprache und WLAN und erstellt sein Konto.
+Go back and choose your account password.	Gehen Sie zurück und wählen Sie ein Kontopasswort.
+Invalid OEM (use 0 or 1)	Ungültiges OEM (0 oder 1 verwenden)
+Invalid OEM_SEAL (use 1 or 0)	Ungültiges OEM_SEAL (1 oder 0 verwenden)
+Invalid computer name.	Ungültiger Computername.
+Invalid language.	Ungültige Sprache.
+Invalid setup data.	Ungültige Einrichtungsdaten.
+Invalid time zone.	Ungültige Zeitzone.
+Invalid user name.	Ungültiger Benutzername.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Gespeicherte WLAN-Netze behalten (ihre Passwörter bleiben auf dem Computer)
+Let's set up your computer. It only takes a few minutes.	Richten wir Ihren Computer ein. Das dauert nur wenige Minuten.
+Logs, caches and command history are removed.	Protokolle, Caches und Befehlsverlauf werden entfernt.
+Me - set up my account now	Ich – mein Konto jetzt einrichten
+New SSH keys and a new machine ID are created at the next start.	Beim nächsten Start werden neue SSH-Schlüssel und eine neue Maschinen-ID erstellt.
+Not Now	Nicht jetzt
+Nothing is lost: go back to change something or try again.	Nichts ist verloren: Gehen Sie zurück, um etwas zu ändern, oder versuchen Sie es erneut.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	OEM_SEAL=0 benötigt PASSWORD (vorläufiges Konto oem)
+Password for the temporary account oem	Passwort für das vorläufige Konto oem
+Photo (optional)	Foto (optional)
+Prepare first	Zuerst vorbereiten
+Prepare for another person	Für eine andere Person vorbereiten
+Prepare for another person (OEM)	Für eine andere Person vorbereiten (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Computer zuerst vorbereiten (vorläufiges Konto oem, dann Für Kunden versiegeln)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	Die Vorbereitung für eine andere Person (OEM) unterstützt keine Verschlüsselung bei manueller Partitionierung. Verwenden Sie stattdessen LuxOS verschlüsseln.
+Preparing the encrypted disk	Verschlüsselte Festplatte wird vorbereitet
+Ready to hand over this computer?	Bereit, diesen Computer zu übergeben?
+Run as root (sudo).	Als root ausführen (sudo).
+Seal and Shut Down	Versiegeln und ausschalten
+Seal for Customer	Für Kunden versiegeln
+Seal for customer:	Für Kunden versiegeln:
+Seal now	Sofort versiegeln
+Sealed. At the next start the setup assistant welcomes the owner.	Versiegelt. Beim nächsten Start begrüßt der Einrichtungsassistent den Besitzer.
+Sealing failed.	Versiegeln fehlgeschlagen.
+Set Up LuxOS	LuxOS einrichten
+Setting the disk password	Festplattenpasswort wird festgelegt
+Setting up your computer	Ihr Computer wird eingerichtet
+Setup could not be finished (exit code %s).	Die Einrichtung konnte nicht abgeschlossen werden (Exitcode %s).
+Shut Down or Restart	Ausschalten oder neu starten
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Melden Sie sich als oem an, fügen Sie Apps hinzu und testen Sie die Hardware, dann klicken Sie auf Für Kunden versiegeln (oder führen Sie luxos-oem seal aus).
+Signing in…	Anmeldung…
+Some of your entries contain unsupported characters.	Einige Ihrer Eingaben enthalten nicht unterstützte Zeichen.
+The computer is ready to hand over right after the installation.	Der Computer kann direkt nach der Installation übergeben werden.
+The encrypted disk was not found.	Die verschlüsselte Festplatte wurde nicht gefunden.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	Das Festplattenpasswort wählt der Besitzer beim ersten Start im Einrichtungsassistenten. Bis dahin startet der Computer ohne Abfrage.
+The owner chooses the disk password in the setup assistant.	Das Festplattenpasswort wählt der Besitzer im Einrichtungsassistenten.
+The owner creates their account in the setup assistant at the first start.	Der Besitzer erstellt sein Konto beim ersten Start im Einrichtungsassistenten.
+The setup assistant has already finished on this computer.	Der Einrichtungsassistent wurde auf diesem Computer bereits abgeschlossen.
+The setup assistant is not active on this computer.	Der Einrichtungsassistent ist auf diesem Computer nicht aktiv.
+The temporary account oem is deleted at the next start.	Das vorläufige Konto oem wird beim nächsten Start gelöscht.
+The temporary disk key does not work.	Der vorläufige Festplattenschlüssel funktioniert nicht.
+The user name %s is already taken.	Der Benutzername %s ist bereits vergeben.
+This computer was not installed for another person (OEM). Nothing to seal.	Dieser Computer wurde nicht für eine andere Person installiert (OEM). Nichts zu versiegeln.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Dieser Computer wurde für eine andere Person vorbereitet. Installieren Sie Apps und testen Sie die Hardware, dann versiegeln Sie ihn. Der Computer schaltet sich aus; beim nächsten Start erstellt der Besitzer sein Konto.
+This picture cannot be used.	Dieses Bild kann nicht verwendet werden.
+This takes a moment. Please do not turn off the computer.	Das dauert einen Moment. Bitte schalten Sie den Computer nicht aus.
+Use my account password	Mein Kontopasswort verwenden
+Welcome	Willkommen
+Welcome, %s!	Willkommen, %s!
+Who will use this computer?	Wer wird diesen Computer verwenden?
+You can also skip this and connect later in the top bar.	Sie können diesen Schritt auch überspringen und sich später über die obere Leiste verbinden.
+Your account is ready. Restart the computer and sign in with your new password.	Ihr Konto ist bereit. Starten Sie den Computer neu und melden Sie sich mit Ihrem neuen Passwort an.
+Your disk is encrypted. You will enter this password every time the computer starts.	Ihre Festplatte ist verschlüsselt. Sie geben dieses Passwort bei jedem Start des Computers ein.
+at the next start the owner creates their account in the setup assistant	beim nächsten Start erstellt der Besitzer sein Konto im Einrichtungsassistenten
+logs, caches and command history are removed	Protokolle, Caches und Befehlsverlauf werden entfernt
+saved Wi-Fi networks and their passwords are removed	gespeicherte WLAN-Netze und ihre Passwörter werden entfernt
+the owner creates it at the first start (OEM)	erstellt der Besitzer beim ersten Start (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	erstellt der Besitzer beim ersten Start (OEM); bis zum Versiegeln vorläufiges Konto %s
+the temporary account %s is deleted at the next start	das vorläufige Konto %s wird beim nächsten Start gelöscht
+Router (app name)	Netzwerkverwaltung
+Router	Router
+Overview	Übersicht
+Devices	Geräte
+Replies	Antwortet
+Could not run ping	Ping konnte nicht ausgeführt werden
+No reply	Keine Antwort
+%s ms	%s ms
+%d %% lost	%d %% verloren
+Reload	Neu laden
+Connect to the router with HTTP or HTTPS	Über HTTP oder HTTPS mit dem Router verbinden
+Open in Browser	Im Browser öffnen
+Connection	Verbindung
+Interface	Schnittstelle
+IP address	IP-Adresse
+Router (gateway)	Router (Gateway)
+IPv6 gateway	IPv6-Gateway
+DNS servers	DNS-Server
+MAC address	MAC-Adresse
+Wi-Fi network	WLAN-Netz
+Ethernet (cable)	Ethernet (Kabel)
+Public IP address	Öffentliche IP-Adresse
+Asks an internet service (ipify.org) for the address your network is seen from.	Fragt einen Internetdienst (ipify.org), unter welcher Adresse Ihr Netzwerk sichtbar ist.
+Quick Tests	Schnelltests
+Ping router	Router anpingen
+Ping internet	Internet anpingen
+Sends 4 packets to %s.	Sendet 4 Pakete an %s.
+Name lookup (DNS)	Namensauflösung (DNS)
+Looks up %s using your DNS servers.	Löst %s über Ihre DNS-Server auf.
+Download speed	Download-Geschwindigkeit
+Estimate: downloads 10 MB from speed.cloudflare.com.	Schätzung: lädt 10 MB von speed.cloudflare.com herunter.
+Test	Testen
+Measure	Messen
+Name lookup failed	Namensauflösung fehlgeschlagen
+Works (%s ms)	Funktioniert (%s ms)
+Measurement failed	Messung fehlgeschlagen
+%s Mbit/s	%s Mbit/s
+Search Network	Netzwerk durchsuchen
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Kontaktiert kurz jede Adresse im Heimnetz, damit auch ruhige Geräte erscheinen.
+Address	Adresse
+State	Status
+Seen recently	Kürzlich gesehen
+Checking	Wird geprüft
+Fixed	Fest
+%d devices	%d Geräte
+Searching %d addresses…	%d Adressen werden durchsucht…
+Private address (random MAC)	Private Adresse (zufällige MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	Die eingebaute Webansicht (WebKitGTK) ist nicht verfügbar. Die Router-Einstellungen werden im Browser geöffnet.
+Not connected to a network.	Nicht mit einem Netzwerk verbunden.
+The link leads outside your home network, so it was opened in your web browser.	Der Link führt aus dem Heimnetz hinaus und wurde daher im Browser geöffnet.
+The page wanted to open an address outside your home network: %s	Die Seite wollte eine Adresse außerhalb des Heimnetzes öffnen: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	Die Verbindung zu %s ist nicht sicher (nicht vertrauenswürdiges Zertifikat). Nur die Adresse des Routers kann erlaubt werden.
+The router uses its own security certificate	Der Router verwendet ein eigenes Sicherheitszertifikat
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	Router haben meist ein selbstsigniertes Zertifikat, das nicht geprüft werden kann. Fahren Sie nur fort, wenn %s Ihr Router ist. Die Ausnahme gilt nur für diese Adresse und bis zum Schließen der App.
+The router does not answer over HTTP. Try HTTPS.	Der Router antwortet nicht über HTTP. Versuchen Sie HTTPS.
+The page could not be loaded: %s	Die Seite konnte nicht geladen werden: %s
+%s asks for a user name and password. They are not saved.	%s fragt nach Benutzername und Passwort. Sie werden nicht gespeichert.
+Encrypted connection (HTTPS)	Verschlüsselte Verbindung (HTTPS)
+Encrypted connection, certificate allowed by you	Verschlüsselte Verbindung, Zertifikat von Ihnen erlaubt
+Unencrypted connection (HTTP) inside your home network	Unverschlüsselte Verbindung (HTTP) im Heimnetz
+No router (default gateway) found.	Kein Router (Standard-Gateway) gefunden.
+Router: %s	Router: %s
+Open Router Settings	Router-Einstellungen öffnen
+Saved to Downloads: %s	In Downloads gespeichert: %s
+Arrangement	Anordnung
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Ziehen Sie die Bildschirme, um sie anzuordnen. Ziehen Sie den weißen Balken auf einen anderen Bildschirm, um Menüleiste und Dock dorthin zu verschieben.
+Main display	Hauptbildschirm
+The menu bar and Dock appear on the main display.	Menüleiste und Dock erscheinen auf dem Hauptbildschirm.
+Mirror displays	Bildschirme spiegeln
+Show the same picture on all displays.	Auf allen Bildschirmen dasselbe Bild zeigen.
+The displays show the same picture. Turn off mirroring to arrange them.	Die Bildschirme zeigen dasselbe Bild. Schalten Sie die Spiegelung aus, um sie anzuordnen.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Es wird nur ein Bildschirm verwendet. Wählen Sie unter „Mehrere Bildschirme“ „Erweitern“, um sie anzuordnen.
+LuxAI adapts the length and detail to how complex your question is.	LuxAI passt Länge und Detailgrad an die Komplexität Ihrer Frage an.
+Concise	Knapp
+Answers are as direct as possible, without repetition or filler.	Antworten sind so direkt wie möglich, ohne Wiederholungen und Füllwörter.
+Detailed	Ausführlich
+LuxAI adds more context, explanations, caveats and suitable examples.	LuxAI ergänzt mehr Kontext, Erklärungen, Einschränkungen und passende Beispiele.
+Technical	Technisch
+Answers prefer precise terminology, assumptions and implementation details.	Antworten bevorzugen präzise Fachbegriffe, Annahmen und Implementierungsdetails.
+Friendly	Freundlich
+Answers are more approachable and friendly, but still accurate and professional.	Antworten sind zugänglicher und freundlicher, aber weiterhin genau und professionell.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	Öffentliche Kennung Ihres LuxAI-Kontos, wird auch an verbundene Dienste übergeben. 3–32 Kleinbuchstaben, Ziffern und . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	Nach der Änderung werden andere Sitzungen abgemeldet; dieser Computer bleibt angemeldet. Wenn Sie sich gerade mit einem E-Mail-Code angemeldet haben, können Sie das aktuelle Passwort leer lassen.
+New password again	Neues Passwort wiederholen
+Sessions and Devices	Sitzungen und Geräte
+Changing the password…	Passwort wird geändert…
+AI Answer Style	Antwortstil der KI
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Gilt für neue Antworten im LuxAI-Chat. Ändert weder das gewählte Modell noch das Token-Limit.
+Appearance on the Web	Aussehen im Web
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Wird im LuxAI-Konto gespeichert und auf lux-ai.cz auf allen Geräten verwendet. Das Aussehen von LuxOS legen Sie unter Einstellungen › Darstellung fest.
+Export Your Data	Daten exportieren
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	Speichert Profil, Einstellungen, KI-Nutzung und den LuxAI-Webchatverlauf als JSON-Datei auf diesem Computer. Das Anmeldetoken ist nie enthalten.
+Terms and Privacy	Bedingungen und Datenschutz
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	Die LuxAI-Nutzungsbedingungen beschreiben auch, welche personenbezogenen Daten LuxAI verarbeitet und warum.
+Delete Account	Konto löschen
+Exporting…	Wird exportiert…
+Open on the Web	Im Web öffnen
+Profile	Profil
+Password & Security	Passwort und Sicherheit
+Preferences	Einstellungen
+Privacy & Data	Datenschutz und Daten
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	LuxAI bietet noch keine Änderung der E-Mail-Adresse an. Schreiben Sie dem LuxAI-Support, wenn Sie sie ändern müssen.
+Contact Support	Support kontaktieren
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	Das Bild wird auf diesem Computer gespeichert (Anmeldebildschirm, Menü, LuxAI-Konto). Die LuxAI-Website verwendet keine Profilbilder.
+The username is saved.	Der Benutzername ist gespeichert.
+New password (at least %d characters)	Neues Passwort (mindestens %d Zeichen)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	LuxAI kann Ihre anderen Geräte und Browser noch nicht auflisten. Um alle abzumelden, ändern Sie Ihr Passwort.
+The new passwords do not match.	Die neuen Passwörter stimmen nicht überein.
+The password was changed and other sessions were signed out.	Das Passwort wurde geändert und andere Sitzungen wurden abgemeldet.
+The answer style is saved.	Der Antwortstil ist gespeichert.
+The appearance is saved.	Das Aussehen ist gespeichert.
+Export…	Exportieren…
+Read the Terms	Bedingungen lesen
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	LuxAI löscht Konten auf Anfrage an den Support (%s). Konto, Chatverlauf und Einstellungen werden entfernt, und LuxAI, Lux Code und LSL IDE funktionieren damit nicht mehr.
+Request Account Deletion…	Kontolöschung anfordern…
+Delete LuxAI Account	LuxAI-Konto löschen
+I understand that my LuxAI account and data will be deleted	Ich verstehe, dass mein LuxAI-Konto und meine Daten gelöscht werden
+Write Deletion Request	Löschantrag verfassen
+Light mode	Heller Modus
+Exported to %s (web chats: %d).	Exportiert nach %s (Webchats: %d).
+Exported to %s. The web chat history could not be included.	Exportiert nach %s. Der Webchatverlauf konnte nicht einbezogen werden.
+Deleting the account cannot be undone.	Das Löschen des Kontos kann nicht rückgängig gemacht werden.
+Type your e-mail address to confirm:	Geben Sie zur Bestätigung Ihre E-Mail-Adresse ein:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Anfrage an %s. Das Konto wird gelöscht, nachdem Sie sie gesendet haben.
+Your e-mail program opened with the deletion request. Send it to finish.	Ihr E-Mail-Programm wurde mit dem Löschantrag geöffnet. Senden Sie ihn ab, um fortzufahren.
+smarter, can see images	klüger, kann Bilder sehen
+faster, larger limit	schneller, größeres Limit
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	Alle Chats, Einstellungen und der Nutzungsverlauf von %s werden gelöscht. Exportieren Sie Ihre Daten zuerst, wenn Sie sie behalten möchten.
+The limits reset on %s (in %d days).	Die Limits werden am %s zurückgesetzt (noch %d Tage).
+Downloading chat %d of %d…	Chat %d von %d wird geladen…
+%s of %s tokens	%s von %s Token
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Verwenden Sie 3–32 Kleinbuchstaben, Ziffern oder . _ -; das erste Zeichen muss ein Buchstabe oder eine Ziffer sein.
+This username is already used by another account.	Dieser Benutzername wird bereits von einem anderen Konto verwendet.
+The current password is not correct.	Das aktuelle Passwort ist falsch.
+The new password must be different from the current one.	Das neue Passwort muss sich vom aktuellen unterscheiden.
+This change is not available from LuxOS yet. Make it on the web.	Diese Änderung ist in LuxOS noch nicht möglich. Nehmen Sie sie im Web vor.
+The new password must have at least 12 characters.	Das neue Passwort muss mindestens 12 Zeichen haben.
+The change could not be saved (%s).	Die Änderung konnte nicht gespeichert werden (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	Das Lesen der Konfiguration hat zu lange gedauert (Endlosschleife?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Bearbeiten Sie sie (sudo lux system edit), dann: lux system diff und sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	Zum Lesen der Konfiguration wird LSL benötigt (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	Die Konfiguration muss config = { ... } setzen (ein Wörterbuch).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Tipp: Listeneinträge [ ] werden durch Kommas getrennt, nach dem letzten steht kein Komma.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Kein Benutzer wäre Administrator (Gruppe wheel). Fügen Sie „wheel“ zu den Gruppen eines Benutzers hinzu.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	Kernelparameter können nur mit Administratorrechten gelesen werden (lux system diff fragt danach).
+LuxOS Care is not installed (lux install luxos-care).	LuxOS Care ist nicht installiert (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	Das System entspricht bereits der Konfiguration. Nichts zu tun.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – Konfiguration des ganzen Systems in einer Datei (LSL)
+Check: lux system check   ·   What would change: lux system diff	Prüfen: lux system check   ·   Was sich ändern würde: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Anwenden: sudo lux system apply (zuerst wird ein Schnappschuss erstellt, rückgängig: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	Eine gelöschte Einstellung wird nicht mehr verwaltet (bleibt, wie sie ist). Hilfe: man luxos-system
+Computer name in the network	Name des Computers im Netzwerk
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Pakete aus den Paketquellen von LuxOS und Arch Linux (lux search NAME)
+Deleting a line removes the package at the next apply.	Eine gelöschte Zeile entfernt das Paket beim nächsten apply.
+True = also remove packages and apps that are not listed here (careful)	True = auch Pakete und Apps entfernen, die hier nicht stehen (Vorsicht)
+Services started at boot (a removed line turns the service off at the next apply)	Beim Start gestartete Dienste (eine gelöschte Zeile schaltet den Dienst beim nächsten apply aus)
+Extra groups	Weitere Gruppen
+Users (passwords never go here; "wheel" = administrator).	Benutzer (Passwörter gehören nie hierher; „wheel“ = Administrator).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Optional „password_hash“: Ausgabe von 'openssl passwd -6'. Benutzer werden nie gelöscht.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: „carefree“ = automatische Updates, „classic“ = nur benachrichtigen
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Firewall (ufw): erlaubte eingehende Ports, z. B. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Dafür sind Administratorrechte nötig (über lux system ... starten).
+Written %s from this computer.	%s aus diesem Computer geschrieben.
+The configuration %s is valid.	Die Konfiguration %s ist gültig.
+Done: %d changes.	Fertig: %d Änderungen.
+Restart the computer to use the new kernel parameters.	Starten Sie den Computer neu, um die neuen Kernelparameter zu verwenden.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	Die Konfigurationsdatei %s existiert nicht. Erstellen Sie sie aus diesem Computer: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Tipp: Die Konfiguration darf nur 'load config' verwenden; sie kann keine Programme starten oder Dateien lesen.
+computer name: %s → %s	Computername: %s → %s
+time zone: %s → %s	Zeitzone: %s → %s
+language (locale): %s → %s	Sprache (Locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	Die Gruppe %s existiert noch nicht; sie wird erstellt, falls kein Paket sie anlegt.
+The firewall (ufw) is not installed; add "ufw" to packages.	Die Firewall (ufw) ist nicht installiert; fügen Sie „ufw“ zu packages hinzu.
+turn on the firewall	Firewall einschalten
+turn off the firewall	Firewall ausschalten
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Kernelparameter: kein LuxOS-Booteintrag gefunden (systemd-boot oder GRUB).
+(after a restart)	(nach einem Neustart)
+Generated by 'lux system show' on %s from this computer.	Erstellt von 'lux system show' am %s aus diesem Computer.
+Time zone (list: timedatectl list-timezones)	Zeitzone (Liste: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Sprache und Formate (z. B. "de_DE.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Tastaturbelegungen (die erste ist Standard, höchstens 4) und wie man sie wechselt
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Apps von Flathub (App-ID, z. B. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: Schutz vor schädlichen Downloads, stündliche Schnappschüsse von /home
+Kernel parameters: run 'sudo lux system show' to include them	Kernelparameter: 'sudo lux system show' ausführen, um sie aufzunehmen
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s existiert bereits. Unterschiede zeigt: lux system diff (oder init --force überschreibt sie).
+The previous file was kept as %s	Die vorherige Datei wurde als %s behalten
+Taking a system snapshot first	Zuerst wird ein Systemschnappschuss erstellt
+%s failed (exit code %d)	%s fehlgeschlagen (Exit-Code %d)
+Hint: the configuration cannot run programs, read files or use the network.	Tipp: Die Konfiguration kann keine Programme starten, keine Dateien lesen und kein Netzwerk nutzen.
+(did you mean "%s"?)	(meinten Sie "%s"?)
+unknown setting "%s"	unbekannte Einstellung "%s"
+must be %s	muss %s sein
+"%s" is not a valid %s	"%s" ist kein gültiger Wert: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	unbekannte Zeitzone "%s" (z. B. "Europe/Berlin")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	unbekannte Spracheinstellung "%s" (z. B. "de_DE.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	mindestens eine Belegung ist nötig (z. B. ["us", "de"])
+Cannot read the installed packages: %s	Die installierten Pakete können nicht gelesen werden: %s
+The package lists could not be checked; run lux update if installing fails.	Die Paketlisten konnten nicht geprüft werden; falls die Installation fehlschlägt, lux update ausführen.
+install: %s	installieren: %s
+keep as wanted (now only a dependency): %s	als gewünscht behalten (jetzt nur Abhängigkeit): %s
+remove: %s	entfernen: %s
+keyboard layouts: %s → %s	Tastaturbelegungen: %s → %s
+create group %s	Gruppe %s erstellen
+turn on %s	%s einschalten
+turn off %s	%s ausschalten
+create user %s	Benutzer %s erstellen
+Another lux system apply is running.	Ein anderes lux system apply läuft bereits.
+Kernel parameters (disk and encryption parameters are not managed here)	Kernelparameter (Parameter für Festplatte und Verschlüsselung werden hier nicht verwaltet)
+Managed: %s	Verwaltet: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Nichts wurde geändert. Ohne Terminal mit -y bestätigen.
+Apply these changes?	Diese Änderungen anwenden?
+Cancelled. Nothing was changed.	Abgebrochen. Nichts wurde geändert.
+Cannot read the configuration: %s	Die Konfiguration kann nicht gelesen werden: %s
+Error in the configuration %s:	Fehler in der Konfiguration %s:
+computer name	Computername
+at most 4 layouts	höchstens 4 Belegungen
+%s is both in enable and disable	%s steht sowohl in enable als auch in disable
+%s is set in "guard"; remove it from services	%s ist in „guard“ gesetzt; entfernen Sie es aus services
+%s is set in "firewall"; remove it from services	%s ist in „firewall“ gesetzt; entfernen Sie es aus services
+Cannot read the services: %s	Die Dienste können nicht gelesen werden: %s
+Kept, LuxOS needs them: %s	Behalten, LuxOS braucht sie: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	%d installierte Pakete stehen nicht in der Datei; sie bleiben („remove_unlisted“: True würde sie entfernen).
+%d installed Flathub apps are not in the file; they stay.	%d installierte Flathub-Apps stehen nicht in der Datei; sie bleiben.
+Unknown service %s (no such unit on this computer).	Unbekannter Dienst %s (keine solche Unit auf diesem Computer).
+Lux Guard is not installed (lux install luxos-guard).	Lux Guard ist nicht installiert (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	Benutzer %s hat noch kein Passwort; setzen Sie es mit: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: das ist ein Systemkonto, es kann hier nicht verwaltet werden.
+%s: set password (from password_hash)	%s: Passwort setzen (aus password_hash)
+allow incoming %s	eingehend %s erlauben
+stop allowing incoming %s	eingehend %s nicht mehr erlauben
+The snapshot could not be taken: %s	Der Schnappschuss konnte nicht erstellt werden: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Nichts wurde geändert. Zum Anwenden ohne Schnappschuss --no-snapshot verwenden.
+Continue without a snapshot (no way back with lux rollback)?	Ohne Schnappschuss fortfahren (kein Zurück mit lux rollback)?
+%d of %d changes were made.	%d von %d Änderungen wurden vorgenommen.
+Snapshot before the change: %s (undo: lux rollback %s)	Schnappschuss vor der Änderung: %s (rückgängig: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s wird von LuxOS benötigt und kann hier nicht ausgeschaltet werden
+must not contain ':' or control characters	darf kein ':' und keine Steuerzeichen enthalten
+must be between 1000 and 59999	muss zwischen 1000 und 59999 liegen
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	das ist kein Passwort-Hash (er muss mit $y$, $6$ ... beginnen; erstellen mit: openssl passwd -6)
+must be "carefree" or "classic"	muss "carefree" oder "classic" sein
+%s is set by the installer (disk, encryption) and cannot be changed here	%s wird vom Installationsprogramm gesetzt (Festplatte, Verschlüsselung) und kann hier nicht geändert werden
+Check the names with: lux search NAME	Namen prüfen mit: lux search NAME
+%s: full name → %s	%s: vollständiger Name → %s
+%s: shell %s → %s	%s: Shell %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: der Benutzer existiert bereits mit UID %d; eine Änderung wird nicht unterstützt.
+service name	Dienstname
+user name	Benutzername
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	schreiben Sie nie Passwörter in die Datei; verwenden Sie password_hash (aus: openssl passwd -6) oder setzen Sie das Passwort mit: sudo passwd %s
+"%s" is not in /etc/shells	"%s" steht nicht in /etc/shells
+%s: add to groups %s	%s: zu Gruppen hinzufügen: %s
+%s: remove from groups %s	%s: aus Gruppen entfernen: %s
+Back to the state before: lux rollback %s	Zurück zum vorherigen Zustand: lux rollback %s
+must be between 2 and 50	muss zwischen 2 und 50 liegen
+These packages are not in the repositories: %s	Diese Pakete sind nicht in den Paketquellen: %s
+Unknown option %s	Unbekannte Option %s
+port (e.g. "22/tcp")	Port (z. B. "22/tcp")
+Too many arguments	Zu viele Argumente
+Packages	Pakete
+Flathub apps	Flathub-Apps
+Users and groups	Benutzer und Gruppen
+Services	Dienste
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Firewall
+Kernel parameters	Kernelparameter
+a text	ein Text
+a list of texts	eine Liste von Texten
+a dictionary { }	ein Wörterbuch { }
+True or False	True oder False
+a number	eine Zahl
+package name	Paketname
+Flathub app ID	Flathub-App-ID
+group name	Gruppenname
+keyboard layout	Tastaturbelegung
+keyboard option	Tastaturoption
+kernel parameter	Kernelparameter
+%s does not exist yet. Create it from this computer with: lux system init	%s existiert noch nicht. Erstellen Sie sie aus diesem Computer: lux system init
+Show the changes with: lux system diff	Änderungen zeigt: lux system diff
+print a configuration file made from this computer	eine Konfigurationsdatei aus diesem Computer ausgeben
+write /etc/luxos/system.lsl from this computer	/etc/luxos/system.lsl aus diesem Computer schreiben
+edit /etc/luxos/system.lsl and check it	/etc/luxos/system.lsl bearbeiten und prüfen
+check the configuration without changing anything	die Konfiguration prüfen, ohne etwas zu ändern
+show what apply would change	zeigen, was apply ändern würde
+take a snapshot, show the changes, confirm and apply	Schnappschuss erstellen, Änderungen zeigen, bestätigen und anwenden
+Undo the last apply: lux rollback · Help: man luxos-system	Letztes apply rückgängig machen: lux rollback · Hilfe: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	ganzes System in einer Datei /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	LuxOS läuft aus einem Schnappschuss, Änderungen gingen nach einem Neustart verloren. Um diese Version zu behalten, führen Sie aus: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Freigegebene Ordner
+Share folders	Ordner freigeben
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Andere LuxOS-Computer können diese Ordner öffnen, nachdem Sie es erlaubt haben. Nur lesbar, außer Sie erlauben auch Änderungen.
+Add folder…	Ordner hinzufügen…
+Connect to Computer…	Mit Computer verbinden…
+Connect to Computer	Mit Computer verbinden
+Computers with access	Computer mit Zugriff
+Computers with access:	Computer mit Zugriff:
+Share your whole home folder?	Ganzen persönlichen Ordner freigeben?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	Versteckte Dateien und Ordner (Einstellungen, Schlüssel, Passwörter) werden nie freigegeben. Jeder Computer braucht weiterhin Ihre Erlaubnis.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Nur Ordner im persönlichen Ordner oder auf externen Laufwerken können freigegeben werden, keine versteckten Ordner.
+No shared folders.	Keine freigegebenen Ordner.
+No computers yet. Each new computer must be allowed first.	Noch keine Computer. Jeder neue Computer muss zuerst erlaubt werden.
+Can change files	Darf Dateien ändern
+can change files	darf Dateien ändern
+Read-only	Nur lesen
+read-only	nur lesen
+Read-only.	Nur lesen.
+Share	Freigeben
+Deny	Ablehnen
+Allow once	Einmal erlauben
+Always allow	Immer erlauben
+Access to shared folders	Zugriff auf freigegebene Ordner
+LuxDrop: access to shared folders	LuxDrop: Zugriff auf freigegebene Ordner
+“%s” wants to access your shared folders	„%s“ möchte auf Ihre freigegebenen Ordner zugreifen
+“%s” wants to access and change your shared folders	„%s“ möchte auf Ihre freigegebenen Ordner zugreifen und sie ändern
+Allow only if the other computer shows the same code.	Nur erlauben, wenn der andere Computer denselben Code zeigt.
+Also allow changes (copy in, rename and delete files)	Auch Änderungen erlauben (Dateien hineinkopieren, umbenennen und löschen)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Auch Änderungen erlauben (Dateien hineinkopieren, umbenennen und löschen)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Nur lesen: Der andere Computer kann Ihre freigegebenen Dateien öffnen und kopieren, aber nicht ändern.
+Allow? [o]nce / [a]lways / [N]o: 	Erlauben? [o] einmal / [a] immer / [N] nein: 
+The other computer cancelled the request.	Der andere Computer hat die Anfrage abgebrochen.
+Sharing is turned off. Turn it on with: luxdrop share on	Die Freigabe ist ausgeschaltet. Einschalten mit: luxdrop share on
+sftp-server (openssh) is not installed	sftp-server (openssh) ist nicht installiert
+Sharing as "%s" (ID %s) on port %d: %s	Freigabe als „%s“ (ID %s) auf Port %d: %s
+Sharing is off.	Die Freigabe ist ausgeschaltet.
+Sharing is on: %s	Die Freigabe ist eingeschaltet: %s
+Sharing: %s	Freigabe: %s
+Shared: %s	Freigegeben: %s
+Removed %d folder(s)	%d Ordner entfernt
+Changed %d device(s)	%d Gerät(e) geändert
+None (every connection is asked first).	Keine (bei jeder Verbindung wird zuerst gefragt).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Ganzen persönlichen Ordner freigeben? Versteckte Dateien und Ordner (Einstellungen, Schlüssel, Passwörter) werden nie freigegeben.
+Share the home folder? [y/N]: 	Persönlichen Ordner freigeben? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	Computer „%s“ wurde im Netzwerk nicht gefunden. Verwenden Sie seine Adresse: luxdrop connect HOST
+Connected to %s (%s): %s	Verbunden mit %s (%s): %s
+Connected to %s	Verbunden mit %s
+Disconnected from %s	Getrennt von %s
+Disconnected %d computer(s)	%d Computer getrennt
+Not connected to any computer.	Mit keinem Computer verbunden.
+Cannot connect: %s (%s)	Verbindung nicht möglich: %s (%s)
+Cannot connect: %s	Verbindung nicht möglich: %s
+Cannot connect to %s: %s	Verbindung mit %s nicht möglich: %s
+share folders with other LuxOS computers	Ordner für andere LuxOS-Computer freigeben
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	Ordner (add/remove) oder Geräte-ID/-Name (forget/allow-write/read-only)
+do not ask before sharing the home folder	vor dem Freigeben des persönlichen Ordners nicht fragen
+open the shared folders of another LuxOS computer in Files	freigegebene Ordner eines anderen LuxOS-Computers in Dateien öffnen
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	Computername, ID, HOST[:PORT] oder NAME@HOST[:PORT]; ohne öffnet sich ein Fenster
+ask for permission to change files	um Erlaubnis bitten, Dateien zu ändern
+Ask for permission to change files	Um Erlaubnis bitten, Dateien zu ändern
+do not open a Files window	kein Dateien-Fenster öffnen
+disconnect from another computer	von einem anderen Computer trennen
+list connected computers	verbundene Computer auflisten
+Waiting for “%s” to allow access…	Warten, bis „%s“ den Zugriff erlaubt…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	Der andere Computer muss Ordner freigeben (LuxDrop › Einstellungen › Ordner freigeben) und Ihren Zugriff erlauben.
+Computers nearby	Computer in der Nähe
+Address, e.g. 192.168.1.20	Adresse, z. B. 192.168.1.20
+Cancelled: the codes were not confirmed.	Abgebrochen: Die Codes wurden nicht bestätigt.
+Open the files of another LuxOS computer next to yours	Dateien eines anderen LuxOS-Computers neben Ihren öffnen
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Suche nach Computern… Schalten Sie auf dem anderen Computer LuxDrop › Einstellungen › Ordner freigeben ein.
+Opening the shared folders…	Freigegebene Ordner werden geöffnet…
+The files of “%s” are in the sidebar of Files.	Die Dateien von „%s“ sind in der Seitenleiste von Dateien.
+“%s” denied access.	„%s“ hat den Zugriff abgelehnt.
+“%s” did not answer in time.	„%s“ hat nicht rechtzeitig geantwortet.
+“%s” is busy. Try again later.	„%s“ ist beschäftigt. Versuchen Sie es später erneut.
+“%s” does not share any folders.	„%s“ gibt keine Ordner frei.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	„%s“ hat einen anderen Schlüssel als erwartet vorgelegt. Möglicherweise gibt sich jemand als dieser Computer aus. Wurde er neu installiert, entfernen Sie ihn aus den vertrauenswürdigen Geräten und versuchen Sie es erneut.
+Enter the address of the other computer.	Geben Sie die Adresse des anderen Computers ein.
+Continue only if “%s” shows the same code.	Fahren Sie nur fort, wenn „%s“ denselben Code zeigt.
+The connection was closed.	Die Verbindung wurde getrennt.
+Search applications…	Apps durchsuchen…
+Lock Screen	Bildschirm sperren
+Power Off	Ausschalten
+# Terminal LuxOS (luxos-terminal)
+New Tab	Neuer Tab
+New Window	Neues Fenster
+Close Tab	Tab schließen
+Select All	Alles auswählen
+Find…	Suchen…
+Find	Suchen
+Find Previous	Vorheriges suchen
+Find Next	Nächstes suchen
+Open Link	Link öffnen
+Copy Link Address	Link-Adresse kopieren
+Close this tab?	Diesen Tab schließen?
+Close this window?	Dieses Fenster schließen?
+A process is still running in this tab: %s	In diesem Tab läuft noch ein Prozess: %s
+A process is still running in this window: %s	In diesem Fenster läuft noch ein Prozess: %s
+Processes are still running in this window.	In diesem Fenster laufen noch Prozesse.
+Process completed	Prozess beendet
+No graphical session of this user is running.	Für diesen Benutzer läuft keine grafische Sitzung.
+Collecting information about the frozen desktop…	Informationen über den eingefrorenen Desktop werden gesammelt…
+Report saved:	Bericht gespeichert:
+The window manager and the panel were restarted. Open apps keep running.	Fenstermanager und Leiste wurden neu gestartet. Geöffnete Apps laufen weiter.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	Der Displayserver antwortet nicht. Sichern Sie Ihre Arbeit in anderen Sitzungen und starten Sie den Computer neu: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Zurück zum Desktop: Strg+Alt+F1 (oder F7).

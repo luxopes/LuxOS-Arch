@@ -745,6 +745,7 @@ of November	листопада
 of December	грудня
 Enter Password	Введіть пароль
 Shut Down	Вимкнути
+Switch User	Змінити користувача
 Guest	Гість
 Username	Ім’я користувача
 Log In	Увійти
@@ -2703,3 +2704,768 @@ More details: run the command again with --verbose	Докладніше: зап�
 The list of apps is out of date. Install the updates first, then try again.	Список застосунків застарів. Спочатку встановіть оновлення, а потім спробуйте знову.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Дата й час комп'ютера неправильні, тому безпечне з'єднання неможливе. Перевірте налаштування часу.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Довша робота від батареї: повільніший процесор без турбо, трохи нижча яскравість, без збільшення в Dock, невикористовувані пристрої засинають, фонові завдання призупиняються.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Призупинено на батареї – копіювання почнеться, коли комп’ютер заряджатиметься
+Paused by Battery Saver	Призупинено Економією заряду
+Paused on a metered connection	Призупинено на лімітному з’єднанні
+Backup disk is not connected	Диск резервних копій не під’єднано
+Automatic backups are off	Автоматичне резервне копіювання вимкнено
+No backup disk	Немає диска резервних копій
+Backups	Резервні копії
+restored %s	відновлено %s
+Use this disk for backups?	Використовувати цей диск для резервних копій?
+There are no backups yet.	Резервних копій ще немає.
+Unknown backup time: %s	Невідомий час резервної копії: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Диск резервних копій не налаштовано. Додайте його командою: luxos-backup disk add
+Unknown backup disk: %s	Невідомий диск резервних копій: %s
+Use a network address like smb://user@server/share	Використовуйте мережеву адресу, наприклад smb://user@server/share
+The network disk is not available.	Мережевий диск недоступний.
+No backup disk is set up.	Диск резервних копій не налаштовано.
+A backup is already running.	Резервне копіювання вже виконується.
+Several computers have backups here, choose one with --machine: %s	Тут є резервні копії кількох комп’ютерів, виберіть один за допомогою --machine: %s
+Home folder restored from the backup from %s.	Домашню теку відновлено з резервної копії від %s.
+Use a network address like sftp://user@server/folder	Використовуйте мережеву адресу, наприклад sftp://user@server/folder
+Backup disk	Диск резервних копій
+%s can keep automatic backups of your files.	%s може автоматично створювати резервні копії ваших файлів.
+No backup from %s or earlier.	Немає резервної копії від %s або раніше.
+Could not save the password in the keyring: %s	Не вдалося зберегти пароль у сховищі ключів: %s
+Could not mount %s	Не вдалося змонтувати %s
+Could not unlock the backup disk	Не вдалося розблокувати диск резервних копій
+The backup disk is not connected.	Диск резервних копій не під’єднано.
+The backup image was not found on the network disk.	Образ резервної копії не знайдено на мережевому диску.
+Could not connect to the server.	Не вдалося з’єднатися із сервером.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Цей диск використовує %s – так резервні копії не можна зберігати ефективно. Спершу підготуйте (зітріть) його для резервних копій.
+Disk is full - deleting the oldest backup %s	Диск заповнено – видалення найстарішої резервної копії %s
+Old backups deleted	Старі резервні копії видалено
+Connect your backup disk to back up this computer.	Під’єднайте диск резервних копій, щоб створити резервну копію цього комп’ютера.
+No backups of %s in %s	Немає резервних копій %s у %s
+Invalid path: %s	Неправильний шлях: %s
+To restore the whole home folder use: luxos-backup restore --all	Щоб відновити всю домашню теку, виконайте: luxos-backup restore --all
+Restored %s to %s	%s відновлено до %s
+Replaced files were moved to %s	Замінені файли переміщено до %s
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	Програми, інстальовані в старій системі: %s (інсталюйте їх командою: lux install $(cat FILE))
+Folder not found: %s	Теку не знайдено: %s
+This disk is already used for backups.	Цей диск уже використовується для резервних копій.
+LuxOS Backups: %s	Резервні копії LuxOS: %s
+The network disk needs at least 8 GB of free space.	Мережевому диску потрібно щонайменше 8 ГБ вільного місця.
+Could not open the backup image	Не вдалося відкрити образ резервної копії
+%s is not an external disk.	%s не є зовнішнім диском.
+%s holds the running system.	На %s працює поточна система.
+Use for Backups	Використовувати для резервних копій
+The backup disk is not mounted.	Диск резервних копій не змонтовано.
+Could not create the backup folder on the server.	Не вдалося створити теку для резервних копій на сервері.
+Could not create the backup folder: %s	Не вдалося створити теку для резервних копій: %s
+The backup disk was full, so the oldest backups were deleted (%d).	Диск резервних копій був заповнений, тому найстаріші копії видалено (%d).
+No backup for %d days	Немає резервної копії вже %d дн.
+No LuxOS backups found in %s	У %s не знайдено резервних копій LuxOS
+%s is not in the backup from %s	%s немає в резервній копії від %s
+Cannot write to %s: %s	Не вдається записати до %s: %s
+Could not prepare the disk: %s	Не вдалося підготувати диск: %s
+The backup disk is locked.	Диск резервних копій заблоковано.
+The password for the encrypted backup disk is not in the keyring.	Пароля до зашифрованого диска резервних копій немає у сховищі ключів.
+Backing up to %s…	Резервне копіювання на %s…
+Backup failed	Не вдалося створити резервну копію
+Backup finished: %s	Резервне копіювання завершено: %s
+The server needs rsync for backups.	Для резервних копій на сервері потрібен rsync.
+The backup disk is full.	Диск резервних копій заповнено.
+The backup disk %s is full even after deleting old backups.	Диск резервних копій %s заповнено навіть після видалення старих копій.
+Backup to %s failed: %s	Не вдалося створити резервну копію на %s: %s
+(%d files could not be read)	(не вдалося прочитати файлів: %d)
+Automatic backups: %s	Автоматичне резервне копіювання: %s
+Last backup: %s	Остання резервна копія: %s
+on	увімкнено
+off	вимкнено
+LuxOS Backups	Резервні копії LuxOS
+Backing up… %d %%	Резервне копіювання… %d %%
+Give the files to restore, or --all for the whole home folder.	Вкажіть файли для відновлення або --all для всієї домашньої теки.
+Backups will go to %s (%s).	Резервні копії зберігатимуться на %s (%s).
+Password for the backup disk: 	Пароль до диска резервних копій: 
+%s is no longer used for backups. Backups already on it were kept.	%s більше не використовується для резервних копій. Наявні на ньому копії збережено.
+Last backup failed: %s	Остання резервна копія не вдалася: %s
+Password for %s: 	Пароль до %s: 
+Everything on %s will be erased. Continue? [y/N] 	Усе на %s буде стерто. Продовжити? [y/N] 
+%d existing files were kept (use --replace to replace them).	Збережено наявних файлів: %d (щоб замінити їх, використайте --replace).
+A password is needed for encryption.	Для шифрування потрібен пароль.
+Repeat the password: 	Повторіть пароль: 
+The passwords do not match.	Паролі не збігаються.
+Everything on %s will be erased. Add --yes to confirm.	Усе на %s буде стерто. Додайте --yes для підтвердження.
+Yesterday	Учора
+Today %s	Сьогодні %s
+Yesterday %s	Учора %s
+Use Disk	Використати диск
+Server address	Адреса сервера
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	Пароль зберігається у сховищі ключів. У спільній теці (SMB) створюється один файл образу резервної копії.
+Encrypt backups	Шифрувати резервні копії
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	Диск буде стерто й захищено паролем. Без пароля ніхто не зможе прочитати резервні копії – зберігайте його надійно.
+Backup disks	Диски резервних копій
+Excluded folders	Виключені теки
+Exclude	Виключити
+Preparing the disk…	Підготовка диска…
+Up	Вгору
+Connecting to the backup disk…	З’єднання з диском резервних копій…
+Restore Here	Відновити сюди
+Restoring…	Відновлення…
+Add Backup Disk	Додати диск резервних копій
+External disks	Зовнішні диски
+empty	порожній
+No external disk is connected.	Не під’єднано жодного зовнішнього диска.
+Network disk	Мережевий диск
+Password for the backup disk	Пароль до диска резервних копій
+Repeat the password	Повторіть пароль
+Back Up Now	Створити копію зараз
+Restore Files…	Відновити файли…
+Add Disk…	Додати диск…
+Back up automatically	Автоматичне резервне копіювання
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Щогодини, коли комп’ютер заряджається. Призупиняється на батареї, з Економією заряду і – для мережевих дисків – на лімітному з’єднанні.
+Back up system settings	Копіювати системні налаштування
+Readable files from /etc and the list of installed apps.	Доступні для читання файли з /etc і список інстальованих програм.
+Back up the Downloads folder	Копіювати теку Завантаження
+Back up virtual machines	Копіювати віртуальні машини
+Disk images of virtual machines are very large.	Образи дисків віртуальних машин дуже великі.
+Caches and the trash are never backed up.	Кеш і смітник ніколи не копіюються.
+Exclude Folder…	Виключити теку…
+No backup disk yet	Ще немає диска резервних копій
+Stop using this disk	Припинити використання цього диска
+Nothing excluded	Нічого не виключено
+Back up again	Створити копію знову
+Backing up…	Резервне копіювання…
+You can keep working, or close this window.	Можете продовжувати роботу або закрити це вікно.
+Backups already on the disk are kept.	Резервні копії, які вже є на диску, буде збережено.
+Stop Using	Припинити використання
+Exclude Folder	Виключити теку
+Modified	Змінено
+Restore Everything…	Відновити все…
+Restore To…	Відновити до…
+Restore To	Відновити до
+Restored %d items.	Відновлено елементів: %d.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	Усю домашню теку буде відновлено з цієї резервної копії. Файли, що відрізняються, буде замінено; їхні поточні версії буде переміщено до теки .luxos-backup-replaced у вашій домашній теці, нічого не видаляється.
+Restore Everything	Відновити все
+Everything was restored. Log out and back in to load the restored settings.	Усе відновлено. Вийдіть і знову увійдіть, щоб завантажити відновлені налаштування.
+Connect a USB disk, or use a network disk.	Під’єднайте USB-диск або використайте мережевий диск.
+Add an external or network disk to start backing up.	Додайте зовнішній або мережевий диск, щоб почати резервне копіювання.
+No backups yet	Резервних копій ще немає
+Add a backup disk to protect your files.	Додайте диск резервних копій, щоб захистити свої файли.
+Stop backing up to %s?	Припинити резервне копіювання на %s?
+Type the same password twice.	Введіть той самий пароль двічі.
+Encryption needs an empty disk.	Для шифрування потрібен порожній диск.
+The disk could not be used	Не вдалося використати диск
+Back up now?	Створити резервну копію зараз?
+The first backup can take a while. You can keep working.	Перша резервна копія може створюватися довго. Можете продовжувати роботу.
+Backup from %s	Резервна копія від %s
+Restore failed	Не вдалося відновити
+Files that already exist were kept; the restored copies have “restored” in their name.	Наявні файли збережено; відновлені копії мають у назві «відновлено».
+Restore everything from %s?	Відновити все з резервної копії від %s?
+External disk	Зовнішній диск
+Network disk (SFTP)	Мережевий диск (SFTP)
+Network disk (SMB)	Мережевий диск (SMB)
+This disk is not ready for backups (%s).	Цей диск не підготовлено для резервних копій (%s).
+Erase and Use	Стерти й використати
+empty folder	порожня тека
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	Усе на ньому буде стерто, а диск буде підготовлено для резервних копій. Це не можна скасувати.
+Backs up every hour.	Створює резервну копію щогодини.
+Profile Picture	Фото профілю
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Показується на екрані входу та блокування, у меню LuxOS і в Центрі керування.
+Choose Photo…	Вибрати фото…
+Choose Photo	Вибрати фото
+Remove Picture	Видалити фото
+Images	Зображення
+This file is not a picture LuxOS can open.	Цей файл не є зображенням, яке LuxOS може відкрити.
+The picture could not be removed: %s	Не вдалося видалити фото: %s
+Picture removed.	Фото видалено.
+Drag to move the photo, scroll to zoom.	Перетягніть, щоб посунути фото, прокрутіть, щоб збільшити.
+Zoom	Масштаб
+The picture is saved, but the login screen could not be updated: %s	Фото збережено, але не вдалося оновити екран входу: %s
+Saved. The new picture appears on the login screen and in the menu.	Збережено. Нове фото з’явиться на екрані входу та в меню.
+Change Picture	Змінити фото
+Account on this computer	Обліковий запис на цьому комп’ютері
+Extreme	Екстремальний
+Low	Низький
+Moderate	Помірний
+High	Високий
+Very High	Дуже високий
+Weather	Погода
+Finding your city…	Пошук вашого міста…
+Searching…	Пошук…
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Погода запитає сервіс ipinfo.io, де розташована ваша інтернет-адреса. Адресу буде надіслано цьому сервісу; розташування лише приблизне (зазвичай ваше місто або провайдер).
+Use Location	Використати розташування
+Finding your location…	Визначення розташування…
+Feels like	Відчувається як
+Add a location	Додати місце
+Menu	Меню
+Search for a city	Пошук міста
+Use My Approximate Location…	Використати моє приблизне розташування…
+Search failed. Check your internet connection.	Пошук не вдався. Перевірте підключення до інтернету.
+No city found.	Місто не знайдено.
+Use your approximate location?	Використати ваше приблизне розташування?
+Your location could not be found	Не вдалося визначити розташування
+Search for your city with the + button instead.	Натомість знайдіть своє місто кнопкою +.
+Add a city	Додайте місто
+Search for a city with the + button to see its weather.	Знайдіть місто кнопкою +, щоб побачити погоду.
+Add a City…	Додати місто…
+Units	Одиниці
+Automatic	Автоматично
+Celsius (°C, km/h)	Цельсій (°C, км/год)
+Fahrenheit (°F, mph)	Фаренгейт (°F, миль/год)
+Remove Location	Видалити місце
+Weather data: Open-Meteo.com (CC BY 4.0)	Дані про погоду: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Завантаження прогнозу…
+Hourly forecast	Погодинний прогноз
+7-day forecast	Прогноз на 7 днів
+Humidity	Вологість
+Wind	Вітер
+Precipitation	Опади
+UV index	УФ-індекс
+Pressure	Тиск
+Sunrise	Схід сонця
+Remove “%s”	Видалити «%s»
+The forecast could not be loaded	Не вдалося завантажити прогноз
+Check your internet connection and try again.	Перевірте підключення до інтернету й спробуйте ще раз.
+H: %s  L: %s	Макс. %s  Мін. %s
+Sunset: %s	Захід: %s
+Updated at %s · Open-Meteo.com	Оновлено о %s · Open-Meteo.com
+Offline – showing the forecast from %s	Офлайн – прогноз від %s
+Scan the code with a phone camera to join this network.	Відскануйте код камерою телефона, щоб підключитися до цієї мережі.
+Scan a Wi-Fi QR code with the camera and connect	Відсканувати QR-код Wi‑Fi камерою та підключитися
+Reading the network settings…	Читання налаштувань мережі…
+Wi-Fi QR Code	QR-код Wi‑Fi
+Copy QR code image	Копіювати зображення QR-коду
+Show Password…	Показати пароль…
+Join a Network with a QR Code…	Підключитися до мережі за QR-кодом…
+QR codes are not available	QR-коди недоступні
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	Бракує бібліотеки zxing-cpp. Встановіть її командою: lux install zxing-cpp
+Not connected to Wi-Fi	Немає підключення до Wi‑Fi
+Connect to a Wi-Fi network to share it with a QR code.	Підключіться до мережі Wi‑Fi, щоб поділитися нею через QR-код.
+The network settings could not be read	Не вдалося прочитати налаштування мережі
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Ця мережа використовує корпоративний або шкільний вхід (802.1X). Нею не можна поділитися через QR-код.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	Пароль Wi‑Fi збережено для всього комп’ютера. Щоб показати його в QR-коді, підтвердьте паролем адміністратора.
+Open network – no password needed.	Відкрита мережа – пароль не потрібен.
+Password:	Пароль:
+The QR code could not be created	Не вдалося створити QR-код
+Join Wi-Fi with QR Code	Підключення до Wi‑Fi за QR-кодом
+Hold a Wi-Fi QR code in front of the camera.	Піднесіть QR-код Wi‑Fi до камери.
+Join	Підключитися
+You can close this window.	Можете закрити це вікно.
+The network could not be joined	Не вдалося підключитися до мережі
+This QR code is not a Wi-Fi network.	Цей QR-код не є мережею Wi‑Fi.
+Joining “%s”…	Підключення до «%s»…
+Connected to “%s”	Підключено до «%s»
+Join the Wi-Fi network “%s”?	Підключитися до мережі Wi‑Fi «%s»?
+Could not join “%s”: %s	Не вдалося підключитися до «%s»: %s
+Share Wi-Fi with QR Code…	Поділитися Wi‑Fi через QR-код…
+Join Wi-Fi with QR Code…	Підключитися до Wi‑Fi за QR-кодом…
+Clear Sky	Ясно
+Mostly Clear	Переважно ясно
+Partly Cloudy	Мінлива хмарність
+Cloudy	Хмарно
+Fog	Туман
+Freezing Fog	Морозний туман
+Light Drizzle	Легка мряка
+Drizzle	Мряка
+Heavy Drizzle	Сильна мряка
+Freezing Drizzle	Крижана мряка
+Light Rain	Невеликий дощ
+Rain	Дощ
+Heavy Rain	Сильний дощ
+Freezing Rain	Крижаний дощ
+Light Snow	Невеликий сніг
+Snow	Сніг
+Heavy Snow	Сильний сніг
+Snow Grains	Снігова крупа
+Showers	Зливи
+Heavy Showers	Сильні зливи
+Snow Showers	Снігові зливи
+Heavy Snow Showers	Сильні снігові зливи
+Thunderstorm	Гроза
+Thunderstorm with Hail	Гроза з градом
+North wind	Північний вітер
+Northeast wind	Північно-східний вітер
+East wind	Східний вітер
+Southeast wind	Південно-східний вітер
+South wind	Південний вітер
+Southwest wind	Південно-західний вітер
+West wind	Західний вітер
+Northwest wind	Північно-західний вітер
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Застосування мови та регіону
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Під час першого запуску власник вибере мову, клавіатуру, Wi‑Fi і створить свій обліковий запис.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Під час першого запуску власник побачить помічника налаштування: мова, клавіатура, Wi‑Fi, часовий пояс, власний обліковий запис і пароль диска. Потім LuxOS запуститься з оглядом.
+Choose a password for the disk.	Виберіть пароль диска.
+Continue? [y/N] 	Продовжити? [y/N] 
+Could not create the account.	Не вдалося створити обліковий запис.
+Could not delete the account %s.	Не вдалося видалити обліковий запис %s.
+Could not enable %s.	Не вдалося увімкнути %s.
+Could not rebuild the boot image.	Не вдалося перебудувати завантажувальний образ.
+Could not remove the temporary disk key.	Не вдалося видалити тимчасовий ключ диска.
+Could not seal the system for the owner.	Не вдалося запечатати систему для власника.
+Could not set the disk password.	Не вдалося встановити пароль диска.
+Could not set the keyboard layout.	Не вдалося встановити розкладку клавіатури.
+Could not set the password.	Не вдалося встановити пароль.
+Creating your account	Створення вашого облікового запису
+Disk Password	Пароль диска
+Disk password	Пароль диска
+Enter the disk password twice.	Введіть пароль диска двічі.
+Enter the password for the temporary account oem twice.	Введіть пароль тимчасового облікового запису oem двічі.
+Finish Setup	Завершити налаштування
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	Для магазинів та ІТ: LuxOS встановлюється без особистого облікового запису. Під час першого запуску власник вибере мову, Wi‑Fi і створить обліковий запис.
+Go back and choose your account password.	Поверніться і виберіть пароль облікового запису.
+Invalid OEM (use 0 or 1)	Неправильне OEM (використайте 0 або 1)
+Invalid OEM_SEAL (use 1 or 0)	Неправильне OEM_SEAL (використайте 1 або 0)
+Invalid computer name.	Неправильна назва комп'ютера.
+Invalid language.	Неправильна мова.
+Invalid setup data.	Неправильні дані налаштування.
+Invalid time zone.	Неправильний часовий пояс.
+Invalid user name.	Неправильне ім'я користувача.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Залишити збережені мережі Wi‑Fi (їхні паролі залишаться на комп'ютері)
+Let's set up your computer. It only takes a few minutes.	Налаштуймо ваш комп'ютер. Це займе лише кілька хвилин.
+Logs, caches and command history are removed.	Журнали, кеш та історію команд буде видалено.
+Me - set up my account now	Я – створити мій обліковий запис зараз
+New SSH keys and a new machine ID are created at the next start.	Під час наступного запуску буде створено нові ключі SSH і новий ідентифікатор комп'ютера.
+Not Now	Не зараз
+Nothing is lost: go back to change something or try again.	Нічого не втрачено: поверніться, щоб щось змінити, або спробуйте знову.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	OEM_SEAL=0 потребує PASSWORD (тимчасовий обліковий запис oem)
+Password for the temporary account oem	Пароль тимчасового облікового запису oem
+Photo (optional)	Фото (необов'язково)
+Prepare first	Спочатку підготувати
+Prepare for another person	Підготовка для іншої людини
+Prepare for another person (OEM)	Підготувати для іншої людини (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Спочатку підготувати комп'ютер (тимчасовий обліковий запис oem, потім Запечатати для клієнта)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	Підготовка для іншої людини (OEM) не підтримує шифрування при ручному розбитті. Використайте натомість Шифрувати LuxOS.
+Preparing the encrypted disk	Підготовка зашифрованого диска
+Ready to hand over this computer?	Готово до передачі комп'ютера?
+Run as root (sudo).	Запустіть від імені root (sudo).
+Seal and Shut Down	Запечатати й вимкнути
+Seal for Customer	Запечатати для клієнта
+Seal for customer:	Запечатування для клієнта:
+Seal now	Запечатати одразу
+Sealed. At the next start the setup assistant welcomes the owner.	Запечатано. Під час наступного запуску власника привітає помічник налаштування.
+Sealing failed.	Не вдалося запечатати.
+Set Up LuxOS	Налаштування LuxOS
+Setting the disk password	Встановлення пароля диска
+Setting up your computer	Налаштування вашого комп'ютера
+Setup could not be finished (exit code %s).	Не вдалося завершити налаштування (код виходу %s).
+Shut Down or Restart	Вимкнути або перезапустити
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Увійдіть як oem, додайте застосунки та перевірте обладнання, потім натисніть Запечатати для клієнта (або виконайте luxos-oem seal).
+Signing in…	Вхід…
+Some of your entries contain unsupported characters.	Деякі введені дані містять непідтримувані символи.
+The computer is ready to hand over right after the installation.	Комп'ютер готовий до передачі одразу після встановлення.
+The encrypted disk was not found.	Зашифрований диск не знайдено.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	Пароль диска власник вибере в помічнику налаштування під час першого запуску. До того комп'ютер запускається без запиту.
+The owner chooses the disk password in the setup assistant.	Пароль диска власник вибере в помічнику налаштування.
+The owner creates their account in the setup assistant at the first start.	Власник створить обліковий запис у помічнику налаштування під час першого запуску.
+The setup assistant has already finished on this computer.	Помічник налаштування вже завершився на цьому комп'ютері.
+The setup assistant is not active on this computer.	Помічник налаштування не активний на цьому комп'ютері.
+The temporary account oem is deleted at the next start.	Тимчасовий обліковий запис oem буде видалено під час наступного запуску.
+The temporary disk key does not work.	Тимчасовий ключ диска не працює.
+The user name %s is already taken.	Ім'я користувача %s уже зайняте.
+This computer was not installed for another person (OEM). Nothing to seal.	Цей комп'ютер не встановлено для іншої людини (OEM). Нічого запечатувати.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Цей комп'ютер підготовлено для іншої людини. Встановіть застосунки й перевірте обладнання, потім запечатайте його. Комп'ютер вимкнеться; під час наступного запуску власник створить обліковий запис.
+This picture cannot be used.	Це зображення не можна використати.
+This takes a moment. Please do not turn off the computer.	Це займе трохи часу. Не вимикайте комп'ютер.
+Use my account password	Використовувати пароль мого облікового запису
+Welcome	Ласкаво просимо
+Welcome, %s!	Ласкаво просимо, %s!
+Who will use this computer?	Хто користуватиметься цим комп'ютером?
+You can also skip this and connect later in the top bar.	Цей крок можна пропустити й підключитися пізніше на верхній панелі.
+Your account is ready. Restart the computer and sign in with your new password.	Ваш обліковий запис готовий. Перезапустіть комп'ютер і увійдіть з новим паролем.
+Your disk is encrypted. You will enter this password every time the computer starts.	Ваш диск зашифровано. Цей пароль ви вводитимете під час кожного запуску комп'ютера.
+at the next start the owner creates their account in the setup assistant	під час наступного запуску власник створить обліковий запис у помічнику налаштування
+logs, caches and command history are removed	журнали, кеш та історію команд буде видалено
+saved Wi-Fi networks and their passwords are removed	збережені мережі Wi‑Fi та їхні паролі буде видалено
+the owner creates it at the first start (OEM)	власник створить його під час першого запуску (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	власник створить його під час першого запуску (OEM); до запечатування тимчасовий обліковий запис %s
+the temporary account %s is deleted at the next start	тимчасовий обліковий запис %s буде видалено під час наступного запуску
+Router (app name)	Керування мережею
+Router	Роутер
+Overview	Огляд
+Devices	Пристрої
+Replies	Відповідає
+Could not run ping	Не вдалося запустити ping
+No reply	Немає відповіді
+%s ms	%s мс
+%d %% lost	втрачено %d %%
+Reload	Перезавантажити
+Connect to the router with HTTP or HTTPS	Підключитися до роутера через HTTP або HTTPS
+Open in Browser	Відкрити в браузері
+Connection	Підключення
+Interface	Інтерфейс
+IP address	IP-адреса
+Router (gateway)	Роутер (шлюз)
+IPv6 gateway	Шлюз IPv6
+DNS servers	DNS-сервери
+MAC address	MAC-адреса
+Wi-Fi network	Мережа Wi‑Fi
+Ethernet (cable)	Ethernet (кабель)
+Public IP address	Публічна IP-адреса
+Asks an internet service (ipify.org) for the address your network is seen from.	Запитує інтернет-сервіс (ipify.org), під якою адресою видно вашу мережу.
+Quick Tests	Швидкі перевірки
+Ping router	Ping роутера
+Ping internet	Ping інтернету
+Sends 4 packets to %s.	Надсилає 4 пакети на %s.
+Name lookup (DNS)	Розпізнавання імен (DNS)
+Looks up %s using your DNS servers.	Шукає %s через ваші DNS-сервери.
+Download speed	Швидкість завантаження
+Estimate: downloads 10 MB from speed.cloudflare.com.	Оцінка: завантажує 10 МБ із speed.cloudflare.com.
+Test	Перевірити
+Measure	Виміряти
+Name lookup failed	Не вдалося розпізнати ім’я
+Works (%s ms)	Працює (%s мс)
+Measurement failed	Вимірювання не вдалося
+%s Mbit/s	%s Мбіт/с
+Search Network	Пошук у мережі
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Коротко звертається до кожної адреси в домашній мережі, щоб з’явилися й пристрої, які мовчали.
+Address	Адреса
+State	Стан
+Seen recently	Нещодавно в мережі
+Checking	Перевірка
+Fixed	Постійний запис
+%d devices	Пристроїв: %d
+Searching %d addresses…	Пошук за %d адресами…
+Private address (random MAC)	Приватна адреса (випадкова MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	Вбудований веб-перегляд (WebKitGTK) недоступний. Налаштування роутера відкриються в браузері.
+Not connected to a network.	Немає підключення до мережі.
+The link leads outside your home network, so it was opened in your web browser.	Посилання веде за межі домашньої мережі, тому його відкрито в браузері.
+The page wanted to open an address outside your home network: %s	Сторінка намагалася відкрити адресу поза домашньою мережею: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	З’єднання з %s незахищене (ненадійний сертифікат). Дозволити можна лише адресу роутера.
+The router uses its own security certificate	Роутер використовує власний сертифікат безпеки
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	Роутери зазвичай мають самопідписаний сертифікат, який неможливо перевірити. Продовжуйте, лише якщо %s — ваш роутер. Виняток діє лише для цієї адреси й до закриття застосунку.
+The router does not answer over HTTP. Try HTTPS.	Роутер не відповідає через HTTP. Спробуйте HTTPS.
+The page could not be loaded: %s	Не вдалося завантажити сторінку: %s
+%s asks for a user name and password. They are not saved.	%s запитує ім’я користувача й пароль. Вони не зберігаються.
+Encrypted connection (HTTPS)	Зашифроване з’єднання (HTTPS)
+Encrypted connection, certificate allowed by you	Зашифроване з’єднання, сертифікат дозволено вами
+Unencrypted connection (HTTP) inside your home network	Незашифроване з’єднання (HTTP) у домашній мережі
+No router (default gateway) found.	Роутер (типовий шлюз) не знайдено.
+Router: %s	Роутер: %s
+Open Router Settings	Відкрити налаштування роутера
+Saved to Downloads: %s	Збережено в Завантаження: %s
+Arrangement	Розташування
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Перетягніть дисплеї, щоб розташувати їх. Перетягніть білу смугу на інший дисплей, щоб перенести туди рядок меню й Dock.
+Main display	Основний дисплей
+The menu bar and Dock appear on the main display.	Рядок меню й Dock розташовані на основному дисплеї.
+Mirror displays	Дзеркалити дисплеї
+Show the same picture on all displays.	Однакове зображення на всіх дисплеях.
+The displays show the same picture. Turn off mirroring to arrange them.	Дисплеї показують однакове зображення. Вимкніть дзеркалення, щоб розташувати їх.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Використовується лише один дисплей. Щоб розташувати дисплеї, виберіть «Розширити» в розділі «Кілька дисплеїв».
+LuxAI adapts the length and detail to how complex your question is.	LuxAI підлаштовує довжину й деталізацію під складність вашого питання.
+Concise	Стислий
+Answers are as direct as possible, without repetition or filler.	Відповіді максимально прямі, без повторів і зайвих слів.
+Detailed	Докладний
+LuxAI adds more context, explanations, caveats and suitable examples.	LuxAI додає більше контексту, пояснень, застережень і доречних прикладів.
+Technical	Технічний
+Answers prefer precise terminology, assumptions and implementation details.	Відповіді надають перевагу точній термінології, припущенням і деталям реалізації.
+Friendly	Дружній
+Answers are more approachable and friendly, but still accurate and professional.	Відповіді доступніші й дружніші, але й далі точні та професійні.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	Публічний ідентифікатор облікового запису LuxAI, передається й пов'язаним службам. 3–32 малі літери, цифри та . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	Після зміни інші сеанси буде завершено, цей комп'ютер залишиться в системі. Якщо ви щойно увійшли кодом з e-mail, поточний пароль можна залишити порожнім.
+New password again	Новий пароль ще раз
+Sessions and Devices	Сеанси та пристрої
+Changing the password…	Зміна пароля…
+AI Answer Style	Стиль відповідей ШІ
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Діє для нових відповідей у чаті LuxAI. Не змінює вибрану модель чи ліміт токенів.
+Appearance on the Web	Вигляд на вебсайті
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Зберігається в обліковому записі LuxAI й діє на lux-ai.cz на всіх ваших пристроях. Вигляд LuxOS налаштовується в Налаштування › Вигляд.
+Export Your Data	Експорт даних
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	Зберігає профіль, налаштування, використання ШІ та історію вебчату LuxAI у файл JSON на цьому комп'ютері. Токен входу ніколи не включається.
+Terms and Privacy	Умови та конфіденційність
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	Умови використання LuxAI також описують, які персональні дані обробляє LuxAI і навіщо.
+Delete Account	Видалення облікового запису
+Exporting…	Експорт…
+Open on the Web	Відкрити на вебсайті
+Profile	Профіль
+Password & Security	Пароль і безпека
+Preferences	Параметри
+Privacy & Data	Конфіденційність і дані
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	LuxAI поки не дозволяє змінити адресу e-mail. Якщо потрібно її змінити, напишіть у підтримку LuxAI.
+Contact Support	Написати в підтримку
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	Фото зберігається на цьому комп'ютері (екран входу, меню, Обліковий запис LuxAI). Вебсайт LuxAI фото профілю не використовує.
+The username is saved.	Ім'я користувача збережено.
+New password (at least %d characters)	Новий пароль (щонайменше %d символів)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	LuxAI поки не може показати ваші інші пристрої та браузери. Щоб вийти на всіх, змініть пароль.
+The new passwords do not match.	Нові паролі не збігаються.
+The password was changed and other sessions were signed out.	Пароль змінено, інші сеанси завершено.
+The answer style is saved.	Стиль відповідей збережено.
+The appearance is saved.	Вигляд збережено.
+Export…	Експортувати…
+Read the Terms	Прочитати умови
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	LuxAI видаляє облікові записи за запитом до підтримки (%s). Обліковий запис, історію чату й налаштування буде видалено, і LuxAI, Lux Code та LSL IDE перестануть із ним працювати.
+Request Account Deletion…	Запросити видалення облікового запису…
+Delete LuxAI Account	Видалити обліковий запис LuxAI
+I understand that my LuxAI account and data will be deleted	Я розумію, що мій обліковий запис LuxAI і дані буде видалено
+Write Deletion Request	Написати запит на видалення
+Light mode	Світлий режим
+Exported to %s (web chats: %d).	Експортовано в %s (вебчати: %d).
+Exported to %s. The web chat history could not be included.	Експортовано в %s. Історію вебчату додати не вдалося.
+Deleting the account cannot be undone.	Видалення облікового запису неможливо скасувати.
+Type your e-mail address to confirm:	Для підтвердження введіть свою адресу e-mail:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Відкриється поштова програма з підготовленим запитом до %s. Обліковий запис буде видалено після його надсилання.
+Your e-mail program opened with the deletion request. Send it to finish.	Відкрилася поштова програма із запитом на видалення. Надішліть його, щоб завершити.
+smarter, can see images	розумніша, бачить зображення
+faster, larger limit	швидша, більший ліміт
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	Усі чати, налаштування та історію використання %s буде видалено. Якщо хочете їх зберегти, спершу експортуйте дані.
+The limits reset on %s (in %d days).	Ліміти оновляться %s (залишилося днів: %d).
+Downloading chat %d of %d…	Завантаження чату %d з %d…
+%s of %s tokens	%s з %s токенів
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Використайте 3–32 малі літери, цифри або . _ -; перший символ має бути літерою або цифрою.
+This username is already used by another account.	Це ім'я користувача вже використовує інший обліковий запис.
+The current password is not correct.	Поточний пароль неправильний.
+The new password must be different from the current one.	Новий пароль має відрізнятися від поточного.
+This change is not available from LuxOS yet. Make it on the web.	Цю зміну поки не можна зробити з LuxOS. Зробіть її на вебсайті.
+The new password must have at least 12 characters.	Новий пароль має містити щонайменше 12 символів.
+The change could not be saved (%s).	Не вдалося зберегти зміну (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	Читання конфігурації тривало надто довго (нескінченний цикл?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Відредагуйте його (sudo lux system edit), потім: lux system diff і sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	Для читання конфігурації потрібен LSL (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	Конфігурація має задати config = { ... } (словник).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Порада: елементи списку [ ] розділяються комами, після останнього коми немає.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Жоден користувач не був би адміністратором (група wheel). Додайте «wheel» до груп одного користувача.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	Параметри ядра можна прочитати лише з правами адміністратора (lux system diff їх попросить).
+LuxOS Care is not installed (lux install luxos-care).	LuxOS Care не встановлено (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	Система вже відповідає конфігурації. Нічого робити.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – конфігурація всієї системи в одному файлі (LSL)
+Check: lux system check   ·   What would change: lux system diff	Перевірка: lux system check   ·   Що змінилося б: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Застосувати: sudo lux system apply (спочатку створюється знімок, скасування: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	Видалене налаштування перестає керуватися (лишається як є). Довідка: man luxos-system
+Computer name in the network	Назва комп’ютера в мережі
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Пакунки з репозиторіїв LuxOS та Arch Linux (lux search НАЗВА)
+Deleting a line removes the package at the next apply.	Видалений рядок вилучає пакунок під час наступного apply.
+True = also remove packages and apps that are not listed here (careful)	True = вилучити також пакунки й застосунки, яких тут немає (обережно)
+Services started at boot (a removed line turns the service off at the next apply)	Служби, що запускаються під час старту (видалений рядок вимикає службу під час наступного apply)
+Extra groups	Додаткові групи
+Users (passwords never go here; "wheel" = administrator).	Користувачі (паролі сюди ніколи; «wheel» = адміністратор).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Необов’язково «password_hash»: вивід 'openssl passwd -6'. Користувачі ніколи не видаляються.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: «carefree» = автоматичні оновлення, «classic» = лише сповіщати
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Брандмауер (ufw): дозволені вхідні порти, напр. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Для цього потрібні права адміністратора (запускайте через lux system ...).
+Written %s from this computer.	Записано %s з цього комп’ютера.
+The configuration %s is valid.	Конфігурація %s правильна.
+Done: %d changes.	Готово: змін — %d.
+Restart the computer to use the new kernel parameters.	Перезапустіть комп’ютер, щоб застосувати нові параметри ядра.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	Файл конфігурації %s не існує. Створіть його з цього комп’ютера: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Порада: конфігурація може використовувати лише 'load config'; вона не може запускати програми чи читати файли.
+computer name: %s → %s	назва комп’ютера: %s → %s
+time zone: %s → %s	часовий пояс: %s → %s
+language (locale): %s → %s	мова (locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	Групи %s ще не існує; її буде створено, якщо її не створить пакунок.
+The firewall (ufw) is not installed; add "ufw" to packages.	Брандмауер (ufw) не встановлено; додайте «ufw» до packages.
+turn on the firewall	увімкнути брандмауер
+turn off the firewall	вимкнути брандмауер
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Параметри ядра: не знайдено запис LuxOS у завантажувачі (systemd-boot чи GRUB).
+(after a restart)	(після перезапуску)
+Generated by 'lux system show' on %s from this computer.	Створено 'lux system show' %s з цього комп’ютера.
+Time zone (list: timedatectl list-timezones)	Часовий пояс (список: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Мова та формати (напр. "uk_UA.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Розкладки клавіатури (перша — типова, щонайбільше 4) і як їх перемикати
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Застосунки з Flathub (ID застосунку, напр. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: захист від шкідливих завантажень, щогодинні знімки /home
+Kernel parameters: run 'sudo lux system show' to include them	Параметри ядра: запустіть 'sudo lux system show', щоб їх додати
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s вже існує. Відмінності покаже: lux system diff (або init --force перезапише файл).
+The previous file was kept as %s	Попередній файл збережено як %s
+Taking a system snapshot first	Спочатку створюється знімок системи
+%s failed (exit code %d)	%s завершився з помилкою (код виходу %d)
+Hint: the configuration cannot run programs, read files or use the network.	Порада: конфігурація не може запускати програми, читати файли чи використовувати мережу.
+(did you mean "%s"?)	(можливо, ви мали на увазі "%s"?)
+unknown setting "%s"	невідоме налаштування "%s"
+must be %s	має бути %s
+"%s" is not a valid %s	"%s" — неправильне значення: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	невідомий часовий пояс "%s" (напр. "Europe/Kyiv")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	невідоме налаштування мови "%s" (напр. "uk_UA.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	потрібна принаймні одна розкладка (напр. ["us", "ua"])
+Cannot read the installed packages: %s	Не вдається прочитати встановлені пакунки: %s
+The package lists could not be checked; run lux update if installing fails.	Не вдалося перевірити списки пакунків; якщо встановлення не вдасться, запустіть lux update.
+install: %s	встановити: %s
+keep as wanted (now only a dependency): %s	залишити як бажані (зараз лише залежність): %s
+remove: %s	вилучити: %s
+keyboard layouts: %s → %s	розкладки клавіатури: %s → %s
+create group %s	створити групу %s
+turn on %s	увімкнути %s
+turn off %s	вимкнути %s
+create user %s	створити користувача %s
+Another lux system apply is running.	Вже виконується інший lux system apply.
+Kernel parameters (disk and encryption parameters are not managed here)	Параметри ядра (параметри диска та шифрування тут не керуються)
+Managed: %s	Керується: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Нічого не змінено. Без термінала підтвердьте параметром -y.
+Apply these changes?	Застосувати ці зміни?
+Cancelled. Nothing was changed.	Скасовано. Нічого не змінено.
+Cannot read the configuration: %s	Не вдається прочитати конфігурацію: %s
+Error in the configuration %s:	Помилка в конфігурації %s:
+computer name	назва комп’ютера
+at most 4 layouts	щонайбільше 4 розкладки
+%s is both in enable and disable	%s є і в enable, і в disable
+%s is set in "guard"; remove it from services	%s задано в «guard»; вилучіть її зі services
+%s is set in "firewall"; remove it from services	%s задано в «firewall»; вилучіть її зі services
+Cannot read the services: %s	Не вдається прочитати служби: %s
+Kept, LuxOS needs them: %s	Залишено, LuxOS їх потребує: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	Встановлених пакунків, яких немає у файлі: %d; вони залишаться («remove_unlisted»: True їх вилучило б).
+%d installed Flathub apps are not in the file; they stay.	Встановлених застосунків з Flathub, яких немає у файлі: %d; вони залишаться.
+Unknown service %s (no such unit on this computer).	Невідома служба %s (на цьому комп’ютері немає такого юніта).
+Lux Guard is not installed (lux install luxos-guard).	Lux Guard не встановлено (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	Користувач %s ще не має пароля; задайте його: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: це системний обліковий запис, тут ним керувати не можна.
+%s: set password (from password_hash)	%s: задати пароль (з password_hash)
+allow incoming %s	дозволити вхідні %s
+stop allowing incoming %s	більше не дозволяти вхідні %s
+The snapshot could not be taken: %s	Не вдалося створити знімок: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Нічого не змінено. Щоб застосувати без знімка, використайте --no-snapshot.
+Continue without a snapshot (no way back with lux rollback)?	Продовжити без знімка (без повернення через lux rollback)?
+%d of %d changes were made.	Виконано %d з %d змін.
+Snapshot before the change: %s (undo: lux rollback %s)	Знімок перед зміною: %s (скасування: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s потрібна LuxOS, тут її вимкнути не можна
+must not contain ':' or control characters	не може містити ':' або керівні символи
+must be between 1000 and 59999	має бути від 1000 до 59999
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	це не хеш пароля (він має починатися з $y$, $6$ ...; створіть його: openssl passwd -6)
+must be "carefree" or "classic"	має бути "carefree" або "classic"
+%s is set by the installer (disk, encryption) and cannot be changed here	%s задає інсталятор (диск, шифрування), тут його змінити не можна
+Check the names with: lux search NAME	Перевірте назви: lux search НАЗВА
+%s: full name → %s	%s: повне ім’я → %s
+%s: shell %s → %s	%s: оболонка %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: користувач уже існує з UID %d; зміна не підтримується.
+service name	назва служби
+user name	ім’я користувача
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	ніколи не пишіть паролі у файл; використайте password_hash (з: openssl passwd -6) або задайте пароль: sudo passwd %s
+"%s" is not in /etc/shells	"%s" немає в /etc/shells
+%s: add to groups %s	%s: додати до груп %s
+%s: remove from groups %s	%s: вилучити з груп %s
+Back to the state before: lux rollback %s	Повернутися до попереднього стану: lux rollback %s
+must be between 2 and 50	має бути від 2 до 50
+These packages are not in the repositories: %s	Цих пакунків немає в репозиторіях: %s
+Unknown option %s	Невідомий параметр %s
+port (e.g. "22/tcp")	порт (напр. "22/tcp")
+Too many arguments	Забагато аргументів
+Packages	Пакунки
+Flathub apps	Застосунки з Flathub
+Users and groups	Користувачі та групи
+Services	Служби
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Брандмауер
+Kernel parameters	Параметри ядра
+a text	текст
+a list of texts	список текстів
+a dictionary { }	словник { }
+True or False	True або False
+a number	число
+package name	назва пакунка
+Flathub app ID	ID застосунку Flathub
+group name	назва групи
+keyboard layout	розкладка клавіатури
+keyboard option	параметр клавіатури
+kernel parameter	параметр ядра
+%s does not exist yet. Create it from this computer with: lux system init	%s ще не існує. Створіть його з цього комп’ютера: lux system init
+Show the changes with: lux system diff	Зміни покаже: lux system diff
+print a configuration file made from this computer	вивести файл конфігурації за цим комп’ютером
+write /etc/luxos/system.lsl from this computer	записати /etc/luxos/system.lsl за цим комп’ютером
+edit /etc/luxos/system.lsl and check it	відредагувати /etc/luxos/system.lsl і перевірити його
+check the configuration without changing anything	перевірити конфігурацію без жодних змін
+show what apply would change	показати, що змінив би apply
+take a snapshot, show the changes, confirm and apply	створити знімок, показати зміни, підтвердити й застосувати
+Undo the last apply: lux rollback · Help: man luxos-system	Скасувати останній apply: lux rollback · Довідка: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	уся система в одному файлі /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	LuxOS працює зі знімка, зміни буде втрачено після перезапуску. Щоб зберегти цю версію, виконайте: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Спільні теки
+Share folders	Спільний доступ до тек
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Інші комп’ютери з LuxOS можуть відкрити ці теки після вашого дозволу. Лише для читання, якщо ви не дозволите й зміни.
+Add folder…	Додати теку…
+Connect to Computer…	Під’єднатися до комп’ютера…
+Connect to Computer	Під’єднатися до комп’ютера
+Computers with access	Комп’ютери з доступом
+Computers with access:	Комп’ютери з доступом:
+Share your whole home folder?	Надати спільний доступ до всієї домашньої теки?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	Приховані файли й теки (налаштування, ключі, паролі) ніколи не стають спільними. Кожному комп’ютеру однаково потрібен ваш дозвіл.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Спільними можуть бути лише теки в домашній теці або на зовнішніх дисках, але не приховані теки.
+No shared folders.	Немає спільних тек.
+No computers yet. Each new computer must be allowed first.	Поки що немає комп’ютерів. Кожен новий комп’ютер спершу треба дозволити.
+Can change files	Може змінювати файли
+can change files	може змінювати файли
+Read-only	Лише читання
+read-only	лише читання
+Read-only.	Лише читання.
+Share	Поділитися
+Deny	Відмовити
+Allow once	Дозволити один раз
+Always allow	Завжди дозволяти
+Access to shared folders	Доступ до спільних тек
+LuxDrop: access to shared folders	LuxDrop: доступ до спільних тек
+“%s” wants to access your shared folders	«%s» хоче отримати доступ до ваших спільних тек
+“%s” wants to access and change your shared folders	«%s» хоче отримати доступ до ваших спільних тек і змінювати їх
+Allow only if the other computer shows the same code.	Дозволяйте, лише якщо інший комп’ютер показує той самий код.
+Also allow changes (copy in, rename and delete files)	Також дозволити зміни (копіювання всередину, перейменування й видалення файлів)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Також дозволити зміни (копіювання всередину, перейменування й видалення файлів)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Лише читання: інший комп’ютер може відкривати й копіювати ваші спільні файли, але не може їх змінювати.
+Allow? [o]nce / [a]lways / [N]o: 	Дозволити? [o] один раз / [a] завжди / [N] ні: 
+The other computer cancelled the request.	Інший комп’ютер скасував запит.
+Sharing is turned off. Turn it on with: luxdrop share on	Спільний доступ вимкнено. Увімкніть його командою: luxdrop share on
+sftp-server (openssh) is not installed	sftp-server (openssh) не встановлено
+Sharing as "%s" (ID %s) on port %d: %s	Спільний доступ як «%s» (ID %s) на порту %d: %s
+Sharing is off.	Спільний доступ вимкнено.
+Sharing is on: %s	Спільний доступ увімкнено: %s
+Sharing: %s	Спільний доступ: %s
+Shared: %s	Спільна: %s
+Removed %d folder(s)	Вилучено тек: %d
+Changed %d device(s)	Змінено пристроїв: %d
+None (every connection is asked first).	Немає (про кожне з’єднання спершу буде запит).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Надати спільний доступ до всієї домашньої теки? Приховані файли й теки (налаштування, ключі, паролі) ніколи не стають спільними.
+Share the home folder? [y/N]: 	Надати спільний доступ до домашньої теки? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	Комп’ютер «%s» не знайдено в мережі. Використайте його адресу: luxdrop connect HOST
+Connected to %s (%s): %s	Під’єднано до %s (%s): %s
+Connected to %s	Під’єднано до %s
+Disconnected from %s	Від’єднано від %s
+Disconnected %d computer(s)	Від’єднано комп’ютерів: %d
+Not connected to any computer.	Немає під’єднаних комп’ютерів.
+Cannot connect: %s (%s)	Не вдалося під’єднатися: %s (%s)
+Cannot connect: %s	Не вдалося під’єднатися: %s
+Cannot connect to %s: %s	Не вдалося під’єднатися до %s: %s
+share folders with other LuxOS computers	спільний доступ до тек для інших комп’ютерів з LuxOS
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	тека (add/remove) або ID чи назва пристрою (forget/allow-write/read-only)
+do not ask before sharing the home folder	не питати перед наданням спільного доступу до домашньої теки
+open the shared folders of another LuxOS computer in Files	відкрити спільні теки іншого комп’ютера з LuxOS у Файлах
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	назва комп’ютера, ID, HOST[:PORT] або НАЗВА@HOST[:PORT]; без нього відкриється вікно
+ask for permission to change files	попросити дозвіл змінювати файли
+Ask for permission to change files	Попросити дозвіл змінювати файли
+do not open a Files window	не відкривати вікно Файлів
+disconnect from another computer	від’єднатися від іншого комп’ютера
+list connected computers	показати під’єднані комп’ютери
+Waiting for “%s” to allow access…	Очікування, поки «%s» дозволить доступ…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	Інший комп’ютер має надавати спільні теки (LuxDrop › Налаштування › Спільний доступ до тек) і дозволити вам доступ.
+Computers nearby	Комп’ютери поблизу
+Address, e.g. 192.168.1.20	Адреса, напр. 192.168.1.20
+Cancelled: the codes were not confirmed.	Скасовано: коди не підтверджено.
+Open the files of another LuxOS computer next to yours	Відкрийте файли іншого комп’ютера з LuxOS поруч зі своїми
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Пошук комп’ютерів… На іншому комп’ютері увімкніть LuxDrop › Налаштування › Спільний доступ до тек.
+Opening the shared folders…	Відкриття спільних тек…
+The files of “%s” are in the sidebar of Files.	Файли комп’ютера «%s» є на бічній панелі Файлів.
+“%s” denied access.	«%s» відмовив у доступі.
+“%s” did not answer in time.	«%s» не відповів вчасно.
+“%s” is busy. Try again later.	«%s» зайнятий. Спробуйте пізніше.
+“%s” does not share any folders.	«%s» не надає спільних тек.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	«%s» надав інший ключ, ніж очікувалося. Можливо, хтось видає себе за нього. Якщо його перевстановили, вилучіть його з Довірених пристроїв і спробуйте знову.
+Enter the address of the other computer.	Введіть адресу іншого комп’ютера.
+Continue only if “%s” shows the same code.	Продовжуйте, лише якщо «%s» показує той самий код.
+The connection was closed.	З’єднання закрито.
+Search applications…	Пошук програм…
+Lock Screen	Заблокувати екран
+Power Off	Вимкнути
+# Terminal LuxOS (luxos-terminal)
+New Tab	Нова вкладка
+New Window	Нове вікно
+Close Tab	Закрити вкладку
+Select All	Виділити все
+Find…	Знайти…
+Find	Знайти
+Find Previous	Знайти попереднє
+Find Next	Знайти наступне
+Open Link	Відкрити посилання
+Copy Link Address	Копіювати адресу посилання
+Close this tab?	Закрити цю вкладку?
+Close this window?	Закрити це вікно?
+A process is still running in this tab: %s	У цій вкладці ще працює процес: %s
+A process is still running in this window: %s	У цьому вікні ще працює процес: %s
+Processes are still running in this window.	У цьому вікні ще працюють процеси.
+Process completed	Процес завершено
+No graphical session of this user is running.	Для цього користувача не запущено графічного сеансу.
+Collecting information about the frozen desktop…	Збирання відомостей про завислий робочий стіл…
+Report saved:	Звіт збережено:
+The window manager and the panel were restarted. Open apps keep running.	Менеджер вікон і панель перезапущено. Відкриті застосунки працюють далі.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	Графічний сервер не відповідає. Збережіть роботу в інших сеансах і перезапустіть комп’ютер: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Назад до робочого столу: Ctrl+Alt+F1 (або F7).

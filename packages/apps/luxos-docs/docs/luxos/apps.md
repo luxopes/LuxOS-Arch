@@ -14,7 +14,9 @@ translations) and the light/dark mode.
 | What's New | `luxos-whats-new` | news of the installed LuxOS version |
 | Calculator | `luxos-calculator` | basic and scientific calculator |
 | Calendar | `luxos-calendar` | calendar under the clock, events with reminders (.ics) |
-| Camera | `luxos-camera` | photos and videos from the webcam |
+| Camera | `luxos-camera` | photos and videos from the webcam; `--scan-wifi` joins a Wi-Fi from a QR code |
+| Weather | `luxos-weather` | current weather, 24-hour and 7-day forecast ([weather.md](weather.md)) |
+| Wi-Fi QR Code | `luxos-wifi-qr` | share the Wi-Fi as a QR code, join one by scanning ([wifi-qr.md](wifi-qr.md)) |
 | System Monitor | `luxos-monitor` | performance charts, quit frozen apps |
 | Screenshot | `luxos-screenshot` | screenshots and screen recording |
 | Feedback | `luxos-feedback` | send a bug report or an idea to the author of LuxOS |
@@ -27,10 +29,11 @@ translations) and the light/dark mode.
 | LuxOS Store | `luxos-store` | install apps ([store.md](store.md)) |
 | Safe, Sandbox | `luxos-safe`, `luxos-sandbox` | [safe.md](safe.md), [sandbox.md](sandbox.md) |
 | Lux Guard | `luxos-guard-gui` | watched downloaded programs, recent decisions, restore files from snapshots ([guard.md](guard.md)) |
+| Backups (Zálohy) | `luxos-backup-gui` | automatic backups to a USB or network disk, browse backups by time and restore files ([backups.md](backups.md)) |
 | Settings apps | `luxos-settings`, `luxos-display-settings`, … | [settings-apps.md](settings-apps.md) |
 
-Standard apps that are installed by default: Firefox, Files (Thunar), Terminal (xfce4-terminal with
-the `lsh` shell), Mousepad (text editor), Ristretto (images), Evince (documents), Xarchiver,
+Standard apps that are installed by default: Firefox, Files (Thunar), Terminal (`luxos-terminal`
+with the `lsh` shell, [terminal.md](terminal.md)), Mousepad (text editor), Ristretto (images), Evince (documents), Xarchiver,
 Celluloid (video). In the top bar, some of them get short names such as "Files", "Terminal", "Text
 Editor", "Image Viewer" and "Document Viewer".
 
@@ -107,6 +110,9 @@ Click the clock in the top bar (`luxos-calendar-toggle`), or run `luxos-calendar
   COLOR, VALARM. Unknown properties are kept unchanged.
 - Reminders are sent as desktop notifications by the calendar running inside `luxos-hub` (or
   `luxos-calendar --background`).
+- Under today's date the Day view shows the weather of the place selected in Weather
+  ("13°  Partly Cloudy · Praha") when the Weather app downloaded it in the last 3 hours; a click
+  opens Weather ([weather.md](weather.md)).
 
 ## Camera
 
@@ -120,6 +126,7 @@ Run `luxos-camera`. It is a Photo Booth-style webcam app built on GStreamer (v4l
 - Possible errors: "No camera found", "The camera is being used by another app", "Camera access is
   not allowed", or a missing `gst-plugins-good`. Webcams that need special drivers (Intel
   IPU6/IPU7) are handled by [drivers.md](drivers.md).
+- `luxos-camera --scan-wifi` is the scan mode for Wi-Fi QR codes ([wifi-qr.md](wifi-qr.md)).
 
 ## System Monitor
 

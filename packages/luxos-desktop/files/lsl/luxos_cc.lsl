@@ -1,5 +1,5 @@
 # LuxOS Control Center - rychle nastaveni z horni listy (jako v macOS); prepis luxos-control-center do LSL.
-# Dlazdice: Wi-Fi, Bluetooth, Nerusit, Tmavy rezim, Sporic dat, Sporic baterie; posuvniky jasu a hlasitosti;
+# Dlazdice: Wi-Fi (+ odkaz na QR kod site), Bluetooth, Nerusit, Tmavy rezim, Sporic dat, Sporic baterie; posuvniky jasu a hlasitosti;
 # stav baterie; prave hrajici hudba (MPRIS). Okno se zavre pri ztrate fokusu nebo klavesou Esc.
 #
 #   call cc.create()      skryte okno se styly podle motivu (pouziva luxos-hub i samostatny program)
@@ -406,6 +406,9 @@ function create():
     end
     created = True
     cc["provider"] = gtk.css_load(css_text())
+    # Profilova fotka (~/.face) jako pozadi kolecka profilu - vlastni styl, meni se jen s fotkou
+    cc["face_provider"] = gtk.css_load("")
+    cc["face_key"] = ""
     call gtk.connect(gtk.settings_get_default(), "notify::gtk-theme-name", on_theme_changed)
     cc["player"] = None
     cc["media_art"] = None
@@ -479,6 +482,18 @@ function create():
         index += 1
     end
     call gtk.box_pack_start(outer, grid, False, False, 0)
+
+    # QR kod Wi-Fi: pripojeno = sdilet sit (luxos-wifi-qr), Wi-Fi zapnuta bez site = naskenovat kod
+    wifi_qr = gtk.button_new(i18n.T("Share Wi-Fi with QR Code…"))
+    call gtk.widget_set_can_focus(wifi_qr, False)
+    call gtk.widget_add_class(wifi_qr, "footer")
+    call gtk.widget_set_halign(wifi_qr, gtk.ALIGN_START)
+    call gtk.connect(wifi_qr, "clicked", on_wifi_qr_clicked)
+    call gtk.widget_set_no_show_all(wifi_qr, True)
+    cc["wifi_qr"] = wifi_qr
+    cc["wifi_qr_scan"] = False
+    cc["wifi_qr_mode"] = ""
+    call gtk.box_pack_start(outer, wifi_qr, False, False, 0)
 
     # Klik na ikonu jasu otevre Monitory (rozliseni, velikost textu)
     cc["s_bright"] = slider_new(i18n.T("Display"), "display-brightness-symbolic", set_brightness, open_displays)
@@ -692,6 +707,31 @@ function on_off(on):
     return i18n.T("Off")
 end
 
+# Profilova fotka uctu (~/.face z luxos-profile-picture) misto pismena; styl se meni jen po zmene souboru
+function face_update():
+    path = glib.home_dir() + "/.face"
+    st = glib.stat(path)
+    key = ""
+    if len(st) > 0 and st[0] > 0:
+        key = path + ":" + String(st[1])
+    end
+    if key == cc["face_key"]:
+        return 0
+    end
+    cc["face_key"] = key
+    css = ""
+    if key != "":
+        uri = "file://" + path.replace("%", "%25").replace(" ", "%20").replace("\"", "%22")
+        css = ".avatar.photo { background-image: url(\"" + uri + "\"); background-size: cover; background-position: center; color: transparent; }\n"
+    end
+    call gtk.css_set(cc["face_provider"], css)
+    call gtk.widget_set_class(cc["p_avatar"], "photo", key != "")
+    if key != "":
+        call log_test("photo")
+    end
+    return 0
+end
+
 # Okamzite udaje (soubory v ~/.config a /sys) - bez spousteni programu
 function refresh_fast():
     user = account_user()
@@ -707,6 +747,7 @@ function refresh_fast():
         initial = name[0:1].upper()
     end
     call gtk.label_set_text(cc["p_avatar"], initial)
+    call face_update()
     if user != None:
         call gtk.label_set_text(cc["p_title"], name)
         call gtk.label_set_text(cc["p_sub"], i18n.T("LuxAI Account"))
@@ -776,10 +817,44 @@ end
 function on_wifi_radio(unused, output, status):
     if status != 0:
         call tile_set_state(cc["t_wifi"], None, "")
+        call set_wifi_qr("")
         return 0
     end
     on = output.strip() == "enabled"
     call glib.spawn_capture(["nmcli", "-t", "-f", "ACTIVE,SSID", "device", "wifi"], on_wifi_list, on)
+    return 0
+end
+
+# Odkaz na QR kod Wi-Fi pod dlazdicemi: mode "share", "scan" nebo "" (skryty)
+function set_wifi_qr(mode):
+    button = cc["wifi_qr"]
+    if mode != cc["wifi_qr_mode"]:
+        call log_test("wifi-qr:" + mode)
+        cc["wifi_qr_mode"] = mode
+    end
+    if mode == "":
+        call gtk.widget_set_visible(button, False)
+        return 0
+    end
+    cc["wifi_qr_scan"] = mode == "scan"
+    if mode == "scan":
+        call gtk.button_set_label(button, i18n.T("Join Wi-Fi with QR Code…"))
+    else:
+        call gtk.button_set_label(button, i18n.T("Share Wi-Fi with QR Code…"))
+    end
+    call gtk.widget_set_visible(button, True)
+    return 0
+end
+
+function on_wifi_qr_clicked(button):
+    if cc["wifi_qr_scan"]:
+        call log_test("wifi-qr scan")
+        call glib.spawn_quiet(["luxos-wifi-qr", "--scan"])
+    else:
+        call log_test("wifi-qr share")
+        call glib.spawn_quiet(["luxos-wifi-qr"])
+    end
+    call close()
     return 0
 end
 
@@ -795,10 +870,12 @@ function on_wifi_list(on, output, status):
     end
     if not on:
         call tile_set_state(cc["t_wifi"], False, i18n.T("Off"))
+        call set_wifi_qr("")
         return 0
     end
     if ssid != "":
         call tile_set_state(cc["t_wifi"], True, ssid)
+        call set_wifi_qr("share")
         return 0
     end
     call glib.spawn_capture(["nmcli", "-t", "-f", "TYPE,STATE", "device"], on_wifi_devices, 0)
@@ -812,8 +889,10 @@ function on_wifi_devices(unused, output, status):
     end
     if wired.find("ethernet:connected") >= 0:
         call tile_set_state(cc["t_wifi"], True, i18n.T("Ethernet"))
+        call set_wifi_qr("")
     else:
         call tile_set_state(cc["t_wifi"], True, i18n.T("Not connected"))
+        call set_wifi_qr("scan")
     end
     return 0
 end

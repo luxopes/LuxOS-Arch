@@ -745,6 +745,7 @@ of November	november
 of December	december
 Enter Password	Ange lösenord
 Shut Down	Stäng av
+Switch User	Byt användare
 Guest	Gäst
 Username	Användarnamn
 Log In	Logga in
@@ -2702,3 +2703,768 @@ More details: run the command again with --verbose	Mer information: kör kommand
 The list of apps is out of date. Install the updates first, then try again.	Applistan är inaktuell. Installera uppdateringarna först och försök sedan igen.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Datorns datum och tid är fel, så en säker anslutning är inte möjlig. Kontrollera tidsinställningarna.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Längre batteritid: långsammare processor utan turbo, något lägre ljusstyrka, ingen förstoring i Dock, oanvända enheter går i viloläge och bakgrundsuppgifter pausas.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Pausad på batteri – säkerhetskopierar när datorn laddas
+Paused by Battery Saver	Pausad av Batterisparläge
+Paused on a metered connection	Pausad på en anslutning med datapriser
+Backup disk is not connected	Säkerhetskopieringsdisken är inte ansluten
+Automatic backups are off	Automatiska säkerhetskopior är avstängda
+No backup disk	Ingen säkerhetskopieringsdisk
+Backups	Säkerhetskopior
+restored %s	återställd %s
+Use this disk for backups?	Använda den här disken för säkerhetskopior?
+There are no backups yet.	Det finns inga säkerhetskopior än.
+Unknown backup time: %s	Okänd tidpunkt för säkerhetskopia: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Ingen säkerhetskopieringsdisk är konfigurerad. Lägg till en med: luxos-backup disk add
+Unknown backup disk: %s	Okänd säkerhetskopieringsdisk: %s
+Use a network address like smb://user@server/share	Använd en nätverksadress som smb://user@server/share
+The network disk is not available.	Nätverksdisken är inte tillgänglig.
+No backup disk is set up.	Ingen säkerhetskopieringsdisk är konfigurerad.
+A backup is already running.	En säkerhetskopiering pågår redan.
+Several computers have backups here, choose one with --machine: %s	Flera datorer har säkerhetskopior här, välj en med --machine: %s
+Home folder restored from the backup from %s.	Hemmappen återställdes från säkerhetskopian från %s.
+Use a network address like sftp://user@server/folder	Använd en nätverksadress som sftp://user@server/folder
+Backup disk	Säkerhetskopieringsdisk
+%s can keep automatic backups of your files.	%s kan spara automatiska säkerhetskopior av dina filer.
+No backup from %s or earlier.	Ingen säkerhetskopia från %s eller tidigare.
+Could not save the password in the keyring: %s	Kunde inte spara lösenordet i nyckelringen: %s
+Could not mount %s	Kunde inte montera %s
+Could not unlock the backup disk	Kunde inte låsa upp säkerhetskopieringsdisken
+The backup disk is not connected.	Säkerhetskopieringsdisken är inte ansluten.
+The backup image was not found on the network disk.	Säkerhetskopians avbild hittades inte på nätverksdisken.
+Could not connect to the server.	Kunde inte ansluta till servern.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Den här disken använder %s, som inte kan spara säkerhetskopior effektivt. Förbered (radera) den för säkerhetskopior först.
+Disk is full - deleting the oldest backup %s	Disken är full - raderar den äldsta säkerhetskopian %s
+Old backups deleted	Gamla säkerhetskopior raderade
+Connect your backup disk to back up this computer.	Anslut din säkerhetskopieringsdisk för att säkerhetskopiera den här datorn.
+No backups of %s in %s	Inga säkerhetskopior av %s i %s
+Invalid path: %s	Ogiltig sökväg: %s
+To restore the whole home folder use: luxos-backup restore --all	Återställ hela hemmappen med: luxos-backup restore --all
+Restored %s to %s	Återställde %s till %s
+Replaced files were moved to %s	Ersatta filer flyttades till %s
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	Appar installerade på det gamla systemet: %s (installera dem med: lux install $(cat FILE))
+Folder not found: %s	Mappen hittades inte: %s
+This disk is already used for backups.	Den här disken används redan för säkerhetskopior.
+LuxOS Backups: %s	LuxOS Säkerhetskopior: %s
+The network disk needs at least 8 GB of free space.	Nätverksdisken behöver minst 8 GB ledigt utrymme.
+Could not open the backup image	Kunde inte öppna säkerhetskopians avbild
+%s is not an external disk.	%s är inte en extern disk.
+%s holds the running system.	%s innehåller det körande systemet.
+Use for Backups	Använd för säkerhetskopior
+The backup disk is not mounted.	Säkerhetskopieringsdisken är inte monterad.
+Could not create the backup folder on the server.	Kunde inte skapa mappen för säkerhetskopior på servern.
+Could not create the backup folder: %s	Kunde inte skapa mappen för säkerhetskopior: %s
+The backup disk was full, so the oldest backups were deleted (%d).	Säkerhetskopieringsdisken var full, så de äldsta säkerhetskopiorna raderades (%d).
+No backup for %d days	Ingen säkerhetskopia på %d dagar
+No LuxOS backups found in %s	Inga LuxOS-säkerhetskopior hittades i %s
+%s is not in the backup from %s	%s finns inte i säkerhetskopian från %s
+Cannot write to %s: %s	Kan inte skriva till %s: %s
+Could not prepare the disk: %s	Kunde inte förbereda disken: %s
+The backup disk is locked.	Säkerhetskopieringsdisken är låst.
+The password for the encrypted backup disk is not in the keyring.	Lösenordet för den krypterade säkerhetskopieringsdisken finns inte i nyckelringen.
+Backing up to %s…	Säkerhetskopierar till %s…
+Backup failed	Säkerhetskopieringen misslyckades
+Backup finished: %s	Säkerhetskopieringen är klar: %s
+The server needs rsync for backups.	Servern behöver rsync för säkerhetskopior.
+The backup disk is full.	Säkerhetskopieringsdisken är full.
+The backup disk %s is full even after deleting old backups.	Säkerhetskopieringsdisken %s är full även efter att gamla säkerhetskopior raderats.
+Backup to %s failed: %s	Säkerhetskopiering till %s misslyckades: %s
+(%d files could not be read)	(%d filer kunde inte läsas)
+Automatic backups: %s	Automatiska säkerhetskopior: %s
+Last backup: %s	Senaste säkerhetskopia: %s
+on	på
+off	av
+LuxOS Backups	LuxOS Säkerhetskopior
+Backing up… %d %%	Säkerhetskopierar… %d %%
+Give the files to restore, or --all for the whole home folder.	Ange filerna som ska återställas, eller --all för hela hemmappen.
+Backups will go to %s (%s).	Säkerhetskopiorna hamnar på %s (%s).
+Password for the backup disk: 	Lösenord för säkerhetskopieringsdisken: 
+%s is no longer used for backups. Backups already on it were kept.	%s används inte längre för säkerhetskopior. Säkerhetskopior som redan finns på den behölls.
+Last backup failed: %s	Senaste säkerhetskopieringen misslyckades: %s
+Password for %s: 	Lösenord för %s: 
+Everything on %s will be erased. Continue? [y/N] 	Allt på %s kommer att raderas. Fortsätta? [y/N] 
+%d existing files were kept (use --replace to replace them).	%d befintliga filer behölls (använd --replace för att ersätta dem).
+A password is needed for encryption.	Ett lösenord behövs för kryptering.
+Repeat the password: 	Upprepa lösenordet: 
+The passwords do not match.	Lösenorden stämmer inte överens.
+Everything on %s will be erased. Add --yes to confirm.	Allt på %s kommer att raderas. Lägg till --yes för att bekräfta.
+Yesterday	I går
+Today %s	I dag %s
+Yesterday %s	I går %s
+Use Disk	Använd disk
+Server address	Serveradress
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	Lösenordet sparas i nyckelringen. En delad mapp (SMB) får en enda avbildsfil för säkerhetskopior.
+Encrypt backups	Kryptera säkerhetskopior
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	Disken raderas och skyddas med ett lösenord. Utan lösenordet kan ingen läsa säkerhetskopiorna – förvara det säkert.
+Backup disks	Säkerhetskopieringsdiskar
+Excluded folders	Undantagna mappar
+Exclude	Undanta
+Preparing the disk…	Förbereder disken…
+Up	Upp
+Connecting to the backup disk…	Ansluter till säkerhetskopieringsdisken…
+Restore Here	Återställ hit
+Restoring…	Återställer…
+Add Backup Disk	Lägg till säkerhetskopieringsdisk
+External disks	Externa diskar
+empty	tom
+No external disk is connected.	Ingen extern disk är ansluten.
+Network disk	Nätverksdisk
+Password for the backup disk	Lösenord för säkerhetskopieringsdisken
+Repeat the password	Upprepa lösenordet
+Back Up Now	Säkerhetskopiera nu
+Restore Files…	Återställ filer…
+Add Disk…	Lägg till disk…
+Back up automatically	Säkerhetskopiera automatiskt
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Varje timme medan datorn laddas. Pausad på batteri, i Batterisparläge och – för nätverksdiskar – på en anslutning med datapriser.
+Back up system settings	Säkerhetskopiera systeminställningar
+Readable files from /etc and the list of installed apps.	Läsbara filer från /etc och listan över installerade appar.
+Back up the Downloads folder	Säkerhetskopiera mappen Hämtade filer
+Back up virtual machines	Säkerhetskopiera virtuella maskiner
+Disk images of virtual machines are very large.	Diskavbilder för virtuella maskiner är mycket stora.
+Caches and the trash are never backed up.	Cacheminnen och papperskorgen säkerhetskopieras aldrig.
+Exclude Folder…	Undanta mapp…
+No backup disk yet	Ingen säkerhetskopieringsdisk än
+Stop using this disk	Sluta använda den här disken
+Nothing excluded	Inget undantaget
+Back up again	Säkerhetskopiera igen
+Backing up…	Säkerhetskopierar…
+You can keep working, or close this window.	Du kan fortsätta arbeta eller stänga det här fönstret.
+Backups already on the disk are kept.	Säkerhetskopior som redan finns på disken behålls.
+Stop Using	Sluta använda
+Exclude Folder	Undanta mapp
+Modified	Ändrad
+Restore Everything…	Återställ allt…
+Restore To…	Återställ till…
+Restore To	Återställ till
+Restored %d items.	%d objekt återställdes.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	Hela hemmappen återställs från den här säkerhetskopian. Filer som skiljer sig ersätts; de nuvarande versionerna flyttas till mappen .luxos-backup-replaced i din hemmapp, inget raderas.
+Restore Everything	Återställ allt
+Everything was restored. Log out and back in to load the restored settings.	Allt har återställts. Logga ut och in igen för att läsa in de återställda inställningarna.
+Connect a USB disk, or use a network disk.	Anslut en USB-disk eller använd en nätverksdisk.
+Add an external or network disk to start backing up.	Lägg till en extern disk eller nätverksdisk för att börja säkerhetskopiera.
+No backups yet	Inga säkerhetskopior än
+Add a backup disk to protect your files.	Lägg till en säkerhetskopieringsdisk för att skydda dina filer.
+Stop backing up to %s?	Sluta säkerhetskopiera till %s?
+Type the same password twice.	Skriv samma lösenord två gånger.
+Encryption needs an empty disk.	Kryptering kräver en tom disk.
+The disk could not be used	Disken kunde inte användas
+Back up now?	Säkerhetskopiera nu?
+The first backup can take a while. You can keep working.	Den första säkerhetskopieringen kan ta en stund. Du kan fortsätta arbeta.
+Backup from %s	Säkerhetskopia från %s
+Restore failed	Återställningen misslyckades
+Files that already exist were kept; the restored copies have “restored” in their name.	Filer som redan fanns behölls; de återställda kopiorna har ”återställd” i namnet.
+Restore everything from %s?	Återställa allt från säkerhetskopian från %s?
+External disk	Extern disk
+Network disk (SFTP)	Nätverksdisk (SFTP)
+Network disk (SMB)	Nätverksdisk (SMB)
+This disk is not ready for backups (%s).	Den här disken är inte redo för säkerhetskopior (%s).
+Erase and Use	Radera och använd
+empty folder	tom mapp
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	Allt på den raderas och den förbereds för säkerhetskopior. Detta kan inte ångras.
+Backs up every hour.	Säkerhetskopierar varje timme.
+Profile Picture	Profilbild
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Visas på inloggnings- och låsskärmen, i LuxOS-menyn och i Kontrollcenter.
+Choose Photo…	Välj foto…
+Choose Photo	Välj foto
+Remove Picture	Ta bort bild
+Images	Bilder
+This file is not a picture LuxOS can open.	Filen är ingen bild som LuxOS kan öppna.
+The picture could not be removed: %s	Bilden kunde inte tas bort: %s
+Picture removed.	Bilden har tagits bort.
+Drag to move the photo, scroll to zoom.	Dra för att flytta fotot, scrolla för att zooma.
+Zoom	Zoom
+The picture is saved, but the login screen could not be updated: %s	Bilden har sparats, men inloggningsskärmen kunde inte uppdateras: %s
+Saved. The new picture appears on the login screen and in the menu.	Sparat. Den nya bilden visas på inloggningsskärmen och i menyn.
+Change Picture	Byt bild
+Account on this computer	Konto på den här datorn
+Extreme	Extrem
+Low	Låg
+Moderate	Måttlig
+High	Hög
+Very High	Mycket hög
+Weather	Väder
+Finding your city…	Söker efter din stad …
+Searching…	Söker …
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Väder frågar tjänsten ipinfo.io var din internetadress finns. Adressen skickas till tjänsten; platsen är bara ungefärlig (oftast din stad eller leverantör).
+Use Location	Använd plats
+Finding your location…	Söker efter din plats …
+Feels like	Känns som
+Add a location	Lägg till en plats
+Menu	Meny
+Search for a city	Sök efter en stad
+Use My Approximate Location…	Använd min ungefärliga plats …
+Search failed. Check your internet connection.	Sökningen misslyckades. Kontrollera internetanslutningen.
+No city found.	Ingen stad hittades.
+Use your approximate location?	Använda din ungefärliga plats?
+Your location could not be found	Det gick inte att hitta din plats
+Search for your city with the + button instead.	Sök efter din stad med knappen + i stället.
+Add a city	Lägg till en stad
+Search for a city with the + button to see its weather.	Sök efter en stad med knappen + för att se vädret.
+Add a City…	Lägg till stad …
+Units	Enheter
+Automatic	Automatiskt
+Celsius (°C, km/h)	Celsius (°C, km/h)
+Fahrenheit (°F, mph)	Fahrenheit (°F, mph)
+Remove Location	Ta bort plats
+Weather data: Open-Meteo.com (CC BY 4.0)	Väderdata: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Läser in prognosen …
+Hourly forecast	Timprognos
+7-day forecast	7-dygnsprognos
+Humidity	Luftfuktighet
+Wind	Vind
+Precipitation	Nederbörd
+UV index	UV-index
+Pressure	Lufttryck
+Sunrise	Soluppgång
+Remove “%s”	Ta bort ”%s”
+The forecast could not be loaded	Prognosen kunde inte läsas in
+Check your internet connection and try again.	Kontrollera internetanslutningen och försök igen.
+H: %s  L: %s	H: %s  L: %s
+Sunset: %s	Solnedgång: %s
+Updated at %s · Open-Meteo.com	Uppdaterad %s · Open-Meteo.com
+Offline – showing the forecast from %s	Offline – prognos från %s
+Scan the code with a phone camera to join this network.	Skanna koden med en mobilkamera för att ansluta till nätverket.
+Scan a Wi-Fi QR code with the camera and connect	Skanna en QR-kod för wifi med kameran och anslut
+Reading the network settings…	Läser nätverksinställningar …
+Wi-Fi QR Code	QR-kod för wifi
+Copy QR code image	Kopiera bild av QR-koden
+Show Password…	Visa lösenord …
+Join a Network with a QR Code…	Anslut till ett nätverk med QR-kod …
+QR codes are not available	QR-koder är inte tillgängliga
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	Biblioteket zxing-cpp saknas. Installera det med: lux install zxing-cpp
+Not connected to Wi-Fi	Inte ansluten till wifi
+Connect to a Wi-Fi network to share it with a QR code.	Anslut till ett wifi-nätverk för att dela det med en QR-kod.
+The network settings could not be read	Nätverksinställningarna kunde inte läsas
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Nätverket använder företags- eller skolinloggning (802.1X). Det kan inte delas med en QR-kod.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	Wifi-lösenordet är sparat för hela datorn. Bekräfta med administratörslösenordet för att visa det i QR-koden.
+Open network – no password needed.	Öppet nätverk – inget lösenord behövs.
+Password:	Lösenord:
+The QR code could not be created	QR-koden kunde inte skapas
+Join Wi-Fi with QR Code	Anslut till wifi med QR-kod
+Hold a Wi-Fi QR code in front of the camera.	Håll en QR-kod för wifi framför kameran.
+Join	Anslut
+You can close this window.	Du kan stänga fönstret.
+The network could not be joined	Det gick inte att ansluta till nätverket
+This QR code is not a Wi-Fi network.	QR-koden är inte ett wifi-nätverk.
+Joining “%s”…	Ansluter till ”%s” …
+Connected to “%s”	Ansluten till ”%s”
+Join the Wi-Fi network “%s”?	Ansluta till wifi-nätverket ”%s”?
+Could not join “%s”: %s	Kunde inte ansluta till ”%s”: %s
+Share Wi-Fi with QR Code…	Dela wifi med QR-kod …
+Join Wi-Fi with QR Code…	Anslut till wifi med QR-kod …
+Clear Sky	Klart
+Mostly Clear	Mestadels klart
+Partly Cloudy	Växlande molnighet
+Cloudy	Mulet
+Fog	Dimma
+Freezing Fog	Underkyld dimma
+Light Drizzle	Lätt duggregn
+Drizzle	Duggregn
+Heavy Drizzle	Kraftigt duggregn
+Freezing Drizzle	Underkylt duggregn
+Light Rain	Lätt regn
+Rain	Regn
+Heavy Rain	Kraftigt regn
+Freezing Rain	Underkylt regn
+Light Snow	Lätt snöfall
+Snow	Snö
+Heavy Snow	Kraftigt snöfall
+Snow Grains	Kornsnö
+Showers	Skurar
+Heavy Showers	Kraftiga skurar
+Snow Showers	Snöbyar
+Heavy Snow Showers	Kraftiga snöbyar
+Thunderstorm	Åska
+Thunderstorm with Hail	Åska med hagel
+North wind	Nordlig vind
+Northeast wind	Nordostlig vind
+East wind	Östlig vind
+Southeast wind	Sydostlig vind
+South wind	Sydlig vind
+Southwest wind	Sydvästlig vind
+West wind	Västlig vind
+Northwest wind	Nordvästlig vind
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Tillämpar språk och region
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Vid första starten väljer ägaren språk, tangentbord och wifi och skapar sitt konto.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Vid första starten ser ägaren en inställningsassistent: språk, tangentbord, wifi, tidszon, eget konto och disklösenord. Sedan startar LuxOS med rundturen.
+Choose a password for the disk.	Välj ett lösenord för disken.
+Continue? [y/N] 	Fortsätta? [j/N] 
+Could not create the account.	Kontot kunde inte skapas.
+Could not delete the account %s.	Kontot %s kunde inte tas bort.
+Could not enable %s.	%s kunde inte aktiveras.
+Could not rebuild the boot image.	Startavbildningen kunde inte byggas om.
+Could not remove the temporary disk key.	Den tillfälliga disknyckeln kunde inte tas bort.
+Could not seal the system for the owner.	Systemet kunde inte förseglas för ägaren.
+Could not set the disk password.	Disklösenordet kunde inte ställas in.
+Could not set the keyboard layout.	Tangentbordslayouten kunde inte ställas in.
+Could not set the password.	Lösenordet kunde inte ställas in.
+Creating your account	Skapar ditt konto
+Disk Password	Disklösenord
+Disk password	Disklösenord
+Enter the disk password twice.	Ange disklösenordet två gånger.
+Enter the password for the temporary account oem twice.	Ange lösenordet för det tillfälliga kontot oem två gånger.
+Finish Setup	Slutför inställningen
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	För butiker och IT: LuxOS installeras utan personligt konto. Vid första starten väljer ägaren språk och wifi och skapar sitt konto.
+Go back and choose your account password.	Gå tillbaka och välj ett kontolösenord.
+Invalid OEM (use 0 or 1)	Ogiltigt OEM (använd 0 eller 1)
+Invalid OEM_SEAL (use 1 or 0)	Ogiltigt OEM_SEAL (använd 1 eller 0)
+Invalid computer name.	Ogiltigt datornamn.
+Invalid language.	Ogiltigt språk.
+Invalid setup data.	Ogiltiga inställningsdata.
+Invalid time zone.	Ogiltig tidszon.
+Invalid user name.	Ogiltigt användarnamn.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Behåll sparade wifi-nätverk (deras lösenord stannar på datorn)
+Let's set up your computer. It only takes a few minutes.	Nu ställer vi in din dator. Det tar bara några minuter.
+Logs, caches and command history are removed.	Loggar, cacheminnen och kommandohistorik tas bort.
+Me - set up my account now	Jag – skapa mitt konto nu
+New SSH keys and a new machine ID are created at the next start.	Vid nästa start skapas nya SSH-nycklar och ett nytt maskin-ID.
+Not Now	Inte nu
+Nothing is lost: go back to change something or try again.	Inget har gått förlorat: gå tillbaka för att ändra något eller försök igen.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	OEM_SEAL=0 kräver PASSWORD (tillfälligt konto oem)
+Password for the temporary account oem	Lösenord för det tillfälliga kontot oem
+Photo (optional)	Foto (valfritt)
+Prepare first	Förbered först
+Prepare for another person	Förbered för en annan person
+Prepare for another person (OEM)	Förbered för en annan person (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Förbereda datorn först (tillfälligt konto oem, sedan Försegla för kund)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	Förberedelse för en annan person (OEM) stöder inte kryptering vid manuell partitionering. Använd Kryptera LuxOS i stället.
+Preparing the encrypted disk	Förbereder den krypterade disken
+Ready to hand over this computer?	Redo att lämna över datorn?
+Run as root (sudo).	Kör som root (sudo).
+Seal and Shut Down	Försegla och stäng av
+Seal for Customer	Försegla för kund
+Seal for customer:	Försegla för kund:
+Seal now	Försegla nu
+Sealed. At the next start the setup assistant welcomes the owner.	Förseglad. Vid nästa start välkomnar inställningsassistenten ägaren.
+Sealing failed.	Förseglingen misslyckades.
+Set Up LuxOS	Ställ in LuxOS
+Setting the disk password	Ställer in disklösenordet
+Setting up your computer	Ställer in din dator
+Setup could not be finished (exit code %s).	Inställningen kunde inte slutföras (slutkod %s).
+Shut Down or Restart	Stäng av eller starta om
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Logga in som oem för att lägga till appar och testa hårdvaran, klicka sedan på Försegla för kund (eller kör luxos-oem seal).
+Signing in…	Loggar in…
+Some of your entries contain unsupported characters.	Några av dina uppgifter innehåller tecken som inte stöds.
+The computer is ready to hand over right after the installation.	Datorn är redo att lämnas över direkt efter installationen.
+The encrypted disk was not found.	Den krypterade disken hittades inte.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	Ägaren väljer disklösenordet i inställningsassistenten vid första starten. Fram till dess startar datorn utan att fråga.
+The owner chooses the disk password in the setup assistant.	Ägaren väljer disklösenordet i inställningsassistenten.
+The owner creates their account in the setup assistant at the first start.	Ägaren skapar sitt konto i inställningsassistenten vid första starten.
+The setup assistant has already finished on this computer.	Inställningsassistenten har redan slutförts på den här datorn.
+The setup assistant is not active on this computer.	Inställningsassistenten är inte aktiv på den här datorn.
+The temporary account oem is deleted at the next start.	Det tillfälliga kontot oem tas bort vid nästa start.
+The temporary disk key does not work.	Den tillfälliga disknyckeln fungerar inte.
+The user name %s is already taken.	Användarnamnet %s är redan upptaget.
+This computer was not installed for another person (OEM). Nothing to seal.	Den här datorn installerades inte för en annan person (OEM). Inget att försegla.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Den här datorn har förberetts för en annan person. Installera appar och testa hårdvaran och försegla den sedan. Datorn stängs av; vid nästa start skapar ägaren sitt konto.
+This picture cannot be used.	Den här bilden kan inte användas.
+This takes a moment. Please do not turn off the computer.	Det tar en stund. Stäng inte av datorn.
+Use my account password	Använd mitt kontolösenord
+Welcome	Välkommen
+Welcome, %s!	Välkommen, %s!
+Who will use this computer?	Vem ska använda datorn?
+You can also skip this and connect later in the top bar.	Du kan också hoppa över detta och ansluta senare i menyraden.
+Your account is ready. Restart the computer and sign in with your new password.	Ditt konto är klart. Starta om datorn och logga in med ditt nya lösenord.
+Your disk is encrypted. You will enter this password every time the computer starts.	Din disk är krypterad. Du anger det här lösenordet varje gång datorn startar.
+at the next start the owner creates their account in the setup assistant	vid nästa start skapar ägaren sitt konto i inställningsassistenten
+logs, caches and command history are removed	loggar, cacheminnen och kommandohistorik tas bort
+saved Wi-Fi networks and their passwords are removed	sparade wifi-nätverk och deras lösenord tas bort
+the owner creates it at the first start (OEM)	ägaren skapar det vid första starten (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	ägaren skapar det vid första starten (OEM); fram till förseglingen: tillfälligt konto %s
+the temporary account %s is deleted at the next start	det tillfälliga kontot %s tas bort vid nästa start
+Router (app name)	Nätverkshantering
+Router	Router
+Overview	Översikt
+Devices	Enheter
+Replies	Svarar
+Could not run ping	Det gick inte att köra ping
+No reply	Inget svar
+%s ms	%s ms
+%d %% lost	%d %% förlorade
+Reload	Läs in igen
+Connect to the router with HTTP or HTTPS	Anslut till routern med HTTP eller HTTPS
+Open in Browser	Öppna i webbläsaren
+Connection	Anslutning
+Interface	Gränssnitt
+IP address	IP-adress
+Router (gateway)	Router (gateway)
+IPv6 gateway	IPv6-gateway
+DNS servers	DNS-servrar
+MAC address	MAC-adress
+Wi-Fi network	Wi‑Fi-nätverk
+Ethernet (cable)	Ethernet (kabel)
+Public IP address	Offentlig IP-adress
+Asks an internet service (ipify.org) for the address your network is seen from.	Frågar en internettjänst (ipify.org) vilken adress ditt nätverk syns från.
+Quick Tests	Snabbtester
+Ping router	Pinga routern
+Ping internet	Pinga internet
+Sends 4 packets to %s.	Skickar 4 paket till %s.
+Name lookup (DNS)	Namnuppslagning (DNS)
+Looks up %s using your DNS servers.	Slår upp %s via dina DNS-servrar.
+Download speed	Nedladdningshastighet
+Estimate: downloads 10 MB from speed.cloudflare.com.	Uppskattning: laddar ned 10 MB från speed.cloudflare.com.
+Test	Testa
+Measure	Mät
+Name lookup failed	Namnuppslagningen misslyckades
+Works (%s ms)	Fungerar (%s ms)
+Measurement failed	Mätningen misslyckades
+%s Mbit/s	%s Mbit/s
+Search Network	Sök i nätverket
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Kontaktar kort varje adress i hemnätverket så att även tysta enheter visas.
+Address	Adress
+State	Status
+Seen recently	Sedd nyligen
+Checking	Kontrolleras
+Fixed	Fast
+%d devices	%d enheter
+Searching %d addresses…	Söker igenom %d adresser…
+Private address (random MAC)	Privat adress (slumpad MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	Den inbyggda webbvyn (WebKitGTK) är inte tillgänglig. Routerinställningarna öppnas i webbläsaren.
+Not connected to a network.	Inte ansluten till något nätverk.
+The link leads outside your home network, so it was opened in your web browser.	Länken leder utanför hemnätverket och öppnades därför i webbläsaren.
+The page wanted to open an address outside your home network: %s	Sidan ville öppna en adress utanför hemnätverket: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	Anslutningen till %s är inte säker (ej betrott certifikat). Endast routerns egen adress kan tillåtas.
+The router uses its own security certificate	Routern använder ett eget säkerhetscertifikat
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	Routrar har oftast ett självsignerat certifikat som inte kan verifieras. Fortsätt bara om %s är din router. Undantaget gäller endast den här adressen tills du stänger appen.
+The router does not answer over HTTP. Try HTTPS.	Routern svarar inte via HTTP. Prova HTTPS.
+The page could not be loaded: %s	Sidan kunde inte läsas in: %s
+%s asks for a user name and password. They are not saved.	%s frågar efter användarnamn och lösenord. De sparas inte.
+Encrypted connection (HTTPS)	Krypterad anslutning (HTTPS)
+Encrypted connection, certificate allowed by you	Krypterad anslutning, certifikatet tillåtet av dig
+Unencrypted connection (HTTP) inside your home network	Okrypterad anslutning (HTTP) inom hemnätverket
+No router (default gateway) found.	Ingen router (standardgateway) hittades.
+Router: %s	Router: %s
+Open Router Settings	Öppna routerinställningar
+Saved to Downloads: %s	Sparad i Hämtade filer: %s
+Arrangement	Placering
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Dra skärmarna för att placera dem. Dra den vita listen till en annan skärm för att flytta menyraden och Dock dit.
+Main display	Huvudskärm
+The menu bar and Dock appear on the main display.	Menyraden och Dock visas på huvudskärmen.
+Mirror displays	Spegla skärmar
+Show the same picture on all displays.	Visa samma bild på alla skärmar.
+The displays show the same picture. Turn off mirroring to arrange them.	Skärmarna visar samma bild. Stäng av speglingen för att placera dem.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Endast en skärm används. Välj Utöka under Flera skärmar för att placera dem.
+LuxAI adapts the length and detail to how complex your question is.	LuxAI anpassar längd och detaljnivå efter hur komplex frågan är.
+Concise	Koncis
+Answers are as direct as possible, without repetition or filler.	Svaren är så raka som möjligt, utan upprepningar eller utfyllnad.
+Detailed	Utförlig
+LuxAI adds more context, explanations, caveats and suitable examples.	LuxAI lägger till mer sammanhang, förklaringar, förbehåll och lämpliga exempel.
+Technical	Teknisk
+Answers prefer precise terminology, assumptions and implementation details.	Svaren prioriterar exakt terminologi, antaganden och implementationsdetaljer.
+Friendly	Vänlig
+Answers are more approachable and friendly, but still accurate and professional.	Svaren är mer lättillgängliga och vänliga, men fortfarande korrekta och professionella.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	Ditt offentliga ID för LuxAI-kontot, delas även med anslutna tjänster. 3–32 gemener, siffror och . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	Efter ändringen loggas andra sessioner ut; den här datorn förblir inloggad. Om du nyss loggade in med en e-postkod kan du lämna nuvarande lösenord tomt.
+New password again	Nytt lösenord igen
+Sessions and Devices	Sessioner och enheter
+Changing the password…	Byter lösenord…
+AI Answer Style	AI-svarsstil
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Gäller nya svar i LuxAI-chatten. Ändrar inte vald modell eller tokengränsen.
+Appearance on the Web	Utseende på webben
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Sparas i ditt LuxAI-konto och används på lux-ai.cz på alla dina enheter. LuxOS utseende ställs in i Inställningar › Utseende.
+Export Your Data	Exportera dina data
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	Sparar profil, inställningar, AI-användning och LuxAI-webbchattens historik i en JSON-fil på den här datorn. Inloggningstoken tas aldrig med.
+Terms and Privacy	Villkor och integritet
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	LuxAI:s användarvillkor beskriver också vilka personuppgifter LuxAI behandlar och varför.
+Delete Account	Radera konto
+Exporting…	Exporterar…
+Open on the Web	Öppna på webben
+Profile	Profil
+Password & Security	Lösenord och säkerhet
+Preferences	Inställningar
+Privacy & Data	Integritet och data
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	LuxAI kan ännu inte byta e-postadress. Skriv till LuxAI-supporten om du behöver ändra den.
+Contact Support	Kontakta supporten
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	Bilden sparas på den här datorn (inloggningsskärm, meny, LuxAI-konto). LuxAI:s webbplats använder inga profilbilder.
+The username is saved.	Användarnamnet är sparat.
+New password (at least %d characters)	Nytt lösenord (minst %d tecken)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	LuxAI kan ännu inte visa dina andra enheter och webbläsare. Byt lösenord för att logga ut dem alla.
+The new passwords do not match.	De nya lösenorden stämmer inte överens.
+The password was changed and other sessions were signed out.	Lösenordet har bytts och andra sessioner har loggats ut.
+The answer style is saved.	Svarsstilen är sparad.
+The appearance is saved.	Utseendet är sparat.
+Export…	Exportera…
+Read the Terms	Läs villkoren
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	LuxAI raderar konton på begäran till supporten (%s). Konto, chatthistorik och inställningar tas bort och LuxAI, Lux Code och LSL IDE slutar fungera med det.
+Request Account Deletion…	Begär radering av konto…
+Delete LuxAI Account	Radera LuxAI-konto
+I understand that my LuxAI account and data will be deleted	Jag förstår att mitt LuxAI-konto och mina data raderas
+Write Deletion Request	Skriv raderingsbegäran
+Light mode	Ljust läge
+Exported to %s (web chats: %d).	Exporterat till %s (webbchattar: %d).
+Exported to %s. The web chat history could not be included.	Exporterat till %s. Webbchattens historik kunde inte tas med.
+Deleting the account cannot be undone.	Det går inte att ångra raderingen av kontot.
+Type your e-mail address to confirm:	Skriv din e-postadress för att bekräfta:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Ditt e-postprogram öppnas med en förberedd begäran till %s. Kontot raderas när du har skickat den.
+Your e-mail program opened with the deletion request. Send it to finish.	Ditt e-postprogram öppnades med raderingsbegäran. Skicka den för att slutföra.
+smarter, can see images	smartare, kan se bilder
+faster, larger limit	snabbare, högre gräns
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	Alla chattar, inställningar och användningshistorik för %s raderas. Exportera dina data först om du vill behålla dem.
+The limits reset on %s (in %d days).	Gränserna nollställs %s (dagar kvar: %d).
+Downloading chat %d of %d…	Hämtar chatt %d av %d…
+%s of %s tokens	%s av %s token
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Använd 3–32 gemener, siffror eller . _ -; första tecknet måste vara en bokstav eller siffra.
+This username is already used by another account.	Användarnamnet används redan av ett annat konto.
+The current password is not correct.	Nuvarande lösenord är fel.
+The new password must be different from the current one.	Det nya lösenordet måste skilja sig från det nuvarande.
+This change is not available from LuxOS yet. Make it on the web.	Den här ändringen går inte att göra från LuxOS än. Gör den på webben.
+The new password must have at least 12 characters.	Det nya lösenordet måste ha minst 12 tecken.
+The change could not be saved (%s).	Ändringen kunde inte sparas (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	Det tog för lång tid att läsa konfigurationen (oändlig loop?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Redigera den (sudo lux system edit), sedan: lux system diff och sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	LSL behövs för att läsa konfigurationen (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	Konfigurationen måste sätta config = { ... } (en ordlista).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Tips: objekt i en lista [ ] skiljs åt med kommatecken, inget kommatecken efter det sista.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Ingen användare skulle vara administratör (gruppen wheel). Lägg till ”wheel” i en användares grupper.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	Kärnparametrar kan bara läsas med administratörsrättigheter (lux system diff ber om dem).
+LuxOS Care is not installed (lux install luxos-care).	LuxOS Care är inte installerat (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	Systemet matchar redan konfigurationen. Inget att göra.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – konfiguration av hela systemet i en fil (LSL)
+Check: lux system check   ·   What would change: lux system diff	Kontrollera: lux system check   ·   Vad som skulle ändras: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Verkställ: sudo lux system apply (först tas en ögonblicksbild, ångra: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	En borttagen inställning hanteras inte längre (den blir kvar som den är). Hjälp: man luxos-system
+Computer name in the network	Datorns namn i nätverket
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Paket från LuxOS- och Arch Linux-förråden (lux search NAMN)
+Deleting a line removes the package at the next apply.	En borttagen rad tar bort paketet vid nästa apply.
+True = also remove packages and apps that are not listed here (careful)	True = ta också bort paket och appar som inte står här (försiktigt)
+Services started at boot (a removed line turns the service off at the next apply)	Tjänster som startas vid uppstart (en borttagen rad stänger av tjänsten vid nästa apply)
+Extra groups	Extra grupper
+Users (passwords never go here; "wheel" = administrator).	Användare (lösenord hör aldrig hemma här; ”wheel” = administratör).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Valfritt ”password_hash”: utdata från 'openssl passwd -6'. Användare tas aldrig bort.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: ”carefree” = automatiska uppdateringar, ”classic” = bara meddela
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Brandvägg (ufw): tillåtna inkommande portar, t.ex. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Detta kräver administratörsrättigheter (kör via lux system ...).
+Written %s from this computer.	%s skriven från den här datorn.
+The configuration %s is valid.	Konfigurationen %s är giltig.
+Done: %d changes.	Klart: %d ändringar.
+Restart the computer to use the new kernel parameters.	Starta om datorn för att använda de nya kärnparametrarna.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	Konfigurationsfilen %s finns inte. Skapa den från den här datorn: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Tips: konfigurationen får bara använda 'load config'; den kan inte köra program eller läsa filer.
+computer name: %s → %s	datornamn: %s → %s
+time zone: %s → %s	tidszon: %s → %s
+language (locale): %s → %s	språk (locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	Gruppen %s finns inte än; den skapas om inget paket skapar den.
+The firewall (ufw) is not installed; add "ufw" to packages.	Brandväggen (ufw) är inte installerad; lägg till ”ufw” i packages.
+turn on the firewall	slå på brandväggen
+turn off the firewall	stäng av brandväggen
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Kärnparametrar: ingen LuxOS-startpost hittades (systemd-boot eller GRUB).
+(after a restart)	(efter en omstart)
+Generated by 'lux system show' on %s from this computer.	Skapad av 'lux system show' den %s från den här datorn.
+Time zone (list: timedatectl list-timezones)	Tidszon (lista: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Språk och format (t.ex. "sv_SE.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Tangentbordslayouter (den första är standard, högst 4) och hur man växlar
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Appar från Flathub (app-ID, t.ex. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: skydd mot skadliga nedladdningar, ögonblicksbilder av /home varje timme
+Kernel parameters: run 'sudo lux system show' to include them	Kärnparametrar: kör 'sudo lux system show' för att ta med dem
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s finns redan. Skillnaderna visas med: lux system diff (eller init --force för att skriva över den).
+The previous file was kept as %s	Den tidigare filen sparades som %s
+Taking a system snapshot first	Först tas en ögonblicksbild av systemet
+%s failed (exit code %d)	%s misslyckades (slutkod %d)
+Hint: the configuration cannot run programs, read files or use the network.	Tips: konfigurationen kan inte köra program, läsa filer eller använda nätverket.
+(did you mean "%s"?)	(menade du "%s"?)
+unknown setting "%s"	okänd inställning "%s"
+must be %s	måste vara %s
+"%s" is not a valid %s	"%s" är inte ett giltigt värde: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	okänd tidszon "%s" (t.ex. "Europe/Stockholm")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	okänd språkinställning "%s" (t.ex. "sv_SE.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	minst en layout behövs (t.ex. ["us", "se"])
+Cannot read the installed packages: %s	Kan inte läsa de installerade paketen: %s
+The package lists could not be checked; run lux update if installing fails.	Paketlistorna kunde inte kontrolleras; kör lux update om installationen misslyckas.
+install: %s	installera: %s
+keep as wanted (now only a dependency): %s	behåll som önskade (nu bara beroende): %s
+remove: %s	ta bort: %s
+keyboard layouts: %s → %s	tangentbordslayouter: %s → %s
+create group %s	skapa gruppen %s
+turn on %s	slå på %s
+turn off %s	stäng av %s
+create user %s	skapa användaren %s
+Another lux system apply is running.	En annan lux system apply körs redan.
+Kernel parameters (disk and encryption parameters are not managed here)	Kärnparametrar (parametrar för disk och kryptering hanteras inte här)
+Managed: %s	Hanteras: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Inget ändrades. Bekräfta med -y när det körs utan terminal.
+Apply these changes?	Verkställ dessa ändringar?
+Cancelled. Nothing was changed.	Avbrutet. Inget ändrades.
+Cannot read the configuration: %s	Kan inte läsa konfigurationen: %s
+Error in the configuration %s:	Fel i konfigurationen %s:
+computer name	datornamn
+at most 4 layouts	högst 4 layouter
+%s is both in enable and disable	%s finns både i enable och i disable
+%s is set in "guard"; remove it from services	%s är inställd i ”guard”; ta bort den från services
+%s is set in "firewall"; remove it from services	%s är inställd i ”firewall”; ta bort den från services
+Cannot read the services: %s	Kan inte läsa tjänsterna: %s
+Kept, LuxOS needs them: %s	Behålls, LuxOS behöver dem: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	%d installerade paket finns inte i filen; de blir kvar (”remove_unlisted”: True skulle ta bort dem).
+%d installed Flathub apps are not in the file; they stay.	%d installerade Flathub-appar finns inte i filen; de blir kvar.
+Unknown service %s (no such unit on this computer).	Okänd tjänst %s (ingen sådan enhet på den här datorn).
+Lux Guard is not installed (lux install luxos-guard).	Lux Guard är inte installerat (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	Användaren %s har inget lösenord än; ställ in det med: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: detta är ett systemkonto, det kan inte hanteras här.
+%s: set password (from password_hash)	%s: ställ in lösenord (från password_hash)
+allow incoming %s	tillåt inkommande %s
+stop allowing incoming %s	sluta tillåta inkommande %s
+The snapshot could not be taken: %s	Ögonblicksbilden kunde inte tas: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Inget ändrades. Använd --no-snapshot för att verkställa utan ögonblicksbild.
+Continue without a snapshot (no way back with lux rollback)?	Fortsätta utan ögonblicksbild (ingen väg tillbaka med lux rollback)?
+%d of %d changes were made.	%d av %d ändringar gjordes.
+Snapshot before the change: %s (undo: lux rollback %s)	Ögonblicksbild före ändringen: %s (ångra: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s behövs av LuxOS och kan inte stängas av här
+must not contain ':' or control characters	får inte innehålla ':' eller styrtecken
+must be between 1000 and 59999	måste vara mellan 1000 och 59999
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	detta är ingen lösenordshash (den måste börja med $y$, $6$ ...; skapa den med: openssl passwd -6)
+must be "carefree" or "classic"	måste vara "carefree" eller "classic"
+%s is set by the installer (disk, encryption) and cannot be changed here	%s ställs in av installationsprogrammet (disk, kryptering) och kan inte ändras här
+Check the names with: lux search NAME	Kontrollera namnen med: lux search NAMN
+%s: full name → %s	%s: fullständigt namn → %s
+%s: shell %s → %s	%s: skal %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: användaren finns redan med UID %d; att ändra det stöds inte.
+service name	tjänstnamn
+user name	användarnamn
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	skriv aldrig lösenord i filen; använd password_hash (från: openssl passwd -6) eller ställ in lösenordet med: sudo passwd %s
+"%s" is not in /etc/shells	"%s" finns inte i /etc/shells
+%s: add to groups %s	%s: lägg till i grupperna %s
+%s: remove from groups %s	%s: ta bort från grupperna %s
+Back to the state before: lux rollback %s	Tillbaka till tillståndet innan: lux rollback %s
+must be between 2 and 50	måste vara mellan 2 och 50
+These packages are not in the repositories: %s	Dessa paket finns inte i förråden: %s
+Unknown option %s	Okänt alternativ %s
+port (e.g. "22/tcp")	port (t.ex. "22/tcp")
+Too many arguments	För många argument
+Packages	Paket
+Flathub apps	Flathub-appar
+Users and groups	Användare och grupper
+Services	Tjänster
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Brandvägg
+Kernel parameters	Kärnparametrar
+a text	en text
+a list of texts	en lista med texter
+a dictionary { }	en ordlista { }
+True or False	True eller False
+a number	ett tal
+package name	paketnamn
+Flathub app ID	Flathub-app-ID
+group name	gruppnamn
+keyboard layout	tangentbordslayout
+keyboard option	tangentbordsalternativ
+kernel parameter	kärnparameter
+%s does not exist yet. Create it from this computer with: lux system init	%s finns inte än. Skapa den från den här datorn: lux system init
+Show the changes with: lux system diff	Ändringarna visas med: lux system diff
+print a configuration file made from this computer	skriv ut en konfigurationsfil från den här datorn
+write /etc/luxos/system.lsl from this computer	skriv /etc/luxos/system.lsl från den här datorn
+edit /etc/luxos/system.lsl and check it	redigera /etc/luxos/system.lsl och kontrollera den
+check the configuration without changing anything	kontrollera konfigurationen utan att ändra något
+show what apply would change	visa vad apply skulle ändra
+take a snapshot, show the changes, confirm and apply	ta en ögonblicksbild, visa ändringarna, bekräfta och verkställ
+Undo the last apply: lux rollback · Help: man luxos-system	Ångra senaste apply: lux rollback · Hjälp: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	hela systemet i en fil /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	LuxOS körs från en ögonblicksbild, ändringar skulle gå förlorade vid omstart. Kör detta för att behålla versionen: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Delade mappar
+Share folders	Dela mappar
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Andra LuxOS-datorer kan öppna mapparna när du tillåter det. Skrivskyddat om du inte också tillåter ändringar.
+Add folder…	Lägg till mapp…
+Connect to Computer…	Anslut till dator…
+Connect to Computer	Anslut till dator
+Computers with access	Datorer med åtkomst
+Computers with access:	Datorer med åtkomst:
+Share your whole home folder?	Dela hela hemmappen?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	Dolda filer och mappar (inställningar, nycklar, lösenord) delas aldrig. Varje dator behöver fortfarande ditt tillstånd.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Bara mappar i hemmappen eller på externa enheter kan delas, inte dolda mappar.
+No shared folders.	Inga delade mappar.
+No computers yet. Each new computer must be allowed first.	Inga datorer än. Varje ny dator måste tillåtas först.
+Can change files	Får ändra filer
+can change files	får ändra filer
+Read-only	Skrivskyddad
+read-only	skrivskyddad
+Read-only.	Skrivskyddad.
+Share	Dela
+Deny	Neka
+Allow once	Tillåt en gång
+Always allow	Tillåt alltid
+Access to shared folders	Åtkomst till delade mappar
+LuxDrop: access to shared folders	LuxDrop: åtkomst till delade mappar
+“%s” wants to access your shared folders	”%s” vill komma åt dina delade mappar
+“%s” wants to access and change your shared folders	”%s” vill komma åt och ändra dina delade mappar
+Allow only if the other computer shows the same code.	Tillåt bara om den andra datorn visar samma kod.
+Also allow changes (copy in, rename and delete files)	Tillåt även ändringar (kopiera in, byta namn på och ta bort filer)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Tillåt även ändringar (kopiera in, byta namn på och ta bort filer)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Skrivskyddat: den andra datorn kan öppna och kopiera dina delade filer men inte ändra dem.
+Allow? [o]nce / [a]lways / [N]o: 	Tillåta? [o] en gång / [a] alltid / [N] nej: 
+The other computer cancelled the request.	Den andra datorn avbröt begäran.
+Sharing is turned off. Turn it on with: luxdrop share on	Delning är avstängd. Slå på den med: luxdrop share on
+sftp-server (openssh) is not installed	sftp-server (openssh) är inte installerat
+Sharing as "%s" (ID %s) on port %d: %s	Delar som ”%s” (ID %s) på port %d: %s
+Sharing is off.	Delning är avstängd.
+Sharing is on: %s	Delning är på: %s
+Sharing: %s	Delning: %s
+Shared: %s	Delad: %s
+Removed %d folder(s)	%d mapp(ar) borttagna
+Changed %d device(s)	%d enhet(er) ändrade
+None (every connection is asked first).	Inga (varje anslutning frågas först).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Dela hela hemmappen? Dolda filer och mappar (inställningar, nycklar, lösenord) delas aldrig.
+Share the home folder? [y/N]: 	Dela hemmappen? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	Datorn ”%s” hittades inte i nätverket. Använd dess adress: luxdrop connect HOST
+Connected to %s (%s): %s	Ansluten till %s (%s): %s
+Connected to %s	Ansluten till %s
+Disconnected from %s	Frånkopplad från %s
+Disconnected %d computer(s)	%d dator(er) frånkopplade
+Not connected to any computer.	Inte ansluten till någon dator.
+Cannot connect: %s (%s)	Det går inte att ansluta: %s (%s)
+Cannot connect: %s	Det går inte att ansluta: %s
+Cannot connect to %s: %s	Det går inte att ansluta till %s: %s
+share folders with other LuxOS computers	dela mappar med andra LuxOS-datorer
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	mapp (add/remove) eller enhets-ID/namn (forget/allow-write/read-only)
+do not ask before sharing the home folder	fråga inte innan hemmappen delas
+open the shared folders of another LuxOS computer in Files	öppna en annan LuxOS-dators delade mappar i Filer
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	datornamn, ID, HOST[:PORT] eller NAMN@HOST[:PORT]; utan öppnas ett fönster
+ask for permission to change files	be om tillstånd att ändra filer
+Ask for permission to change files	Be om tillstånd att ändra filer
+do not open a Files window	öppna inget Filer-fönster
+disconnect from another computer	koppla från en annan dator
+list connected computers	lista anslutna datorer
+Waiting for “%s” to allow access…	Väntar på att ”%s” ska tillåta åtkomst…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	Den andra datorn måste dela mappar (LuxDrop › Inställningar › Dela mappar) och tillåta din åtkomst.
+Computers nearby	Datorer i närheten
+Address, e.g. 192.168.1.20	Adress, t.ex. 192.168.1.20
+Cancelled: the codes were not confirmed.	Avbrutet: koderna bekräftades inte.
+Open the files of another LuxOS computer next to yours	Öppna en annan LuxOS-dators filer bredvid dina
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Söker efter datorer… Slå på LuxDrop › Inställningar › Dela mappar på den andra datorn.
+Opening the shared folders…	Öppnar de delade mapparna…
+The files of “%s” are in the sidebar of Files.	Filerna från ”%s” finns i sidofältet i Filer.
+“%s” denied access.	”%s” nekade åtkomst.
+“%s” did not answer in time.	”%s” svarade inte i tid.
+“%s” is busy. Try again later.	”%s” är upptagen. Försök igen senare.
+“%s” does not share any folders.	”%s” delar inga mappar.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	”%s” visade en annan nyckel än väntat. Någon kanske utger sig för att vara den. Om den har installerats om, ta bort den från Betrodda enheter och försök igen.
+Enter the address of the other computer.	Ange den andra datorns adress.
+Continue only if “%s” shows the same code.	Fortsätt bara om ”%s” visar samma kod.
+The connection was closed.	Anslutningen stängdes.
+Search applications…	Sök program…
+Lock Screen	Lås skärmen
+Power Off	Stäng av
+# Terminal LuxOS (luxos-terminal)
+New Tab	Ny flik
+New Window	Nytt fönster
+Close Tab	Stäng flik
+Select All	Markera allt
+Find…	Sök…
+Find	Sök
+Find Previous	Sök föregående
+Find Next	Sök nästa
+Open Link	Öppna länk
+Copy Link Address	Kopiera länkadress
+Close this tab?	Stäng den här fliken?
+Close this window?	Stäng det här fönstret?
+A process is still running in this tab: %s	En process körs fortfarande i den här fliken: %s
+A process is still running in this window: %s	En process körs fortfarande i det här fönstret: %s
+Processes are still running in this window.	Processer körs fortfarande i det här fönstret.
+Process completed	Processen avslutades
+No graphical session of this user is running.	Ingen grafisk session för den här användaren körs.
+Collecting information about the frozen desktop…	Samlar information om det frusna skrivbordet…
+Report saved:	Rapport sparad:
+The window manager and the panel were restarted. Open apps keep running.	Fönsterhanteraren och panelen startades om. Öppna appar fortsätter att köra.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	Grafikservern svarar inte. Spara ditt arbete i andra sessioner och starta om datorn: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Tillbaka till skrivbordet: Ctrl+Alt+F1 (eller F7).

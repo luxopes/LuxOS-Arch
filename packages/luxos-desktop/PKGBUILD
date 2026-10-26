@@ -23,9 +23,11 @@ depends=(
     # Graficky server a vstup
     xorg-server xorg-xrandr xorg-xinput xorg-xset xf86-input-libinput mesa
     # Xfce (jen potrebne casti)
-    xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings xfconf xfce4-notifyd
-    xfce4-power-manager xfce4-screensaver xfce4-terminal ffmpeg xfce4-taskmanager
-    xfce4-whiskermenu-plugin xfce4-genmon-plugin xfce4-pulseaudio-plugin xfce4-xkb-plugin
+    xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings xfconf 'xfce4-notifyd>=0.9.7-3.1'
+    xfce4-power-manager 'xfce4-screensaver>=4.20.2-1.1' ffmpeg xfce4-taskmanager
+    # Terminal LuxOS misto xfce4-terminal (packages/luxos-terminal, VTE s obrazky SIXEL)
+    luxos-terminal
+    'xfce4-whiskermenu-plugin>=2.10.1-2.1' xfce4-genmon-plugin xfce4-pulseaudio-plugin xfce4-xkb-plugin
     xfce4-cpugraph-plugin  # graf vytizeni CPU (jde pridat do listy, ve vychozi liste neni)
     xorg-setxkbmap xorg-xprop libxi libxtst libxrandr
     brightnessctl luxos-i18n luxos-store luxos-account
@@ -33,6 +35,8 @@ depends=(
     luxos-guard
     # LuxOS Care: aktualizace, zalozni jadro a prechod na jadro LuxOS (starsi instalace ho nemely)
     luxos-care
+    # Zalohy: automaticke zalohy domovske slozky na externi/sitovy disk (uzivatelsky casovac)
+    luxos-backup
     # Zvuk s prioritou v realnem case (PipeWire bez praskani pri zatezi) a pravidla Wi-Fi podle
     # zeme (bez regulatory.db jen omezene kanaly a vykon)
     rtkit wireless-regdb
@@ -53,9 +57,16 @@ depends=(
     # Pisma
     inter-font noto-fonts noto-fonts-emoji ttf-liberation ttf-jetbrains-mono-nerd
     # Aplikace
+    # Sprava site (luxos-router): webova sprava routeru ve WebKitGTK (uz kvuli yad), ping, vyrobci podle MAC (oui.txt)
+    webkit2gtk-4.1 iputils hwdata
     firefox mousepad ristretto evince xarchiver 7zip unzip zip celluloid python-gobject python-cairo libwnck3 upower libnotify wmctrl
     # Kamera (luxos-camera): v4l2src, jpegdec, videoflip, vp8enc/webmmux, pulsesrc (good); opusenc (base)
     gstreamer gst-plugins-base gst-plugins-good
+    # QR kod Wi-Fi (luxos-wifi-qr, luxos-camera --scan-wifi): kresleni i cteni QR kodu pres C API zxing-cpp
+    # (~2 MB + zint; zbar by tahl ImageMagick a GraphicsMagick)
+    zxing-cpp
+    # Pocasi (packages/luxos-weather)
+    luxos-weather
     # Nastroje
     lshw pciutils usbutils
 )
@@ -70,7 +81,7 @@ build() {
     # Zamykaci obrazovka: bez prazdne informacni listy (cerny pruh dole) po probuzeni
     gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-lock-fix.so "$startdir/files/src/luxos-lock-fix.c" \
         $(pkg-config --cflags --libs gtk+-3.0)
-    # Cerne zakryti obrazovky pri odhlaseni a vypnuti (spousti luxos-hub)
+    # Cerne zakryti obrazovky pri odhlaseni a vypnuti (spousti luxos-hub), s --login prechod po prihlaseni
     gcc $CFLAGS $LDFLAGS -o luxos-session-cover "$startdir/files/src/luxos-session-cover.c" -lX11 -lXfixes
     # Kontextove nabidky horni listy bez sedeho nazvu pluginu
     gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-panel-menus.so "$startdir/files/src/luxos-panel-menus.c" \
@@ -170,6 +181,8 @@ package() {
     install -Dm644 "$f/dconf/10-luxos" "$pkgdir/etc/dconf/db/local.d/10-luxos"
 
     install -Dm644 "$f/lightdm/50-luxos.conf" "$pkgdir/etc/lightdm/lightdm.conf.d/50-luxos.conf"
+    # Prechod po prihlaseni: posledni snimek prihlaseni zakryje skladani plochy (luxos-session-cover --login)
+    install -Dm755 "$f/xinit/60-luxos-login-cover.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/60-luxos-login-cover.sh"
     install -Dm755 -t "$pkgdir/usr/lib/luxos/lightdm" "$f/lightdm/luxos-greeter-setup" "$f/lightdm/luxos-session-setup" \
         "$f/lightdm/luxos-greeter-wrapper"
     install -Dm755 libluxos-rgba-menus.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-rgba-menus.so"

@@ -36,7 +36,7 @@ Therefore, when the package is built, `merge-xfconf.py` deep-merges every LuxOS 
 Xfce default file (LuxOS values win; for keyboard shortcuts Xfce defaults are copied into `custom`).
 
 Channels shipped by LuxOS: `xsettings`, `xfwm4`, `xfce4-panel`, `xfce4-desktop`, `xfce4-session`,
-`xfce4-power-manager`, `xfce4-screensaver`, `xfce4-notifyd`, `xfce4-terminal`,
+`xfce4-power-manager`, `xfce4-screensaver`, `xfce4-notifyd`, `xfce4-terminal` (only for systems that still have it),
 `xfce4-keyboard-shortcuts`, `keyboard-layout`, `displays`, `thunar`.
 
 Properties LuxOS tools read/write (examples):
@@ -84,7 +84,7 @@ contain defaults for the **Plank Dock** (`net.launchpad.plank.dock.settings`
 | `powersaver` | luxos-powersaver | flag: Battery Saver on |
 | `powersaver-auto` | Battery & Power | flag: automatic Battery Saver at 20 % |
 | `brightness` | Control Center / luxos-displays | software brightness for monitors without backlight |
-| `displays.json`, `displays-mode` | Displays / luxos-displays | resolution, rotation, multi-monitor mode (Super+P) |
+| `displays.json`, `displays-mode` | Displays / luxos-displays | resolution, rotation, monitor layouts per set of monitors (`layouts`), multi-monitor mode (Super+P) |
 | `shortcuts.json` | Keyboard Shortcuts | names of custom shortcuts |
 | `screenshot.json` | Screenshot tool | save location, timer, pointer options |
 | `camera.json` | Camera | camera settings |
@@ -113,6 +113,10 @@ Other per-user locations:
 | `~/Sandbox` | folder shared with the sandbox (only with `--shared`) |
 
 ## System-wide files
+
+The whole system (packages, services, users, computer name, language, keyboard, Care, Guard,
+firewall, kernel parameters) can also be described in one LSL file, `/etc/luxos/system.lsl`,
+applied with `lux system apply` - see [system-config.md](system-config.md).
 
 | Path | Owner | Purpose |
 |---|---|---|

@@ -11,15 +11,53 @@ if [[ ! -e $cfg/initialized ]]; then
     : > "$cfg/initialized"
 fi
 
+# Lupa (Hledani) v horni liste i u profilu z drivejsich verzi: jednou, pred Ovladaci centrum. Restart
+# listy hned po prihlaseni zakryje prechod na plochu (luxos-session-cover --login).
+[[ -e $cfg/search-icon-added ]] || luxos-search --add-to-panel &
+
+# Terminal LuxOS misto xfce4-terminal i u profilu z drivejsich verzi (jednou): zkratky Super+T
+# a Ctrl+Alt+T, ikona v Docku, oblibene v nabidce, vlastni volba terminalu pro exo (Otevrit
+# terminal zde). Meni se jen puvodni hodnoty "xfce4-terminal", vlastni volba zustava.
+if [[ ! -e $cfg/terminal-migrated ]] && command -v luxos-terminal >/dev/null; then
+    for k in '<Super>t' '<Primary><Alt>t'; do
+        [[ $(xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$k" 2>/dev/null) == xfce4-terminal ]] &&
+            xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$k" -s luxos-terminal 2>/dev/null
+    done
+    launchers="${XDG_CONFIG_HOME:-$HOME/.config}/plank/dock1/launchers"
+    if [[ -f $launchers/xfce4-terminal.dockitem ]]; then
+        printf '[PlankDockItemPreferences]\nLauncher=file:///usr/share/applications/luxos-terminal.desktop\n' \
+            >"$launchers/luxos-terminal.dockitem"
+        rm -f "$launchers/xfce4-terminal.dockitem"
+        dock=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/
+        items=$(gsettings get "$dock" dock-items 2>/dev/null)
+        [[ $items == *"'xfce4-terminal.dockitem'"* ]] &&
+            gsettings set "$dock" dock-items "${items//\'xfce4-terminal.dockitem\'/\'luxos-terminal.dockitem\'}" 2>/dev/null
+    fi
+    fav=$(xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites 2>/dev/null | tail -n +3)
+    if grep -qx 'xfce4-terminal.desktop' <<<"$fav"; then
+        fav_args=()
+        while read -r f; do
+            [[ -n $f ]] && fav_args+=(-t string -s "${f/#xfce4-terminal.desktop/luxos-terminal.desktop}")
+        done <<<"$fav"
+        xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites -n "${fav_args[@]}" 2>/dev/null
+    fi
+    helpers="${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/helpers.rc"
+    [[ -f $helpers ]] && sed -i 's/^TerminalEmulator=xfce4-terminal$/TerminalEmulator=luxos-terminal/' "$helpers"
+    : >"$cfg/terminal-migrated"
+    unset k launchers dock items fav fav_args f helpers
+fi
+
 # Kompozitor xfwm4 (stiny, pruhlednost): zapnout i po pokusu s picom, ktery ho vypinal
 pgrep -u "$USER" -x picom >/dev/null || xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true 2>/dev/null
 
-# Alt+Tab ve stylu macOS: velke ikony aplikaci misto nahledu oken, bez ramecku kolem okna.
+# Alt+Tab: nahled obsahu oken s ikonou aplikace (rozlisi vic terminalu), vybrane okno se vysune
+# dopredu, bez ramecku.
 # Starsi profily maji v xfconf cely kanal xfwm4 (i puvodni hodnoty) - prepnout jednou.
-if [[ ! -e $cfg/alttab-icons ]]; then
-    xfconf-query -c xfwm4 -p /general/cycle_preview -n -t bool -s false 2>/dev/null
+if [[ ! -e $cfg/alttab-previews ]]; then
+    xfconf-query -c xfwm4 -p /general/cycle_preview -n -t bool -s true 2>/dev/null
+    xfconf-query -c xfwm4 -p /general/cycle_raise -n -t bool -s true 2>/dev/null
     xfconf-query -c xfwm4 -p /general/cycle_draw_frame -n -t bool -s false 2>/dev/null
-    : >"$cfg/alttab-icons"
+    : >"$cfg/alttab-previews"
 fi
 
 # Prepinac ploch (pager), pokud si ho uzivatel prida do listy: cisla ploch misto miniatur (sede
@@ -46,6 +84,25 @@ luxos-appearance panel-css 2>/dev/null
 # Starsi profily: klik na uzivatele v nabidce otevre Ucet LuxAI (mugshot neni nainstalovany)
 [[ $(xfconf-query -c xfce4-panel -p /plugins/plugin-1/command-profile 2>/dev/null) == luxos-account ]] ||
     xfconf-query -c xfce4-panel -p /plugins/plugin-1/command-profile -n -t string -s luxos-account 2>/dev/null
+
+# Nabidka LuxOS v novem vzhledu i u profilu z drivejsich verzi (jednou): hledani nahore, dole lista
+# Zamknout obrazovku / Restartovat / Uspat / Vypnout, Odhlasit v zahlavi, bez kategorie Chromium Apps.
+# Oblibene a dalsi nastaveni zustavaji; zmeny rozvrzeni v Nastaveni nabidky se pak uz neprepisuji.
+if [[ ! -e $cfg/menu-layout-2 ]]; then
+    for p in $(xfconf-query -c xfce4-panel -l 2>/dev/null | grep -E '^/plugins/plugin-[0-9]+$'); do
+        [[ $(xfconf-query -c xfce4-panel -p "$p" 2>/dev/null) == whiskermenu ]] || continue
+        for b in position-search-alternate position-commands-alternate position-profile-alternate show-command-switchuser; do
+            xfconf-query -c xfce4-panel -p "$p/$b" -n -t bool -s false 2>/dev/null
+        done
+        xfconf-query -c xfce4-panel -p "$p/show-command-logout" -n -t bool -s true 2>/dev/null
+        xfconf-query -c xfce4-panel -p "$p/menu-width" -n -t int -s 480 2>/dev/null
+        xfconf-query -c xfce4-panel -p "$p/menu-height" -n -t int -s 640 2>/dev/null
+        [[ -r /etc/xdg/luxos/menus/luxos-applications.menu ]] &&
+            xfconf-query -c xfce4-panel -p "$p/custom-menu-file" -n -t string -s /etc/xdg/luxos/menus/luxos-applications.menu 2>/dev/null
+    done
+    : >"$cfg/menu-layout-2"
+    unset p b
+fi
 
 # Svetly/tmavy rezim: automaticky podle vychodu a zapadu slunce (je-li zapnuto)
 if [[ $(luxos-appearance mode) == auto ]]; then
@@ -95,6 +152,9 @@ fi
         sleep 2
     done
 ) &
+# Hlidani zamrznuti plochy: kdyz X nebo spravce oken 30 s neodpovida, zapise hlaseni
+# (~/.local/share/luxos/freeze-reports, oprava z konzole: luxos-unfreeze)
+luxos-unfreeze --watch &
 # Sporic dat: merene pripojeni plati jen do odpojeni, po prihlaseni znovu
 luxos-datasaver reapply &
 

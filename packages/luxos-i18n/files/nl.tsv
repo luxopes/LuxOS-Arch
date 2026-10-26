@@ -745,6 +745,7 @@ of November	november
 of December	december
 Enter Password	Voer wachtwoord in
 Shut Down	Zet uit
+Switch User	Gebruiker wisselen
 Guest	Gast
 Username	Gebruikersnaam
 Log In	Log in
@@ -2702,3 +2703,768 @@ More details: run the command again with --verbose	Meer details: voer de opdrach
 The list of apps is out of date. Install the updates first, then try again.	De lijst met apps is verouderd. Installeer eerst de updates en probeer het opnieuw.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	De datum en tijd van de computer kloppen niet, dus een beveiligde verbinding is niet mogelijk. Controleer de tijdinstellingen.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Langere batterijduur: tragere processor zonder turbo, iets lagere helderheid, geen vergroting in het Dock, ongebruikte apparaten slapen en achtergrondtaken pauzeren.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Gepauzeerd op batterij – maakt een back-up wanneer de computer oplaadt
+Paused by Battery Saver	Gepauzeerd door Batterijbesparing
+Paused on a metered connection	Gepauzeerd op een verbinding met datalimiet
+Backup disk is not connected	Back-upschijf is niet aangesloten
+Automatic backups are off	Automatische back-ups staan uit
+No backup disk	Geen back-upschijf
+Backups	Back-ups
+restored %s	hersteld %s
+Use this disk for backups?	Deze schijf gebruiken voor back-ups?
+There are no backups yet.	Er zijn nog geen back-ups.
+Unknown backup time: %s	Onbekend back-uptijdstip: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Er is geen back-upschijf ingesteld. Voeg er een toe met: luxos-backup disk add
+Unknown backup disk: %s	Onbekende back-upschijf: %s
+Use a network address like smb://user@server/share	Gebruik een netwerkadres zoals smb://user@server/share
+The network disk is not available.	De netwerkschijf is niet beschikbaar.
+No backup disk is set up.	Er is geen back-upschijf ingesteld.
+A backup is already running.	Er loopt al een back-up.
+Several computers have backups here, choose one with --machine: %s	Hier staan back-ups van meerdere computers, kies er een met --machine: %s
+Home folder restored from the backup from %s.	Thuismap hersteld uit de back-up van %s.
+Use a network address like sftp://user@server/folder	Gebruik een netwerkadres zoals sftp://user@server/folder
+Backup disk	Back-upschijf
+%s can keep automatic backups of your files.	%s kan automatisch back-ups van je bestanden bewaren.
+No backup from %s or earlier.	Geen back-up van %s of eerder.
+Could not save the password in the keyring: %s	Kon het wachtwoord niet in de sleutelbos opslaan: %s
+Could not mount %s	Kon %s niet koppelen
+Could not unlock the backup disk	Kon de back-upschijf niet ontgrendelen
+The backup disk is not connected.	De back-upschijf is niet aangesloten.
+The backup image was not found on the network disk.	Het back-upimage is niet gevonden op de netwerkschijf.
+Could not connect to the server.	Kon geen verbinding maken met de server.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Deze schijf gebruikt %s, dat back-ups niet efficiënt kan bewaren. Bereid de schijf eerst voor op back-ups (dit wist de schijf).
+Disk is full - deleting the oldest backup %s	Schijf is vol - oudste back-up %s wordt verwijderd
+Old backups deleted	Oude back-ups verwijderd
+Connect your backup disk to back up this computer.	Sluit je back-upschijf aan om een back-up van deze computer te maken.
+No backups of %s in %s	Geen back-ups van %s in %s
+Invalid path: %s	Ongeldig pad: %s
+To restore the whole home folder use: luxos-backup restore --all	Gebruik om de hele thuismap te herstellen: luxos-backup restore --all
+Restored %s to %s	%s hersteld naar %s
+Replaced files were moved to %s	Vervangen bestanden zijn verplaatst naar %s
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	Apps geïnstalleerd op het oude systeem: %s (installeer ze met: lux install $(cat FILE))
+Folder not found: %s	Map niet gevonden: %s
+This disk is already used for backups.	Deze schijf wordt al gebruikt voor back-ups.
+LuxOS Backups: %s	LuxOS Back-ups: %s
+The network disk needs at least 8 GB of free space.	De netwerkschijf heeft minstens 8 GB vrije ruimte nodig.
+Could not open the backup image	Kon het back-upimage niet openen
+%s is not an external disk.	%s is geen externe schijf.
+%s holds the running system.	%s bevat het draaiende systeem.
+Use for Backups	Gebruik voor back-ups
+The backup disk is not mounted.	De back-upschijf is niet gekoppeld.
+Could not create the backup folder on the server.	Kon de back-upmap niet aanmaken op de server.
+Could not create the backup folder: %s	Kon de back-upmap niet aanmaken: %s
+The backup disk was full, so the oldest backups were deleted (%d).	De back-upschijf was vol, daarom zijn de oudste back-ups verwijderd (%d).
+No backup for %d days	Al %d dagen geen back-up
+No LuxOS backups found in %s	Geen LuxOS-back-ups gevonden in %s
+%s is not in the backup from %s	%s staat niet in de back-up van %s
+Cannot write to %s: %s	Kan niet schrijven naar %s: %s
+Could not prepare the disk: %s	Kon de schijf niet voorbereiden: %s
+The backup disk is locked.	De back-upschijf is vergrendeld.
+The password for the encrypted backup disk is not in the keyring.	Het wachtwoord voor de versleutelde back-upschijf staat niet in de sleutelbos.
+Backing up to %s…	Back-up maken naar %s…
+Backup failed	Back-up mislukt
+Backup finished: %s	Back-up voltooid: %s
+The server needs rsync for backups.	De server heeft rsync nodig voor back-ups.
+The backup disk is full.	De back-upschijf is vol.
+The backup disk %s is full even after deleting old backups.	De back-upschijf %s is vol, zelfs na het verwijderen van oude back-ups.
+Backup to %s failed: %s	Back-up naar %s mislukt: %s
+(%d files could not be read)	(%d bestanden konden niet worden gelezen)
+Automatic backups: %s	Automatische back-ups: %s
+Last backup: %s	Laatste back-up: %s
+on	aan
+off	uit
+LuxOS Backups	LuxOS Back-ups
+Backing up… %d %%	Back-up maken… %d %%
+Give the files to restore, or --all for the whole home folder.	Geef de bestanden op die hersteld moeten worden, of --all voor de hele thuismap.
+Backups will go to %s (%s).	Back-ups gaan naar %s (%s).
+Password for the backup disk: 	Wachtwoord voor de back-upschijf: 
+%s is no longer used for backups. Backups already on it were kept.	%s wordt niet meer gebruikt voor back-ups. Back-ups die er al op staan, zijn bewaard.
+Last backup failed: %s	Laatste back-up mislukt: %s
+Password for %s: 	Wachtwoord voor %s: 
+Everything on %s will be erased. Continue? [y/N] 	Alles op %s wordt gewist. Doorgaan? [y/N] 
+%d existing files were kept (use --replace to replace them).	%d bestaande bestanden zijn bewaard (gebruik --replace om ze te vervangen).
+A password is needed for encryption.	Voor versleuteling is een wachtwoord nodig.
+Repeat the password: 	Herhaal het wachtwoord: 
+The passwords do not match.	De wachtwoorden komen niet overeen.
+Everything on %s will be erased. Add --yes to confirm.	Alles op %s wordt gewist. Voeg --yes toe om te bevestigen.
+Yesterday	Gisteren
+Today %s	Vandaag %s
+Yesterday %s	Gisteren %s
+Use Disk	Gebruik schijf
+Server address	Serveradres
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	Het wachtwoord wordt bewaard in de sleutelbos. Een gedeelde map (SMB) krijgt één back-upimagebestand.
+Encrypt backups	Versleutel back-ups
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	De schijf wordt gewist en beveiligd met een wachtwoord. Zonder het wachtwoord kan niemand de back-ups lezen – bewaar het goed.
+Backup disks	Back-upschijven
+Excluded folders	Uitgesloten mappen
+Exclude	Sluit uit
+Preparing the disk…	Schijf voorbereiden…
+Up	Omhoog
+Connecting to the backup disk…	Verbinding maken met de back-upschijf…
+Restore Here	Herstel hier
+Restoring…	Herstellen…
+Add Backup Disk	Voeg back-upschijf toe
+External disks	Externe schijven
+empty	leeg
+No external disk is connected.	Er is geen externe schijf aangesloten.
+Network disk	Netwerkschijf
+Password for the backup disk	Wachtwoord voor de back-upschijf
+Repeat the password	Herhaal het wachtwoord
+Back Up Now	Maak nu een back-up
+Restore Files…	Herstel bestanden…
+Add Disk…	Voeg schijf toe…
+Back up automatically	Automatisch back-ups maken
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Elk uur terwijl de computer oplaadt. Gepauzeerd op batterij, met Batterijbesparing en – voor netwerkschijven – op een verbinding met datalimiet.
+Back up system settings	Back-up van systeeminstellingen
+Readable files from /etc and the list of installed apps.	Leesbare bestanden uit /etc en de lijst met geïnstalleerde apps.
+Back up the Downloads folder	Back-up van de map Downloads
+Back up virtual machines	Back-up van virtuele machines
+Disk images of virtual machines are very large.	Schijfimages van virtuele machines zijn erg groot.
+Caches and the trash are never backed up.	Caches en de prullenbak komen nooit in de back-up.
+Exclude Folder…	Sluit map uit…
+No backup disk yet	Nog geen back-upschijf
+Stop using this disk	Gebruik deze schijf niet meer
+Nothing excluded	Niets uitgesloten
+Back up again	Maak opnieuw een back-up
+Backing up…	Back-up maken…
+You can keep working, or close this window.	Je kunt doorwerken of dit venster sluiten.
+Backups already on the disk are kept.	Back-ups die al op de schijf staan, blijven bewaard.
+Stop Using	Stop met gebruiken
+Exclude Folder	Sluit map uit
+Modified	Gewijzigd
+Restore Everything…	Herstel alles…
+Restore To…	Herstel naar…
+Restore To	Herstel naar
+Restored %d items.	%d items hersteld.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	De hele thuismap wordt hersteld uit deze back-up. Bestanden die verschillen worden vervangen; de huidige versies worden verplaatst naar de map .luxos-backup-replaced in je thuismap, er wordt niets verwijderd.
+Restore Everything	Herstel alles
+Everything was restored. Log out and back in to load the restored settings.	Alles is hersteld. Meld je af en weer aan om de herstelde instellingen te laden.
+Connect a USB disk, or use a network disk.	Sluit een USB-schijf aan of gebruik een netwerkschijf.
+Add an external or network disk to start backing up.	Voeg een externe schijf of netwerkschijf toe om back-ups te gaan maken.
+No backups yet	Nog geen back-ups
+Add a backup disk to protect your files.	Voeg een back-upschijf toe om je bestanden te beschermen.
+Stop backing up to %s?	Stoppen met back-ups naar %s?
+Type the same password twice.	Typ twee keer hetzelfde wachtwoord.
+Encryption needs an empty disk.	Voor versleuteling is een lege schijf nodig.
+The disk could not be used	De schijf kon niet worden gebruikt
+Back up now?	Nu een back-up maken?
+The first backup can take a while. You can keep working.	De eerste back-up kan even duren. Je kunt gewoon doorwerken.
+Backup from %s	Back-up van %s
+Restore failed	Herstellen mislukt
+Files that already exist were kept; the restored copies have “restored” in their name.	Bestaande bestanden zijn bewaard; de herstelde kopieën hebben “hersteld” in hun naam.
+Restore everything from %s?	Alles herstellen uit de back-up van %s?
+External disk	Externe schijf
+Network disk (SFTP)	Netwerkschijf (SFTP)
+Network disk (SMB)	Netwerkschijf (SMB)
+This disk is not ready for backups (%s).	Deze schijf is niet klaar voor back-ups (%s).
+Erase and Use	Wis en gebruik
+empty folder	lege map
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	Alles erop wordt gewist en de schijf wordt voorbereid voor back-ups. Dit kan niet ongedaan worden gemaakt.
+Backs up every hour.	Maakt elk uur een back-up.
+Profile Picture	Profielfoto
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Wordt getoond op het inlog- en vergrendelscherm, in het LuxOS-menu en in het Bedieningspaneel.
+Choose Photo…	Foto kiezen…
+Choose Photo	Foto kiezen
+Remove Picture	Foto verwijderen
+Images	Afbeeldingen
+This file is not a picture LuxOS can open.	Dit bestand is geen afbeelding die LuxOS kan openen.
+The picture could not be removed: %s	De foto kon niet worden verwijderd: %s
+Picture removed.	Foto verwijderd.
+Drag to move the photo, scroll to zoom.	Sleep om de foto te verplaatsen, scroll om te zoomen.
+Zoom	Zoom
+The picture is saved, but the login screen could not be updated: %s	De foto is opgeslagen, maar het inlogscherm kon niet worden bijgewerkt: %s
+Saved. The new picture appears on the login screen and in the menu.	Opgeslagen. De nieuwe foto verschijnt op het inlogscherm en in het menu.
+Change Picture	Foto wijzigen
+Account on this computer	Account op deze computer
+Extreme	Extreem
+Low	Laag
+Moderate	Matig
+High	Hoog
+Very High	Zeer hoog
+Weather	Weer
+Finding your city…	Je stad zoeken…
+Searching…	Zoeken…
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Weer vraagt de dienst ipinfo.io waar je internetadres zich bevindt. Je adres wordt naar die dienst gestuurd; de locatie is slechts bij benadering (meestal je stad of provider).
+Use Location	Locatie gebruiken
+Finding your location…	Je locatie bepalen…
+Feels like	Gevoel
+Add a location	Locatie toevoegen
+Menu	Menu
+Search for a city	Stad zoeken
+Use My Approximate Location…	Mijn geschatte locatie gebruiken…
+Search failed. Check your internet connection.	Zoeken mislukt. Controleer je internetverbinding.
+No city found.	Geen stad gevonden.
+Use your approximate location?	Je geschatte locatie gebruiken?
+Your location could not be found	Je locatie kon niet worden gevonden
+Search for your city with the + button instead.	Zoek je stad in plaats daarvan met de knop +.
+Add a city	Voeg een stad toe
+Search for a city with the + button to see its weather.	Zoek een stad met de knop + om het weer te zien.
+Add a City…	Stad toevoegen…
+Units	Eenheden
+Automatic	Automatisch
+Celsius (°C, km/h)	Celsius (°C, km/u)
+Fahrenheit (°F, mph)	Fahrenheit (°F, mph)
+Remove Location	Locatie verwijderen
+Weather data: Open-Meteo.com (CC BY 4.0)	Weergegevens: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Verwachting laden…
+Hourly forecast	Verwachting per uur
+7-day forecast	Verwachting voor 7 dagen
+Humidity	Luchtvochtigheid
+Wind	Wind
+Precipitation	Neerslag
+UV index	Uv-index
+Pressure	Luchtdruk
+Sunrise	Zonsopkomst
+Remove “%s”	‘%s’ verwijderen
+The forecast could not be loaded	De verwachting kon niet worden geladen
+Check your internet connection and try again.	Controleer je internetverbinding en probeer het opnieuw.
+H: %s  L: %s	H: %s  L: %s
+Sunset: %s	Zonsondergang: %s
+Updated at %s · Open-Meteo.com	Bijgewerkt om %s · Open-Meteo.com
+Offline – showing the forecast from %s	Offline – verwachting van %s
+Scan the code with a phone camera to join this network.	Scan de code met een telefooncamera om met dit netwerk te verbinden.
+Scan a Wi-Fi QR code with the camera and connect	Een wifi-QR-code scannen met de camera en verbinden
+Reading the network settings…	Netwerkinstellingen lezen…
+Wi-Fi QR Code	Wifi-QR-code
+Copy QR code image	Afbeelding van QR-code kopiëren
+Show Password…	Wachtwoord tonen…
+Join a Network with a QR Code…	Verbinden met een netwerk via QR-code…
+QR codes are not available	QR-codes zijn niet beschikbaar
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	De bibliotheek zxing-cpp ontbreekt. Installeer deze met: lux install zxing-cpp
+Not connected to Wi-Fi	Niet verbonden met wifi
+Connect to a Wi-Fi network to share it with a QR code.	Maak verbinding met een wifinetwerk om het via een QR-code te delen.
+The network settings could not be read	De netwerkinstellingen konden niet worden gelezen
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Dit netwerk gebruikt een bedrijfs- of schoolaanmelding (802.1X). Het kan niet via een QR-code worden gedeeld.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	Het wifiwachtwoord is opgeslagen voor de hele computer. Bevestig met het beheerderswachtwoord om het in de QR-code te tonen.
+Open network – no password needed.	Open netwerk – geen wachtwoord nodig.
+Password:	Wachtwoord:
+The QR code could not be created	De QR-code kon niet worden gemaakt
+Join Wi-Fi with QR Code	Wifi verbinden via QR-code
+Hold a Wi-Fi QR code in front of the camera.	Houd een wifi-QR-code voor de camera.
+Join	Verbinden
+You can close this window.	Je kunt dit venster sluiten.
+The network could not be joined	Kon geen verbinding maken met het netwerk
+This QR code is not a Wi-Fi network.	Deze QR-code is geen wifinetwerk.
+Joining “%s”…	Verbinden met ‘%s’…
+Connected to “%s”	Verbonden met ‘%s’
+Join the Wi-Fi network “%s”?	Verbinden met wifinetwerk ‘%s’?
+Could not join “%s”: %s	Kon niet verbinden met ‘%s’: %s
+Share Wi-Fi with QR Code…	Wifi delen via QR-code…
+Join Wi-Fi with QR Code…	Wifi verbinden via QR-code…
+Clear Sky	Helder
+Mostly Clear	Overwegend helder
+Partly Cloudy	Half bewolkt
+Cloudy	Bewolkt
+Fog	Mist
+Freezing Fog	IJzel-mist
+Light Drizzle	Lichte motregen
+Drizzle	Motregen
+Heavy Drizzle	Zware motregen
+Freezing Drizzle	IJzel (motregen)
+Light Rain	Lichte regen
+Rain	Regen
+Heavy Rain	Zware regen
+Freezing Rain	IJzel
+Light Snow	Lichte sneeuw
+Snow	Sneeuw
+Heavy Snow	Zware sneeuwval
+Snow Grains	Motsneeuw
+Showers	Buien
+Heavy Showers	Zware buien
+Snow Showers	Sneeuwbuien
+Heavy Snow Showers	Zware sneeuwbuien
+Thunderstorm	Onweer
+Thunderstorm with Hail	Onweer met hagel
+North wind	Noordenwind
+Northeast wind	Noordoostenwind
+East wind	Oostenwind
+Southeast wind	Zuidoostenwind
+South wind	Zuidenwind
+Southwest wind	Zuidwestenwind
+West wind	Westenwind
+Northwest wind	Noordwestenwind
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Taal en regio toepassen
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Bij de eerste start kiest de eigenaar taal, toetsenbord en wifi en maakt een eigen account aan.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Bij de eerste start ziet de eigenaar een configuratie-assistent: taal, toetsenbord, wifi, tijdzone, een eigen account en het schijfwachtwoord. Daarna start LuxOS met de rondleiding.
+Choose a password for the disk.	Kies een wachtwoord voor de schijf.
+Continue? [y/N] 	Doorgaan? [j/N] 
+Could not create the account.	Het account kon niet worden aangemaakt.
+Could not delete the account %s.	Het account %s kon niet worden verwijderd.
+Could not enable %s.	%s kon niet worden ingeschakeld.
+Could not rebuild the boot image.	Het opstartimage kon niet opnieuw worden gemaakt.
+Could not remove the temporary disk key.	De tijdelijke schijfsleutel kon niet worden verwijderd.
+Could not seal the system for the owner.	Het systeem kon niet voor de eigenaar worden verzegeld.
+Could not set the disk password.	Het schijfwachtwoord kon niet worden ingesteld.
+Could not set the keyboard layout.	De toetsenbordindeling kon niet worden ingesteld.
+Could not set the password.	Het wachtwoord kon niet worden ingesteld.
+Creating your account	Uw account wordt aangemaakt
+Disk Password	Schijfwachtwoord
+Disk password	Schijfwachtwoord
+Enter the disk password twice.	Voer het schijfwachtwoord twee keer in.
+Enter the password for the temporary account oem twice.	Voer het wachtwoord voor het tijdelijke account oem twee keer in.
+Finish Setup	Configuratie voltooien
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	Voor winkels en IT: LuxOS wordt zonder persoonlijk account geïnstalleerd. Bij de eerste start kiest de eigenaar taal en wifi en maakt een account aan.
+Go back and choose your account password.	Ga terug en kies het wachtwoord van uw account.
+Invalid OEM (use 0 or 1)	Ongeldige OEM (gebruik 0 of 1)
+Invalid OEM_SEAL (use 1 or 0)	Ongeldige OEM_SEAL (gebruik 1 of 0)
+Invalid computer name.	Ongeldige computernaam.
+Invalid language.	Ongeldige taal.
+Invalid setup data.	Ongeldige configuratiegegevens.
+Invalid time zone.	Ongeldige tijdzone.
+Invalid user name.	Ongeldige gebruikersnaam.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Opgeslagen wifinetwerken behouden (hun wachtwoorden blijven op de computer)
+Let's set up your computer. It only takes a few minutes.	Laten we uw computer instellen. Het duurt maar een paar minuten.
+Logs, caches and command history are removed.	Logboeken, caches en opdrachtgeschiedenis worden verwijderd.
+Me - set up my account now	Ik – nu mijn account instellen
+New SSH keys and a new machine ID are created at the next start.	Bij de volgende start worden nieuwe SSH-sleutels en een nieuwe machine-ID aangemaakt.
+Not Now	Niet nu
+Nothing is lost: go back to change something or try again.	Er is niets verloren: ga terug om iets te wijzigen of probeer het opnieuw.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	OEM_SEAL=0 vereist PASSWORD (tijdelijk account oem)
+Password for the temporary account oem	Wachtwoord voor het tijdelijke account oem
+Photo (optional)	Foto (optioneel)
+Prepare first	Eerst voorbereiden
+Prepare for another person	Voorbereiden voor iemand anders
+Prepare for another person (OEM)	Voorbereiden voor iemand anders (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Computer eerst voorbereiden (tijdelijk account oem, daarna Verzegelen voor klant)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	Voorbereiden voor iemand anders (OEM) ondersteunt geen versleuteling bij handmatig partitioneren. Gebruik in plaats daarvan LuxOS versleutelen.
+Preparing the encrypted disk	Versleutelde schijf voorbereiden
+Ready to hand over this computer?	Klaar om deze computer over te dragen?
+Run as root (sudo).	Uitvoeren als root (sudo).
+Seal and Shut Down	Verzegelen en afsluiten
+Seal for Customer	Verzegelen voor klant
+Seal for customer:	Verzegelen voor klant:
+Seal now	Nu verzegelen
+Sealed. At the next start the setup assistant welcomes the owner.	Verzegeld. Bij de volgende start verwelkomt de configuratie-assistent de eigenaar.
+Sealing failed.	Verzegelen mislukt.
+Set Up LuxOS	LuxOS instellen
+Setting the disk password	Schijfwachtwoord instellen
+Setting up your computer	Uw computer wordt ingesteld
+Setup could not be finished (exit code %s).	De configuratie kon niet worden voltooid (afsluitcode %s).
+Shut Down or Restart	Afsluiten of herstarten
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Meld u aan als oem om apps toe te voegen en de hardware te testen en klik daarna op Verzegelen voor klant (of voer luxos-oem seal uit).
+Signing in…	Aanmelden…
+Some of your entries contain unsupported characters.	Sommige invoer bevat niet-ondersteunde tekens.
+The computer is ready to hand over right after the installation.	De computer is direct na de installatie klaar om over te dragen.
+The encrypted disk was not found.	De versleutelde schijf is niet gevonden.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	De eigenaar kiest het schijfwachtwoord bij de eerste start in de configuratie-assistent. Tot dan start de computer zonder ernaar te vragen.
+The owner chooses the disk password in the setup assistant.	De eigenaar kiest het schijfwachtwoord in de configuratie-assistent.
+The owner creates their account in the setup assistant at the first start.	De eigenaar maakt bij de eerste start een account aan in de configuratie-assistent.
+The setup assistant has already finished on this computer.	De configuratie-assistent is op deze computer al voltooid.
+The setup assistant is not active on this computer.	De configuratie-assistent is op deze computer niet actief.
+The temporary account oem is deleted at the next start.	Het tijdelijke account oem wordt bij de volgende start verwijderd.
+The temporary disk key does not work.	De tijdelijke schijfsleutel werkt niet.
+The user name %s is already taken.	De gebruikersnaam %s is al in gebruik.
+This computer was not installed for another person (OEM). Nothing to seal.	Deze computer is niet voor iemand anders geïnstalleerd (OEM). Er valt niets te verzegelen.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Deze computer is voorbereid voor iemand anders. Installeer apps en test de hardware en verzegel hem daarna. De computer wordt afgesloten; bij de volgende start maakt de eigenaar een account aan.
+This picture cannot be used.	Deze afbeelding kan niet worden gebruikt.
+This takes a moment. Please do not turn off the computer.	Dit duurt even. Zet de computer niet uit.
+Use my account password	Wachtwoord van mijn account gebruiken
+Welcome	Welkom
+Welcome, %s!	Welkom, %s!
+Who will use this computer?	Wie gaat deze computer gebruiken?
+You can also skip this and connect later in the top bar.	U kunt dit ook overslaan en later verbinden via de bovenbalk.
+Your account is ready. Restart the computer and sign in with your new password.	Uw account is klaar. Herstart de computer en meld u aan met uw nieuwe wachtwoord.
+Your disk is encrypted. You will enter this password every time the computer starts.	Uw schijf is versleuteld. U voert dit wachtwoord in telkens wanneer de computer start.
+at the next start the owner creates their account in the setup assistant	bij de volgende start maakt de eigenaar een account aan in de configuratie-assistent
+logs, caches and command history are removed	logboeken, caches en opdrachtgeschiedenis worden verwijderd
+saved Wi-Fi networks and their passwords are removed	opgeslagen wifinetwerken en hun wachtwoorden worden verwijderd
+the owner creates it at the first start (OEM)	de eigenaar maakt het aan bij de eerste start (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	de eigenaar maakt het aan bij de eerste start (OEM); tot het verzegelen: tijdelijk account %s
+the temporary account %s is deleted at the next start	het tijdelijke account %s wordt bij de volgende start verwijderd
+Router (app name)	Netwerkbeheer
+Router	Router
+Overview	Overzicht
+Devices	Apparaten
+Replies	Antwoordt
+Could not run ping	Ping kan niet worden uitgevoerd
+No reply	Geen antwoord
+%s ms	%s ms
+%d %% lost	%d %% verloren
+Reload	Opnieuw laden
+Connect to the router with HTTP or HTTPS	Met de router verbinden via HTTP of HTTPS
+Open in Browser	Openen in browser
+Connection	Verbinding
+Interface	Interface
+IP address	IP-adres
+Router (gateway)	Router (gateway)
+IPv6 gateway	IPv6-gateway
+DNS servers	DNS-servers
+MAC address	MAC-adres
+Wi-Fi network	Wifi-netwerk
+Ethernet (cable)	Ethernet (kabel)
+Public IP address	Openbaar IP-adres
+Asks an internet service (ipify.org) for the address your network is seen from.	Vraagt een internetdienst (ipify.org) onder welk adres je netwerk zichtbaar is.
+Quick Tests	Snelle tests
+Ping router	Router pingen
+Ping internet	Internet pingen
+Sends 4 packets to %s.	Stuurt 4 pakketten naar %s.
+Name lookup (DNS)	Naamomzetting (DNS)
+Looks up %s using your DNS servers.	Zoekt %s op via je DNS-servers.
+Download speed	Downloadsnelheid
+Estimate: downloads 10 MB from speed.cloudflare.com.	Schatting: downloadt 10 MB van speed.cloudflare.com.
+Test	Testen
+Measure	Meten
+Name lookup failed	Naamomzetting mislukt
+Works (%s ms)	Werkt (%s ms)
+Measurement failed	Meting mislukt
+%s Mbit/s	%s Mbit/s
+Search Network	Netwerk doorzoeken
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Benadert kort elk adres in je thuisnetwerk zodat ook stille apparaten verschijnen.
+Address	Adres
+State	Status
+Seen recently	Onlangs gezien
+Checking	Controleren
+Fixed	Vast
+%d devices	%d apparaten
+Searching %d addresses…	%d adressen doorzoeken…
+Private address (random MAC)	Privéadres (willekeurig MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	De ingebouwde webweergave (WebKitGTK) is niet beschikbaar. De routerinstellingen worden in je browser geopend.
+Not connected to a network.	Niet verbonden met een netwerk.
+The link leads outside your home network, so it was opened in your web browser.	De link leidt buiten je thuisnetwerk en is daarom in je browser geopend.
+The page wanted to open an address outside your home network: %s	De pagina wilde een adres buiten je thuisnetwerk openen: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	De verbinding met %s is niet veilig (niet-vertrouwd certificaat). Alleen het adres van je router kan worden toegestaan.
+The router uses its own security certificate	De router gebruikt een eigen beveiligingscertificaat
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	Routers hebben meestal een zelfondertekend certificaat dat niet te controleren is. Ga alleen door als %s je router is. De uitzondering geldt alleen voor dit adres, tot je de app sluit.
+The router does not answer over HTTP. Try HTTPS.	De router reageert niet via HTTP. Probeer HTTPS.
+The page could not be loaded: %s	De pagina kan niet worden geladen: %s
+%s asks for a user name and password. They are not saved.	%s vraagt om een gebruikersnaam en wachtwoord. Deze worden niet opgeslagen.
+Encrypted connection (HTTPS)	Versleutelde verbinding (HTTPS)
+Encrypted connection, certificate allowed by you	Versleutelde verbinding, certificaat door jou toegestaan
+Unencrypted connection (HTTP) inside your home network	Onversleutelde verbinding (HTTP) binnen je thuisnetwerk
+No router (default gateway) found.	Geen router (standaardgateway) gevonden.
+Router: %s	Router: %s
+Open Router Settings	Routerinstellingen openen
+Saved to Downloads: %s	Opgeslagen in Downloads: %s
+Arrangement	Rangschikking
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Sleep de beeldschermen om ze te rangschikken. Sleep de witte balk naar een ander scherm om de menubalk en het Dock daarheen te verplaatsen.
+Main display	Hoofdscherm
+The menu bar and Dock appear on the main display.	De menubalk en het Dock staan op het hoofdscherm.
+Mirror displays	Schermen spiegelen
+Show the same picture on all displays.	Hetzelfde beeld op alle schermen tonen.
+The displays show the same picture. Turn off mirroring to arrange them.	De schermen tonen hetzelfde beeld. Zet spiegelen uit om ze te rangschikken.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Er wordt maar één scherm gebruikt. Kies Uitbreiden onder Meerdere beeldschermen om ze te rangschikken.
+LuxAI adapts the length and detail to how complex your question is.	LuxAI past lengte en detail aan de complexiteit van je vraag aan.
+Concise	Beknopt
+Answers are as direct as possible, without repetition or filler.	Antwoorden zijn zo direct mogelijk, zonder herhaling of opvulling.
+Detailed	Uitgebreid
+LuxAI adds more context, explanations, caveats and suitable examples.	LuxAI voegt meer context, uitleg, kanttekeningen en passende voorbeelden toe.
+Technical	Technisch
+Answers prefer precise terminology, assumptions and implementation details.	Antwoorden geven voorrang aan precieze terminologie, aannames en implementatiedetails.
+Friendly	Vriendelijk
+Answers are more approachable and friendly, but still accurate and professional.	Antwoorden zijn toegankelijker en vriendelijker, maar nog steeds nauwkeurig en professioneel.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	Openbare identificatie van je LuxAI-account, ook gedeeld met gekoppelde diensten. 3–32 kleine letters, cijfers en . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	Na de wijziging worden andere sessies afgemeld; deze computer blijft aangemeld. Als je net bent aangemeld met een e-mailcode, mag je het huidige wachtwoord leeg laten.
+New password again	Nieuw wachtwoord herhalen
+Sessions and Devices	Sessies en apparaten
+Changing the password…	Wachtwoord wijzigen…
+AI Answer Style	Antwoordstijl van AI
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Geldt voor nieuwe antwoorden in de LuxAI-chat. Verandert het gekozen model en de tokenlimiet niet.
+Appearance on the Web	Weergave op het web
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Opgeslagen in je LuxAI-account en gebruikt op lux-ai.cz op al je apparaten. Het uiterlijk van LuxOS stel je in bij Instellingen › Uiterlijk.
+Export Your Data	Je gegevens exporteren
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	Slaat je profiel, instellingen, AI-gebruik en de LuxAI-webchatgeschiedenis op in een JSON-bestand op deze computer. Het aanmeldtoken wordt nooit meegenomen.
+Terms and Privacy	Voorwaarden en privacy
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	De gebruiksvoorwaarden van LuxAI beschrijven ook welke persoonsgegevens LuxAI verwerkt en waarom.
+Delete Account	Account verwijderen
+Exporting…	Exporteren…
+Open on the Web	Openen op het web
+Profile	Profiel
+Password & Security	Wachtwoord en beveiliging
+Preferences	Voorkeuren
+Privacy & Data	Privacy en gegevens
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	LuxAI biedt nog geen mogelijkheid om het e-mailadres te wijzigen. Schrijf naar LuxAI-support als je het moet wijzigen.
+Contact Support	Contact met support
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	De foto wordt op deze computer opgeslagen (aanmeldscherm, menu, LuxAI-account). De LuxAI-website gebruikt geen profielfoto's.
+The username is saved.	De gebruikersnaam is opgeslagen.
+New password (at least %d characters)	Nieuw wachtwoord (minstens %d tekens)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	LuxAI kan je andere apparaten en browsers nog niet tonen. Wijzig je wachtwoord om ze allemaal af te melden.
+The new passwords do not match.	De nieuwe wachtwoorden komen niet overeen.
+The password was changed and other sessions were signed out.	Het wachtwoord is gewijzigd en andere sessies zijn afgemeld.
+The answer style is saved.	De antwoordstijl is opgeslagen.
+The appearance is saved.	De weergave is opgeslagen.
+Export…	Exporteren…
+Read the Terms	Voorwaarden lezen
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	LuxAI verwijdert accounts op verzoek aan support (%s). Je account, chatgeschiedenis en instellingen worden verwijderd en LuxAI, Lux Code en LSL IDE werken er niet meer mee.
+Request Account Deletion…	Verwijdering van account aanvragen…
+Delete LuxAI Account	LuxAI-account verwijderen
+I understand that my LuxAI account and data will be deleted	Ik begrijp dat mijn LuxAI-account en gegevens worden verwijderd
+Write Deletion Request	Verwijderverzoek opstellen
+Light mode	Lichte modus
+Exported to %s (web chats: %d).	Geëxporteerd naar %s (webchats: %d).
+Exported to %s. The web chat history could not be included.	Geëxporteerd naar %s. De webchatgeschiedenis kon niet worden meegenomen.
+Deleting the account cannot be undone.	Het verwijderen van het account kan niet ongedaan worden gemaakt.
+Type your e-mail address to confirm:	Typ je e-mailadres om te bevestigen:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Je e-mailprogramma opent met een voorbereid verzoek aan %s. Het account wordt verwijderd nadat je het hebt verzonden.
+Your e-mail program opened with the deletion request. Send it to finish.	Je e-mailprogramma is geopend met het verwijderverzoek. Verstuur het om af te ronden.
+smarter, can see images	slimmer, kan afbeeldingen zien
+faster, larger limit	sneller, hogere limiet
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	Alle chats, instellingen en de gebruiksgeschiedenis van %s worden verwijderd. Exporteer eerst je gegevens als je ze wilt bewaren.
+The limits reset on %s (in %d days).	De limieten worden op %s teruggezet (nog %d dagen).
+Downloading chat %d of %d…	Chat %d van %d downloaden…
+%s of %s tokens	%s van %s tokens
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Gebruik 3–32 kleine letters, cijfers of . _ -; het eerste teken moet een letter of cijfer zijn.
+This username is already used by another account.	Deze gebruikersnaam wordt al door een ander account gebruikt.
+The current password is not correct.	Het huidige wachtwoord is onjuist.
+The new password must be different from the current one.	Het nieuwe wachtwoord moet anders zijn dan het huidige.
+This change is not available from LuxOS yet. Make it on the web.	Deze wijziging is nog niet mogelijk vanuit LuxOS. Doe het op het web.
+The new password must have at least 12 characters.	Het nieuwe wachtwoord moet minstens 12 tekens hebben.
+The change could not be saved (%s).	De wijziging kon niet worden opgeslagen (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	Het lezen van de configuratie duurde te lang (oneindige lus?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Bewerk het (sudo lux system edit), daarna: lux system diff en sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	Om de configuratie te lezen is LSL nodig (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	De configuratie moet config = { ... } instellen (een woordenboek).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Tip: items van een lijst [ ] worden door komma’s gescheiden, zonder komma na het laatste.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Geen enkele gebruiker zou beheerder zijn (groep wheel). Voeg „wheel” toe aan de groepen van één gebruiker.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	Kernelparameters kunnen alleen met beheerdersrechten worden gelezen (lux system diff vraagt erom).
+LuxOS Care is not installed (lux install luxos-care).	LuxOS Care is niet geïnstalleerd (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	Het systeem komt al overeen met de configuratie. Niets te doen.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – configuratie van het hele systeem in één bestand (LSL)
+Check: lux system check   ·   What would change: lux system diff	Controleren: lux system check   ·   Wat zou veranderen: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Toepassen: sudo lux system apply (eerst wordt een momentopname gemaakt, ongedaan maken: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	Een verwijderde instelling wordt niet meer beheerd (blijft zoals ze is). Hulp: man luxos-system
+Computer name in the network	Naam van de computer in het netwerk
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Pakketten uit de pakketbronnen van LuxOS en Arch Linux (lux search NAAM)
+Deleting a line removes the package at the next apply.	Een verwijderde regel verwijdert het pakket bij de volgende apply.
+True = also remove packages and apps that are not listed here (careful)	True = ook pakketten en apps verwijderen die hier niet staan (voorzichtig)
+Services started at boot (a removed line turns the service off at the next apply)	Diensten die bij het opstarten starten (een verwijderde regel zet de dienst uit bij de volgende apply)
+Extra groups	Extra groepen
+Users (passwords never go here; "wheel" = administrator).	Gebruikers (nooit wachtwoorden hier; „wheel” = beheerder).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Optioneel „password_hash”: uitvoer van 'openssl passwd -6'. Gebruikers worden nooit verwijderd.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: „carefree” = automatische updates, „classic” = alleen melden
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Firewall (ufw): toegestane inkomende poorten, bijv. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Hiervoor zijn beheerdersrechten nodig (start het via lux system ...).
+Written %s from this computer.	%s geschreven vanaf deze computer.
+The configuration %s is valid.	De configuratie %s is geldig.
+Done: %d changes.	Klaar: %d wijzigingen.
+Restart the computer to use the new kernel parameters.	Start de computer opnieuw op om de nieuwe kernelparameters te gebruiken.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	Het configuratiebestand %s bestaat niet. Maak het aan vanaf deze computer: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Tip: de configuratie mag alleen 'load config' gebruiken; ze kan geen programma’s starten of bestanden lezen.
+computer name: %s → %s	computernaam: %s → %s
+time zone: %s → %s	tijdzone: %s → %s
+language (locale): %s → %s	taal (locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	Groep %s bestaat nog niet; hij wordt aangemaakt als geen pakket hem aanmaakt.
+The firewall (ufw) is not installed; add "ufw" to packages.	De firewall (ufw) is niet geïnstalleerd; voeg „ufw” toe aan packages.
+turn on the firewall	firewall aanzetten
+turn off the firewall	firewall uitzetten
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Kernelparameters: geen LuxOS-opstartitem gevonden (systemd-boot of GRUB).
+(after a restart)	(na een herstart)
+Generated by 'lux system show' on %s from this computer.	Gemaakt door 'lux system show' op %s vanaf deze computer.
+Time zone (list: timedatectl list-timezones)	Tijdzone (lijst: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Taal en notaties (bijv. "nl_NL.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Toetsenbordindelingen (de eerste is standaard, hoogstens 4) en hoe je wisselt
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Apps van Flathub (app-ID, bijv. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: bescherming tegen schadelijke downloads, elk uur momentopnamen van /home
+Kernel parameters: run 'sudo lux system show' to include them	Kernelparameters: voer 'sudo lux system show' uit om ze op te nemen
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s bestaat al. Verschillen tonen: lux system diff (of init --force om het te overschrijven).
+The previous file was kept as %s	Het vorige bestand is bewaard als %s
+Taking a system snapshot first	Eerst wordt een momentopname van het systeem gemaakt
+%s failed (exit code %d)	%s mislukt (afsluitcode %d)
+Hint: the configuration cannot run programs, read files or use the network.	Tip: de configuratie kan geen programma’s starten, geen bestanden lezen en geen netwerk gebruiken.
+(did you mean "%s"?)	(bedoelde u "%s"?)
+unknown setting "%s"	onbekende instelling "%s"
+must be %s	moet %s zijn
+"%s" is not a valid %s	"%s" is geen geldige waarde: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	onbekende tijdzone "%s" (bijv. "Europe/Amsterdam")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	onbekende taalinstelling "%s" (bijv. "nl_NL.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	minstens één indeling is nodig (bijv. ["us", "nl"])
+Cannot read the installed packages: %s	Kan de geïnstalleerde pakketten niet lezen: %s
+The package lists could not be checked; run lux update if installing fails.	De pakketlijsten konden niet worden gecontroleerd; voer lux update uit als installeren mislukt.
+install: %s	installeren: %s
+keep as wanted (now only a dependency): %s	als gewenst behouden (nu alleen afhankelijkheid): %s
+remove: %s	verwijderen: %s
+keyboard layouts: %s → %s	toetsenbordindelingen: %s → %s
+create group %s	groep %s aanmaken
+turn on %s	%s aanzetten
+turn off %s	%s uitzetten
+create user %s	gebruiker %s aanmaken
+Another lux system apply is running.	Er draait al een andere lux system apply.
+Kernel parameters (disk and encryption parameters are not managed here)	Kernelparameters (die voor schijf en versleuteling worden hier niet beheerd)
+Managed: %s	Beheerd: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Er is niets gewijzigd. Bevestig zonder terminal met -y.
+Apply these changes?	Deze wijzigingen toepassen?
+Cancelled. Nothing was changed.	Geannuleerd. Er is niets gewijzigd.
+Cannot read the configuration: %s	Kan de configuratie niet lezen: %s
+Error in the configuration %s:	Fout in de configuratie %s:
+computer name	computernaam
+at most 4 layouts	hoogstens 4 indelingen
+%s is both in enable and disable	%s staat zowel in enable als in disable
+%s is set in "guard"; remove it from services	%s is ingesteld in „guard”; verwijder het uit services
+%s is set in "firewall"; remove it from services	%s is ingesteld in „firewall”; verwijder het uit services
+Cannot read the services: %s	Kan de diensten niet lezen: %s
+Kept, LuxOS needs them: %s	Behouden, LuxOS heeft ze nodig: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	%d geïnstalleerde pakketten staan niet in het bestand; ze blijven („remove_unlisted”: True zou ze verwijderen).
+%d installed Flathub apps are not in the file; they stay.	%d geïnstalleerde Flathub-apps staan niet in het bestand; ze blijven.
+Unknown service %s (no such unit on this computer).	Onbekende dienst %s (geen zo’n unit op deze computer).
+Lux Guard is not installed (lux install luxos-guard).	Lux Guard is niet geïnstalleerd (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	Gebruiker %s heeft nog geen wachtwoord; stel het in met: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: dit is een systeemaccount, het kan hier niet worden beheerd.
+%s: set password (from password_hash)	%s: wachtwoord instellen (uit password_hash)
+allow incoming %s	inkomend %s toestaan
+stop allowing incoming %s	inkomend %s niet meer toestaan
+The snapshot could not be taken: %s	De momentopname kon niet worden gemaakt: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Er is niets gewijzigd. Gebruik --no-snapshot om zonder momentopname toe te passen.
+Continue without a snapshot (no way back with lux rollback)?	Doorgaan zonder momentopname (geen weg terug met lux rollback)?
+%d of %d changes were made.	%d van %d wijzigingen zijn uitgevoerd.
+Snapshot before the change: %s (undo: lux rollback %s)	Momentopname vóór de wijziging: %s (ongedaan maken: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s is nodig voor LuxOS en kan hier niet worden uitgezet
+must not contain ':' or control characters	mag geen ':' of stuurtekens bevatten
+must be between 1000 and 59999	moet tussen 1000 en 59999 liggen
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	dit is geen wachtwoordhash (hij moet beginnen met $y$, $6$ ...; maak hem met: openssl passwd -6)
+must be "carefree" or "classic"	moet "carefree" of "classic" zijn
+%s is set by the installer (disk, encryption) and cannot be changed here	%s wordt ingesteld door het installatieprogramma (schijf, versleuteling) en kan hier niet worden gewijzigd
+Check the names with: lux search NAME	Controleer de namen met: lux search NAAM
+%s: full name → %s	%s: volledige naam → %s
+%s: shell %s → %s	%s: shell %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: de gebruiker bestaat al met UID %d; wijzigen wordt niet ondersteund.
+service name	dienstnaam
+user name	gebruikersnaam
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	schrijf nooit wachtwoorden in het bestand; gebruik password_hash (uit: openssl passwd -6) of stel het wachtwoord in met: sudo passwd %s
+"%s" is not in /etc/shells	"%s" staat niet in /etc/shells
+%s: add to groups %s	%s: toevoegen aan groepen %s
+%s: remove from groups %s	%s: verwijderen uit groepen %s
+Back to the state before: lux rollback %s	Terug naar de vorige toestand: lux rollback %s
+must be between 2 and 50	moet tussen 2 en 50 liggen
+These packages are not in the repositories: %s	Deze pakketten staan niet in de pakketbronnen: %s
+Unknown option %s	Onbekende optie %s
+port (e.g. "22/tcp")	poort (bijv. "22/tcp")
+Too many arguments	Te veel argumenten
+Packages	Pakketten
+Flathub apps	Flathub-apps
+Users and groups	Gebruikers en groepen
+Services	Diensten
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Firewall
+Kernel parameters	Kernelparameters
+a text	een tekst
+a list of texts	een lijst van teksten
+a dictionary { }	een woordenboek { }
+True or False	True of False
+a number	een getal
+package name	pakketnaam
+Flathub app ID	Flathub-app-ID
+group name	groepsnaam
+keyboard layout	toetsenbordindeling
+keyboard option	toetsenbordoptie
+kernel parameter	kernelparameter
+%s does not exist yet. Create it from this computer with: lux system init	%s bestaat nog niet. Maak het aan vanaf deze computer: lux system init
+Show the changes with: lux system diff	Wijzigingen tonen: lux system diff
+print a configuration file made from this computer	een configuratiebestand van deze computer tonen
+write /etc/luxos/system.lsl from this computer	/etc/luxos/system.lsl schrijven vanaf deze computer
+edit /etc/luxos/system.lsl and check it	/etc/luxos/system.lsl bewerken en controleren
+check the configuration without changing anything	de configuratie controleren zonder iets te wijzigen
+show what apply would change	tonen wat apply zou wijzigen
+take a snapshot, show the changes, confirm and apply	momentopname maken, wijzigingen tonen, bevestigen en toepassen
+Undo the last apply: lux rollback · Help: man luxos-system	Laatste apply ongedaan maken: lux rollback · Hulp: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	hele systeem in één bestand /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	LuxOS draait vanaf een momentopname, wijzigingen gaan na een herstart verloren. Voer uit om deze versie te houden: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Gedeelde mappen
+Share folders	Mappen delen
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Andere LuxOS-computers kunnen deze mappen openen nadat je het toestaat. Alleen-lezen, tenzij je ook wijzigingen toestaat.
+Add folder…	Map toevoegen…
+Connect to Computer…	Verbinden met computer…
+Connect to Computer	Verbinden met computer
+Computers with access	Computers met toegang
+Computers with access:	Computers met toegang:
+Share your whole home folder?	Je hele thuismap delen?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	Verborgen bestanden en mappen (instellingen, sleutels, wachtwoorden) worden nooit gedeeld. Elke computer heeft nog steeds je toestemming nodig.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Alleen mappen in je thuismap of op externe schijven kunnen worden gedeeld, geen verborgen mappen.
+No shared folders.	Geen gedeelde mappen.
+No computers yet. Each new computer must be allowed first.	Nog geen computers. Elke nieuwe computer moet eerst worden toegestaan.
+Can change files	Mag bestanden wijzigen
+can change files	mag bestanden wijzigen
+Read-only	Alleen-lezen
+read-only	alleen-lezen
+Read-only.	Alleen-lezen.
+Share	Delen
+Deny	Weigeren
+Allow once	Eenmalig toestaan
+Always allow	Altijd toestaan
+Access to shared folders	Toegang tot gedeelde mappen
+LuxDrop: access to shared folders	LuxDrop: toegang tot gedeelde mappen
+“%s” wants to access your shared folders	“%s” wil toegang tot je gedeelde mappen
+“%s” wants to access and change your shared folders	“%s” wil toegang tot je gedeelde mappen en ze wijzigen
+Allow only if the other computer shows the same code.	Sta het alleen toe als de andere computer dezelfde code toont.
+Also allow changes (copy in, rename and delete files)	Ook wijzigingen toestaan (bestanden erin kopiëren, hernoemen en verwijderen)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Ook wijzigingen toestaan (bestanden erin kopiëren, hernoemen en verwijderen)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Alleen-lezen: de andere computer kan je gedeelde bestanden openen en kopiëren, maar niet wijzigen.
+Allow? [o]nce / [a]lways / [N]o: 	Toestaan? [o] eenmalig / [a] altijd / [N] nee: 
+The other computer cancelled the request.	De andere computer heeft het verzoek geannuleerd.
+Sharing is turned off. Turn it on with: luxdrop share on	Delen staat uit. Zet het aan met: luxdrop share on
+sftp-server (openssh) is not installed	sftp-server (openssh) is niet geïnstalleerd
+Sharing as "%s" (ID %s) on port %d: %s	Delen als “%s” (ID %s) op poort %d: %s
+Sharing is off.	Delen staat uit.
+Sharing is on: %s	Delen staat aan: %s
+Sharing: %s	Delen: %s
+Shared: %s	Gedeeld: %s
+Removed %d folder(s)	%d map(pen) verwijderd
+Changed %d device(s)	%d apparaat/apparaten gewijzigd
+None (every connection is asked first).	Geen (bij elke verbinding wordt eerst gevraagd).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Je hele thuismap delen? Verborgen bestanden en mappen (instellingen, sleutels, wachtwoorden) worden nooit gedeeld.
+Share the home folder? [y/N]: 	Thuismap delen? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	Computer “%s” niet gevonden in het netwerk. Gebruik het adres: luxdrop connect HOST
+Connected to %s (%s): %s	Verbonden met %s (%s): %s
+Connected to %s	Verbonden met %s
+Disconnected from %s	Verbinding met %s verbroken
+Disconnected %d computer(s)	%d computer(s) losgekoppeld
+Not connected to any computer.	Niet verbonden met een computer.
+Cannot connect: %s (%s)	Kan geen verbinding maken: %s (%s)
+Cannot connect: %s	Kan geen verbinding maken: %s
+Cannot connect to %s: %s	Kan geen verbinding maken met %s: %s
+share folders with other LuxOS computers	mappen delen met andere LuxOS-computers
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	map (add/remove) of apparaat-ID/-naam (forget/allow-write/read-only)
+do not ask before sharing the home folder	niet vragen voordat de thuismap wordt gedeeld
+open the shared folders of another LuxOS computer in Files	de gedeelde mappen van een andere LuxOS-computer openen in Bestanden
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	computernaam, ID, HOST[:PORT] of NAAM@HOST[:PORT]; zonder opent een venster
+ask for permission to change files	toestemming vragen om bestanden te wijzigen
+Ask for permission to change files	Toestemming vragen om bestanden te wijzigen
+do not open a Files window	geen Bestanden-venster openen
+disconnect from another computer	verbinding met een andere computer verbreken
+list connected computers	verbonden computers weergeven
+Waiting for “%s” to allow access…	Wachten tot “%s” toegang toestaat…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	De andere computer moet mappen delen (LuxDrop › Instellingen › Mappen delen) en je toegang toestaan.
+Computers nearby	Computers in de buurt
+Address, e.g. 192.168.1.20	Adres, bijv. 192.168.1.20
+Cancelled: the codes were not confirmed.	Geannuleerd: de codes zijn niet bevestigd.
+Open the files of another LuxOS computer next to yours	Open de bestanden van een andere LuxOS-computer naast die van jou
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Computers zoeken… Zet op de andere computer LuxDrop › Instellingen › Mappen delen aan.
+Opening the shared folders…	Gedeelde mappen openen…
+The files of “%s” are in the sidebar of Files.	De bestanden van “%s” staan in de zijbalk van Bestanden.
+“%s” denied access.	“%s” heeft de toegang geweigerd.
+“%s” did not answer in time.	“%s” heeft niet op tijd geantwoord.
+“%s” is busy. Try again later.	“%s” is bezet. Probeer het later opnieuw.
+“%s” does not share any folders.	“%s” deelt geen mappen.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	“%s” toonde een andere sleutel dan verwacht. Iemand doet zich misschien voor als deze computer. Is hij opnieuw geïnstalleerd, verwijder hem dan uit Vertrouwde apparaten en probeer het opnieuw.
+Enter the address of the other computer.	Voer het adres van de andere computer in.
+Continue only if “%s” shows the same code.	Ga alleen verder als “%s” dezelfde code toont.
+The connection was closed.	De verbinding is verbroken.
+Search applications…	Zoek apps…
+Lock Screen	Scherm vergrendelen
+Power Off	Uitschakelen
+# Terminal LuxOS (luxos-terminal)
+New Tab	Nieuw tabblad
+New Window	Nieuw venster
+Close Tab	Tabblad sluiten
+Select All	Alles selecteren
+Find…	Zoeken…
+Find	Zoeken
+Find Previous	Vorige zoeken
+Find Next	Volgende zoeken
+Open Link	Koppeling openen
+Copy Link Address	Koppelingsadres kopiëren
+Close this tab?	Dit tabblad sluiten?
+Close this window?	Dit venster sluiten?
+A process is still running in this tab: %s	In dit tabblad draait nog een proces: %s
+A process is still running in this window: %s	In dit venster draait nog een proces: %s
+Processes are still running in this window.	In dit venster draaien nog processen.
+Process completed	Proces beëindigd
+No graphical session of this user is running.	Er draait geen grafische sessie van deze gebruiker.
+Collecting information about the frozen desktop…	Informatie over het vastgelopen bureaublad verzamelen…
+Report saved:	Rapport opgeslagen:
+The window manager and the panel were restarted. Open apps keep running.	Vensterbeheer en paneel zijn opnieuw gestart. Geopende apps blijven draaien.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	De grafische server reageert niet. Sla je werk op in andere sessies en herstart de computer: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Terug naar het bureaublad: Ctrl+Alt+F1 (of F7).

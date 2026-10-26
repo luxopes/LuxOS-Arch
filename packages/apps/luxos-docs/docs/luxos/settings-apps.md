@@ -18,6 +18,7 @@ redirected to the LuxOS apps through wrappers in `/usr/lib/luxos/override-bin`:
 | Battery & Power | `luxos-power` | battery info, power mode, Battery Saver, screen-off and sleep times, lid |
 | Bluetooth | `luxos-bluetooth` | turn Bluetooth on or off, pair and connect devices |
 | Fingerprint | `luxos-fingerprint` | fingerprints for login, lock, sudo, polkit |
+| Profile Picture | `luxos-profile-picture` | the picture of your account (login and lock screen, menu, Control Center) |
 | Screen Saver & Lock | `luxos-lock-settings` | screen saver, when to ask for the password |
 | Control Center | `luxos-control-center` | quick toggles ([desktop.md](desktop.md#control-center)) |
 | Printers & Scanners | `luxos-printers` | [printing-scanning.md](printing-scanning.md) |
@@ -51,6 +52,26 @@ There are two tools:
   Control Center.
 - **Quick menu**: `Super+P` or the Display key (`luxos-displays menu`).
 
+**Arrangement** (with two or more monitors connected, like in macOS):
+
+- The monitors are drawn as scaled rectangles with their names (EDID model, "Built-in Display").
+  Drag one to place it next to another. On release it snaps to the nearest edge: no overlaps, no gaps,
+  at least 32 px of shared edge, and top/bottom/centre edges align when they are close.
+  Dragging away a monitor that connected two others re-attaches the rest.
+- The **white bar** marks the main display. Drag it onto another monitor, or pick one under
+  **Main display**, to move the menu bar (xfce4-panel `output-name` = `Primary`) and the Dock
+  (Plank `monitor` = empty) there.
+- **Mirror displays** shows the same picture on all monitors. Turning it off restores the saved positions.
+- Every change uses the same 15-second "Keep these display settings?" confirmation (see below).
+  Arranging switches the multi-monitor mode to extend.
+
+Layouts are saved per **set of monitors** in `~/.config/luxos/displays.json` (key `layouts`). The key
+is the sorted list of `CONNECTOR|EDID-hash` of all connected monitors. When the same monitors are
+connected again (`luxos-displays auto` after hotplug or at login), the layout is restored. If the
+connectors differ but the monitors (EDIDs) are the same, the layout still applies. When a monitor's
+resolution or rotation changes, positions are re-snapped so no gap or overlap appears. Super+P
+**Extend** uses the layout without mirroring; the other Super+P modes ignore it.
+
 In the app, for each monitor:
 
 - **Resolution**: "(Recommended)" marks the sharpest one. A lower one makes everything larger.
@@ -80,7 +101,7 @@ login (`luxos-session`) and whenever a monitor is connected (`luxos-menubar` run
 Other `luxos-displays` commands:
 
 ```
-luxos-displays auto           # apply saved mode/resolution (after hotplug, at login)
+luxos-displays auto           # apply saved mode/resolution/layout (after hotplug, at login)
 luxos-displays rescue         # move windows that are off-screen to the main monitor
 luxos-displays brightness N   # software brightness 10-100 % (monitors without backlight)
 ```
@@ -166,6 +187,30 @@ or luxos-desktop are installed, upgraded or removed.
 - The password always works. Without a reader or enrolled fingers, pam_fprintd returns
   "unavailable" at once.
 - Check or repair (root): `/usr/lib/luxos/luxos-fingerprint-pam status|sync|apply|remove`.
+
+## Profile Picture
+
+Run `luxos-profile-picture` (also: LuxAI Account → **Change Picture**, or click the picture there;
+the user name in the LuxOS menu opens LuxAI Account). The window shows your current picture or the
+fallback avatar (first letter of your name on a blue-violet circle).
+
+- **Choose Photo…**: any image GdkPixbuf can open (JPEG, PNG, WebP…); EXIF rotation is applied.
+  `luxos-profile-picture FILE` opens a file directly.
+- **Take Photo**: a live, mirrored preview from the webcam, the same way as the Camera app
+  (`luxos_camera`: v4l2src, MJPEG through jpegdec). The shutter (or Space/Enter) takes the picture.
+  `luxos-profile-picture --camera` starts here. No camera, a busy camera or missing access are
+  explained in the window.
+- **Crop**: the photo sits under a circle. Drag to move it, scroll (or the slider, +/−) to zoom up to
+  4×, arrow keys move it. The circle is always fully covered. **Save** (Enter) or **Cancel** (Esc).
+- **Remove Picture** goes back to the letter avatar.
+
+Saving writes a 384×384 PNG to `~/.face` (read by the lock screen of xfce4-screensaver and by
+Control Center) and calls AccountsService `SetIconFile` on your user over D-Bus. AccountsService
+copies it to `/var/lib/AccountsService/icons/<user>`, where the login screen (`luxos-greeter`) and the
+user button of the LuxOS menu (Whisker Menu) read it. Changing your own picture needs no password
+(polkit `org.freedesktop.accounts.change-own-user-data` for the active local session). If
+AccountsService fails, the picture is still saved in `~/.face` and the window says so. The Python
+helper is `/usr/lib/luxos/python/luxos_avatar.py`.
 
 ## Screen Saver & Lock
 

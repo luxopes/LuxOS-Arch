@@ -745,6 +745,7 @@ of November	novembra
 of December	decembra
 Enter Password	Zadajte heslo
 Shut Down	Vypnúť
+Switch User	Prepnúť používateľa
 Guest	Hosť
 Username	Používateľské meno
 Log In	Prihlásiť
@@ -2702,3 +2703,768 @@ More details: run the command again with --verbose	Ďalšie podrobnosti: spustit
 The list of apps is out of date. Install the updates first, then try again.	Zoznam aplikácií je zastaraný. Najprv nainštalujte aktualizácie a potom to skúste znova.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Dátum a čas počítača nie sú správne, preto nie je možné zabezpečené pripojenie. Skontrolujte nastavenie času.
 Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Dlhšia výdrž batérie: pomalší procesor bez turba, o niečo nižší jas, bez zväčšovania v Docku, nepoužívané zariadenia sa uspia a úlohy na pozadí sa pozastavia.
+# LuxOS Zalohy (luxos-backup)
+Paused on battery – backs up when the computer is charging	Pozastavené na batérii – zálohuje sa, keď sa počítač nabíja
+Paused by Battery Saver	Pozastavené Šetričom batérie
+Paused on a metered connection	Pozastavené na meranom pripojení
+Backup disk is not connected	Zálohovací disk nie je pripojený
+Automatic backups are off	Automatické zálohy sú vypnuté
+No backup disk	Žiadny zálohovací disk
+Backups	Zálohy
+restored %s	obnovené %s
+Use this disk for backups?	Použiť tento disk na zálohy?
+There are no backups yet.	Zatiaľ nie sú žiadne zálohy.
+Unknown backup time: %s	Neznámy čas zálohy: %s
+No backup disk is set up. Add one with: luxos-backup disk add	Nie je nastavený žiadny zálohovací disk. Pridajte ho príkazom: luxos-backup disk add
+Unknown backup disk: %s	Neznámy zálohovací disk: %s
+Use a network address like smb://user@server/share	Použite sieťovú adresu ako smb://user@server/share
+The network disk is not available.	Sieťový disk nie je dostupný.
+No backup disk is set up.	Nie je nastavený žiadny zálohovací disk.
+A backup is already running.	Zálohovanie už prebieha.
+Several computers have backups here, choose one with --machine: %s	Sú tu zálohy viacerých počítačov, vyberte jeden pomocou --machine: %s
+Home folder restored from the backup from %s.	Domovský priečinok obnovený zo zálohy z %s.
+Use a network address like sftp://user@server/folder	Použite sieťovú adresu ako sftp://user@server/folder
+Backup disk	Zálohovací disk
+%s can keep automatic backups of your files.	%s môže automaticky zálohovať vaše súbory.
+No backup from %s or earlier.	Žiadna záloha z %s ani staršia.
+Could not save the password in the keyring: %s	Heslo sa nepodarilo uložiť do kľúčenky: %s
+Could not mount %s	%s sa nepodarilo pripojiť
+Could not unlock the backup disk	Zálohovací disk sa nepodarilo odomknúť
+The backup disk is not connected.	Zálohovací disk nie je pripojený.
+The backup image was not found on the network disk.	Obraz zálohy sa na sieťovom disku nenašiel.
+Could not connect to the server.	Nepodarilo sa pripojiť k serveru.
+This disk uses %s, which cannot keep backups efficiently. Prepare (erase) it for backups first.	Tento disk používa %s, ktorý nedokáže efektívne uchovávať zálohy. Najprv ho na zálohy pripravte (vymažte).
+Disk is full - deleting the oldest backup %s	Disk je plný – mažem najstaršiu zálohu %s
+Old backups deleted	Staré zálohy vymazané
+Connect your backup disk to back up this computer.	Pripojte zálohovací disk, aby ste mohli zálohovať tento počítač.
+No backups of %s in %s	Žiadne zálohy %s v %s
+Invalid path: %s	Neplatná cesta: %s
+To restore the whole home folder use: luxos-backup restore --all	Celý domovský priečinok obnovíte príkazom: luxos-backup restore --all
+Restored %s to %s	%s obnovené do %s
+Replaced files were moved to %s	Nahradené súbory boli presunuté do %s
+Apps installed on the old system: %s (install them with: lux install $(cat FILE))	Aplikácie nainštalované v starom systéme: %s (nainštalujete ich príkazom: lux install $(cat FILE))
+Folder not found: %s	Priečinok sa nenašiel: %s
+This disk is already used for backups.	Tento disk sa už používa na zálohy.
+LuxOS Backups: %s	Zálohy LuxOS: %s
+The network disk needs at least 8 GB of free space.	Sieťový disk potrebuje aspoň 8 GB voľného miesta.
+Could not open the backup image	Obraz zálohy sa nepodarilo otvoriť
+%s is not an external disk.	%s nie je externý disk.
+%s holds the running system.	%s obsahuje bežiaci systém.
+Use for Backups	Použiť na zálohy
+The backup disk is not mounted.	Zálohovací disk nie je pripojený do systému.
+Could not create the backup folder on the server.	Na serveri sa nepodarilo vytvoriť priečinok pre zálohy.
+Could not create the backup folder: %s	Priečinok pre zálohy sa nepodarilo vytvoriť: %s
+The backup disk was full, so the oldest backups were deleted (%d).	Zálohovací disk bol plný, preto boli vymazané najstaršie zálohy (%d).
+No backup for %d days	Žiadna záloha už %d dní
+No LuxOS backups found in %s	V %s sa nenašli žiadne zálohy LuxOS
+%s is not in the backup from %s	%s nie je v zálohe z %s
+Cannot write to %s: %s	Do %s nemožno zapisovať: %s
+Could not prepare the disk: %s	Disk sa nepodarilo pripraviť: %s
+The backup disk is locked.	Zálohovací disk je zamknutý.
+The password for the encrypted backup disk is not in the keyring.	Heslo k šifrovanému zálohovaciemu disku nie je v kľúčenke.
+Backing up to %s…	Zálohujem na %s…
+Backup failed	Zálohovanie zlyhalo
+Backup finished: %s	Zálohovanie dokončené: %s
+The server needs rsync for backups.	Server potrebuje na zálohy rsync.
+The backup disk is full.	Zálohovací disk je plný.
+The backup disk %s is full even after deleting old backups.	Zálohovací disk %s je plný aj po vymazaní starých záloh.
+Backup to %s failed: %s	Zálohovanie na %s zlyhalo: %s
+(%d files could not be read)	(nepodarilo sa prečítať súborov: %d)
+Automatic backups: %s	Automatické zálohy: %s
+Last backup: %s	Posledná záloha: %s
+on	zapnuté
+off	vypnuté
+LuxOS Backups	Zálohy LuxOS
+Backing up… %d %%	Zálohujem… %d %%
+Give the files to restore, or --all for the whole home folder.	Zadajte súbory na obnovenie alebo --all pre celý domovský priečinok.
+Backups will go to %s (%s).	Zálohy sa budú ukladať na %s (%s).
+Password for the backup disk: 	Heslo k zálohovaciemu disku: 
+%s is no longer used for backups. Backups already on it were kept.	%s sa už na zálohy nepoužíva. Zálohy, ktoré na ňom už sú, zostali zachované.
+Last backup failed: %s	Posledné zálohovanie zlyhalo: %s
+Password for %s: 	Heslo pre %s: 
+Everything on %s will be erased. Continue? [y/N] 	Všetko na %s bude vymazané. Pokračovať? [y/N] 
+%d existing files were kept (use --replace to replace them).	Existujúce súbory boli zachované: %d (na nahradenie použite --replace).
+A password is needed for encryption.	Na šifrovanie je potrebné heslo.
+Repeat the password: 	Zopakujte heslo: 
+The passwords do not match.	Heslá sa nezhodujú.
+Everything on %s will be erased. Add --yes to confirm.	Všetko na %s bude vymazané. Na potvrdenie pridajte --yes.
+Yesterday	Včera
+Today %s	Dnes %s
+Yesterday %s	Včera %s
+Use Disk	Použiť disk
+Server address	Adresa servera
+The password is kept in the keyring. A shared folder (SMB) gets one backup image file.	Heslo sa uloží do kľúčenky. V zdieľanom priečinku (SMB) vznikne jeden súbor s obrazom zálohy.
+Encrypt backups	Šifrovať zálohy
+The disk is erased and protected with a password. Without the password nobody can read the backups – keep it safe.	Disk bude vymazaný a chránený heslom. Bez hesla nikto zálohy neprečíta – dobre si ho uschovajte.
+Backup disks	Zálohovacie disky
+Excluded folders	Vylúčené priečinky
+Exclude	Vylúčiť
+Preparing the disk…	Pripravujem disk…
+Up	Nahor
+Connecting to the backup disk…	Pripájam sa k zálohovaciemu disku…
+Restore Here	Obnoviť sem
+Restoring…	Obnovujem…
+Add Backup Disk	Pridať zálohovací disk
+External disks	Externé disky
+empty	prázdny
+No external disk is connected.	Nie je pripojený žiadny externý disk.
+Network disk	Sieťový disk
+Password for the backup disk	Heslo k zálohovaciemu disku
+Repeat the password	Zopakujte heslo
+Back Up Now	Zálohovať teraz
+Restore Files…	Obnoviť súbory…
+Add Disk…	Pridať disk…
+Back up automatically	Zálohovať automaticky
+Every hour while the computer is charging. Paused on battery, in Battery Saver and – for network disks – on a metered connection.	Každú hodinu, keď sa počítač nabíja. Pozastavené na batérii, so Šetričom batérie a – pri sieťových diskoch – na meranom pripojení.
+Back up system settings	Zálohovať nastavenia systému
+Readable files from /etc and the list of installed apps.	Čitateľné súbory z /etc a zoznam nainštalovaných aplikácií.
+Back up the Downloads folder	Zálohovať priečinok Stiahnuté
+Back up virtual machines	Zálohovať virtuálne počítače
+Disk images of virtual machines are very large.	Obrazy diskov virtuálnych počítačov sú veľmi veľké.
+Caches and the trash are never backed up.	Vyrovnávacie pamäte a kôš sa nikdy nezálohujú.
+Exclude Folder…	Vylúčiť priečinok…
+No backup disk yet	Zatiaľ žiadny zálohovací disk
+Stop using this disk	Prestať používať tento disk
+Nothing excluded	Nič nie je vylúčené
+Back up again	Zálohovať znova
+Backing up…	Zálohujem…
+You can keep working, or close this window.	Môžete ďalej pracovať alebo toto okno zavrieť.
+Backups already on the disk are kept.	Zálohy, ktoré už sú na disku, zostanú zachované.
+Stop Using	Prestať používať
+Exclude Folder	Vylúčiť priečinok
+Modified	Zmenené
+Restore Everything…	Obnoviť všetko…
+Restore To…	Obnoviť do…
+Restore To	Obnoviť do
+Restored %d items.	Obnovené položky: %d.
+The whole home folder is restored from this backup. Files that differ are replaced; the current versions are moved to the folder .luxos-backup-replaced in your home folder, nothing is deleted.	Celý domovský priečinok sa obnoví z tejto zálohy. Odlišné súbory budú nahradené; ich aktuálne verzie sa presunú do priečinka .luxos-backup-replaced vo vašom domovskom priečinku, nič sa nevymaže.
+Restore Everything	Obnoviť všetko
+Everything was restored. Log out and back in to load the restored settings.	Všetko bolo obnovené. Odhláste sa a znova sa prihláste, aby sa načítali obnovené nastavenia.
+Connect a USB disk, or use a network disk.	Pripojte USB disk alebo použite sieťový disk.
+Add an external or network disk to start backing up.	Pridajte externý alebo sieťový disk a začnite zálohovať.
+No backups yet	Zatiaľ žiadne zálohy
+Add a backup disk to protect your files.	Pridajte zálohovací disk a chráňte svoje súbory.
+Stop backing up to %s?	Prestať zálohovať na %s?
+Type the same password twice.	Zadajte dvakrát rovnaké heslo.
+Encryption needs an empty disk.	Šifrovanie vyžaduje prázdny disk.
+The disk could not be used	Disk sa nedá použiť
+Back up now?	Zálohovať teraz?
+The first backup can take a while. You can keep working.	Prvé zálohovanie môže chvíľu trvať. Môžete ďalej pracovať.
+Backup from %s	Záloha z %s
+Restore failed	Obnovenie zlyhalo
+Files that already exist were kept; the restored copies have “restored” in their name.	Súbory, ktoré už existujú, zostali zachované; obnovené kópie majú v názve „obnovené“.
+Restore everything from %s?	Obnoviť všetko zo zálohy z %s?
+External disk	Externý disk
+Network disk (SFTP)	Sieťový disk (SFTP)
+Network disk (SMB)	Sieťový disk (SMB)
+This disk is not ready for backups (%s).	Tento disk nie je pripravený na zálohy (%s).
+Erase and Use	Vymazať a použiť
+empty folder	prázdny priečinok
+Everything on it will be erased and it will be prepared for backups. This cannot be undone.	Všetko na ňom bude vymazané a disk bude pripravený na zálohy. Túto akciu nemožno vrátiť späť.
+Backs up every hour.	Zálohuje každú hodinu.
+Profile Picture	Profilová fotka
+Shown on the login and lock screen, in the LuxOS menu and in Control Center.	Zobrazí sa na prihlasovacej a zamykacej obrazovke, v ponuke LuxOS a v Ovládacom centre.
+Choose Photo…	Vybrať fotku…
+Choose Photo	Vybrať fotku
+Remove Picture	Odstrániť fotku
+Images	Obrázky
+This file is not a picture LuxOS can open.	Tento súbor nie je obrázok, ktorý LuxOS dokáže otvoriť.
+The picture could not be removed: %s	Fotku sa nepodarilo odstrániť: %s
+Picture removed.	Fotka odstránená.
+Drag to move the photo, scroll to zoom.	Ťahaním fotku posuniete, kolieskom myši zväčšíte.
+Zoom	Priblíženie
+The picture is saved, but the login screen could not be updated: %s	Fotka je uložená, ale prihlasovaciu obrazovku sa nepodarilo aktualizovať: %s
+Saved. The new picture appears on the login screen and in the menu.	Uložené. Nová fotka sa zobrazí na prihlasovacej obrazovke a v ponuke.
+Change Picture	Zmeniť fotku
+Account on this computer	Účet v tomto počítači
+Extreme	Extrémny
+Low	Nízky
+Moderate	Stredný
+High	Vysoký
+Very High	Veľmi vysoký
+Weather	Počasie
+Finding your city…	Hľadám vaše mesto…
+Searching…	Hľadám…
+Weather will ask the ipinfo.io service where your internet address is. Your address is sent to that service; the location is only approximate (usually your city or provider).	Počasie sa opýta služby ipinfo.io, kde je vaša internetová adresa. Adresa sa tejto službe odošle; poloha je len približná (zvyčajne vaše mesto alebo poskytovateľ).
+Use Location	Použiť polohu
+Finding your location…	Zisťujem vašu polohu…
+Feels like	Pocitovo
+Add a location	Pridať miesto
+Menu	Ponuka
+Search for a city	Hľadať mesto
+Use My Approximate Location…	Použiť moju približnú polohu…
+Search failed. Check your internet connection.	Hľadanie zlyhalo. Skontrolujte pripojenie k internetu.
+No city found.	Nenašlo sa žiadne mesto.
+Use your approximate location?	Použiť vašu približnú polohu?
+Your location could not be found	Polohu sa nepodarilo zistiť
+Search for your city with the + button instead.	Vyhľadajte radšej svoje mesto tlačidlom +.
+Add a city	Pridajte mesto
+Search for a city with the + button to see its weather.	Tlačidlom + vyhľadajte mesto a uvidíte jeho počasie.
+Add a City…	Pridať mesto…
+Units	Jednotky
+Automatic	Automaticky
+Celsius (°C, km/h)	Celzius (°C, km/h)
+Fahrenheit (°F, mph)	Fahrenheit (°F, mph)
+Remove Location	Odobrať miesto
+Weather data: Open-Meteo.com (CC BY 4.0)	Údaje o počasí: Open-Meteo.com (CC BY 4.0)
+Loading the forecast…	Načítavam predpoveď…
+Hourly forecast	Predpoveď po hodinách
+7-day forecast	Predpoveď na 7 dní
+Humidity	Vlhkosť
+Wind	Vietor
+Precipitation	Zrážky
+UV index	UV index
+Pressure	Tlak
+Sunrise	Východ slnka
+Remove “%s”	Odobrať „%s“
+The forecast could not be loaded	Predpoveď sa nepodarilo načítať
+Check your internet connection and try again.	Skontrolujte pripojenie k internetu a skúste to znova.
+H: %s  L: %s	Max. %s  Min. %s
+Sunset: %s	Západ: %s
+Updated at %s · Open-Meteo.com	Aktualizované o %s · Open-Meteo.com
+Offline – showing the forecast from %s	Bez pripojenia – predpoveď z %s
+Scan the code with a phone camera to join this network.	Naskenujte kód fotoaparátom telefónu a pripojte sa k tejto sieti.
+Scan a Wi-Fi QR code with the camera and connect	Naskenovať QR kód Wi‑Fi kamerou a pripojiť sa
+Reading the network settings…	Čítam nastavenia siete…
+Wi-Fi QR Code	QR kód Wi‑Fi
+Copy QR code image	Kopírovať obrázok QR kódu
+Show Password…	Zobraziť heslo…
+Join a Network with a QR Code…	Pripojiť sa k sieti QR kódom…
+QR codes are not available	QR kódy nie sú k dispozícii
+The zxing-cpp library is missing. Install it with: lux install zxing-cpp	Chýba knižnica zxing-cpp. Nainštalujte ju príkazom: lux install zxing-cpp
+Not connected to Wi-Fi	Nie ste pripojení k Wi‑Fi
+Connect to a Wi-Fi network to share it with a QR code.	Pripojte sa k sieti Wi‑Fi a potom ju môžete zdieľať QR kódom.
+The network settings could not be read	Nastavenia siete sa nepodarilo prečítať
+This network uses a company or school login (802.1X). It cannot be shared with a QR code.	Táto sieť používa firemné alebo školské prihlásenie (802.1X). Nedá sa zdieľať QR kódom.
+The Wi-Fi password is stored for the whole computer. To show it in the QR code, confirm with the administrator password.	Heslo Wi‑Fi je uložené pre celý počítač. Na zobrazenie v QR kóde ho potvrďte heslom správcu.
+Open network – no password needed.	Otvorená sieť – heslo nie je potrebné.
+Password:	Heslo:
+The QR code could not be created	QR kód sa nepodarilo vytvoriť
+Join Wi-Fi with QR Code	Pripojenie k Wi‑Fi QR kódom
+Hold a Wi-Fi QR code in front of the camera.	Podržte QR kód Wi‑Fi pred kamerou.
+Join	Pripojiť
+You can close this window.	Toto okno môžete zavrieť.
+The network could not be joined	K sieti sa nepodarilo pripojiť
+This QR code is not a Wi-Fi network.	Tento QR kód nie je sieť Wi‑Fi.
+Joining “%s”…	Pripájam k „%s“…
+Connected to “%s”	Pripojené k „%s“
+Join the Wi-Fi network “%s”?	Pripojiť sa k sieti Wi‑Fi „%s“?
+Could not join “%s”: %s	K „%s“ sa nepodarilo pripojiť: %s
+Share Wi-Fi with QR Code…	Zdieľať Wi‑Fi QR kódom…
+Join Wi-Fi with QR Code…	Pripojiť k Wi‑Fi QR kódom…
+Clear Sky	Jasno
+Mostly Clear	Takmer jasno
+Partly Cloudy	Polojasno
+Cloudy	Zamračené
+Fog	Hmla
+Freezing Fog	Mrznúca hmla
+Light Drizzle	Slabé mrholenie
+Drizzle	Mrholenie
+Heavy Drizzle	Silné mrholenie
+Freezing Drizzle	Mrznúce mrholenie
+Light Rain	Slabý dážď
+Rain	Dážď
+Heavy Rain	Silný dážď
+Freezing Rain	Mrznúci dážď
+Light Snow	Slabé sneženie
+Snow	Sneženie
+Heavy Snow	Husté sneženie
+Snow Grains	Snehové zrná
+Showers	Prehánky
+Heavy Showers	Silné prehánky
+Snow Showers	Snehové prehánky
+Heavy Snow Showers	Silné snehové prehánky
+Thunderstorm	Búrka
+Thunderstorm with Hail	Búrka s krupobitím
+North wind	Severný vietor
+Northeast wind	Severovýchodný vietor
+East wind	Východný vietor
+Southeast wind	Juhovýchodný vietor
+South wind	Južný vietor
+Southwest wind	Juhozápadný vietor
+West wind	Západný vietor
+Northwest wind	Severozápadný vietor
+# OEM - priprava pro jineho cloveka, Pruvodce nastavenim
+Applying language and region	Nastavujem jazyk a oblasť
+At the first start the owner chooses language, keyboard, Wi-Fi and creates their account.	Pri prvom štarte si majiteľ zvolí jazyk, klávesnicu, Wi‑Fi a založí si účet.
+At the first start the owner sees a setup assistant: language, keyboard, Wi-Fi, time zone, their account and disk password. Then LuxOS starts with the tour.	Pri prvom štarte uvidí majiteľ sprievodcu nastavením: jazyk, klávesnica, Wi‑Fi, časové pásmo, vlastný účet a heslo disku. Potom sa LuxOS spustí s prehliadkou.
+Choose a password for the disk.	Zvoľte heslo disku.
+Continue? [y/N] 	Pokračovať? [a/N] 
+Could not create the account.	Účet sa nepodarilo vytvoriť.
+Could not delete the account %s.	Účet %s sa nepodarilo odstrániť.
+Could not enable %s.	%s sa nepodarilo zapnúť.
+Could not rebuild the boot image.	Štartovací obraz sa nepodarilo znovu vytvoriť.
+Could not remove the temporary disk key.	Dočasný kľúč disku sa nepodarilo odobrať.
+Could not seal the system for the owner.	Systém sa nepodarilo zapečatiť pre majiteľa.
+Could not set the disk password.	Heslo disku sa nepodarilo nastaviť.
+Could not set the keyboard layout.	Rozloženie klávesnice sa nepodarilo nastaviť.
+Could not set the password.	Heslo sa nepodarilo nastaviť.
+Creating your account	Zakladám váš účet
+Disk Password	Heslo disku
+Disk password	Heslo disku
+Enter the disk password twice.	Zadajte heslo disku dvakrát.
+Enter the password for the temporary account oem twice.	Zadajte heslo dočasného účtu oem dvakrát.
+Finish Setup	Dokončiť nastavenie
+For shops and IT: LuxOS is installed without a personal account. At the first start the owner chooses language, Wi-Fi and creates their account.	Pre obchody a IT: LuxOS sa nainštaluje bez osobného účtu. Pri prvom štarte si majiteľ zvolí jazyk, Wi‑Fi a založí si účet.
+Go back and choose your account password.	Vráťte sa a zvoľte heslo účtu.
+Invalid OEM (use 0 or 1)	Neplatné OEM (použite 0 alebo 1)
+Invalid OEM_SEAL (use 1 or 0)	Neplatné OEM_SEAL (použite 1 alebo 0)
+Invalid computer name.	Neplatný názov počítača.
+Invalid language.	Neplatný jazyk.
+Invalid setup data.	Neplatné údaje nastavenia.
+Invalid time zone.	Neplatné časové pásmo.
+Invalid user name.	Neplatné používateľské meno.
+Keep saved Wi-Fi networks (their passwords stay on the computer)	Ponechať uložené siete Wi‑Fi (ich heslá zostanú v počítači)
+Let's set up your computer. It only takes a few minutes.	Poďme nastaviť váš počítač. Zaberie to len pár minút.
+Logs, caches and command history are removed.	Vymažú sa záznamy, vyrovnávacie pamäte a história príkazov.
+Me - set up my account now	Ja – založiť si účet hneď
+New SSH keys and a new machine ID are created at the next start.	Pri ďalšom štarte sa vytvoria nové kľúče SSH a nové ID počítača.
+Not Now	Teraz nie
+Nothing is lost: go back to change something or try again.	Nič sa nestratilo: vráťte sa a niečo zmeňte, alebo to skúste znova.
+OEM_SEAL=0 needs PASSWORD (temporary account oem)	OEM_SEAL=0 vyžaduje PASSWORD (dočasný účet oem)
+Password for the temporary account oem	Heslo dočasného účtu oem
+Photo (optional)	Fotka (nepovinná)
+Prepare first	Najprv pripraviť
+Prepare for another person	Príprava pre iného človeka
+Prepare for another person (OEM)	Pripraviť pre iného človeka (OEM)
+Prepare the computer first (temporary account oem, then Seal for Customer)?	Najprv počítač pripraviť (dočasný účet oem, potom Zapečatiť pre zákazníka)?
+Preparing for another person (OEM) does not support encryption in manual partitioning. Use Encrypt LuxOS instead.	Príprava pre iného človeka (OEM) nepodporuje šifrovanie v ručnom rozdelení. Použite namiesto toho Šifrovať LuxOS.
+Preparing the encrypted disk	Pripravujem šifrovaný disk
+Ready to hand over this computer?	Pripravené na odovzdanie počítača?
+Run as root (sudo).	Spustite ako root (sudo).
+Seal and Shut Down	Zapečatiť a vypnúť
+Seal for Customer	Zapečatiť pre zákazníka
+Seal for customer:	Zapečatiť pre zákazníka:
+Seal now	Zapečatiť hneď
+Sealed. At the next start the setup assistant welcomes the owner.	Zapečatené. Pri ďalšom štarte majiteľa privíta sprievodca nastavením.
+Sealing failed.	Zapečatenie sa nepodarilo.
+Set Up LuxOS	Nastavenie LuxOS
+Setting the disk password	Nastavujem heslo disku
+Setting up your computer	Nastavujem váš počítač
+Setup could not be finished (exit code %s).	Nastavenie sa nepodarilo dokončiť (návratový kód %s).
+Shut Down or Restart	Vypnúť alebo reštartovať
+Sign in as oem to add apps and test the hardware, then click Seal for Customer (or run luxos-oem seal).	Prihláste sa ako oem, pridajte aplikácie a vyskúšajte hardvér, potom kliknite na Zapečatiť pre zákazníka (alebo spustite luxos-oem seal).
+Signing in…	Prihlasujem…
+Some of your entries contain unsupported characters.	Niektoré údaje obsahujú nepodporované znaky.
+The computer is ready to hand over right after the installation.	Počítač je hneď po inštalácii pripravený na odovzdanie.
+The encrypted disk was not found.	Šifrovaný disk sa nenašiel.
+The owner chooses the disk password in the setup assistant at the first start. Until then the computer starts without asking.	Heslo disku si majiteľ zvolí v sprievodcovi nastavením pri prvom štarte. Dovtedy sa počítač spúšťa bez otázky.
+The owner chooses the disk password in the setup assistant.	Heslo disku si majiteľ zvolí v sprievodcovi nastavením.
+The owner creates their account in the setup assistant at the first start.	Majiteľ si pri prvom štarte založí účet v sprievodcovi nastavením.
+The setup assistant has already finished on this computer.	Sprievodca nastavením už na tomto počítači prebehol.
+The setup assistant is not active on this computer.	Sprievodca nastavením na tomto počítači nie je aktívny.
+The temporary account oem is deleted at the next start.	Dočasný účet oem sa pri ďalšom štarte vymaže.
+The temporary disk key does not work.	Dočasný kľúč disku nefunguje.
+The user name %s is already taken.	Používateľské meno %s je už obsadené.
+This computer was not installed for another person (OEM). Nothing to seal.	Tento počítač nebol nainštalovaný pre iného človeka (OEM). Nie je čo zapečatiť.
+This computer was prepared for another person. Install apps and test the hardware, then seal it. The computer shuts down; at the next start the owner creates their account.	Tento počítač je pripravený pre iného človeka. Nainštalujte aplikácie a vyskúšajte hardvér, potom ho zapečaťte. Počítač sa vypne; pri ďalšom štarte si majiteľ založí účet.
+This picture cannot be used.	Tento obrázok nemožno použiť.
+This takes a moment. Please do not turn off the computer.	Chvíľu to potrvá. Prosím, nevypínajte počítač.
+Use my account password	Použiť heslo môjho účtu
+Welcome	Vitajte
+Welcome, %s!	Vitajte, %s!
+Who will use this computer?	Kto bude počítač používať?
+You can also skip this and connect later in the top bar.	Tento krok môžete preskočiť a pripojiť sa neskôr v hornej lište.
+Your account is ready. Restart the computer and sign in with your new password.	Váš účet je pripravený. Reštartujte počítač a prihláste sa novým heslom.
+Your disk is encrypted. You will enter this password every time the computer starts.	Váš disk je šifrovaný. Toto heslo zadáte pri každom štarte počítača.
+at the next start the owner creates their account in the setup assistant	pri ďalšom štarte si majiteľ založí účet v sprievodcovi nastavením
+logs, caches and command history are removed	vymažú sa záznamy, vyrovnávacie pamäte a história príkazov
+saved Wi-Fi networks and their passwords are removed	vymažú sa uložené siete Wi‑Fi a ich heslá
+the owner creates it at the first start (OEM)	založí si ho majiteľ pri prvom štarte (OEM)
+the owner creates it at the first start (OEM); until sealing: temporary account %s	založí si ho majiteľ pri prvom štarte (OEM); do zapečatenia dočasný účet %s
+the temporary account %s is deleted at the next start	dočasný účet %s sa pri ďalšom štarte vymaže
+Router (app name)	Správa siete
+Router	Router
+Overview	Prehľad
+Devices	Zariadenia
+Replies	Odpovedá
+Could not run ping	Ping sa nedá spustiť
+No reply	Bez odpovede
+%s ms	%s ms
+%d %% lost	stratených %d %%
+Reload	Načítať znova
+Connect to the router with HTTP or HTTPS	Pripojiť sa k routeru cez HTTP alebo HTTPS
+Open in Browser	Otvoriť v prehliadači
+Connection	Pripojenie
+Interface	Rozhranie
+IP address	Adresa IP
+Router (gateway)	Router (brána)
+IPv6 gateway	Brána IPv6
+DNS servers	Servery DNS
+MAC address	Adresa MAC
+Wi-Fi network	Sieť Wi‑Fi
+Ethernet (cable)	Ethernet (kábel)
+Public IP address	Verejná adresa IP
+Asks an internet service (ipify.org) for the address your network is seen from.	Opýta sa internetovej služby (ipify.org), pod akou adresou je vaša sieť vidieť.
+Quick Tests	Rýchle testy
+Ping router	Ping na router
+Ping internet	Ping do internetu
+Sends 4 packets to %s.	Pošle 4 pakety na %s.
+Name lookup (DNS)	Preklad mien (DNS)
+Looks up %s using your DNS servers.	Preloží %s cez vaše servery DNS.
+Download speed	Rýchlosť sťahovania
+Estimate: downloads 10 MB from speed.cloudflare.com.	Odhad: stiahne 10 MB zo speed.cloudflare.com.
+Test	Vyskúšať
+Measure	Zmerať
+Name lookup failed	Preklad mena zlyhal
+Works (%s ms)	Funguje (%s ms)
+Measurement failed	Meranie sa nepodarilo
+%s Mbit/s	%s Mbit/s
+Search Network	Prehľadať sieť
+Briefly contacts every address in your home network so that devices which were quiet also appear.	Krátko osloví každú adresu v domácej sieti, aby sa zobrazili aj zariadenia, ktoré práve nekomunikovali.
+Address	Adresa
+State	Stav
+Seen recently	Nedávno videné
+Checking	Overuje sa
+Fixed	Pevný záznam
+%d devices	Zariadenia: %d
+Searching %d addresses…	Prehľadáva sa %d adries…
+Private address (random MAC)	Súkromná adresa (náhodná MAC)
+The built-in web view (WebKitGTK) is not available. The router settings will open in your web browser.	Vstavané zobrazenie webu (WebKitGTK) nie je k dispozícii. Nastavenia routera sa otvoria vo webovom prehliadači.
+Not connected to a network.	Nie ste pripojení k sieti.
+The link leads outside your home network, so it was opened in your web browser.	Odkaz vedie mimo domácej siete, preto sa otvoril vo webovom prehliadači.
+The page wanted to open an address outside your home network: %s	Stránka chcela otvoriť adresu mimo domácej siete: %s
+The connection to %s is not secure (untrusted certificate). Only your router's own address can be allowed.	Pripojenie k %s nie je zabezpečené (nedôveryhodný certifikát). Povoliť možno len vlastnú adresu routera.
+The router uses its own security certificate	Router používa vlastný bezpečnostný certifikát
+Routers usually have a self-signed certificate that cannot be verified. Continue only if %s is your router. The exception applies to this address only, until you close the app.	Routery mávajú certifikát podpísaný samy sebou, ktorý sa nedá overiť. Pokračujte, len ak je %s váš router. Výnimka platí len pre túto adresu a do zatvorenia aplikácie.
+The router does not answer over HTTP. Try HTTPS.	Router cez HTTP neodpovedá. Skúste HTTPS.
+The page could not be loaded: %s	Stránku sa nedá načítať: %s
+%s asks for a user name and password. They are not saved.	%s žiada používateľské meno a heslo. Neukladajú sa.
+Encrypted connection (HTTPS)	Šifrované pripojenie (HTTPS)
+Encrypted connection, certificate allowed by you	Šifrované pripojenie, certifikát ste povolili vy
+Unencrypted connection (HTTP) inside your home network	Nešifrované pripojenie (HTTP) v domácej sieti
+No router (default gateway) found.	Router (predvolená brána) sa nenašiel.
+Router: %s	Router: %s
+Open Router Settings	Otvoriť nastavenia routera
+Saved to Downloads: %s	Uložené do Stiahnutých súborov: %s
+Arrangement	Usporiadanie
+Drag the displays to arrange them. Drag the white bar to another display to move the menu bar and Dock there.	Monitory usporiadate presunutím. Presunutím bieleho pruhu na iný monitor tam presuniete horný panel a Dock.
+Main display	Hlavný monitor
+The menu bar and Dock appear on the main display.	Horný panel a Dock sú na hlavnom monitore.
+Mirror displays	Zrkadliť monitory
+Show the same picture on all displays.	Na všetkých monitoroch rovnaký obraz.
+The displays show the same picture. Turn off mirroring to arrange them.	Monitory zobrazujú rovnaký obraz. Ak ich chcete usporiadať, vypnite zrkadlenie.
+Only one display is in use. Choose Extend under Multiple Displays to arrange them.	Používa sa len jeden monitor. Ak chcete monitory usporiadať, zvoľte Rozšíriť v časti Viac monitorov.
+LuxAI adapts the length and detail to how complex your question is.	LuxAI prispôsobí dĺžku a mieru detailu zložitosti vašej otázky.
+Concise	Stručný
+Answers are as direct as possible, without repetition or filler.	Odpovede budú čo najpriamejšie, bez zbytočného opakovania a vaty.
+Detailed	Podrobný
+LuxAI adds more context, explanations, caveats and suitable examples.	LuxAI pridá viac súvislostí, vysvetlení, výhrad a vhodných príkladov.
+Technical	Technický
+Answers prefer precise terminology, assumptions and implementation details.	Odpovede uprednostnia presnú terminológiu, predpoklady a implementačné detaily.
+Friendly	Priateľský
+Answers are more approachable and friendly, but still accurate and professional.	Odpovede budú prístupnejšie a priateľskejšie, ale stále presné a profesionálne.
+Your public identifier for LuxAI and connected services. 3-32 lowercase letters, digits and . _ -	Verejný identifikátor vášho účtu LuxAI, odovzdáva sa aj prepojeným službám. 3–32 malých písmen, číslic a znakov . _ -
+Other sessions are signed out after the change; this computer stays signed in. If you have just signed in with an e-mail code, you can leave the current password empty.	Po zmene odhlásime ostatné relácie, tento počítač zostane prihlásený. Ak ste sa práve prihlásili kódom z e-mailu, súčasné heslo môžete nechať prázdne.
+New password again	Nové heslo znova
+Sessions and Devices	Relácie a zariadenia
+Changing the password…	Mením heslo…
+AI Answer Style	Štýl odpovedí AI
+Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Platí pre nové odpovede v chate LuxAI. Nemení zvolený model ani limit tokenov.
+Appearance on the Web	Vzhľad na webe
+Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Uloží sa do účtu LuxAI a použije sa na lux-ai.cz na všetkých vašich zariadeniach. Vzhľad LuxOS nastavíte v Nastaveniach › Vzhľad.
+Export Your Data	Export údajov
+Saves your profile, settings, AI usage and your LuxAI web chat history to a JSON file on this computer. The sign-in token is never included.	Uloží profil, nastavenia, spotrebu AI a históriu webového chatu LuxAI do súboru JSON v tomto počítači. Prihlasovací token v ňom nikdy nie je.
+Terms and Privacy	Podmienky a súkromie
+The LuxAI Terms of Use also describe which personal data LuxAI processes and why.	Podmienky používania LuxAI opisujú aj to, aké osobné údaje LuxAI spracúva a prečo.
+Delete Account	Zrušenie účtu
+Exporting…	Exportujem…
+Open on the Web	Otvoriť na webe
+Profile	Profil
+Password & Security	Heslo a zabezpečenie
+Preferences	Predvoľby
+Privacy & Data	Súkromie a údaje
+LuxAI does not offer changing the e-mail address yet. Write to LuxAI support if you need to change it.	LuxAI zatiaľ neumožňuje zmeniť e-mailovú adresu. Ak ju potrebujete zmeniť, napíšte podpore LuxAI.
+Contact Support	Napísať podpore
+The picture is stored on this computer (login screen, menu, LuxAI Account). The LuxAI website does not use profile pictures.	Fotka sa ukladá v tomto počítači (prihlasovacia obrazovka, ponuka, Účet LuxAI). Web LuxAI profilové fotky nepoužíva.
+The username is saved.	Používateľské meno je uložené.
+New password (at least %d characters)	Nové heslo (aspoň %d znakov)
+LuxAI cannot list your other devices and browsers yet. To sign them all out, change your password.	LuxAI zatiaľ nevie zobraziť vaše ostatné zariadenia a prehliadače. Všetky ich odhlásite zmenou hesla.
+The new passwords do not match.	Nové heslá sa nezhodujú.
+The password was changed and other sessions were signed out.	Heslo bolo zmenené a ostatné relácie boli odhlásené.
+The answer style is saved.	Štýl odpovedí je uložený.
+The appearance is saved.	Vzhľad je uložený.
+Export…	Exportovať…
+Read the Terms	Prečítať podmienky
+LuxAI deletes accounts on request sent to support (%s). Your account, chat history and settings will be removed and LuxAI, Lux Code and LSL IDE will stop working with it.	LuxAI ruší účty na žiadosť zaslanú podpore (%s). Účet, história chatu a nastavenia budú zmazané a LuxAI, Lux Code a LSL IDE s ním prestanú fungovať.
+Request Account Deletion…	Požiadať o zrušenie účtu…
+Delete LuxAI Account	Zrušiť účet LuxAI
+I understand that my LuxAI account and data will be deleted	Rozumiem, že môj účet LuxAI a údaje budú zmazané
+Write Deletion Request	Napísať žiadosť o zrušenie
+Light mode	Svetlý režim
+Exported to %s (web chats: %d).	Exportované do %s (webové chaty: %d).
+Exported to %s. The web chat history could not be included.	Exportované do %s. Históriu webového chatu sa nepodarilo pridať.
+Deleting the account cannot be undone.	Zrušenie účtu sa nedá vrátiť.
+Type your e-mail address to confirm:	Na potvrdenie napíšte svoju e-mailovú adresu:
+Your e-mail program opens with a prepared request to %s. The account is deleted after you send it.	Otvorí sa e-mailový program s pripravenou žiadosťou pre %s. Účet bude zrušený po jej odoslaní.
+Your e-mail program opened with the deletion request. Send it to finish.	Otvoril sa e-mailový program so žiadosťou o zrušenie. Dokončite ju odoslaním.
+smarter, can see images	múdrejší, vidí obrázky
+faster, larger limit	rýchlejší, väčší limit
+All chats, settings and the usage history of %s will be deleted. Export your data first if you want to keep it.	Všetky chaty, nastavenia a história spotreby účtu %s budú zmazané. Ak si ich chcete ponechať, najprv údaje exportujte.
+The limits reset on %s (in %d days).	Limity sa obnovia %s (zostáva dní: %d).
+Downloading chat %d of %d…	Sťahujem chat %d z %d…
+%s of %s tokens	%s z %s tokenov
+Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Použite 3–32 malých písmen, číslic alebo znakov . _ -; prvý znak musí byť písmeno alebo číslica.
+This username is already used by another account.	Toto používateľské meno už používa iný účet.
+The current password is not correct.	Súčasné heslo nie je správne.
+The new password must be different from the current one.	Nové heslo musí byť iné ako súčasné.
+This change is not available from LuxOS yet. Make it on the web.	Túto zmenu zatiaľ z LuxOS nemožno vykonať. Vykonajte ju na webe.
+The new password must have at least 12 characters.	Nové heslo musí mať aspoň 12 znakov.
+The change could not be saved (%s).	Zmenu sa nepodarilo uložiť (%s).
+# lux system - cely system v jednom souboru LSL (/etc/luxos/system.lsl)
+Reading the configuration took too long (endless loop?).	Čítanie konfigurácie trvalo príliš dlho (nekonečná slučka?).
+Edit it (sudo lux system edit), then: lux system diff and sudo lux system apply	Upravte ho (sudo lux system edit), potom: lux system diff a sudo lux system apply
+LSL is needed to read the configuration (lux install lsl).	Na čítanie konfigurácie je potrebné LSL (lux install lsl).
+The configuration must set config = { ... } (a dictionary).	Konfigurácia musí nastaviť config = { ... } (slovník).
+Hint: items of a list [ ] are separated by commas, without a comma after the last one.	Rada: položky zoznamu [ ] sa oddeľujú čiarkami, za poslednou položkou čiarka nie je.
+No user would be an administrator (group wheel). Add "wheel" to the groups of one user.	Žiadny používateľ by nebol správcom (skupina wheel). Pridajte „wheel“ do skupín jedného používateľa.
+Kernel parameters can be read only with administrator rights (lux system diff asks for them).	Parametre jadra možno prečítať len s právami správcu (lux system diff si o ne povie).
+LuxOS Care is not installed (lux install luxos-care).	LuxOS Care nie je nainštalovaný (lux install luxos-care).
+The system already matches the configuration. Nothing to do.	Systém už zodpovedá konfigurácii. Nie je čo robiť.
+LuxOS - configuration of the whole system in one file (LSL)	LuxOS – konfigurácia celého systému v jednom súbore (LSL)
+Check: lux system check   ·   What would change: lux system diff	Kontrola: lux system check   ·   Čo by sa zmenilo: lux system diff
+Apply: sudo lux system apply (a snapshot is taken first, undo with: lux rollback)	Použiť: sudo lux system apply (najprv sa urobí snímka, vrátiť: lux rollback)
+A setting you delete is no longer managed (it stays as it is). Help: man luxos-system	Zmazané nastavenie sa prestane spravovať (zostane, ako je). Pomocník: man luxos-system
+Computer name in the network	Názov počítača v sieti
+Packages from the LuxOS and Arch Linux repositories (lux search NAME)	Balíky z repozitárov LuxOS a Arch Linuxu (lux search NÁZOV)
+Deleting a line removes the package at the next apply.	Zmazaný riadok balík pri ďalšom apply odstráni.
+True = also remove packages and apps that are not listed here (careful)	True = odstrániť aj balíky a aplikácie, ktoré tu nie sú (opatrne)
+Services started at boot (a removed line turns the service off at the next apply)	Služby spúšťané pri štarte (zmazaný riadok službu pri ďalšom apply vypne)
+Extra groups	Ďalšie skupiny
+Users (passwords never go here; "wheel" = administrator).	Používatelia (heslá sem nikdy nepatria; „wheel“ = správca).
+Optional "password_hash": output of 'openssl passwd -6'. Users are never deleted.	Voliteľne „password_hash“: výstup 'openssl passwd -6'. Používatelia sa nikdy nemažú.
+LuxOS Care: "carefree" = automatic updates, "classic" = only notify	LuxOS Care: „carefree“ = automatické aktualizácie, „classic“ = len upozorniť
+Firewall (ufw): allowed incoming ports, e.g. ["22/tcp"]	Firewall (ufw): povolené prichádzajúce porty, napr. ["22/tcp"]
+This needs administrator rights (run it through lux system ...).	Na to sú potrebné práva správcu (spustite cez lux system ...).
+Written %s from this computer.	Zapísané %s z tohto počítača.
+The configuration %s is valid.	Konfigurácia %s je v poriadku.
+Done: %d changes.	Hotovo: %d zmien.
+Restart the computer to use the new kernel parameters.	Reštartujte počítač, aby sa použili nové parametre jadra.
+The configuration file %s does not exist. Create it from this computer with: sudo lux system init	Konfiguračný súbor %s neexistuje. Vytvorte ho z tohto počítača: sudo lux system init
+Hint: the configuration may only use 'load config'; it cannot run programs or read files.	Rada: konfigurácia smie použiť len 'load config'; nemôže spúšťať programy ani čítať súbory.
+computer name: %s → %s	názov počítača: %s → %s
+time zone: %s → %s	časové pásmo: %s → %s
+language (locale): %s → %s	jazyk (locale): %s → %s
+Group %s does not exist yet; it is created if no package creates it.	Skupina %s zatiaľ neexistuje; vytvorí sa, ak ju nevytvorí balík.
+The firewall (ufw) is not installed; add "ufw" to packages.	Firewall (ufw) nie je nainštalovaný; pridajte „ufw“ do packages.
+turn on the firewall	zapnúť firewall
+turn off the firewall	vypnúť firewall
+Kernel parameters: no LuxOS boot entry found (systemd-boot or GRUB).	Parametre jadra: nenašla sa položka LuxOS v zavádzači (systemd-boot ani GRUB).
+(after a restart)	(po reštarte)
+Generated by 'lux system show' on %s from this computer.	Vytvoril 'lux system show' %s z tohto počítača.
+Time zone (list: timedatectl list-timezones)	Časové pásmo (zoznam: timedatectl list-timezones)
+Language and formats (e.g. "cs_CZ.UTF-8", "en_US.UTF-8")	Jazyk a formáty (napr. "sk_SK.UTF-8", "en_US.UTF-8")
+Keyboard layouts (the first is the default, at most 4) and how to switch them	Rozloženia klávesnice (prvé je predvolené, najviac 4) a ako ich prepínať
+Apps from Flathub (app ID, e.g. "org.mozilla.firefox")	Aplikácie z Flathubu (ID aplikácie, napr. "org.mozilla.firefox")
+Lux Guard: protection against harmful downloads, hourly snapshots of /home	Lux Guard: ochrana pred škodlivými stiahnutými súbormi, hodinové snímky /home
+Kernel parameters: run 'sudo lux system show' to include them	Parametre jadra: spustite 'sudo lux system show', aby sa zahrnuli
+%s already exists. Show the differences with: lux system diff (or init --force to overwrite it).	%s už existuje. Rozdiely ukáže: lux system diff (alebo init --force súbor prepíše).
+The previous file was kept as %s	Predchádzajúci súbor zostal ako %s
+Taking a system snapshot first	Najprv sa robí snímka systému
+%s failed (exit code %d)	%s zlyhal (návratový kód %d)
+Hint: the configuration cannot run programs, read files or use the network.	Rada: konfigurácia nemôže spúšťať programy, čítať súbory ani používať sieť.
+(did you mean "%s"?)	(nemysleli ste "%s"?)
+unknown setting "%s"	neznáme nastavenie "%s"
+must be %s	musí byť %s
+"%s" is not a valid %s	"%s" nie je platný údaj: %s
+unknown time zone "%s" (e.g. "Europe/Prague")	neznáme časové pásmo "%s" (napr. "Europe/Bratislava")
+unknown language setting "%s" (e.g. "cs_CZ.UTF-8")	neznáme nastavenie jazyka "%s" (napr. "sk_SK.UTF-8")
+at least one layout is needed (e.g. ["us", "cz"])	je potrebné aspoň jedno rozloženie (napr. ["us", "sk"])
+Cannot read the installed packages: %s	Nemožno prečítať nainštalované balíky: %s
+The package lists could not be checked; run lux update if installing fails.	Zoznamy balíkov sa nepodarilo skontrolovať; ak inštalácia zlyhá, spustite lux update.
+install: %s	nainštalovať: %s
+keep as wanted (now only a dependency): %s	ponechať ako želané (teraz len závislosť): %s
+remove: %s	odstrániť: %s
+keyboard layouts: %s → %s	rozloženie klávesnice: %s → %s
+create group %s	vytvoriť skupinu %s
+turn on %s	zapnúť %s
+turn off %s	vypnúť %s
+create user %s	vytvoriť používateľa %s
+Another lux system apply is running.	Už beží iné lux system apply.
+Kernel parameters (disk and encryption parameters are not managed here)	Parametre jadra (parametre disku a šifrovania sa tu nespravujú)
+Managed: %s	Spravuje sa: %s
+Nothing was changed. Confirm with -y when running without a terminal.	Nič sa nezmenilo. Bez terminálu potvrďte voľbou -y.
+Apply these changes?	Vykonať tieto zmeny?
+Cancelled. Nothing was changed.	Zrušené. Nič sa nezmenilo.
+Cannot read the configuration: %s	Konfiguráciu nemožno prečítať: %s
+Error in the configuration %s:	Chyba v konfigurácii %s:
+computer name	názov počítača
+at most 4 layouts	najviac 4 rozloženia
+%s is both in enable and disable	%s je v enable aj v disable
+%s is set in "guard"; remove it from services	%s je nastavená v „guard“; odstráňte ju zo services
+%s is set in "firewall"; remove it from services	%s je nastavená vo „firewall“; odstráňte ju zo services
+Cannot read the services: %s	Nemožno prečítať služby: %s
+Kept, LuxOS needs them: %s	Ponechané, LuxOS ich potrebuje: %s
+%d installed packages are not in the file; they stay ("remove_unlisted": True would remove them).	%d nainštalovaných balíkov v súbore nie je; zostanú („remove_unlisted“: True by ich odstránilo).
+%d installed Flathub apps are not in the file; they stay.	%d nainštalovaných aplikácií z Flathubu v súbore nie je; zostanú.
+Unknown service %s (no such unit on this computer).	Neznáma služba %s (na tomto počítači taká jednotka nie je).
+Lux Guard is not installed (lux install luxos-guard).	Lux Guard nie je nainštalovaný (lux install luxos-guard).
+User %s has no password yet; set it with: sudo passwd %s	Používateľ %s zatiaľ nemá heslo; nastavte ho: sudo passwd %s
+users.%s: this is a system account, it cannot be managed here.	users.%s: to je systémový účet, tu ho nemožno spravovať.
+%s: set password (from password_hash)	%s: nastaviť heslo (z password_hash)
+allow incoming %s	povoliť prichádzajúce %s
+stop allowing incoming %s	prestať povoľovať prichádzajúce %s
+The snapshot could not be taken: %s	Snímku sa nepodarilo urobiť: %s
+Nothing was changed. To apply without a snapshot use --no-snapshot.	Nič sa nezmenilo. Bez snímky použite --no-snapshot.
+Continue without a snapshot (no way back with lux rollback)?	Pokračovať bez snímky (bez návratu cez lux rollback)?
+%d of %d changes were made.	Vykonaných %d z %d zmien.
+Snapshot before the change: %s (undo: lux rollback %s)	Snímka pred zmenou: %s (vrátiť: lux rollback %s)
+%s is needed by LuxOS and cannot be turned off here	%s potrebuje LuxOS a tu ju nemožno vypnúť
+must not contain ':' or control characters	nesmie obsahovať ':' ani riadiace znaky
+must be between 1000 and 59999	musí byť medzi 1000 a 59999
+this is not a password hash (it must start with $y$, $6$ ...; create it with: openssl passwd -6)	toto nie je odtlačok hesla (musí začínať $y$, $6$ ...; vytvoríte ho: openssl passwd -6)
+must be "carefree" or "classic"	musí byť "carefree" alebo "classic"
+%s is set by the installer (disk, encryption) and cannot be changed here	%s nastavuje inštalátor (disk, šifrovanie) a tu ho nemožno meniť
+Check the names with: lux search NAME	Názvy overíte: lux search NÁZOV
+%s: full name → %s	%s: celé meno → %s
+%s: shell %s → %s	%s: shell %s → %s
+users.%s.uid: the user already exists with UID %d; changing it is not supported.	users.%s.uid: používateľ už existuje s UID %d; zmena nie je podporovaná.
+service name	názov služby
+user name	používateľské meno
+never write passwords into the file; use password_hash (from: openssl passwd -6) or set the password with: sudo passwd %s	heslá do súboru nikdy nepíšte; použite password_hash (z: openssl passwd -6) alebo heslo nastavte: sudo passwd %s
+"%s" is not in /etc/shells	"%s" nie je v /etc/shells
+%s: add to groups %s	%s: pridať do skupín %s
+%s: remove from groups %s	%s: odstrániť zo skupín %s
+Back to the state before: lux rollback %s	Späť do stavu predtým: lux rollback %s
+must be between 2 and 50	musí byť medzi 2 a 50
+These packages are not in the repositories: %s	Tieto balíky nie sú v repozitároch: %s
+Unknown option %s	Neznáma voľba %s
+port (e.g. "22/tcp")	port (napr. "22/tcp")
+Too many arguments	Príliš veľa argumentov
+Packages	Balíky
+Flathub apps	Aplikácie z Flathubu
+Users and groups	Používatelia a skupiny
+Services	Služby
+LuxOS Care	LuxOS Care
+Lux Guard	Lux Guard
+Firewall	Firewall
+Kernel parameters	Parametre jadra
+a text	text
+a list of texts	zoznam textov
+a dictionary { }	slovník { }
+True or False	True alebo False
+a number	číslo
+package name	názov balíka
+Flathub app ID	ID aplikácie Flathubu
+group name	názov skupiny
+keyboard layout	rozloženie klávesnice
+keyboard option	voľba klávesnice
+kernel parameter	parameter jadra
+%s does not exist yet. Create it from this computer with: lux system init	%s zatiaľ neexistuje. Vytvorte ho z tohto počítača: lux system init
+Show the changes with: lux system diff	Zmeny ukáže: lux system diff
+print a configuration file made from this computer	vypísať konfiguračný súbor podľa tohto počítača
+write /etc/luxos/system.lsl from this computer	zapísať /etc/luxos/system.lsl podľa tohto počítača
+edit /etc/luxos/system.lsl and check it	upraviť /etc/luxos/system.lsl a skontrolovať ho
+check the configuration without changing anything	skontrolovať konfiguráciu bez akejkoľvek zmeny
+show what apply would change	ukázať, čo by apply zmenilo
+take a snapshot, show the changes, confirm and apply	urobiť snímku, ukázať zmeny, potvrdiť a vykonať
+Undo the last apply: lux rollback · Help: man luxos-system	Vrátiť posledné apply: lux rollback · Pomocník: man luxos-system
+whole system in one file /etc/luxos/system.lsl (lux system help)	celý systém v jednom súbore /etc/luxos/system.lsl (lux system help)
+LuxOS is running from a snapshot, changes would be lost after a restart. To keep this version, run: lux rollback	LuxOS beží zo snímky, zmeny by sa po reštarte stratili. Na ponechanie tejto verzie spustite: lux rollback
+# LuxDrop - soubory jineho pocitace (Pripojit k pocitaci, sdilene slozky)
+Shared folders	Zdieľané priečinky
+Share folders	Zdieľať priečinky
+Other LuxOS computers can open these folders after you allow it. Read-only unless you also allow changes.	Iné počítače LuxOS môžu tieto priečinky otvoriť, keď im to povolíte. Len na čítanie, ak nepovolíte aj zmeny.
+Add folder…	Pridať priečinok…
+Connect to Computer…	Pripojiť k počítaču…
+Connect to Computer	Pripojiť k počítaču
+Computers with access	Počítače s prístupom
+Computers with access:	Počítače s prístupom:
+Share your whole home folder?	Zdieľať celý domovský priečinok?
+Hidden files and folders (settings, keys, passwords) are never shared. Each computer still needs your permission.	Skryté súbory a priečinky (nastavenia, kľúče, heslá) sa nikdy nezdieľajú. Každý počítač stále potrebuje vaše povolenie.
+Only folders in your home folder or on external drives can be shared, not hidden folders.	Zdieľať sa dajú len priečinky v domovskom priečinku alebo na externých diskoch, nie skryté priečinky.
+No shared folders.	Žiadne zdieľané priečinky.
+No computers yet. Each new computer must be allowed first.	Zatiaľ žiadne počítače. Každý nový počítač musíte najprv povoliť.
+Can change files	Môže meniť súbory
+can change files	môže meniť súbory
+Read-only	Len na čítanie
+read-only	len na čítanie
+Read-only.	Len na čítanie.
+Share	Zdieľať
+Deny	Odmietnuť
+Allow once	Povoliť raz
+Always allow	Vždy povoliť
+Access to shared folders	Prístup k zdieľaným priečinkom
+LuxDrop: access to shared folders	LuxDrop: prístup k zdieľaným priečinkom
+“%s” wants to access your shared folders	„%s“ chce prístup k vašim zdieľaným priečinkom
+“%s” wants to access and change your shared folders	„%s“ chce prístup k vašim zdieľaným priečinkom a meniť ich
+Allow only if the other computer shows the same code.	Povoľte, len ak druhý počítač ukazuje rovnaký kód.
+Also allow changes (copy in, rename and delete files)	Povoliť aj zmeny (kopírovanie dovnútra, premenovanie a mazanie súborov)
+Also allow changes (copy in, rename and delete files)? [y/N]: 	Povoliť aj zmeny (kopírovanie dovnútra, premenovanie a mazanie súborov)? [y/N]: 
+Read-only: the other computer can open and copy your shared files, but cannot change them.	Len na čítanie: druhý počítač môže vaše zdieľané súbory otvárať a kopírovať, ale nemôže ich meniť.
+Allow? [o]nce / [a]lways / [N]o: 	Povoliť? [o] raz / [a] vždy / [N] nie: 
+The other computer cancelled the request.	Druhý počítač žiadosť zrušil.
+Sharing is turned off. Turn it on with: luxdrop share on	Zdieľanie je vypnuté. Zapnete ho príkazom: luxdrop share on
+sftp-server (openssh) is not installed	sftp-server (openssh) nie je nainštalovaný
+Sharing as "%s" (ID %s) on port %d: %s	Zdieľa sa ako „%s“ (ID %s) na porte %d: %s
+Sharing is off.	Zdieľanie je vypnuté.
+Sharing is on: %s	Zdieľanie je zapnuté: %s
+Sharing: %s	Zdieľanie: %s
+Shared: %s	Zdieľané: %s
+Removed %d folder(s)	Odobraté priečinky: %d
+Changed %d device(s)	Zmenené zariadenia: %d
+None (every connection is asked first).	Žiadne (na každé spojenie sa najprv opýta).
+Share your whole home folder? Hidden files and folders (settings, keys, passwords) are never shared.	Zdieľať celý domovský priečinok? Skryté súbory a priečinky (nastavenia, kľúče, heslá) sa nikdy nezdieľajú.
+Share the home folder? [y/N]: 	Zdieľať domovský priečinok? [y/N]: 
+Computer '%s' not found on the network. Use its address: luxdrop connect HOST	Počítač „%s“ sa v sieti nenašiel. Použite jeho adresu: luxdrop connect HOST
+Connected to %s (%s): %s	Pripojené k %s (%s): %s
+Connected to %s	Pripojené k %s
+Disconnected from %s	Odpojené od %s
+Disconnected %d computer(s)	Odpojené počítače: %d
+Not connected to any computer.	Nie ste pripojení k žiadnemu počítaču.
+Cannot connect: %s (%s)	Nedá sa pripojiť: %s (%s)
+Cannot connect: %s	Nedá sa pripojiť: %s
+Cannot connect to %s: %s	Nedá sa pripojiť k %s: %s
+share folders with other LuxOS computers	zdieľať priečinky s inými počítačmi LuxOS
+folder (add/remove) or device ID/name (forget/allow-write/read-only)	priečinok (add/remove) alebo ID či názov zariadenia (forget/allow-write/read-only)
+do not ask before sharing the home folder	nepýtať sa pred zdieľaním domovského priečinka
+open the shared folders of another LuxOS computer in Files	otvoriť zdieľané priečinky iného počítača LuxOS v Súboroch
+computer name, ID, HOST[:PORT] or NAME@HOST[:PORT]; without it a window opens	názov počítača, ID, HOST[:PORT] alebo NÁZOV@HOST[:PORT]; bez neho sa otvorí okno
+ask for permission to change files	požiadať o povolenie meniť súbory
+Ask for permission to change files	Požiadať o povolenie meniť súbory
+do not open a Files window	neotvárať okno Súborov
+disconnect from another computer	odpojiť sa od iného počítača
+list connected computers	vypísať pripojené počítače
+Waiting for “%s” to allow access…	Čaká sa, kým „%s“ povolí prístup…
+The other computer must share folders (LuxDrop › Settings › Share folders) and allow your access.	Druhý počítač musí zdieľať priečinky (LuxDrop › Nastavenia › Zdieľať priečinky) a povoliť vám prístup.
+Computers nearby	Počítače v okolí
+Address, e.g. 192.168.1.20	Adresa, napr. 192.168.1.20
+Cancelled: the codes were not confirmed.	Zrušené: kódy neboli potvrdené.
+Open the files of another LuxOS computer next to yours	Otvorte súbory iného počítača LuxOS vedľa svojich
+Looking for computers… On the other computer turn on LuxDrop › Settings › Share folders.	Hľadajú sa počítače… Na druhom počítači zapnite LuxDrop › Nastavenia › Zdieľať priečinky.
+Opening the shared folders…	Otvárajú sa zdieľané priečinky…
+The files of “%s” are in the sidebar of Files.	Súbory počítača „%s“ nájdete v bočnom paneli Súborov.
+“%s” denied access.	„%s“ prístup odmietol.
+“%s” did not answer in time.	„%s“ neodpovedal včas.
+“%s” is busy. Try again later.	„%s“ je zaneprázdnený. Skúste to neskôr.
+“%s” does not share any folders.	„%s“ nezdieľa žiadne priečinky.
+“%s” presented a different key than expected. Someone may be impersonating it. If it was reinstalled, remove it from Trusted devices and try again.	„%s“ predložil iný kľúč, než sa čakalo. Niekto sa zaň možno vydáva. Ak bol preinštalovaný, odoberte ho z Dôveryhodných zariadení a skúste to znova.
+Enter the address of the other computer.	Zadajte adresu druhého počítača.
+Continue only if “%s” shows the same code.	Pokračujte, len ak „%s“ ukazuje rovnaký kód.
+The connection was closed.	Spojenie bolo ukončené.
+Search applications…	Hľadať aplikácie…
+Lock Screen	Zamknúť obrazovku
+Power Off	Vypnúť
+# Terminal LuxOS (luxos-terminal)
+New Tab	Nová karta
+New Window	Nové okno
+Close Tab	Zavrieť kartu
+Select All	Vybrať všetko
+Find…	Nájsť…
+Find	Nájsť
+Find Previous	Nájsť predchádzajúce
+Find Next	Nájsť ďalšie
+Open Link	Otvoriť odkaz
+Copy Link Address	Kopírovať adresu odkazu
+Close this tab?	Zavrieť túto kartu?
+Close this window?	Zavrieť toto okno?
+A process is still running in this tab: %s	V tejto karte ešte beží proces: %s
+A process is still running in this window: %s	V tomto okne ešte beží proces: %s
+Processes are still running in this window.	V tomto okne ešte bežia procesy.
+Process completed	Proces skončil
+No graphical session of this user is running.	Na tomto účte nebeží žiadna grafická relácia.
+Collecting information about the frozen desktop…	Zbieram informácie o zamrznutej ploche…
+Report saved:	Hlásenie uložené:
+The window manager and the panel were restarted. Open apps keep running.	Správca okien a lišta boli reštartované. Otvorené aplikácie bežia ďalej.
+The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	Grafický server neodpovedá. Uložte prácu v iných reláciách a reštartujte počítač: sudo reboot
+Back to the desktop: Ctrl+Alt+F1 (or F7).	Späť na plochu: Ctrl+Alt+F1 (alebo F7).
