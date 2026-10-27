@@ -3469,3 +3469,410 @@ Report saved:	Raport zapisany:
 The window manager and the panel were restarted. Open apps keep running.	Menedżer okien i panel zostały uruchomione ponownie. Otwarte aplikacje działają dalej.
 The display server is not responding. Save your work in other sessions and restart the computer: sudo reboot	Serwer graficzny nie odpowiada. Zapisz pracę w innych sesjach i uruchom komputer ponownie: sudo reboot
 Back to the desktop: Ctrl+Alt+F1 (or F7).	Powrót do pulpitu: Ctrl+Alt+F1 (lub F7).
+%d h	%d godz.
+About Map Data	O danych mapy
+Add to Favorites	Dodaj do ulubionych
+Allow Maps to use your location?	Zezwolić Mapom na używanie Twojej lokalizacji?
+Allow My Location	Zezwól na moją lokalizację
+Arrive at your destination	Jesteś u celu
+Bike	Rower
+Car	Samochód
+Choose Destination	Wybierz cel
+Choose Start	Wybierz start
+Continue straight	Jedź prosto
+Coordinates copied.	Skopiowano współrzędne.
+Copy Coordinates	Kopiuj współrzędne
+Copy Location Link	Kopiuj link do miejsca
+Depart	Ruszaj
+Destination is on the left	Cel znajduje się po lewej
+Destination is on the right	Cel znajduje się po prawej
+Directions	Trasa
+Directions from Here	Trasa stąd
+Directions to Here	Trasa do tego miejsca
+Enter the roundabout	Wjedź na rondo
+Enter the roundabout and take exit %s	Na rondzie zjedź %s. zjazdem
+Favorites	Ulubione
+Finding route…	Wyznaczanie trasy…
+Go straight	Kieruj się prosto
+Keep left	Trzymaj się lewej
+Keep right	Trzymaj się prawej
+Location link copied.	Skopiowano link do miejsca.
+Make a U-turn	Zawróć
+Map Appearance	Wygląd mapy
+Maps	Mapy
+Maps uses the system location service (GeoClue) when it is available, otherwise it finds your approximate location from your internet address with the ipinfo.io service (your address is sent to that service). Maps asks only once; you can turn it off in the menu.	Mapy używają systemowej usługi lokalizacji (GeoClue), jeśli jest dostępna, w przeciwnym razie ustalają przybliżoną lokalizację na podstawie adresu internetowego za pomocą usługi ipinfo.io (adres zostanie wysłany do tej usługi). Mapy zapytają tylko raz; można to wyłączyć w menu.
+Merge	Włącz się do ruchu
+My Location	Moja lokalizacja
+No places found.	Nie znaleziono miejsc.
+No route found between these places.	Nie znaleziono trasy między tymi miejscami.
+Offline – showing saved map	Offline – wyświetlanie zapisanej mapy
+Open in OpenStreetMap	Otwórz w OpenStreetMap
+Remove from Favorites	Usuń z ulubionych
+Report a Map Issue	Zgłoś błąd mapy
+Results	Wyniki
+Routes: FOSSGIS routing server (OSRM), data © OpenStreetMap contributors	Trasy: serwer wyznaczania tras FOSSGIS (OSRM), dane © współtwórcy OpenStreetMap
+Saved	Zapisano
+Search for a place and save it with the star. Right-click the map for more.	Wyszukaj miejsce i zapisz je gwiazdką. Więcej opcji pod prawym przyciskiem myszy na mapie.
+Search for a place or address	Szukaj miejsca lub adresu
+Show My Location	Pokaż moją lokalizację
+Show Sidebar	Pokaż panel boczny
+Swap Start and Destination	Zamień start i cel
+Take the exit	Zjedź z drogi
+Take the ramp	Wjedź na drogę
+The route could not be loaded. Check your internet connection.	Nie udało się wczytać trasy. Sprawdź połączenie z internetem.
+Turn left	Skręć w lewo
+Turn right	Skręć w prawo
+Turn sharp left	Skręć ostro w lewo
+Turn sharp right	Skręć ostro w prawo
+Turn slightly left	Skręć lekko w lewo
+Turn slightly right	Skręć lekko w prawo
+Walk	Pieszo
+What's Here?	Co tu jest?
+Your location could not be found.	Nie udało się ustalić Twojej lokalizacji.
+Zoom In	Powiększ
+Zoom Out	Pomniejsz
+© OpenStreetMap contributors	© współtwórcy OpenStreetMap
+System protection	Ochrona systemu
+System protection: On	Ochrona systemu: włączona
+System protection: On (system files are open for an update)	Ochrona systemu: włączona (pliki systemowe są otwarte do aktualizacji)
+System protection: On after the next restart	Ochrona systemu: włączy się po następnym ponownym uruchomieniu
+System protection: Off	Ochrona systemu: wyłączona
+System files verified on %s	Pliki systemowe sprawdzone %s
+%d system files were changed or are missing	Zmienione lub brakujące pliki systemowe: %d
+System files were not verified yet.	Pliki systemowe nie zostały jeszcze sprawdzone.
+Protected system files could not be opened for the update.	Nie udało się otworzyć chronionych plików systemowych do aktualizacji.
+System files become read-only after the current update or the next restart.	Pliki systemowe staną się tylko do odczytu po bieżącej aktualizacji lub po ponownym uruchomieniu.
+System files could not be protected: %s	Nie udało się chronić plików systemowych: %s
+System files could not be made read-only (a program is writing to /usr?).	Nie udało się ustawić plików systemowych tylko do odczytu (czy jakiś program zapisuje do /usr?).
+changed	zmieniony
+missing	brak
+replaced	zastąpiony
+link changed	zmieniony link
+permissions changed	zmienione uprawnienia
+No modified system files - nothing to repair.	Brak zmienionych plików systemowych – nie ma czego naprawiać.
+Reinstalling %s	Ponowna instalacja %s
+Repaired: %s	Naprawiono: %s
+Could not be repaired: %s	Nie udało się naprawić: %s
+Not from the repositories (cannot be reinstalled): %s	Spoza repozytoriów (nie można zainstalować ponownie): %s
+Not due yet.	Jeszcze nie pora.
+Weekly verification is turned off (VERIFY=no).	Cotygodniowe sprawdzanie jest wyłączone (VERIFY=no).
+Postponed: waiting for the charger.	Odłożono: czekam na ładowarkę.
+Stopped: running on battery.	Zatrzymano: zasilanie z baterii.
+Another verification is running.	Trwa już inne sprawdzanie.
+Checked %d files of %d packages.	Sprawdzono %d plików z %d pakietów.
+Repair: luxos-care verify --repair (reinstalls %s)	Naprawa: luxos-care verify --repair (ponownie zainstaluje %s)
+No modified system files.	Brak zmienionych plików systemowych.
+Repaired system files	Naprawiono pliki systemowe
+System files could not be repaired	Nie udało się naprawić plików systemowych
+Verify Now	Sprawdź teraz
+System files are open for an update right now.	Pliki systemowe są właśnie otwarte do aktualizacji.
+System files (/usr) are read-only. Only updates and app installations can change them.	Pliki systemowe (/usr) są tylko do odczytu. Mogą je zmieniać tylko aktualizacje i instalacje aplikacji.
+Turn On	Włącz
+When it is on, programs cannot change system files outside of updates.	Gdy jest włączona, programy nie mogą zmieniać plików systemowych poza aktualizacjami.
+Verifying system files… %d %%	Sprawdzanie plików systemowych… %d %%
+LuxOS checks them once a week while the computer is charging.	LuxOS sprawdza je raz w tygodniu podczas ładowania komputera.
+Repair	Napraw
+Verified %s	Sprawdzono %s
+Repair reinstalls: %s	Naprawa zainstaluje ponownie: %s
+System files were changed	Pliki systemowe zostały zmienione
+%d system files were changed or are missing. LuxOS can repair them by reinstalling the affected packages.	Zmienione lub brakujące pliki systemowe: %d. LuxOS może je naprawić, instalując ponownie te pakiety.
+Invalid PROTECT (use 0 or 1)	Nieprawidłowe PROTECT (użyj 0 lub 1)
+# Mapy: MHD (Transitous), odjezdy, mista v okoli
+Transit	Komunikacja
+Public transport	Transport publiczny
+Leave Now	Wyjazd teraz
+Depart At	Wyjazd o
+Arrive By	Przyjazd do
+HH:MM	GG:MM
+Time today, e.g. 17:30 (press Enter)	Godzina dzisiaj, np. 17:30 (naciśnij Enter)
+Enter the time as HH:MM.	Wpisz godzinę w formacie GG:MM.
+Connection details	Szczegóły połączenia
+Data sources	Źródła danych
+Public transport: Transitous (MOTIS) with open timetable data, map data © OpenStreetMap contributors.	Transport publiczny: Transitous (MOTIS) z otwartymi danymi rozkładów jazdy, dane mapy © współtwórcy OpenStreetMap.
+No public transport connection found for this time.	Nie znaleziono połączenia transportem publicznym na ten czas.
+The public transport service is busy. Try again in a moment.	Usługa transportu publicznego jest przeciążona. Spróbuj ponownie za chwilę.
+The connections could not be loaded. Check your internet connection.	Nie udało się wczytać połączeń. Sprawdź połączenie z internetem.
+Direct	Bez przesiadek
+1 transfer	1 przesiadka
+%d transfers	Przesiadki: %d
+from %s at %s	z %s o %s
+Platform %s	Peron %s
+(changed from %s)	(zmiana z %s)
+1 stop	1 przystanek
+%d stops	Przystanki: %d
+Show departures from %s	Pokaż odjazdy z przystanku %s
+to %s	do %s
+Departures	Odjazdy
+Arrivals	Przyjazdy
+Departures from this stop	Odjazdy z tego przystanku
+Departures Nearby	Odjazdy w pobliżu
+Stops near this point	Przystanki w pobliżu tego punktu
+Departures could not be loaded. Check your internet connection.	Nie udało się wczytać odjazdów. Sprawdź połączenie z internetem.
+No departures found.	Brak odjazdów.
+No arrivals found.	Brak przyjazdów.
+Updated %s	Zaktualizowano %s
+Timetable data: Transitous and open-data providers	Dane rozkładów: Transitous i dostawcy otwartych danych
+On time	Punktualnie
+from %s	z %s
+Nearby	W pobliżu
+Find places near this place	Znajdź miejsca w pobliżu
+Nothing found nearby.	Nic nie znaleziono w pobliżu.
+The map data service (Overpass) is busy. Try again in a moment.	Usługa danych mapy (Overpass) jest przeciążona. Spróbuj ponownie za chwilę.
+Platforms: %s	Perony: %s
+Opening hours: %s	Godziny otwarcia: %s
+Phone: %s	Telefon: %s
+Website: %s	Strona: %s
+Restaurants	Restauracje
+Cafés	Kawiarnie
+Groceries	Sklepy spożywcze
+Fuel	Stacje paliw
+Charging Stations	Stacje ładowania
+Parking	Parkingi
+Pharmacies	Apteki
+Hospitals and Doctors	Szpitale i lekarze
+Hotels	Hotele
+Attractions	Atrakcje
+Public Transport Stops	Przystanki komunikacji
+Toilets	Toalety
+Playgrounds	Place zabaw
+Bus	Autobus
+Tram	Tramwaj
+Metro	Metro
+Train	Pociąg
+Coach	Autokar
+Trolleybus	Trolejbus
+Ferry	Prom
+Plane	Samolot
+Funicular	Kolej linowo-terenowa
+Cable car	Kolej gondolowa
+On-demand	Na żądanie
+Shared bike	Rower miejski
+"%s" is not a printer address (smb://server/printer).	„%s” nie jest adresem drukarki (smb://server/printer).
+"%s" is not a shared folder address (smb://server/folder).	„%s” nie jest adresem folderu współdzielonego (smb://server/folder).
+"%s" is not a valid domain name (e.g. firma.local).	„%s” nie jest prawidłową nazwą domeny (np. firma.local).
+"%s" is not a valid group name.	„%s” nie jest prawidłową nazwą grupy.
+"%s" is not a valid user name.	„%s” nie jest prawidłową nazwą użytkownika.
+"policy" belongs only to organization policies in %s	„policy” należy wyłącznie do zasad organizacji w %s
+%d controllers	Kontrolery: %d
+%s could not be restored; check it.	Nie udało się przywrócić %s; sprawdź to.
+%s more days (of %d)	jeszcze %s dni (z %d)
+%s: set by the organization %s, it cannot be changed here	%s: ustawione przez organizację %s, nie można tego tu zmienić
+%s: the policies %s and %s set different values	%s: zasady %s i %s ustawiają różne wartości
+(%d more days)	(jeszcze %d dni)
+(at most %d days offline)	(maksymalnie %d dni offline)
+1 controller	1 kontroler
+A computer of a company or school can join its Windows domain (Active Directory): people then sign in with their work account.	Komputer firmy lub szkoły może dołączyć do jej domeny Windows (Active Directory): użytkownicy logują się wtedy kontem służbowym.
+A computer with this name already exists in the domain.	Komputer o tej nazwie już istnieje w domenie.
+A personal computer with local accounts.	Komputer osobisty z kontami lokalnymi.
+Add a group	Dodaj grupę
+Administrator	Administrator
+Administrator rights	Uprawnienia administratora
+Administrator rights cannot last longer offline than the sign-in.	Uprawnienia administratora nie mogą obowiązywać offline dłużej niż logowanie.
+Administrators	Administratorzy
+Administrators from the domain: %s	Administratorzy z domeny: %s
+Administrators of this computer	Administratorzy tego komputera
+Advanced	Zaawansowane
+Also remove the computer account from the domain (needs a domain administrator)	Usuń też konto komputera z domeny (wymaga administratora domeny)
+An account that may add computers to the domain.	Konto, które może dodawać komputery do domeny.
+An organization (Active Directory domain)	Do organizacji (domena Active Directory)
+An organization (Windows domain)	Do organizacji (domena Windows)
+Apply	Zastosuj
+Authorization was cancelled. Nothing was changed.	Autoryzacja została anulowana. Nic nie zostało zmienione.
+Computer name in the domain	Nazwa komputera w domenie
+Connect this computer to the Windows domain (Active Directory) of your company or school. Then people sign in with their organization account, get shared folders and printers without another password, and IT can manage the computer.	Połącz ten komputer z domeną Windows (Active Directory) swojej firmy lub szkoły. Użytkownicy logują się wtedy kontem organizacji, otrzymują foldery współdzielone i drukarki bez kolejnego hasła, a dział IT może zarządzać komputerem.
+Controllers	Kontrolery
+Creating the computer account in the domain…	Tworzenie konta komputera w domenie…
+Current Password	Obecne hasło
+DOMAIN needs DOMAIN_PASSWORD	DOMAIN wymaga DOMAIN_PASSWORD
+DOMAIN needs DOMAIN_USER (a domain administrator)	DOMAIN wymaga DOMAIN_USER (administratora domeny)
+Domain	Domena
+Domain (e.g. firma.local)	Domena (np. firma.local)
+Domain accounts will no longer sign in here. Their home folders and personal files stay.	Konta domenowe nie będą się już tu logować. Ich foldery domowe i pliki osobiste pozostaną.
+Domain administrator	Administrator domeny
+Domain administrator (allowed to add computers)	Administrator domeny (uprawniony do dodawania komputerów)
+Domain group	Grupa domenowa
+Domain name	Nazwa domeny
+Done. Log out and sign in with your organization account.	Gotowe. Wyloguj się i zaloguj kontem organizacji.
+Enter a number of days.	Podaj liczbę dni.
+Enter the address of the shared folder (smb://server/folder).	Podaj adres folderu współdzielonego (smb://server/folder).
+Enter the administrator password.	Podaj hasło administratora.
+Enter the domain administrator.	Podaj administratora domeny.
+Enter the domain name (e.g. firma.local).	Podaj nazwę domeny (np. firma.local).
+Enter the name of the domain group.	Podaj nazwę grupy domenowej.
+Enter the password of the domain administrator.	Podaj hasło administratora domeny.
+Enter the printer name.	Podaj nazwę drukarki.
+Error: %s	Błąd: %s
+Fix it with: sudo lux domain sync-time	Napraw to poleceniem: sudo lux domain sync-time
+For example firma.local or ad.school.cz	Na przykład firma.local lub ad.school.cz
+Found: Active Directory %s (domain controllers: %s)	Znaleziono: Active Directory %s (kontrolery domeny: %s)
+Full names	Pełne nazwy
+Home folders of domain users stay: %s	Foldery domowe użytkowników domeny pozostają: %s
+Ignored policy file %s (not a regular file)	Pominięto plik zasad %s (to nie jest zwykły plik)
+Ignored policy file %s (the name must be NN-name.lsl)	Pominięto plik zasad %s (nazwa musi mieć postać NN-name.lsl)
+Incorrect password, or this account has not signed in on this computer yet (the first sign-in needs a connection to the organization network).	Nieprawidłowe hasło lub to konto nie logowało się jeszcze na tym komputerze (pierwsze logowanie wymaga połączenia z siecią organizacji).
+Invalid DOMAIN (e.g. firma.local)	Nieprawidłowa wartość DOMAIN (np. firma.local)
+Invalid DOMAIN_USER, DOMAIN_PASSWORD, OU or DOMAIN_ADMINS	Nieprawidłowa wartość DOMAIN_USER, DOMAIN_PASSWORD, OU lub DOMAIN_ADMINS
+Invalid domain name: %s	Nieprawidłowa nazwa domeny: %s
+Join an Organization Network	Dołącz do sieci organizacji
+Join the domain %s?	Dołączyć do domeny %s?
+Join: sudo lux domain join DOMAIN -U ADMINISTRATOR	Dołączanie: sudo lux domain join DOMAIN -U ADMINISTRATOR
+Joined	Dołączono
+Joining a domain needs the administrator name and password.	Dołączenie do domeny wymaga nazwy i hasła administratora.
+Joining failed.	Dołączanie nie powiodło się.
+Joining failed: %s	Dołączanie nie powiodło się: %s
+Joining the organization network	Dołączanie do sieci organizacji
+Joining the organization network %s…	Dołączanie do sieci organizacji %s…
+Last contact	Ostatni kontakt
+Last contact with the domain: %s	Ostatni kontakt z domeną: %s
+Leave	Opuść
+Leave the Organization Network	Opuść sieć organizacji
+Leave the Organization Network…	Opuść sieć organizacji…
+Leave the domain %s?	Opuścić domenę %s?
+Leaving the organization network…	Opuszczanie sieci organizacji…
+Looking for the domain controllers…	Wyszukiwanie kontrolerów domeny…
+Looking for the domain…	Wyszukiwanie domeny…
+Me	Do mnie
+Me (personal computer)	Do mnie (komputer osobisty)
+Members of this domain group may install software and change settings.	Członkowie tej grupy domenowej mogą instalować oprogramowanie i zmieniać ustawienia.
+Microsoft Active Directory	Microsoft Active Directory
+Microsoft Active Directory or Samba. You need a domain administrator to join.	Microsoft Active Directory lub Samba. Do dołączenia potrzebny jest administrator domeny.
+Microsoft Active Directory – %s – %d controllers	Microsoft Active Directory – %s – kontrolery: %d
+Name (%s or %s)	Nazwa (%s lub %s)
+New Password	Nowe hasło
+No domain controller answered for this domain. Check the name and the network.	Żaden kontroler domeny nie odpowiedział dla tej domeny. Sprawdź nazwę i sieć.
+No domain group – only local administrators.	Brak grupy domenowej – tylko administratorzy lokalni.
+No organization network with this name was found.	Nie znaleziono sieci organizacji o tej nazwie.
+No settings are locked by the organization.	Organizacja nie zablokowała żadnych ustawień.
+Nothing was changed. Confirm with --yes when running without a terminal.	Nic nie zostało zmienione. Bez terminala potwierdź za pomocą --yes.
+Offline sign-in	Logowanie offline
+Offline – you will sign in with your saved password	Offline – zalogujesz się zapisanym hasłem
+Organization	Organizacja
+Organization Network	Sieć organizacji
+Organization accounts will no longer be able to sign in on this computer and the settings of the organization stop applying. Personal files in home folders stay on this computer and are not deleted. Local accounts keep working.	Konta organizacji nie będą mogły się już logować na tym komputerze, a ustawienia organizacji przestaną obowiązywać. Pliki osobiste w folderach domowych pozostaną na tym komputerze i nie zostaną usunięte. Konta lokalne nadal działają.
+Organization network	Sieć organizacji
+Organization network: Windows domain (Active Directory)	Sieć organizacji: domena Windows (Active Directory)
+Organization networks need the package luxos-domain (lux install luxos-domain).	Sieci organizacji wymagają pakietu luxos-domain (lux install luxos-domain).
+Organization policies: %s	Zasady organizacji: %s
+Organizational unit (OU)	Jednostka organizacyjna (OU)
+Organizational unit for the computer (optional)	Jednostka organizacyjna dla komputera (opcjonalnie)
+Organizational unit for the computer (optional, Enter = default)	Jednostka organizacyjna dla komputera (opcjonalnie, Enter = domyślna)
+Password of %s (used once, never saved)	Hasło użytkownika %s (używane jednorazowo, nigdy nie jest zapisywane)
+Password of %s in %s: 	Hasło użytkownika %s w %s: 
+People who signed in here before can sign in with their saved password this many days without a connection to the domain. 0 = always needs the connection.	Osoby, które już się tu logowały, mogą przez tyle dni logować się zapisanym hasłem bez połączenia z domeną. 0 = połączenie jest zawsze wymagane.
+Printers updated.	Zaktualizowano drukarki.
+Removing the computer account from the domain…	Usuwanie konta komputera z domeny…
+Removing the domain sign-in data…	Usuwanie danych logowania domeny…
+Repeat New Password	Powtórz nowe hasło
+Restoring the original settings…	Przywracanie pierwotnych ustawień…
+SSSD could not be started: %s	Nie udało się uruchomić SSSD: %s
+Saved passwords work for %d more days.	Zapisane hasła będą działać jeszcze przez %d dni.
+Saving the current settings…	Zapisywanie bieżących ustawień…
+Set the Clock from the Domain	Ustaw zegar według domeny
+Setting the clock from the domain…	Ustawianie zegara według domeny…
+Setting up administrators…	Konfigurowanie administratorów…
+Setting up sign-in with domain accounts…	Konfigurowanie logowania kontami domenowymi…
+Shared folders and printers	Foldery współdzielone i drukarki
+Shared folders updated; they appear in Files after the next sign-in.	Zaktualizowano foldery współdzielone; pojawią się w Plikach po następnym zalogowaniu.
+Short name	Nazwa skrócona
+Sign in to domain %s	Logowanie do domeny %s
+Sign out and sign in with a domain account (name or name@%s).	Wyloguj się i zaloguj kontem domenowym (nazwa lub nazwa@%s).
+Sign-in without connection	Logowanie bez połączenia
+Signed in offline with your saved password.	Zalogowano offline zapisanym hasłem.
+Some of the entered values are not valid.	Niektóre wprowadzone wartości są nieprawidłowe.
+Starting the services…	Uruchamianie usług…
+Stopping the services…	Zatrzymywanie usług…
+Suspended	Wstrzymane
+Taking a system snapshot…	Tworzenie migawki systemu…
+The account is disabled or expired in the domain. Contact your IT department.	Konto jest w domenie wyłączone lub wygasło. Skontaktuj się z działem IT.
+The account is locked by the domain administrator. Contact your IT department.	Konto zostało zablokowane przez administratora domeny. Skontaktuj się z działem IT.
+The administrator name or password is not correct.	Nazwa lub hasło administratora są nieprawidłowe.
+The administrators group could not be set: %s	Nie udało się ustawić grupy administratorów: %s
+The clock could not be set: %s	Nie udało się ustawić zegara: %s
+The clock now matches the domain.	Zegar jest teraz zgodny z domeną.
+The clock of this computer differs from the domain by more than 5 minutes.	Zegar tego komputera różni się od domeny o ponad 5 minut.
+The clock was set from the domain: %s	Zegar został ustawiony według domeny: %s
+The computer account stays in the domain (%s); your IT administrator can remove it.	Konto komputera pozostaje w domenie (%s); może je usunąć administrator IT.
+The computer could not join the domain %s: %s. Join it later in Settings > Organization Network.	Komputer nie mógł dołączyć do domeny %s: %s. Dołącz go później w Ustawienia > Sieć organizacji.
+The computer has not reached the domain for more than %d days. Administrator rights of domain groups return with the next connection.	Komputer nie połączył się z domeną od ponad %d dni. Uprawnienia administratora z grup domenowych wrócą przy następnym połączeniu.
+The computer joined the domain %s.	Komputer dołączył do domeny %s.
+The domain cannot be checked here; the computer joins it at the end of the installation.	Nie można tu sprawdzić domeny; komputer dołączy do niej na końcu instalacji.
+The domain controller cannot be reached. Check the network connection.	Kontroler domeny jest nieosiągalny. Sprawdź połączenie sieciowe.
+The domain controller could not be found. Check the domain name and that this computer uses the DNS server of the organization.	Nie znaleziono kontrolera domeny. Sprawdź nazwę domeny oraz czy ten komputer używa serwera DNS organizacji.
+The domain has not been reached yet.	Nie nawiązano jeszcze połączenia z domeną.
+The domain tools are missing (lux install luxos-domain).	Brak narzędzi domenowych (lux install luxos-domain).
+The domain was not found.	Nie znaleziono domeny.
+The name or password of the domain administrator is not correct.	Nazwa lub hasło administratora domeny są nieprawidłowe.
+The network is not available. Connect to the network of the organization and try again.	Sieć jest niedostępna. Połącz się z siecią organizacji i spróbuj ponownie.
+The number of days must be between 0 and 180.	Liczba dni musi mieścić się w zakresie od 0 do 180.
+The operation failed.	Operacja nie powiodła się.
+The password is used only once to join the domain and is never saved. Your own account stays an administrator of this computer.	Hasło jest używane tylko raz do dołączenia do domeny i nigdy nie jest zapisywane. Twoje własne konto pozostanie administratorem tego komputera.
+The printer could not be added: %s	Nie udało się dodać drukarki: %s
+The printer name may contain only letters, digits, - and _.	Nazwa drukarki może zawierać tylko litery, cyfry, - i _.
+The sudo rule for the administrator groups is not valid: %s	Reguła sudo dla grup administratorów jest nieprawidłowa: %s
+The system snapshot could not be taken: %s	Nie udało się utworzyć migawki systemu: %s
+This account is not allowed to add computers to the domain.	To konto nie może dodawać komputerów do domeny.
+This account may not add computers to the domain. Ask your IT administrator.	To konto nie może dodawać komputerów do domeny. Poproś administratora IT.
+This computer has no organization policies (%s is empty).	Ten komputer nie ma zasad organizacji (%s jest pusty).
+This computer is already in a domain.	Ten komputer jest już w domenie.
+This computer is already in an organization network. Leave it first.	Ten komputer jest już w sieci organizacji. Najpierw ją opuść.
+This computer is in the organization network	Ten komputer jest w sieci organizacji
+This computer is not in a domain.	Ten komputer nie jest w domenie.
+This computer is not in an organization network.	Ten komputer nie jest w sieci organizacji.
+This computer is now in the domain %s.	Ten komputer jest teraz w domenie %s.
+This computer left the domain %s.	Ten komputer opuścił domenę %s.
+This is not a valid domain name (e.g. firma.local).	To nie jest prawidłowa nazwa domeny (np. firma.local).
+This is not an Active Directory domain (Microsoft or Samba).	To nie jest domena Active Directory (Microsoft ani Samba).
+This needs administrator rights (run it with sudo).	To wymaga uprawnień administratora (uruchom z sudo).
+Unknown setting %s	Nieznane ustawienie %s
+Use this domain anyway? (it is joined at the end of the installation)	Użyć mimo to tej domeny? (dołączenie nastąpi na końcu instalacji)
+Used only to join; it is not saved.	Używane tylko do dołączenia; nie jest zapisywane.
+Where the computer account is created. Empty = default.	Gdzie zostanie utworzone konto komputera. Puste = domyślnie.
+Who does this computer belong to?	Do kogo należy ten komputer?
+Who may sign in	Kto może się logować
+Who may sign in: %s	Kto może się logować: %s
+Without a connection to the domain, administrator rights end after %d days.	Bez połączenia z domeną uprawnienia administratora wygasają po %d dniach.
+Your password has expired. Choose a new one.	Twoje hasło wygasło. Wybierz nowe.
+active	aktywne
+administrator rights offline: %s → %s days	uprawnienia administratora offline: %s → %s dni
+administrators: add domain group %s	administratorzy: dodaj grupę domenową %s
+administrators: remove domain group %s	administratorzy: usuń grupę domenową %s
+days	dni
+domain %s (administrator %s)	domena %s (administrator %s)
+domain groups that administer this computer	grupy domenowe administrujące tym komputerem
+domain, online or offline, offline sign-in, administrators	domena, online lub offline, logowanie offline, administratorzy
+domain: the organization network tools are not installed (lux install luxos-domain).	domain: narzędzia sieci organizacji nie są zainstalowane (lux install luxos-domain).
+everybody in the domain	wszyscy w domenie
+find the domain controllers and check the clock	znajdź kontrolery domeny i sprawdź zegar
+how many days administrator rights last offline	ile dni uprawnienia administratora obowiązują offline
+how many days domain accounts may sign in offline	ile dni konta domenowe mogą logować się offline
+join this computer (asks for the domain administrator password)	dołącz ten komputer (pyta o hasło administratora domeny)
+leave the domain; home folders and personal files stay	opuść domenę; foldery domowe i pliki osobiste pozostaną
+local file %s	plik lokalny %s
+locked	zablokowane
+luxos-domain is not installed	luxos-domain nie jest zainstalowany
+merged configuration with organization policies and the origin of each value	scalona konfiguracja z zasadami organizacji i pochodzeniem każdej wartości
+must be between 0 and 180	musi mieścić się w zakresie od 0 do 180
+must not be longer than domain.offline_days	nie może być dłuższe niż domain.offline_days
+no (personal computer)	nie (komputer osobisty)
+offline	offline
+offline sign-in: %s → %s days	logowanie offline: %s → %s dni
+online	online
+organization	organizacja
+organization network: Windows domain, Active Directory (lux domain help)	sieć organizacji: domena Windows, Active Directory (lux domain help)
+printers of a Windows print server (Kerberos)	drukarki serwera wydruku Windows (Kerberos)
+set the clock from the domain	ustaw zegar według domeny
+settings locked by an organization (/etc/luxos/system.d)	ustawienia zablokowane przez organizację (/etc/luxos/system.d)
+shared folders of the organization in Files	foldery współdzielone organizacji w Plikach
+sign-in allowed for domain group %s	logowanie dozwolone dla grupy domenowej %s
+sign-in no longer limited to domain group %s	logowanie nie jest już ograniczone do grupy domenowej %s
+suspended until the next connection	wstrzymane do następnego połączenia
+unknown	nieznane
+who may sign in (empty = everybody in the domain)	kto może się logować (puste = wszyscy w domenie)
+The policy file %s may be changed by other users than root; fix it with: sudo chown root:root %s && sudo chmod 644 %s	Plik zasad %s mogą zmieniać inni użytkownicy niż root; napraw to poleceniem: sudo chown root:root %s && sudo chmod 644 %s
+domain: this computer is not in an organization network; join it first with: sudo lux domain join DOMAIN	domain: ten komputer nie jest w sieci organizacji; najpierw go dołącz: sudo lux domain join DOMAIN
+The computer joins the domain %s: domain accounts can sign in, the administrators of the domain become administrators of this computer.	Komputer dołączy do domeny %s: konta domenowe będą mogły się logować, a administratorzy domeny zostaną administratorami tego komputera.
+"%s" is not a valid organizational unit (e.g. OU=Computers,DC=firma,DC=local).	„%s” nie jest prawidłową jednostką organizacyjną (np. OU=Computers,DC=firma,DC=local).
+A computer with this name is already in the domain. Choose another name or ask your IT administrator to remove the old account.	Komputer o tej nazwie jest już w domenie. Wybierz inną nazwę lub poproś administratora IT o usunięcie starego konta.
+The clock of this computer differs from the domain by more than 5 minutes. Set the clock from the domain and try again.	Zegar tego komputera różni się od domeny o ponad 5 minut. Ustaw zegar według domeny i spróbuj ponownie.
+The computer name for the domain may have at most 15 letters, digits and hyphens.	Nazwa komputera dla domeny może mieć najwyżej 15 liter, cyfr i łączników.
+The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	Nie znaleziono domeny w DNS. Sprawdź, czy komputer używa serwera DNS organizacji (zwykle z DHCP), lub podaj adres kontrolera domeny.

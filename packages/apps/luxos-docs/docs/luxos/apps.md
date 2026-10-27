@@ -16,6 +16,7 @@ translations) and the light/dark mode.
 | Calendar | `luxos-calendar` | calendar under the clock, events with reminders (.ics) |
 | Camera | `luxos-camera` | photos and videos from the webcam; `--scan-wifi` joins a Wi-Fi from a QR code |
 | Weather | `luxos-weather` | current weather, 24-hour and 7-day forecast ([weather.md](weather.md)) |
+| Maps | `luxos-maps` | OpenStreetMap map, place search, routes, favorites, `geo:` links ([maps.md](maps.md)) |
 | Wi-Fi QR Code | `luxos-wifi-qr` | share the Wi-Fi as a QR code, join one by scanning ([wifi-qr.md](wifi-qr.md)) |
 | System Monitor | `luxos-monitor` | performance charts, quit frozen apps |
 | Screenshot | `luxos-screenshot` | screenshots and screen recording |
@@ -169,7 +170,14 @@ luxos-screenshot --record-screen | --record-portion | --stop
   --output DIR           save into DIR
   --region X,Y,W,H       capture this rectangle without selecting
   --no-thumbnail
+luxos-screenshot --close   close an open bar, selection or thumbnail
 ```
+
+**Esc** closes the tool in every state (bar, selection, timer countdown, thumbnail) even when another
+app has the keyboard focus; an open Options or thumbnail menu closes first. While recording, Esc is
+left to the recorded apps – use **Stop** or run the tool again. The bar and its windows live in the
+session process `luxos-hub`, so the bar appears instantly; without it `luxos-screenshot` starts the
+same tool on its own (`/usr/lib/luxos/luxos-screenshot-ui`).
 
 Old `xfce4-screenshooter` launchers open this tool too.
 
