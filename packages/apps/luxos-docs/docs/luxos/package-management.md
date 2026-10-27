@@ -259,25 +259,10 @@ Order of sources for `lux install <name>`: LuxOS and Arch Linux repositories →
 - `lux remove <id or name>` removes the app and then runs `flatpak uninstall --unused` (runtimes
   no app needs); `lux update` does the same after `flatpak update`. App data in `~/.var/app` stays.
 
-**Community (AUR)** — build scripts written by other users, not checked by LuxOS:
-- Before building, the PKGBUILD (and `.install` files) is checked: fixed rules (curl | sh, hidden
-  base64, writes outside `$pkgdir`, sudo/SSH/accounts, network in `.install`, plain-HTTP sources…)
-  and **LuxAI Lite** when you are signed in to LuxAI (verdict safe / suspicious / dangerous with
-  reasons; only the script text is sent). Without LuxAI the verdict is "not checked".
-- **Default target: your sandbox** ([sandbox.md](sandbox.md)). lux copies the checked directory into
-  the sandbox (`luxos-sandbox build-install`), installs `base-devel`/dependencies there, runs
-  `makepkg` inside as the sandbox user and installs the result with the sandbox's own `pacman`. The
-  build script never runs on your system. Start the app with `luxos-sandbox run --gui --net <command>`.
-- **Into the system only with explicit permission**: `--system`, or choose "2 System" and type the
-  word `system`. A **dangerous** script is never installed into the system; an unchecked or
-  suspicious one only after you confirm without `-y`. System builds use `makepkg -si`
-  (`jq`, `git`, `base-devel` are offered), sources in `~/.cache/lux/aur/<pkgbase>`.
-- `lux update` rebuilds newer versions of community packages already in the system and checks the
-  new build script again (not as root, not with `--repo`).
-- **LuxAI never installs community packages**: lux refuses them when run by the LuxAI agent
-  (`LUXAI_AGENT=1`) and LuxAI tells you to run `lux install <name>` yourself.
-- Hardware drivers people need (printers, scanners) are verified and shipped in the LuxOS
-  repository instead — see [drivers.md](drivers.md).
+**Community (AUR)** — build scripts written by other users, not checked by LuxOS. Every build
+script is checked before building (fixed rules + two LuxAI models), the default target is your
+sandbox and LuxAI never installs community packages. Details, the measured detection rate and the
+install rules: [community-aur.md](community-aur.md).
 
 ## lux update in detail
 
