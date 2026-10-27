@@ -105,7 +105,7 @@
         {
           "path": "luxos/package-management.md",
           "title": "Package management with lux",
-          "summary": "All lux commands and the full /etc/lux/lux.conf reference (repo, server, mirrors, hold, signatures, include), mirror list, Flathub, community (AUR) packages in the sandbox with LuxAI Lite review, TUI, errors and migration from pacman.conf.",
+          "summary": "All lux commands and the full /etc/lux/lux.conf reference (TOML: [repo.NAME], server, mirrors, hold, signatures, [include], old format and lux config migrate), mirror list, Flathub, community (AUR) packages in the sandbox with LuxAI Lite review, TUI, errors and migration from pacman.conf.",
           "keywords": [
             "lux",
             "install",
@@ -158,6 +158,10 @@
             "/var/lib/lux",
             "lux.log",
             "clean-keep",
+            "cache_keep",
+            "TOML",
+            "lux config migrate",
+            "lux.conf.old-format",
             "aur off",
             "disable AUR",
             "multilib",
@@ -750,7 +754,7 @@
         {
           "path": "luxos/safe.md",
           "title": "Safe – encrypted folder (/safe/<user>)",
-          "summary": "luxos-safe: gocryptfs-encrypted /safe/<user> with its own password, auto-lock rules, CLI, boot protection and limits",
+          "summary": "luxos-safe: gocryptfs-encrypted /safe/<user> with its own password, threat model, recovery key, scrypt upgrade, signing keys (GnuPG, Android keystore) in the Safe, auto-lock, CLI and limits",
           "keywords": [
             "safe",
             "trezor",
@@ -762,7 +766,12 @@
             "password",
             "lock",
             "unlock",
-            "privacy"
+            "privacy",
+            "recovery key",
+            "signing key",
+            "gnupg",
+            "keystore",
+            "threat model"
           ]
         },
         {
@@ -846,7 +855,7 @@
         {
           "path": "luxos/power-and-performance.md",
           "title": "Power, performance and memory",
-          "summary": "Data Saver, Battery Saver (auto at 20 %), earlyoom, zram, sysctl, I/O schedulers, journald and other performance defaults",
+          "summary": "Data Saver, Battery Saver (auto at 20 %), earlyoom, zram, sysctl, I/O schedulers, CPU scheduler scx_lavd (sched_ext), boot speed (hidden boot menu, splash), journald and other performance defaults",
           "keywords": [
             "data saver",
             "luxos-datasaver",
@@ -862,7 +871,15 @@
             "power profile",
             "metered",
             "reflector.timer",
-            "mirrorlist"
+            "mirrorlist",
+            "sched_ext",
+            "scx_lavd",
+            "CPU scheduler",
+            "kernel.scheduler",
+            "boot speed",
+            "boot menu timeout",
+            "plymouth",
+            "HZ=1000"
           ]
         },
         {
@@ -917,6 +934,48 @@
           ]
         },
         {
+          "path": "luxos/text-editor.md",
+          "title": "Text Editor (luxos-text)",
+          "summary": "Default text and code editor since 1.0 (C, GTK3 + GtkSourceView 4, replaces Mousepad): folder sidebar, syntax, outline, counts, encodings and line endings kept on save, find and replace, shortcuts, text-editor.conf, default app and Mousepad migration.",
+          "keywords": [
+            "text editor",
+            "luxos-text",
+            "Textový editor",
+            "editor",
+            "Mousepad",
+            "notepad",
+            "code editor",
+            "syntax highlighting",
+            "GtkSourceView",
+            "outline",
+            "sidebar",
+            "folder",
+            "encoding",
+            "UTF-8",
+            "UTF-16",
+            "BOM",
+            "Windows-1250",
+            "CP1250",
+            "ISO 8859-2",
+            "Latin-2",
+            "line endings",
+            "CRLF",
+            "LF",
+            "find and replace",
+            "regular expression",
+            "go to line",
+            "word count",
+            "Markdown",
+            "LSL",
+            "text-editor.conf",
+            "mimeapps.list",
+            "default application",
+            "open with",
+            "xdg-mime",
+            "recent files"
+          ]
+        },
+        {
           "path": "luxos/luxai-account.md",
           "title": "LuxAI account",
           "summary": "Shared LuxAI account: luxos-account CLI, account.json, sign-in and registration, account management (username, password, sessions, AI answer style, data export, account deletion), Flash/Lite models and monthly limits, API usage",
@@ -967,7 +1026,7 @@
         {
           "path": "luxos/system-config.md",
           "title": "Whole-system configuration in one file (lux system)",
-          "summary": "/etc/luxos/system.lsl in LSL like configuration.nix: packages, apps, services, users, locale, Care, Guard, firewall, kernel, domain; organization policies in /etc/luxos/system.d with locks (mkForce); lux system show/diff/apply/locks, snapshot and lux rollback.",
+          "summary": "/etc/luxos/system.lsl (LSL, like configuration.nix), written by the installer: packages, services, users, locale, Care, Guard, firewall, kernel, domain; policies in /etc/luxos/system.d (mkForce locks); lux system show/diff/apply/fix/locks, snapshot, lux rollback.",
           "keywords": [
             "lux system",
             "system.lsl",
@@ -1006,7 +1065,51 @@
             "locks",
             "origin",
             "show --origin",
-            "domain"
+            "domain",
+            "lux system fix",
+            "repair settings"
+          ]
+        },
+        {
+          "path": "luxos/system-config-areas.md",
+          "title": "Whole-system configuration: network, printers, power, boot and new users",
+          "summary": "Generated system.lsl (comments in the system language, no passwords) and sections network (NetworkManager, connection in use protected), printers (CUPS), power, boot menu, drivers, formats, console, faillock, new_users defaults, repos.",
+          "keywords": [
+            "network",
+            "NetworkManager",
+            "nmcli",
+            "wifi",
+            "Wi-Fi",
+            "ssid",
+            "static ip",
+            "dns",
+            "proxy",
+            "printers",
+            "cups",
+            "lpadmin",
+            "default printer",
+            "power",
+            "lid",
+            "suspend",
+            "power profile",
+            "boot menu",
+            "timeout",
+            "default entry",
+            "bootctl",
+            "drivers",
+            "LC_TIME",
+            "formats",
+            "vconsole",
+            "console keymap",
+            "faillock",
+            "lockout",
+            "new users",
+            "dock",
+            "wallpaper",
+            "default browser",
+            "theme",
+            "repos",
+            "new-users.conf"
           ]
         },
         {

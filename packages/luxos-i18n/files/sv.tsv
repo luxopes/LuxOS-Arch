@@ -2389,8 +2389,8 @@ Save Recording	Spara inspelning
 The screenshot could not be copied to the clipboard.	Skärmbilden kunde inte kopieras till urklipp.
 The file could not be moved to the Trash.	Filen kunde inte flyttas till papperskorgen.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux körs inte förrän konfigurationen är rättad (/etc/lux/lux.conf). Kontrollera med: lux config check
-Usage: lux config [check|show|edit|engine]	Användning: lux config [check|show|edit|engine]
-check or edit /etc/lux/lux.conf	kontrollera eller redigera /etc/lux/lux.conf
+Usage: lux config [check|show|edit|engine|migrate]	Användning: lux config [check|show|edit|engine|migrate]
+check, edit or convert /etc/lux/lux.conf to the new format	kontrollera, redigera eller konvertera /etc/lux/lux.conf till det nya formatet
 reflector is not installed (lux install reflector)	reflector är inte installerat (lux install reflector)
 New version of %s from an update	Ny version av %s från en uppdatering
 [u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] använd den nya versionen  [k] behåll din  [e] redigera din  [s] hoppa över: 
@@ -3931,3 +3931,415 @@ The package lists are damaged or do not match their signatures. Refresh them fir
 Updates, LuxAI and the correct time use the internet.	Uppdateringar, LuxAI och rätt tid använder internet.
 Updates, LuxAI and the correct time use the internet. Choose a Wi-Fi network or plug in a network cable.	Uppdateringar, LuxAI och rätt tid använder internet. Välj ett wifi-nätverk eller anslut en nätverkskabel.
 remove: also delete changed config files (no .luxsave)	remove: ta även bort ändrade konfigurationsfiler (ingen .luxsave)
+%d found	%d hittade
+%d of %d	%d av %d
+%d replaced	%d ersatta
+Default Text Size	Standardtextstorlek
+Bigger Text	Större text
+Smaller Text	Mindre text
+Baltic	Baltisk
+Central European	Centraleuropeisk
+Change the encoding to %s?	Ändra kodningen till %s?
+Characters: %s	Tecken: %s
+Chinese Simplified	Förenklad kinesiska
+Clear Menu	Rensa menyn
+Convert	Konvertera
+Could not create “%s”.	Det gick inte att skapa ”%s”.
+Could not open “%s”.	Det gick inte att öppna ”%s”.
+Could not save “%s”.	Det gick inte att spara ”%s”.
+Created:	Skapad:
+Cyrillic	Kyrillisk
+Do you want to save the changes to “%s”?	Vill du spara ändringarna i ”%s”?
+Document Info	Dokumentinformation
+Don't Save	Spara inte
+Edited	Ändrad
+Encoding	Kodning
+Encoding:	Kodning:
+Find and Replace…	Sök och ersätt…
+Go to Line (Ctrl+L)	Gå till rad (Ctrl+L)
+Go to Line:	Gå till rad:
+Go to Line…	Gå till rad…
+Greek	Grekisk
+Ignore	Ignorera
+Invalid pattern	Ogiltigt mönster
+Invisible Characters	Osynliga tecken
+Japanese	Japansk
+Korean	Koreansk
+Line Endings	Radslut
+Line Endings:	Radslut:
+Line Numbers	Radnummer
+Lines: %s	Rader: %s
+Match Case	Matcha skiftläge
+Modified:	Ändrad:
+Name:	Namn:
+New File	Ny fil
+New File or Folder	Ny fil eller mapp
+New File…	Ny fil…
+New Folder	Ny mapp
+New Folder…	Ny mapp…
+Next	Nästa
+Next Symbol	Nästa element
+No Outline	Ingen disposition
+No Symbols	Inga element
+No results	Inga träffar
+Not saved	Inte sparad
+Open Folder	Öppna mapp
+Open Folder…	Öppna mapp…
+Open Recent	Öppna senaste
+Open…	Öppna…
+Outline	Disposition
+Path:	Sökväg:
+Plain Text	Oformaterad text
+Previous	Föregående
+Previous Symbol	Föregående element
+Redo	Gör om
+Regular Expression	Reguljärt uttryck
+Reinterpret	Tolka om
+Reinterpret reads the file again in the new encoding (when it was opened in a wrong one). Convert keeps the text and saves it in the new encoding.	”Tolka om” läser filen igen i den nya kodningen (om den öppnades i fel kodning). ”Konvertera” behåller texten och sparar den i den nya kodningen.
+Reloading discards your unsaved changes.	Om du läser in igen förloras osparade ändringar.
+Replace All	Ersätt alla
+Save As	Spara som
+Save as UTF-8	Spara som UTF-8
+Save the document in Unicode (UTF-8) instead?	Spara dokumentet i Unicode (UTF-8) i stället?
+Show Sidebar (F9)	Sidofält (F9)
+Sidebar	Sidofält
+Size:	Storlek:
+Some characters cannot be saved in %s.	Vissa tecken kan inte sparas i %s.
+Syntax	Syntax
+Syntax:	Syntax:
+The file appears to be a binary file.	Filen verkar vara en binärfil.
+The file cannot be read as %s.	Filen kan inte läsas som %s.
+The file was changed by another program.	Filen har ändrats av ett annat program.
+The file was deleted or moved by another program. Save it to keep it.	Filen har tagits bort eller flyttats av ett annat program. Spara den för att behålla den.
+Top of Document	Dokumentets början
+Turkish	Turkisk
+UTF-8 with BOM	UTF-8 med BOM
+Undo	Ångra
+Untitled	Namnlös
+Western	Västeuropeisk
+Whole Words	Hela ord
+Words: %s	Ord: %s
+Wrap Lines	Radbrytning
+Your changes will be lost if you don't save them.	Dina ändringar går förlorade om du inte sparar dem.
+untitled	namnlös
+“%s” already exists.	”%s” finns redan.
+CPU scheduler: %s	CPU-schemaläggare: %s
+default (kernel)	standard (kärnan)
+This kernel has no sched_ext support, the kernel scheduler is used.	Den här kärnan saknar stöd för sched_ext, kärnans schemaläggare används.
+Running now: %s	Körs nu: %s
+Not running now, the kernel scheduler is used.	Körs inte nu, kärnans schemaläggare används.
+Unknown scheduler: %s (use lavd or default)	Okänd schemaläggare: %s (använd lavd eller default)
+Alphabetical	Alfabetiskt
+Recently used	Senast använda
+Most used	Mest använda
+Category	Efter kategori
+# lux system: cely system v jednom souboru (sit, tiskarny, napajeni, zavadec, novi uzivatele, fix)
+Computer and language	Dator och språk
+Other formats than the language, e.g. "LC_TIME": "cs_CZ.UTF-8" (date and time), "LC_PAPER"	Andra format än språket, t.ex. "LC_TIME": "cs_CZ.UTF-8" (datum och tid), "LC_PAPER"
+Drivers (graphics, Wi-Fi, printers from [luxos-drivers]); the Drivers app suggests them	Drivrutiner (grafik, Wi-Fi, skrivare från [luxos-drivers]); appen Drivrutiner föreslår dem
+Started at boot. A removed line turns the service off at the next apply.	Startas vid uppstart. En borttagen rad stänger av tjänsten vid nästa apply.
+Remote access: "sshd" (SSH server). Bluetooth: "bluetooth".	Fjärråtkomst: "sshd" (SSH-server). Bluetooth: "bluetooth".
+Users	Användare
+Saved connections (NetworkManager). Wi-Fi and VPN passwords are not here: they are kept by the system.	Sparade anslutningar (NetworkManager). Lösenord för Wi-Fi och VPN finns inte här: systemet sparar dem.
+security: "none" = open, "wpa-psk" = WPA2 password, "sae" = WPA3; ipv4 "auto" = automatic (DHCP).	security: "none" = öppet, "wpa-psk" = WPA2-lösenord, "sae" = WPA3; ipv4 "auto" = automatiskt (DHCP).
+A connection in use is never deleted without --force (remote access could be cut off).	En anslutning som används tas aldrig bort utan --force (fjärråtkomsten kan brytas).
+"model": "everywhere" = driverless printing, otherwise the driver from 'lpinfo -m'.	"model": "everywhere" = utskrift utan drivrutin, annars drivrutinen från 'lpinfo -m'.
+Power	Ström
+For the whole computer (login screen, nobody signed in); in the desktop each user's own setting applies.	För hela datorn (inloggningsskärmen, ingen inloggad); på skrivbordet gäller varje användares egen inställning.
+lid: "suspend", "hibernate", "lock", "poweroff" or "ignore".	lid (locket): "suspend", "hibernate", "lock", "poweroff" eller "ignore".
+lid closed while the power adapter is connected	locket stängt med nätadaptern ansluten
+Boot	Uppstart
+Boot menu: how many seconds it is shown (0 = hidden, hold Space to see it).	Startmeny: hur många sekunder den visas (0 = dold, håll ned blanksteg för att se den).
+default: "luxos" = the newest working LuxOS, or another entry. Snapshots are not listed here.	default: "luxos" = det senaste fungerande LuxOS, eller en annan post. Ögonblicksbilder listas inte här.
+Updates and security	Uppdateringar och säkerhet
+protect = /usr read-only except during updates; verify = weekly check of system files	protect = /usr skrivskyddat utom vid uppdateringar; verify = veckovis kontroll av systemfiler
+Wrong passwords: after "deny" failures within "fail_interval" seconds the account waits "unlock_time" seconds.	Fel lösenord: efter "deny" misslyckanden inom "fail_interval" sekunder väntar kontot "unlock_time" sekunder.
+LuxOS: 20 / 30 / 60 - only a brute-force attack is stopped, you are never locked out for long.	LuxOS: 20 / 30 / 60 – bara en brute force-attack stoppas, du blir aldrig utelåst länge.
+Defaults for new users	Standardinställningar för nya användare
+Used when a NEW user signs in for the first time; existing users keep their settings.	Används när en NY användare loggar in första gången; befintliga användare behåller sina inställningar.
+Delete the # at the start of a line to use it.	Ta bort # i början av en rad för att använda den.
+Text console (without the desktop): keyboard and font	Textkonsol (utan skrivbord): tangentbord och typsnitt
+Package sources - only checked, lux system does not change them (edit /etc/lux/lux.conf)	Paketkällor – kontrolleras bara, lux system ändrar dem inte (redigera /etc/lux/lux.conf)
+community = packages from the community (AUR, built in the sandbox)	community = paket från gemenskapen (AUR, byggda i sandlådan)
+Network connections: run 'sudo lux system show' to include them	Nätverksanslutningar: kör 'sudo lux system show' för att ta med dem
+Printing (CUPS) is not running - printers are not included	Utskrift (CUPS) körs inte – skrivare tas inte med
+sleep after so many minutes without use (0 = never)	viloläge efter så många minuter utan användning (0 = aldrig)
+"power-saver", "balanced" or "performance"	"power-saver", "balanced" eller "performance"
+Each section below describes one part of the system.	Varje avsnitt nedan beskriver en del av systemet.
+A missing setting or a deleted section means "leave it as it is": only what is written here is managed.	En saknad inställning eller ett borttaget avsnitt betyder ”lämna som det är”: bara det som står här hanteras.
+Passwords are never stored here (users, Wi-Fi, VPN): they stay in the system.	Lösenord sparas aldrig här (användare, Wi-Fi, VPN): de stannar i systemet.
+Something broke? sudo lux system fix returns the system to the state described here.	Gick något sönder? sudo lux system fix återställer systemet till tillståndet som beskrivs här.
+Help: man luxos-system or ask LuxAI	Hjälp: man luxos-system eller fråga LuxAI
+"light", "dark" or "auto" (by sunrise and sunset)	"light", "dark" eller "auto" (efter soluppgång och solnedgång)
+apps in the Dock (names of .desktop files)	appar i Docken (namn på .desktop-filer)
+default apps	standardappar
+lock the screen after so many minutes without use	lås skärmen efter så många minuter utan användning
+turn the screen off after so many minutes	stäng av skärmen efter så många minuter
+process scheduler: "lavd" = smooth desktop and games (default), "default" = the kernel's own	processchemaläggare: "lavd" = smidigt skrivbord och spel (standard), "default" = kärnans egen
+password: kept by the system	lösenord: sparas av systemet
+Network connections can be read only with administrator rights (lux system diff asks for them).	Nätverksanslutningar kan bara läsas med administratörsrättigheter (lux system diff ber om dem).
+"ssid" and "security" belong only to Wi-Fi connections	"ssid" och "security" hör bara till Wi-Fi-anslutningar
+change connection %s: %s	ändra anslutning %s: %s
+delete connection %s	ta bort anslutning %s
+Printing (CUPS) is not running; printers were not checked.	Utskrift (CUPS) körs inte; skrivarna kontrollerades inte.
+default printer: %s → %s	standardskrivare: %s → %s
+Battery Saver is on; the power profile is set when it turns off.	Batterisparläget är på; energiprofilen ställs in när det stängs av.
+Boot settings can be read only with administrator rights (lux system diff asks for them).	Startinställningar kan bara läsas med administratörsrättigheter (lux system diff ber om dem).
+boot menu shown for: %s → %s s	startmenyn visas: %s → %s s
+default boot entry: %s → %s	standardpost vid start: %s → %s
+kernel.scheduler: the process scheduler setting is missing (lux install luxos-tweaks).	kernel.scheduler: inställningen för processchemaläggaren saknas (lux install luxos-tweaks).
+%s was edited, it stays as it is.	%s har redigerats och lämnas som den är.
+These changes affect the network connection in use; a remote (SSH) connection to this computer can be cut off:	Ändringarna påverkar nätverksanslutningen som används; en fjärranslutning (SSH) till datorn kan brytas:
+never write Wi-Fi or VPN passwords into the file; they are kept by the system (NetworkManager asks for them when connecting)	skriv aldrig Wi-Fi- eller VPN-lösenord i filen; systemet sparar dem (NetworkManager frågar efter dem vid anslutning)
+%s is both in packages and drivers	%s finns både i packages och drivers
+add connection %s	lägg till anslutning %s
+network.connections.%s: the type cannot be changed (%s → %s); delete the connection and create a new one	network.connections.%s: typen kan inte ändras (%s → %s); ta bort anslutningen och skapa en ny
+(in use; applies at the next connection)	(används; gäller vid nästa anslutning)
+Connection %s is in use and was kept; delete it with --force (the computer may lose the network).	Anslutningen %s används och behölls; ta bort den med --force (datorn kan tappa nätverket).
+printers.queues.%s: the driver "%s" is not installed (list: lpinfo -m; "everywhere" = driverless printing)	printers.queues.%s: drivrutinen "%s" är inte installerad (lista: lpinfo -m; "everywhere" = utskrift utan drivrutin)
+add printer %s (%s)	lägg till skrivare %s (%s)
+driver %s	drivrutin %s
+shared: %s	delad: %s
+printer %s: %s	skrivare %s: %s
+printers.default: there is no printer %s	printers.default: det finns ingen skrivare %s
+power.profile: power profiles are not installed (lux install power-profiles-daemon).	power.profile: energiprofiler är inte installerade (lux install power-profiles-daemon).
+Boot settings: no LuxOS boot entry found (systemd-boot or GRUB).	Startinställningar: ingen LuxOS-post hittades (systemd-boot eller GRUB).
+boot.default: there is no boot menu entry %s (entries: %s)	boot.default: det finns ingen startpost %s (poster: %s)
+formats: %s	format: %s
+sign-in lockout: %s	spärr efter fel lösenord: %s
+%s is missing; the package manager settings were not checked.	%s saknas; pakethanterarens inställningar kontrollerades inte.
+process scheduler: %s → %s	processchemaläggare: %s → %s
+Repair: the system returns to the state described in %s	Reparation: systemet återgår till tillståndet som beskrivs i %s
+The network connection in use was left as it is (apply it with --force).	Nätverksanslutningen som används lämnades som den är (tillämpa med --force).
+connection name	anslutningsnamn
+network.connections.%s: only Wi-Fi and Ethernet connections can be created here; create other kinds in Settings > Network	network.connections.%s: här kan bara Wi-Fi- och Ethernet-anslutningar skapas; skapa andra i Inställningar > Nätverk
+network.connections.%s: a new Wi-Fi connection needs "ssid"	network.connections.%s: en ny Wi-Fi-anslutning behöver "ssid"
+network.connections.%s: enterprise Wi-Fi (802.1x) needs certificates and an account; connect it once in Settings > Network, then the file manages it	network.connections.%s: företags-Wi-Fi (802.1x) behöver certifikat och ett konto; anslut en gång i Inställningar > Nätverk, sedan hanterar filen den
+Connection %s: the Wi-Fi password is not in the file; it is asked for when connecting for the first time (it stays in the system).	Anslutning %s: Wi-Fi-lösenordet finns inte i filen; det efterfrågas vid första anslutningen (det stannar i systemet).
+printers.queues.%s: a new printer needs "uri" (its address)	printers.queues.%s: en ny skrivare behöver "uri" (dess adress)
+remove printer %s	ta bort skrivare %s
+power profile: %s → %s	energiprofil: %s → %s
+Change the network connection in use too?	Ändra även nätverksanslutningen som används?
+must be one of: %s	måste vara något av: %s
+printer name	skrivarnamn
+must be "luxos" or the name of a boot menu entry (not a snapshot)	måste vara "luxos" eller namnet på en startpost (inte en ögonblicksbild)
+console: %s	konsol: %s
+repos.%s differs from %s (%s); lux system does not change the package manager settings - edit %s and check it with: lux config check	repos.%s skiljer sig från %s (%s); lux system ändrar inte pakethanterarens inställningar – redigera %s och kontrollera: lux config check
+must be between %d and %d	måste vara mellan %d och %d
+as the language	som språket
+console setting	konsolinställning
+must be the full path of a picture readable by everybody, e.g. "/usr/share/backgrounds/luxos/luxos-dark.jpg"	måste vara hela sökvägen till en bild som alla kan läsa, t.ex. "/usr/share/backgrounds/luxos/luxos-dark.jpg"
+connection type	anslutningstyp
+printer address (URI)	skrivaradress (URI)
+a Wi-Fi network name has 1 to 32 characters	ett Wi-Fi-nätverksnamn har 1 till 32 tecken
+network interface	nätverksgränssnitt
+"manual" needs "addresses" (e.g. ["192.168.1.10/24"])	"manual" behöver "addresses" (t.ex. ["192.168.1.10/24"])
+printer driver	skrivardrivrutin
+app ID	app-ID
+must be the address of a proxy configuration (PAC) file, e.g. "http://proxy.example.com/proxy.pac", or "" for none	måste vara adressen till en proxykonfigurationsfil (PAC), t.ex. "http://proxy.example.com/proxy.pac", eller "" för ingen
+address with prefix (e.g. "192.168.1.10/24")	adress med prefix (t.ex. "192.168.1.10/24")
+Network connections	Nätverksanslutningar
+Boot menu	Startmeny
+repository name	förrådsnamn
+repair: return the system to the state described in the file	reparera: återställ systemet till tillståndet i filen
+Writing the system configuration (/etc/luxos/system.lsl)…	Skriver systemkonfigurationen (/etc/luxos/system.lsl)…
+The system configuration file was not written; create it later with: sudo lux system init	Systemkonfigurationsfilen skrevs inte; skapa den senare med: sudo lux system init
+Repair the settings from /etc/luxos/system.lsl	Reparera inställningarna enligt /etc/luxos/system.lsl
+This computer has no system configuration file (/etc/luxos/system.lsl).	Den här datorn har ingen systemkonfigurationsfil (/etc/luxos/system.lsl).
+Settings that changed are returned to the state described in /etc/luxos/system.lsl.	Ändrade inställningar återställs till tillståndet i /etc/luxos/system.lsl.
+The changes are shown first and you are asked; a snapshot is taken before.	Ändringarna visas först och du tillfrågas; en ögonblicksbild tas innan.
+Repair the settings (lux system fix)	Reparera inställningarna (lux system fix)
+usage:	användning:
+positional arguments	positionsargument
+show this help message and exit	visa den här hjälpen och avsluta
+subcommands	underkommandon
+%(prog)s: error: %(message)s	%(prog)s: fel: %(message)s
+argument %(argument_name)s: %(message)s	argument %(argument_name)s: %(message)s
+invalid choice: %(value)r (choose from %(choices)s)	ogiltigt val: %(value)r (välj bland %(choices)s)
+invalid %(type)s value: %(value)r	ogiltigt %(type)s-värde: %(value)r
+the following arguments are required: %s	följande argument krävs: %s
+unrecognized arguments: %s	okända argument: %s
+one of the arguments %s is required	ett av argumenten %s krävs
+not allowed with argument %s	inte tillåtet med argumentet %s
+expected one argument	ett argument förväntades
+expected at most one argument	högst ett argument förväntades
+expected at least one argument	minst ett argument förväntades
+expected %s argument	%s argument förväntades
+expected %s arguments	%s argument förväntades
+ambiguous option: %(option)s could match %(matches)s	tvetydigt alternativ: %(option)s kan betyda %(matches)s
+unexpected option string: %s	oväntat alternativ: %s
+(no command)	(utan kommando)
+%s needs a value	%s behöver ett värde
+OPTION	ALTERNATIV
+COMMAND	KOMMANDO
+ARG	ARG
+FILE	FIL
+FOLDER	MAPP
+DEVICE	ENHET
+show this help	visa den här hjälpen
+show the version	visa versionen
+machine-readable output	maskinläsbar utdata
+read the password from standard input	läs lösenordet från standard in
+no system snapshot before joining or leaving	ingen ögonblicksbild av systemet före anslutning eller utträde
+updates, backup kernel and self-repair	uppdateringar, reservkärna och självreparation
+show the state of updates and repairs	visa status för uppdateringar och reparationer
+recent repairs and updates	senaste reparationer och uppdateringar
+show or set the update mode (setting it needs root)	visa eller ställ in uppdateringsläget (ändring kräver root)
+CPU scheduler: LuxOS (sched_ext lavd) or the kernel default	CPU-schemaläggare: LuxOS (sched_ext lavd) eller kärnans standard
+switch to the LuxOS kernel, the current one stays as a backup (root)	byt till LuxOS-kärnan, den nuvarande blir kvar som reserv (root)
+System snapshots	Ögonblicksbilder av systemet
+list system snapshots (root)	lista ögonblicksbilder av systemet (root)
+take a system snapshot now (root)	ta en ögonblicksbild av systemet nu (root)
+start the snapshot as the system after the next restart (root)	starta ögonblicksbilden som system efter nästa omstart (root)
+restore the snapshot and recovery entries in the boot menu (root)	återställ posterna för ögonblicksbilder och återställning i startmenyn (root)
+system protection and the last check of system files	systemskydd och senaste kontrollen av systemfiler
+turn system protection on or off (root)	slå på eller av systemskyddet (root)
+make system files read-only again when nothing is being installed (root)	gör systemfilerna skrivskyddade igen när inget installeras (root)
+run a command with writable system files (root)	kör ett kommando med skrivbara systemfiler (root)
+check installed files against the package database	kontrollera installerade filer mot paketdatabasen
+reinstall packages with changed files (root)	installera om paket med ändrade filer (root)
+Recovery	Återställning
+check the disk; without --repair nothing is written (root)	kontrollera disken; utan --repair skrivs inget (root)
+reinstall the system, keeping /home and user accounts (root)	installera om systemet och behåll /home och användarkonton (root)
+Used by system services and hooks: %s	Används av systemtjänster och hookar: %s
+encrypted folder /safe/<user> unlocked with its own password	krypterad mapp /safe/<användare> som låses upp med ett eget lösenord
+Safe window	Valv-fönstret
+ask for the password (--open: then open the folder)	fråga efter lösenordet (--open: öppna sedan mappen)
+lock the Safe (--force: keep trying; --logout: close apps with open files)	lås Valvet (--force: fortsätt försöka; --logout: stäng appar med öppna filer)
+print the state: locked, unlocked or none	skriv ut läget: locked (låst), unlocked (upplåst) eller none (inget)
+lock when the screen locks or the computer sleeps (started by the session)	lås när skärmen låses eller datorn försätts i vila (startas av sessionen)
+trust the Unlock Safe launcher in the locked folder (started by the session)	lita på startaren Lås upp Valvet i den låsta mappen (startas av sessionen)
+backup state	säkerhetskopiornas status
+back up now	säkerhetskopiera nu
+list backups	lista säkerhetskopior
+files in a backup	filer i en säkerhetskopia
+restore files and folders	återställ filer och mappar
+restore everything (new computer, LuxOS Recovery)	återställ allt (ny dator, LuxOS Recovery)
+backup disks	säkerhetskopieringsdiskar
+add a backup disk: a folder or a network disk	lägg till en säkerhetskopieringsdisk: en mapp eller en nätverksdisk
+erase an external disk and use it for backups	radera en extern disk och använd den för säkerhetskopior
+stop using a backup disk (the backups on it stay)	sluta använda en säkerhetskopieringsdisk (säkerhetskopiorna finns kvar)
+folders that are not backed up	mappar som inte säkerhetskopieras
+automatic backups every hour	automatisk säkerhetskopiering varje timme
+also back up the system (settings and app list), Downloads or virtual machines	säkerhetskopiera även systemet (inställningar och applista), Hämtade filer eller virtuella maskiner
+folder with backups or the root of a backup disk (restore without configuration)	mapp med säkerhetskopior eller roten på en säkerhetskopieringsdisk (återställning utan inställningar)
+which computer when the disk has backups of several	vilken dator när disken har säkerhetskopior från flera
+folder with backups (no configuration needed)	mapp med säkerhetskopior (inga inställningar behövs)
+reset apps to their default settings; nothing is deleted	återställ appar till standardinställningar; inget raderas
+window (Settings)	fönster (Inställningar)
+apps with settings in your home folder	appar med inställningar i din hemmapp
+move the app's settings to a backup (--force: even while the app is running)	flytta appens inställningar till en säkerhetskopia (--force: även när appen körs)
+restore a backup (the current settings are backed up first)	återställ en säkerhetskopia (de nuvarande inställningarna sparas först)
+connection with your phone (LuxOS Companion for Android) over Bluetooth	anslutning till din telefon (LuxOS Companion för Android) via Bluetooth
+Phone window: approved phones, permissions, status	fönstret Telefon: godkända telefoner, behörigheter, status
+session service (luxos-companion.service)	sessionstjänst (luxos-companion.service)
+service status as JSON, without a window	tjänstens status som JSON, utan fönster
+scan documents and photos	skanna dokument och foton
+scanner from SANE (for example from Printers & Scanners)	skanner från SANE (till exempel från Skrivare och skannrar)
+check whether the network needs a sign-in on a login page	kontrollera om nätverket kräver inloggning på en inloggningssida
+Prints online, portal URL IP or none (used by luxos-hub).	Skriver ut online, portal URL IP eller none (används av luxos-hub).
+sign in to a network with a login page (hotel, airport, train, coffee shop)	logga in på ett nätverk med inloggningssida (hotell, flygplats, tåg, kafé)
+Opens the login page in a private browser window that forgets everything when closed.	Öppnar inloggningssidan i ett privat webbläsarfönster som glömmer allt när det stängs.
+rescue a frozen desktop (the mouse moves, but clicks and typing do nothing)	rädda ett fryst skrivbord (musen rör sig, men klick och skrivande gör ingenting)
+from a console (Ctrl+Alt+F3, sign in): save a report and restore the desktop	från en konsol (Ctrl+Alt+F3, logga in): spara en rapport och återställ skrivbordet
+only save a report, restart nothing	spara bara en rapport, starta inte om något
+watch the session and save a report when the desktop stops responding	övervaka sessionen och spara en rapport när skrivbordet slutar svara
+Reports: %s. Open apps stay open. Back to the desktop: Ctrl+Alt+F1 (or F7).	Rapporter: %s. Öppna appar förblir öppna. Tillbaka till skrivbordet: Ctrl+Alt+F1 (eller F7).
+detect the hardware and the drivers it needs	identifiera maskinvaran och de drivrutiner den behöver
+list the packages to install (default)	lista paket att installera (standard)
+list the services to enable	lista tjänster att aktivera
+readable overview	läsbar översikt
+machine-readable description of the devices	maskinläsbar beskrivning av enheterna
+kernel to install driver headers for (DKMS); can be repeated, default: installed kernels	kärna att installera drivrutinshuvuden för (DKMS); kan upprepas, standard: installerade kärnor
+LuxOS hardware detection	LuxOS maskinvaruidentifiering
+Packages:	Paket:
+LuxOS installer	LuxOS-installationsprogram
+interactive installation	interaktiv installation
+unattended installation (example: /usr/share/luxos/installer/install.conf.example)	obevakad installation (exempel: /usr/share/luxos/installer/install.conf.example)
+free space and partitions of a disk (KEY=value)	ledigt utrymme och partitioner på en disk (NYCKEL=värde)
+disks, partitions, LUKS and LVM as JSON (read-only)	diskar, partitioner, LUKS och LVM som JSON (endast läsning)
+check a LAYOUT without changing anything	kontrollera en LAYOUT utan att ändra något
+OEM preinstallation: prepare the computer, the customer creates the account at the first start	OEM-förinstallation: förbered datorn, kunden skapar kontot vid första starten
+seal for the customer: remove traces of the preparation; the setup assistant starts at the next start	försegla för kunden: tar bort spår av förberedelsen; inställningsassistenten startar vid nästa start
+the same from the installer (arch-chroot)	samma sak från installationsprogrammet (arch-chroot)
+state for the setup assistant (KEY=value)	status för inställningsassistenten (NYCKEL=värde)
+finish the setup assistant: settings on standard input (KEY=value lines)	slutför inställningsassistenten: inställningar på standard in (rader NYCKEL=värde)
+first start service (luxos-oem-firstboot.service)	tjänst för första starten (luxos-oem-firstboot.service)
+run the rest of the command line in the terminal	kör resten av kommandoraden i terminalen
+run a command (one string)	kör ett kommando (en sträng)
+start in DIR	starta i DIR
+fixed tab title	fast flikrubrik
+keep the tab open after the command exits	håll fliken öppen när kommandot avslutas
+open a tab in the last window	öppna en flik i det senaste fönstret
+open a new window (default)	öppna ett nytt fönster (standard)
+window size in characters	fönsterstorlek i tecken
+maximized or full screen window	maximerat fönster eller helskärm
+separate process (no reuse of a running terminal)	separat process (återanvänd inte en körande terminal)
+LuxOS Text Editor - every call opens a new window (files in tabs, a folder in the sidebar).	LuxOS textredigerare - varje anrop öppnar ett nytt fönster (filer i flikar, en mapp i sidofältet).
+go to line LINE in the first file	gå till rad LINE i den första filen
+separate process (no reuse of a running editor)	separat process (återanvänd inte en körande redigerare)
+LuxOS is connected to your LuxAI account. You can close this window.	LuxOS är anslutet till ditt LuxAI-konto. Du kan stänga det här fönstret.
+Connecting failed.	Anslutningen misslyckades.
+list system snapshots (one before every update)	lista ögonblicksbilder av systemet (en före varje uppdatering)
+take a system snapshot now	ta en ögonblicksbild av systemet nu
+return the system to a snapshot (also from the boot menu)	återställ systemet till en ögonblicksbild (även från startmenyn)
+The receiver declined.	Mottagaren tackade nej.
+The receiver did not answer in time.	Mottagaren svarade inte i tid.
+No answer in time.	Inget svar i tid.
+The receiver is busy. Try again later.	Mottagaren är upptagen. Försök igen senare.
+The receiver accepts files only from trusted devices.	Mottagaren tar bara emot filer från betrodda enheter.
+Receiving is turned off on the receiver.	Mottagning är avstängd hos mottagaren.
+Too many files or too much data for the receiver.	För många filer eller för mycket data för mottagaren.
+Not enough disk space.	Inte tillräckligt med diskutrymme.
+The items were refused as invalid (for example folders or unsafe names).	Objekten avvisades som ogiltiga (till exempel mappar eller osäkra namn).
+The device could not be verified.	Enheten kunde inte verifieras.
+Incompatible LuxDrop version.	Inkompatibel LuxDrop-version.
+Connection error.	Anslutningsfel.
+The data was damaged on the way. Nothing was saved – try again.	Data skadades på vägen. Inget sparades – försök igen.
+Internal error.	Internt fel.
+The device presented a different key than expected.	Enheten visade en annan nyckel än väntat.
+Details: %s	Detaljer: %s
+Anyone with this key can open the Safe without the password. Do not save it on this computer, in e-mail or in the cloud, and do not take a photo of it.	Alla som har den här nyckeln kan öppna Valvet utan lösenord. Spara den inte på den här datorn, i e-post eller i molnet och fotografera den inte.
+Core dumps of the Safe process are allowed: lock the Safe and unlock it again.	Valvets process får skriva minnesdumpar (core dumps): lås Valvet och lås upp det igen.
+Core dumps of the Safe process are disabled.	Minnesdumpar (core dumps) för Valvets process är avstängda.
+Could not read the key protection settings (%s).	Det gick inte att läsa inställningarna för nyckelskyddet (%s).
+Could not read the recovery key (%s).	Det gick inte att läsa återställningsnyckeln (%s).
+Enter the recovery key you wrote down when you created the Safe and choose a new password. Without the recovery key the Safe cannot be opened.	Ange återställningsnyckeln som du skrev ner när du skapade Valvet och välj ett nytt lösenord. Utan återställningsnyckeln går Valvet inte att öppna.
+Enter the Safe password. The password stays the same, only the protection of the key gets stronger.	Ange Valvets lösenord. Lösenordet förblir detsamma, bara skyddet av nyckeln blir starkare.
+Enter the Safe password to show its recovery key.	Ange Valvets lösenord för att visa dess återställningsnyckel.
+Fair	Godtagbart
+Forgot Password	Glömt lösenord
+Forgot Password…	Glömt lösenordet…
+Good	Bra
+If you forget this password, only the recovery key shown after creating the Safe can open it.	Om du glömmer lösenordet kan bara återställningsnyckeln som visas när Valvet skapas öppna det.
+I have written down the recovery key	Jag har skrivit ner återställningsnyckeln
+Lock the Safe first.	Lås Valvet först.
+Mounted with nosuid, nodev and noexec.	Monterat med nosuid, nodev och noexec.
+Mounted without %s: lock the Safe and unlock it again.	Monterat utan %s: lås Valvet och lås upp det igen.
+No Safe has been created yet.	Inget Valv har skapats än.
+Other programs cannot read the memory of the Safe process (ptrace_scope %s).	Andra program kan inte läsa minnet i Valvets process (ptrace_scope %s).
+Password protection: scrypt 2^%d.	Lösenordsskydd: scrypt 2^%d.
+Password protection: scrypt 2^%d, weaker than the recommended 2^%d. Use Upgrade Protection in the Safe window.	Lösenordsskydd: scrypt 2^%d, svagare än rekommenderade 2^%d. Använd Förstärk skyddet i Valvets fönster.
+Programs of your account can read the memory of the Safe process (ptrace_scope %s).	Program i ditt konto kan läsa minnet i Valvets process (ptrace_scope %s).
+Recovery Key	Återställningsnyckel
+Recovery Key…	Återställningsnyckel…
+Set New Password	Ange nytt lösenord
+Strong	Starkt
+Stronger password protection is available for this Safe. It makes guessing the password from a stolen disk much slower; unlocking takes about a second.	Starkare lösenordsskydd finns för det här Valvet. Det gör det mycket långsammare att gissa lösenordet från en stulen disk; upplåsning tar ungefär en sekund.
+Swap %s is encrypted or in memory only.	Växlingsutrymmet %s är krypterat eller bara i minnet.
+Swap %s is not encrypted: memory with keys could be written to the disk.	Växlingsutrymmet %s är inte krypterat: minne med nycklar kan skrivas till disken.
+The backup contains your encrypted Safe: %s (see the Safe documentation for restoring it)	Säkerhetskopian innehåller ditt krypterade Valv: %s (se Valvets dokumentation för återställning)
+The Safe is locked: its contents are stored only encrypted.	Valvet är låst: innehållet lagras bara krypterat.
+The Safe now uses stronger password protection.	Valvet använder nu starkare lösenordsskydd.
+The Safe password was changed. Unlock the Safe with the new password.	Valvets lösenord har ändrats. Lås upp Valvet med det nya lösenordet.
+This is not a valid recovery key. It has 64 characters 0-9 and a-f.	Det här är ingen giltig återställningsnyckel. Den har 64 tecken 0–9 och a–f.
+This password is too common. Choose something less predictable, for example a few unrelated words.	Lösenordet är för vanligt. Välj något mindre förutsägbart, till exempel några orelaterade ord.
+This password is too predictable. Avoid repeated characters and sequences like 1234 or abcd.	Lösenordet är för förutsägbart. Undvik upprepade tecken och sekvenser som 1234 eller abcd.
+This recovery key does not open this Safe.	Den här återställningsnyckeln öppnar inte det här Valvet.
+Upgrade	Förstärk
+Upgrade Protection	Förstärk skyddet
+Upgrade Protection…	Förstärk skyddet…
+Use at least 12 characters.	Använd minst 12 tecken.
+Weak	Svagt
+Write this recovery key on paper and keep it somewhere safe, away from the computer. If you forget the Safe password, the recovery key is the only way to open the Safe.	Skriv ner återställningsnyckeln på papper och förvara den på ett säkert ställe, borta från datorn. Om du glömmer Valvets lösenord är den enda sättet att öppna Valvet.
+check the protection of the Safe (key derivation, mount options, memory, swap)	kontrollera Valvets skydd (nyckelhärledning, monteringsalternativ, minne, swap)

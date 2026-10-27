@@ -27,14 +27,18 @@ the internal engine (`/usr/lib/lux/alpm/bin/lux-engine`) automatically. There is
 ## "error in the configuration" (lux.conf)
 
 ```
-lux: error in the configuration: /etc/lux/lux.conf:12: unknown key 'paralel-downloads' (did you mean 'parallel-downloads'?)
+lux: error in the configuration: /etc/lux/lux.conf:11: 'parallel' in [downloads] must be a whole number of at least 1 (without quotes), not "10"
 ✗ lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check
 ```
 
 Open the file (`lux config edit`), fix the reported line and run `lux config check`. Typical
-causes: pacman syntax (`[options]`, `Key = value`) – lux.conf uses `key value` and `repo NAME`
-blocks; a repository key (`server`, `mirrors`) that is not indented under `repo NAME`; an empty or
-missing mirror list. Until fixed, lux, the Store and LuxOS Care do not install anything; the engine
+causes: text without quotes (`user = alpm` instead of `user = "alpm"`), `on`/`off` instead of
+`true`/`false`, numbers in quotes, a line in the old `key value` format inside the TOML file,
+pacman syntax (`[options]`, `Color`), the same table twice (`[packages]` written two times – add the
+key to the existing table), an empty or missing mirror list. Unknown or misplaced keys are only
+warnings (`lux config check` names the right table); the key is ignored. A file in the old LuxOS 0.9
+format still works – `sudo lux config migrate` converts it (the original stays as
+`lux.conf.old-format`). Until fixed, lux, the Store and LuxOS Care do not install anything; the engine
 keeps the last working configuration. Format: [package-management.md](package-management.md#configuration-etcluxluxconf).
 
 ## Old pacman files after updating from LuxOS 0.9.5
@@ -88,10 +92,19 @@ After failures LuxOS Care waits 1 h, 2 h, 4 h … up to 24 h and notifies after 
   kernel; check **Software Update › System health**.
 - "The boot partition is full." – the previous kernel cannot be kept; free space on `/boot`.
 - An interrupted update is finished automatically by LuxOS Care (or run `lux update`).
-- Something else broke after an update: hold **Space** (GRUB: **Esc**) while the computer starts and
+- Something else broke after an update: hold **Space** (GRUB: hold **Shift** or press **Esc**) while the computer starts and
   choose **"LuxOS (before update of …)"**. If it works, keep it with **Keep this version** /
-  `lux rollback`. **"LuxOS Recovery"** in the same menu checks the disk, restores a snapshot or
-  reinstalls LuxOS keeping `/home` and accounts. See [care-updates.md](care-updates.md).
+  `lux rollback`. **"LuxOS Recovery"** in the same menu checks the disk, restores a snapshot,
+  repairs the settings from `/etc/luxos/system.lsl` or reinstalls LuxOS keeping `/home` and
+  accounts. See [care-updates.md](care-updates.md).
+
+## A setting changed by itself (printer gone, lid, network, service off)
+
+All important settings are in `/etc/luxos/system.lsl` (written by the installer). `lux system diff`
+lists what differs from the file and **`sudo lux system fix`** returns the system to it (it shows
+the changes, asks and takes a snapshot first; the network connection in use is changed only after a
+separate question). The same is in **LuxOS Recovery › Repair the settings**. See
+[system-config.md](system-config.md).
 
 ## The desktop froze (mouse moves, but clicks and typing do nothing)
 
@@ -141,8 +154,11 @@ See [settings-apps.md](settings-apps.md#displays).
 
 ## Sound
 
-- New Bluetooth/USB/HDMI headphones or speakers become the output automatically (PipeWire rule
-  `50-luxos-switch-on-connect.conf`); after disconnecting, sound returns to the previous device.
+- New Bluetooth/USB/HDMI/DisplayPort headphones, speakers or monitors become the output
+  automatically (`luxos-hub` with `luxos_audio_switch.py`, PipeWire rule
+  `50-luxos-switch-on-connect.conf`); after disconnecting, sound returns to the previous device. A
+  manual choice made afterwards is kept. Check by hand: `python3 /usr/lib/luxos/python/luxos_audio_switch.py check`
+  (messages on stderr).
 - Choose devices and per-app volume in the mixer: click the sound icon in the top bar or run
   `pavucontrol`.
 - From a terminal: `pactl set-sink-volume @DEFAULT_SINK@ 50%`, `pactl set-sink-mute @DEFAULT_SINK@ toggle`,

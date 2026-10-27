@@ -8,6 +8,9 @@ mkdir -p "$cfg"
 if [[ ! -e $cfg/initialized ]]; then
     xdg-user-dirs-update 2>/dev/null
     luxos-appearance "$(luxos-appearance status)"
+    # Vychozi nastaveni novych uzivatelu od spravce (lux system, sekce new_users): vzhled, Dock,
+    # vychozi aplikace, zamceni obrazovky - jen tady, stavajici uzivatele se nemeni
+    [[ -r /etc/luxos/new-users.conf ]] && /usr/lib/luxos/luxos-new-user-defaults
     : > "$cfg/initialized"
 fi
 
@@ -45,6 +48,47 @@ if [[ ! -e $cfg/terminal-migrated ]] && command -v luxos-terminal >/dev/null; th
     [[ -f $helpers ]] && sed -i 's/^TerminalEmulator=xfce4-terminal$/TerminalEmulator=luxos-terminal/' "$helpers"
     : >"$cfg/terminal-migrated"
     unset k launchers dock items fav fav_args f helpers
+fi
+
+# Textovy editor LuxOS misto Mousepadu i u profilu z drivejsich verzi (jednou): ikona v Docku, oblibene
+# v nabidce a vychozi aplikace pro text v ~/.config/mimeapps.list (jen polozky s Mousepadem, jine
+# vlastni volby zustavaji). Mousepad aktualizace odebere (replaces v luxos-text).
+if [[ ! -e $cfg/text-editor-migrated ]] && command -v luxos-text >/dev/null; then
+    launchers="${XDG_CONFIG_HOME:-$HOME/.config}/plank/dock1/launchers"
+    if [[ -f $launchers/org.xfce.mousepad.dockitem ]]; then
+        printf '[PlankDockItemPreferences]\nLauncher=file:///usr/share/applications/luxos-text.desktop\n' \
+            >"$launchers/luxos-text.dockitem"
+        rm -f "$launchers/org.xfce.mousepad.dockitem"
+        dock=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/
+        items=$(gsettings get "$dock" dock-items 2>/dev/null)
+        [[ $items == *"'org.xfce.mousepad.dockitem'"* ]] &&
+            gsettings set "$dock" dock-items "${items//\'org.xfce.mousepad.dockitem\'/\'luxos-text.dockitem\'}" 2>/dev/null
+    fi
+    fav=$(xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites 2>/dev/null | tail -n +3)
+    if grep -qx 'org.xfce.mousepad.desktop' <<<"$fav"; then
+        fav_args=()
+        while read -r f; do
+            [[ -n $f ]] && fav_args+=(-t string -s "${f/#org.xfce.mousepad.desktop/luxos-text.desktop}")
+        done <<<"$fav"
+        xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites -n "${fav_args[@]}" 2>/dev/null
+    fi
+    mime="${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list"
+    [[ -f $mime ]] && grep -q 'org\.xfce\.mousepad\.desktop' "$mime" &&
+        sed -i '/^\[Default Applications\]/,/^\[/ s/org\.xfce\.mousepad\.desktop/luxos-text.desktop/g' "$mime"
+    : >"$cfg/text-editor-migrated"
+    unset launchers dock items fav fav_args f mime
+fi
+
+# Tapety "vlny" (luxos-waves-dark/light) v LuxOS 1.0 nejsou: kdo je mel nastavene, dostane Flow ve stejnem
+# rezimu (jednou; jinou tapetu nemeni)
+if [[ ! -e $cfg/waves-migrated ]]; then
+    while read -r p; do
+        v=$(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)
+        [[ $v == */luxos-waves-dark.jpg ]] && xfconf-query -c xfce4-desktop -p "$p" -s /usr/share/backgrounds/luxos/luxos-flow-dark.jpg
+        [[ $v == */luxos-waves-light.jpg ]] && xfconf-query -c xfce4-desktop -p "$p" -s /usr/share/backgrounds/luxos/luxos-flow-light.jpg
+    done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
+    : >"$cfg/waves-migrated"
+    unset p v
 fi
 
 # Kompozitor xfwm4 (stiny, pruhlednost): zapnout i po pokusu s picom, ktery ho vypinal

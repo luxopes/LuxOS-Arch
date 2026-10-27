@@ -2389,8 +2389,8 @@ Save Recording	Guardar grabación
 The screenshot could not be copied to the clipboard.	No se pudo copiar la captura de pantalla al portapapeles.
 The file could not be moved to the Trash.	No se pudo mover el archivo a la papelera.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux no funcionará hasta que se corrija la configuración (/etc/lux/lux.conf). Compruébela con: lux config check
-Usage: lux config [check|show|edit|engine]	Uso: lux config [check|show|edit|engine]
-check or edit /etc/lux/lux.conf	comprobar o editar /etc/lux/lux.conf
+Usage: lux config [check|show|edit|engine|migrate]	Uso: lux config [check|show|edit|engine|migrate]
+check, edit or convert /etc/lux/lux.conf to the new format	comprobar, editar o convertir /etc/lux/lux.conf al nuevo formato
 reflector is not installed (lux install reflector)	reflector no está instalado (lux install reflector)
 New version of %s from an update	Nueva versión de %s de una actualización
 [u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] usar la nueva versión  [k] conservar la suya  [e] editar la suya  [s] omitir: 
@@ -3931,3 +3931,415 @@ The package lists are damaged or do not match their signatures. Refresh them fir
 Updates, LuxAI and the correct time use the internet.	Las actualizaciones, LuxAI y la hora exacta usan internet.
 Updates, LuxAI and the correct time use the internet. Choose a Wi-Fi network or plug in a network cable.	Las actualizaciones, LuxAI y la hora exacta usan internet. Elija una red Wi-Fi o conecte un cable de red.
 remove: also delete changed config files (no .luxsave)	remove: borrar también los archivos de configuración modificados (sin .luxsave)
+%d found	%d encontrados
+%d of %d	%d de %d
+%d replaced	%d reemplazados
+Default Text Size	Tamaño de texto predeterminado
+Bigger Text	Texto más grande
+Smaller Text	Texto más pequeño
+Baltic	Báltico
+Central European	Centroeuropeo
+Change the encoding to %s?	¿Cambiar la codificación a %s?
+Characters: %s	Caracteres: %s
+Chinese Simplified	Chino simplificado
+Clear Menu	Borrar menú
+Convert	Convertir
+Could not create “%s”.	No se pudo crear «%s».
+Could not open “%s”.	No se pudo abrir «%s».
+Could not save “%s”.	No se pudo guardar «%s».
+Created:	Creado:
+Cyrillic	Cirílico
+Do you want to save the changes to “%s”?	¿Quiere guardar los cambios de «%s»?
+Document Info	Información del documento
+Don't Save	No guardar
+Edited	Editado
+Encoding	Codificación
+Encoding:	Codificación:
+Find and Replace…	Buscar y reemplazar…
+Go to Line (Ctrl+L)	Ir a la línea (Ctrl+L)
+Go to Line:	Ir a la línea:
+Go to Line…	Ir a la línea…
+Greek	Griego
+Ignore	Ignorar
+Invalid pattern	Patrón no válido
+Invisible Characters	Caracteres invisibles
+Japanese	Japonés
+Korean	Coreano
+Line Endings	Finales de línea
+Line Endings:	Finales de línea:
+Line Numbers	Números de línea
+Lines: %s	Líneas: %s
+Match Case	Coincidir mayúsculas y minúsculas
+Modified:	Modificado:
+Name:	Nombre:
+New File	Archivo nuevo
+New File or Folder	Archivo o carpeta nuevos
+New File…	Archivo nuevo…
+New Folder	Carpeta nueva
+New Folder…	Carpeta nueva…
+Next	Siguiente
+Next Symbol	Elemento siguiente
+No Outline	Sin esquema
+No Symbols	Sin elementos
+No results	Sin resultados
+Not saved	Sin guardar
+Open Folder	Abrir carpeta
+Open Folder…	Abrir carpeta…
+Open Recent	Abrir reciente
+Open…	Abrir…
+Outline	Esquema
+Path:	Ruta:
+Plain Text	Texto sin formato
+Previous	Anterior
+Previous Symbol	Elemento anterior
+Redo	Rehacer
+Regular Expression	Expresión regular
+Reinterpret	Reinterpretar
+Reinterpret reads the file again in the new encoding (when it was opened in a wrong one). Convert keeps the text and saves it in the new encoding.	«Reinterpretar» vuelve a leer el archivo con la nueva codificación (si se abrió con una incorrecta). «Convertir» conserva el texto y lo guarda con la nueva codificación.
+Reloading discards your unsaved changes.	Al recargar se perderán los cambios sin guardar.
+Replace All	Reemplazar todo
+Save As	Guardar como
+Save as UTF-8	Guardar como UTF-8
+Save the document in Unicode (UTF-8) instead?	¿Guardar el documento en Unicode (UTF-8)?
+Show Sidebar (F9)	Barra lateral (F9)
+Sidebar	Barra lateral
+Size:	Tamaño:
+Some characters cannot be saved in %s.	Algunos caracteres no se pueden guardar en %s.
+Syntax	Sintaxis
+Syntax:	Sintaxis:
+The file appears to be a binary file.	El archivo parece ser binario.
+The file cannot be read as %s.	El archivo no se puede leer como %s.
+The file was changed by another program.	Otro programa ha modificado el archivo.
+The file was deleted or moved by another program. Save it to keep it.	Otro programa ha eliminado o movido el archivo. Guárdelo para conservarlo.
+Top of Document	Inicio del documento
+Turkish	Turco
+UTF-8 with BOM	UTF-8 con BOM
+Undo	Deshacer
+Untitled	Sin título
+Western	Occidental
+Whole Words	Palabras completas
+Words: %s	Palabras: %s
+Wrap Lines	Ajustar líneas
+Your changes will be lost if you don't save them.	Si no guarda los cambios, se perderán.
+untitled	sin título
+“%s” already exists.	«%s» ya existe.
+CPU scheduler: %s	Planificador de CPU: %s
+default (kernel)	predeterminado (kernel)
+This kernel has no sched_ext support, the kernel scheduler is used.	Este kernel no admite sched_ext, se usa el planificador del kernel.
+Running now: %s	En ejecución: %s
+Not running now, the kernel scheduler is used.	No está en ejecución, se usa el planificador del kernel.
+Unknown scheduler: %s (use lavd or default)	Planificador desconocido: %s (use lavd o default)
+Alphabetical	Alfabético
+Recently used	Usadas recientemente
+Most used	Más usadas
+Category	Por categoría
+# lux system: cely system v jednom souboru (sit, tiskarny, napajeni, zavadec, novi uzivatele, fix)
+Computer and language	Equipo e idioma
+Other formats than the language, e.g. "LC_TIME": "cs_CZ.UTF-8" (date and time), "LC_PAPER"	Formatos distintos del idioma, p. ej. "LC_TIME": "cs_CZ.UTF-8" (fecha y hora), "LC_PAPER"
+Drivers (graphics, Wi-Fi, printers from [luxos-drivers]); the Drivers app suggests them	Controladores (gráficos, Wi-Fi, impresoras de [luxos-drivers]); la app Controladores los sugiere
+Started at boot. A removed line turns the service off at the next apply.	Se inician al arrancar. Una línea borrada desactiva el servicio en el próximo apply.
+Remote access: "sshd" (SSH server). Bluetooth: "bluetooth".	Acceso remoto: "sshd" (servidor SSH). Bluetooth: "bluetooth".
+Users	Usuarios
+Saved connections (NetworkManager). Wi-Fi and VPN passwords are not here: they are kept by the system.	Conexiones guardadas (NetworkManager). Las contraseñas de Wi-Fi y VPN no están aquí: las guarda el sistema.
+security: "none" = open, "wpa-psk" = WPA2 password, "sae" = WPA3; ipv4 "auto" = automatic (DHCP).	security: "none" = abierta, "wpa-psk" = contraseña WPA2, "sae" = WPA3; ipv4 "auto" = automático (DHCP).
+A connection in use is never deleted without --force (remote access could be cut off).	Una conexión en uso nunca se borra sin --force (el acceso remoto podría cortarse).
+"model": "everywhere" = driverless printing, otherwise the driver from 'lpinfo -m'.	"model": "everywhere" = impresión sin controlador; si no, el controlador de 'lpinfo -m'.
+Power	Energía
+For the whole computer (login screen, nobody signed in); in the desktop each user's own setting applies.	Para todo el equipo (pantalla de inicio de sesión, nadie conectado); en el escritorio rige el ajuste propio de cada usuario.
+lid: "suspend", "hibernate", "lock", "poweroff" or "ignore".	lid (tapa): "suspend", "hibernate", "lock", "poweroff" o "ignore".
+lid closed while the power adapter is connected	tapa cerrada con el cargador conectado
+Boot	Arranque
+Boot menu: how many seconds it is shown (0 = hidden, hold Space to see it).	Menú de arranque: cuántos segundos se muestra (0 = oculto, mantén Espacio para verlo).
+default: "luxos" = the newest working LuxOS, or another entry. Snapshots are not listed here.	default: "luxos" = el LuxOS más reciente que funciona, u otra entrada. Las instantáneas no aparecen aquí.
+Updates and security	Actualizaciones y seguridad
+protect = /usr read-only except during updates; verify = weekly check of system files	protect = /usr de solo lectura salvo durante las actualizaciones; verify = comprobación semanal de los archivos del sistema
+Wrong passwords: after "deny" failures within "fail_interval" seconds the account waits "unlock_time" seconds.	Contraseñas incorrectas: tras "deny" fallos en "fail_interval" segundos la cuenta espera "unlock_time" segundos.
+LuxOS: 20 / 30 / 60 - only a brute-force attack is stopped, you are never locked out for long.	LuxOS: 20 / 30 / 60 – solo se detiene un ataque de fuerza bruta, nunca quedas bloqueado mucho tiempo.
+Defaults for new users	Valores predeterminados de usuarios nuevos
+Used when a NEW user signs in for the first time; existing users keep their settings.	Se usa cuando un usuario NUEVO inicia sesión por primera vez; los usuarios existentes conservan sus ajustes.
+Delete the # at the start of a line to use it.	Borra el # al principio de una línea para usarla.
+Text console (without the desktop): keyboard and font	Consola de texto (sin escritorio): teclado y fuente
+Package sources - only checked, lux system does not change them (edit /etc/lux/lux.conf)	Orígenes de paquetes: solo se comprueban, lux system no los cambia (edita /etc/lux/lux.conf)
+community = packages from the community (AUR, built in the sandbox)	community = paquetes de la comunidad (AUR, compilados en el entorno aislado)
+Network connections: run 'sudo lux system show' to include them	Conexiones de red: ejecuta 'sudo lux system show' para incluirlas
+Printing (CUPS) is not running - printers are not included	La impresión (CUPS) no está en marcha: no se incluyen impresoras
+sleep after so many minutes without use (0 = never)	suspender tras tantos minutos sin uso (0 = nunca)
+"power-saver", "balanced" or "performance"	"power-saver", "balanced" o "performance"
+Each section below describes one part of the system.	Cada sección de abajo describe una parte del sistema.
+A missing setting or a deleted section means "leave it as it is": only what is written here is managed.	Un ajuste que falta o una sección borrada significa «dejar como está»: solo se gestiona lo que está escrito aquí.
+Passwords are never stored here (users, Wi-Fi, VPN): they stay in the system.	Las contraseñas nunca se guardan aquí (usuarios, Wi-Fi, VPN): se quedan en el sistema.
+Something broke? sudo lux system fix returns the system to the state described here.	¿Algo se rompió? sudo lux system fix devuelve el sistema al estado descrito aquí.
+Help: man luxos-system or ask LuxAI	Ayuda: man luxos-system o pregunta a LuxAI
+"light", "dark" or "auto" (by sunrise and sunset)	"light", "dark" o "auto" (según la salida y la puesta del sol)
+apps in the Dock (names of .desktop files)	apps del Dock (nombres de los archivos .desktop)
+default apps	apps predeterminadas
+lock the screen after so many minutes without use	bloquear la pantalla tras tantos minutos sin uso
+turn the screen off after so many minutes	apagar la pantalla tras tantos minutos
+process scheduler: "lavd" = smooth desktop and games (default), "default" = the kernel's own	planificador de procesos: "lavd" = escritorio y juegos fluidos (predeterminado), "default" = el propio del kernel
+password: kept by the system	contraseña: la guarda el sistema
+Network connections can be read only with administrator rights (lux system diff asks for them).	Las conexiones de red solo se pueden leer con permisos de administrador (lux system diff los pide).
+"ssid" and "security" belong only to Wi-Fi connections	"ssid" y "security" solo corresponden a conexiones Wi-Fi
+change connection %s: %s	cambiar la conexión %s: %s
+delete connection %s	borrar la conexión %s
+Printing (CUPS) is not running; printers were not checked.	La impresión (CUPS) no está en marcha; no se comprobaron las impresoras.
+default printer: %s → %s	impresora predeterminada: %s → %s
+Battery Saver is on; the power profile is set when it turns off.	El ahorro de batería está activado; el perfil de energía se aplica cuando se desactive.
+Boot settings can be read only with administrator rights (lux system diff asks for them).	Los ajustes de arranque solo se pueden leer con permisos de administrador (lux system diff los pide).
+boot menu shown for: %s → %s s	menú de arranque visible: %s → %s s
+default boot entry: %s → %s	entrada de arranque predeterminada: %s → %s
+kernel.scheduler: the process scheduler setting is missing (lux install luxos-tweaks).	kernel.scheduler: falta el ajuste del planificador de procesos (lux install luxos-tweaks).
+%s was edited, it stays as it is.	%s fue editado; se queda como está.
+These changes affect the network connection in use; a remote (SSH) connection to this computer can be cut off:	Estos cambios afectan a la conexión de red en uso; una conexión remota (SSH) a este equipo puede cortarse:
+never write Wi-Fi or VPN passwords into the file; they are kept by the system (NetworkManager asks for them when connecting)	nunca escribas contraseñas de Wi-Fi o VPN en el archivo; las guarda el sistema (NetworkManager las pide al conectar)
+%s is both in packages and drivers	%s está en packages y en drivers
+add connection %s	añadir la conexión %s
+network.connections.%s: the type cannot be changed (%s → %s); delete the connection and create a new one	network.connections.%s: el tipo no se puede cambiar (%s → %s); borra la conexión y crea una nueva
+(in use; applies at the next connection)	(en uso; se aplica en la próxima conexión)
+Connection %s is in use and was kept; delete it with --force (the computer may lose the network).	La conexión %s está en uso y se ha conservado; bórrala con --force (el equipo puede perder la red).
+printers.queues.%s: the driver "%s" is not installed (list: lpinfo -m; "everywhere" = driverless printing)	printers.queues.%s: el controlador "%s" no está instalado (lista: lpinfo -m; "everywhere" = impresión sin controlador)
+add printer %s (%s)	añadir la impresora %s (%s)
+driver %s	controlador %s
+shared: %s	compartida: %s
+printer %s: %s	impresora %s: %s
+printers.default: there is no printer %s	printers.default: no existe la impresora %s
+power.profile: power profiles are not installed (lux install power-profiles-daemon).	power.profile: los perfiles de energía no están instalados (lux install power-profiles-daemon).
+Boot settings: no LuxOS boot entry found (systemd-boot or GRUB).	Ajustes de arranque: no se encontró ninguna entrada de LuxOS (systemd-boot o GRUB).
+boot.default: there is no boot menu entry %s (entries: %s)	boot.default: no existe la entrada de menú %s (entradas: %s)
+formats: %s	formatos: %s
+sign-in lockout: %s	bloqueo tras contraseñas erróneas: %s
+%s is missing; the package manager settings were not checked.	Falta %s; no se comprobaron los ajustes del gestor de paquetes.
+process scheduler: %s → %s	planificador de procesos: %s → %s
+Repair: the system returns to the state described in %s	Reparación: el sistema vuelve al estado descrito en %s
+The network connection in use was left as it is (apply it with --force).	La conexión de red en uso se dejó como está (aplícala con --force).
+connection name	nombre de conexión
+network.connections.%s: only Wi-Fi and Ethernet connections can be created here; create other kinds in Settings > Network	network.connections.%s: aquí solo se pueden crear conexiones Wi-Fi y Ethernet; crea otros tipos en Ajustes > Red
+network.connections.%s: a new Wi-Fi connection needs "ssid"	network.connections.%s: una conexión Wi-Fi nueva necesita "ssid"
+network.connections.%s: enterprise Wi-Fi (802.1x) needs certificates and an account; connect it once in Settings > Network, then the file manages it	network.connections.%s: el Wi-Fi empresarial (802.1x) necesita certificados y una cuenta; conéctalo una vez en Ajustes > Red y luego lo gestiona el archivo
+Connection %s: the Wi-Fi password is not in the file; it is asked for when connecting for the first time (it stays in the system).	Conexión %s: la contraseña de Wi-Fi no está en el archivo; se pide al conectar por primera vez (se queda en el sistema).
+printers.queues.%s: a new printer needs "uri" (its address)	printers.queues.%s: una impresora nueva necesita "uri" (su dirección)
+remove printer %s	quitar la impresora %s
+power profile: %s → %s	perfil de energía: %s → %s
+Change the network connection in use too?	¿Cambiar también la conexión de red en uso?
+must be one of: %s	debe ser uno de: %s
+printer name	nombre de impresora
+must be "luxos" or the name of a boot menu entry (not a snapshot)	debe ser "luxos" o el nombre de una entrada del menú de arranque (no una instantánea)
+console: %s	consola: %s
+repos.%s differs from %s (%s); lux system does not change the package manager settings - edit %s and check it with: lux config check	repos.%s difiere de %s (%s); lux system no cambia los ajustes del gestor de paquetes: edita %s y compruébalo con: lux config check
+must be between %d and %d	debe estar entre %d y %d
+as the language	como el idioma
+console setting	ajuste de consola
+must be the full path of a picture readable by everybody, e.g. "/usr/share/backgrounds/luxos/luxos-dark.jpg"	debe ser la ruta completa de una imagen legible por todos, p. ej. "/usr/share/backgrounds/luxos/luxos-dark.jpg"
+connection type	tipo de conexión
+printer address (URI)	dirección de impresora (URI)
+a Wi-Fi network name has 1 to 32 characters	un nombre de red Wi-Fi tiene de 1 a 32 caracteres
+network interface	interfaz de red
+"manual" needs "addresses" (e.g. ["192.168.1.10/24"])	"manual" necesita "addresses" (p. ej. ["192.168.1.10/24"])
+printer driver	controlador de impresora
+app ID	ID de app
+must be the address of a proxy configuration (PAC) file, e.g. "http://proxy.example.com/proxy.pac", or "" for none	debe ser la dirección de un archivo de configuración de proxy (PAC), p. ej. "http://proxy.example.com/proxy.pac", o "" para ninguno
+address with prefix (e.g. "192.168.1.10/24")	dirección con prefijo (p. ej. "192.168.1.10/24")
+Network connections	Conexiones de red
+Boot menu	Menú de arranque
+repository name	nombre de repositorio
+repair: return the system to the state described in the file	reparar: devuelve el sistema al estado descrito en el archivo
+Writing the system configuration (/etc/luxos/system.lsl)…	Escribiendo la configuración del sistema (/etc/luxos/system.lsl)…
+The system configuration file was not written; create it later with: sudo lux system init	No se escribió el archivo de configuración del sistema; créalo más tarde con: sudo lux system init
+Repair the settings from /etc/luxos/system.lsl	Reparar los ajustes según /etc/luxos/system.lsl
+This computer has no system configuration file (/etc/luxos/system.lsl).	Este equipo no tiene archivo de configuración del sistema (/etc/luxos/system.lsl).
+Settings that changed are returned to the state described in /etc/luxos/system.lsl.	Los ajustes que cambiaron vuelven al estado descrito en /etc/luxos/system.lsl.
+The changes are shown first and you are asked; a snapshot is taken before.	Primero se muestran los cambios y se te pregunta; antes se toma una instantánea.
+Repair the settings (lux system fix)	Reparar los ajustes (lux system fix)
+usage:	uso:
+positional arguments	argumentos posicionales
+show this help message and exit	mostrar esta ayuda y salir
+subcommands	subcomandos
+%(prog)s: error: %(message)s	%(prog)s: error: %(message)s
+argument %(argument_name)s: %(message)s	argumento %(argument_name)s: %(message)s
+invalid choice: %(value)r (choose from %(choices)s)	opción no válida: %(value)r (elija entre %(choices)s)
+invalid %(type)s value: %(value)r	valor %(type)s no válido: %(value)r
+the following arguments are required: %s	se requieren los siguientes argumentos: %s
+unrecognized arguments: %s	argumentos no reconocidos: %s
+one of the arguments %s is required	se requiere uno de los argumentos %s
+not allowed with argument %s	no se permite con el argumento %s
+expected one argument	se esperaba un argumento
+expected at most one argument	se esperaba como máximo un argumento
+expected at least one argument	se esperaba al menos un argumento
+expected %s argument	se esperaba %s argumento
+expected %s arguments	se esperaban %s argumentos
+ambiguous option: %(option)s could match %(matches)s	opción ambigua: %(option)s puede ser %(matches)s
+unexpected option string: %s	opción inesperada: %s
+(no command)	(sin comando)
+%s needs a value	%s necesita un valor
+OPTION	OPCIÓN
+COMMAND	COMANDO
+ARG	ARG
+FILE	ARCHIVO
+FOLDER	CARPETA
+DEVICE	DISPOSITIVO
+show this help	mostrar esta ayuda
+show the version	mostrar la versión
+machine-readable output	salida legible por máquina
+read the password from standard input	leer la contraseña de la entrada estándar
+no system snapshot before joining or leaving	sin instantánea del sistema antes de unirse o salir
+updates, backup kernel and self-repair	actualizaciones, kernel de respaldo y autorreparación
+show the state of updates and repairs	mostrar el estado de las actualizaciones y reparaciones
+recent repairs and updates	reparaciones y actualizaciones recientes
+show or set the update mode (setting it needs root)	mostrar o configurar el modo de actualización (configurarlo requiere root)
+CPU scheduler: LuxOS (sched_ext lavd) or the kernel default	planificador de CPU: LuxOS (sched_ext lavd) o el predeterminado del kernel
+switch to the LuxOS kernel, the current one stays as a backup (root)	cambiar al kernel de LuxOS, el actual queda como respaldo (root)
+System snapshots	Instantáneas del sistema
+list system snapshots (root)	listar las instantáneas del sistema (root)
+take a system snapshot now (root)	crear una instantánea del sistema ahora (root)
+start the snapshot as the system after the next restart (root)	iniciar la instantánea como sistema tras el próximo reinicio (root)
+restore the snapshot and recovery entries in the boot menu (root)	restaurar las entradas de instantáneas y recuperación en el menú de arranque (root)
+system protection and the last check of system files	protección del sistema y última comprobación de los archivos del sistema
+turn system protection on or off (root)	activar o desactivar la protección del sistema (root)
+make system files read-only again when nothing is being installed (root)	volver a poner los archivos del sistema en solo lectura cuando no se instala nada (root)
+run a command with writable system files (root)	ejecutar un comando con los archivos del sistema escribibles (root)
+check installed files against the package database	comprobar los archivos instalados con la base de datos de paquetes
+reinstall packages with changed files (root)	reinstalar los paquetes con archivos modificados (root)
+Recovery	Recuperación
+check the disk; without --repair nothing is written (root)	comprobar el disco; sin --repair no se escribe nada (root)
+reinstall the system, keeping /home and user accounts (root)	reinstalar el sistema conservando /home y las cuentas de usuario (root)
+Used by system services and hooks: %s	Usado por servicios del sistema y hooks: %s
+encrypted folder /safe/<user> unlocked with its own password	carpeta cifrada /safe/<usuario> desbloqueada con su propia contraseña
+Safe window	ventana de Caja fuerte
+ask for the password (--open: then open the folder)	pedir la contraseña (--open: después abrir la carpeta)
+lock the Safe (--force: keep trying; --logout: close apps with open files)	bloquear la Caja fuerte (--force: seguir intentando; --logout: cerrar las aplicaciones con archivos abiertos)
+print the state: locked, unlocked or none	mostrar el estado: locked (bloqueada), unlocked (desbloqueada) o none (ninguna)
+lock when the screen locks or the computer sleeps (started by the session)	bloquear al bloquear la pantalla o suspender el equipo (lo inicia la sesión)
+trust the Unlock Safe launcher in the locked folder (started by the session)	marcar como fiable el lanzador Desbloquear Caja fuerte en la carpeta bloqueada (lo inicia la sesión)
+backup state	estado de las copias de seguridad
+back up now	hacer copia ahora
+list backups	listar las copias de seguridad
+files in a backup	archivos de una copia de seguridad
+restore files and folders	restaurar archivos y carpetas
+restore everything (new computer, LuxOS Recovery)	restaurar todo (equipo nuevo, LuxOS Recovery)
+backup disks	discos de copia de seguridad
+add a backup disk: a folder or a network disk	añadir un disco de copia: una carpeta o un disco de red
+erase an external disk and use it for backups	borrar un disco externo y usarlo para copias de seguridad
+stop using a backup disk (the backups on it stay)	dejar de usar un disco de copia (las copias permanecen en él)
+folders that are not backed up	carpetas que no se copian
+automatic backups every hour	copias automáticas cada hora
+also back up the system (settings and app list), Downloads or virtual machines	copiar también el sistema (ajustes y lista de aplicaciones), Descargas o máquinas virtuales
+folder with backups or the root of a backup disk (restore without configuration)	carpeta con copias o raíz de un disco de copias (restaurar sin configuración)
+which computer when the disk has backups of several	qué equipo cuando el disco tiene copias de varios
+folder with backups (no configuration needed)	carpeta con copias de seguridad (sin configuración)
+reset apps to their default settings; nothing is deleted	restablecer los ajustes predeterminados de las aplicaciones; no se borra nada
+window (Settings)	ventana (Ajustes)
+apps with settings in your home folder	aplicaciones con ajustes en su carpeta personal
+move the app's settings to a backup (--force: even while the app is running)	mover los ajustes de la aplicación a una copia (--force: aunque la aplicación esté abierta)
+restore a backup (the current settings are backed up first)	restaurar una copia (antes se guardan los ajustes actuales)
+connection with your phone (LuxOS Companion for Android) over Bluetooth	conexión con su teléfono (LuxOS Companion para Android) por Bluetooth
+Phone window: approved phones, permissions, status	ventana Teléfono: teléfonos aprobados, permisos, estado
+session service (luxos-companion.service)	servicio de sesión (luxos-companion.service)
+service status as JSON, without a window	estado del servicio como JSON, sin ventana
+scan documents and photos	escanear documentos y fotos
+scanner from SANE (for example from Printers & Scanners)	escáner de SANE (por ejemplo, de Impresoras y escáneres)
+check whether the network needs a sign-in on a login page	comprobar si la red requiere iniciar sesión en una página de acceso
+Prints online, portal URL IP or none (used by luxos-hub).	Muestra online, portal URL IP o none (lo usa luxos-hub).
+sign in to a network with a login page (hotel, airport, train, coffee shop)	iniciar sesión en una red con página de acceso (hotel, aeropuerto, tren, cafetería)
+Opens the login page in a private browser window that forgets everything when closed.	Abre la página de acceso en una ventana privada del navegador que lo olvida todo al cerrarse.
+rescue a frozen desktop (the mouse moves, but clicks and typing do nothing)	rescatar un escritorio congelado (el ratón se mueve, pero los clics y la escritura no hacen nada)
+from a console (Ctrl+Alt+F3, sign in): save a report and restore the desktop	desde una consola (Ctrl+Alt+F3, iniciar sesión): guardar un informe y restaurar el escritorio
+only save a report, restart nothing	solo guardar un informe, no reiniciar nada
+watch the session and save a report when the desktop stops responding	vigilar la sesión y guardar un informe cuando el escritorio deje de responder
+Reports: %s. Open apps stay open. Back to the desktop: Ctrl+Alt+F1 (or F7).	Informes: %s. Las aplicaciones abiertas siguen abiertas. Volver al escritorio: Ctrl+Alt+F1 (o F7).
+detect the hardware and the drivers it needs	detectar el hardware y los controladores que necesita
+list the packages to install (default)	listar los paquetes que instalar (predeterminado)
+list the services to enable	listar los servicios que activar
+readable overview	resumen legible
+machine-readable description of the devices	descripción de los dispositivos legible por máquina
+kernel to install driver headers for (DKMS); can be repeated, default: installed kernels	kernel para el que se instalan las cabeceras de los controladores (DKMS); se puede repetir, predeterminado: kernels instalados
+LuxOS hardware detection	Detección de hardware de LuxOS
+Packages:	Paquetes:
+LuxOS installer	instalador de LuxOS
+interactive installation	instalación interactiva
+unattended installation (example: /usr/share/luxos/installer/install.conf.example)	instalación desatendida (ejemplo: /usr/share/luxos/installer/install.conf.example)
+free space and partitions of a disk (KEY=value)	espacio libre y particiones de un disco (CLAVE=valor)
+disks, partitions, LUKS and LVM as JSON (read-only)	discos, particiones, LUKS y LVM como JSON (solo lectura)
+check a LAYOUT without changing anything	comprobar un LAYOUT sin cambiar nada
+OEM preinstallation: prepare the computer, the customer creates the account at the first start	preinstalación OEM: prepare el equipo, el cliente crea la cuenta en el primer inicio
+seal for the customer: remove traces of the preparation; the setup assistant starts at the next start	sellar para el cliente: borra los rastros de la preparación; el asistente de configuración se inicia en el próximo arranque
+the same from the installer (arch-chroot)	lo mismo desde el instalador (arch-chroot)
+state for the setup assistant (KEY=value)	estado para el asistente de configuración (CLAVE=valor)
+finish the setup assistant: settings on standard input (KEY=value lines)	terminar el asistente de configuración: ajustes por la entrada estándar (líneas CLAVE=valor)
+first start service (luxos-oem-firstboot.service)	servicio del primer inicio (luxos-oem-firstboot.service)
+run the rest of the command line in the terminal	ejecutar el resto de la línea de comandos en el terminal
+run a command (one string)	ejecutar un comando (una cadena)
+start in DIR	empezar en DIR
+fixed tab title	título de pestaña fijo
+keep the tab open after the command exits	mantener la pestaña abierta al terminar el comando
+open a tab in the last window	abrir una pestaña en la última ventana
+open a new window (default)	abrir una ventana nueva (predeterminado)
+window size in characters	tamaño de la ventana en caracteres
+maximized or full screen window	ventana maximizada o a pantalla completa
+separate process (no reuse of a running terminal)	proceso aparte (sin reutilizar un terminal abierto)
+LuxOS Text Editor - every call opens a new window (files in tabs, a folder in the sidebar).	Editor de texto de LuxOS - cada llamada abre una ventana nueva (archivos en pestañas, una carpeta en la barra lateral).
+go to line LINE in the first file	ir a la línea LINE del primer archivo
+separate process (no reuse of a running editor)	proceso aparte (sin reutilizar un editor abierto)
+LuxOS is connected to your LuxAI account. You can close this window.	LuxOS está conectado a su cuenta de LuxAI. Puede cerrar esta ventana.
+Connecting failed.	No se pudo conectar.
+list system snapshots (one before every update)	listar las instantáneas del sistema (una antes de cada actualización)
+take a system snapshot now	crear una instantánea del sistema ahora
+return the system to a snapshot (also from the boot menu)	devolver el sistema a una instantánea (también desde el menú de arranque)
+The receiver declined.	El receptor lo rechazó.
+The receiver did not answer in time.	El receptor no respondió a tiempo.
+No answer in time.	Sin respuesta a tiempo.
+The receiver is busy. Try again later.	El receptor está ocupado. Inténtelo más tarde.
+The receiver accepts files only from trusted devices.	El receptor solo acepta archivos de dispositivos de confianza.
+Receiving is turned off on the receiver.	La recepción está desactivada en el receptor.
+Too many files or too much data for the receiver.	Demasiados archivos o demasiados datos para el receptor.
+Not enough disk space.	No hay suficiente espacio en disco.
+The items were refused as invalid (for example folders or unsafe names).	Los elementos se rechazaron por no ser válidos (por ejemplo, carpetas o nombres inseguros).
+The device could not be verified.	No se pudo verificar el dispositivo.
+Incompatible LuxDrop version.	Versión de LuxDrop incompatible.
+Connection error.	Error de conexión.
+The data was damaged on the way. Nothing was saved – try again.	Los datos se dañaron por el camino. No se guardó nada; inténtelo de nuevo.
+Internal error.	Error interno.
+The device presented a different key than expected.	El dispositivo presentó una clave distinta de la esperada.
+Details: %s	Detalles: %s
+Anyone with this key can open the Safe without the password. Do not save it on this computer, in e-mail or in the cloud, and do not take a photo of it.	Cualquiera con esta clave puede abrir la Caja fuerte sin la contraseña. No la guardes en este ordenador, en el correo ni en la nube, y no le hagas fotos.
+Core dumps of the Safe process are allowed: lock the Safe and unlock it again.	El proceso de la Caja fuerte puede escribir volcados de memoria (core dumps): bloquea la Caja fuerte y desbloquéala de nuevo.
+Core dumps of the Safe process are disabled.	Los volcados de memoria (core dumps) del proceso de la Caja fuerte están desactivados.
+Could not read the key protection settings (%s).	No se pudo leer la configuración de protección de la clave (%s).
+Could not read the recovery key (%s).	No se pudo leer la clave de recuperación (%s).
+Enter the recovery key you wrote down when you created the Safe and choose a new password. Without the recovery key the Safe cannot be opened.	Introduce la clave de recuperación que anotaste al crear la Caja fuerte y elige una contraseña nueva. Sin la clave de recuperación la Caja fuerte no se puede abrir.
+Enter the Safe password. The password stays the same, only the protection of the key gets stronger.	Introduce la contraseña de la Caja fuerte. La contraseña no cambia, solo se refuerza la protección de la clave.
+Enter the Safe password to show its recovery key.	Introduce la contraseña de la Caja fuerte para ver su clave de recuperación.
+Fair	Aceptable
+Forgot Password	Contraseña olvidada
+Forgot Password…	Contraseña olvidada…
+Good	Bueno
+If you forget this password, only the recovery key shown after creating the Safe can open it.	Si olvidas esta contraseña, solo la clave de recuperación que se muestra tras crearla podrá abrir la Caja fuerte.
+I have written down the recovery key	He anotado la clave de recuperación
+Lock the Safe first.	Bloquea primero la Caja fuerte.
+Mounted with nosuid, nodev and noexec.	Montado con nosuid, nodev y noexec.
+Mounted without %s: lock the Safe and unlock it again.	Montado sin %s: bloquea la Caja fuerte y desbloquéala de nuevo.
+No Safe has been created yet.	Todavía no se ha creado ninguna Caja fuerte.
+Other programs cannot read the memory of the Safe process (ptrace_scope %s).	Otros programas no pueden leer la memoria del proceso de la Caja fuerte (ptrace_scope %s).
+Password protection: scrypt 2^%d.	Protección de la contraseña: scrypt 2^%d.
+Password protection: scrypt 2^%d, weaker than the recommended 2^%d. Use Upgrade Protection in the Safe window.	Protección de la contraseña: scrypt 2^%d, más débil que el 2^%d recomendado. Usa Reforzar protección en la ventana de la Caja fuerte.
+Programs of your account can read the memory of the Safe process (ptrace_scope %s).	Los programas de tu cuenta pueden leer la memoria del proceso de la Caja fuerte (ptrace_scope %s).
+Recovery Key	Clave de recuperación
+Recovery Key…	Clave de recuperación…
+Set New Password	Establecer contraseña nueva
+Strong	Fuerte
+Stronger password protection is available for this Safe. It makes guessing the password from a stolen disk much slower; unlocking takes about a second.	Hay una protección de contraseña más fuerte disponible para esta Caja fuerte. Hace mucho más lento adivinar la contraseña desde un disco robado; desbloquear tarda alrededor de un segundo.
+Swap %s is encrypted or in memory only.	El espacio de intercambio %s está cifrado o solo en memoria.
+Swap %s is not encrypted: memory with keys could be written to the disk.	El espacio de intercambio %s no está cifrado: la memoria con claves podría escribirse en el disco.
+The backup contains your encrypted Safe: %s (see the Safe documentation for restoring it)	La copia contiene tu Caja fuerte cifrada: %s (consulta la documentación de la Caja fuerte para restaurarla)
+The Safe is locked: its contents are stored only encrypted.	La Caja fuerte está bloqueada: su contenido solo se guarda cifrado.
+The Safe now uses stronger password protection.	La Caja fuerte usa ahora una protección de contraseña más fuerte.
+The Safe password was changed. Unlock the Safe with the new password.	Se ha cambiado la contraseña de la Caja fuerte. Desbloquéala con la contraseña nueva.
+This is not a valid recovery key. It has 64 characters 0-9 and a-f.	No es una clave de recuperación válida. Tiene 64 caracteres 0-9 y a-f.
+This password is too common. Choose something less predictable, for example a few unrelated words.	Esta contraseña es demasiado común. Elige algo menos predecible, por ejemplo unas cuantas palabras sin relación.
+This password is too predictable. Avoid repeated characters and sequences like 1234 or abcd.	Esta contraseña es demasiado predecible. Evita caracteres repetidos y secuencias como 1234 o abcd.
+This recovery key does not open this Safe.	Esta clave de recuperación no abre esta Caja fuerte.
+Upgrade	Reforzar
+Upgrade Protection	Reforzar protección
+Upgrade Protection…	Reforzar protección…
+Use at least 12 characters.	Usa al menos 12 caracteres.
+Weak	Débil
+Write this recovery key on paper and keep it somewhere safe, away from the computer. If you forget the Safe password, the recovery key is the only way to open the Safe.	Escribe esta clave de recuperación en papel y guárdala en un lugar seguro, lejos del ordenador. Si olvidas la contraseña de la Caja fuerte, es la única forma de abrirla.
+check the protection of the Safe (key derivation, mount options, memory, swap)	comprobar la protección de la Caja fuerte (derivación de clave, opciones de montaje, memoria, swap)

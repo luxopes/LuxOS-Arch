@@ -17,7 +17,7 @@ target=${1:-all}
 #  gdk-pixbuf2 = nahrada baliku z Archu bez glycinu, obrazky se dekoduji v procesu, luxos-pixbuf-svg = zavadec SVG,
 #  vte3 = VTE z Archu s obrazky SIXEL pro luxos-terminal,
 #  adcli + realmd = overene kopie z AUR pro luxos-domain - pripojeni k domene Active Directory)
-PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-guard luxos-backup luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
+PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-text luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-guard luxos-backup luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
           # Legacy ovladace NVIDIA z AUR (Maxwell/Pascal/Volta 580xx, Kepler 470xx) - jen online, ne v ISO
           nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-470xx-utils lib32-nvidia-470xx-utils)
 # Baliky, ktere se nekopiruji do mistniho repozitare v ISO (velke, potrebuje je jen malo pocitacu;
@@ -32,11 +32,13 @@ ARCH=x86_64
 
 msg() { printf '\n\e[1;38;2;167;123;255m==> %s\e[0m\n' "$*"; }
 
-# Podpisovy klic (build.sh pripoji ~/.local/share/luxos/signing do /signing)
+# Podpisovy klic (build.sh pripoji /safe/$USER/luxos-signing nebo ~/.local/share/luxos/signing do /signing).
+# Pracovni kopie GnuPG v tmpfs (build.sh: --tmpfs /run/luxos-gnupg), jinak v /tmp kontejneru.
 GPGKEY=
+GNUPG_TMP=${LUXOS_GNUPG_TMP:-/tmp/luxos-gnupg}
 setup_signing() {
     [[ -d /signing ]] || { msg "No signing key - packages will be unsigned"; return; }
-    export GNUPGHOME=/tmp/luxos-gnupg
+    export GNUPGHOME=$GNUPG_TMP
     rm -rf "$GNUPGHOME"
     cp -a /signing "$GNUPGHOME"
     chmod 700 "$GNUPGHOME"
@@ -51,7 +53,7 @@ setup_signing() {
 # vznikaji jen v /tmp - packages/ ani produkcni baliky se nemeni.
 TEST_SRC=/tmp/luxos-test-src
 setup_test_signing() {
-    export GNUPGHOME=/tmp/luxos-gnupg
+    export GNUPGHOME=$GNUPG_TMP
     rm -rf "$GNUPGHOME"
     mkdir -m700 "$GNUPGHOME"
     gpg --batch --quiet --passphrase '' --quick-gen-key \
@@ -88,6 +90,12 @@ build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
     msg "Building package $p"
     rm -rf "${BUILD:?}/$p"
     cp -r "$src" "$BUILD/$p"
+    # testy v check() nekterych baliku ctou zdroje sousednich baliku (../luxos-i18n/files,
+    # ../luxos-desktop/files/python): odkaz jen pro cteni, do balicku se nedostane
+    local sib
+    for sib in luxos-i18n luxos-desktop; do
+        [[ $sib != "$p" && ! -e $BUILD/$sib && -d $ROOT/packages/$sib ]] && ln -s "$ROOT/packages/$sib" "$BUILD/$sib"
+    done
     # mezipameti Pythonu z testu (py_compile, import skriptu) do balicku nepatri - a "install -t dir/*" na nich selze
     find "$BUILD/$p" -name __pycache__ -type d -prune -exec rm -rf {} +
     chown -R builder: "$BUILD/$p"

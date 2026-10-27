@@ -2390,8 +2390,8 @@ Save Recording	Зберегти запис
 The screenshot could not be copied to the clipboard.	Не вдалося скопіювати знімок екрана до буфера обміну.
 The file could not be moved to the Trash.	Не вдалося перемістити файл у кошик.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux не працюватиме, доки конфігурацію не виправлено (/etc/lux/lux.conf). Перевірте: lux config check
-Usage: lux config [check|show|edit|engine]	Використання: lux config [check|show|edit|engine]
-check or edit /etc/lux/lux.conf	перевірити або змінити /etc/lux/lux.conf
+Usage: lux config [check|show|edit|engine|migrate]	Використання: lux config [check|show|edit|engine|migrate]
+check, edit or convert /etc/lux/lux.conf to the new format	перевірити, змінити або перетворити /etc/lux/lux.conf у новий формат
 reflector is not installed (lux install reflector)	reflector не встановлено (lux install reflector)
 New version of %s from an update	Нова версія %s з оновлення
 [u] use the new version  [k] keep yours  [e] edit yours  [s] skip: 	[u] нова версія  [k] залишити свою  [e] редагувати свою  [s] пропустити:
@@ -3932,3 +3932,415 @@ The package lists are damaged or do not match their signatures. Refresh them fir
 Updates, LuxAI and the correct time use the internet.	Оновлення, LuxAI і точний час використовують інтернет.
 Updates, LuxAI and the correct time use the internet. Choose a Wi-Fi network or plug in a network cable.	Оновлення, LuxAI і точний час використовують інтернет. Виберіть мережу Wi-Fi або під'єднайте мережевий кабель.
 remove: also delete changed config files (no .luxsave)	remove: також видалити змінені файли налаштувань (без .luxsave)
+%d found	Знайдено: %d
+%d of %d	%d з %d
+%d replaced	Замінено: %d
+Default Text Size	Типовий розмір тексту
+Bigger Text	Більший текст
+Smaller Text	Менший текст
+Baltic	Балтійське
+Central European	Центральноєвропейське
+Change the encoding to %s?	Змінити кодування на %s?
+Characters: %s	Символи: %s
+Chinese Simplified	Китайське спрощене
+Clear Menu	Очистити меню
+Convert	Перетворити
+Could not create “%s”.	Не вдалося створити «%s».
+Could not open “%s”.	Не вдалося відкрити «%s».
+Could not save “%s”.	Не вдалося зберегти «%s».
+Created:	Створено:
+Cyrillic	Кирилиця
+Do you want to save the changes to “%s”?	Зберегти зміни в «%s»?
+Document Info	Відомості про документ
+Don't Save	Не зберігати
+Edited	Змінено
+Encoding	Кодування
+Encoding:	Кодування:
+Find and Replace…	Знайти й замінити…
+Go to Line (Ctrl+L)	Перейти до рядка (Ctrl+L)
+Go to Line:	Перейти до рядка:
+Go to Line…	Перейти до рядка…
+Greek	Грецьке
+Ignore	Ігнорувати
+Invalid pattern	Неправильний шаблон
+Invisible Characters	Невидимі символи
+Japanese	Японське
+Korean	Корейське
+Line Endings	Кінці рядків
+Line Endings:	Кінці рядків:
+Line Numbers	Номери рядків
+Lines: %s	Рядки: %s
+Match Case	Враховувати регістр
+Modified:	Змінено:
+Name:	Назва:
+New File	Новий файл
+New File or Folder	Новий файл або тека
+New File…	Новий файл…
+New Folder	Нова тека
+New Folder…	Нова тека…
+Next	Наступний
+Next Symbol	Наступний елемент
+No Outline	Без структури
+No Symbols	Немає елементів
+No results	Нічого не знайдено
+Not saved	Не збережено
+Open Folder	Відкрити теку
+Open Folder…	Відкрити теку…
+Open Recent	Відкрити нещодавні
+Open…	Відкрити…
+Outline	Структура
+Path:	Шлях:
+Plain Text	Звичайний текст
+Previous	Попередній
+Previous Symbol	Попередній елемент
+Redo	Повторити
+Regular Expression	Регулярний вираз
+Reinterpret	Перечитати
+Reinterpret reads the file again in the new encoding (when it was opened in a wrong one). Convert keeps the text and saves it in the new encoding.	«Перечитати» знову відкриває файл у новому кодуванні (якщо його відкрито в неправильному). «Перетворити» зберігає текст і записує його в новому кодуванні.
+Reloading discards your unsaved changes.	Перезавантаження скасує незбережені зміни.
+Replace All	Замінити все
+Save As	Зберегти як
+Save as UTF-8	Зберегти в UTF-8
+Save the document in Unicode (UTF-8) instead?	Зберегти документ у Unicode (UTF-8)?
+Show Sidebar (F9)	Бічна панель (F9)
+Sidebar	Бічна панель
+Size:	Розмір:
+Some characters cannot be saved in %s.	Деякі символи неможливо зберегти в кодуванні %s.
+Syntax	Синтаксис
+Syntax:	Синтаксис:
+The file appears to be a binary file.	Схоже, це двійковий файл.
+The file cannot be read as %s.	Файл неможливо прочитати як %s.
+The file was changed by another program.	Файл змінено іншою програмою.
+The file was deleted or moved by another program. Save it to keep it.	Файл видалено або переміщено іншою програмою. Збережіть його, щоб не втратити.
+Top of Document	Початок документа
+Turkish	Турецьке
+UTF-8 with BOM	UTF-8 з BOM
+Undo	Скасувати
+Untitled	Без назви
+Western	Західноєвропейське
+Whole Words	Цілі слова
+Words: %s	Слова: %s
+Wrap Lines	Переносити рядки
+Your changes will be lost if you don't save them.	Якщо не зберегти зміни, їх буде втрачено.
+untitled	без назви
+“%s” already exists.	«%s» уже існує.
+CPU scheduler: %s	Планувальник процесора: %s
+default (kernel)	типовий (ядро)
+This kernel has no sched_ext support, the kernel scheduler is used.	Це ядро не підтримує sched_ext, використовується планувальник ядра.
+Running now: %s	Зараз працює: %s
+Not running now, the kernel scheduler is used.	Зараз не працює, використовується планувальник ядра.
+Unknown scheduler: %s (use lavd or default)	Невідомий планувальник: %s (використайте lavd або default)
+Alphabetical	За абеткою
+Recently used	Нещодавно використані
+Most used	Найчастіше використовувані
+Category	За категорією
+# lux system: cely system v jednom souboru (sit, tiskarny, napajeni, zavadec, novi uzivatele, fix)
+Computer and language	Комп'ютер і мова
+Other formats than the language, e.g. "LC_TIME": "cs_CZ.UTF-8" (date and time), "LC_PAPER"	Інші формати, ніж мова, напр. "LC_TIME": "cs_CZ.UTF-8" (дата й час), "LC_PAPER"
+Drivers (graphics, Wi-Fi, printers from [luxos-drivers]); the Drivers app suggests them	Драйвери (графіка, Wi-Fi, принтери з [luxos-drivers]); їх пропонує застосунок Драйвери
+Started at boot. A removed line turns the service off at the next apply.	Запускаються під час старту. Видалений рядок вимкне службу під час наступного apply.
+Remote access: "sshd" (SSH server). Bluetooth: "bluetooth".	Віддалений доступ: "sshd" (сервер SSH). Bluetooth: "bluetooth".
+Users	Користувачі
+Saved connections (NetworkManager). Wi-Fi and VPN passwords are not here: they are kept by the system.	Збережені з'єднання (NetworkManager). Паролів Wi-Fi і VPN тут немає: їх зберігає система.
+security: "none" = open, "wpa-psk" = WPA2 password, "sae" = WPA3; ipv4 "auto" = automatic (DHCP).	security: "none" = відкрита, "wpa-psk" = пароль WPA2, "sae" = WPA3; ipv4 "auto" = автоматично (DHCP).
+A connection in use is never deleted without --force (remote access could be cut off).	З'єднання, що використовується, ніколи не видаляється без --force (віддалений доступ міг би перерватися).
+"model": "everywhere" = driverless printing, otherwise the driver from 'lpinfo -m'.	"model": "everywhere" = друк без драйвера, інакше драйвер з 'lpinfo -m'.
+Power	Живлення
+For the whole computer (login screen, nobody signed in); in the desktop each user's own setting applies.	Для всього комп'ютера (екран входу, ніхто не ввійшов); на стільниці діє власне налаштування кожного користувача.
+lid: "suspend", "hibernate", "lock", "poweroff" or "ignore".	lid (кришка): "suspend", "hibernate", "lock", "poweroff" або "ignore".
+lid closed while the power adapter is connected	кришку закрито при підключеному зарядному
+Boot	Запуск
+Boot menu: how many seconds it is shown (0 = hidden, hold Space to see it).	Меню завантажувача: скільки секунд воно показується (0 = приховане, утримуйте пробіл, щоб його побачити).
+default: "luxos" = the newest working LuxOS, or another entry. Snapshots are not listed here.	default: "luxos" = найновіша робоча LuxOS або інший пункт. Знімків тут немає.
+Updates and security	Оновлення та безпека
+protect = /usr read-only except during updates; verify = weekly check of system files	protect = /usr лише для читання, крім оновлень; verify = щотижнева перевірка системних файлів
+Wrong passwords: after "deny" failures within "fail_interval" seconds the account waits "unlock_time" seconds.	Неправильні паролі: після "deny" помилок протягом "fail_interval" секунд обліковий запис чекає "unlock_time" секунд.
+LuxOS: 20 / 30 / 60 - only a brute-force attack is stopped, you are never locked out for long.	LuxOS: 20 / 30 / 60 – зупиняється лише атака перебором, вас ніколи не заблокує надовго.
+Defaults for new users	Типові налаштування нових користувачів
+Used when a NEW user signs in for the first time; existing users keep their settings.	Застосовується, коли НОВИЙ користувач входить уперше; наявні користувачі зберігають свої налаштування.
+Delete the # at the start of a line to use it.	Щоб використати рядок, видаліть # на його початку.
+Text console (without the desktop): keyboard and font	Текстова консоль (без стільниці): клавіатура і шрифт
+Package sources - only checked, lux system does not change them (edit /etc/lux/lux.conf)	Джерела пакунків – лише перевіряються, lux system їх не змінює (редагуйте /etc/lux/lux.conf)
+community = packages from the community (AUR, built in the sandbox)	community = пакунки спільноти (AUR, збираються в пісочниці)
+Network connections: run 'sudo lux system show' to include them	Мережеві з'єднання: виконайте 'sudo lux system show', щоб їх включити
+Printing (CUPS) is not running - printers are not included	Друк (CUPS) не працює – принтери не включено
+sleep after so many minutes without use (0 = never)	присипляти після стількох хвилин бездіяльності (0 = ніколи)
+"power-saver", "balanced" or "performance"	"power-saver", "balanced" або "performance"
+Each section below describes one part of the system.	Кожен розділ нижче описує одну частину системи.
+A missing setting or a deleted section means "leave it as it is": only what is written here is managed.	Відсутнє налаштування або видалений розділ означає «залиш як є»: керується лише те, що тут написано.
+Passwords are never stored here (users, Wi-Fi, VPN): they stay in the system.	Паролі тут ніколи не зберігаються (користувачі, Wi-Fi, VPN): вони залишаються в системі.
+Something broke? sudo lux system fix returns the system to the state described here.	Щось зламалося? sudo lux system fix поверне систему до стану, описаного тут.
+Help: man luxos-system or ask LuxAI	Довідка: man luxos-system або запитайте LuxAI
+"light", "dark" or "auto" (by sunrise and sunset)	"light", "dark" або "auto" (за сходом і заходом сонця)
+apps in the Dock (names of .desktop files)	застосунки в Доку (назви файлів .desktop)
+default apps	типові застосунки
+lock the screen after so many minutes without use	блокувати екран після стількох хвилин бездіяльності
+turn the screen off after so many minutes	вимикати екран після стількох хвилин
+process scheduler: "lavd" = smooth desktop and games (default), "default" = the kernel's own	планувальник процесів: "lavd" = плавна стільниця та ігри (типово), "default" = власний планувальник ядра
+password: kept by the system	пароль: зберігає система
+Network connections can be read only with administrator rights (lux system diff asks for them).	Мережеві з'єднання можна прочитати лише з правами адміністратора (lux system diff їх запитає).
+"ssid" and "security" belong only to Wi-Fi connections	"ssid" і "security" стосуються лише з'єднань Wi-Fi
+change connection %s: %s	змінити з'єднання %s: %s
+delete connection %s	видалити з'єднання %s
+Printing (CUPS) is not running; printers were not checked.	Друк (CUPS) не працює; принтери не перевірено.
+default printer: %s → %s	типовий принтер: %s → %s
+Battery Saver is on; the power profile is set when it turns off.	Економія батареї увімкнена; профіль живлення буде встановлено після її вимкнення.
+Boot settings can be read only with administrator rights (lux system diff asks for them).	Налаштування завантажувача можна прочитати лише з правами адміністратора (lux system diff їх запитає).
+boot menu shown for: %s → %s s	меню завантажувача показується: %s → %s с
+default boot entry: %s → %s	типовий пункт завантаження: %s → %s
+kernel.scheduler: the process scheduler setting is missing (lux install luxos-tweaks).	kernel.scheduler: бракує налаштування планувальника процесів (lux install luxos-tweaks).
+%s was edited, it stays as it is.	%s було змінено, він залишається як є.
+These changes affect the network connection in use; a remote (SSH) connection to this computer can be cut off:	Ці зміни стосуються мережевого з'єднання, що використовується; віддалене з'єднання (SSH) з цим комп'ютером може перерватися:
+never write Wi-Fi or VPN passwords into the file; they are kept by the system (NetworkManager asks for them when connecting)	ніколи не пишіть паролі Wi-Fi чи VPN у файл; їх зберігає система (NetworkManager запитає їх під час з'єднання)
+%s is both in packages and drivers	%s є і в packages, і в drivers
+add connection %s	додати з'єднання %s
+network.connections.%s: the type cannot be changed (%s → %s); delete the connection and create a new one	network.connections.%s: тип не можна змінити (%s → %s); видаліть з'єднання й створіть нове
+(in use; applies at the next connection)	(використовується; діє з наступного з'єднання)
+Connection %s is in use and was kept; delete it with --force (the computer may lose the network).	З'єднання %s використовується, тому його залишено; видаліть його з --force (комп'ютер може втратити мережу).
+printers.queues.%s: the driver "%s" is not installed (list: lpinfo -m; "everywhere" = driverless printing)	printers.queues.%s: драйвер "%s" не встановлено (список: lpinfo -m; "everywhere" = друк без драйвера)
+add printer %s (%s)	додати принтер %s (%s)
+driver %s	драйвер %s
+shared: %s	спільний: %s
+printer %s: %s	принтер %s: %s
+printers.default: there is no printer %s	printers.default: принтера %s немає
+power.profile: power profiles are not installed (lux install power-profiles-daemon).	power.profile: профілі живлення не встановлено (lux install power-profiles-daemon).
+Boot settings: no LuxOS boot entry found (systemd-boot or GRUB).	Налаштування завантажувача: пункт LuxOS не знайдено (systemd-boot чи GRUB).
+boot.default: there is no boot menu entry %s (entries: %s)	boot.default: пункту меню завантаження %s немає (пункти: %s)
+formats: %s	формати: %s
+sign-in lockout: %s	блокування після хибних паролів: %s
+%s is missing; the package manager settings were not checked.	%s бракує; налаштування менеджера пакунків не перевірено.
+process scheduler: %s → %s	планувальник процесів: %s → %s
+Repair: the system returns to the state described in %s	Відновлення: система повертається до стану, описаного в %s
+The network connection in use was left as it is (apply it with --force).	З'єднання, що використовується, залишено як є (застосуйте з --force).
+connection name	назва з'єднання
+network.connections.%s: only Wi-Fi and Ethernet connections can be created here; create other kinds in Settings > Network	network.connections.%s: тут можна створювати лише з'єднання Wi-Fi та Ethernet; інші види створюйте в Налаштування > Мережа
+network.connections.%s: a new Wi-Fi connection needs "ssid"	network.connections.%s: нове з'єднання Wi-Fi потребує "ssid"
+network.connections.%s: enterprise Wi-Fi (802.1x) needs certificates and an account; connect it once in Settings > Network, then the file manages it	network.connections.%s: корпоративний Wi-Fi (802.1x) потребує сертифікатів і облікового запису; під'єднайтеся раз у Налаштування > Мережа, далі ним керує файл
+Connection %s: the Wi-Fi password is not in the file; it is asked for when connecting for the first time (it stays in the system).	З'єднання %s: пароля Wi-Fi у файлі немає; його запитають під час першого з'єднання (він залишиться в системі).
+printers.queues.%s: a new printer needs "uri" (its address)	printers.queues.%s: новий принтер потребує "uri" (своєї адреси)
+remove printer %s	видалити принтер %s
+power profile: %s → %s	профіль живлення: %s → %s
+Change the network connection in use too?	Змінити також мережеве з'єднання, що використовується?
+must be one of: %s	має бути одним із: %s
+printer name	назва принтера
+must be "luxos" or the name of a boot menu entry (not a snapshot)	має бути "luxos" або назвою пункту меню завантаження (не знімка)
+console: %s	консоль: %s
+repos.%s differs from %s (%s); lux system does not change the package manager settings - edit %s and check it with: lux config check	repos.%s відрізняється від %s (%s); lux system не змінює налаштувань менеджера пакунків – відредагуйте %s і перевірте: lux config check
+must be between %d and %d	має бути між %d і %d
+as the language	як мова
+console setting	налаштування консолі
+must be the full path of a picture readable by everybody, e.g. "/usr/share/backgrounds/luxos/luxos-dark.jpg"	має бути повним шляхом до зображення, доступного всім для читання, напр. "/usr/share/backgrounds/luxos/luxos-dark.jpg"
+connection type	тип з'єднання
+printer address (URI)	адреса принтера (URI)
+a Wi-Fi network name has 1 to 32 characters	назва мережі Wi-Fi має від 1 до 32 символів
+network interface	мережевий інтерфейс
+"manual" needs "addresses" (e.g. ["192.168.1.10/24"])	"manual" потребує "addresses" (напр. ["192.168.1.10/24"])
+printer driver	драйвер принтера
+app ID	ID застосунку
+must be the address of a proxy configuration (PAC) file, e.g. "http://proxy.example.com/proxy.pac", or "" for none	має бути адресою файлу налаштування проксі (PAC), напр. "http://proxy.example.com/proxy.pac", або "" без проксі
+address with prefix (e.g. "192.168.1.10/24")	адреса з префіксом (напр. "192.168.1.10/24")
+Network connections	Мережеві з'єднання
+Boot menu	Меню завантаження
+repository name	назва репозиторію
+repair: return the system to the state described in the file	відновлення: повертає систему до стану з файлу
+Writing the system configuration (/etc/luxos/system.lsl)…	Записування конфігурації системи (/etc/luxos/system.lsl)…
+The system configuration file was not written; create it later with: sudo lux system init	Файл конфігурації системи не записано; створіть його пізніше командою: sudo lux system init
+Repair the settings from /etc/luxos/system.lsl	Відновити налаштування за /etc/luxos/system.lsl
+This computer has no system configuration file (/etc/luxos/system.lsl).	Цей комп'ютер не має файлу конфігурації системи (/etc/luxos/system.lsl).
+Settings that changed are returned to the state described in /etc/luxos/system.lsl.	Змінені налаштування повернуться до стану, описаного в /etc/luxos/system.lsl.
+The changes are shown first and you are asked; a snapshot is taken before.	Спершу буде показано зміни й поставлено запитання; перед цим робиться знімок.
+Repair the settings (lux system fix)	Відновити налаштування (lux system fix)
+usage:	використання:
+positional arguments	позиційні аргументи
+show this help message and exit	показати цю довідку й вийти
+subcommands	підкоманди
+%(prog)s: error: %(message)s	%(prog)s: помилка: %(message)s
+argument %(argument_name)s: %(message)s	аргумент %(argument_name)s: %(message)s
+invalid choice: %(value)r (choose from %(choices)s)	неприпустимий вибір: %(value)r (виберіть з %(choices)s)
+invalid %(type)s value: %(value)r	неприпустиме значення %(type)s: %(value)r
+the following arguments are required: %s	потрібні такі аргументи: %s
+unrecognized arguments: %s	нерозпізнані аргументи: %s
+one of the arguments %s is required	потрібен один з аргументів %s
+not allowed with argument %s	не можна разом з аргументом %s
+expected one argument	очікується один аргумент
+expected at most one argument	очікується щонайбільше один аргумент
+expected at least one argument	очікується щонайменше один аргумент
+expected %s argument	очікується аргументів: %s
+expected %s arguments	очікується аргументів: %s
+ambiguous option: %(option)s could match %(matches)s	неоднозначний параметр: %(option)s може означати %(matches)s
+unexpected option string: %s	неочікуваний параметр: %s
+(no command)	(без команди)
+%s needs a value	%s потребує значення
+OPTION	ПАРАМЕТР
+COMMAND	КОМАНДА
+ARG	АРГ
+FILE	ФАЙЛ
+FOLDER	ТЕКА
+DEVICE	ПРИСТРІЙ
+show this help	показати цю довідку
+show the version	показати версію
+machine-readable output	вивід для програм
+read the password from standard input	читати пароль зі стандартного вводу
+no system snapshot before joining or leaving	без знімка системи перед приєднанням або виходом
+updates, backup kernel and self-repair	оновлення, резервне ядро та самовідновлення
+show the state of updates and repairs	показати стан оновлень і виправлень
+recent repairs and updates	останні виправлення та оновлення
+show or set the update mode (setting it needs root)	показати або встановити режим оновлень (встановлення потребує root)
+CPU scheduler: LuxOS (sched_ext lavd) or the kernel default	планувальник процесора: LuxOS (sched_ext lavd) або стандартний планувальник ядра
+switch to the LuxOS kernel, the current one stays as a backup (root)	перейти на ядро LuxOS, поточне залишиться резервним (root)
+System snapshots	Знімки системи
+list system snapshots (root)	список знімків системи (root)
+take a system snapshot now (root)	створити знімок системи зараз (root)
+start the snapshot as the system after the next restart (root)	після наступного перезапуску запустити знімок як систему (root)
+restore the snapshot and recovery entries in the boot menu (root)	відновити пункти знімків і відновлення в меню завантаження (root)
+system protection and the last check of system files	захист системи та остання перевірка системних файлів
+turn system protection on or off (root)	увімкнути або вимкнути захист системи (root)
+make system files read-only again when nothing is being installed (root)	знову зробити системні файли лише для читання, коли нічого не встановлюється (root)
+run a command with writable system files (root)	виконати команду із доступними для запису системними файлами (root)
+check installed files against the package database	перевірити встановлені файли за базою пакунків
+reinstall packages with changed files (root)	перевстановити пакунки зі зміненими файлами (root)
+Recovery	Відновлення
+check the disk; without --repair nothing is written (root)	перевірити диск; без --repair нічого не записується (root)
+reinstall the system, keeping /home and user accounts (root)	перевстановити систему, зберігши /home та облікові записи (root)
+Used by system services and hooks: %s	Використовують системні служби та хуки: %s
+encrypted folder /safe/<user> unlocked with its own password	зашифрована тека /safe/<користувач>, що розблоковується власним паролем
+Safe window	вікно Сейфа
+ask for the password (--open: then open the folder)	запитати пароль (--open: потім відкрити теку)
+lock the Safe (--force: keep trying; --logout: close apps with open files)	заблокувати Сейф (--force: пробувати далі; --logout: закрити програми з відкритими файлами)
+print the state: locked, unlocked or none	вивести стан: locked (заблоковано), unlocked (розблоковано) або none (немає)
+lock when the screen locks or the computer sleeps (started by the session)	блокувати під час блокування екрана або сну комп’ютера (запускає сеанс)
+trust the Unlock Safe launcher in the locked folder (started by the session)	позначити запускач «Розблокувати Сейф» у заблокованій теці як довірений (запускає сеанс)
+backup state	стан резервних копій
+back up now	створити резервну копію зараз
+list backups	список резервних копій
+files in a backup	файли в резервній копії
+restore files and folders	відновити файли й теки
+restore everything (new computer, LuxOS Recovery)	відновити все (новий комп’ютер, LuxOS Recovery)
+backup disks	диски для резервних копій
+add a backup disk: a folder or a network disk	додати диск для резервних копій: теку або мережевий диск
+erase an external disk and use it for backups	стерти зовнішній диск і використовувати його для резервних копій
+stop using a backup disk (the backups on it stay)	припинити використання диска для резервних копій (копії на ньому залишаться)
+folders that are not backed up	теки, які не копіюються
+automatic backups every hour	автоматичні резервні копії щогодини
+also back up the system (settings and app list), Downloads or virtual machines	також копіювати систему (налаштування та список програм), Завантаження або віртуальні машини
+folder with backups or the root of a backup disk (restore without configuration)	тека з резервними копіями або корінь диска копій (відновлення без налаштувань)
+which computer when the disk has backups of several	який комп’ютер, якщо на диску копії кількох комп’ютерів
+folder with backups (no configuration needed)	тека з резервними копіями (без налаштувань)
+reset apps to their default settings; nothing is deleted	скинути програми до стандартних налаштувань; нічого не видаляється
+window (Settings)	вікно (Налаштування)
+apps with settings in your home folder	програми з налаштуваннями у вашій домашній теці
+move the app's settings to a backup (--force: even while the app is running)	перемістити налаштування програми в резервну копію (--force: навіть якщо програма працює)
+restore a backup (the current settings are backed up first)	відновити резервну копію (поточні налаштування спершу зберігаються)
+connection with your phone (LuxOS Companion for Android) over Bluetooth	з’єднання з телефоном (LuxOS Companion для Android) через Bluetooth
+Phone window: approved phones, permissions, status	вікно Телефон: схвалені телефони, дозволи, стан
+session service (luxos-companion.service)	служба сеансу (luxos-companion.service)
+service status as JSON, without a window	стан служби як JSON, без вікна
+scan documents and photos	сканування документів і фото
+scanner from SANE (for example from Printers & Scanners)	сканер із SANE (наприклад, із програми Принтери та сканери)
+check whether the network needs a sign-in on a login page	перевірити, чи мережа потребує входу на сторінці входу
+Prints online, portal URL IP or none (used by luxos-hub).	Виводить online, portal URL IP або none (використовує luxos-hub).
+sign in to a network with a login page (hotel, airport, train, coffee shop)	вхід у мережу зі сторінкою входу (готель, аеропорт, потяг, кав’ярня)
+Opens the login page in a private browser window that forgets everything when closed.	Відкриває сторінку входу в приватному вікні браузера, яке після закриття все забуває.
+rescue a frozen desktop (the mouse moves, but clicks and typing do nothing)	порятунок завислого робочого столу (миша рухається, але клацання й введення нічого не роблять)
+from a console (Ctrl+Alt+F3, sign in): save a report and restore the desktop	з консолі (Ctrl+Alt+F3, увійти): зберегти звіт і відновити робочий стіл
+only save a report, restart nothing	лише зберегти звіт, нічого не перезапускати
+watch the session and save a report when the desktop stops responding	стежити за сеансом і зберегти звіт, коли робочий стіл перестане відповідати
+Reports: %s. Open apps stay open. Back to the desktop: Ctrl+Alt+F1 (or F7).	Звіти: %s. Відкриті програми залишаться відкритими. Назад до робочого столу: Ctrl+Alt+F1 (або F7).
+detect the hardware and the drivers it needs	визначити обладнання та потрібні йому драйвери
+list the packages to install (default)	вивести пакунки для встановлення (типово)
+list the services to enable	вивести служби для ввімкнення
+readable overview	зрозумілий огляд
+machine-readable description of the devices	опис пристроїв для програм
+kernel to install driver headers for (DKMS); can be repeated, default: installed kernels	ядро, для якого встановлюються заголовки драйверів (DKMS); можна повторювати, типово: встановлені ядра
+LuxOS hardware detection	Визначення обладнання LuxOS
+Packages:	Пакунки:
+LuxOS installer	інсталятор LuxOS
+interactive installation	інтерактивне встановлення
+unattended installation (example: /usr/share/luxos/installer/install.conf.example)	автоматичне встановлення (приклад: /usr/share/luxos/installer/install.conf.example)
+free space and partitions of a disk (KEY=value)	вільне місце та розділи диска (КЛЮЧ=значення)
+disks, partitions, LUKS and LVM as JSON (read-only)	диски, розділи, LUKS і LVM як JSON (лише читання)
+check a LAYOUT without changing anything	перевірити LAYOUT без жодних змін
+OEM preinstallation: prepare the computer, the customer creates the account at the first start	OEM-передвстановлення: підготуйте комп’ютер, клієнт створить обліковий запис під час першого запуску
+seal for the customer: remove traces of the preparation; the setup assistant starts at the next start	запечатати для клієнта: видаляє сліди підготовки; під час наступного запуску відкриється помічник налаштування
+the same from the installer (arch-chroot)	те саме з інсталятора (arch-chroot)
+state for the setup assistant (KEY=value)	стан для помічника налаштування (КЛЮЧ=значення)
+finish the setup assistant: settings on standard input (KEY=value lines)	завершити помічника налаштування: налаштування на стандартному вводі (рядки КЛЮЧ=значення)
+first start service (luxos-oem-firstboot.service)	служба першого запуску (luxos-oem-firstboot.service)
+run the rest of the command line in the terminal	виконати решту командного рядка в терміналі
+run a command (one string)	виконати команду (один рядок)
+start in DIR	почати в теці DIR
+fixed tab title	незмінна назва вкладки
+keep the tab open after the command exits	залишити вкладку відкритою після завершення команди
+open a tab in the last window	відкрити вкладку в останньому вікні
+open a new window (default)	відкрити нове вікно (типово)
+window size in characters	розмір вікна в символах
+maximized or full screen window	розгорнуте або повноекранне вікно
+separate process (no reuse of a running terminal)	окремий процес (без повторного використання запущеного термінала)
+LuxOS Text Editor - every call opens a new window (files in tabs, a folder in the sidebar).	Текстовий редактор LuxOS - кожен запуск відкриває нове вікно (файли у вкладках, тека на бічній панелі).
+go to line LINE in the first file	перейти до рядка LINE у першому файлі
+separate process (no reuse of a running editor)	окремий процес (без повторного використання запущеного редактора)
+LuxOS is connected to your LuxAI account. You can close this window.	LuxOS під’єднано до вашого облікового запису LuxAI. Можете закрити це вікно.
+Connecting failed.	Не вдалося під’єднатися.
+list system snapshots (one before every update)	список знімків системи (знімок перед кожним оновленням)
+take a system snapshot now	створити знімок системи зараз
+return the system to a snapshot (also from the boot menu)	повернути систему до знімка (також з меню завантаження)
+The receiver declined.	Отримувач відхилив.
+The receiver did not answer in time.	Отримувач не відповів вчасно.
+No answer in time.	Немає відповіді вчасно.
+The receiver is busy. Try again later.	Отримувач зайнятий. Спробуйте пізніше.
+The receiver accepts files only from trusted devices.	Отримувач приймає файли лише з довірених пристроїв.
+Receiving is turned off on the receiver.	Приймання вимкнено в отримувача.
+Too many files or too much data for the receiver.	Забагато файлів або даних для отримувача.
+Not enough disk space.	Недостатньо місця на диску.
+The items were refused as invalid (for example folders or unsafe names).	Елементи відхилено як недійсні (наприклад, теки або небезпечні назви).
+The device could not be verified.	Не вдалося перевірити пристрій.
+Incompatible LuxDrop version.	Несумісна версія LuxDrop.
+Connection error.	Помилка з’єднання.
+The data was damaged on the way. Nothing was saved – try again.	Дані пошкодилися дорогою. Нічого не збережено – спробуйте ще раз.
+Internal error.	Внутрішня помилка.
+The device presented a different key than expected.	Пристрій надав інший ключ, ніж очікувалося.
+Details: %s	Подробиці: %s
+Anyone with this key can open the Safe without the password. Do not save it on this computer, in e-mail or in the cloud, and do not take a photo of it.	Будь-хто з цим ключем відкриє Сейф без пароля. Не зберігайте його на цьому комп'ютері, в e-mail чи в хмарі й не фотографуйте його.
+Core dumps of the Safe process are allowed: lock the Safe and unlock it again.	Процес Сейфа може створити дамп пам'яті (core dump): заблокуйте Сейф і розблокуйте його знову.
+Core dumps of the Safe process are disabled.	Дампи пам'яті (core dump) процесу Сейфа вимкнено.
+Could not read the key protection settings (%s).	Не вдалося прочитати налаштування захисту ключа (%s).
+Could not read the recovery key (%s).	Не вдалося прочитати ключ відновлення (%s).
+Enter the recovery key you wrote down when you created the Safe and choose a new password. Without the recovery key the Safe cannot be opened.	Введіть ключ відновлення, який ви записали під час створення Сейфа, і виберіть новий пароль. Без ключа відновлення Сейф відкрити неможливо.
+Enter the Safe password. The password stays the same, only the protection of the key gets stronger.	Введіть пароль Сейфа. Пароль залишиться тим самим, посилиться лише захист ключа.
+Enter the Safe password to show its recovery key.	Введіть пароль Сейфа, щоб показати його ключ відновлення.
+Fair	Середній
+Forgot Password	Забутий пароль
+Forgot Password…	Забули пароль…
+Good	Добрий
+If you forget this password, only the recovery key shown after creating the Safe can open it.	Якщо ви забудете пароль, Сейф відкриє лише ключ відновлення, показаний після створення.
+I have written down the recovery key	Я записав ключ відновлення
+Lock the Safe first.	Спочатку заблокуйте Сейф.
+Mounted with nosuid, nodev and noexec.	Змонтовано з параметрами nosuid, nodev і noexec.
+Mounted without %s: lock the Safe and unlock it again.	Змонтовано без %s: заблокуйте Сейф і розблокуйте його знову.
+No Safe has been created yet.	Сейф ще не створено.
+Other programs cannot read the memory of the Safe process (ptrace_scope %s).	Інші програми не можуть читати пам'ять процесу Сейфа (ptrace_scope %s).
+Password protection: scrypt 2^%d.	Захист пароля: scrypt 2^%d.
+Password protection: scrypt 2^%d, weaker than the recommended 2^%d. Use Upgrade Protection in the Safe window.	Захист пароля: scrypt 2^%d, слабший за рекомендований 2^%d. У вікні Сейфа скористайтеся «Посилити захист».
+Programs of your account can read the memory of the Safe process (ptrace_scope %s).	Програми вашого облікового запису можуть читати пам'ять процесу Сейфа (ptrace_scope %s).
+Recovery Key	Ключ відновлення
+Recovery Key…	Ключ відновлення…
+Set New Password	Встановити новий пароль
+Strong	Надійний
+Stronger password protection is available for this Safe. It makes guessing the password from a stolen disk much slower; unlocking takes about a second.	Для цього Сейфа доступний сильніший захист пароля. Він значно сповільнює підбір пароля з викраденого диска; розблокування триває близько секунди.
+Swap %s is encrypted or in memory only.	Підкачка %s зашифрована або лише в пам'яті.
+Swap %s is not encrypted: memory with keys could be written to the disk.	Підкачка %s не зашифрована: пам'ять із ключами може потрапити на диск.
+The backup contains your encrypted Safe: %s (see the Safe documentation for restoring it)	Резервна копія містить ваш зашифрований Сейф: %s (відновлення описано в документації Сейфа)
+The Safe is locked: its contents are stored only encrypted.	Сейф заблоковано: його вміст зберігається лише зашифрованим.
+The Safe now uses stronger password protection.	Сейф тепер використовує сильніший захист пароля.
+The Safe password was changed. Unlock the Safe with the new password.	Пароль Сейфа змінено. Розблокуйте Сейф новим паролем.
+This is not a valid recovery key. It has 64 characters 0-9 and a-f.	Це недійсний ключ відновлення. Він має 64 символи 0–9 і a–f.
+This password is too common. Choose something less predictable, for example a few unrelated words.	Цей пароль надто поширений. Виберіть щось менш передбачуване, наприклад кілька не пов'язаних слів.
+This password is too predictable. Avoid repeated characters and sequences like 1234 or abcd.	Цей пароль надто передбачуваний. Уникайте повторюваних символів і послідовностей на кшталт 1234 чи abcd.
+This recovery key does not open this Safe.	Цей ключ відновлення не відкриває цей Сейф.
+Upgrade	Посилити
+Upgrade Protection	Посилити захист
+Upgrade Protection…	Посилити захист…
+Use at least 12 characters.	Використайте щонайменше 12 символів.
+Weak	Слабкий
+Write this recovery key on paper and keep it somewhere safe, away from the computer. If you forget the Safe password, the recovery key is the only way to open the Safe.	Запишіть цей ключ відновлення на папері й зберігайте в надійному місці подалі від комп'ютера. Якщо ви забудете пароль Сейфа, ключ відновлення — єдиний спосіб його відкрити.
+check the protection of the Safe (key derivation, mount options, memory, swap)	перевірити захист Сейфа (виведення ключа, параметри монтування, пам'ять, swap)

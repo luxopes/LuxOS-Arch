@@ -42,7 +42,7 @@ What's New after an update shows these items (data in `/usr/share/luxos/whats-ne
 |---|---|---|
 | Package manager | **`lux`** (libalpm via pyalpm, plus AUR, Flatpak and `.lux` apps); **there is no `pacman` command** – typing it shows the matching `lux` command | `pacman`, `apt`, ... |
 | Package engine | `lux-engine`: libalpm and tools from Arch's pacman, internal tools `lux-engine`, `lux-engine-key` in `/usr/lib/lux/alpm/bin` | `pacman` package |
-| Package configuration | `/etc/lux/lux.conf` in an own format (`repo NAME` blocks, `hold`), mirrors `/etc/lux/mirrorlist`, data in `/var/lib/lux` – no `/etc/pacman.conf` | `/etc/pacman.conf` |
+| Package configuration | `/etc/lux/lux.conf` in TOML (`[repo.NAME]` tables, `hold`), mirrors `/etc/lux/mirrorlist`, data in `/var/lib/lux` – no `/etc/pacman.conf` | `/etc/pacman.conf` |
 | Own repositories | signed `[luxos]` (system) and `[luxos-apps]` (apps such as `lsl`, `lsl-ide`, `lux-code`, `luxai`) at `https://luxos.lux-ai.cz/repo/` | – |
 | App format | own `.lux` packages installed to `/opt/lux/<name>` | – |
 | Desktop | Xfce parts (xfwm4 compositor, panel, xfdesktop, xfconf) styled like macOS: top bar, Plank Dock, Launchpad, Search, Control Center | GNOME/KDE/Xfce stock |
@@ -53,7 +53,7 @@ What's New after an update shows these items (data in `/usr/share/luxos/whats-ne
 | Security extras | **Lux Guard** (checks programs from downloads/USB when started, dangerous ones only in the sandbox, hourly `/home` snapshots), **Safe** (`/safe/<user>`, gocryptfs) and **Sandbox** (`/dev/sandbox/<user>`, bubblewrap) | – |
 | AI | **LuxAI** assistant, one shared LuxAI account for LuxAI, Lux Code and LSL IDE | – |
 | Defaults | `/etc/xdg/luxos` first in `XDG_CONFIG_DIRS` – never overwrites other packages' files | edits in `/etc/xdg` |
-| Performance | own `linux-luxos` kernel (stable kernel.org, auto-built), zram (zstd), earlyoom, sysctl tuning, I/O schedulers by disk type, Btrfs with zstd, hidden boot menu (systemd-boot `timeout 0`; 3 s menu when other systems share the EFI partition) | varies |
+| Performance | own `linux-luxos` kernel (stable kernel.org, auto-built), zram (zstd), earlyoom, sysctl tuning, I/O schedulers by disk type, Btrfs with zstd, hidden boot menu without waiting (systemd-boot `timeout 0`, GRUB `GRUB_TIMEOUT=0`; 3 s menu when other systems share the EFI partition), scx_lavd CPU scheduler (sched_ext), HZ=1000 kernel | varies |
 
 ## Main components
 
@@ -85,7 +85,7 @@ this documentation: start with `man luxos`, then e.g. `man lux.conf`, `man luxos
 ## Default software
 
 Firefox (hardware video decoding via VA-API), Files (Thunar), Terminal (`luxos-terminal` with
-`lsh`, see [terminal.md](terminal.md)), Mousepad, Ristretto, Evince, Xarchiver, Celluloid, plus the LuxOS apps. PipeWire audio,
+`lsh`, see [terminal.md](terminal.md)), Text Editor (`luxos-text`, see [text-editor.md](text-editor.md)), Ristretto, Evince, Xarchiver, Celluloid, plus the LuxOS apps. PipeWire audio,
 Bluetooth, NetworkManager, driverless printing (IPP Everywhere) and scanners work out of the box.
 More apps: LuxOS Store or `lux install NAME`. The installer can add app sets (Everyday,
 Programming, Video & Photo, Gaming, Security & Networking).

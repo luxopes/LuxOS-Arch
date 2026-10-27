@@ -8,7 +8,8 @@
 #   luxos-oem seal --chroot --yes   totez z instalatoru (arch-chroot, bez behu systemd)
 #   sudo luxos-oem status           stav pro Pruvodce nastavenim (KLIC=hodnota)
 #   sudo luxos-oem finish           dokonceni Pruvodce: nastaveni na stdin (radky KLIC=hodnota, hesla
-#                                   jen tudy); prubeh "@@STEP text", chyba "@@ERROR text", konec "@@DONE"
+#                                   jen tudy); prubeh "@@STEP text", chyba "@@ERROR text", konec "@@DONE";
+#                                   nakonec /etc/luxos/system.lsl s uctem majitele (lux system init --refresh)
 #   luxos-oem firstboot             sluzba luxos-oem-firstboot.service (pred prihlasovaci obrazovkou)
 #
 # Firemni sit (nepovinne): DOMAIN, DOMAIN_USER, DOMAIN_PASSWORD, DOMAIN_OU ve vstupu finish -> po zalozeni
@@ -38,6 +39,8 @@ SETUP_HOME=$R/var/lib/lightdm      # domov uzivatele lightdm (rozpracovany Pruvo
 UNIT=luxos-oem-firstboot.service
 SELF=/usr/bin/luxos-oem
 DOMAIN_CLI=${LUXOS_DOMAIN_CLI:-/usr/bin/lux-domain}
+# Cely system v jednom souboru (/etc/luxos/system.lsl) - az s uctem a jazykem majitele (lux system)
+LUX_SYSTEM_CLI=${LUXOS_LUX_SYSTEM:-/usr/lib/lux/lux_system.py}
 
 if [[ -r $R/usr/lib/luxos/i18n.sh ]]; then . "$R/usr/lib/luxos/i18n.sh"
 elif ! declare -F T >/dev/null; then T() { local f=$1; shift; printf -- "$f" "$@"; }; fi
@@ -460,6 +463,14 @@ join_domain() {  # nepovinne; chyba nezastavi dokonceni (@@WARN), opakovany beh 
     fi
 }
 
+# /etc/luxos/system.lsl s uctem majitele: chybi nebo je to needitovany soubor z pripravy -> znovu ze
+# systemu (init --refresh); upraveny soubor prodejce zustava. Chyba dokonceni nezastavi.
+write_system_config() {
+    [[ -x $LUX_SYSTEM_CLI ]] || return 0
+    "$LUX_SYSTEM_CLI" init --refresh >/dev/null 2>&1 || true
+    return 0
+}
+
 disarm() {
     rm -f "$GREETER_CONF" "$POLKIT_RULE"
     systemctl disable "$UNIT" >/dev/null 2>&1 || true
@@ -502,8 +513,22 @@ cmd_finish() {
         luks_finalize "$dev"
     fi
     step "$total $total $(T "Finishing")"
+    write_system_config
     disarm
     printf '@@DONE\n'
+}
+
+usage() {
+    printf '%s\n\n%s luxos-oem <%s>\n\n' \
+        "luxos-oem - $(T "OEM preinstallation: prepare the computer, the customer creates the account at the first start")" \
+        "$(T "Usage:")" "$(T "command")"
+    printf '  %s\n      %s\n' \
+        "sudo luxos-oem seal [--keep-wifi] [--poweroff] [--yes]" \
+        "$(T "seal for the customer: remove traces of the preparation; the setup assistant starts at the next start")" \
+        "luxos-oem seal --chroot --yes" "$(T "the same from the installer (arch-chroot)")" \
+        "sudo luxos-oem status" "$(T "state for the setup assistant (KEY=value)")" \
+        "sudo luxos-oem finish" "$(T "finish the setup assistant: settings on standard input (KEY=value lines)")" \
+        "luxos-oem firstboot" "$(T "first start service (luxos-oem-firstboot.service)")"
 }
 
 main() {
@@ -514,7 +539,7 @@ main() {
         firstboot) cmd_firstboot ;;
         status) cmd_status ;;
         finish) cmd_finish ;;
-        -h|--help|"") sed -n '2,15p' "$0" | sed 's/^# \?//' ;;
+        -h|--help|"") usage ;;
         *) die "$(T "Unknown command: %s" "$cmd")" ;;
     esac
 }

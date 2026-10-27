@@ -932,18 +932,22 @@ lux_mirrors() {  # jako root: reflector -> /etc/lux/mirrorlist (format lux: jedn
     return "$rc"
 }
 
-# lux config [check|show|edit|engine]: /etc/lux/lux.conf
+# lux config [check|show|edit|engine|migrate]: /etc/lux/lux.conf (TOML; starsi format LuxOS 0.9
+# se cte dal, migrate ho prevede - puvodni soubor zustane jako *.old-format)
 cmd_config() {
     case ${1:-check} in
         check)  "$LUX_CONFIG" check && "$LUX_CONFIG" ensure --quiet >/dev/null ;;
         show)   cat /etc/lux/lux.conf ;;
         engine) "$LUX_CONFIG" dump ;;
+        migrate)
+            if [[ ${2-} == --dry-run ]]; then "$LUX_CONFIG" migrate --dry-run; return; fi
+            as_root "$LUX_CONFIG" migrate && "$LUX_CONFIG" check ;;
         edit)
             if ((EUID == 0)); then "${EDITOR:-nano}" /etc/lux/lux.conf
             elif command -v sudoedit &>/dev/null; then SUDO_EDITOR=${EDITOR:-nano} sudoedit /etc/lux/lux.conf
             else as_root "${EDITOR:-nano}" /etc/lux/lux.conf; fi
             "$LUX_CONFIG" check ;;
-        *) die "$(T "Usage: lux config [check|show|edit|engine]")" ;;
+        *) die "$(T "Usage: lux config [check|show|edit|engine|migrate]")" ;;
     esac
 }
 
@@ -1052,7 +1056,7 @@ cmd_system() {
     ((YES)) && fl+=(-y)
     case $sub in
         show|check|plan|locks) "$LUX_SYSTEM" "$sub" "${fl[@]}" "$@" ;;
-        diff|apply|init) as_root "$LUX_SYSTEM" "$sub" "${fl[@]}" "$@" ;;
+        diff|apply|init|fix) as_root "$LUX_SYSTEM" "$sub" "${fl[@]}" "$@" ;;
         edit)
             [[ -e $LUX_SYSTEM_FILE ]] || die "$(T "%s does not exist yet. Create it from this computer with: lux system init" "$LUX_SYSTEM_FILE")"
             if ((EUID == 0)); then "${EDITOR:-nano}" "$LUX_SYSTEM_FILE"
@@ -1069,6 +1073,7 @@ edit|edit /etc/luxos/system.lsl and check it
 check [file]|check the configuration without changing anything
 diff [file] [--json]|show what apply would change
 apply [file] [-y]|take a snapshot, show the changes, confirm and apply
+fix [file] [-y]|repair: return the system to the state described in the file
 locks|settings locked by an organization (/etc/luxos/system.d)
 SYS
             printf '\n%s\n' "$(T "Undo the last apply: lux rollback · Help: man luxos-system")" ;;
@@ -1095,7 +1100,8 @@ usage() {
     printf '%s✦ lux%s %s%s%s - %s\n\n' "$C" "$R" "$D" "$LUX_VERSION" "$R" "$(T "LuxOS package manager")"
     printf '%s%s%s lux <%s> [%s] [%s]\n\n' "$B" "$(T "Usage:")" "$R" "$(T "command")" "$(T "options")" "$(T "arguments")"
     while IFS='|' read -r cmd desc; do
-        printf '  %-22s%s\n' "$cmd" "$(T "$desc")"
+        [[ $cmd == "(no command)" ]] && cmd=$(T "(no command)")
+        printf '  %-29s%s\n' "$cmd" "$(T "$desc")"
     done <<'CMDS'
 (no command)|interactive app store in the terminal
 install, i <pkg...>|install packages (repositories, LuxOS, Flathub, then community/AUR)
@@ -1114,7 +1120,7 @@ owns <file>|which package owns a file
 clean|clean cache and remove unneeded packages
 fix|repair a locked database and the signing keys
 configs|review and merge new config files (.luxnew)
-config check, edit|check or edit /etc/lux/lux.conf
+config check, edit, migrate|check, edit or convert /etc/lux/lux.conf to the new format
 history [n] [pkg]|recent package changes
 pack <dir> [out]|build a .lux package from a directory with lux.json
 drivers|detect and install missing drivers
@@ -1128,7 +1134,7 @@ domain join, status, leave|organization network: Windows domain, Active Director
 CMDS
     printf '\n%s%s%s\n' "$B" "$(T "Options:")" "$R"
     while IFS='|' read -r opt desc; do
-        printf '  %-22s%s\n' "$opt" "$(T "$desc")"
+        printf '  %-29s%s\n' "$opt" "$(T "$desc")"
     done <<'OPTS'
 -y, --yes|do not ask for confirmation
 -n, --nosave|remove: also delete changed config files (no .luxsave)
