@@ -280,10 +280,12 @@ class CLI(unittest.TestCase):
     @unittest.skipUnless(shutil.which("unshare") and subprocess.run(["unshare", "-r", "true"]).returncode == 0,
                          "unshare -r neni k dispozici")
     def test_configs_own_implementation(self):
-        """lux configs: vlastni porovnani .pacnew/.pacsave (bez pacdiff); s -y se nic nemeni."""
+        """lux configs: vlastni porovnani .luxnew/.luxsave i starsich .pacnew/.pacsave (bez pacdiff);
+        s -y se nic nemeni."""
         etc = os.path.join(self.tmp, "etc")
         os.makedirs(etc)
-        for name, text in (("a.conf", "old\n"), ("a.conf.pacnew", "new\n"), ("b.conf.pacsave", "saved\n")):
+        for name, text in (("a.conf", "old\n"), ("a.conf.pacnew", "new\n"), ("b.conf.pacsave", "saved\n"),
+                           ("c.conf", "old c\n"), ("c.conf.luxnew", "new c\n"), ("d.conf.luxsave", "saved d\n")):
             with open(os.path.join(etc, name), "w") as f:
                 f.write(text)
         env = {"LUX_CONFIGS_ROOT": etc}
@@ -293,7 +295,11 @@ class CLI(unittest.TestCase):
         self.assertIn("-old", out)                   # rozdil
         self.assertIn("+new", out)
         self.assertIn("b.conf.pacsave", out)
-        self.assertEqual(sorted(os.listdir(etc)), ["a.conf", "a.conf.pacnew", "b.conf.pacsave"])
+        self.assertIn("+new c", out)
+        self.assertIn("d.conf.luxsave", out)
+        self.assertNotIn("d.conf.luxsave.luxsave", out)
+        self.assertEqual(sorted(os.listdir(etc)), ["a.conf", "a.conf.pacnew", "b.conf.pacsave",
+                                                   "c.conf", "c.conf.luxnew", "d.conf.luxsave"])
         for name in os.listdir(etc):
             os.unlink(os.path.join(etc, name))
         rc, out = self.lux("configs", env=env, prefix=("unshare", "-r"))
@@ -317,6 +323,8 @@ class CLI(unittest.TestCase):
 
     def test_commands_map_to_backend(self):
         for args, want in ((("remove", "htop"), "remove -- htop"),
+                           (("remove", "-n", "htop"), "remove --nosave -- htop"),
+                           (("--nosave", "remove", "htop"), "remove --nosave -- htop"),
                            (("reinstall", "htop"), "reinstall -- htop"),
                            (("autoremove",), "autoremove"),
                            (("list", "--upgradable"), "list --upgradable"),
@@ -352,6 +360,8 @@ class CLI(unittest.TestCase):
             self.assertIn("-S --needed --noconfirm htop", self.calls("lux-engine"))
             self.assertEqual(self.backend(), [])
             rc, out = self.lux("-y", "remove", "htop", env=env)
+            self.assertIn("-Rs --noconfirm htop", self.calls("lux-engine"))
+            rc, out = self.lux("-y", "remove", "-n", "htop", env=env)
             self.assertIn("-Rns --noconfirm htop", self.calls("lux-engine"))
             rc, out = self.lux("-y", "autoremove", env=env)
             self.assertIn("-Rns --noconfirm orphan-lib", self.calls("lux-engine"))
@@ -374,7 +384,7 @@ class CLI(unittest.TestCase):
                      ("owns", "/usr/bin/htop"), ("info", "htop"), ("search", "htop"), ("doctor",)):
             self.lux(*args, env=env)
         real_calls = self.calls("alpm-lux-engine")
-        for want in ("-S --needed --noconfirm htop", "-Rns --noconfirm htop", "-Rns --noconfirm orphan-lib",
+        for want in ("-S --needed --noconfirm htop", "-Rs --noconfirm htop", "-Rns --noconfirm orphan-lib",
                      "-S --noconfirm htop", "-Qu", "-Q", "-Qlq -- htop", "-Qo -- /usr/bin/htop"):
             self.assertIn(want, real_calls)
         self.assertTrue(any(x.startswith("-Ss") for x in real_calls), real_calls)

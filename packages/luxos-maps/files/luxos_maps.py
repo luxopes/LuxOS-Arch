@@ -7,6 +7,7 @@ okoli (Overpass), nahled trasy (PNG), nastaveni.
   route(a, b, mode)    trasa autem/na kole/pesky (routing.openstreetmap.de, FOSSGIS, nejvys 1 pozadavek/s)
   parse_geo_uri(uri)   geo:50.08,14.42?z=15 / geo:0,0?q=Praha
   ip_location()        priblizna poloha podle IP (ipinfo.io) - jen po souhlasu uzivatele
+  phone_location()     GPS z telefonu (LuxOS Companion, cz.luxos.Companion1) - jen po souhlasu, cerstva <= 15 s
   transit_plan(a, b)   spojeni MHD (Transitous/MOTIS, mezipamet 3 min, nejvys 1 pozadavek/s)
   timetable(lat, lon)  odjezdy/prijezdy ze zastavky v realnem case (Transitous, mezipamet 45 s)
   nearby(lat, lon, c)  mista v okoli podle kategorie (Overpass, mezipamet 10 min, max. 50 vysledku)
@@ -469,8 +470,13 @@ def search(query, lang="en", near=None, cfg=None, limit=8, now=None):
     now = time.time() if now is None else now
     params = {"q": query, "format": "jsonv2", "limit": limit, "addressdetails": 1, "accept-language": lang}
     if near:
-        s, n, w, e = (round(v, 1) for v in near)
-        params["viewbox"] = f"{w},{n},{e},{s}"
+        # Na 0,1 stupne (mezipamet pro stejne okoli), ale ven: zaokrouhleni na nejblizsi hodnotu
+        # dalo pri velkem priblizeni nulovou plochu (jih == sever) a Nominatim vratil HTTP 400
+        s, n, w, e = near
+        s, w = (math.floor(v * 10 + 1e-9) / 10 for v in (s, w))
+        n, e = (math.ceil(v * 10 - 1e-9) / 10 for v in (n, e))
+        n, e = max(n, s + 0.1), max(e, w + 0.1)
+        params["viewbox"] = f"{w:.1f},{n:.1f},{e:.1f},{s:.1f}"
     key = "s|" + urllib.parse.urlencode(sorted(params.items()))
     hit = _cached(key, now)
     if hit is not None:
@@ -1132,16 +1138,26 @@ def nearby(lat, lon, category=None, name=None, radius=1500, limit=20, cfg=None):
         selector += f'["name"~"{overpass_regex(name)}",i]'
     # vic prvku nez limit: zastavky maji nastupiste i stop_position se stejnym nazvem (slucuji se)
     fetch_n = min(100, limit * 3) if category == "public_transport" else limit
-    query = (f"[out:json][timeout:20];nwr(around:{radius},{lat:.6f},{lon:.6f}){selector};"
-             f"out center {fetch_n};")
+    # Overpass vraci prvnich N prvku v poradi podle id, ne podle vzdalenosti - v hustem miste (centrum
+    # mesta) by "nejblizsi" byly nahodne z celeho okruhu. Jeden dotaz s nekolika okruhy (250 m, 750 m,
+    # cely): nejblizsi mista jsou vzdy ve vysledku, pak se seradi a oriznou na limit.
+    radii = [r for r in (250, 750) if r < radius] + [radius]
+    query = "[out:json][timeout:20];" + "".join(
+        f"nwr(around:{r},{lat:.6f},{lon:.6f}){selector};out center {fetch_n};" for r in radii)
     data = api_get("overpass", service_url(cfg, "overpass_url", "LUXOS_MAPS_OVERPASS", OVERPASS_URL),
                    {"data": query}, NEARBY_TTL, timeout=40)
     if not isinstance(data, dict) or not isinstance(data.get("elements"), list):
         raise MapsError("invalid response")
     out = []
+    seen = set()
     for el in data["elements"]:
         if not isinstance(el, dict):
             continue
+        key = (el.get("type"), el.get("id"))
+        if key[1] is not None:
+            if key in seen:
+                continue                   # stejny prvek z vic okruhu
+            seen.add(key)
         c = el.get("center") if isinstance(el.get("center"), dict) else el
         try:
             plat, plon = float(c["lat"]), float(c["lon"])
@@ -1454,8 +1470,79 @@ def geoclue_location(timeout=8.0):
     return None
 
 
-def my_location():
-    """GeoClue, kdyz je k dispozici, jinak priblizne podle IP. Jen po souhlasu uzivatele."""
+# Telefon s aplikaci LuxOS Companion (sluzba luxos-companion, D-Bus relace cz.luxos.Companion1):
+# cerstvy GPS fix (nejvys 15 s) jen se souhlasem s polohou v Mapach a se zapnutym sdilenim polohy
+# v nastaveni Telefon. Mapy sluzbu nespousti (NO_AUTO_START), bez ni hned pokracuji GeoClue/IP.
+COMPANION_NAME = "cz.luxos.Companion1"
+COMPANION_PATH = "/cz/luxos/Companion1"
+PHONE_FRESH_MS = 15000
+
+
+def companion_sharing_enabled():
+    """Prepinac "Sdilet polohu telefonu s Mapami" (~/.config/luxos/companion.json, vychozi zapnuto)."""
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    data = _read_json(os.path.join(base, "luxos", "companion.json"))
+    return not (isinstance(data, dict) and data.get("share_location") is False)
+
+
+def phone_fix(d):
+    """Slovnik z cz.luxos.Companion1 (GetLocation / LocationChanged) -> poloha pro Mapy, nebo None."""
+    if not isinstance(d, dict) or d.get("valid") is not True:
+        return None
+    lat, lon, acc, age = d.get("latitude"), d.get("longitude"), d.get("accuracy"), d.get("age_ms", 0)
+    nums = (lat, lon, acc, age)
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in nums):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180 and acc >= 0 and 0 <= age <= PHONE_FRESH_MS):
+        return None
+    out = {"lat": float(lat), "lon": float(lon), "accuracy": max(1.0, float(acc)), "source": "phone",
+           "name": "", "age_ms": int(age)}
+    for k in ("speed", "bearing", "altitude"):
+        v = d.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+            out[k] = float(v)
+    return out
+
+
+_companion_bus = {}
+
+
+def companion_bus():
+    """Sbernice relace (LUXOS_MAPS_COMPANION_BUS: adresa jine sbernice - testy)."""
+    from gi.repository import Gio
+    addr = os.environ.get("LUXOS_MAPS_COMPANION_BUS")
+    if not addr:
+        return Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    if addr not in _companion_bus:
+        _companion_bus[addr] = Gio.DBusConnection.new_for_address_sync(
+            addr, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
+            None, None)
+    return _companion_bus[addr]
+
+
+def phone_location(timeout_ms=800):
+    """Cerstva poloha z telefonu (LuxOS Companion) nebo None. Souhlas Map kontroluje my_location()."""
+    if os.environ.get("LUXOS_MAPS_PHONE", "1") == "0" or not companion_sharing_enabled():
+        return None
+    try:
+        from gi.repository import Gio, GLib
+        bus = companion_bus()
+        r = bus.call_sync(COMPANION_NAME, COMPANION_PATH, COMPANION_NAME, "GetLocation", None,
+                          GLib.VariantType("(a{sv})"), Gio.DBusCallFlags.NO_AUTO_START, timeout_ms, None)
+        return phone_fix(r.unpack()[0])
+    except Exception:  # noqa: BLE001 - sluzba nebezi, neni sbernice relace
+        return None
+
+
+def my_location(cfg=None):
+    """Telefon (LuxOS Companion, jen se souhlasem v Mapach), GeoClue, kdyz je k dispozici, jinak priblizne
+    podle IP. Volajici kontroluje souhlas uzivatele (location_consent) i pro GeoClue a IP."""
+    if cfg is None:
+        cfg = load_config()
+    if cfg.get("location_consent") is True:
+        phone = phone_location()
+        if phone:
+            return phone
     return geoclue_location() or ip_location()
 
 
@@ -1779,7 +1866,7 @@ def resolve_point(text, cfg, lang):
     if text.lower() in HERE_WORDS:
         if not cfg.get("location_consent"):
             raise MapsError("consent: the user has not allowed Maps to use the location (Maps › My Location)")
-        loc = my_location()
+        loc = my_location(cfg)
         return {"name": "My Location", "lat": loc["lat"], "lon": loc["lon"], "accuracy": loc["accuracy"]}
     c = parse_coords(text)
     if c:
@@ -1931,7 +2018,7 @@ def cli(argv, spawn=None):
         if cmd == "where-am-i":
             if not cfg.get("location_consent"):
                 raise MapsError("consent: the user has not allowed Maps to use the location (Maps › My Location)")
-            loc = my_location()
+            loc = my_location(cfg)
             return 0, {"ok": True, "lat": round(loc["lat"], 6), "lon": round(loc["lon"], 6),
                        "accuracy_m": round(loc["accuracy"]), "source": loc["source"],
                        "geo_uri": geo_uri(loc["lat"], loc["lon"])}

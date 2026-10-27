@@ -1,6 +1,6 @@
 #!/bin/bash
 # LuxOS - sestaveni baliku a ISO (bezi uvnitr Arch kontejneru, viz build.sh)
-# Pouziti: container-build.sh [all|packages|apps|drivers|iso|one BALIK]
+# Pouziti: container-build.sh [all|packages|apps|drivers|iso|iso-test|one BALIK]
 set -euo pipefail
 
 ROOT=/luxos
@@ -17,7 +17,7 @@ target=${1:-all}
 #  gdk-pixbuf2 = nahrada baliku z Archu bez glycinu, obrazky se dekoduji v procesu, luxos-pixbuf-svg = zavadec SVG,
 #  vte3 = VTE z Archu s obrazky SIXEL pro luxos-terminal,
 #  adcli + realmd = overene kopie z AUR pro luxos-domain - pripojeni k domene Active Directory)
-PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-guard luxos-backup luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-desktop luxos-installer
+PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-care luxos-guard luxos-backup luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
           # Legacy ovladace NVIDIA z AUR (Maxwell/Pascal/Volta 580xx, Kepler 470xx) - jen online, ne v ISO
           nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-470xx-utils lib32-nvidia-470xx-utils)
 # Baliky, ktere se nekopiruji do mistniho repozitare v ISO (velke, potrebuje je jen malo pocitacu;
@@ -43,6 +43,44 @@ setup_signing() {
     GPGKEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
     [[ -n $GPGKEY ]] || { echo "No secret key in /signing" >&2; exit 1; }
     msg "Signing with key $GPGKEY"
+}
+
+# TEST sestaveni (./build.sh iso-test, GitHub Actions target iso-test): baliky a ISO podepsane
+# jednorazovym klicem vytvorenym v tomto behu (soukromy klic po skonceni kontejneru zanika).
+# Upravene kopie luxos-keyring (klic LuxOS + testovaci klic) a luxos-branding (VARIANT="TEST build")
+# vznikaji jen v /tmp - packages/ ani produkcni baliky se nemeni.
+TEST_SRC=/tmp/luxos-test-src
+setup_test_signing() {
+    export GNUPGHOME=/tmp/luxos-gnupg
+    rm -rf "$GNUPGHOME"
+    mkdir -m700 "$GNUPGHOME"
+    gpg --batch --quiet --passphrase '' --quick-gen-key \
+        "LuxOS TEST key - not for production (${LUXOS_TEST_SHA:-local}) <test@luxos.invalid>" ed25519 sign 30d
+    GPGKEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
+    [[ -n $GPGKEY ]] || { echo "Test key generation failed" >&2; exit 1; }
+    msg "TEST build: signing with throwaway key $GPGKEY (expires in 30 days)"
+    gpg --batch --armor --export "$GPGKEY" >"$OUT/luxos-test-key.asc"
+
+    rm -rf "$TEST_SRC"
+    mkdir -p "$TEST_SRC"
+    # luxos-keyring: jeden blok ASCII armor s obema klici (lux pack overuje "gpg --dearmor" = jen prvni blok)
+    local k=$TEST_SRC/luxos-keyring tmpg
+    cp -r "$ROOT/packages/luxos-keyring" "$k"
+    tmpg=$(mktemp -d)
+    gpg --homedir "$tmpg" --batch --quiet --import "$ROOT/packages/luxos-keyring/files/luxos.gpg" "$OUT/luxos-test-key.asc"
+    gpg --homedir "$tmpg" --batch --armor --export >"$k/files/luxos.gpg"
+    rm -rf "$tmpg"
+    echo "$GPGKEY:4:" >>"$k/files/luxos-trusted"
+    sed -i 's/^pkgdesc=.*/pkgdesc="LuxOS package signing keys (TEST build: also trusts the throwaway TEST key)"/' "$k/PKGBUILD"
+    # luxos-branding: os-release s VARIANT (zive i nainstalovane systemy z tohoto ISO)
+    local b=$TEST_SRC/luxos-branding
+    cp -r "$ROOT/packages/luxos-branding" "$b"
+    sed -i "/^BUILD_ID=@BUILD@\$/a VARIANT=\"TEST build\"\nVARIANT_ID=test" "$b/files/apply-branding"
+    grep -q '^VARIANT="TEST build"$' "$b/files/apply-branding" || { echo "os-release VARIANT not added" >&2; exit 1; }
+}
+
+pkg_src() {  # pkg_src NAZEV -> adresar baliku (v TEST sestaveni pripadne upravena kopie)
+    if [[ -n ${LUXOS_TEST:-} && -d $TEST_SRC/$1 ]]; then echo "$TEST_SRC/$1"; else echo "$ROOT/packages/$1"; fi
 }
 
 build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
@@ -178,7 +216,7 @@ build_packages() {
     pacman -Syu --noconfirm --needed >/dev/null
     check_pacman_version
 
-    setup_signing
+    if [[ -n ${LUXOS_TEST:-} ]]; then setup_test_signing; else setup_signing; fi
     rm -rf "$BUILD"
     mkdir -p "$SOURCES" "$BUILD/pkgs/luxos" "$BUILD/pkgs/luxos-apps"
     chown -R builder: "$SOURCES" "$BUILD"
@@ -190,7 +228,7 @@ build_packages() {
         build_one "$ROOT/packages/apps/$p" "$BUILD/pkgs/luxos-apps"
     done
     for p in "${PACKAGES[@]}"; do
-        build_one "$ROOT/packages/$p" "$BUILD/pkgs/luxos"
+        build_one "$(pkg_src "$p")" "$BUILD/pkgs/luxos"
     done
     chown -R root: "$SOURCES"
     # Jadro LuxOS se stavi na GitHub Actions (luxopes/luxos-kernel); build.sh ho stahne a overi
@@ -248,14 +286,53 @@ build_drivers() {
     mkdir -p "$DREPO/pkgs" "$DREPO/built" "$OUT/drivers/src" "$BUILD"
     # zdroje jen ke cteni (makepkg je nestahuje - bez site); vlastnika v out/ nemenit
     chown -R builder: "$BUILD"
+    # Stary C kod vyrobcu: GCC 14+ dela z techto varovani chyby (implicitni deklarace, int, ukazatele),
+    # C23 (vychozi od GCC 15) zase meni bool/prototypy - pro ovladace standard C17 jako driv.
+    # Jen pro sestaveni ovladacu (~builder/.makepkg.conf), baliky [luxos] se stavi beze zmeny.
+    # Nektere Makefile vyrobcu CFLAGS ignoruji - proto i v CC (-fpermissive = tyto chyby jen jako varovani);
+    # PKGBUILD s vlastnim CC (gcc -m32) dostane aspon CFLAGS.
+    cat >/home/builder/.makepkg.conf <<'EOF'
+CFLAGS+=" -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
+export CC="gcc -std=gnu17 -fpermissive"
+EOF
     local base commit dir n=0 failed=() rest progress f line
+    rm -f "$BUILD"/drvmiss-*
     mapfile -t rest < <(jq -r 'to_entries[] | "\(.key) \(.value.commit)"' "$manifest" | sort)
-    # jen vybrane (./build.sh drivers BALIK...), jinak vsechny overene
+    # jen vybrane (./build.sh drivers BALIK...) i s overenymi baliky, na kterych zavisi; jinak vsechny overene
     if (($#)); then
-        local want=" $* " sel=()
+        local want sel=()
+        want=" $(python3 "$ROOT/drivers/luxdrv.py" closure "$@" | tr '\n' ' ') "
         for line in "${rest[@]}"; do [[ $want == *" ${line%% *} "* ]] && sel+=("$line"); done
         rest=("${sel[@]}")
     fi
+    # zapichnute commity z AUR a zdroje, ktere tu jeste nejsou (napr. GitHub Actions); kazdy zdroj
+    # musi mit sha256 z manifestu - co nesedi, se zahodi a balik pak skonci s "verified source missing"
+    msg "Fetching verified AUR commits and sources"
+    python3 "$ROOT/drivers/luxdrv.py" fetch "${rest[@]%% *}" || msg "Fetch failed - building what is here"
+    # zavislosti: kdo co poskytuje mezi uz sestavenymi ovladaci (nazev i provides)
+    drv_provider() {  # drv_provider NAZEV -> soubor baliku
+        local f
+        f=$(drv_pkgfiles "$DREPO/pkgs" "$1" | head -1)
+        [[ -n $f ]] && { echo "$f"; return; }
+        for f in "$DREPO"/pkgs/*.pkg.tar.zst; do
+            [[ -e $f ]] || continue
+            tar --zstd -xOf "$f" .PKGINFO | awk -F' = ' -v n="$1" '$1 == "provides" { sub(/[<>=].*/, "", $2)
+                if ($2 == n) found = 1 } END { exit !found }' && { echo "$f"; return; }
+        done
+        return 0
+    }
+    drv_install() {  # drv_install NAZEV - sestaveny ovladac/knihovnu i s jejimi zavislostmi z [luxos-drivers]
+        local f d
+        f=$(drv_provider "$1")
+        [[ -n $f ]] || return 1
+        while read -r d; do
+            [[ -n $d ]] || continue
+            pacman -T "$d" &>/dev/null && continue
+            pacman -S --needed --noconfirm "$d" &>/dev/null && continue
+            drv_install "$d" || return 1
+        done < <(tar --zstd -xOf "$f" .PKGINFO | awk -F' = ' '$1 == "depend" { sub(/[<>=].*/, "", $2); print $2 }')
+        pacman -U --needed --noconfirm --ask 4 "$f" &>/dev/null
+    }
     # ovladace, ktere uz nejsou overene (odebrane z manifestu), z repozitare pryc
     for f in "$DREPO"/built/*; do
         base=${f##*/}
@@ -289,36 +366,52 @@ build_drivers() {
             mkdir -p "$dir"
             git -c safe.directory='*' --git-dir="$OUT/drivers/aur.git" archive "$commit" | tar -x -C "$dir" ||
                 { failed+=("$base (commit $commit not in out/drivers/aur.git)"); continue; }
+            # zaplaty LuxOS (drivers/patches/BALIK) - presne ty, ktere prosly overenim (sha256 v manifestu)
+            local pf ph patchok=1
+            while IFS=$'\t' read -r pf ph; do
+                [[ -n $pf ]] || continue
+                if [[ $(sha256sum <"$ROOT/drivers/patches/$base/$pf" 2>/dev/null | cut -d' ' -f1) != "$ph" ]] ||
+                        ! patch -p1 -N -s --no-backup-if-mismatch -r - -d "$dir" -i "$ROOT/drivers/patches/$base/$pf" >/dev/null; then
+                    patchok=0; break
+                fi
+            done < <(jq -r --arg b "$base" '.[$b].patches // {} | to_entries[] | "\(.key)\t\(.value)"' "$manifest")
+            ((patchok)) || { failed+=("$base (LuxOS patch $pf differs from the verified one or does not apply)"); continue; }
             chown -R builder: "$dir"
-            # zavislosti: z Archu, nebo jiny overeny ovladac (musi byt sestaveny driv)
-            local missing=0 nm
+            # zavislosti: z Archu (i virtualni - provides), nebo jiny overeny ovladac (musi byt sestaveny driv)
+            local missing=0 nm why=
             # (PKGBUILD cte uzivatel builder bez site, ne root)
             # shellcheck disable=SC2016  # promenne rozvine az bash uzivatele builder
             (cd "$dir" && unshare -n sudo -u builder bash -c 'set +u; depends=(); makedepends=(); CARCH=x86_64
+                depends_x86_64=(); makedepends_x86_64=()
                 source ./PKGBUILD >/dev/null 2>&1
-                for d in "${depends[@]}" "${makedepends[@]}"; do echo "${d%%[<>=]*}"; done') >"$dir/.deps"
+                for d in "${depends[@]}" "${makedepends[@]}" "${depends_x86_64[@]}" "${makedepends_x86_64[@]}"; do
+                    echo "${d%%[<>=]*}"; done') >"$dir/.deps"
+            # ovladace vedle sebe casto nejdou (stejne soubory bez conflicts=) - drive nainstalovane
+            # ovladace (cizi baliky, ne z Archu) pryc, kazdy balik dostane jen sve zavislosti
+            pacman -Qqm | xargs -r pacman -Rdd --noconfirm &>/dev/null || true
             while read -r nm; do
                 [[ -n $nm ]] || continue
-                pacman -Si "$nm" &>/dev/null && { pacman -S --needed --noconfirm "$nm" &>/dev/null || true; continue; }
-                pacman -Qq "$nm" &>/dev/null && continue
-                f=$(drv_pkgfiles "$DREPO/pkgs" "$nm" | head -1)
-                if [[ -n $f ]]; then pacman -U --needed --noconfirm "$f" &>/dev/null || missing=1
-                else missing=1; fi
+                pacman -T "$nm" &>/dev/null && continue
+                pacman -S --needed --noconfirm "$nm" &>/dev/null && continue
+                f=$(drv_provider "$nm")
+                if [[ -n $f ]]; then drv_install "$nm" || { missing=1; why+=" $nm(install)"; }
+                else missing=1; why+=" $nm"; fi
             done <"$dir/.deps"
-            if ((missing)); then next+=("$line"); continue; fi
+            if ((missing)); then next+=("$line"); echo "$why" >"$BUILD/drvmiss-$base"; continue; fi
 
             msg "Building driver $base ($commit)"
             # SRCDEST (makepkg ho chce zapisovatelny): odkazy na overene zdroje out/drivers/src/SHA256/NAZEV
             rm -rf "$BUILD/drvsrc"; mkdir -p "$BUILD/drvsrc" "$BUILD/drvout"
             local srcok=1 sf sh
-            while read -r sf sh; do
+            # (tabulator: nazvy zdroju muzou obsahovat mezery, napr. "Kyocera ECOSYS P5021cdw.PPD")
+            while IFS=$'\t' read -r sf sh; do
                 [[ -f $dir/$sf ]] && continue      # soubor primo v AUR (zaplata) - je v overenem commitu
                 [[ -f $OUT/drivers/src/$sh/$sf ]] || { srcok=0; break; }
                 cp "$OUT/drivers/src/$sh/$sf" "$BUILD/drvsrc/$sf"   # kopie: prepare() smi menit prava zdroju
-            done < <(jq -r --arg b "$base" '.[$b].sources | to_entries[] | "\(.key) \(.value)"' "$manifest")
+            done < <(jq -r --arg b "$base" '.[$b].sources | to_entries[] | "\(.key)\t\(.value)"' "$manifest")
             ((srcok)) || { failed+=("$base (verified source $sf missing - run drivers/luxdrv.py verify)"); continue; }
             chown -R builder: "$BUILD/drvsrc" "$BUILD/drvout"
-            if (cd "$dir" && unshare -n sudo -u builder env -u GNUPGHOME SRCDEST="$BUILD/drvsrc" \
+            if (cd "$dir" && unshare -n sudo -u builder env -u GNUPGHOME HOME=/home/builder SRCDEST="$BUILD/drvsrc" \
                     PKGDEST="$BUILD/drvout" makepkg --force --nodeps --noconfirm --cleanbuild >"$dir/.log" 2>&1); then
                 # stare verze baliku z tohoto pkgbase pryc, nove dovnitr (znacka: commit + nazvy baliku)
                 echo "$commit" >"$DREPO/built/$base.new"
@@ -333,12 +426,14 @@ build_drivers() {
                 n=$((n + 1)); progress=1
             else
                 mkdir -p "$DREPO/logs"; cp "$dir/.log" "$DREPO/logs/$base.log"
-                failed+=("$base (makepkg: $(grep -m1 -E 'ERROR|error' "$dir/.log" || tail -1 "$dir/.log"))")
+                { echo "--- zdroje (SRCDEST, src):"; ls -la "$BUILD/drvsrc" "$dir/src" 2>&1 | head -40; } >>"$DREPO/logs/$base.log"
+                failed+=("$base (makepkg: $(grep -m1 -E 'error:|ERROR' "$dir/.log" || tail -1 "$dir/.log"))")
             fi
             rm -rf "$dir" "$BUILD/drvout"
         done
         rest=("${next[@]}")
-        ((progress)) || { for line in "${rest[@]}"; do failed+=("${line%% *} (missing dependency)"); done; break; }
+        ((progress)) || { for line in "${rest[@]}"; do
+            failed+=("${line%% *} (missing dependency:$(cat "$BUILD/drvmiss-${line%% *}" 2>/dev/null))"); done; break; }
     done
     # luxos-drivers-index: ktere zarizeni potrebuje ktery balik (luxos-printing, luxos-hwdetect)
     local idx=$BUILD/luxos-drivers-index sum
@@ -368,6 +463,7 @@ EOF
     fi
     rm -f "$DREPO"/pkgs/*.sig
     REPO=$DREPO make_repo luxos-drivers "$DREPO/pkgs"
+    rm -f /home/builder/.makepkg.conf
     printf '%s\n' "${failed[@]}" >"$DREPO/failed.txt"
     msg "Drivers: $n built, ${#failed[@]} failed (out/drivers-repo/failed.txt)"
 }
@@ -383,6 +479,8 @@ build_iso() {
     # ISO pojmenovane podle verze LuxOS (packages/luxos-branding/files/version): luxos-0.9.0-x86_64.iso
     local VERSION
     VERSION=$(. "$ROOT/packages/luxos-branding/files/version" && echo "$VERSION")
+    # TEST sestaveni: luxos-0.9.0-TEST-abc1234-x86_64.iso
+    [[ -n ${LUXOS_TEST:-} ]] && VERSION+="-TEST-${LUXOS_TEST_SHA:-local}"
     sed -i "s|^iso_version=.*|iso_version=\"$VERSION\"|" "$PROFILE/profiledef.sh"
     # Starsi sestaveni vlastnich baliku (stejna verze, jiny obsah) z cache pacmanu pryc
     local f
@@ -475,7 +573,11 @@ case $target in
     apps)     build_apps ;;
     iso)      build_iso ;;
     all)      build_packages; build_iso ;;
+    # TEST ISO z baliku teto vetve, podepsane jednorazovym klicem (nic se nezverejnuje)
+    iso-test) [[ ${LUXOS_TEST_SHA:-} =~ ^[0-9a-f]{4,40}$ ]] || LUXOS_TEST_SHA=local
+              export LUXOS_TEST=1 LUXOS_TEST_SHA
+              build_packages; build_iso ;;
     drivers)  shift; build_drivers "$@" ;;
     one)      build_single "${2:-}" ;;
-    *) echo "Usage: $0 [all|packages|apps|drivers [PKGBASE...]|iso|one PACKAGE]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [all|packages|apps|drivers [PKGBASE...]|iso|iso-test|one PACKAGE]" >&2; exit 2 ;;
 esac

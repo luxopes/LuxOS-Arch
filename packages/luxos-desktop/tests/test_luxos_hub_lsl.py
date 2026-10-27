@@ -293,7 +293,8 @@ class Hub(unittest.TestCase):
         self.assertEqual(out.stdout, "<icon>luxos-control-center-symbolic</icon><iconclick>luxos-cc-toggle</iconclick><tool>"
                          + translation("Control Center") + "</tool>\n")
         hub.send_signal(signal.SIGTERM)
-        self.assertEqual(hub.wait(5), 0)
+        # 143: luxos-session ho po kill spusti znovu (kod 0 by smycku ukoncil); po odhlaseni konci X
+        self.assertEqual(hub.wait(5), 143)
         self.assertEqual(sorted(os.listdir(self.runtime)), [])
         err = self.hub_err()
         self.assertNotIn("CRITICAL", err, err)
@@ -321,7 +322,7 @@ class Hub(unittest.TestCase):
         self.assertEqual(self.run_prog("luxos-screenshot", "--close", **nothing).returncode, 0)
         self.assertEqual(tb.wait(5), 0)
         hub.send_signal(signal.SIGTERM)
-        self.assertEqual(hub.wait(5), 0)
+        self.assertEqual(hub.wait(5), 143)     # po SIGTERM: luxos-session ho spusti znovu
         err = self.hub_err()
         self.assertNotIn("LSL callback error", err, err)
 
@@ -337,7 +338,7 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: "shown" in self.ui_log("cc.log")), self.hub_err())
         self.assertIn("photo", self.ui_log("cc.log"))
         hub.send_signal(signal.SIGTERM)
-        self.assertEqual(hub.wait(5), 0)
+        self.assertEqual(hub.wait(5), 143)
         err = self.hub_err()
         self.assertNotIn("CRITICAL", err, err)
         self.assertNotIn("Theme parsing error", err, err)
@@ -609,6 +610,10 @@ class Hub(unittest.TestCase):
             self.fail("agent hubu nenalezen na sbernici")
         # duveryhodne zarizeni: AuthorizeService bez dialogu, Release bez odpovedi s hodnotou
         r = call_agent("AuthorizeService", GLib.Variant("(os)", ("/org/bluez/hci0/dev_AA", "0000110b-0000-1000-8000-00805f9b34fb")))
+        self.assertEqual(r.unpack(), ())
+        # sluzba LuxOS Companion: bez dialogu i u neduveryhodneho zarizeni (schvaluje ji aplikace sama)
+        bluez.properties["Trusted"] = GLib.Variant("b", False)
+        r = call_agent("AuthorizeService", GLib.Variant("(os)", ("/org/bluez/hci0/dev_AA", "AD9B7C10-6CE5-4F35-9952-728F760FCB70")))
         self.assertEqual(r.unpack(), ())
         r = call_agent("Release", None)
         self.assertEqual(r.unpack(), ())

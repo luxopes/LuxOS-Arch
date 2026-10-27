@@ -116,11 +116,11 @@ class CliTest(unittest.TestCase):
         from sixel_decode import decode
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, XDG_CACHE_HOME=tmp, LUXOS_TERMINAL_LOGO_SOURCE=logo_source())
-            for cell, mode, bg in (("9x20", "dark", (0, 0, 0)), ("12x26", "light", (255, 255, 255))):
+            for cell, mode, bg in (("9x20", "dark", (28, 28, 34)), ("12x26", "light", (255, 255, 255))):
                 r = subprocess.run([BIN, "--logo-sixel", cell, mode], capture_output=True, env=env, timeout=30)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 data, path = r.stdout.decode("latin-1").rsplit("\n", 2)[:2]
-                self.assertEqual(path, os.path.join(tmp, "luxos", "terminal", f"logo-{cell}-{mode}.six"))
+                self.assertEqual(path, os.path.join(tmp, "luxos", "terminal", f"logo2-{cell}-{mode}.six"))
                 self.assertTrue(data.startswith("\x1bP0;1;0q"), "P2=1 (transparent background)")
                 cw, ch = map(int, cell.split("x"))
                 w, h, px = decode(data)
@@ -133,7 +133,7 @@ class CliTest(unittest.TestCase):
                 self.assertNotIn(other, set(px.values()))
             # podruhe z mezipameti (stejny soubor)
             r = subprocess.run([BIN, "--logo-sixel", "9x20", "dark"], capture_output=True, env=env, timeout=30)
-            self.assertTrue(r.stdout.decode("latin-1").endswith("logo-9x20-dark.six\n"))
+            self.assertTrue(r.stdout.decode("latin-1").endswith("logo2-9x20-dark.six\n"))
 
 
 @unittest.skipUnless(UNDER_XVFB, "GUI only under xvfb-run (never on a real display)")
@@ -253,7 +253,7 @@ class GuiTest(unittest.TestCase):
         # cervene pozadi (paleta 1 = #ff6b81) pres 10 znaku
         self.start("-H", "-x", "sh", "-c", r"printf '\033[41m%s\033[0m\n' '          '; sleep 30")
         self.wait_window()
-        self.assertGreater(self.wait_pixels((0, 0, 0), 100000, "dark"), 100000, "dark background")
+        self.assertGreater(self.wait_pixels((28, 28, 34), 100000, "dark"), 100000, "dark background")
         self.assertGreater(self.count(self.screenshot(), (0xff, 0x6b, 0x81)), 500, "red cells (palette)")
 
     def test_default_dark_opaque(self):
@@ -266,7 +266,7 @@ class GuiTest(unittest.TestCase):
         env.pop("GTK_THEME")
         self.start("-x", "sh", "-c", "sleep 30", env=env)
         self.wait_window()
-        self.assertGreater(self.wait_pixels((0, 0, 0), 100000, "default-dark"), 100000)
+        self.assertGreater(self.wait_pixels((28, 28, 34), 100000, "default-dark"), 100000)
 
     def test_auto_follows_light_system(self):
         self.config("[terminal]\ntheme=auto\n")
@@ -322,7 +322,7 @@ class GuiTest(unittest.TestCase):
         env.pop("GTK_THEME")
         self.start("-x", "sh", "-c", "sleep 30", env=env)
         self.wait_window()
-        self.assertGreater(self.wait_pixels((0, 0, 0), 100000, "auto-dark"), 100000)
+        self.assertGreater(self.wait_pixels((28, 28, 34), 100000, "auto-dark"), 100000)
 
     def test_title_and_hold(self):
         self.start("-T", "Hello LuxOS", "-H", "-x", "true")
@@ -343,6 +343,17 @@ class GuiTest(unittest.TestCase):
 
     def test_exit_closes_window(self):
         p = self.start("-x", "true")
+        p.wait(10)
+        self.assertEqual(p.returncode, 0)
+
+    def test_close_without_question_when_only_a_shell_runs(self):
+        """Shell v popredi (i vnoreny pres spousteci skript) neni bezici program: okno se zavre hned."""
+        p = self.start("-x", "bash", "--norc", "-c", "bash --norc -i; true")   # vnoreny shell v popredi
+        wid = self.wait_window()[0]
+        time.sleep(1.0)
+        # bez spravce oken jde klavesnice do okna pod mysi
+        subprocess.run(["xdotool", "mousemove", "--window", wid, "40", "70"], env=self.env)
+        subprocess.run(["xdotool", "key", "ctrl+shift+w"], env=self.env)
         p.wait(10)
         self.assertEqual(p.returncode, 0)
 
@@ -396,9 +407,9 @@ class GuiTest(unittest.TestCase):
         self.start("-x", "sh", "-c", "printf 'https://luxos.example/docs?x=1, more\\n'; sleep 30", env=env)
         wid = self.wait_window()[0]
         time.sleep(1.5)
-        # prvni radek textu: pod horni listou (~47 px) + okraj 4 px, znak ~10 px
+        # prvni radek textu: lista je od spravce oken (pod xvfb zadna), okraj 4 px, radek ~20 px
         geo = subprocess.run(["xdotool", "getwindowgeometry", wid], capture_output=True, text=True).stdout
-        subprocess.run(["xdotool", "mousemove", "--window", wid, "60", "60"], env=self.env)
+        subprocess.run(["xdotool", "mousemove", "--window", wid, "60", "12"], env=self.env)
         time.sleep(0.3)
         subprocess.run(["xdotool", "keydown", "ctrl", "click", "1", "keyup", "ctrl"], env=self.env)
         for _ in range(50):

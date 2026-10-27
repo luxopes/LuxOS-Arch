@@ -1,4 +1,20 @@
 {
+ "bbe": {
+  "commit": "b0f10ff5becf33a6e1506cdccb3467b6ee96e571",
+  "depends": [
+   "glibc"
+  ],
+  "pkgnames": [
+   "bbe"
+  ],
+  "rules": 4,
+  "sources": {
+   "bbe-0.2.2.tar.gz": "baaeaf5775a6d9bceb594ea100c8f45a677a0a7d07529fa573ba0842226edddb"
+  },
+  "vendor": "dep:bbe",
+  "verified": "2026-10-27",
+  "version": "0.2.2-3"
+ },
  "brother-9320cw-cups-bin": {
   "commit": "20e7b0e7dab42501838cf47e4e1f26b6222d988c",
   "depends": [],
@@ -973,6 +989,9 @@
    "psutils",
    "cups"
   ],
+  "patches": {
+   "luxos-srcdir.patch": "bfca2a5071466d9c4f874fd673935b6b85bee23f1405edc16ed125907581ae1f"
+  },
   "pkgnames": [
    "brother-dcp7030"
   ],
@@ -985,7 +1004,7 @@
    "cupswrapperDCP7030-2.0.2-1.i386.deb": "a9a4e0ec5f941cf17fcc7156febf8aff21673bc78a6313176527a0423847627d"
   },
   "vendor": "brother",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "2.0.2-4"
  },
  "brother-dcp7045n": {
@@ -6587,7 +6606,12 @@
    "cups",
    "lib32-glibc"
   ],
-  "pkgnames": [],
+  "patches": {
+   "luxos-pkgname.patch": "c242979cd4d0332a9c7b0ab254894632db7bf1ebee0c9a4b4fc415e735b71198"
+  },
+  "pkgnames": [
+   "brother-mfc-l2680w"
+  ],
   "rules": 4,
   "sources": {
    "cupswrapper-license.txt": "2c6aa6a641332e5c87e971ac2a8beae13b059747bdba331bbd515914770d72d9",
@@ -6596,7 +6620,7 @@
    "mfcl2680wlpr-3.2.0-1.i386.rpm": "d3a8cd90d58670334266e46658c21934c606ead8876135b952cc9bddd50f976a"
   },
   "vendor": "brother",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.2.0-1"
  },
  "brother-mfc-l2700dw": {
@@ -7406,6 +7430,29 @@
   "verified": "2026-10-24",
   "version": "2.0.2-5"
  },
+ "brother-mfc7320-lpr": {
+  "commit": "196248ac6802f8f14fe95e578b9626f612b47624",
+  "depends": [
+   "ghostscript",
+   "psutils",
+   "lib32-glibc",
+   "rpmextract"
+  ],
+  "patches": {
+   "luxos-lib32-link.patch": "c6710c137f0409f2d9df1423d646eecedf3f10a18b29a4c701b3b9f1e7bed9e7"
+  },
+  "pkgnames": [
+   "brother-mfc7320-lpr"
+  ],
+  "rules": 4,
+  "sources": {
+   "brmfc7320lpr-2.0.2-1.i386.rpm": "7da0a74f9f44ed823cf2e4b03b2984a4988d0ff223eb49e4fa57439723bf8be0",
+   "brother-mfc7320-lpr.patch": "1907096d9db23100dc49ae3b9aa2cbddb1bb41e3247402adbb8a7315c0b0301e"
+  },
+  "vendor": "brother",
+  "verified": "2026-10-27",
+  "version": "2.0.2-4"
+ },
  "brother-mfc7340": {
   "commit": "51344d895ab8a7510febc5e6b5219e63ea3b4f67",
   "depends": [
@@ -7725,6 +7772,9 @@
  "brother-mfcj430w-lpr-bin": {
   "commit": "207f110872a696ac1e38da64867a969cd43f4038",
   "depends": [],
+  "patches": {
+   "luxos-no-host-exec.patch": "1c792104167f99599eb5c1ad8d96342e3460be8a2737a769856dc8ad920e5107"
+  },
   "pkgnames": [
    "brother-mfcj430w-lpr-bin"
   ],
@@ -7733,7 +7783,7 @@
    "mfcj430wlpr-3.0.1-1.i386.deb": "7b2dfc47aeffc1cf18608742dac4d978612b1181ebadfa195805e3788962d5e9"
   },
   "vendor": "brother",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.0.1-2"
  },
  "brother-mfcj4310dw-cups-bin": {
@@ -9345,6 +9395,9 @@
    "gtk2",
    "cups"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "f25c4b05ffc140801b3fe7c55064b7a0951d027b749ba03d35fce2045169eaf3"
+  },
   "pkgnames": [
    "cnijfilter-mg5200"
   ],
@@ -9358,8 +9411,35 @@
    "fix_ppd_mg5200.patch": "7ed169dc922038b832c52e73bc74fe2fde1da9654adb099197d2f678b8827f48"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.40-12"
+ },
+ "cnijfilter-common": {
+  "commit": "3f8ebdae3ae887e30a6e8857533f0e999ebdd8da",
+  "depends": [
+   "lib32-libcups",
+   "lib32-popt",
+   "lib32-libusb",
+   "lib32-libxml2",
+   "lib32-glibc"
+  ],
+  "patches": {
+   "luxos-soname-links.patch": "4579aeed5aa0290729aa63867a9b61f0e85499ddcbd879084c24b9f6557dd51a"
+  },
+  "pkgnames": [
+   "cnijfilter-common"
+  ],
+  "rules": 4,
+  "sources": {
+   "buildfiles.patch": "5aae6326e9fdede064c9579ddfe2d49a37e4a0c2cc8881cde7a0c9178bba80a9",
+   "cnijfilter-source-4.10-1.tar.gz": "0cff37fe6684dcfeb12a7350fb94cb5dda055b18c9987bbd32259320d46fc598",
+   "cups.patch": "ecd1dbb4ae7e0d014d990e4ea32211ec033df75bdb395586f3fe36f85ccfb808",
+   "keytext.patch": "3d3b4a5fb3b9e87366e408ad63a98b6867653e2f5dc8fb8be6df827faf4f8f95",
+   "mychanges.patch": "7aa9bfa33b26cdc396be2fbf1bdbd5cd1a1be8f732d8c45affe577c2905639ea"
+  },
+  "vendor": "canon",
+  "verified": "2026-10-27",
+  "version": "4.10-6"
  },
  "cnijfilter-common-mg2400": {
   "commit": "58ffe0ea3e25925a87d768bdeb1170e3eec4c649",
@@ -9581,6 +9661,9 @@
    "make",
    "gcc"
   ],
+  "patches": {
+   "luxos-no-sysctl.patch": "b6e3948c1e2a367ee7cdf16e86ca2d04330ea5f8b4f068cbbd056afaa4806c20"
+  },
   "pkgnames": [
    "cnijfilter-ip7200"
   ],
@@ -9590,7 +9673,7 @@
    "cnijfilter-source-3.80-1.tar.gz": "8b6d408f18191f19465ee8fc31aa08455e8bec186fdd3f02ee822f53a9b086a9"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.80-2"
  },
  "cnijfilter-mg2100": {
@@ -9605,6 +9688,9 @@
    "make",
    "gcc"
   ],
+  "patches": {
+   "luxos-cups2.patch": "4db686a0f86070d4d3276e2c31b0f5fb6298583ed0f6aad0d1355753195d5cd7"
+  },
   "pkgnames": [
    "cnijfilter-mg2100"
   ],
@@ -9613,10 +9699,11 @@
    "cnijfilter-source-3.60-1.tar.gz": "7e4f91a0aebfa32d75da046a20bab992bd6032bb2069cf0091e77d8119a489de",
    "cups.patch": "831b5ca39cb6b93e87dc64df675d3f27e3cc1e7674d510ea97bd05cc5fc33280",
    "id.po.patch": "55358226ca1580ae9116f1ddc29d89d5df5b3f7642409896c27a94b80a53aeb2",
+   "luxos-cups2.patch": "fd453384fde33e6c76f201ed33b5dc1a68a2b4f915f7726e665bc5c4279cb3b3",
    "png.patch": "b8c866a0def7bbbebedfc57998cec9827a55e195b910b5f335cd70ca2ed19f9d"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.60-1"
  },
  "cnijfilter-mg2400series": {
@@ -9686,6 +9773,11 @@
    "make",
    "gcc"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "64d3542e99496e364bbb7253977b0280a42f8da5ed6d2f6a43ee18625376791d",
+   "luxos-cups2.patch": "8603a99842de6b99834b05a2cc80682af09c1f7e6c078e9f3813b01851345d16",
+   "luxos-no-sysctl.patch": "8dbb5ecca7ff8ddf61574b4f55ded0ebfd2330a290a20986ae7dcff94c4886b0"
+  },
   "pkgnames": [
    "cnijfilter-mg3100"
   ],
@@ -9695,10 +9787,11 @@
    "cnijfilter-source-3.60-1.tar.gz": "7e4f91a0aebfa32d75da046a20bab992bd6032bb2069cf0091e77d8119a489de",
    "cups.patch": "ceb3701533b8533c07435b711e1873f402bcf254fcad5b891bb16d0fe3ff3ad1",
    "id.po.patch": "b535f0cf501ec4023a3166f85d230d9c0da24e3cdaa5ba3ba435669cb14cbd4c",
-   "libpng15.patch": "5a4c74135b5094a3af20f74c7d1ffdeae1436247230b7a83f8c1d3a3c6d04993"
+   "libpng15.patch": "5a4c74135b5094a3af20f74c7d1ffdeae1436247230b7a83f8c1d3a3c6d04993",
+   "luxos-cups2.patch": "b30e166d083179af5aee5faa41c67ba4ea37d1cbf9d5cbdd49ed59528bc49b9f"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.60-5"
  },
  "cnijfilter-mg3200": {
@@ -9709,6 +9802,9 @@
    "cups",
    "ghostscript"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "46b1f8b84b1743f12bc189f4a5922364325ef547d8e18a94cf85770efc354dc5"
+  },
   "pkgnames": [
    "cnijfilter-mg3200"
   ],
@@ -9720,7 +9816,7 @@
    "fix_png.patch": "ad54cb2886ac47773943b22bee55cf708d123c1d8e971b5323f4707fdcbdffb1"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.80-4"
  },
  "cnijfilter-mg3500series": {
@@ -9749,6 +9845,11 @@
    "findutils",
    "gawk"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "b41d06beee224ce95a3b4f9da6cd1640f9645587401186a27b5e87fdc43a03ef",
+   "luxos-cups2.patch": "87f5a07821e96ffbd21f70cd9fc88507839f92e9c894fbbf65ba8766125128f8",
+   "luxos-no-sysctl.patch": "72a9a4dee4cd5f86e0fc5ffe0efb392a5e11195910b95e53be09ef2598dd965c"
+  },
   "pkgnames": [
    "cnijfilter-mg4100"
   ],
@@ -9757,10 +9858,11 @@
    "cnijfilter-source-3.60-1.tar.gz": "7e4f91a0aebfa32d75da046a20bab992bd6032bb2069cf0091e77d8119a489de",
    "configures.patch": "89c48f640d804cab0c4a321a56a4e7bdaf393760096f38a36f32f80e21f8af63",
    "cups.patch": "877eacb9a5bc427ec756f4efa7b0c95f8cda9a2e18cda054d8754502e9a25141",
-   "libpng15.patch": "f1ba52d4003427ac02249fb91cef492e23f37d1cd912bf433f7841f71baf0f27"
+   "libpng15.patch": "f1ba52d4003427ac02249fb91cef492e23f37d1cd912bf433f7841f71baf0f27",
+   "luxos-cups2.patch": "b30e166d083179af5aee5faa41c67ba4ea37d1cbf9d5cbdd49ed59528bc49b9f"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.60-5"
  },
  "cnijfilter-mg4200": {
@@ -9771,6 +9873,9 @@
    "cups",
    "ghostscript"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "3ca5183946bd2b201515c20c0d24401cc0267213b4f53d7edb2cb6d21aeb839f"
+  },
   "pkgnames": [
    "cnijfilter-mg4200"
   ],
@@ -9782,7 +9887,7 @@
    "fix_png.patch": "ad54cb2886ac47773943b22bee55cf708d123c1d8e971b5323f4707fdcbdffb1"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.80-6"
  },
  "cnijfilter-mg5300": {
@@ -9795,6 +9900,11 @@
    "findutils",
    "gawk"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "40e14ba1517ed8712d7883d2f4da765e1c87e3434b41fcfa7bdbfd565f9077a2",
+   "luxos-cups2.patch": "0c944ee9ac176a5dc53563bfa0969bd7d692ea413ecff98b8c1c251219f921cf",
+   "luxos-no-sysctl.patch": "c33da9a140d7c433acf7f2f9a7f000cd3a32e6d86561f62ff7f1ade1d0230490"
+  },
   "pkgnames": [
    "cnijfilter-mg5300"
   ],
@@ -9804,10 +9914,11 @@
    "cnijfilter-source-3.60-1.tar.gz": "7e4f91a0aebfa32d75da046a20bab992bd6032bb2069cf0091e77d8119a489de",
    "cups.patch": "0b0cad3fad763a35d06550eda1c9de9b7592d4b29b2acb4a927efcad77fbb76c",
    "id.po.patch": "b535f0cf501ec4023a3166f85d230d9c0da24e3cdaa5ba3ba435669cb14cbd4c",
-   "libpng.patch": "f1723e8e6a84942bd9fcfefef3efb20a40384ffb449101eccecf02aac929399c"
+   "libpng.patch": "f1723e8e6a84942bd9fcfefef3efb20a40384ffb449101eccecf02aac929399c",
+   "luxos-cups2.patch": "b30e166d083179af5aee5faa41c67ba4ea37d1cbf9d5cbdd49ed59528bc49b9f"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.60-8"
  },
  "cnijfilter-mg6100": {
@@ -9817,6 +9928,11 @@
    "gtk2",
    "cups"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "9abc8dfb7f856e35cc487fc66c2bca4027a78151fb3f2079be5787f68f457bf2",
+   "luxos-cups2.patch": "d41cca316204651da7bf81694ccf255aec93dc8cf835b049f9dd2479e847154f",
+   "luxos-no-sysctl.patch": "1ed32577ce4cd818db1227ad3fe851cdf9a49c430bbeaa114a5ec9b4ceeef6a8"
+  },
   "pkgnames": [
    "cnijfilter-mg6100"
   ],
@@ -9826,10 +9942,11 @@
    "fix_configures.patch": "cf952d5f1e9bfe10a1eee79cad3d769fd74bd8a786729bc03de1b17ef12f5024",
    "fix_cups.patch": "22573a2e1bab43a6885102da778208616479c535ba93234b0deddcf1eb690502",
    "fix_png.patch": "ad54cb2886ac47773943b22bee55cf708d123c1d8e971b5323f4707fdcbdffb1",
-   "fix_ppd_mg6100.patch": "e228f902a24994a23ff14bbe1eefe414541d37c38bcdf11a17210eb1743d308d"
+   "fix_ppd_mg6100.patch": "e228f902a24994a23ff14bbe1eefe414541d37c38bcdf11a17210eb1743d308d",
+   "luxos-cups2.patch": "b30e166d083179af5aee5faa41c67ba4ea37d1cbf9d5cbdd49ed59528bc49b9f"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.40-12"
  },
  "cnijfilter-mg6200": {
@@ -9842,6 +9959,9 @@
    "findutils",
    "gawk"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "ffc7721f3f5f6dbfd42b4a82426d08100032b1a0fc6644ad99a93be0a50b7195"
+  },
   "pkgnames": [
    "cnijfilter-mg6200"
   ],
@@ -9855,7 +9975,7 @@
    "sysctl.patch": "b4f62db05abe567cfc66c7a2ab2cdab351b496c3afc035a2c7f957407f8c90d7"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.60-5"
  },
  "cnijfilter-mg6300": {
@@ -9868,6 +9988,11 @@
    "findutils",
    "gawk"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "af07bc6d9c9466d63339e37915fa00a61cf4b2cc9aa33de881f2af2943a6e96e",
+   "luxos-cups2.patch": "d8a3756dc8025b7fefd958f79a86e3bf4aceac7e56c1d3e989932b0ac5235074",
+   "luxos-no-sysctl.patch": "ad96f7a475262d84a6442a9bc89112f43a23ca7a22d8f5d995f1697549fc6052"
+  },
   "pkgnames": [
    "cnijfilter-mg6300"
   ],
@@ -9876,10 +10001,11 @@
    "cnijfilter-source-3.80-1.tar.gz": "8b6d408f18191f19465ee8fc31aa08455e8bec186fdd3f02ee822f53a9b086a9",
    "configures.patch": "d89861dc21ded396b5ebb2c3c18032d93568fd6074a4d0e14459f41a78dfc3b3",
    "cups.patch": "67fd118125b6039d290865c7e7272d4cef74e1f1cbdf573ac184db933582884f",
-   "libpng15.patch": "8dba6695b3ea3b01a3687e00e3749819bf20316c79bf1ee4c033baff5166c4c6"
+   "libpng15.patch": "8dba6695b3ea3b01a3687e00e3749819bf20316c79bf1ee4c033baff5166c4c6",
+   "luxos-cups2.patch": "c454e6823ba6dc30544da34aa41eead8f5bc3fa7fd83f970bae9d77ab87c3701"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.80-9"
  },
  "cnijfilter-mg6400series": {
@@ -9938,6 +10064,9 @@
    "autoconf>=2.59",
    "automake>=1.9.5"
   ],
+  "patches": {
+   "luxos-autoheader.patch": "99ba0518a746f19a7005f8dbf16eb70c6b675011d3c1231ae94dd037e807b5e0"
+  },
   "pkgnames": [
    "cnijfilter-mp280"
   ],
@@ -9951,7 +10080,7 @@
    "glibc-deprecated-fix.patch": "19a630212f5fbf9b206451fecc79753dd238fc25cf33223b29cc1368bca7e915"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.40.1-5"
  },
  "cnijfilter-mp630": {
@@ -9960,8 +10089,12 @@
    "cups",
    "ghostscript",
    "lib32-libcups",
-   "lib32-popt"
+   "lib32-popt",
+   "gcc-multilib"
   ],
+  "patches": {
+   "luxos-permissive.patch": "d824a6e3536779a2588d261c3ab27ef5be0e1fd9f405a161e42faedb13a6c52b"
+  },
   "pkgnames": [
    "cnijfilter-mp630"
   ],
@@ -9974,7 +10107,7 @@
    "missing-include.patch": "a4ed852bad975451d528f5d38ce551ec53ff121926ee493dc6ec0d869f67636a"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "3.00-2"
  },
  "cnijfilter-mx340": {
@@ -10291,6 +10424,23 @@
   "vendor": "canon",
   "verified": "2026-10-24",
   "version": "5.00-3"
+ },
+ "deb2targz": {
+  "commit": "7fbf414e4950a4785c72e6743eb4e4e46b146633",
+  "depends": [
+   "perl"
+  ],
+  "pkgnames": [
+   "deb2targz"
+  ],
+  "rules": 4,
+  "sources": {
+   "deb2targz": "f597319db098a9d6b5199e39b8a9ced0973d9ee84927286de4d5816d8e76a44b",
+   "deb2targz-any-data.patch": "f4a5404ee9f98bba948e83201832332494997b7e0b804c6f7572aa6f5c31a358"
+  },
+  "vendor": "dep:deb2targz",
+  "verified": "2026-10-27",
+  "version": "0.1-7"
  },
  "epson-alc1100-filter": {
   "commit": "db99aece5ab93e5c57fc79c005bc1948d4cbebdd",
@@ -13598,6 +13748,52 @@
   "verified": "2026-10-24",
   "version": "6.7.80.0-1"
  },
+ "gtk2": {
+  "commit": "19829b43450b1a7e838896f9b2dd391a227eabd1",
+  "depends": [
+   "atk",
+   "cairo",
+   "desktop-file-utils",
+   "fontconfig",
+   "gdk-pixbuf2",
+   "glib2",
+   "glibc",
+   "gtk-update-icon-cache",
+   "libcups",
+   "librsvg",
+   "libx11",
+   "libxcomposite",
+   "libxcursor",
+   "libxdamage",
+   "libxext",
+   "libxfixes",
+   "libxi",
+   "libxinerama",
+   "libxrandr",
+   "libxrender",
+   "pango",
+   "shared-mime-info",
+   "glib2-devel",
+   "gobject-introspection",
+   "gtk-doc"
+  ],
+  "patches": {
+   "luxos-tarball.patch": "60245cfd7dec65d6ba3d1beebe1bba88ce129d1f6becadbe014d084ac3647d62"
+  },
+  "pkgnames": [
+   "gtk2"
+  ],
+  "rules": 4,
+  "sources": {
+   "0001-Lower-severity-of-XID-collision-warnings.patch": "cbb55e57f06a1439f115d6c6dc4730f70011cc3926deb0ad1b32f2576ee99a0d",
+   "0002-Stop-looking-for-modules-in-cwd.patch": "2001b5e8a0ca35b9c2d30660fd55fef9978a986869b9cd7da6393c276bd2c3c2",
+   "gtk+-2.24.33.tar.xz": "ac2ac757f5942d318a311a54b0c80b5ef295f299c2a73c632f6bfb1ff49cc6da",
+   "gtk-query-immodules-2.0.hook": "427e7ed2626465ea7a8986189b6c8340a0520b9f7b8e2a56cd1169d375da7425"
+  },
+  "vendor": "dep:gtk2",
+  "verified": "2026-10-27",
+  "version": "2.24.33-5"
+ },
  "kyocera-ecosys-m2035dn": {
   "commit": "056fd13b1176b57716b1c57532acff4b1299140e",
   "depends": [
@@ -13668,6 +13864,292 @@
   "vendor": "kyocera",
   "verified": "2026-10-24",
   "version": "1.0-1"
+ },
+ "lib32-gtk2": {
+  "commit": "d0e024d82bf50e24a3070e93b840d3f566995fb3",
+  "depends": [
+   "gtk2",
+   "lib32-atk",
+   "lib32-cairo",
+   "lib32-gdk-pixbuf2",
+   "lib32-glib2",
+   "lib32-glibc",
+   "lib32-libcups",
+   "lib32-librsvg",
+   "lib32-libx11",
+   "lib32-libxcomposite",
+   "lib32-libxcursor",
+   "lib32-libxdamage",
+   "lib32-libxext",
+   "lib32-libxfixes",
+   "lib32-libxi",
+   "lib32-libxinerama",
+   "lib32-libxrandr",
+   "lib32-libxrender",
+   "lib32-pango",
+   "glib2-devel",
+   "gobject-introspection",
+   "gtk-doc"
+  ],
+  "patches": {
+   "luxos-tarball.patch": "efe1d7c744816b0dc714801e55daab2c2ba7516c2b8372c2845ccd96c61af09f"
+  },
+  "pkgnames": [
+   "lib32-gtk2"
+  ],
+  "rules": 4,
+  "sources": {
+   "0001-Lower-severity-of-XID-collision-warnings.patch": "cbb55e57f06a1439f115d6c6dc4730f70011cc3926deb0ad1b32f2576ee99a0d",
+   "0002-Stop-looking-for-modules-in-cwd.patch": "2001b5e8a0ca35b9c2d30660fd55fef9978a986869b9cd7da6393c276bd2c3c2",
+   "gtk+-2.24.33.tar.xz": "ac2ac757f5942d318a311a54b0c80b5ef295f299c2a73c632f6bfb1ff49cc6da",
+   "gtk-query-immodules-2.0-32.hook": "ca1151c76749ea5b0b884ef8132626a4fff8d42311693a15d421699d43762576"
+  },
+  "vendor": "dep:lib32-gtk2",
+  "verified": "2026-10-27",
+  "version": "2.24.33-5"
+ },
+ "lib32-libpng12": {
+  "commit": "e47f1c902ad23495eed3ed6d951e0c154402d83d",
+  "depends": [
+   "lib32-glibc",
+   "lib32-zlib",
+   "lib32-gcc-libs",
+   "gcc-multilib"
+  ],
+  "patches": {
+   "luxos-no-sig.patch": "c08ab6716a76c82ef12e20641346808258be9fef13ee8e1a5753fe8d61b16b7a"
+  },
+  "pkgnames": [
+   "lib32-libpng12"
+  ],
+  "rules": 4,
+  "sources": {
+   "libpng-1.2.59-apng.patch.gz": "281fd5f0165762967a18302dca217de3212be4a3437f95805be44f1ac9db1a5d",
+   "libpng-1.2.59.tar.xz": "b4635f15b8adccc8ad0934eea485ef59cc4cae24d0f0300a9a941e51974ffcc7"
+  },
+  "vendor": "dep:lib32-libpng12",
+  "verified": "2026-10-27",
+  "version": "1.2.59-4"
+ },
+ "lib32-libstdc++5": {
+  "commit": "f8f5d678c6937564f0ca205b737d2944c20a7290",
+  "depends": [
+   "lib32-gcc-libs",
+   "lib32-glibc",
+   "gcc-multilib",
+   "binutils",
+   "bash"
+  ],
+  "pkgnames": [
+   "lib32-libstdc++5"
+  ],
+  "rules": 4,
+  "sources": {
+   "gcc-3.4.3-no_multilib_amd64.patch": "dc2dc473071887ff6129c121950052398ed7c6fa1075ed839376030772068857",
+   "gcc-core-3.3.6.tar.bz2": "4f9bee8ac57711508d6b8031d5ecfefc16fcf37ec81568b3f8344ef5f4cdfeb6",
+   "gcc-g++-3.3.6.tar.bz2": "7ee9fdf2771084c4933bb0a31d2fd9bfe8df746f9f47d76562b7a9e302a29d92"
+  },
+  "vendor": "dep:lib32-libstdc++5",
+  "verified": "2026-10-27",
+  "version": "3.3.6-9"
+ },
+ "lib32-libtiff4": {
+  "commit": "a45616ccc126bfbb3e6821e54e603642b896c3c9",
+  "depends": [
+   "lib32-gcc-libs",
+   "lib32-glibc",
+   "lib32-libjpeg-turbo",
+   "lib32-zlib"
+  ],
+  "patches": {
+   "luxos-tarball.patch": "77b5420621d885e73fc17eba8237c54ad6a7b994f46908838ae131630768c07d"
+  },
+  "pkgnames": [
+   "lib32-libtiff4"
+  ],
+  "rules": 4,
+  "sources": {
+   "libtiff4-soname.patch": "e6246631f6d943715b612b4ddd2279c946ff90c9e8d755fa639e8051a6eb3488",
+   "tiff-3.9.7.tar.gz": "f5d64dd4ce61c55f5e9f6dc3920fbe5a41e02c2e607da7117a35eb5c320cef6a"
+  },
+  "vendor": "dep:lib32-libtiff4",
+  "verified": "2026-10-27",
+  "version": "3.9.7-6"
+ },
+ "lib32-libusb-compat": {
+  "commit": "df7feaf08314df3b0e634bde97da8c8ede9c029f",
+  "depends": [
+   "libusb-compat",
+   "lib32-glibc",
+   "lib32-libusb"
+  ],
+  "pkgnames": [
+   "lib32-libusb-compat"
+  ],
+  "rules": 4,
+  "sources": {
+   "lib32-libusb-compat-0.1.9.tar.gz": "b09aa33e943080352041ea3d5ac01fd90ea96e9337212865de0dda776886dbb9"
+  },
+  "vendor": "dep:lib32-libusb-compat",
+  "verified": "2026-10-27",
+  "version": "0.1.9-1"
+ },
+ "lib32-popt": {
+  "commit": "d5a035346bb1c0917703b49d517a858b3bf42a59",
+  "depends": [
+   "lib32-glibc",
+   "popt"
+  ],
+  "pkgnames": [
+   "lib32-popt"
+  ],
+  "rules": 4,
+  "sources": {
+   "popt-1.19.tar.gz": "c25a4838fc8e4c1c8aacb8bd620edb3084a3d63bf8987fdad3ca2758c63240f9"
+  },
+  "vendor": "dep:lib32-popt",
+  "verified": "2026-10-27",
+  "version": "1.19-2"
+ },
+ "libglade": {
+  "commit": "73cb7157619f2423883489afcccaa227db42d944",
+  "depends": [
+   "gtk2>=2.16.0",
+   "libxml2>=2.7.3",
+   "pkgconfig"
+  ],
+  "patches": {
+   "luxos-no-install.patch": "d5382e56e5af9a10173fde2dc66ccbe21e2d55b432448a4730c6a5405b273510"
+  },
+  "pkgnames": [
+   "libglade"
+  ],
+  "rules": 4,
+  "sources": {
+   "libglade-2.0.1-nowarning.patch": "423c12af1c73442caa851a0b8db33b00fa4b778b1b422a4e8ac33d121d043008",
+   "libglade-2.6.4.tar.bz2": "64361e7647839d36ed8336d992fd210d3e8139882269bed47dc4674980165dec"
+  },
+  "vendor": "dep:libglade",
+  "verified": "2026-10-27",
+  "version": "2.6.4-9"
+ },
+ "libjpeg6-turbo": {
+  "commit": "bc378248b1321a015802c05e2742a244aa495d49",
+  "depends": [
+   "glibc",
+   "nasm"
+  ],
+  "patches": {
+   "luxos-no-sig.patch": "74aeb783499c7e88389448544ae9d032ceb4f5699a7f8d30a53b6375b96ebd29"
+  },
+  "pkgnames": [
+   "libjpeg6-turbo"
+  ],
+  "provides": [
+   "libjpeg6"
+  ],
+  "rules": 4,
+  "sources": {
+   "libjpeg-turbo-1.5.3.tar.gz": "b24890e2bb46e12e72a79f7e965f409f4e16466d00e1dd15d93d73ee6b592523"
+  },
+  "vendor": "dep:libjpeg6-turbo",
+  "verified": "2026-10-27",
+  "version": "1.5.3-3"
+ },
+ "libpng12": {
+  "commit": "9b7de2ce084eee7a2a191441562f332a4c3b4a56",
+  "depends": [
+   "glibc",
+   "zlib",
+   "gcc-libs"
+  ],
+  "patches": {
+   "luxos-no-sig.patch": "a5534c39f58feff141191f09460e2bc1c0d0883c1babd96feca965488a91c5ea"
+  },
+  "pkgnames": [
+   "libpng12"
+  ],
+  "rules": 4,
+  "sources": {
+   "libpng-1.2.59-apng.patch.gz": "281fd5f0165762967a18302dca217de3212be4a3437f95805be44f1ac9db1a5d",
+   "libpng-1.2.59.tar.xz": "b4635f15b8adccc8ad0934eea485ef59cc4cae24d0f0300a9a941e51974ffcc7"
+  },
+  "vendor": "dep:libpng12",
+  "verified": "2026-10-27",
+  "version": "1.2.59-3"
+ },
+ "libtiff4": {
+  "commit": "bdbeba39ecff82833808702898effc3e674bdd16",
+  "depends": [
+   "gcc-libs",
+   "jbigkit",
+   "libjpeg-turbo",
+   "zlib"
+  ],
+  "patches": {
+   "luxos-tarball.patch": "e0818041475f4d7ece2ecb1c0773e4dbaac52f2fea23aca65633a597a34b3ac0"
+  },
+  "pkgnames": [
+   "libtiff4"
+  ],
+  "rules": 4,
+  "sources": {
+   "libtiff4-soname.patch": "4704379227c530cd76f007fe67638f2d998a074a0af6ca50f063ef720f95b9ba",
+   "tiff-3.9.7.tar.gz": "f5d64dd4ce61c55f5e9f6dc3920fbe5a41e02c2e607da7117a35eb5c320cef6a"
+  },
+  "vendor": "dep:libtiff4",
+  "verified": "2026-10-27",
+  "version": "3.9.7-8"
+ },
+ "pangox-compat": {
+  "commit": "f65b833c1fb9cc9de9be5b49a8e940504ce14cdc",
+  "depends": [
+   "glibc",
+   "glib2",
+   "pango",
+   "libx11"
+  ],
+  "patches": {
+   "luxos-tarball.patch": "c766b68f1fd6e2705e5273aa5c177c7f824b67b2012e5d44ec203d478abcdd55"
+  },
+  "pkgnames": [
+   "pangox-compat"
+  ],
+  "rules": 4,
+  "sources": {
+   "0001-Re-add-pango_x_get_shaper_map-it-is-still-used-in-th.patch": "d5aad903439ede05b866c9a2962f293bec4897f07d5a7b07ebc5aa99eeb27e48",
+   "0002-disable-shaper.patch": "0a33987e97807211bc74a851348bcee4a0a6147d2d7f1e23c9c7912505ba27db",
+   "pangox-compat-0.0.2.tar.xz": "552092b3b6c23f47f4beee05495d0f9a153781f62a1c4b7ec53857a37dfce046"
+  },
+  "vendor": "dep:pangox-compat",
+  "verified": "2026-10-27",
+  "version": "0.0.2-3"
+ },
+ "qt5-singleapplication": {
+  "commit": "3fb958feca5004745ffc14a8ddfeee6a45795c89",
+  "depends": [
+   "qt5-base"
+  ],
+  "patches": {
+   "luxos-checksum.patch": "285d5f39529b632ed3c6d717f7a61a0a71577d2c339e1ed24af18407d26a2f2c"
+  },
+  "pkgnames": [
+   "qt5-singleapplication",
+   "qt5-singlecoreapplication",
+   "qt5-singleapplication-doc",
+   "qt5-singlecoreapplication-doc"
+  ],
+  "rules": 4,
+  "sources": {
+   "a8dda66d7738cde9042b87db27993f710ae3eeeb.tar.gz": "a7099dffae7f89e1bb54f394160c632460f660171302ecf277e4ac1c4d6143c8",
+   "qtsingleapplication-build-qtsinglecoreapplication.patch": "ab5e14111ac1d8d5e036caa1ca82e80d4e0c75b4477908d1c36f08f1b3b47b90",
+   "qtsingleapplication-qupzilla.patch": "42b43a27273219dd37ddabeac58dbd0d7f430fc3df7306e9eab00bcd82c40781",
+   "qtsingleapplication.prf": "1e3adc908ff23320a90d2ef939c897136e8b8cb4c2b6083152824912b0a50dc9",
+   "qtsinglecoreapplication.prf": "aaf3bf65594d6971ec5a144950eb1fb0d180313f0a83ae2c13d2ce1e17526044"
+  },
+  "vendor": "dep:qt5-singleapplication",
+  "verified": "2026-10-27",
+  "version": "2.6_20170914-1"
  },
  "ricoh-mp2014-gdi": {
   "commit": "85b99da48b9d232bad1ac060265846bb09ba4d5a",
@@ -14001,9 +14483,11 @@
   "depends": [
    "gtk2",
    "libusb-compat",
-   "gimp",
    "sane"
   ],
+  "patches": {
+   "luxos-no-gimp2.patch": "0849781635dd8d08e8152ef6db9611278ae064805c7eefa0f651030483e36309"
+  },
   "pkgnames": [
    "scangearmp-mg3200"
   ],
@@ -14015,7 +14499,7 @@
    "scangearmp-source-2.00-1.tar.gz": "8ab1b3a357064715e97f58d95a10a350135272b1df37cf0428dc535eeb9779dc"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "2.00-4"
  },
  "scangearmp-mg3500": {
@@ -14085,9 +14569,11 @@
    "grep",
    "gawk",
    "libusb-compat",
-   "gimp",
    "sane"
   ],
+  "patches": {
+   "luxos-no-gimp2.patch": "d7d1323a6bece14fe5bb34f430ab6f278e8e2aae86b4cea5d5d9477e58a698c9"
+  },
   "pkgnames": [
    "scangearmp-mg6200"
   ],
@@ -14099,14 +14585,13 @@
    "scangearmp-source-1.80-1.tar.gz": "fdb124ece506b73157914e5efecbd9da8542d5a0a77af83505c9a48a9952717b"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "1.80-4"
  },
  "scangearmp-mp280": {
   "commit": "ac8267f4aa482802d6e1f22eeef4b9afc824eda9",
   "depends": [
    "sane",
-   "gimp",
    "gtk2",
    "libpng>=1.5",
    "libusb-compat",
@@ -14114,6 +14599,9 @@
    "autoconf>=2.13",
    "automake>=1.6"
   ],
+  "patches": {
+   "luxos-no-gimp2.patch": "7d54ba66723d95014b5b608e78da490fdf8c26085bbc72831d013b9e776c36bd"
+  },
   "pkgnames": [
    "scangearmp-mp280"
   ],
@@ -14125,7 +14613,7 @@
    "scangearmp-source-1.60-1.tar.gz": "fab6b764409f17a674ba31e45a515353cdf027562b2daee96c316bb86d6d6340"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "1.60-5"
  },
  "scangearmp-mx340": {
@@ -14159,10 +14647,10 @@
   ],
   "rules": 4,
   "sources": {
-   "WWUFORedirectTarget.do": "c87e94986c2e71b4c2ab62a3bfacf30f9bc7e1bd28bafeb1a7ac24346ac77654"
+   "WWUFORedirectTarget.do?id=MDEwMDAwNDEzMTAx&cmp=ACB&lang=EN": "c87e94986c2e71b4c2ab62a3bfacf30f9bc7e1bd28bafeb1a7ac24346ac77654"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "1.90-1"
  },
  "scangearmp-mx520series-x86_64": {
@@ -14189,7 +14677,13 @@
    "gtk2",
    "libusb"
   ],
+  "patches": {
+   "luxos-c23.patch": "7997b06b5899013766a3ea0203faf4d2f40b5f26bcf56f7e79f5b7bfe76d5bbb"
+  },
   "pkgnames": [
+   "scangearmp2"
+  ],
+  "provides": [
    "scangearmp2"
   ],
   "rules": 4,
@@ -14200,7 +14694,7 @@
    "scangearmp2.desktop": "68f2113ba18aae5f41a4f6febf5574fef7e88921d6768d1763db6f84f3fecc29"
   },
   "vendor": "canon",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "4.80-1"
  },
  "scangearmp2-mg7700": {
@@ -14261,6 +14755,9 @@
    "libcups",
    "unrar"
   ],
+  "patches": {
+   "luxos-noextract.patch": "90cbe944e0997b87a7e300abd9ec61ca2249fb451f66c49cb25079d6fc819a61"
+  },
   "pkgnames": [
    "xerox-workcentre-5845-5855"
   ],
@@ -14269,7 +14766,7 @@
    "WC58XX_5.482.0.0_PPD_English.exe": "73f66187bbc74cf5c4d781f8fdcf13750b7b95e0154595de4eefac593e4cf9d5"
   },
   "vendor": "xerox",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "5.482.0.0-1"
  },
  "xerox-workcentre-6515": {
@@ -14313,6 +14810,9 @@
   "depends": [
    "unrar"
   ],
+  "patches": {
+   "luxos-noextract.patch": "4425c4fc4a17e8ae1f9ef44cbd785d6293137a2666784330080ac3a10e976bd4"
+  },
   "pkgnames": [
    "xerox-workcentre-72xx"
   ],
@@ -14324,7 +14824,7 @@
    "xerox-workcentre-72xx.exe": "0b8d1421212ce62669f3da449c049b11878da227e84ebb809dcf3dc32e5157ee"
   },
   "vendor": "xerox",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "5.482.0.0-2"
  },
  "xerox-workcentre-78xx": {
@@ -14332,6 +14832,9 @@
   "depends": [
    "unrar"
   ],
+  "patches": {
+   "luxos-noextract.patch": "dacf25f69509522cc7cf9daacb175ba01dc49855631ab23f46a9d23dd8dc2878"
+  },
   "pkgnames": [
    "xerox-workcentre-78xx"
   ],
@@ -14343,7 +14846,7 @@
    "xerox-workcentre-78xx.exe": "75ab5388dfe513732bd05cbaeb47196345ae26886d59c7d96b92749b6de08f9a"
   },
   "vendor": "xerox",
-  "verified": "2026-10-24",
+  "verified": "2026-10-27",
   "version": "5.482.0.0-2"
  }
 }

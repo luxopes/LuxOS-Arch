@@ -587,6 +587,37 @@ class Transactions(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("@@RETRY 2", out)
 
+    def test_refresh_signature_mismatch_refetches(self):
+        # QA 1.0: databaze z ISO novejsi nez na serveru -> server ji neposle znovu, ale podpis ano;
+        # podpis pak nesedi. Jednou se ta databaze stahne nacisto (force), ostatni ne.
+        api = make_api()
+        orig = api.Handle.register_syncdb
+        forces = []
+
+        def reg(self, name, sig):
+            db = orig(self, name, sig)
+            if name == "core":
+                db.update_errors.append(fake.error("invalid or corrupted database (PGP signature)", 17, None))
+                real = db.update
+
+                def update(force, real=real):
+                    forces.append(force)
+                    return real(force)
+                db.update = update
+            return db
+        api.Handle.register_syncdb = reg
+        rc, out, h = run(["--machine", "sync"], api=api)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(forces, [False, True])
+
+    def test_invalid_syncdb_on_prepare_is_explained(self):
+        def prep(h):
+            h.prepare_errors.append(fake.error("transaction preparation failed", 16, []))
+        rc, out, h = run(["-y", "install", "htop"], prepare=prep)
+        self.assertEqual(rc, 1)
+        self.assertIn("do not match their signatures", out)
+        self.assertIn("lux update", out)
+
     # ---- zamcena databaze: cekani na jinou aktualizaci, opusteny zamek, presne hlasky ----
     def _locked(self, procs, argv=("--machine", "sync")):
         import tempfile
@@ -653,8 +684,12 @@ class Transactions(unittest.TestCase):
         rc, out, h = run(["-y", "remove", "htop"])
         self.assertEqual(rc, 0, out)
         self.assertIsNone(h.local.get_pkg("htop"))
-        self.assertEqual(h.transactions[-1].flags, {"recurse": True, "nosave": True})
+        # zmenene konfiguracni soubory zustanou jako *.luxsave (bez nosave, jako pacman -Rs)
+        self.assertEqual(h.transactions[-1].flags, {"recurse": True})
         self.assertIn("Removed htop 3.3.0-1 in", out)
+        rc, out, h = run(["-y", "remove", "--nosave", "--", "htop"])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(h.transactions[-1].flags, {"recurse": True, "nosave": True})
         # HoldPkg: s -y se jako u pacmanu --noconfirm neodebere
         rc, out, h = run(["-y", "remove", "glibc"])
         self.assertEqual(rc, 1)
@@ -1058,6 +1093,13 @@ class CallbackShapes(unittest.TestCase):
         self.assertEqual(self.cb.question(lux_alpm.Q_IMPORT_KEY), 1)
         self.assertEqual(self.cb.question(lux_alpm.Q_CONFLICT_PKG), 0)
         self.assertEqual(self.cb.question(lux_alpm.Q_REMOVE_PKGS), 0)
+
+    def test_new_config_files_counted(self):
+        """Varovani libalpm o nove verzi konfigurace: *.luxnew (lux-engine) i *.pacnew (starsi jadro)."""
+        self.cb.log(2, "/etc/a.conf installed as /etc/a.conf.luxnew\n")
+        self.cb.log(2, "/etc/b.conf installed as /etc/b.conf.pacnew\n")
+        self.cb.log(2, "something else\n")
+        self.assertEqual(self.cb.pacnew, 2)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
  * -H/--hold, --tab, --window, --maximize, --fullscreen, --geometry=SLOUPCExRADKY, --disable-server.
  *
  * Nastaveni: ~/.config/luxos/terminal.conf ([terminal] font, theme=dark|light|auto (vychozi dark jako
- * drive xfce4-terminal LuxOS, cerne pozadi; auto = podle vzhledu systemu), opacity (vychozi 0.95 -
+ * drive xfce4-terminal LuxOS, pozadi #1c1c22; auto = podle vzhledu systemu), opacity (vychozi 0.94 -
  * jen lehce pruhledne, 1 = nepruhledne), scrollback, sixel (obrazky), logo (logo fastfetch jako obrazek);
  * [state] columns, rows - posledni velikost okna).
  * Preklady: /usr/share/luxos/i18n/<jazyk>.tsv (LUXOS_I18N_DIR pro testy).
@@ -24,6 +24,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+/* Tmave pozadi jako drive xfce4-terminal v LuxOS (#1c1c22, pruhlednost 0.94) */
+#define DARK_BG "#1c1c22"
 
 #ifndef LUXOS_TERMINAL_VERSION
 #define LUXOS_TERMINAL_VERSION "1.0.0"
@@ -118,7 +121,7 @@ static void load_config(void)
     GError *e = NULL;
     double o = g_key_file_get_double(kf, "terminal", "opacity", &e);
     /* jen lehce pruhledne (vic by bylo spatne citelne - prosvital by text okna pod terminalem) */
-    if (e) { g_clear_error(&e); cfg.opacity = 0.95; }
+    if (e) { g_clear_error(&e); cfg.opacity = 0.94; }
     else cfg.opacity = CLAMP(o, 0.3, 1.0);
     cfg.scrollback = g_key_file_get_integer(kf, "terminal", "scrollback", &e);
     if (e) { g_clear_error(&e); cfg.scrollback = 10000; }
@@ -182,7 +185,7 @@ static void apply_colors(VteTerminal *t)
     GdkRGBA pal[16], fg, bg, cur, sel;
     for (int i = 0; i < 16; i++) gdk_rgba_parse(&pal[i], (dark ? dark_palette : light_palette)[i]);
     gdk_rgba_parse(&fg, dark ? "#e6e6f0" : "#1d1d1f");
-    gdk_rgba_parse(&bg, dark ? "#000000" : "#ffffff");
+    gdk_rgba_parse(&bg, dark ? DARK_BG : "#ffffff");
     gdk_rgba_parse(&cur, dark ? "#a77bff" : "#7a4dff");
     gdk_rgba_parse(&sel, dark ? "#3a3a55" : "#c9d8ff");
     GdkScreen *scr = gtk_widget_get_screen(GTK_WIDGET(t));
@@ -198,7 +201,6 @@ static void apply_colors(VteTerminal *t)
 /* ---------- okna a panely ---------- */
 typedef struct {
     GtkWindow *win;
-    GtkHeaderBar *header;
     GtkNotebook *nb;
     GtkWidget *search_bar, *search_entry;
     double scale;
@@ -242,7 +244,6 @@ static void update_title(Win *w)
 {
     Tab *t = current_tab(w);
     const char *title = t ? tab_title(t) : T("Terminal");
-    gtk_header_bar_set_title(w->header, title);
     gtk_window_set_title(w->win, title);
 }
 
@@ -284,6 +285,11 @@ static char *running_process(Tab *t)
     char path[64], *comm = NULL;
     g_snprintf(path, sizeof path, "/proc/%d/comm", (int)fg);
     if (g_file_get_contents(path, &comm, NULL, NULL)) g_strstrip(comm);
+    /* shell v popredi (vnoreny shell, spousteci skript se shellem) nic nedela - neptat se */
+    static const char *shells[] = {"bash", "lsh", "zsh", "fish", "sh", "dash", "ksh", "mksh", "tcsh", "csh",
+                                   "nu", "xonsh", "elvish", "ion", "tmux: client"};
+    for (guint i = 0; comm && i < G_N_ELEMENTS(shells); i++)
+        if (g_strcmp0(comm, shells[i]) == 0) { g_free(comm); return NULL; }
     return comm ? comm : g_strdup("?");
 }
 
@@ -699,23 +705,25 @@ static GString *sixel_encode(GdkPixbuf *pb, const GdkRGBA *bg)
 static char *logo_render(long cw, long ch, gboolean dark)
 {
     if (cw < 2 || ch < 4 || cw > 200 || ch > 400) return NULL;
-    char *name = g_strdup_printf("logo-%ldx%ld-%s.six", cw, ch, dark ? "dark" : "light");
+    char *name = g_strdup_printf("logo2-%ldx%ld-%s.six", cw, ch, dark ? "dark" : "light");
     char *path = g_build_filename(g_get_user_cache_dir(), "luxos", "terminal", name, NULL);
     g_free(name);
     if (g_file_test(path, G_FILE_TEST_EXISTS)) return path;
 
     /* barevne logo (stejne jako ikona a znakove logo fastfetche): vektor v presne velikosti
      * (zavadec SVG luxos-pixbuf-svg), jinak PNG 256 px z luxos-branding */
-    const char *srcs[] = {g_getenv("LUXOS_TERMINAL_LOGO_SOURCE"), "/usr/share/luxos/logo/luxos-logo.svg",
+    const char *srcs[] = {g_getenv("LUXOS_TERMINAL_LOGO_SOURCE"), "/usr/share/luxos/terminal/logo.png",
+                          "/usr/share/luxos/logo/luxos-logo.svg",
                           "/usr/share/pixmaps/luxos-logo.png"};
-    /* logo (ctverec) na vysku pole loga, posledni radek volny pro kurzor po obrazku */
-    int size = (int)MIN(LOGO_COLS * cw, (LOGO_ROWS - 1) * ch);
+    /* logo do pole loga (sirka LOGO_COLS, vyska bez posledniho radku pro kurzor), pomer stran zachovan -
+     * siroke logo tak vyplni celou vysku jako drivejsi ctvercove */
     GdkPixbuf *pb = NULL;
     for (guint i = 0; i < G_N_ELEMENTS(srcs) && !pb; i++)
-        if (srcs[i] && *srcs[i]) pb = gdk_pixbuf_new_from_file_at_size(srcs[i], size, size, NULL);
+        if (srcs[i] && *srcs[i])
+            pb = gdk_pixbuf_new_from_file_at_size(srcs[i], (int)(LOGO_COLS * cw), (int)((LOGO_ROWS - 1) * ch), NULL);
     if (!pb) { g_free(path); return NULL; }
     GdkRGBA bg;
-    gdk_rgba_parse(&bg, dark ? "#000000" : "#ffffff");
+    gdk_rgba_parse(&bg, dark ? DARK_BG : "#ffffff");
     GString *six = sixel_encode(pb, &bg);
     g_object_unref(pb);
     char *dir = g_path_get_dirname(path);
@@ -1006,18 +1014,27 @@ static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, Win *w)
     Tab *t = tab_of(page);
     if (!t) return;
     const char *title = tab_title(t);
-    gtk_header_bar_set_title(w->header, title);
     gtk_window_set_title(w->win, title);
     gtk_widget_grab_focus(GTK_WIDGET(t->term));
 }
 
 static void on_page_removed(GtkNotebook *nb, GtkWidget *page, guint n, Win *w) { update_tabs_visible(w); }
 
-static void on_new_tab_button(GtkWidget *b, Win *w)
+/* Ikona okna i ve velkych velikostech (Alt+Tab ukazuje 96-128 px): gtk_window_set_icon_name
+ * posle spravci oken jen male velikosti a xfwm4 je zvetsi - rozmazane. */
+static void set_window_icons(GtkWindow *win)
 {
-    Tab *t = current_tab(w);
-    if (t) act_new_tab(NULL, t);
-    else { Spawn s = {0}; new_tab(w, &s); }
+    static const int sizes[] = {16, 24, 32, 48, 64, 128, 256};
+    GtkIconTheme *theme = gtk_icon_theme_get_default();
+    GList *list = NULL;
+    for (guint i = 0; i < G_N_ELEMENTS(sizes); i++) {
+        GdkPixbuf *pb = gtk_icon_theme_load_icon(theme, "utilities-terminal", sizes[i],
+                                                 GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+        if (pb) list = g_list_append(list, pb);
+    }
+    if (list) gtk_window_set_icon_list(win, list);
+    else gtk_window_set_icon_name(win, "utilities-terminal");
+    g_list_free_full(list, g_object_unref);
 }
 
 static Win *new_window(Spawn *s)
@@ -1026,25 +1043,13 @@ static Win *new_window(Spawn *s)
     w->scale = 1.0;
     w->win = GTK_WINDOW(gtk_application_window_new(app));
     gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(w->win)), "luxos-terminal");
-    gtk_window_set_icon_name(w->win, "utilities-terminal");
+    set_window_icons(w->win);
     GdkScreen *scr = gtk_widget_get_screen(GTK_WIDGET(w->win));
     GdkVisual *v = gdk_screen_get_rgba_visual(scr);
     if (v && gdk_screen_is_composited(scr) && cfg.opacity < 1.0) gtk_widget_set_visual(GTK_WIDGET(w->win), v);
 
-    w->header = GTK_HEADER_BAR(gtk_header_bar_new());
-    gtk_header_bar_set_show_close_button(w->header, TRUE);
-    gtk_header_bar_set_title(w->header, T("Terminal"));
-    GtkWidget *plus = gtk_button_new_from_icon_name("tab-new-symbolic", GTK_ICON_SIZE_BUTTON);
-    gtk_widget_set_tooltip_text(plus, T("New Tab"));
-    gtk_widget_set_focus_on_click(plus, FALSE);
-    g_signal_connect(plus, "clicked", G_CALLBACK(on_new_tab_button), w);
-    gtk_header_bar_pack_end(w->header, plus);
-    GtkWidget *find = gtk_button_new_from_icon_name("edit-find-symbolic", GTK_ICON_SIZE_BUTTON);
-    gtk_widget_set_tooltip_text(find, T("Find…"));
-    gtk_widget_set_focus_on_click(find, FALSE);
-    g_signal_connect_swapped(find, "clicked", G_CALLBACK(show_search), w);
-    gtk_header_bar_pack_end(w->header, find);
-    gtk_window_set_titlebar(w->win, GTK_WIDGET(w->header));
+    /* Obycejna lista spravce oken jako drive xfce4-terminal: jednoducha aplikace bez tlacitek navic
+     * (novy panel Ctrl+Shift+T, hledani Ctrl+Shift+F, oboje i v nabidce pravym tlacitkem) */
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     /* hledani */
@@ -1092,7 +1097,6 @@ static Win *new_window(Spawn *s)
 
     new_tab(w, s);
     gtk_widget_show_all(vbox);
-    gtk_widget_show_all(GTK_WIDGET(w->header));
     update_title(w);
     return w;
 }

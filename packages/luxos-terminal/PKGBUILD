@@ -7,7 +7,7 @@
 # (RSS 54,8 vs 50,4 MB - navic jen sdilene pismo Inter pro horni listu a panely).
 
 pkgname=luxos-terminal
-pkgver=1.0.0
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="LuxOS Terminal - light GTK3/VTE terminal with tabs, light/dark profiles and SIXEL images"
 arch=(x86_64)
@@ -44,6 +44,8 @@ check() {
 package() {
     local f="$startdir/files"
     install -Dm755 luxos-terminal "$pkgdir/usr/bin/luxos-terminal"
+    # logo pro fastfetch (obrazek SIXEL), pruhledne pozadi
+    install -Dm644 "$f/luxos-terminal-logo.png" "$pkgdir/usr/share/luxos/terminal/logo.png"
     install -Dm644 "$f/luxos-terminal.desktop" "$pkgdir/usr/share/applications/luxos-terminal.desktop"
     # Pomocna aplikace Xfce (exo-open --launch TerminalEmulator: "Otevrit terminal zde" v Souborech)
     install -Dm644 "$f/luxos-terminal-helper.desktop" "$pkgdir/usr/share/xfce4/helpers/luxos-terminal.desktop"

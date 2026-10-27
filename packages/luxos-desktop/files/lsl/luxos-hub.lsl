@@ -47,8 +47,12 @@ SIGUSR2 = 12
 SIGTERM = 15
 NM = "org.freedesktop.NetworkManager"
 NM_PATH = "/org/freedesktop/NetworkManager"
+# Kontrola portalu (luxos-portal-check) hned a po techto sekundach, dokud je pripojeni omezene;
+# konci prvnim nalezenym portalem nebo internetem
+PORTAL_PROBE_DELAYS = [3, 6, 10, 15, 25, 40, 60, 90, 120]
+PORTAL_PROBES = 10
 
-hub = {"session": 0, "system": 0, "plugin": "", "connectivity": None, "awake": False, "pidfiles": [], "windows": False, "portal_pid": 0, "portal_found": False, "portal_url": "", "portal_probes": 0, "cover_pid": 0, "start": 0, "noinet_timer": False}
+hub = {"session": 0, "system": 0, "plugin": "", "connectivity": None, "awake": False, "pidfiles": [], "windows": False, "portal_pid": 0, "portal_found": False, "portal_url": "", "portal_probes": 0, "cover_pid": 0, "start": 0, "noinet_timer": False, "exit": 0, "update_seen": 0}
 
 function runtime_dir():
     value = env.get("XDG_RUNTIME_DIR", "")
@@ -224,11 +228,12 @@ function connectivity_update():
     elif c == 3 and not (last == 2 or last == 3):
         call noinet_schedule()
         # Portal, ktery NetworkManager neprozna (systemove DNS pres VPN/Tailscale za portalem nefunguje):
-        # vlastni kontrola pres DNS site hned, po 6 a po 15 s (prihlasovaci brana nekdy nabiha pomalu)
+        # vlastni kontrola pres DNS a branu site hned a pak opakovane 2 minuty (prihlasovaci brana
+        # nekdy nabiha pomalu, napr. Wi-Fi ve vlaku)
         start_probe = True
     end
     if c != 3 and c != 2 and last == 3:
-        hub["portal_probes"] = 3
+        hub["portal_probes"] = PORTAL_PROBES
     end
     if c == 4 and (last == 2 or hub["portal_found"]):
         # prihlaseno: okno portalu uz neni potreba
@@ -246,8 +251,9 @@ function connectivity_update():
     if start_probe:
         hub["portal_probes"] = 0
         call portal_probe()
-        call glib.timeout_add_seconds(6, portal_probe)
-        call glib.timeout_add_seconds(15, portal_probe)
+        for d in PORTAL_PROBE_DELAYS:
+            call glib.timeout_add_seconds(d, portal_probe)
+        end
     end
     return False
 end
@@ -264,7 +270,7 @@ end
 
 # luxos-portal-check: "portal URL IP" / "online" / "none"; jen dokud je pripojeni porad omezene
 function portal_probe():
-    if hub["portal_probes"] >= 3 or hub["portal_found"] or hub["connectivity"] != 3:
+    if hub["portal_probes"] >= PORTAL_PROBES or hub["portal_found"] or hub["connectivity"] != 3:
         return False
     end
     hub["portal_probes"] = hub["portal_probes"] + 1
@@ -593,7 +599,12 @@ function on_sigusr2():
     return True
 end
 
+# SIGTERM/SIGINT (kill, konec relace): nenulovy kod - smycka v luxos-session hub spusti znovu, dokud
+# bezi X (po odhlaseni uz ne); kod 0 by smycku ukoncil a sit, portal ani lista by se nehlidaly
 function on_quit():
+    if hub["exit"] == 0:
+        hub["exit"] = 143
+    end
     call gtk.main_quit()
     return False
 end
@@ -746,13 +757,37 @@ function main_hub():
         end
     end
     call glib.timeout_add_seconds(300, appearance_check)
+    # Po aktualizaci baliku (lux update) se novy luxos-hub spusti sam: luxos-session ho restartuje
+    call glib.timeout_add_seconds(text.to_int(env.get("LUXOS_HUB_UPDATE_CHECK", ""), 60), update_check)
 
     call gtk.main()
     if hub["awake"]:
         call awake.shutdown()
     end
     call remove_pidfiles()
-    return 0
+    return hub["exit"]
+end
+
+# Aktualizace nahradila /usr/bin/luxos-hub (/proc/self/exe ukazuje "(deleted)"): skoncit s kodem 75,
+# smycka v luxos-session spusti novou verzi (opravy plati hned, bez odhlaseni). Az pri druhe kontrole
+# po sobe, at se nekonci uprostred instalace baliku.
+function update_check():
+    link = ""
+    safe:
+        link = glib.readlink("/proc/self/exe")
+    end
+    if link.endswith(" (deleted)"):
+        hub["update_seen"] = hub["update_seen"] + 1
+        if hub["update_seen"] >= 2:
+            call log("new version installed, restarting")
+            hub["exit"] = 75
+            call gtk.main_quit()
+            return False
+        end
+    else:
+        hub["update_seen"] = 0
+    end
+    return True
 end
 
 # luxos-control-center [--panel|--background]: klik v liste (bez --background) bezici okno jen prepne
