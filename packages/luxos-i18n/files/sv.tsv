@@ -2390,6 +2390,7 @@ The screenshot could not be copied to the clipboard.	Skärmbilden kunde inte kop
 The file could not be moved to the Trash.	Filen kunde inte flyttas till papperskorgen.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux körs inte förrän konfigurationen är rättad (/etc/lux/lux.conf). Kontrollera med: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Användning: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Användning: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	kontrollera, redigera eller konvertera /etc/lux/lux.conf till det nya formatet
 reflector is not installed (lux install reflector)	reflector är inte installerat (lux install reflector)
 New version of %s from an update	Ny version av %s från en uppdatering
@@ -4364,3 +4365,47 @@ LuxAI (%s) gave no clear answer	LuxAI (%s) gav inget tydligt svar
 one model did not answer, cannot confirm safe	en modell svarade inte, kan inte bekräfta som säker
 no specific concern found in the build script	inget konkret problem hittades i byggskriptet
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	Att ansluta säkerhetskopieringsdisken kräver här ett administratörslösenord. Använd fönstret Säkerhetskopior eller kör kommandot i en terminal i din skrivbordssession.
+Start Navigation	Starta navigering
+Follow the route with your live location	Följ rutten med din aktuella plats
+Arrival %s	Ankomst %s
+Arrived	Framme
+Arrives %s	Ankommer %s
+Departs %s	Avgår %s
+Drive the route with a simulated location (testing only)	Kör rutten med en simulerad plats (endast för test)
+End	Avsluta
+End Navigation	Avsluta navigering
+Get off at %s	Gå av vid %s
+Heading Up – click for North Up	Färdriktning uppåt – klicka för norr uppåt
+North Up – click for Heading Up	Norr uppåt – klicka för färdriktning uppåt
+In %s, %s	Om %s: %s
+Location signal lost. Waiting for your location…	Platssignalen förlorades. Väntar på din plats…
+Navigation in progress	Navigering pågår
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Ingen aktuell plats. Anslut telefonen med LuxOS Companion och dela dess plats, eller slå på platstjänsten.
+Re-center	Centrera
+Rerouting…	Beräknar ny rutt…
+Simulate	Simulera
+Simulated location (testing)	Simulerad plats (test)
+Take %s	Ta %s
+The route could not be recalculated. Check your internet connection.	Rutten kunde inte beräknas om. Kontrollera internetanslutningen.
+Then: %s	Sedan: %s
+Voice Guidance	Röstvägledning
+Waiting for your location…	Väntar på din plats…
+You are off the route.	Du har lämnat rutten.
+You have arrived	Du är framme
+%s is missing; the update channel was not checked.	%s saknas; uppdateringskanalen kontrollerades inte.
+Changing the update channel needs a newer lux-engine (lux update).	Att byta uppdateringskanal kräver en nyare lux-engine (lux update).
+Update channel	Uppdateringskanal
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Uppdateringskanal: "stable" = utgåvor, "staging" = testversioner före en utgåva (för testare)
+must be "stable" or "staging"	måste vara "stable" eller "staging"
+update channel: %s	uppdateringskanal: %s
+Could not set the update channel %s in the installed system.	Uppdateringskanalen %s kunde inte ställas in i det installerade systemet.
+Visible as “%s” while this window is open.	Synlig som ”%s” medan det här fönstret är öppet.
+Not visible to other devices.	Inte synlig för andra enheter.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Parkoppla först telefonen med den här datorn: tryck på Parkoppla en telefon… och parkoppla i telefonens Bluetooth-inställningar. Öppna sedan LuxOS Companion på telefonen och anslut.
+Pair a Phone…	Parkoppla en telefon…
+Pairing cancelled. This computer is no longer visible.	Parkopplingen avbröts. Datorn är inte längre synlig.
+Could not make this computer visible: %s	Det gick inte att göra datorn synlig: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	På telefonen: Bluetooth-inställningar → parkoppla med ”%s”, bekräfta samma kod på båda enheterna och öppna sedan LuxOS Companion → Välj dator.
+This computer is no longer visible. Press Pair a Phone… to try again.	Datorn är inte längre synlig. Tryck på Parkoppla en telefon… för att försöka igen.
+Visible to phones for %d:%02d	Synlig för telefoner i %d:%02d till
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	Parkopplad med ”%s”. Öppna nu LuxOS Companion på telefonen → Välj dator; vid första anslutningen frågas om tillåtelse här.

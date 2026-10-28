@@ -2390,6 +2390,7 @@ The screenshot could not be copied to the clipboard.	Snímek obrazovky se nepoda
 The file could not be moved to the Trash.	Soubor se nepodařilo přesunout do koše.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux nic neprovede, dokud nebude konfigurace opravena (/etc/lux/lux.conf). Zkontrolujte ji: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Použití: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Použití: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	kontrola, úprava nebo převod /etc/lux/lux.conf do nového formátu
 reflector is not installed (lux install reflector)	reflector není nainstalovaný (lux install reflector)
 New version of %s from an update	Nová verze %s z aktualizace
@@ -4453,3 +4454,47 @@ LuxAI (%s) gave no clear answer	LuxAI (%s) nedala jasnou odpověď
 one model did not answer, cannot confirm safe	jeden model neodpověděl, nelze potvrdit jako bezpečné
 no specific concern found in the build script	v sestavovacím skriptu nebyl nalezen žádný konkrétní problém
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	Připojení zálohovacího disku tu vyžaduje heslo správce. Použijte okno Zálohy nebo spusťte příkaz v terminálu své relace plochy.
+Start Navigation	Navigovat
+Follow the route with your live location	Vést po trase podle aktuální polohy
+Arrival %s	Příjezd %s
+Arrived	Na místě
+Arrives %s	Příjezd %s
+Departs %s	Odjezd %s
+Drive the route with a simulated location (testing only)	Projet trasu se simulovanou polohou (jen pro testování)
+End	Ukončit
+End Navigation	Ukončit navigaci
+Get off at %s	Vystupte: %s
+Heading Up – click for North Up	Po směru jízdy – kliknutím sever nahoru
+North Up – click for Heading Up	Sever nahoru – kliknutím po směru jízdy
+In %s, %s	Za %s %s
+Location signal lost. Waiting for your location…	Signál polohy ztracen. Čeká se na polohu…
+Navigation in progress	Probíhá navigace
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Není dostupná aktuální poloha. Připojte telefon s LuxOS Companion a sdílejte jeho polohu, nebo zapněte službu určování polohy.
+Re-center	Vycentrovat
+Rerouting…	Přepočítává se trasa…
+Simulate	Simulovat
+Simulated location (testing)	Simulovaná poloha (testování)
+Take %s	Nastupte: %s
+The route could not be recalculated. Check your internet connection.	Trasu se nepodařilo přepočítat. Zkontrolujte připojení k internetu.
+Then: %s	Potom: %s
+Voice Guidance	Hlasové pokyny
+Waiting for your location…	Čeká se na vaši polohu…
+You are off the route.	Jste mimo trasu.
+You have arrived	Jste v cíli
+%s is missing; the update channel was not checked.	%s chybí; kanál aktualizací nebyl zkontrolován.
+Changing the update channel needs a newer lux-engine (lux update).	Změna kanálu aktualizací potřebuje novější lux-engine (lux update).
+Update channel	Kanál aktualizací
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Kanál aktualizací: "stable" = vydané verze, "staging" = testovací sestavení před vydáním (pro testery)
+must be "stable" or "staging"	musí být "stable" nebo "staging"
+update channel: %s	kanál aktualizací: %s
+Could not set the update channel %s in the installed system.	Kanál aktualizací %s se v nainstalovaném systému nepodařilo nastavit.
+Visible as “%s” while this window is open.	Viditelný jako „%s“, dokud je toto okno otevřené.
+Not visible to other devices.	Není viditelný pro ostatní zařízení.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Nejdřív telefon spárujte s tímto počítačem: stiskněte Spárovat telefon… a spárujte v nastavení Bluetooth v telefonu. Pak v telefonu otevřete LuxOS Companion a připojte se.
+Pair a Phone…	Spárovat telefon…
+Pairing cancelled. This computer is no longer visible.	Párování zrušeno. Počítač už není viditelný.
+Could not make this computer visible: %s	Počítač se nepodařilo zviditelnit: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	V telefonu: nastavení Bluetooth → spárovat s „%s“, na obou zařízeních potvrďte stejný kód, pak otevřete LuxOS Companion → Vybrat počítač.
+This computer is no longer visible. Press Pair a Phone… to try again.	Počítač už není viditelný. Pro nový pokus stiskněte Spárovat telefon….
+Visible to phones for %d:%02d	Viditelný pro telefony ještě %d:%02d
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	Spárováno s „%s“. Teď v telefonu otevřete LuxOS Companion → Vybrat počítač; při prvním připojení se zde zobrazí dotaz na povolení.

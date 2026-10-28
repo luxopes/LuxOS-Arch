@@ -2390,6 +2390,7 @@ The screenshot could not be copied to the clipboard.	De schermafbeelding kon nie
 The file could not be moved to the Trash.	Het bestand kon niet naar de prullenmand worden verplaatst.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux werkt pas weer als de configuratie is hersteld (/etc/lux/lux.conf). Controleer met: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Gebruik: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Gebruik: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	/etc/lux/lux.conf controleren, bewerken of omzetten naar het nieuwe formaat
 reflector is not installed (lux install reflector)	reflector is niet geïnstalleerd (lux install reflector)
 New version of %s from an update	Nieuwe versie van %s uit een update
@@ -4364,3 +4365,47 @@ LuxAI (%s) gave no clear answer	LuxAI (%s) gaf geen duidelijk antwoord
 one model did not answer, cannot confirm safe	één model antwoordde niet, veilig kan niet worden bevestigd
 no specific concern found in the build script	geen concreet probleem gevonden in het build-script
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	Voor het koppelen van de back-upschijf is hier een beheerderswachtwoord nodig. Gebruik het venster Back-ups of voer de opdracht uit in een terminal van je bureaubladsessie.
+Start Navigation	Navigatie starten
+Follow the route with your live location	Route volgen met je live locatie
+Arrival %s	Aankomst %s
+Arrived	Aangekomen
+Arrives %s	Aankomst %s
+Departs %s	Vertrek %s
+Drive the route with a simulated location (testing only)	Route afleggen met een gesimuleerde locatie (alleen om te testen)
+End	Stoppen
+End Navigation	Navigatie stoppen
+Get off at %s	Uitstappen bij %s
+Heading Up – click for North Up	Rijrichting boven – klik voor noorden boven
+North Up – click for Heading Up	Noorden boven – klik voor rijrichting boven
+In %s, %s	Over %s: %s
+Location signal lost. Waiting for your location…	Locatiesignaal kwijt. Wachten op je locatie…
+Navigation in progress	Navigatie bezig
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Geen live locatie. Verbind je telefoon met LuxOS Companion en deel de locatie, of zet de locatievoorziening aan.
+Re-center	Centreren
+Rerouting…	Route herberekenen…
+Simulate	Simuleren
+Simulated location (testing)	Gesimuleerde locatie (test)
+Take %s	Neem %s
+The route could not be recalculated. Check your internet connection.	De route kon niet opnieuw worden berekend. Controleer je internetverbinding.
+Then: %s	Daarna: %s
+Voice Guidance	Gesproken aanwijzingen
+Waiting for your location…	Wachten op je locatie…
+You are off the route.	Je bent van de route af.
+You have arrived	Je bent aangekomen
+%s is missing; the update channel was not checked.	%s ontbreekt; het updatekanaal is niet gecontroleerd.
+Changing the update channel needs a newer lux-engine (lux update).	Het updatekanaal wijzigen vereist een nieuwere lux-engine (lux update).
+Update channel	Updatekanaal
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Updatekanaal: "stable" = uitgaven, "staging" = testversies vóór een uitgave (voor testers)
+must be "stable" or "staging"	moet "stable" of "staging" zijn
+update channel: %s	updatekanaal: %s
+Could not set the update channel %s in the installed system.	Het updatekanaal %s kon niet worden ingesteld in het geïnstalleerde systeem.
+Visible as “%s” while this window is open.	Zichtbaar als ‘%s’ zolang dit venster open is.
+Not visible to other devices.	Niet zichtbaar voor andere apparaten.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Koppel eerst de telefoon aan deze computer: klik op Telefoon koppelen… en koppel in de Bluetooth-instellingen van de telefoon. Open daarna LuxOS Companion op de telefoon en maak verbinding.
+Pair a Phone…	Telefoon koppelen…
+Pairing cancelled. This computer is no longer visible.	Koppelen geannuleerd. Deze computer is niet meer zichtbaar.
+Could not make this computer visible: %s	Kan deze computer niet zichtbaar maken: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	Op de telefoon: Bluetooth-instellingen → koppelen met ‘%s’, bevestig dezelfde code op beide apparaten en open dan LuxOS Companion → Computer kiezen.
+This computer is no longer visible. Press Pair a Phone… to try again.	Deze computer is niet meer zichtbaar. Klik op Telefoon koppelen… om het opnieuw te proberen.
+Visible to phones for %d:%02d	Zichtbaar voor telefoons nog %d:%02d
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	Gekoppeld met ‘%s’. Open nu LuxOS Companion op de telefoon → Computer kiezen; bij de eerste verbinding wordt hier om toestemming gevraagd.

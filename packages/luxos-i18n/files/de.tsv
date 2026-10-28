@@ -2390,6 +2390,7 @@ The screenshot could not be copied to the clipboard.	Das Bildschirmfoto konnte n
 The file could not be moved to the Trash.	Die Datei konnte nicht in den Papierkorb gelegt werden.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux arbeitet erst wieder, wenn die Konfiguration korrigiert ist (/etc/lux/lux.conf). Prüfen mit: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Verwendung: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Verwendung: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	/etc/lux/lux.conf prüfen, bearbeiten oder ins neue Format umwandeln
 reflector is not installed (lux install reflector)	reflector ist nicht installiert (lux install reflector)
 New version of %s from an update	Neue Version von %s aus einem Update
@@ -4364,3 +4365,47 @@ LuxAI (%s) gave no clear answer	LuxAI (%s) gab keine klare Antwort
 one model did not answer, cannot confirm safe	ein Modell hat nicht geantwortet, sicher kann nicht bestätigt werden
 no specific concern found in the build script	kein konkretes Problem im Build-Skript gefunden
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	Zum Verbinden des Sicherungsdatenträgers ist hier ein Administratorpasswort nötig. Verwenden Sie das Fenster „Datensicherung“ oder führen Sie den Befehl in einem Terminal Ihrer Desktopsitzung aus.
+Start Navigation	Navigation starten
+Follow the route with your live location	Route mit dem aktuellen Standort folgen
+Arrival %s	Ankunft %s
+Arrived	Angekommen
+Arrives %s	Ankunft %s
+Departs %s	Abfahrt %s
+Drive the route with a simulated location (testing only)	Route mit simuliertem Standort abfahren (nur zum Testen)
+End	Beenden
+End Navigation	Navigation beenden
+Get off at %s	Aussteigen: %s
+Heading Up – click for North Up	Fahrtrichtung oben – klicken für Norden oben
+North Up – click for Heading Up	Norden oben – klicken für Fahrtrichtung oben
+In %s, %s	In %s %s
+Location signal lost. Waiting for your location…	Standortsignal verloren. Warten auf Standort…
+Navigation in progress	Navigation läuft
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Kein aktueller Standort. Verbinden Sie Ihr Telefon mit LuxOS Companion und teilen Sie seinen Standort, oder schalten Sie den Ortungsdienst ein.
+Re-center	Zentrieren
+Rerouting…	Route wird neu berechnet…
+Simulate	Simulieren
+Simulated location (testing)	Simulierter Standort (Test)
+Take %s	Einsteigen: %s
+The route could not be recalculated. Check your internet connection.	Die Route konnte nicht neu berechnet werden. Prüfen Sie Ihre Internetverbindung.
+Then: %s	Dann: %s
+Voice Guidance	Sprachansagen
+Waiting for your location…	Warten auf Ihren Standort…
+You are off the route.	Sie sind von der Route abgekommen.
+You have arrived	Sie haben Ihr Ziel erreicht
+%s is missing; the update channel was not checked.	%s fehlt; der Update-Kanal wurde nicht geprüft.
+Changing the update channel needs a newer lux-engine (lux update).	Zum Ändern des Update-Kanals wird ein neueres lux-engine benötigt (lux update).
+Update channel	Update-Kanal
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Update-Kanal: "stable" = Veröffentlichungen, "staging" = Testversionen vor der Veröffentlichung (für Tester)
+must be "stable" or "staging"	muss "stable" oder "staging" sein
+update channel: %s	Update-Kanal: %s
+Could not set the update channel %s in the installed system.	Der Update-Kanal %s konnte im installierten System nicht gesetzt werden.
+Visible as “%s” while this window is open.	Sichtbar als „%s“, solange dieses Fenster geöffnet ist.
+Not visible to other devices.	Für andere Geräte nicht sichtbar.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Koppeln Sie das Telefon zuerst mit diesem Computer: Klicken Sie auf Telefon koppeln… und koppeln Sie in den Bluetooth-Einstellungen des Telefons. Öffnen Sie dann LuxOS Companion auf dem Telefon und verbinden Sie sich.
+Pair a Phone…	Telefon koppeln…
+Pairing cancelled. This computer is no longer visible.	Kopplung abgebrochen. Dieser Computer ist nicht mehr sichtbar.
+Could not make this computer visible: %s	Dieser Computer konnte nicht sichtbar gemacht werden: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	Auf dem Telefon: Bluetooth-Einstellungen → mit „%s“ koppeln, auf beiden Geräten denselben Code bestätigen, dann LuxOS Companion öffnen → Computer wählen.
+This computer is no longer visible. Press Pair a Phone… to try again.	Dieser Computer ist nicht mehr sichtbar. Klicken Sie erneut auf Telefon koppeln…, um es noch einmal zu versuchen.
+Visible to phones for %d:%02d	Für Telefone sichtbar noch %d:%02d
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	Gekoppelt mit „%s“. Öffnen Sie jetzt LuxOS Companion auf dem Telefon → Computer wählen; bei der ersten Verbindung werden Sie hier um Erlaubnis gefragt.

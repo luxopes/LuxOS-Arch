@@ -2391,6 +2391,7 @@ The screenshot could not be copied to the clipboard.	Не вдалося ско�
 The file could not be moved to the Trash.	Не вдалося перемістити файл у кошик.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	lux не працюватиме, доки конфігурацію не виправлено (/etc/lux/lux.conf). Перевірте: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Використання: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Використання: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	перевірити, змінити або перетворити /etc/lux/lux.conf у новий формат
 reflector is not installed (lux install reflector)	reflector не встановлено (lux install reflector)
 New version of %s from an update	Нова версія %s з оновлення
@@ -4365,3 +4366,47 @@ LuxAI (%s) gave no clear answer	LuxAI (%s) не дала чіткої відпо
 one model did not answer, cannot confirm safe	одна модель не відповіла, не можна підтвердити як безпечне
 no specific concern found in the build script	у збиральному скрипті не знайдено конкретної проблеми
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	Для підключення диска резервних копій тут потрібен пароль адміністратора. Скористайтеся вікном «Резервні копії» або виконайте команду в терміналі своєї сесії робочого столу.
+Start Navigation	Почати навігацію
+Follow the route with your live location	Вести маршрутом за поточним розташуванням
+Arrival %s	Прибуття %s
+Arrived	Ви на місці
+Arrives %s	Прибуває %s
+Departs %s	Відправлення %s
+Drive the route with a simulated location (testing only)	Пройти маршрут із симульованим розташуванням (лише для тестування)
+End	Завершити
+End Navigation	Завершити навігацію
+Get off at %s	Вийдіть: %s
+Heading Up – click for North Up	За напрямком руху – натисніть, щоб північ була вгорі
+North Up – click for Heading Up	Північ угорі – натисніть для напрямку руху
+In %s, %s	Через %s %s
+Location signal lost. Waiting for your location…	Сигнал розташування втрачено. Очікування розташування…
+Navigation in progress	Триває навігація
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Немає поточного розташування. Під’єднайте телефон із LuxOS Companion і поширте його розташування або увімкніть службу визначення розташування.
+Re-center	Центрувати
+Rerouting…	Перебудова маршруту…
+Simulate	Симулювати
+Simulated location (testing)	Симульоване розташування (тестування)
+Take %s	Сядьте: %s
+The route could not be recalculated. Check your internet connection.	Не вдалося перебудувати маршрут. Перевірте підключення до інтернету.
+Then: %s	Потім: %s
+Voice Guidance	Голосові підказки
+Waiting for your location…	Очікування вашого розташування…
+You are off the route.	Ви зійшли з маршруту.
+You have arrived	Ви прибули
+%s is missing; the update channel was not checked.	%s відсутній; канал оновлень не перевірено.
+Changing the update channel needs a newer lux-engine (lux update).	Для зміни каналу оновлень потрібен новіший lux-engine (lux update).
+Update channel	Канал оновлень
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Канал оновлень: "stable" = випуски, "staging" = тестові збірки перед випуском (для тестувальників)
+must be "stable" or "staging"	має бути "stable" або "staging"
+update channel: %s	канал оновлень: %s
+Could not set the update channel %s in the installed system.	Не вдалося встановити канал оновлень %s у встановленій системі.
+Visible as “%s” while this window is open.	Видимий як «%s», поки це вікно відкрите.
+Not visible to other devices.	Невидимий для інших пристроїв.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Спершу з’єднайте телефон із цим комп’ютером: натисніть З’єднати телефон… і виконайте з’єднання в налаштуваннях Bluetooth телефона. Потім відкрийте LuxOS Companion на телефоні й під’єднайтеся.
+Pair a Phone…	З’єднати телефон…
+Pairing cancelled. This computer is no longer visible.	З’єднання скасовано. Комп’ютер більше не видимий.
+Could not make this computer visible: %s	Не вдалося зробити цей комп’ютер видимим: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	На телефоні: налаштування Bluetooth → з’єднати з «%s», підтвердьте однаковий код на обох пристроях, потім відкрийте LuxOS Companion → Вибрати комп’ютер.
+This computer is no longer visible. Press Pair a Phone… to try again.	Комп’ютер більше не видимий. Натисніть З’єднати телефон…, щоб спробувати ще раз.
+Visible to phones for %d:%02d	Видимий для телефонів ще %d:%02d
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	З’єднано з «%s». Тепер відкрийте LuxOS Companion на телефоні → Вибрати комп’ютер; під час першого під’єднання тут з’явиться запит на дозвіл.

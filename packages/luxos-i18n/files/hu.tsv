@@ -2390,6 +2390,7 @@ The screenshot could not be copied to the clipboard.	A képernyőkép nem másol
 The file could not be moved to the Trash.	A fájl nem helyezhető a Kukába.
 lux will not run until the configuration is fixed (/etc/lux/lux.conf). Check it with: lux config check	A lux addig nem működik, amíg a beállítás nincs javítva (/etc/lux/lux.conf). Ellenőrzés: lux config check
 Usage: lux config [check|show|edit|engine|migrate]	Használat: lux config [check|show|edit|engine|migrate]
+Usage: lux config [check|show|edit|engine|migrate|channel]	Használat: lux config [check|show|edit|engine|migrate|channel]
 check, edit or convert /etc/lux/lux.conf to the new format	az /etc/lux/lux.conf ellenőrzése, szerkesztése vagy átalakítása az új formátumra
 reflector is not installed (lux install reflector)	A reflector nincs telepítve (lux install reflector)
 New version of %s from an update	%s új változata egy frissítésből
@@ -4364,3 +4365,47 @@ LuxAI (%s) gave no clear answer	a LuxAI (%s) nem adott egyértelmű választ
 one model did not answer, cannot confirm safe	az egyik modell nem válaszolt, a biztonság nem erősíthető meg
 no specific concern found in the build script	nem található konkrét probléma a fordítási szkriptben
 Connecting the backup disk needs an administrator password here. Use the Backups window, or run the command in a terminal of your desktop session.	A biztonsági mentés lemezének csatlakoztatásához itt rendszergazdai jelszó kell. Használja a Biztonsági mentések ablakot, vagy futtassa a parancsot az asztali munkamenet egyik termináljában.
+Start Navigation	Navigáció indítása
+Follow the route with your live location	Útvonalkövetés az aktuális helyzet alapján
+Arrival %s	Érkezés %s
+Arrived	Megérkezett
+Arrives %s	Érkezik %s
+Departs %s	Indul %s
+Drive the route with a simulated location (testing only)	Útvonal bejárása szimulált helyzettel (csak teszteléshez)
+End	Befejezés
+End Navigation	Navigáció befejezése
+Get off at %s	Szálljon le: %s
+Heading Up – click for North Up	Haladási irány felfelé – kattintson az északi tájoláshoz
+North Up – click for Heading Up	Észak felfelé – kattintson a haladási irányhoz
+In %s, %s	%s múlva: %s
+Location signal lost. Waiting for your location…	Elveszett a helymeghatározás jele. Várakozás a helyzetre…
+Navigation in progress	Navigáció folyamatban
+No live location. Connect your phone with LuxOS Companion and share its location, or turn on the location service.	Nincs élő helyzet. Csatlakoztassa a telefonját a LuxOS Companionnal és ossza meg a helyzetét, vagy kapcsolja be a helymeghatározást.
+Re-center	Középre
+Rerouting…	Útvonal újratervezése…
+Simulate	Szimuláció
+Simulated location (testing)	Szimulált helyzet (tesztelés)
+Take %s	Szálljon fel: %s
+The route could not be recalculated. Check your internet connection.	Az útvonalat nem sikerült újratervezni. Ellenőrizze az internetkapcsolatot.
+Then: %s	Utána: %s
+Voice Guidance	Hangos útmutatás
+Waiting for your location…	Várakozás a helyzetére…
+You are off the route.	Letért az útvonalról.
+You have arrived	Megérkezett
+%s is missing; the update channel was not checked.	%s hiányzik; a frissítési csatorna nem lett ellenőrizve.
+Changing the update channel needs a newer lux-engine (lux update).	A frissítési csatorna módosításához újabb lux-engine kell (lux update).
+Update channel	Frissítési csatorna
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers)	Frissítési csatorna: "stable" = kiadások, "staging" = tesztváltozatok a kiadás előtt (tesztelőknek)
+must be "stable" or "staging"	"stable" vagy "staging" lehet
+update channel: %s	frissítési csatorna: %s
+Could not set the update channel %s in the installed system.	A(z) %s frissítési csatornát nem sikerült beállítani a telepített rendszerben.
+Visible as “%s” while this window is open.	Látható „%s” néven, amíg ez az ablak nyitva van.
+Not visible to other devices.	Más eszközök számára nem látható.
+First pair the phone with this computer: press Pair a Phone… and pair in the phone's Bluetooth settings. Then open LuxOS Companion on the phone and connect.	Először párosítsa a telefont ezzel a számítógéppel: nyomja meg a Telefon párosítása… gombot, és párosítson a telefon Bluetooth-beállításaiban. Ezután nyissa meg a LuxOS Companiont a telefonon, és csatlakozzon.
+Pair a Phone…	Telefon párosítása…
+Pairing cancelled. This computer is no longer visible.	Párosítás megszakítva. Ez a számítógép már nem látható.
+Could not make this computer visible: %s	Nem sikerült láthatóvá tenni ezt a számítógépet: %s
+On the phone: Bluetooth settings → pair with “%s”, confirm the same code on both devices, then open LuxOS Companion → Choose computer.	A telefonon: Bluetooth-beállítások → párosítás ezzel: „%s”, erősítse meg ugyanazt a kódot mindkét eszközön, majd nyissa meg a LuxOS Companiont → Számítógép kiválasztása.
+This computer is no longer visible. Press Pair a Phone… to try again.	Ez a számítógép már nem látható. Új próbálkozáshoz nyomja meg a Telefon párosítása… gombot.
+Visible to phones for %d:%02d	Telefonok számára még %d:%02d ideig látható
+Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	Párosítva ezzel: „%s”. Most nyissa meg a LuxOS Companiont a telefonon → Számítógép kiválasztása; az első kapcsolódáskor itt kér engedélyt.
