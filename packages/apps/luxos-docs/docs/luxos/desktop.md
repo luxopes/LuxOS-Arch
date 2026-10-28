@@ -224,47 +224,7 @@ On the live ISO the boot image is not rebuilt.
 
 ## Login and lock screen
 
-The login screen is `luxos-greeter`, a LightDM greeter (Python + GTK). At rest it shows the
-wallpaper, the date and a large clock, with keyboard, battery and network at the top right. A click
-or a key shows the avatars, the password field and the power buttons. After 30 s of idle it returns
-to the clock. If a fingerprint reader is set up, you can log in with your finger
-([settings-apps.md](settings-apps.md#fingerprint)).
-
-The configuration file is `/etc/lightdm/luxos-greeter.conf`, with keys `background`,
-`user-background`, `clock-24h=auto`, `clock-format`, `date-format`, `idle-timeout`, `font`,
-`cursor-theme`, `show-battery` and `show-network`. `/etc/lightdm/lightdm.conf.d/60-luxos-greeter.conf`
-selects this greeter. To preview it without LightDM: `luxos-greeter --demo` (the password is
-`luxos`).
-
-The login screen and the screen shown when switching users use the wallpaper of the user's desktop
-(in the current light or dark mode): `luxos-appearance greeter-sync` writes it to AccountsService
-(`BackgroundFile`) at login, when the mode changes and, through `luxos-hub`, whenever the desktop
-wallpaper changes. A wallpaper the login screen cannot read (in the home folder) is replaced by the
-LuxOS wallpaper of the current mode; a `BackgroundFile` set by other means is left alone.
-`LOGIN_WALLPAPER=0` in `~/.config/luxos/appearance.conf` turns this off; `user-background=false` in
-`luxos-greeter.conf` makes the login screen always use `background`.
-
-The avatar is the user's profile picture from AccountsService (`IconFile`,
-`/var/lib/AccountsService/icons/<user>`); without one the screen shows the first letter of the name on
-a blue-violet circle. Change it in **Profile Picture** (see [settings-apps.md](settings-apps.md#profile-picture)).
-
-**After login** the greeter hides the clock and the form and leaves only the (slightly dimmed)
-wallpaper as the last frame; the session starts at most one frame later. The X server keeps that
-frame (`X -background none`); drivers that cannot (QEMU with bochs + llvmpipe, no glamor) paint it
-black, so the greeter also saves the frame to the LightDM data folder of the user
-(`/var/lib/lightdm-data/<user>/login-frame.raw`, removed after use, plus a small blurred wallpaper
-as the last resort). `luxos-session-cover --login` (started by
-`/etc/X11/xinit/xinitrc.d/60-luxos-login-cover.sh` before the session) covers the desktop while it is
-being put together. As soon as the desktop (xfdesktop) and the top bar or Dock are mapped, it waits
-200 ms for them to draw and then dissolves in about 0.3 s through the xfwm4 compositor, so the
-wallpaper brightens and the top bar and Dock appear. It never delays anything: input goes through it,
-without a compositor it waits for one at most 1.2 s, and it always ends within 5 s. With Battery
-Saver on, or with GTK animations turned off (xsettings `EnableAnimations`), it just disappears
-without the fade.
-
-The screen locks with `xflock4` (`Super+L`, `Ctrl+Super+Q`). The lock settings are in Screen Saver &
-Lock. The default screen saver of the locked screen, "Desktop wallpaper and clock", shows the same
-wallpaper as the desktop with a large clock; the password dialog uses it too.
+Login screen, login transition, lock screen and screen savers: see [login-lock.md](login-lock.md).
 
 ## Session startup and luxos-hub
 

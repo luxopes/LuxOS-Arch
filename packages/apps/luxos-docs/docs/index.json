@@ -427,6 +427,21 @@
           ]
         },
         {
+          "path": "luxos/login-lock.md",
+          "title": "Login, lock screen and screen saver",
+          "summary": "LuxOS login screen (greeter), login transition with spinner, lock screen and unlock dialog, screen savers including LuxOS wallpapers with a clock.",
+          "keywords": [
+            "login",
+            "greeter",
+            "lock",
+            "unlock",
+            "screensaver",
+            "screen saver",
+            "clock",
+            "lightdm"
+          ]
+        },
+        {
           "path": "luxos/keyboard.md",
           "title": "Keyboard Layouts and Keyboard Shortcuts",
           "summary": "Keyboard Layouts app (system-wide layouts, switching keys, localectl) and Keyboard Shortcuts app with the full list of default LuxOS shortcuts.",
@@ -646,7 +661,7 @@
         {
           "path": "luxos/maps-navigation.md",
           "title": "Maps navigation",
-          "summary": "Turn-by-turn navigation in Maps (luxos-maps): Start Navigation, instruction banner, heading up/north up, live phone GPS (LuxOS Companion) or GeoClue, off-route detection and rerouting, arrival, ETA, transit steps, screen kept on, optional voice (spd-say/espeak-ng), LUXOS_MAPS_SIMULATE.",
+          "summary": "Turn-by-turn navigation in Maps (luxos-maps): banner, heading up, phone GPS or GeoClue, smooth arrow, rerouting when off route or going the wrong way (also public transport, missed connection), arrival, ETA, screen kept on, voice (spd-say/espeak-ng), LUXOS_MAPS_SIMULATE.",
           "keywords": [
             "navigation",
             "navigovat",
@@ -671,6 +686,36 @@
             "screen saver inhibit",
             "LUXOS_MAPS_SIMULATE",
             "sidebar width"
+          ]
+        },
+        {
+          "path": "luxos/maps-search.md",
+          "title": "Maps search and suggestions",
+          "summary": "Maps (luxos-maps) search and suggestions while typing in search and route Start/Destination: Photon (photon.komoot.io), favorites, recent places, stops, My Location first; keys, icons, 250 ms debounce, privacy, turning it off, suggest_url in maps.json.",
+          "keywords": [
+            "search",
+            "hledat",
+            "suggestions",
+            "naseptavac",
+            "našeptávač",
+            "autocomplete",
+            "typeahead",
+            "Photon",
+            "photon.komoot.io",
+            "komoot",
+            "Nominatim",
+            "recent places",
+            "nedávná místa",
+            "Clear Recent Places",
+            "Suggestions While Typing",
+            "suggest_online",
+            "suggest_url",
+            "My Location",
+            "maps",
+            "luxos-maps",
+            "privacy",
+            "address",
+            "stop"
           ]
         },
         {

@@ -528,6 +528,7 @@ Screen Saver & Lock	Заставка й блокування
 Screen saver	Заставка екрана
 Start after inactivity of	Запускати після бездіяльності
 LuxOS - wallpapers and clock	LuxOS – шпалери й годинник
+LuxOS wallpapers with a clock	Шпалери LuxOS зі стрілковим годинником
 Black screen	Чорний екран
 Preview	Попередній перегляд
 Lock	Блокування
@@ -2673,7 +2674,7 @@ opens a remote shell	відкриває віддалену оболонку
 remove packages (also Flatpak apps) and unneeded dependencies	видалення пакетів (і застосунків Flatpak) та непотрібних залежностей
 runs generated code with eval	запускає згенерований код через eval
 runs inline code of another language	запускає вбудований код іншої мови
-search repositories, Flathub and community (AUR)	пошук у репозиторіях, Flathub і спільноті (AUR)
+search repositories, Flathub and AUR; patterns ^vim, *qt* (lux search -h)	шукати в репозиторіях, на Flathub і в AUR; шаблони ^vim, *qt* (lux search -h)
 sets world-writable or setuid permissions	встановлює права запису для всіх або setuid
 the build script is unusually long	скрипт збирання незвично довгий
 touches accounts, sudo or SSH keys	торкається облікових записів, sudo або ключів SSH
@@ -4410,3 +4411,40 @@ On the phone: Bluetooth settings → pair with “%s”, confirm the same code o
 This computer is no longer visible. Press Pair a Phone… to try again.	Комп’ютер більше не видимий. Натисніть З’єднати телефон…, щоб спробувати ще раз.
 Visible to phones for %d:%02d	Видимий для телефонів ще %d:%02d
 Paired with “%s”. Now open LuxOS Companion on the phone → Choose computer; the first connection asks for permission here.	З’єднано з «%s». Тепер відкрийте LuxOS Companion на телефоні → Вибрати комп’ютер; під час першого під’єднання тут з’явиться запит на дозвіл.
+# Mapy: naseptavani pri psani (Photon)
+Suggestions While Typing	Підказки під час введення
+Sends what you type to photon.komoot.io. When off, only favorites, recent places and stops are suggested.	Надсилає введений текст на photon.komoot.io. Якщо вимкнено, пропонуються лише улюблені й нещодавні місця та зупинки.
+Clear Recent Places	Очистити нещодавні місця
+Current location	Поточне розташування
+Offline – showing saved places only	Офлайн – лише збережені місця
+Suggestions by Photon · © OpenStreetMap contributors	Підказки: Photon · © учасники OpenStreetMap
+Suggestions by LuxOS · © OpenStreetMap contributors	Підказки: LuxOS · © учасники OpenStreetMap
+term or pattern	запит або шаблон
+A plain word searches package names and descriptions. A pattern searches names only (case does not matter):	Звичайне слово шукає в назвах і описах пакунків. Шаблон шукає лише в назвах (регістр не має значення):
+name starts with text	назва починається з text
+name ends with text	назва закінчується на text
+exactly this name	саме ця назва
+name contains text	назва містить text
+* any characters, ? one character (the whole name must match)	* будь-які символи, ? один символ (має збігатися вся назва)
+same as *, but the shell does not expand it	те саме, що *, але оболонка його не розгортає
+More words or patterns: all must match. Put patterns in quotes: lux search '*qt*'	Кілька слів або шаблонів: мають збігатися всі. Беріть шаблони в лапки: lux search '*qt*'
+search only installed packages and apps	шукати лише серед установлених пакунків і застосунків
+Usage: lux search [--installed] <term or pattern>	Використання: lux search [--installed] <запит або шаблон>
+skipped: a pattern needs at least 2 letters in a row for the AUR	пропущено: для AUR шаблон має містити щонайменше 2 символи поспіль
+(No title)	(Без назви)
+Choosing a model is not supported on this computer.	Цей комп’ютер не підтримує вибір моделі.
+Invalid approval.	Недійсне підтвердження.
+Invalid model.	Недійсна модель.
+Invalid number of calendar entries (1-100).	Недійсна кількість записів календаря (1–100).
+Reading the calendar from the phone is turned off on this computer (Phone settings).	Читання календаря з телефона на цьому комп’ютері вимкнено (налаштування Телефон).
+The calendar cannot be read on this computer.	Не вдається прочитати календар на цьому комп’ютері.
+The list of models could not be loaded.	Не вдалося завантажити список моделей.
+The selected model is not available on this computer.	Вибрана модель недоступна на цьому комп’ютері.
+This approval is no longer valid (already answered, expired or the request has ended).	Це підтвердження вже недійсне (на нього вже відповіли, строк минув або запит завершено).
+LuxAI answers with the permissions of this computer. Actions that need confirmation can be allowed once on the phone.	LuxAI відповідає з дозволами цього комп’ютера. Дії, що потребують підтвердження, можна одноразово дозволити на телефоні.
+Allow reading the calendar	Дозволити читання календаря
+The phone can show your calendar entries for a chosen day.	Телефон може показувати записи календаря за вибраний день.
+LuxAI is waiting for your approval on the phone	LuxAI чекає на ваше підтвердження на телефоні
+Connection missed. Finding another one…	Ви пропустили рейс. Пошук іншого…
+Finding a new connection…	Пошук нового сполучення…
+No other connection found.	Іншого сполучення не знайдено.

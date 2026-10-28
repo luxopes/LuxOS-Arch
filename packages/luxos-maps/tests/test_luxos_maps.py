@@ -14,6 +14,10 @@ spojeni MHD Karlovo namesti -> Prazsky hrad (transitous-plan.json) a odjezdy z K
 vzorky z testu mobilni LuxAI (OpenStreetMapClientTest; plan doplneny o spojeni s prestupem a zrusenym
 spojem). overpass-public-transport.json je umely (Overpass byl pri tvorbe fixtures pretizeny, 502):
 schema odpovedi Overpass, nazvy, souradnice a nastupiste zastavek ze skutecne odpovedi Transitous.
+photon-*.json jsou odpovedi Photonu (photon.komoot.io, 2026-10-28, © OpenStreetMap contributors, ODbL)
+na "karlovo nam", "vodickova 30" a "mustek" u Prahy. transitous-plan-long.json je umele dlouhe spojeni
+(Ex1 (IC 547) > M1 (Os 3751) > tramvaj 5, schema MOTIS) pro rozlozeni panelu, nav-tracks.json umele stopy
+telefonu (fix po 1-5 s, presnost 5-50 m, korelovana chyba GPS) podel route-foot/route-car s odbockami.
 Ostatni dlazdice kresli server sam (svetla mrizka s cislem dlazdice). Snimky okna do LUXOS_TEST_SHOTS.
 """
 import http.server
@@ -82,15 +86,19 @@ def synthetic_tile(z, x, y):
 
 class FakeServer:
     """Falesne dlazdice (/tiles), Nominatim (/search, /reverse), OSRM (/routed-*), ipinfo (/ip),
-    Transitous (/transitous/plan, /transitous/stoptimes) a Overpass (/overpass)."""
+    Transitous (/transitous/plan, /transitous/stoptimes), Overpass (/overpass), Photon (/photon/api/)
+    a geocoder LuxOS (/geocode/api; geocode = "ok", "slow", "fail", "empty", "one")."""
 
     def __init__(self):
         self.requests = []
         self.raw = []
         self.headers = []
+        self.ports = []                   # klientsky port kazdeho pozadavku (trvala spojeni)
         self.busy = False
         self.fail = False
         self.delay = 0.0
+        self.geocode = "ok"
+        self.drop_idle = False            # po odpovedi zavrit spojeni bez ohlaseni (stare keep-alive)
         self.active = 0
         self.max_active = 0
         self.lock = threading.Lock()
@@ -120,6 +128,7 @@ class FakeServer:
                     server.requests.append((url.path, q))
                     server.raw.append(url.query)
                     server.headers.append(dict(self.headers))
+                    server.ports.append(self.client_address[1])
                     server.active += 1
                     server.max_active = max(server.max_active, server.active)
                 try:
@@ -166,6 +175,31 @@ class FakeServer:
                                              boundingbox=None, osm_id=hash(name) % 100000))
                     self.send(200, json.dumps(body).encode())
                     return
+                if url.path == "/geocode/api":
+                    mode = server.geocode
+                    if mode == "slow":
+                        time.sleep(2.0)
+                    if mode == "fail":
+                        self.send(503, b"{}")
+                        return
+                    text = lm.fold(q.get("q", ""))
+                    name = next((f for k, f in (("karl", "photon-karlovo.json"), ("vodi", "photon-vodickova-30.json"),
+                                                ("must", "photon-mustek.json")) if k in text), None)
+                    body = fixture(name) if name and mode != "empty" else {"type": "FeatureCollection",
+                                                                            "features": []}
+                    body["features"] = body["features"][:1 if mode == "one" else int(q.get("limit", 10))]
+                    self.send(200, json.dumps(body).encode())
+                    if server.drop_idle:
+                        self.close_connection = True
+                    return
+                if url.path == "/photon/api/":
+                    text = lm.fold(q.get("q", ""))
+                    name = next((f for k, f in (("karl", "photon-karlovo.json"), ("vodi", "photon-vodickova-30.json"),
+                                                ("must", "photon-mustek.json")) if k in text), None)
+                    body = fixture(name) if name else {"type": "FeatureCollection", "features": []}
+                    body["features"] = body["features"][:int(q.get("limit", 10))]
+                    self.send(200, json.dumps(body).encode())
+                    return
                 if url.path == "/reverse":
                     item = dict(fixture("search-karlovo.json")[0])
                     item.update(lat=q.get("lat"), lon=q.get("lon"))
@@ -193,6 +227,8 @@ class FakeServer:
                         body = {"itineraries": [], "direct": []}
                     elif frm.startswith("50.087500"):
                         body = fixture("transitous-plan-sample.json")
+                    elif frm.startswith("50.083500"):
+                        body = fixture("transitous-plan-long.json")
                     else:
                         body = fixture("transitous-plan.json")
                     body["itineraries"] = body["itineraries"][:int(q.get("numItineraries", 5))]
@@ -223,6 +259,13 @@ class FakeServer:
 
         self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.httpd.daemon_threads = True
+        httpd = self.httpd
+
+        def handle_error(request, client_address):
+            # naseptavac zavre spojeni zruseneho dotazu: to neni chyba testu
+            if not isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+                http.server.ThreadingHTTPServer.handle_error(httpd, request, client_address)
+        self.httpd.handle_error = handle_error
         self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
 
@@ -245,7 +288,10 @@ class FakeServer:
             self.requests.clear()
             self.raw.clear()
             self.headers.clear()
+            self.ports.clear()
             self.max_active = 0
+        self.geocode = "ok"
+        self.drop_idle = False
         self.fail = False
         self.busy = False
         self.delay = 0.0
@@ -266,6 +312,7 @@ os.environ.update({
     "LUXOS_MAPS_TRANSIT_PLAN": SERVER.base + "/transitous/plan",
     "LUXOS_MAPS_STOPTIMES": SERVER.base + "/transitous/stoptimes",
     "LUXOS_MAPS_OVERPASS": SERVER.base + "/overpass",
+    "LUXOS_MAPS_SUGGEST": SERVER.base + "/photon/api/",
     "LUXOS_MAPS_GEOCLUE": "0",
     "LUXOS_MAPS_PHONE": "0",          # poloha z telefonu jen v TestPhoneLocation (soukroma sbernice)
     "LUXOS_MAPS_RATE": "0.05",
@@ -1311,16 +1358,16 @@ class TestNavigation(unittest.TestCase):
         for i, a in enumerate((900, 911, 922)):
             st = nav.update(offset_fix(r, a, 0), i)
         self.assertFalse(st["off_route"])
-        # 150 m od trasy: 1. a 2. poloha jeste ne, 3. po sobe = mimo trasu a prepocet
-        res = [nav.update(offset_fix(r, 930 + i, -150), 3 + i) for i in range(3)]
+        # 150 m od trasy: 1. a 2. poloha jeste ne, 3. po sobe (a aspon 4 s) = mimo trasu a prepocet
+        res = [nav.update(offset_fix(r, 930 + i, -150), 3 + 2 * i) for i in range(3)]
         self.assertEqual([s["off_route"] for s in res], [False, False, True])
         self.assertEqual([s["reroute"] for s in res], [False, False, True])
         self.assertAlmostEqual(res[-1]["offset"], 150, delta=3)
         # dalsi polohy mimo trasu: novy prepocet az za NAV_REROUTE_GAP s
-        more = [nav.update(offset_fix(r, 935, -160), 6 + i) for i in range(10)]
+        more = [nav.update(offset_fix(r, 935, -160), 8 + i) for i in range(10)]
         self.assertTrue(all(s["off_route"] for s in more))
         self.assertFalse(any(s["reroute"] for s in more))
-        self.assertTrue(nav.update(offset_fix(r, 935, -160), 5 + lm.NAV_REROUTE_GAP)["reroute"])
+        self.assertTrue(nav.update(offset_fix(r, 935, -160), 7 + lm.NAV_REROUTE_GAP)["reroute"])
         # neuspesny prepocet: pauza NAV_REROUTE_BACKOFF s
         nav.reroute_failed(100)
         self.assertFalse(nav.update(offset_fix(r, 935, -160), 100 + lm.NAV_REROUTE_GAP)["reroute"])
@@ -1349,7 +1396,7 @@ class TestNavigation(unittest.TestCase):
         nav = lm.Navigator(r, reroute=False)
         nav.update(offset_fix(r, 500, 0), 0)
         for i in range(4):
-            st = nav.update(offset_fix(r, 505, 150), 1 + i)
+            st = nav.update(offset_fix(r, 505, 150), 1 + 2 * i)
         self.assertTrue(st["off_route"])
         self.assertFalse(st["reroute"])
 
@@ -1357,7 +1404,7 @@ class TestNavigation(unittest.TestCase):
         r = car_route()
         nav = lm.Navigator(r)
         for i in range(3):
-            st = nav.update(offset_fix(r, 1500, 200), i)
+            st = nav.update(offset_fix(r, 1500, 200), 2 * i)
         self.assertTrue(st["reroute"])
         new = lm.NavRoute.from_osrm(lm.parse_route(fixture("route-foot.json"), "walk"))
         nav.set_route(new)
@@ -1428,6 +1475,179 @@ class TestNavigation(unittest.TestCase):
         self.assertEqual(fixes[0]["source"], "simulated")
         self.assertLess(lm.distance_m(fixes[-1]["lat"], fixes[-1]["lon"], *r.points[-1]), 0.5)
 
+    # ---- prepocet podle realisticke stopy telefonu (fixture nav-tracks.json) ----
+    def replay(self, name):
+        """Prehraje stopu z fixture; vraci (stopa, casy prepoctu, stav v case prvniho prepoctu)."""
+        tr = fixture("nav-tracks.json")[name]
+        r = lm.NavRoute.from_osrm(lm.parse_route(fixture("route-foot.json" if tr["mode"] == "walk"
+                                                         else "route-car.json"), tr["mode"]))
+        nav = lm.Navigator(r)
+        times, first = [], None
+        for t, lat, lon, acc, sp, b in tr["fixes"]:
+            fix = {"lat": lat, "lon": lon, "accuracy": acc, "speed": sp}
+            if b is not None:
+                fix["bearing"] = b
+            st = nav.update(fix, 1000.0 + t)
+            if st["reroute"]:
+                times.append(t)
+                first = first or dict(st, fix=fix)
+        return tr, times, first
+
+    def test_replay_reroute_when_leaving_route(self):
+        # fixy po 1-5 s, presnost 5-50 m: soubezna ulice 80 m, vedlejsi ulice, otoceni zpet po trase
+        limits = {"walk_parallel": 40, "walk_side_street": 60, "walk_opposite": 90,
+                  "car_parallel": 30, "car_side_street": 25, "car_opposite": 40}
+        for name, limit in limits.items():
+            tr, times, st = self.replay(name)
+            dev = tr["deviation_s"]
+            self.assertTrue(times, name)
+            self.assertGreater(times[0], dev, name)                       # ne pred odbockou
+            self.assertLess(times[0] - dev, limit, (name, times[0] - dev))
+            self.assertEqual(st["reason"], "wrong_way" if name.endswith("opposite") else "off_route", name)
+            # nejvys 1 prepocet za NAV_REROUTE_GAP s (prepocet se tu nepouzije, takze se opakuje)
+            self.assertTrue(all(b - a >= lm.NAV_REROUTE_GAP for a, b in zip(times, times[1:])), name)
+
+    def test_replay_gps_jitter_never_reroutes(self):
+        for name in ("walk_jitter", "walk_standing", "car_jitter", "car_standing"):
+            tr, times, _st = self.replay(name)
+            self.assertGreater(len(tr["fixes"]), 50)
+            self.assertEqual(times, [], name)
+
+    def test_reroute_from_current_position_then_on_route(self):
+        """Po prepoctu nova trasa zacina v miste posledni polohy: dalsi polohy jsou na ni, zadny dalsi prepocet."""
+        _tr, _times, st = self.replay("walk_side_street")
+        foot = lm.NavRoute.from_osrm(lm.parse_route(fixture("route-foot.json"), "walk"))
+        i = foot.steps[3]["along"]
+        new = lm.NavRoute([(st["fix"]["lat"], st["fix"]["lon"])] + [foot.point_at(i + k * 20)[:2] for k in range(30)],
+                          [], "walk")
+        nav = lm.Navigator(foot)
+        nav.set_route(new)
+        for k, along in enumerate(range(0, 400, 7)):
+            res = nav.update(offset_fix(new, along, 6 * math.sin(k)), 5000 + k * 5)
+            self.assertFalse(res["reroute"])
+            self.assertTrue(res["located"])
+        self.assertAlmostEqual(nav.along, 399, delta=8)
+
+    def test_wrong_way_on_route(self):
+        r = car_route()
+        nav = lm.Navigator(r)
+        t = 0
+        for a in range(600, 900, 10):                  # jede po trase
+            st = nav.update(dict(offset_fix(r, a, 0), speed=10.0, bearing=r.point_at(a)[2]), t)
+            t += 1
+        self.assertFalse(st["off_route"])
+        for a in range(890, 600, -10):                 # otoci se: na trase, ale proti smeru
+            st = nav.update(dict(offset_fix(r, a, 0), speed=10.0, bearing=(r.point_at(a)[2] + 180) % 360), t)
+            t += 1
+            if st["reroute"]:
+                break
+        self.assertTrue(st["reroute"])
+        self.assertEqual(st["reason"], "wrong_way")
+        self.assertGreater(a, 780)                     # do 110 m (11 s)
+        # stani na miste se sumem zpet po trase: ne
+        nav = lm.Navigator(r)
+        for k in range(200):
+            st = nav.update(dict(offset_fix(r, 1000 - 30 * (k % 2), 0, accuracy=20), speed=0.0), k)
+            self.assertFalse(st["reroute"])
+
+    def test_transit_missed_connection_and_vehicle_threshold(self):
+        it = lm.parse_itinerary(fixture("transitous-plan.json")["itineraries"][0])
+        tr = lm.transit_nav_route(it)
+        self.assertEqual(len(tr.legs), 3)
+        self.assertEqual((tr.legs[0]["start"], tr.legs[-1]["end"]), (0.0, tr.length))
+        dep = tr.legs[1]["departure"]
+        self.assertEqual(dep, lm.parse_iso(it["legs"][1]["departure"]).timestamp())
+        nav = lm.Navigator(tr)
+        start = {"lat": tr.points[0][0], "lon": tr.points[0][1], "accuracy": 5}
+        self.assertFalse(nav.update(start, dep - 60)["missed"])
+        self.assertFalse(nav.update(start, dep + lm.NAV_MISSED_S - 1)["missed"])
+        st = nav.update(start, dep + lm.NAV_MISSED_S + 1)
+        self.assertEqual((st["missed"], st["reroute"], st["reason"]), (True, True, "missed"))
+        self.assertFalse(nav.update(start, dep + lm.NAV_MISSED_S + 20)["reroute"])          # 1 plan / 60 s
+        self.assertTrue(nav.update(start, dep + lm.NAV_MISSED_S + 1 + lm.NAV_TRANSIT_REROUTE_GAP)["reroute"])
+        # ve vozidle: 100 m od linky (tvar linky je priblizny) neni mimo trasu, 200 m ano
+        nav = lm.Navigator(tr)
+        mid = (tr.legs[1]["start"] + tr.legs[1]["end"]) / 2
+        for k in range(5):
+            st = nav.update(offset_fix(tr, mid - 100 + k * 20, 0), dep + 60 + k)
+        self.assertFalse(st["missed"])                                  # nastoupil
+        for k in range(6):
+            st = nav.update(offset_fix(tr, mid + k * 10, 100), dep + 70 + 2 * k)
+        self.assertFalse(st["off_route"])
+        for k in range(6):
+            st = nav.update(offset_fix(tr, mid + k * 10, 200), dep + 90 + 2 * k)
+        self.assertTrue(st["off_route"])
+        # pesky usek: 50 m od trasy uz je mimo (prah chuze 35 m)
+        nav = lm.Navigator(tr)
+        w = tr.legs[2]["start"] + 100
+        nav.update(offset_fix(tr, w, 0), dep + 900)
+        for k in range(4):
+            st = nav.update(offset_fix(tr, w + k, 50), dep + 902 + 2 * k)
+        self.assertTrue(st["off_route"])
+
+    def test_nav_motion_smooth_between_fixes(self):
+        r = car_route()
+        mo = lm.NavMotion()
+        self.assertFalse(mo.active(0))
+        lat, lon, h = r.point_at(500)
+        mo.on_fix(10.0, {"lat": lat, "lon": lon, "accuracy": 5, "speed": 10.0}, h, r, 500)
+        self.assertTrue(mo.active(10.0))
+        # dopocet po trase rychlosti 10 m/s, nejvys NAV_EXTRAPOLATE_S s, pak stoji (a animace konci)
+        p = mo.frame(10.5)
+        _s, along, off = r.project(p[0], p[1])
+        self.assertAlmostEqual(along, 505, delta=0.5)
+        self.assertLess(off, 0.1)
+        p = mo.frame(13.0)
+        self.assertAlmostEqual(r.project(p[0], p[1])[1], 500 + 10 * lm.NAV_EXTRAPOLATE_S, delta=0.5)
+        self.assertFalse(mo.active(13.0))
+        # dalsi poloha 3 m za dopoctenym mistem: zadny skok, rozdil dobehne plynule
+        lat2, lon2, h2 = r.point_at(518)
+        before = mo.frame(14.0)
+        mo.on_fix(14.0, {"lat": lat2, "lon": lon2, "accuracy": 5, "speed": 10.0}, h2, r, 518)
+        after = mo.frame(14.0)
+        self.assertLess(lm.distance_m(before[0], before[1], after[0], after[1]), 0.01)
+        steps = []
+        prev = after
+        for k in range(1, 46):                         # 1,5 s po 1/30 s
+            cur = mo.frame(14.0 + k / 30.0)
+            steps.append(lm.distance_m(prev[0], prev[1], cur[0], cur[1]))
+            prev = cur
+        self.assertLess(max(steps), 10.0 / 30 + 0.5)   # zadny snimek neposkoci o vic nez ~rychlost/30 + dorovnani
+        self.assertAlmostEqual(r.project(prev[0], prev[1])[1], 518 + 15, delta=1.0)
+        # stoji (rychlost 0): bez dopoctu, po dorovnani neaktivni
+        mo2 = lm.NavMotion()
+        mo2.on_fix(0.0, {"lat": lat, "lon": lon, "accuracy": 5, "speed": 0.0}, 90.0)
+        self.assertFalse(mo2.active(0.01))
+        # otaceni nejkratsi cestou (350 -> 10 pres sever) a postupne
+        mo3 = lm.NavMotion()
+        mo3.on_fix(0.0, {"lat": lat, "lon": lon, "accuracy": 5, "speed": 0.0}, 350.0)
+        mo3.on_fix(1.0, {"lat": lat, "lon": lon, "accuracy": 5, "speed": 0.0}, 10.0)
+        hs = [mo3.heading(1.0 + k / 30.0) for k in range(60)]
+        self.assertTrue(all(lm.angle_diff(350.0, x) >= -0.01 and lm.angle_diff(x, 10.0) >= -0.01 for x in hs), hs)
+        self.assertAlmostEqual(lm.angle_diff(hs[-1], 10.0), 0.0, delta=0.5)
+        # skok (prvni poloha po prepoctu daleko): bez animace
+        far = r.point_at(2000)
+        mo.on_fix(20.0, {"lat": far[0], "lon": far[1], "accuracy": 5, "speed": 0.0}, far[2])
+        p = mo.frame(20.0)
+        self.assertLess(lm.distance_m(p[0], p[1], far[0], far[1]), 0.01)
+        # rychlost bez udaje telefonu: z poslednich poloh (a sum v ramci presnosti neni pohyb)
+        mo4 = lm.NavMotion()
+        mo4.on_fix(0.0, offset_fix(r, 100, 0, accuracy=5), None)
+        mo4.on_fix(1.0, offset_fix(r, 112, 0, accuracy=5), None)
+        self.assertAlmostEqual(mo4.speed, 12.0, delta=0.5)
+        mo4.on_fix(2.0, offset_fix(r, 113, 0, accuracy=30), None)
+        self.assertEqual(mo4.speed, 0.0)
+
+    def test_route_bearing_param(self):
+        clean_state()
+        a, b = {"lat": 50.0875, "lon": 14.4208}, {"lat": 50.0895, "lon": 14.3995}
+        lm.route(a, b, "car", bearing=271.6)
+        self.assertEqual(SERVER.last_q("/routed-car/")["bearings"], "272,60;")
+        n = SERVER.count("/routed-car/")
+        lm.route(a, b, "car")                                       # bez smeru: jiny dotaz
+        self.assertEqual(SERVER.count("/routed-car/"), n + 1)
+        self.assertNotIn("bearings", SERVER.last_q("/routed-car/"))
+
     def test_config_sidebar_and_nav_prefs(self):
         clean_state()
         cfg = lm.load_config()
@@ -1439,6 +1659,334 @@ class TestNavigation(unittest.TestCase):
         lm.save_config(dict(cfg, sidebar_width=420, nav_heading_up=False, nav_voice=True))
         cfg = lm.load_config()
         self.assertEqual((cfg["sidebar_width"], cfg["nav_heading_up"], cfg["nav_voice"]), (420, False, True))
+
+
+class TestSuggest(unittest.TestCase):
+    """Naseptavani pri psani: Photon (falesny server), mistni zdroje, odklad, ruseni, razeni."""
+
+    def setUp(self):
+        clean_state()
+        self.calls = []
+        self.got = threading.Event()
+
+    def cb(self, gen, query, res, err):
+        self.calls.append((gen, query, res, err))
+        self.got.set()
+
+    def suggester(self, delay=0.15, cfg=None, lang="cs"):
+        sg = lm.Suggester(self.cb, cfg, lang, delay=delay)
+        self.addCleanup(sg.stop)
+        return sg
+
+    def test_fold_and_spans(self):
+        self.assertEqual(lm.fold("Můstek, Žluťoučký KŮŇ"), "mustek, zlutoucky kun")
+        self.assertEqual(len(lm.fold("Straße Łódź")), len("Straße Łódź"))
+        self.assertEqual(lm.match_spans("Karlovo náměstí", "karlovo nam"), [(0, 7), (8, 11)])
+        self.assertEqual(lm.match_spans("Václavské náměstí", "NAMESTI"), [(10, 17)])
+        self.assertEqual(lm.match_spans("Karlovo náměstí", "ovo"), [])        # jen zacatky slov
+        self.assertEqual(lm.match_score({"name": "Karlovo náměstí"}, "karlovo nam"), 0)
+        self.assertEqual(lm.match_score({"name": "Karlovo náměstí"}, "namesti karl"), 1)
+        self.assertEqual(lm.match_score({"name": "Apetit", "address": "Vodičkova 30, Praha"}, "vodickova 30"), 2)
+        self.assertIsNone(lm.match_score({"name": "Apetit", "address": "Praha"}, "vodickova"))
+
+    def test_parse_photon(self):
+        res = lm.parse_photon(fixture("photon-karlovo.json"))
+        # 7 prvku: namesti jako plocha + 3 useky ulice stejneho jmena -> jedno; Trebic dvakrat -> jednou
+        self.assertEqual([(p["name"], p["kind"]) for p in res],
+                         [("Karlovo náměstí", "street"), ("SÚZ ČVUT - Výdejna Karlovo nám.", "poi"),
+                          ("Karlovo nám.", "street")])
+        sq = res[0]
+        self.assertAlmostEqual(sq["lat"], 50.0757441)
+        self.assertAlmostEqual(sq["lon"], 14.4199101)
+        self.assertEqual(sq["address"], "obvod Praha 2, Praha, Česko")
+        self.assertEqual(sq["osm"], "relation/2052491")
+        s, n, w, e = sq["bbox"]
+        self.assertTrue(s < n and w < e)
+        self.assertEqual(res[1]["address"], "Resslova, Praha, Česko")
+        house = lm.parse_photon(fixture("photon-vodickova-30.json"))
+        self.assertEqual(house[2]["name"], "Vodičkova 2141/30")
+        self.assertEqual(house[2]["kind"], "address")
+        self.assertEqual(house[0]["address"], "Vodičkova 30, Praha, Česko")
+        stops = lm.parse_photon(fixture("photon-mustek.json"))
+        self.assertEqual([(p["name"], p["kind"]) for p in stops], [("Můstek", "stop"), ("Můstek", "poi")])
+        self.assertTrue(lm.is_transit_place(stops[0]))                      # misto nabidne Odjezdy
+        self.assertEqual(lm.parse_photon({"features": [{"geometry": {"coordinates": ["x"]}}, {}, 3]}), [])
+        with self.assertRaises(lm.MapsError):
+            lm.parse_photon([])
+
+    def test_params(self):
+        self.assertEqual(lm.photon_params("  karlovo   nam ", "cs", (50.08123, 14.4199)),
+                         {"q": "karlovo nam", "limit": 7, "lang": "default", "lat": "50.08", "lon": "14.42"})
+        self.assertEqual(lm.photon_params("x", "de")["lang"], "de")
+        self.assertNotIn("lat", lm.photon_params("x", "en"))
+
+    def test_local_ranking(self):
+        items = [
+            {"name": "Náměstí Míru", "lat": 50.0755, "lon": 14.4378, "source": "stop"},
+            {"name": "Karlovo náměstí", "lat": 50.0757, "lon": 14.4199, "source": "recent"},
+            {"name": "Domov", "address": "Náměstí Republiky 1, Praha", "lat": 50.088, "lon": 14.428,
+             "source": "favorite"},
+            {"name": "Staroměstské náměstí", "lat": 50.0875, "lon": 14.4208, "source": "recent"},
+            {"name": "Karlovo náměstí", "lat": 50.0757, "lon": 14.4199, "source": "stop"},   # stejne misto
+            {"name": "broken", "lat": "x", "lon": 1},
+        ]
+        center = (50.0757, 14.4199)
+        res = lm.suggest_local("namesti", items, center)
+        self.assertEqual([p["name"] for p in res][:2], ["Domov", "Karlovo náměstí"])   # oblibene, nedavne
+        self.assertEqual([p["name"] for p in res],
+                         ["Domov", "Karlovo náměstí", "Staroměstské náměstí", "Náměstí Míru"])
+        self.assertEqual([p["name"] for p in lm.suggest_local("nam mir", items, center)], ["Náměstí Míru"])
+        self.assertEqual(lm.suggest_local("n", items, center), [])                  # min. 2 znaky
+        self.assertEqual(lm.suggest_local("esti", items, center), [])               # jen zacatky slov
+        self.assertEqual(len(lm.suggest_local("namesti", items, center, limit=2)), 2)
+
+    def test_merge(self):
+        remote = lm.parse_photon(fixture("photon-vodickova-30.json"))
+        local = [{"name": "Apetit", "lat": 50.0807439, "lon": 14.4247841, "source": "favorite"}]
+        me = {"name": "My Location", "lat": 50.08, "lon": 14.42, "me": True}
+        res = lm.merge_suggestions("vodickova 30", local, remote, (50.0757, 14.4199), me=me)
+        self.assertEqual([p["name"] for p in res], ["My Location", "Apetit", "Vodičkova 2141/30", "Saint Tropez"])
+        self.assertEqual(res[0]["source"], "me")
+        self.assertEqual(res[1]["source"], "favorite")
+        self.assertEqual(res[2]["source"], "online")
+        self.assertTrue(500 < res[2]["distance"] < 700)
+        self.assertEqual(len(lm.merge_suggestions("x", local * 3, remote * 5)), 3)        # bez duplicit
+        self.assertEqual(len(lm.merge_suggestions("x", local, remote, limit=2)), 2)
+
+    def test_recent_and_config(self):
+        cfg = lm.load_config()
+        self.assertTrue(cfg["suggest_online"])
+        self.assertEqual(cfg["recent"], [])
+        for i in range(lm.RECENT_MAX + 3):
+            lm.add_recent(cfg, {"name": f"P{i}", "lat": 50 + i / 100, "lon": 14.0, "source": "online", "distance": 3})
+        lm.add_recent(cfg, {"name": "p5", "lat": 50.05, "lon": 14.0})             # stejne misto nahoru
+        lm.add_recent(cfg, {"name": "My Location", "lat": 1, "lon": 1, "me": True})
+        self.assertEqual(len(cfg["recent"]), lm.RECENT_MAX)
+        self.assertEqual(cfg["recent"][0], {"name": "p5", "lat": 50.05, "lon": 14.0})
+        self.assertEqual(sum(1 for r in cfg["recent"] if lm.fold(r["name"]) == "p5"), 1)
+        self.assertNotIn("distance", cfg["recent"][1])
+        cfg["suggest_online"] = False
+        cfg["suggest_url"] = "https://photon.example/api"
+        cfg["recent"].append({"name": "bad"})
+        lm.save_config(cfg)
+        cfg = lm.load_config()
+        self.assertFalse(cfg["suggest_online"])
+        self.assertEqual(cfg["suggest_url"], "https://photon.example/api")
+        self.assertEqual(len(cfg["recent"]), lm.RECENT_MAX)
+        lm.save_config(dict(cfg, suggest_url="file:///etc/passwd", suggest_online="no"))
+        cfg = lm.load_config()
+        self.assertNotIn("suggest_url", cfg)
+        self.assertTrue(cfg["suggest_online"])
+
+    def test_debounce_only_last_query(self):
+        sg = self.suggester(delay=0.2)
+        for text in ("ka", "kar", "karl", "karlo", "karlovo"):
+            sg.request(text, (50.08, 14.42))
+            time.sleep(0.03)
+        self.assertTrue(self.got.wait(5))
+        time.sleep(0.4)
+        self.assertEqual(SERVER.count("/photon"), 1)
+        self.assertEqual(len(self.calls), 1)
+        gen, query, res, err = self.calls[0]
+        self.assertEqual((gen, query, err), (sg.gen, "karlovo", None))
+        self.assertEqual(res[0]["name"], "Karlovo náměstí")
+        q = SERVER.last_q("/photon")
+        self.assertEqual((q["q"], q["limit"], q["lang"], q["lat"], q["lon"]),
+                         ("karlovo", "7", "default", "50.08", "14.42"))
+        self.assertTrue(SERVER.headers[-1]["User-Agent"].startswith("LuxOS-Maps/1.0"))
+        # stejny dotaz ze stejneho okoli: z mezipameti, bez dalsiho pozadavku
+        self.got.clear()
+        sg.request("karlovo", (50.081, 14.421))
+        self.assertTrue(self.got.wait(5))
+        self.assertEqual(SERVER.count("/photon"), 1)
+
+    def test_cancel_before_send(self):
+        sg = self.suggester(delay=0.2)
+        sg.request("karlovo")
+        time.sleep(0.05)
+        sg.cancel()
+        time.sleep(0.5)
+        self.assertEqual(SERVER.count("/photon"), 0)
+        self.assertEqual(self.calls, [])
+
+    def test_cancel_running_request(self):
+        SERVER.delay = 1.0
+        sg = self.suggester(delay=0.05)
+        sg.request("karlovo")
+        deadline = time.time() + 5
+        while SERVER.count("/photon") < 1 and time.time() < deadline:
+            time.sleep(0.01)
+        t0 = time.monotonic()
+        sg.request("mustek")                     # novy text: rozbehnuty pozadavek se prerusi
+        self.assertTrue(self.got.wait(5))
+        self.assertLess(time.monotonic() - t0, 1.9)  # neceka na dokonceni stareho dotazu (1 s) + novy (1 s)
+        time.sleep(1.2)
+        self.assertEqual([c[1] for c in self.calls], ["mustek"])         # stary vysledek se nikdy neohlasi
+        self.assertEqual(self.calls[0][2][0]["kind"], "stop")
+        self.assertEqual(SERVER.count("/photon"), 2)
+
+    def test_offline_then_backoff(self):
+        import socket
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()                                # nikdo neposloucha
+        old = os.environ["LUXOS_MAPS_SUGGEST"]
+        os.environ["LUXOS_MAPS_SUGGEST"] = f"http://127.0.0.1:{port}/api/"
+        self.addCleanup(os.environ.__setitem__, "LUXOS_MAPS_SUGGEST", old)
+        sg = self.suggester(delay=0.01)
+        sg.request("karlovo")
+        self.assertTrue(self.got.wait(5))
+        self.assertEqual(self.calls[0][2], [])
+        self.assertTrue(self.calls[0][3])
+        self.assertEqual(sg.sent, 1)
+        self.got.clear()
+        sg.request("mustek")                     # 30 s pauza: bez dalsiho pokusu, hned "offline"
+        self.assertTrue(self.got.wait(5))
+        self.assertEqual(self.calls[1][3], "offline")
+        self.assertEqual(sg.sent, 1)
+
+    def providers_env(self, *urls):
+        old = os.environ.get("LUXOS_MAPS_SUGGEST_PROVIDERS")
+        os.environ["LUXOS_MAPS_SUGGEST_PROVIDERS"] = " ".join(urls)
+
+        def restore():
+            if old is None:
+                os.environ.pop("LUXOS_MAPS_SUGGEST_PROVIDERS", None)
+            else:
+                os.environ["LUXOS_MAPS_SUGGEST_PROVIDERS"] = old
+        self.addCleanup(restore)
+
+    def two_providers(self):
+        self.providers_env(SERVER.base + "/geocode/api", SERVER.base + "/photon/api/")
+
+    def test_providers_config(self):
+        old = os.environ.pop("LUXOS_MAPS_SUGGEST")
+        self.addCleanup(os.environ.__setitem__, "LUXOS_MAPS_SUGGEST", old)
+        self.assertEqual(lm.Suggester(self.cb).providers(), [lm.GEOCODER_URL, lm.PHOTON_URL])
+        self.assertEqual(lm.Suggester(self.cb, {"suggest_url": "https://p.example/api"}).providers(),
+                         ["https://p.example/api"])                    # vlastni Photon: jen on
+        cfg = lm.load_config()
+        lm.save_config(dict(cfg, suggest_providers=["https://a.example/geocode/api", "file:///x", 3,
+                                                    "https://b.example/api"]))
+        cfg = lm.load_config()
+        self.assertEqual(cfg["suggest_providers"], ["https://a.example/geocode/api", "https://b.example/api"])
+        self.assertEqual(lm.Suggester(self.cb, cfg).providers(), cfg["suggest_providers"])
+        lm.save_config(dict(cfg, suggest_providers="https://x.example/api"))
+        self.assertNotIn("suggest_providers", lm.load_config())
+        self.assertTrue(lm.is_luxos_geocoder(lm.GEOCODER_URL))
+        self.assertFalse(lm.is_luxos_geocoder(lm.PHOTON_URL))
+        self.assertTrue(lm.in_coverage((50.08, 14.42)) and lm.in_coverage((48.15, 17.11)))     # Praha, Bratislava
+        self.assertFalse(lm.in_coverage((52.52, 13.40)) or lm.in_coverage((48.21, 16.37)))   # Berlin, Viden
+        self.assertEqual(lm.SUGGEST_DELAY, 0.15)
+
+    def test_primary_geocoder(self):
+        self.two_providers()
+        sg = self.suggester(delay=0.01, lang="cs")
+        sg.request("karlovo", (50.08, 14.42))
+        self.assertTrue(self.got.wait(5))
+        time.sleep(0.3)
+        self.assertEqual(len(self.calls), 1)
+        _gen, _q, res, err = self.calls[0]
+        self.assertIsNone(err)
+        self.assertEqual(res[0]["name"], "Karlovo náměstí")
+        self.assertEqual({p["provider"] for p in res}, {"luxos"})
+        self.assertEqual((SERVER.count("/geocode/api"), SERVER.count("/photon")), (1, 0))
+        q = SERVER.last_q("/geocode/api")
+        self.assertEqual((q["q"], q["lang"], q["lat"], q["lon"], q["limit"]), ("karlovo", "cs", "50.08", "14.42", "7"))
+
+    def test_fallback_when_primary_slow(self):
+        self.two_providers()
+        SERVER.geocode = "slow"
+        sg = self.suggester(delay=0.01)
+        t0 = time.monotonic()
+        sg.request("karlovo", (50.08, 14.42))
+        self.assertTrue(self.got.wait(5))
+        self.assertLess(time.monotonic() - t0, 1.9)                # 1,2 s na geocoder, pak hned Photon
+        res = self.calls[0][2]
+        self.assertEqual((res[0]["name"], res[0]["provider"]), ("Karlovo náměstí", "photon"))
+        self.assertEqual(SERVER.last_q("/photon")["lang"], "default")
+        self.assertGreater(sg.backoff[SERVER.base + "/geocode/api"], time.monotonic() + 20)
+        # dalsi dotaz behem pauzy: rovnou Photon
+        self.got.clear()
+        sg.request("mustek", (50.08, 14.42))
+        self.assertTrue(self.got.wait(5))
+        self.assertEqual(SERVER.count("/geocode/api"), 1)
+        self.assertEqual(SERVER.count("/photon"), 2)
+        deadline = time.time() + 5            # pomaly geocoder dobehne (dalsi testy pocitaji soubezne pozadavky)
+        while SERVER.active and time.time() < deadline:
+            time.sleep(0.05)
+
+    def test_fallback_when_primary_fails_or_empty(self):
+        self.two_providers()
+        for mode in ("fail", "empty"):
+            SERVER.reset()
+            SERVER.geocode = mode
+            self.calls.clear()
+            self.got.clear()
+            sg = self.suggester(delay=0.01)
+            sg.request("karlovo", (50.08, 14.42))
+            self.assertTrue(self.got.wait(5))
+            time.sleep(0.2)
+            self.assertEqual(len(self.calls), 1, mode)
+            _gen, _q, res, err = self.calls[0]
+            self.assertIsNone(err, mode)
+            self.assertEqual((res[0]["name"], res[0]["provider"]), ("Karlovo náměstí", "photon"), mode)
+            self.assertEqual((SERVER.count("/geocode/api"), SERVER.count("/photon")), (1, 1), mode)
+
+    def test_few_results_merged_with_photon(self):
+        self.two_providers()
+        SERVER.geocode = "one"
+        sg = self.suggester(delay=0.01)
+        sg.request("karlovo", (50.08, 14.42))
+        deadline = time.time() + 5
+        while len(self.calls) < 2 and time.time() < deadline:
+            time.sleep(0.02)
+        self.assertEqual(len(self.calls), 2)                   # nejdriv rychly vysledek, pak doplneny
+        first, second = self.calls[0][2], self.calls[1][2]
+        self.assertEqual(self.calls[0][0], self.calls[1][0])
+        self.assertEqual([(p["name"], p["provider"]) for p in first], [("Karlovo náměstí", "luxos")])
+        self.assertEqual(second[0], first[0])                  # co uz je videt, zustane nahore
+        self.assertEqual([p["name"] for p in second[1:]], ["SÚZ ČVUT - Výdejna Karlovo nám.", "Karlovo nám."])
+        self.assertEqual({p["provider"] for p in second[1:]}, {"photon"})
+
+    def test_outside_coverage_photon_only(self):
+        self.two_providers()
+        sg = self.suggester(delay=0.01)
+        sg.request("karlovo", (48.21, 16.37))                  # Viden
+        self.assertTrue(self.got.wait(5))
+        self.assertEqual((SERVER.count("/geocode/api"), SERVER.count("/photon")), (0, 1))
+        self.assertEqual(self.calls[0][2][0]["provider"], "photon")
+
+    def test_keepalive_and_stale_connection(self):
+        self.providers_env(SERVER.base + "/geocode/api")
+        sg = self.suggester(delay=0.01)
+        for i, text in enumerate(("karlovo", "mustek", "vodickova")):
+            self.got.clear()
+            sg.request(text, (50.08, 14.42))
+            self.assertTrue(self.got.wait(5))
+            self.assertIsNone(self.calls[-1][3])
+        self.assertEqual(len(set(SERVER.ports)), 1)          # tri dotazy jednim spojenim (bez noveho TLS)
+        self.assertEqual(sg.sent, 3)
+        SERVER.drop_idle = True                               # server zavre necinne spojeni
+        for text in ("karlovo nam", "mustek x"):
+            self.got.clear()
+            sg.request(text, (50.08, 14.42))
+            self.assertTrue(self.got.wait(5))
+            self.assertIsNone(self.calls[-1][3], text)        # nove spojeni bez chyby a bez pauzy
+        self.assertEqual(sg.backoff, {})
+        self.assertEqual(sg.sent, 5)
+        self.assertEqual(len(set(SERVER.ports)), 2)          # stare spojeni jeste jednou, pak nove
+        sg.stop()
+        self.assertEqual(sg.conns, {})
+
+    def test_busy_backoff(self):
+        SERVER.fail = True                        # 503
+        sg = self.suggester(delay=0.01)
+        sg.request("karlovo")
+        self.assertTrue(self.got.wait(5))
+        self.assertIn("503", self.calls[0][3])
+        self.assertGreater(sg.backoff_until, time.monotonic() + 20)
 
 
 class TestPackaging(unittest.TestCase):
@@ -1637,6 +2185,112 @@ class TestWindow(unittest.TestCase):
         self.assertEqual(lm.load_config()["mode"], "walk")
         win.close_directions()
         self.assertIsNone(win.map.route)
+
+    def key(self, win, keyval):
+        """Stisk klavesy pres okno (jako skutecna klavesnice: okno -> pole s fokusem)."""
+        ev = self.Gdk.Event.new(self.Gdk.EventType.KEY_PRESS)
+        ev.keyval = keyval
+        ev.state = 0
+        ev.window = win.get_window()
+        ev.set_device(self.Gdk.Display.get_default().get_default_seat().get_keyboard())
+        return win.emit("key-press-event", ev)
+
+    def type_text(self, entry, text):
+        for i in range(1, len(text) + 1):          # rychle psani: pod 150 ms mezi znaky
+            entry.set_text(text[:i])
+            entry.set_position(-1)
+            self.settle(0.03)
+
+    def test_suggestions_search_and_route(self):
+        fav = {"name": "Karlín", "lat": 50.0925, "lon": 14.4517, "address": "Praha 8"}
+        win = self.window((50.08, 14.42, 15), favorites=[fav], location_consent=True)
+        Gdk = self.Gdk
+        sb = win.suggest["search"]
+        win.search_entry.grab_focus()
+        self.type_text(win.search_entry, "karl")
+        self.assertTrue(sb.visible())                                   # oblibene hned, bez site
+        self.assertEqual(sb.list.get_row_at_index(0).place["name"], "Karlín")
+        self.assertTrue(self.pump(lambda: sb.remote))
+        self.settle(0.4)
+        self.assertEqual(SERVER.count("/photon"), 1)                    # jen posledni text po 150 ms
+        self.assertEqual(SERVER.last_q("/photon")["q"], "karl")
+        self.assertEqual(SERVER.last_q("/photon")["lat"], "50.08")
+        names = [r.place["name"] for r in sb.list.get_children()]
+        self.assertEqual(names, ["Karlín", "Karlovo náměstí", "SÚZ ČVUT - Výdejna Karlovo nám.", "Karlovo nám."])
+        row1 = self.find_texts(sb.list.get_row_at_index(1))
+        self.assertIn("obvod Praha 2, Praha, Česko", row1)
+        self.assertTrue(any(t.endswith(" m") for t in row1))           # vzdalenost od stredu mapy
+        self.assertIn("Photon", sb.footer.get_text())
+        self.assertTrue(self.pump(self.tiles_loaded(win)))
+        self.shot(win, "maps-suggest-search.png")
+        # sipky + Enter: vybere Karlovo namesti bez dalsiho hledani v Nominatim
+        self.assertTrue(self.key(win, Gdk.KEY_Down))
+        self.assertTrue(self.key(win, Gdk.KEY_Down))
+        self.assertEqual(sb.list.get_selected_row().get_index(), 1)
+        self.assertTrue(self.key(win, Gdk.KEY_Up))
+        self.assertTrue(self.key(win, Gdk.KEY_Down))
+        self.assertTrue(self.key(win, Gdk.KEY_Return))
+        self.assertFalse(sb.visible())
+        self.assertEqual(win.stack.get_visible_child_name(), "place")
+        self.assertEqual(win.pl_name.get_text(), "Karlovo náměstí")
+        self.assertEqual(win.search_entry.get_text(), "Karlovo náměstí")
+        self.settle(0.4)
+        self.assertFalse(sb.visible())                                  # vyber nabidku znovu neotevre
+        self.assertEqual(SERVER.count("/search"), 0)
+        self.assertEqual(SERVER.count("/photon"), 1)
+        self.assertEqual(lm.load_config()["recent"][0]["name"], "Karlovo náměstí")
+        # trasa: Moje poloha prvni, pak zastavka z Photonu; vyber prepocita trasu
+        win.directions_to(win.place)
+        fb = win.suggest["from"]
+        win.from_entry.grab_focus()
+        self.type_text(win.from_entry, "mustek")
+        self.assertTrue(self.pump(lambda: fb.visible() and fb.remote))
+        rows = fb.list.get_children()
+        self.assertTrue(rows[0].place.get("me"))
+        self.assertEqual(self.find_texts(rows[0])[0], self.app._("My Location"))
+        self.assertEqual([(r.place["name"], self.app.suggestion_kind(r.place)) for r in rows[1:]],
+                         [("Můstek", "stop"), ("Můstek", "poi")])
+        self.key(win, Gdk.KEY_Down)
+        self.key(win, Gdk.KEY_Down)
+        self.shot(win, "maps-suggest-route.png")
+        self.assertTrue(self.key(win, Gdk.KEY_Return))
+        self.assertFalse(fb.visible())
+        self.assertEqual(win.from_entry.get_text(), "Můstek")
+        self.assertTrue(lm.is_transit_place(win.route_from))
+        self.assertTrue(self.pump(lambda: win.map.route is not None and len(win.steps_list.get_children()) > 3))
+        self.assertEqual(SERVER.count("/routed-car/"), 1)
+        self.assertTrue(any(p.startswith("/routed-car/route/v1/driving/14.423345,50.083413;")
+                            for p, _q in SERVER.requests))                  # souradnice primo z Photonu
+        self.assertTrue(self.pump(lambda: win.map.anim is None))
+        self.assertTrue(self.pump(self.tiles_loaded(win)))
+        self.shot(win, "maps-suggest-route-done.png")
+        # Esc zavre nabidku, text zustane; klik mysi na radek (nedavne misto je mezi navrhy)
+        tb = win.suggest["to"]
+        win.to_entry.grab_focus()
+        self.type_text(win.to_entry, "karlov")
+        self.assertTrue(self.pump(lambda: tb.visible() and tb.remote))
+        self.assertEqual(tb.list.get_row_at_index(1).place["source"], "recent")
+        self.assertTrue(self.key(win, Gdk.KEY_Escape))
+        self.assertFalse(tb.visible())
+        self.assertEqual(win.to_entry.get_text(), "karlov")
+        self.type_text(win.to_entry, "karlovo")
+        self.assertTrue(self.pump(lambda: tb.visible()))
+        tb.list.emit("row-activated", tb.list.get_row_at_index(1))
+        self.assertFalse(tb.visible())
+        self.assertEqual(win.to_entry.get_text(), "Karlovo náměstí")
+        self.assertEqual(win.route_to["name"], "Karlovo náměstí")
+        self.assertTrue(self.pump(lambda: win.map.route is not None))      # stejna trasa: z pameti
+        # bez naseptavani online: jen mistni zdroje, zadny pozadavek na Photon
+        win.suggest_item.set_active(False)
+        self.assertFalse(lm.load_config()["suggest_online"])
+        n = SERVER.count("/photon")
+        win.search_entry.grab_focus()
+        win.search_entry.set_text("")
+        self.type_text(win.search_entry, "karl")
+        self.settle(0.5)
+        self.assertEqual(SERVER.count("/photon"), n)
+        self.assertEqual([r.place["name"] for r in sb.list.get_children()], ["Karlín", "Karlovo náměstí"])
+        self.assertFalse(sb.footer.get_visible())
 
     def test_geo_uri_dark_offline(self):
         win = self.window((20, 0, 1.6))
@@ -1901,6 +2555,89 @@ class TestWindow(unittest.TestCase):
         self.assertFalse(win.tracking)
         self.assertIsNone(win.phone_sub)
 
+    def overflow(self, page):
+        """Viditelne widgety stranky panelu, ktere presahuji jeji sirku (vodorovne preteceni)."""
+        width = page.get_allocated_width()
+        bad = []
+
+        def walk(w):
+            if not w.get_visible() or not w.get_mapped():
+                return
+            pos = w.translate_coordinates(page, 0, 0)
+            if pos and (pos[0] < -1 or pos[0] + w.get_allocated_width() > width + 1):
+                bad.append((type(w).__name__, pos[0], w.get_allocated_width(),
+                            w.get_text() if isinstance(w, self.Gtk.Label) else ""))
+            if isinstance(w, self.Gtk.Container):
+                for c in w.get_children():
+                    walk(c)
+        walk(page)
+        return bad
+
+    def test_long_connection_fits_sidebar(self):
+        """Dlouhe spojeni (Ex1 (IC 547) > M1 (Os 3751) > tramvaj, 7 useku): odznaky se zalamuji, nic nepretece
+        panel 280-560 px; stejne odjezdy a vysledky hledani."""
+        win = self.window((50.1, 15.1, 9), mode="transit")
+        win.directions_to({"name": "Fakultní nemocnice Hradec Králové", "lat": 50.1985, "lon": 15.802})
+        win.set_endpoint("from", {"name": "Praha hlavní nádraží", "lat": 50.0835, "lon": 14.434})
+        self.assertTrue(self.pump(lambda: len(win.itin_list.get_children()) == 2))
+        self.assertTrue(self.pump(lambda: len(win.legs_list.get_children()) == 7))
+        row0 = win.itin_list.get_row_at_index(0)
+        strip = [w for w in self.descendants(row0) if isinstance(w, self.app.BadgeStrip)]
+        self.assertEqual(len(strip), 1)
+        strip = strip[0]
+        self.assertEqual([c.text for c in strip.chips if not c.walk], ["Ex1 (IC 547)", "M1 (Os 3751)", "5"])
+        self.assertTrue(all(c.width <= self.app.BADGE_MAX for c in strip.chips))
+        badges = [w for w in self.descendants(win.legs_list) if isinstance(w, self.app.LineBadge)]
+        self.assertEqual(len(badges), 7)
+        self.assertTrue(all(b.get_size_request()[0] <= self.app.LEG_BADGE_MAX for b in badges))
+        self.assertEqual(badges[1].get_tooltip_text(), "Ex1 (IC 547)")         # zkraceny, cely v tipu
+        page = win.stack.get_child_by_name("directions")
+        lines = []
+        for width in (lm.SIDEBAR_MIN, 360, lm.SIDEBAR_MAX):
+            win.paned.set_position(width)
+            self.settle(0.4)
+            self.assertEqual(win.stack.get_allocated_width(), width)
+            # nejmensi sirka obsahu panelu (vsechny stranky Gtk.Stack) se vejde do nejuzsiho panelu
+            self.assertLessEqual(win.stack.get_preferred_width()[0], lm.SIDEBAR_MIN)
+            self.assertEqual(self.overflow(page), [], width)
+            # 7 odznaku: na 280 px na vic radku, v sirsim panelu na mene radku
+            rows = {y for _x, y, _c in strip.place(strip.get_allocated_width())}
+            lines.append(len(rows))
+            self.assertEqual(strip.get_allocated_height(), max(rows) + self.app.BadgeChip.H)
+            self.assertTrue(self.pump(lambda: win.map.anim is None))
+            self.shot(win, "maps-long-connection-%d.png" % width)
+            if width == lm.SIDEBAR_MIN:              # podrobnosti spojeni (posunuto dolu)
+                adj = page.get_vadjustment()
+                adj.set_value(adj.get_upper())
+                self.shot(win, "maps-long-connection-%d-legs.png" % width)
+                adj.set_value(0)
+        self.assertGreater(lines[0], 2)
+        self.assertEqual(lines, sorted(lines, reverse=True))
+        self.assertLess(lines[-1], lines[0])
+        # odjezdy a vysledky hledani v nejuzsim panelu
+        win.paned.set_position(lm.SIDEBAR_MIN)
+        win.show_departures({"name": "Karlovo náměstí", "lat": 50.0759, "lon": 14.419612})
+        self.assertTrue(self.pump(lambda: len(win.dep_list.get_children()) == 20))
+        self.settle(0.4)
+        self.assertLessEqual(win.stack.get_preferred_width()[0], lm.SIDEBAR_MIN)
+        self.assertEqual(self.overflow(win.stack.get_child_by_name("departures")), [])
+        self.shot(win, "maps-departures-280.png")
+        win.departures_back()
+        win.search_entry.set_text("náměstí Praha")
+        win.search_entry.emit("activate")
+        self.assertTrue(self.pump(lambda: len(win.res_list.get_children()) == 3))
+        self.settle(0.4)
+        self.assertLessEqual(win.stack.get_preferred_width()[0], lm.SIDEBAR_MIN)
+        self.assertEqual(self.overflow(win.stack.get_child_by_name("results")), [])
+        self.shot(win, "maps-results-280.png")
+
+    def descendants(self, w):
+        out = [w]
+        if isinstance(w, self.Gtk.Container):
+            for c in w.get_children():
+                out += self.descendants(c)
+        return out
+
     def test_sidebar_resize_persisted(self):
         win = self.window((50.0875, 14.4208, 14))
         self.assertTrue(self.pump(lambda: win.paned.get_position() == self.app.SIDEBAR_DEFAULT))
@@ -2013,18 +2750,36 @@ class TestWindow(unittest.TestCase):
         self.assertIs(win.steps_list.get_selected_row(), win.steps_list.get_row_at_index(2))
         self.assertIn(self.app._("Arrival %s") % time.strftime("%H:%M", time.localtime(st["eta"])),
                       win.nav_more.get_text())
-        # mapa po smeru jizdy, poloha ve spodni casti, sipka misto bodu
-        self.assertAlmostEqual(win.map.rotation, -math.radians(st["heading"]), places=6)
+        # mapa po smeru jizdy, poloha ve spodni casti, sipka misto bodu; po animaci (dopocet nejvys 1,5 s)
+        # sipka stoji na trase kousek pred posledni polohou, otoceni dobehlo ke smeru trasy
+        self.assertTrue(self.pump(lambda: win.nav_anim_id is None, 4))
         self.assertIsNotNone(win.map.nav_heading)
-        x, y = win.map.latlon_to_screen(win.nav_fix["lat"], win.nav_fix["lon"])
+        self.assertAlmostEqual(win.map.rotation, -math.radians(win.map.nav_heading), places=6)
+        self.assertLess(abs(lm.angle_diff(win.map.nav_heading, st["heading"])), 30)
+        me = win.map.me
+        self.assertLess(lm.distance_m(me["lat"], me["lon"], win.nav_fix["lat"], win.nav_fix["lon"]),
+                        11.0 * lm.NAV_EXTRAPOLATE_S + 1)
+        self.assertLess(route.project(me["lat"], me["lon"])[2], 1.0)            # prichycena k trase
+        x, y = win.map.latlon_to_screen(me["lat"], me["lon"])
         self.assertAlmostEqual(x, win.map.get_allocated_width() / 2, delta=1)
         self.assertGreater(y, win.map.get_allocated_height() * 0.6)
         lat, lon = win.map.screen_to_latlon(x, y)                   # prevody s otocenim jsou inverzni
-        self.assertAlmostEqual(lat, win.nav_fix["lat"], places=7)
-        self.assertAlmostEqual(lon, win.nav_fix["lon"], places=7)
+        self.assertAlmostEqual(lat, me["lat"], places=7)
+        self.assertAlmostEqual(lon, me["lon"], places=7)
         self.assertEqual(win.map.zoom, self.app.NAV_ZOOM["car"])
         self.assertTrue(self.pump(self.tiles_loaded(win)))
         self.shot(win, "maps-nav-heading-up.png")
+        # mezi polohami se sipka i mapa posouvaji plynule (snimky), po dopoctu animace stoji (zadna prace)
+        seen = set()
+        fake.emit(self.phone(track[11]))
+        end = time.time() + 0.8
+        while time.time() < end:
+            while self.Gtk.events_pending():
+                self.Gtk.main_iteration_do(False)
+            seen.add((round(win.map.me["lat"], 7), round(win.map.me["lon"], 7), round(win.map.mx, 9)))
+            time.sleep(0.005)
+        self.assertGreater(len(seen), 6)
+        self.assertTrue(self.pump(lambda: win.nav_anim_id is None, 4))
         # nejvys 5 zpracovani za sekundu, i kdyz telefon posle polohy rychleji
         n0 = len(calls)
         for fix in track[11:21]:
@@ -2041,7 +2796,7 @@ class TestWindow(unittest.TestCase):
         self.assertTrue(self.pump(self.tiles_loaded(win)))
         self.shot(win, "maps-nav-north-up.png")
         win.nav_compass.clicked()
-        # mimo trasu: 3 polohy > 50 m -> prepocet trasy z aktualni polohy (jeden pozadavek)
+        # mimo trasu: 3 polohy > 50 m (aspon 4 s) -> prepocet trasy z aktualni polohy (jeden pozadavek)
         routed = SERVER.count("/routed-car/")
         off = []
         for i in range(5):
@@ -2049,15 +2804,16 @@ class TestWindow(unittest.TestCase):
             a = math.radians(head - 90)
             off.append({"lat": lat + 160 * math.cos(a) / 111195.0,
                         "lon": lon + 160 * math.sin(a) / (111195.0 * math.cos(math.radians(lat))), "accuracy": 6.0})
-        for fix in off:
+        for fix in off:                      # po 1 s (mimo trasu az po 3 polohach a aspon 4 s)
             fake.emit(self.phone(fix))
-            self.settle(0.25)
+            self.settle(1.0)
         self.assertTrue(self.pump(lambda: SERVER.count("/routed-car/") == routed + 1))
         self.assertTrue(self.pump(lambda: not win.nav_status.get_visible()))   # nova trasa prisla
         self.settle(0.5)
         self.assertEqual(SERVER.count("/routed-car/"), routed + 1)              # omezeno: 1 prepocet / 15 s
         last = [p for p, _q in SERVER.requests if p.startswith("/routed-car/")][-1]
-        self.assertTrue(last.endswith("%.6f,%.6f;14.399500,50.089500" % (off[2]["lon"], off[2]["lat"])), last)
+        self.assertTrue(any(last.endswith("%.6f,%.6f;14.399500,50.089500" % (f["lon"], f["lat"])) for f in off[3:]),
+                        last)
         # zpet na trasu a do cile
         for fix in track[90::12] + [track[-1]]:
             fake.emit(self.phone(fix))
@@ -2114,8 +2870,14 @@ class TestWindow(unittest.TestCase):
         self.assertTrue(self.pump(lambda: win.transit_res and win.nav_btn.get_visible()))
         win.nav_btn.clicked()
         self.assertIsNotNone(win.nav)
-        self.assertFalse(win.nav.reroute_enabled)
+        self.assertTrue(win.nav.reroute_enabled)                     # MHD se taky prepocita
         route = win.nav.route
+        self.assertEqual([lg["transit"] for lg in route.legs], [False, True, False])
+        dep = route.legs[1]["departure"]
+        # hodiny navigace podle jizdniho radu fixture (5 min pred odjezdem tramvaje)
+        clock = [dep - 300]
+        update = win.nav.update
+        win.nav.update = lambda fix, now=None: update(fix, clock[0])
         fake.emit(self.phone({"lat": route.points[0][0], "lon": route.points[0][1], "accuracy": 5.0}))
         self.assertTrue(self.pump(lambda: win.nav_fix is not None))
         # na ceste k zastavce: dalsi pokyn je nastup (vzdalenost k zastavce), potom vystup
@@ -2125,24 +2887,58 @@ class TestWindow(unittest.TestCase):
         board = route.steps[1]
         fake.emit(self.phone({"lat": board["lat"], "lon": board["lon"], "accuracy": 5.0}))
         self.settle(0.3)
+        clock[0] = dep + 60
         along = route.steps[1]["along"] + 40
         lat, lon, _h = route.point_at(along)
         fake.emit(self.phone({"lat": lat, "lon": lon, "accuracy": 5.0}))
         self.assertTrue(self.pump(lambda: win.nav_state["next"] == 2))
+        self.assertFalse(win.nav_state["missed"])                    # nastoupil: spoj nezmeskal
         self.assertTrue(win.nav_instr.get_text().startswith(self.app._("Get off at %s").split("%s")[0]))
         self.assertIs(win.legs_list.get_selected_row(), win.legs_list.get_row_at_index(1))
         self.assertTrue(self.pump(self.tiles_loaded(win)))
         self.shot(win, "maps-nav-transit.png")
-        # mimo trasu: bez prepoctu (MHD), jen upozorneni
+        # mimo trasu (jina tramvaj, 330 m od linky): nove spojeni z aktualni polohy, odjezd ted
         plans = SERVER.count("/transitous/plan")
+        off = {"lat": lat + 0.003, "lon": lon + 0.003, "accuracy": 5.0, "speed": 8.0}
         for i in range(4):
-            fake.emit(self.phone({"lat": lat + 0.003, "lon": lon + 0.003, "accuracy": 5.0}))
+            clock[0] += 2
+            fake.emit(self.phone(off))
             self.settle(0.25)
-        self.assertTrue(self.pump(lambda: win.nav_status.get_text() == self.app._("You are off the route.")))
-        self.assertEqual(SERVER.count("/transitous/plan"), plans)
+        self.assertTrue(self.pump(lambda: SERVER.count("/transitous/plan") == plans + 1))
+        q = SERVER.last_q("/transitous/plan")
+        self.assertEqual(q["fromPlace"], "%.6f,%.6f" % (off["lat"], off["lon"]))
+        self.assertEqual(q["toPlace"], "50.090500,14.400500")
+        self.assertEqual(q["arriveBy"], "false")
+        self.assertNotIn("time", q)
+        self.assertTrue(self.pump(lambda: win.nav.route is not route))  # nove spojeni nahradilo stare
+        self.assertTrue(self.pump(lambda: not win.nav_status.get_visible()
+                                  or win.nav_status.get_text() == self.app._("Finding a new connection…")))
+        self.assertEqual(win.itin_idx, 0)
+        self.assertEqual(len(win.legs_list.get_children()), 3)
+        self.assertEqual(win.map.route["mode"], "transit")
+        # dalsi polohy mimo trasu: nejvys 1 plan za NAV_TRANSIT_REROUTE_GAP s
+        for i in range(4):
+            clock[0] += 2
+            fake.emit(self.phone(off))
+            self.settle(0.25)
+        self.assertEqual(SERVER.count("/transitous/plan"), plans + 1)
+        # zmeskany spoj: uzivatel stoji na zacatku, tramvaj odjela pred 2 min -> nove spojeni, "prijezd do"
+        # zustava (puvodni hledani "Arrive By 19:45")
+        win.transit_query = (lm.parse_user_time("19:45"), True)
+        route = win.nav.route
+        clock[0] = route.legs[1]["departure"] + lm.NAV_MISSED_S + 60
+        start = {"lat": route.points[0][0], "lon": route.points[0][1], "accuracy": 5.0}
+        for i in range(2):
+            clock[0] += 2
+            fake.emit(self.phone(start))
+            self.settle(0.25)
+        self.assertTrue(self.pump(lambda: SERVER.count("/transitous/plan") == plans + 2))
+        q = SERVER.last_q("/transitous/plan")
+        self.assertEqual(q["arriveBy"], "true")
+        self.assertIn("time", q)
+        self.assertEqual(q["fromPlace"], "%.6f,%.6f" % (start["lat"], start["lon"]))
         win.end_navigation()
         self.assertTrue(self.pump(lambda: not fake.inhibits))
-
 
 if __name__ == "__main__":
     unittest.main()

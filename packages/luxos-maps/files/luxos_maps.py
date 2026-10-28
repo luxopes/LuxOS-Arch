@@ -11,15 +11,21 @@ okoli (Overpass), nahled trasy (PNG), nastaveni.
   transit_plan(a, b)   spojeni MHD (Transitous/MOTIS, mezipamet 3 min, nejvys 1 pozadavek/s)
   timetable(lat, lon)  odjezdy/prijezdy ze zastavky v realnem case (Transitous, mezipamet 45 s)
   nearby(lat, lon, c)  mista v okoli podle kategorie (Overpass, mezipamet 10 min, max. 50 vysledku)
+  Suggester            naseptavani pri psani (geocoder LuxOS, zaloha Photon; odklad 150 ms, jen posledni
+                       dotaz, trvale spojeni HTTPS) + suggest_local()
   render_preview(p)    maly obrazek trasy PNG z dlazdic v mezipameti (jen dlazdice toho obrazku)
 
 Pravidla OSM (operations.osmfoundation.org/policies): vlastni User-Agent, mezipamet podle hlavicek
 (Cache-Control/Expires/ETag, podmineny pozadavek po vyprseni, bez hlavicek 7 dni), zadne
-prednacitani oblasti ani stahovani pro offline; hledani jen po Enter (zadne naseptavani).
-Adresy jdou prepsat v nastaveni (tile_url, search_url, reverse_url, route_url) i bez aktualizace.
+prednacitani oblasti ani stahovani pro offline; hledani v Nominatim jen po Enter. Naseptavani pri psani
+jde na geocoder LuxOS (luxos.lux-ai.cz/geocode, Cesko + Slovensko, dotazy se neukladaji) a mimo jeho
+pokryti, pri chybe nebo bez vysledku na Photon (photon.komoot.io); Suggester, vypnutelne "suggest_online".
+Adresy jdou prepsat v nastaveni (tile_url, search_url, reverse_url, route_url, suggest_url = jediny
+poskytovatel naseptavani, suggest_providers = seznam v poradi) i bez aktualizace.
 Mezipamet: $XDG_CACHE_HOME/luxos/maps, nastaveni: $XDG_CONFIG_HOME/luxos/maps.json.
 Testy: LUXOS_MAPS_TILES, LUXOS_MAPS_SEARCH, LUXOS_MAPS_REVERSE, LUXOS_MAPS_ROUTE, LUXOS_MAPS_IP,
-LUXOS_MAPS_TRANSIT_PLAN, LUXOS_MAPS_STOPTIMES, LUXOS_MAPS_OVERPASS, LUXOS_MAPS_RATE (interval limitu v s).
+LUXOS_MAPS_TRANSIT_PLAN, LUXOS_MAPS_STOPTIMES, LUXOS_MAPS_OVERPASS, LUXOS_MAPS_SUGGEST,
+LUXOS_MAPS_SUGGEST_PROVIDERS (adresy oddelene mezerou), LUXOS_MAPS_RATE (interval limitu v s).
 """
 import collections
 import datetime
@@ -31,8 +37,10 @@ import json
 import math
 import os
 import re
+import socket
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,6 +50,11 @@ USER_AGENT = f"LuxOS-Maps/{VERSION} (+https://github.com/luxopes/LuxOS-Arch)"
 TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 SEARCH_URL = "https://nominatim.openstreetmap.org/search"
 REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
+PHOTON_URL = "https://photon.komoot.io/api/"   # naseptavani pri psani (Nominatim ho nedovoluje)
+# vlastni naseptavac LuxOS (server/geocoder v repozitari): Cesko + Slovensko, odpovedi jako Photon, < 50 ms
+GEOCODER_URL = "https://luxos.lux-ai.cz/geocode/api"
+GEOCODER_COVERAGE = ((48.55, 12.09, 51.06, 18.86),     # (jih, zapad, sever, vychod) Cesko
+                     (47.73, 16.83, 49.61, 22.57))      # Slovensko (Viden, Linec, Krakov uz ne)
 ROUTE_URL = "https://routing.openstreetmap.de/routed-{profile}/route/v1/driving/{coords}"
 IP_URL = "https://ipinfo.io/json"
 TRANSIT_PLAN_URL = "https://api.transitous.org/api/v6/plan"
@@ -128,10 +141,21 @@ def load_config():
         cfg.pop("sidebar_width", None)
     cfg["nav_heading_up"] = cfg.get("nav_heading_up") is not False
     cfg["nav_voice"] = cfg.get("nav_voice") is True
+    # naseptavani pri psani: Photon lze vypnout (pak jen oblibena, nedavna mista a zastavky)
+    cfg["suggest_online"] = cfg.get("suggest_online") is not False
+    rec = cfg.get("recent")
+    cfg["recent"] = [p for p in rec if valid_place(p)][:RECENT_MAX] if isinstance(rec, list) else []
     for key in ("tile_url", "search_url", "reverse_url", "route_url", "transit_plan_url", "stoptimes_url",
-                "overpass_url"):
+                "overpass_url", "suggest_url"):
         if not isinstance(cfg.get(key), str) or not cfg[key].startswith(("https://", "http://")):
             cfg.pop(key, None)
+    sp = cfg.get("suggest_providers")
+    sp = [u for u in sp if isinstance(u, str) and u.startswith(("https://", "http://"))][:4] \
+        if isinstance(sp, list) else []
+    if sp:
+        cfg["suggest_providers"] = sp
+    else:
+        cfg.pop("suggest_providers", None)
     return cfg
 
 
@@ -618,19 +642,22 @@ def parse_route(data, mode):
 _route_cache = collections.OrderedDict()
 
 
-def route(a, b, mode="car", cfg=None):
-    """Trasa z a do b ({"lat","lon"}); mode car|bike|walk. Vysledek se pamatuje (stejny dotaz znovu ne)."""
+def route(a, b, mode="car", cfg=None, bearing=None):
+    """Trasa z a do b ({"lat","lon"}); mode car|bike|walk. Vysledek se pamatuje (stejny dotaz znovu ne).
+    bearing = smer jizdy ve stupnich (prepocet v navigaci): trasa zacina ve smeru jizdy (+-60 st.)."""
     if mode not in MODES:
         raise MapsError("unknown mode")
     coords = f"{a['lon']:.6f},{a['lat']:.6f};{b['lon']:.6f},{b['lat']:.6f}"
-    key = (mode, coords)
+    params = {"overview": "full", "steps": "true", "geometries": "polyline", "alternatives": "false"}
+    if isinstance(bearing, (int, float)) and math.isfinite(bearing):
+        params["bearings"] = f"{int(round(bearing)) % 360},60;"
+    key = (mode, coords, params.get("bearings"))
     if key in _route_cache:
         _route_cache.move_to_end(key)
         return _route_cache[key]
     url = service_url(cfg, "route_url", "LUXOS_MAPS_ROUTE", ROUTE_URL)
     url = url.replace("{profile}", MODES[mode]).replace("{coords}", coords)
-    data = http_json(url, {"overview": "full", "steps": "true", "geometries": "polyline", "alternatives": "false"},
-                     rate="routing")
+    data = http_json(url, params, rate="routing")
     res = parse_route(data, mode)
     _route_cache[key] = res
     while len(_route_cache) > 20:
@@ -1213,6 +1240,462 @@ def nearby(lat, lon, category=None, name=None, radius=1500, limit=20, cfg=None):
     return merged[:limit]
 
 
+# ---- naseptavani pri psani (geocoder LuxOS / Photon + mistni zdroje) -------------------
+# Nominatim naseptavani na verejnem serveru zakazuje. Prvni je vlastni geocoder LuxOS (Cesko + Slovensko,
+# odpoved v desitkach ms); mimo jeho pokryti, kdyz neodpovi do 1,2 s nebo najde mene nez 2 mista se shodou
+# v nazvu, se pta Photon (komoot, data OSM, bez klice; odpovida za 2-4 s). Ohleduplne: az po 150 ms bez
+# psani, nejvys 7 vysledku, vzdy jen posledni dotaz (starsi se zrusi i rozbehnuty), kratka mezipamet
+# v pameti, trvale spojeni (keep-alive, bez noveho TLS na kazdy dotaz) a po chybe 30 s pauza pro
+# daneho poskytovatele.
+SUGGEST_DELAY = 0.15          # s bez psani, nez se posle dotaz
+SUGGEST_MIN_LOCAL = 2         # znaku pro oblibena/nedavna/zastavky
+SUGGEST_MIN_ONLINE = 3        # znaku pro Photon
+SUGGEST_LIMIT = 7             # vysledku z Photonu (fair use)
+SUGGEST_SHOWN = 8             # radku v nabidce
+SUGGEST_TIMEOUT = 6
+SUGGEST_PRIMARY_TIMEOUT = 1.2  # s na prvniho poskytovatele, kdyz je za nim zaloha
+SUGGEST_ENOUGH = 2            # mist se shodou v nazvu, aby se uz neptal zalozni poskytovatel
+SUGGEST_TTL = 600             # s, mezipamet odpovedi Photonu v pameti
+SUGGEST_BACKOFF = 30          # s bez dotazu po chybe site / pretizeni
+RECENT_MAX = 12
+PHOTON_LANGS = {"en", "de", "fr"}      # ostatni jazyky: "default" = mistni nazvy (Praha, Wien...)
+STOP_TAGS = TRANSIT_TAGS | {("railway", "stop"), ("railway", "platform"), ("highway", "platform"),
+                            ("public_transport", "platform"), ("public_transport", "stop_position"),
+                            ("public_transport", "station")}
+CITY_TYPES = {"city", "district", "locality", "county", "state", "country"}
+POI_KEYS = {"amenity", "shop", "tourism", "leisure", "historic", "office", "craft", "healthcare", "sport",
+            "man_made", "natural", "aeroway", "club", "emergency"}
+SOURCE_RANK = {"me": 0, "favorite": 1, "recent": 2, "stop": 3, "result": 4}
+
+
+def fold(text):
+    """Mala pismena bez diakritiky, znak za znak (stejna delka - pro zvyrazneni shody)."""
+    out = []
+    for ch in str(text or ""):
+        low = ch.lower()
+        base = "".join(c for c in unicodedata.normalize("NFKD", low) if not unicodedata.combining(c))
+        out.append(base if len(base) == 1 else (low if len(low) == 1 else ch))
+    return "".join(out)
+
+
+def _tokens(text):
+    return [t for t in re.split(r"[\s,;/]+", fold(text)) if t]
+
+
+def match_spans(text, query):
+    """Useky (od, do) v text, ktere odpovidaji slovum dotazu (zacatek slova, bez diakritiky)."""
+    f = fold(text)
+    spans = []
+    for tok in sorted(set(_tokens(query)), key=len, reverse=True):
+        for m in re.finditer(r"(?<!\w)" + re.escape(tok), f):
+            a, b = m.start(), m.end()
+            if not any(a < y and b > x for x, y in spans):
+                spans.append((a, b))
+                break
+    return sorted(spans)
+
+
+def match_score(place, query):
+    """0 = nazev zacina dotazem, 1 = vsechna slova jsou zacatky slov nazvu, 2 = i v adrese, None = neshoda."""
+    toks = _tokens(query)
+    if not toks:
+        return None
+    name = fold(place.get("name"))
+    words = re.split(r"[^\w]+", name)
+    text_words = words + re.split(r"[^\w]+", fold(place.get("address")))
+    if not all(any(w.startswith(t) for w in text_words) for t in toks):
+        return None
+    if name.startswith(" ".join(toks)):
+        return 0
+    return 1 if all(any(w.startswith(t) for w in words) for t in toks) else 2
+
+
+def place_kind(place):
+    """Druh mista pro ikonu naseptavace: stop, address, street, city, poi."""
+    if place.get("kind") in ("stop", "address", "street", "city", "poi"):
+        return place["kind"]
+    cat, typ = place.get("category") or "", place.get("type") or ""
+    if is_transit_place(place) or (cat, typ) in STOP_TAGS:
+        return "stop"
+    if cat == "highway" or typ in ("square", "pedestrian", "street"):
+        return "street"
+    if cat in ("place", "boundary") and typ not in ("house", "square"):
+        return "city"
+    if cat in ("building", "place") or typ == "house":
+        return "address"
+    return "poi" if cat else "address"
+
+
+def parse_photon_feature(f):
+    try:
+        lon, lat = (float(v) for v in f["geometry"]["coordinates"][:2])
+        p = f.get("properties") or {}
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180) or not isinstance(p, dict):
+        return None
+    s = {k: str(p.get(k) or "") for k in ("name", "street", "housenumber", "district", "city", "county",
+                                          "state", "country", "osm_key", "osm_value", "type")}
+    street_no = " ".join(v for v in (s["street"], s["housenumber"]) if v)
+    if s["type"] == "house" and not s["name"]:
+        kind = "address"
+        name = street_no
+    else:
+        name = s["name"] or street_no
+        if (s["osm_key"], s["osm_value"]) in STOP_TAGS or s["osm_key"] == "public_transport":
+            kind = "stop"
+        elif s["osm_key"] == "highway" or s["type"] == "street" or s["osm_value"] == "square":
+            kind = "street"
+        elif s["type"] in CITY_TYPES or s["osm_key"] in ("place", "boundary"):
+            kind = "city"
+        elif s["osm_key"] in POI_KEYS:
+            kind = "poi"
+        else:
+            kind = "address" if s["housenumber"] else "poi"
+    if not name:
+        return None
+    town = s["city"] or s["district"] or s["county"]
+    if kind == "city":
+        parts = [s["county"], s["state"], s["country"]]
+    elif kind in ("street", "address"):
+        parts = [s["district"] if s["district"] != town else "", town, s["country"]]
+    else:
+        parts = [street_no, town, s["country"]]
+    out = []
+    for v in parts:
+        if v and v != name and v not in out:
+            out.append(v)
+    place = {"name": name, "lat": lat, "lon": lon, "address": ", ".join(out), "kind": kind,
+             "category": s["osm_key"], "type": s["osm_value"]}
+    ext = p.get("extent")
+    try:
+        if isinstance(ext, list) and len(ext) == 4:
+            w, n, e, so = (float(v) for v in ext)          # Photon: [zapad, sever, vychod, jih]
+            place["bbox"] = [min(so, n), max(so, n), min(w, e), max(w, e)]
+    except (TypeError, ValueError):
+        pass
+    if p.get("osm_type") and p.get("osm_id"):
+        place["osm"] = "%s/%s" % ({"N": "node", "W": "way", "R": "relation"}.get(p["osm_type"], p["osm_type"]),
+                                  p["osm_id"])
+    return place
+
+
+def _dup(a, b):
+    """Stejne misto: stejny nazev a bud tytez souradnice, nebo stejny druh do 300 m (useky ulice, nastupiste).
+    Ruzna mista v jednom dome (kavarna, restaurace, adresa) zustanou."""
+    return fold(a["name"]) == fold(b["name"]) and (
+        same_place(a, b) or (place_kind(a) == place_kind(b)
+                             and distance_m(a["lat"], a["lon"], b["lat"], b["lon"]) < 300))
+
+
+def parse_photon(data, limit=SUGGEST_LIMIT):
+    """Odpoved Photonu (GeoJSON) -> mista jako u hledani + "kind"; stejne misto (useky ulice, nastupiste)
+    jen jednou."""
+    if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+        raise MapsError("invalid response")
+    out = []
+    for f in data["features"]:
+        p = parse_photon_feature(f) if isinstance(f, dict) else None
+        if p and not any(_dup(p, q) for q in out):
+            out.append(p)
+    return out[:limit]
+
+
+def photon_params(query, lang="en", center=None, limit=SUGGEST_LIMIT):
+    params = {"q": " ".join((query or "").split()), "limit": int(limit),
+              "lang": lang if lang in PHOTON_LANGS else "default"}
+    if center:
+        # na 2 desetinna mista (~1 km): stejny dotaz ze stejneho okoli jde z mezipameti
+        params["lat"], params["lon"] = f"{center[0]:.2f}", f"{center[1]:.2f}"
+    return params
+
+
+def suggest_local(query, items, center=None, limit=4):
+    """Oblibena, nedavna mista a nactene zastavky podle dotazu (bez diakritiky, zacatky slov).
+    items: mista s "source" (favorite/recent/stop/result). Poradi: zdroj, kvalita shody, vzdalenost."""
+    if len(" ".join((query or "").split())) < SUGGEST_MIN_LOCAL:
+        return []
+    scored = []
+    for i, p in enumerate(items):
+        if not valid_place(p) or p.get("me"):
+            continue
+        q = match_score(p, query)
+        if q is None:
+            continue
+        d = distance_m(center[0], center[1], p["lat"], p["lon"]) if center else 0
+        scored.append(((SOURCE_RANK.get(p.get("source"), 5), q, d, i), p))
+    out = []
+    for _k, p in sorted(scored, key=lambda kp: kp[0]):
+        if not any(_dup(p, q) for q in out):
+            out.append(p)
+    return out[:limit]
+
+
+def merge_suggestions(query, local, remote, center=None, me=None, limit=SUGGEST_SHOWN):
+    """Nabidka: Moje poloha (pole trasy), mistni zdroje, pak Photon bez duplicit; s "distance" od center.
+    Photon uz radi podle okoli; mista, jejichz nazev odpovida dotazu, jdou pred mista se shodou jen v adrese."""
+    out = [dict(me, source="me")] if me else []
+    ranked = sorted(enumerate(remote), key=lambda ip: (3 if match_score(ip[1], query) is None
+                                                       else match_score(ip[1], query) // 2, ip[0]))
+    for p in list(local) + [dict(r, source="online") for _i, r in ranked]:
+        if len(out) >= limit:
+            break
+        if any(not q.get("me") and _dup(p, q) for q in out):
+            continue
+        p = dict(p)
+        if center:
+            p["distance"] = distance_m(center[0], center[1], p["lat"], p["lon"])
+        out.append(p)
+    return out
+
+
+def add_recent(cfg, place):
+    """Vybrane misto na zacatek nedavnych (jen v maps.json na tomto pocitaci)."""
+    if not valid_place(place) or place.get("me"):
+        return
+    item = {k: place[k] for k in ("name", "lat", "lon", "address", "kind", "category", "type") if place.get(k)}
+    rec = [r for r in cfg.get("recent") or []
+           if not (same_place(r, item) and fold(r["name"]) == fold(item["name"]))]
+    cfg["recent"] = [item] + rec[:RECENT_MAX - 1]
+
+
+def in_coverage(center, boxes=GEOCODER_COVERAGE):
+    return any(s <= center[0] <= n and w <= center[1] <= e for s, w, n, e in boxes)
+
+
+def is_luxos_geocoder(url):
+    """Geocoder LuxOS (nebo jeho kopie): cesta .../geocode/api - jen pro nej plati pokryti a jazyk."""
+    return urllib.parse.urlsplit(url).path.rstrip("/").endswith("/geocode/api")
+
+
+class Suggester:
+    """Naseptavani pri psani: vlastni vlakno, odklad SUGGEST_DELAY, vzdy jen posledni dotaz.
+
+    request(query, center) - novy text (starsi dotaz se zahodi, rozbehnuty pozadavek se prerusi)
+    cancel()               - nic neposilat, vysledek rozbehnuteho dotazu zahodit
+    callback(gen, query, places, error) se vola z vlakna (okno si ho preda pres GLib.idle_add);
+    gen = cislo dotazu, okno zahodi vysledek, ktery uz neodpovida textu v poli. Pro jeden dotaz muze
+    prijit dvakrat: nejdriv rychle vysledky geocoderu LuxOS, pak doplnene o Photon (kdyz jich bylo malo).
+    Kazde misto ma "provider" (luxos = geocoder LuxOS, jinak photon) kvuli uvedeni zdroje."""
+
+    def __init__(self, callback, cfg=None, lang="en", delay=SUGGEST_DELAY):
+        self.callback = callback
+        self.cfg = cfg
+        self.lang = lang
+        self.delay = delay
+        self.cond = threading.Condition()
+        self.gen = 0
+        self.pending = None               # (gen, query, center, cas)
+        self.conn = None
+        self.conn_gen = 0
+        self.conns = {}                   # (schema, host) -> volne trvale spojeni (keep-alive)
+        self.stopped = False
+        self.thread = None
+        self.cache = collections.OrderedDict()
+        self.backoff = {}                 # adresa poskytovatele -> do kdy se na nej neptat
+        self.sent = 0                     # pocet skutecne odeslanych pozadavku (testy)
+
+    @property
+    def backoff_until(self):
+        return max(self.backoff.values(), default=0.0)
+
+    def providers(self):
+        """Adresy poskytovatelu v poradi: promenne prostredi (testy) > suggest_providers > suggest_url >
+        geocoder LuxOS a Photon."""
+        env = os.environ.get("LUXOS_MAPS_SUGGEST_PROVIDERS")
+        if env:
+            return env.split()
+        if os.environ.get("LUXOS_MAPS_SUGGEST"):
+            return [os.environ["LUXOS_MAPS_SUGGEST"]]
+        cfg = self.cfg or {}
+        if cfg.get("suggest_providers"):
+            return list(cfg["suggest_providers"])
+        if cfg.get("suggest_url"):
+            return [cfg["suggest_url"]]
+        return [GEOCODER_URL, PHOTON_URL]
+
+    def url(self):
+        return self.providers()[0]
+
+    def request(self, query, center=None):
+        with self.cond:
+            self.gen += 1
+            self.pending = (self.gen, query, center, time.monotonic())
+            self._abort()
+            if not self.thread:
+                self.thread = threading.Thread(target=self._run, daemon=True, name="maps-suggest")
+                self.thread.start()
+            self.cond.notify_all()
+            return self.gen
+
+    def cancel(self):
+        with self.cond:
+            self.gen += 1
+            self.pending = None
+            self._abort()
+            self.cond.notify_all()
+
+    def stop(self):
+        with self.cond:
+            self.stopped = True
+        self.cancel()
+        with self.cond:
+            conns, self.conns = list(self.conns.values()), {}
+        for c in conns:
+            c.close()
+
+    def _abort(self):
+        """Prerusi rozbehnuty pozadavek starsiho dotazu (vola se se zamkem)."""
+        conn = self.conn
+        if conn is not None and self.conn_gen != self.gen and conn.sock is not None:
+            try:
+                conn.sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+    def _run(self):
+        while True:
+            with self.cond:
+                while not self.stopped:
+                    if self.pending:
+                        wait = self.pending[3] + self.delay - time.monotonic()
+                        if wait <= 0:
+                            break
+                        self.cond.wait(wait)
+                    else:
+                        self.cond.wait()
+                if self.stopped:
+                    return
+                gen, query, center, _t = self.pending
+                self.pending = None
+            try:
+                res, err = self.fetch(query, center, gen), None
+            except MapsError as e:
+                res, err = [], str(e) or "error"
+            with self.cond:
+                current = gen == self.gen
+            if current and res is not None:
+                self.callback(gen, query, res, err)
+
+    def _cancelled(self, gen):
+        with self.cond:
+            return gen is not None and gen != self.gen
+
+    def fetch(self, query, center=None, gen=None):
+        """Mista od poskytovatelu (nebo z mezipameti); None = dotaz mezitim zrusen."""
+        provs = self.providers()
+        if len(provs) > 1 and center and not in_coverage(center):
+            provs = [u for u in provs if not is_luxos_geocoder(u)] or provs
+        params = photon_params(query, self.lang, center)
+        key = " ".join(provs) + "?" + urllib.parse.urlencode(sorted(params.items()))
+        now = time.monotonic()
+        hit = self.cache.get(key)
+        if hit and now - hit[0] < SUGGEST_TTL:
+            self.cache.move_to_end(key)
+            return hit[1]
+        live = [u for u in provs if now >= self.backoff.get(u, 0)]
+        if not live:
+            raise MapsError("offline")
+        res, error = None, None
+        for i, url in enumerate(live):
+            last = i == len(live) - 1
+            p = dict(params)
+            if is_luxos_geocoder(url):
+                lang = (self.lang or "")[:2].lower()
+                p["lang"] = lang if re.fullmatch(r"[a-z]{2}", lang) else "default"
+            try:
+                got = self._fetch_one(url, p, gen, SUGGEST_TIMEOUT if last else SUGGEST_PRIMARY_TIMEOUT)
+            except MapsError as e:
+                if self._cancelled(gen):
+                    return None
+                error = error or e
+                continue
+            if got is None:
+                return None
+            got = [dict(pl, provider="luxos" if is_luxos_geocoder(url) else "photon") for pl in got]
+            if res is None:
+                res = got
+            else:
+                res = (res + [pl for pl in got if not any(_dup(pl, q) for q in res)])[:SUGGEST_LIMIT]
+            if last or sum(1 for pl in res if match_score(pl, query) in (0, 1)) >= SUGGEST_ENOUGH:
+                break
+            # malo vysledku: ukazat hned, co uz je, a doplnit od dalsiho poskytovatele
+            if res and not self._cancelled(gen):
+                self.callback(gen, query, list(res), None)
+        if res is None:
+            raise error or MapsError("error")
+        self.cache[key] = (now, res)
+        while len(self.cache) > 64:
+            self.cache.popitem(last=False)
+        return res
+
+    def _fetch_one(self, url, params, gen, timeout, retry=True):
+        """Jeden pozadavek; spojeni se po uplne odpovedi vrati do self.conns (keep-alive)."""
+        parts = urllib.parse.urlsplit(url)
+        path = (parts.path or "/") + "?" + (parts.query + "&" if parts.query else "") + \
+            urllib.parse.urlencode(params)
+        ckey = (parts.scheme, parts.netloc)
+        with self.cond:
+            conn = self.conns.pop(ckey, None)
+        reused = conn is not None
+        if conn is None:
+            cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+            conn = cls(parts.netloc, timeout=timeout)
+        conn.timeout = timeout
+        with self.cond:
+            if gen is not None and gen != self.gen:
+                self.conns.setdefault(ckey, conn) if reused else conn.close()
+                return None
+            self.conn, self.conn_gen = conn, gen
+            self.sent += 1
+        keep = False
+        try:
+            if conn.sock is None:
+                conn.connect()
+            else:
+                conn.sock.settimeout(timeout)
+            if self._cancelled(gen):
+                return None
+            conn.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+            r = conn.getresponse()
+            body = r.read(2 * 1024 * 1024)
+            status = r.status
+            keep = r.isclosed() and not r.will_close
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            if self._cancelled(gen):
+                return None
+            if reused and retry and isinstance(e, (http.client.RemoteDisconnected, ConnectionResetError,
+                                                   BrokenPipeError, http.client.CannotSendRequest)):
+                # server mezitim zavrel necinne spojeni: jednou znovu s novym
+                with self.cond:
+                    self.conn = None
+                    self.sent -= 1
+                conn.close()
+                return self._fetch_one(url, params, gen, timeout, retry=False)
+            self.backoff[url] = time.monotonic() + SUGGEST_BACKOFF
+            raise MapsError(str(e) or "network error") from e
+        finally:
+            with self.cond:
+                self.conn = None
+                old = conn
+                if keep and not self.stopped and conn.sock is not None:
+                    old = self.conns.pop(ckey, None)
+                    self.conns[ckey] = conn
+            if old is not None:
+                old.close()
+        if self._cancelled(gen):
+            return None
+        if status in (429, 502, 503, 504):
+            self.backoff[url] = time.monotonic() + SUGGEST_BACKOFF
+            raise BusyError(f"HTTP {status}: service busy, try again later")
+        if status != 200:
+            raise MapsError(f"HTTP {status}")
+        try:
+            return parse_photon(json.loads(body.decode("utf-8")))
+        except ValueError as e:
+            raise MapsError("invalid response") from e
+
+
 # ---- nahled trasy (pro karticku v LuxAI) --------------------------------------------------------
 ROUTE_COLORS = {"car": "#DC2626", "bike": "#16A34A", "walk": "#2563EB"}
 OSM_ENGINES = {"car": "fossgis_osrm_car", "bike": "fossgis_osrm_bike", "walk": "fossgis_osrm_foot"}
@@ -1417,17 +1900,33 @@ def render_preview(preview, width=480, height=270, out_path=None, cfg=None, tile
 
 
 # ---- navigace (bez GTK: postup po krocich, mimo trasu, prepocet, prijezd, cas prijezdu) ----------------
-NAV_OFF_ROUTE_M = 50          # m od trasy = mimo trasu ...
+NAV_OFF_ROUTE_M = 50          # m od trasy = mimo trasu (auto; aspon presnost polohy) ...
+NAV_OFF_ROUTE_MODE = {"car": 50, "bike": 40, "walk": 35, TRANSIT: 35}   # ... pesky uzsi (vedlejsi ulice)
 NAV_OFF_ROUTE_FIXES = 3       # ... pro 3 polohy po sobe
 NAV_OFF_ROUTE_S = 10          # ... nebo dele nez 10 s
+NAV_OFF_ROUTE_MIN_S = 4       # ... a aspon 4 s (kratky vypadek GPS po 1 s neni odbocka)
+NAV_BACK_ON = 0.75            # zpet na trasu az pod 0,75 prahu (sum kolem prahu nenuluje pocitadlo)
+NAV_OFF_VEHICLE_M = 150       # MHD ve vozidle: tvar linky je jen priblizny
+NAV_WRONG_WAY_M = 40          # m zpet proti smeru trasy (a aspon presnost polohy) = opacny smer
+NAV_WRONG_WAY_WINDOW = 120    # s, odkud se pocita nejvzdalenejsi misto na trase
+NAV_BOARDED_M = 40            # MHD: o tolik za nastupni zastavkou = nastoupil
+NAV_MISSED_S = 90             # MHD: s po odjezdu spoje bez nastupu = zmeskany spoj
 NAV_REROUTE_GAP = 15          # s, nejmene mezi dvema prepocty trasy (OSRM: ohleduplne)
+NAV_TRANSIT_REROUTE_GAP = 60  # s, MHD: nejvys jeden novy plan Transitous za minutu
 NAV_REROUTE_BACKOFF = 30      # s, po neuspesnem prepoctu
 NAV_PASS_M = 5                # m za bodem manevru = manevr projety, dalsi krok
 NAV_ARRIVE_M = 25             # m od cile = prijezd
 NAV_MAX_ACCURACY = 100        # m, horsi poloha nerozhoduje o kroku ani o mimo trasu
 NAV_WINDOW_M = 2500           # m dopredu, kde se hleda poloha na trase (rychle a bez skoku na smycku)
 NAV_SPEEDS = {"car": 13.9, "bike": 5.0, "walk": 1.4, TRANSIT: 8.0}   # m/s, jen simulace
-NAV_MAX_HZ = 5                # nejvys 5 zpracovani polohy (a prekresleni) za sekundu
+NAV_MAX_HZ = 5                # nejvys 5 zpracovani polohy za sekundu
+NAV_FPS = 30                  # plynuly pohyb sipky mezi polohami: nejvys 30 snimku/s, jen kdyz se hybe
+NAV_MIN_FPS = 10              # ... pomaly pohyb (chuze) staci 10 snimku/s (asi 1 px na snimek)
+NAV_EXTRAPOLATE_S = 1.5       # s po posledni poloze se sipka posouva podle rychlosti a smeru, pak stoji
+NAV_EASE_S = 0.35             # s, casova konstanta dorovnani sipky na novou polohu (misto skoku)
+NAV_TURN_EASE_S = 0.35        # s, otaceni sipky a mapy (nejkratsi cestou)
+NAV_JUMP_M = 300              # m, vetsi skok (nova trasa, prvni poloha) se neanimuje
+NAV_SNAP_M = 30               # m, na trase: sipka na care trasy, je-li poloha bliz (a v ramci presnosti)
 EARTH_R = 6371008.8
 
 
@@ -1454,6 +1953,7 @@ class NavRoute:
         self.points = [(float(a), float(b)) for a, b in points]
         self.mode = mode
         self.arrival = arrival            # MHD: cas prijezdu podle jizdniho radu (epocha), jinak None
+        self.legs = []                    # MHD: [{"start","end" (m podel trasy), "transit", "departure"}]
         self.dest = dest or {"lat": self.points[-1][0], "lon": self.points[-1][1]}
         lat0 = sum(p[0] for p in self.points) / len(self.points)
         self.ky = EARTH_R * math.pi / 180.0
@@ -1554,12 +2054,13 @@ class NavRoute:
 
 def transit_nav_route(it, dest=None):
     """Vybrane spojeni MHD -> NavRoute s kroky Jdete pesky / Nastupte / Vystupte (bez prepoctu trasy)."""
-    pts, steps = [], []
+    pts, steps, starts = [], [], []
     legs = it.get("legs") or []
     for li, lg in enumerate(legs):
         lp = leg_points(lg) or [(lg["from"]["lat"], lg["from"]["lon"]), (lg["to"]["lat"], lg["to"]["lon"])]
         if pts and distance_m(pts[-1][0], pts[-1][1], lp[0][0], lp[0][1]) < 0.5:
             lp = lp[1:]
+        starts.append(max(0, len(pts) - 1))
         pts.extend(lp)
         base = {"modifier": "", "arg": None, "leg": li, "lat": lg["from"]["lat"], "lon": lg["from"]["lon"],
                 "duration": float(lg.get("duration_s") or 0), "distance": float(lg.get("distance_m") or 0)}
@@ -1578,16 +2079,29 @@ def transit_nav_route(it, dest=None):
     steps.append({"type": "arrive", "modifier": "", "text": "Arrive at your destination", "arg": None, "name": "",
                   "distance": 0.0, "duration": 0.0, "lat": pts[-1][0], "lon": pts[-1][1], "leg": len(legs) - 1})
     arr = parse_iso(it.get("arrival"))
-    return NavRoute(pts, steps, TRANSIT, float(it.get("duration_s") or 0),
-                    arrival=arr.timestamp() if arr else None, dest=dest)
+    route = NavRoute(pts, steps, TRANSIT, float(it.get("duration_s") or 0),
+                     arrival=arr.timestamp() if arr else None, dest=dest)
+    # useky podel trasy (m): ve vozidle jiny prah mimo trasu, odjezd spoje pro zmeskany spoj
+    for li, lg in enumerate(legs):
+        dep = parse_iso(lg.get("departure"))
+        end = route.cum[starts[li + 1]] if li + 1 < len(legs) else route.length
+        route.legs.append({"start": route.cum[starts[li]], "end": end, "transit": bool(lg["transit"]),
+                           "departure": dep.timestamp() if dep else None})
+    return route
 
 
 class Navigator:
     """Navigace po trase podle zivych poloh: aktualni krok, vzdalenost k dalsimu manevru, zbyvajici
-    vzdalenost/cas a cas prijezdu, mimo trasu -> prepocet (nejvys 1x za NAV_REROUTE_GAP s), prijezd.
+    vzdalenost/cas a cas prijezdu, prijezd. Prepocet trasy (nejvys 1x za NAV_REROUTE_GAP s, MHD
+    NAV_TRANSIT_REROUTE_GAP s), kdyz uzivatel:
+      - je mimo trasu (vic nez prah a presnost polohy) 3 polohy po sobe (aspon 4 s) nebo 10 s; poloha
+        v pasmu 0,75-1 prahu pocitadlo nenuluje (sum GPS u soubezne ulice), pod 0,75 prahu = zpet na trase;
+        stojici telefon (rychlost < 0,3 m/s) jen pri vic nez 2x prahu,
+      - jde po trase opacnym smerem (o NAV_WRONG_WAY_M a presnost polohy zpet, smer pohybu proti trase),
+      - MHD: zmeskal spoj (NAV_MISSED_S po odjezdu jeste nenastoupil).
 
-    update(fix, now) vraci stav (dict); "reroute": True = volajici ma spocitat novou trasu z polohy fixu
-    a predat ji set_route() (pri chybe reroute_failed())."""
+    update(fix, now) vraci stav (dict); "reroute": True = volajici ma spocitat novou trasu (spojeni) z polohy
+    fixu a predat ji set_route() (pri chybe reroute_failed()); "reason" = off_route | wrong_way | missed."""
 
     def __init__(self, route, reroute=True):
         self.reroute_enabled = reroute
@@ -1605,11 +2119,32 @@ class Navigator:
         self.off_count = 0
         self.off_since = None
         self.off_route = False
+        self.reason = None
+        self.missed = False
         self.arrived = False
         self.located = False
+        self._recent = collections.deque(maxlen=3)      # posledni polohy na trase (m podel trasy)
+        self._meds = collections.deque()                # (cas, median poslednich 3) za NAV_WRONG_WAY_WINDOW s
+
+    def gap(self):
+        return NAV_TRANSIT_REROUTE_GAP if self.route.mode == TRANSIT else NAV_REROUTE_GAP
 
     def reroute_failed(self, now):
-        self.last_reroute = now + NAV_REROUTE_BACKOFF - NAV_REROUTE_GAP
+        self.last_reroute = now + max(NAV_REROUTE_BACKOFF, self.gap()) - self.gap()
+
+    def leg(self):
+        """MHD: usek spojeni, na kterem uzivatel prave je (None u auta/kola/chuze)."""
+        for lg in self.route.legs:
+            if self.along < lg["end"]:
+                return lg
+        return self.route.legs[-1] if self.route.legs else None
+
+    def _threshold(self, acc):
+        base = NAV_OFF_ROUTE_MODE.get(self.route.mode, NAV_OFF_ROUTE_M)
+        lg = self.leg() if self.located else None
+        if lg and lg["transit"] and self.along >= lg["start"] + NAV_BOARDED_M:
+            base = NAV_OFF_VEHICLE_M
+        return max(base, acc)
 
     def _heading(self, fix):
         b, sp = fix.get("bearing"), fix.get("speed")
@@ -1623,6 +2158,39 @@ class Navigator:
             self.heading = bearing(self._head_pos[0], self._head_pos[1], fix["lat"], fix["lon"])
             self._head_pos = (fix["lat"], fix["lon"])
 
+    def _wrong_way(self, fix, along, acc, now):
+        """Na trase, ale zpet proti jejimu smeru: median poslednich 3 poloh o vic nez NAV_WRONG_WAY_M
+        za nejvzdalenejsim mistem poslednich NAV_WRONG_WAY_WINDOW s a smer pohybu proti trase. Se smerem
+        z telefonu staci couvnout o presnost polohy, bez nej (GeoClue) 2,5x presnost a odvozeny smer."""
+        self._recent.append(along)
+        med = sorted(self._recent)[len(self._recent) // 2]
+        self._meds.append((now, med))
+        while self._meds and self._meds[0][0] < now - NAV_WRONG_WAY_WINDOW:
+            self._meds.popleft()
+        if len(self._recent) < 3:
+            return False
+        peak = max(m for _t, m in self._meds)
+        sp, b = fix.get("speed"), fix.get("bearing")
+        if isinstance(sp, (int, float)) and sp < 0.3:
+            return False                                 # stoji: jen sum polohy
+        route_dir = self.route.point_at(along)[2]
+        if isinstance(sp, (int, float)) and sp >= 1.0 and isinstance(b, (int, float)) and math.isfinite(b):
+            # smer z telefonu (GNSS) je spolehlivy: staci couvnout o presnost
+            return abs(angle_diff(b, route_dir)) > 120 and peak - med > max(NAV_WRONG_WAY_M, acc)
+        if self.heading is not None and abs(angle_diff(self.heading, route_dir)) < 100:
+            return False
+        return peak - med > max(NAV_WRONG_WAY_M, 2.5 * acc)
+
+    def _missed(self, now):
+        """MHD: spoj, na ktery se ceka (dalsi usek vozidlem), odjel pred NAV_MISSED_S s a uzivatel nenastoupil."""
+        if not (self.route.legs and self.located):
+            return False
+        for lg in self.route.legs:
+            if lg["transit"] and lg["end"] > self.along:
+                return bool(lg["departure"] and self.along < lg["start"] + NAV_BOARDED_M
+                            and now > lg["departure"] + NAV_MISSED_S)
+        return False
+
     def update(self, fix, now=None):
         now = time.time() if now is None else now
         r = self.route
@@ -1633,22 +2201,36 @@ class Navigator:
         if acc <= NAV_MAX_ACCURACY and not self.arrived:
             lo = max(0, self.seg - 2) if self.located else 0
             seg, along, off = r.project(lat, lon, lo, (self.along + NAV_WINDOW_M) if self.located else None)
-            thr = max(NAV_OFF_ROUTE_M, acc)
+            thr = self._threshold(acc)
             if off > thr and self.located:
-                g = r.project(lat, lon)              # zkratka nebo navrat na trasu jinde
+                g = r.project(lat, lon)              # zkratka nebo navrat na trasu jinde (i za sebou)
                 if g[2] <= thr:
                     seg, along, off = g
             self.offset = off
-            if off > thr:
+            far = off > thr
+            back = not far and self.located and self._wrong_way(fix, along, acc, now)
+            if not far:
+                self.seg, self.along, self.located = seg, along, True
+            sp = fix.get("speed")
+            # telefon stoji (rychlost z GNSS): skoky polohy nejsou odbocka, mimo trasu jen kdyz je daleko
+            still = isinstance(sp, (int, float)) and sp < 0.3 and off <= 2 * thr
+            if (far and not still) or back:
                 self.off_count += 1
                 if self.off_since is None:
                     self.off_since = now
-                if self.off_count >= NAV_OFF_ROUTE_FIXES or now - self.off_since >= NAV_OFF_ROUTE_S:
+                span = now - self.off_since
+                if (self.off_count >= NAV_OFF_ROUTE_FIXES and span >= NAV_OFF_ROUTE_MIN_S) or \
+                        (self.off_count >= 2 and span >= NAV_OFF_ROUTE_S):
+                    if not self.off_route:
+                        self.reason = "off_route" if far else "wrong_way"
                     self.off_route = True
-            else:
-                self.off_count, self.off_since, self.off_route = 0, None, False
-                self.seg, self.along, self.located = seg, along, True
-            if self.off_route and self.reroute_enabled and now - self.last_reroute >= NAV_REROUTE_GAP:
+            elif not far and off <= thr * NAV_BACK_ON:
+                self.off_count, self.off_since, self.off_route, self.reason = 0, None, False, None
+            # 0,75-1 prahu: pocitadlo ani stav se nemeni (sum GPS kolem prahu)
+            self.missed = not self.off_route and self._missed(now)
+            if self.missed:
+                self.reason = "missed"
+            if (self.off_route or self.missed) and self.reroute_enabled and now - self.last_reroute >= self.gap():
                 self.last_reroute = now
                 reroute = True
             if not self.off_route and self.located:
@@ -1663,6 +2245,10 @@ class Navigator:
                     self.next = last
         if self.heading is None:
             self.heading = r.point_at(self.along)[2]
+        # prichyceni k trase (map matching) pro sipku: jen na trase a v ramci presnosti polohy
+        snap = None
+        if self.located and not self.off_route and self.offset <= min(NAV_SNAP_M, max(acc, 10.0)):
+            snap = r.point_at(self.along)
         nxt = r.steps[self.next]
         rem_s = 0.0 if self.arrived else r.remaining_s(self.along, self.next - 1, now)
         return {"next": self.next, "step": nxt,
@@ -1670,8 +2256,122 @@ class Navigator:
                 "to_next": 0.0 if self.arrived else max(0.0, nxt["along"] - self.along),
                 "remaining_m": 0.0 if self.arrived else max(0.0, r.length - self.along),
                 "remaining_s": rem_s, "eta": now + rem_s, "offset": self.offset,
-                "off_route": self.off_route, "reroute": reroute, "arrived": self.arrived,
-                "advanced": advanced, "heading": self.heading, "located": self.located}
+                "off_route": self.off_route, "reroute": reroute, "reason": self.reason, "missed": self.missed,
+                "arrived": self.arrived, "advanced": advanced, "heading": self.heading, "located": self.located,
+                "along": self.along, "snap": snap}
+
+
+class NavMotion:
+    """Plynuly pohyb sipky polohy mezi polohami (bez GTK, hodiny zvenku):
+    - na trase se sipka posouva po care trasy (prichyceni), jinak primo podle smeru,
+    - po posledni poloze jeste NAV_EXTRAPOLATE_S s dopocet podle rychlosti (z telefonu nebo z poslednich poloh),
+    - nova poloha neskoci: rozdil proti zobrazenemu mistu dobehne s casovou konstantou NAV_EASE_S,
+    - otaceni (kurz sipky i mapy po smeru jizdy) nejkratsi cestou s NAV_TURN_EASE_S.
+    active(t) = jeste je co animovat (jinak zadne snimky = zadna prace procesoru)."""
+
+    def __init__(self):
+        self.t0 = None
+        self.lat0 = self.lon0 = 0.0
+        self.speed = 0.0
+        self.course = 0.0              # smer pohybu pro dopocet mimo trasu
+        self.route = None              # dopocet po trase (NavRoute) od along0
+        self.along0 = 0.0
+        self.err = (0.0, 0.0)          # m (vychod, sever): zobrazene minus nove misto v case t0
+        self.head = None               # zobrazeny kurz
+        self.target_head = 0.0
+        self.t_head = None
+        self.prev = None               # (t, lat, lon) predchozi polohy pro odhad rychlosti
+
+    def _predict(self, t):
+        d = self.speed * clamp(t - self.t0, 0.0, NAV_EXTRAPOLATE_S)
+        if self.route is not None:
+            return self.route.point_at(self.along0 + d)
+        if d <= 0:
+            return self.lat0, self.lon0, self.course
+        a = math.radians(self.course)
+        return (self.lat0 + d * math.cos(a) / 111195.0,
+                self.lon0 + d * math.sin(a) / (111195.0 * math.cos(math.radians(self.lat0))), self.course)
+
+    def position(self, t):
+        """(lat, lon) zobrazene sipky v case t."""
+        lat, lon, _h = self._predict(t)
+        k = math.exp(-max(0.0, t - self.t0) / NAV_EASE_S)
+        ex, ny = self.err[0] * k, self.err[1] * k
+        return lat + ny / 111195.0, lon + ex / (111195.0 * math.cos(math.radians(lat)))
+
+    def on_fix(self, t, fix, heading, route=None, along=None):
+        """Nova poloha v case t (monotonni s). heading = kurz z Navigatoru; route+along = poloha prichycena
+        k trase (stav "snap"), jinak se sipka pohybuje volne."""
+        lat, lon = fix["lat"], fix["lon"]
+        sp = fix.get("speed")
+        if isinstance(sp, (int, float)) and math.isfinite(sp) and sp >= 0:
+            speed = float(sp)
+        elif self.prev and 0.2 <= t - self.prev[0] <= 8.0:
+            dist = distance_m(self.prev[1], self.prev[2], lat, lon)
+            # posun v ramci sumu polohy neni pohyb
+            speed = dist / (t - self.prev[0]) if dist >= max(2.0, 0.3 * float(fix.get("accuracy") or 0)) else 0.0
+        else:
+            speed = 0.0
+        self.prev = (t, lat, lon)
+        cur = self.position(t) if self.t0 is not None else None
+        self.speed = min(speed, 70.0) if speed >= 0.5 else 0.0
+        self.course = heading % 360.0 if heading is not None else self.course
+        self.route = None
+        if route is not None and along is not None:
+            lat, lon, rhead = route.point_at(along)
+            # po trase jen ve smeru trasy; jinak (otoceni) primo
+            if heading is None or abs(angle_diff(heading, rhead)) < 60:
+                self.route, self.along0 = route, along
+        self.t0, self.lat0, self.lon0 = t, lat, lon
+        self.err = (0.0, 0.0)
+        if cur is not None:
+            ex = (cur[1] - lon) * 111195.0 * math.cos(math.radians(lat))
+            ny = (cur[0] - lat) * 111195.0
+            if math.hypot(ex, ny) < NAV_JUMP_M:
+                self.err = (ex, ny)
+        target = self._predict(t)[2] if self.route is not None else self.course
+        self.target_head = target
+        if self.head is None or cur is None:
+            self.head, self.t_head = target, t
+
+    def heading(self, t):
+        """Zobrazeny kurz v case t (stav: otaceni dobiha k cili nejkratsi cestou)."""
+        if self.route is not None:
+            self.target_head = self._predict(t)[2]
+        if self.head is None:
+            self.head = self.target_head
+        dt = max(0.0, t - (self.t_head if self.t_head is not None else t))
+        self.t_head = t
+        d = angle_diff(self.head, self.target_head)
+        self.head = (self.head + d * (1.0 - math.exp(-dt / NAV_TURN_EASE_S))) % 360.0
+        return self.head
+
+    def frame(self, t):
+        """(lat, lon, kurz) pro snimek v case t."""
+        lat, lon = self.position(t)
+        return lat, lon, self.heading(t)
+
+    def fps(self, t, m_per_px):
+        """Kolik snimku za sekundu je potreba: dorovnani skoku a otaceni NAV_FPS, jinak podle rychlosti
+        v pixelech (asi 1 px na snimek, aspon NAV_MIN_FPS) - pomaly pohyb nestoji zbytecne prekreslovani."""
+        k = math.exp(-max(0.0, t - self.t0) / NAV_EASE_S) if self.t0 is not None else 0.0
+        tgt = self._predict(t)[2] if self.route is not None and self.t0 is not None else self.target_head
+        if math.hypot(*self.err) * k > 2 * m_per_px or \
+                (self.head is not None and abs(angle_diff(self.head, tgt)) > 1.0):
+            return NAV_FPS
+        moving = self.speed if self.t0 is not None and t - self.t0 < NAV_EXTRAPOLATE_S else 0.0
+        return clamp(moving / max(m_per_px, 1e-6), NAV_MIN_FPS, NAV_FPS)
+
+    def active(self, t):
+        if self.t0 is None:
+            return False
+        if self.speed > 0 and t - self.t0 < NAV_EXTRAPOLATE_S:
+            return True
+        k = math.exp(-max(0.0, t - self.t0) / NAV_EASE_S)
+        if math.hypot(*self.err) * k > 0.05:
+            return True
+        tgt = self._predict(t)[2] if self.route is not None else self.target_head
+        return self.head is not None and abs(angle_diff(self.head, tgt)) > 0.2
 
 
 def simulate_track(route, speed=None, interval=1.0, start=0.0, accuracy=5.0):
