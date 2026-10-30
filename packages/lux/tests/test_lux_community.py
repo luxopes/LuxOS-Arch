@@ -333,6 +333,8 @@ printf '%s\n' "$*" >>"$LOG/luxos-sandbox.log"
 case $1 in
   status) echo '{"exists": true}' ;;
   build-install) tar -tf - | sort >>"$LOG/sandbox-tar.log" ;;
+  sync-launchers) [[ $2 == --json ]] && printf '%s\n' "${FAKE_LAUNCHERS:-{\"apps\": []\}}" ;;
+  __has-app) [[ " ${FAKE_SANDBOX_APPS-} " == *" $2 "* ]] || exit 1 ;;
 esac
 exit 0
 """,
@@ -351,6 +353,19 @@ case $1 in
   remote-list) echo flathub ;;
   list) printf '%b\n' "${FAKE_FLATPAK_LIST:-us.zoom.Zoom\tZoom}" ;;
 esac
+# s FAKE_MENU_DELAY jako skutecny Flatpak + luxos-flatpak-apps.path: export hned, odkaz pro nabidku
+# (luxos-apps-sync ze systemd) o chvili pozdeji
+if [[ -n ${FAKE_MENU_DELAY-} && ($1 == install || $1 == uninstall) && $2 != --unused ]]; then
+  id=${*: -1}; exp=$LUX_FLATPAK_EXPORTS/applications; menu=$LUX_APPS_DIR/applications
+  mkdir -p "$exp" "$menu"
+  if [[ $1 == install ]]; then
+    echo "[Desktop Entry]" >"$exp/$id.desktop"
+    (sleep "$FAKE_MENU_DELAY"; ln -s "$exp/$id.desktop" "$menu/$id.desktop") >/dev/null 2>&1 &
+  else
+    rm -f "$exp/$id.desktop"
+    (sleep "$FAKE_MENU_DELAY"; rm -f "$menu/$id.desktop") >/dev/null 2>&1 &
+  fi
+fi
 exit 0
 """,
     "makepkg": "#!/bin/bash\nprintf '%s\\n' \"$*\" >>\"$LOG/makepkg.log\"\nexit 0\n",
@@ -417,6 +432,51 @@ class CommunityCLI(unittest.TestCase):
         self.assertNotIn("./.git/", self.calls("sandbox-tar"))
         self.assertEqual(self.calls("makepkg"), [])             # v systemu se nic nesestavuje
         self.assertIn("community", out)
+
+    def launchers(self, apps):
+        return {"FAKE_LAUNCHERS": json.dumps({"bin": "/x", "apps": apps})}
+
+    def test_sandbox_cli_hint(self):
+        """Prikaz ze sandboxu: spusteni jen jmenem prikazu a rada pro praci se soubory (--system)."""
+        env = self.launchers([{"package": "hello-tool", "main": "hello", "commands": ["hello", "hello-x"], "gui": []}])
+        rc, out = self.lux("-y", "install", "hello-tool", env=env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Start it with: hello (runs in the sandbox, without access to your files)", out)
+        self.assertIn("To use it with your files, install it into the system: lux install --system hello-tool", out)
+        self.assertNotIn("--gui", out)
+        self.assertIn("sync-launchers --json", self.calls("luxos-sandbox"))
+
+    def test_sandbox_gui_hint(self):
+        env = self.launchers([{"package": "hello-tool", "main": "hello", "commands": ["hello"],
+                               "gui": [{"name": "Hello (Sandbox)", "command": "hello"}]}])
+        rc, out = self.lux("-y", "install", "hello-tool", env=env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Find it in Launchpad as Hello (Sandbox).", out)
+        self.assertNotIn("--system", out)
+
+    def test_sandbox_hint_when_system_has_command(self):
+        # prikaz stejneho jmena uz je v systemu: obal nevznikl, v terminalu vyhraje system
+        env = self.launchers([{"package": "hello-tool", "main": "hello", "commands": [], "gui": []}])
+        rc, out = self.lux("-y", "install", "hello-tool", env=env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Start it with: luxos-sandbox run --net -- hello", out)
+        self.assertIn("starts the version installed in the system", out)
+        rc, out = self.lux("-y", "install", "hello-tool")      # nic ke spusteni / starsi luxos-sandbox
+        self.assertEqual(rc, 0, out)
+        self.assertIn("luxos-sandbox shell --net", out)
+
+    def test_remove_sandbox_app(self):
+        """lux remove balik ze sandboxu (lux install z komunity) odebere ze sandboxu, ne ze systemu."""
+        env = {"FAKE_SANDBOX_APPS": "hello-tool"}
+        rc, out = self.lux("-y", "remove", "hello-tool", "htop", env=env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("remove-app hello-tool", self.calls("luxos-sandbox"))
+        self.assertIn("Removed from the sandbox: hello-tool", out)
+        self.assertTrue(any("htop" in c and "hello-tool" not in c for c in self.backend()), self.backend())
+        # bez -y a bez terminalu se nic neodebira
+        rc, out = self.lux("remove", "hello-tool", env=env)
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(self.calls("luxos-sandbox").count("remove-app hello-tool"), 1)
 
     def test_dangerous_not_installed_with_yes(self):
         rc, out = self.lux("-y", "install", "hello-tool", env={"FAKE_VERDICT": "dangerous"})
@@ -533,6 +593,58 @@ class CommunityCLI(unittest.TestCase):
         self.assertIn("uninstall -y --noninteractive us.zoom.Zoom", fl)
         self.assertIn("uninstall --unused -y --noninteractive", fl)
         self.assertFalse(any(c.startswith("remove") for c in self.backend()))
+
+    # --- aplikace z Flathubu hned v Launchpadu a nabidce (luxos-apps-sync z luxos-desktop) ---
+    def fake_sync(self):
+        p = os.path.join(self.bin, "luxos-apps-sync")
+        with open(p, "w") as f:
+            f.write('#!/bin/bash\nprintf "%s\\n" "$EUID" >>"$LOG/luxos-apps-sync.log"\n')
+        os.chmod(p, 0o755)
+
+    def test_flatpak_install_waits_for_menu_link(self):
+        """lux skonci, az kdyz ma nova aplikace odkaz v /var/lib/luxos/apps (vytvari ho systemd)."""
+        self.fake_sync()
+        rc, out = self.lux("-y", "install", "zoom", env={"FAKE_FLATHUB": "us.zoom.Zoom", "FAKE_MENU_DELAY": "0.6"})
+        self.assertEqual(rc, 0, out)
+        link = os.path.join(self.tmp, "luxos-apps", "applications", "us.zoom.Zoom.desktop")
+        self.assertTrue(os.path.islink(link), "lux returned before the menu link existed")
+        self.assertEqual(self.calls("luxos-apps-sync"), [])     # bez rootu ho spousti jen systemd
+
+    def test_flatpak_remove_waits_for_menu_link(self):
+        self.fake_sync()
+        menu = os.path.join(self.tmp, "luxos-apps", "applications")
+        os.makedirs(menu)
+        os.symlink("/nonexistent/us.zoom.Zoom.desktop", os.path.join(menu, "us.zoom.Zoom.desktop"))
+        rc, out = self.lux("-y", "remove", "zoom", env={"FAKE_MENU_DELAY": "0.6"})
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(os.path.join(menu, "us.zoom.Zoom.desktop")))
+
+    def test_flatpak_menu_wait_is_bounded(self):
+        """Bez sluzby (starsi luxos-desktop, chroot) lux pocka nejvys ~3 s a skonci uspesne."""
+        import time
+        self.fake_sync()
+        exp = os.path.join(self.tmp, "flatpak-exports", "applications")
+        os.makedirs(exp)
+        t = time.monotonic()
+        rc, out = self.lux("-y", "install", "zoom", env={"FAKE_FLATHUB": "us.zoom.Zoom", "FAKE_MENU_DELAY": "8"})
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(2.5 < time.monotonic() - t < 8, time.monotonic() - t)
+
+    def test_flatpak_without_luxos_desktop_no_wait(self):
+        """Bez luxos-apps-sync (jine prostredi) se na nic neceka."""
+        rc, out = self.lux("-y", "install", "zoom", env={"FAKE_FLATHUB": "us.zoom.Zoom", "FAKE_MENU_DELAY": "2"})
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(os.path.join(self.tmp, "luxos-apps", "applications", "us.zoom.Zoom.desktop")))
+
+    @unittest.skipUnless(shutil.which("unshare"), "unshare missing")
+    def test_flatpak_update_as_root_runs_sync(self):
+        self.fake_sync()
+        r = subprocess.run(["unshare", "-r", "true"], capture_output=True)
+        if r.returncode:
+            self.skipTest("user namespaces not available")
+        rc, out = self.lux("-y", "remove", "zoom", prefix=("unshare", "-r"))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.calls("luxos-apps-sync"), ["0"])
 
 
 if __name__ == "__main__":

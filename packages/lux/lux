@@ -439,8 +439,33 @@ aur_install() {
     done
     if [[ $COMMUNITY_TARGET == sandbox ]]; then
         ok "$(T "Installed in the sandbox: %s" "$*")"
-        say "$(T "Start it with: %s" "${B}luxos-sandbox run --gui --net $1${R}")"
+        sandbox_start_hint "$@"
     fi
+}
+
+# Jak spustit aplikaci ze sandboxu: luxos-sandbox (build-install i sync-launchers) vytvori obal prikazu
+# na konci PATH (prikaz systemu stejneho jmena vyhraje) a pro aplikace s oknem polozku v Launchpadu
+sandbox_start_hint() {
+    local json p gui cmd main
+    json=$("$LUX_SANDBOX" sync-launchers --json 2>/dev/null) || json='{}'
+    for p; do
+        gui=$(jq -r --arg p "$p" '[.apps[]? | select(.package == $p) | .gui[]?.name] | .[0] // empty' <<<"$json" 2>/dev/null)
+        main=$(jq -r --arg p "$p" '[.apps[]? | select(.package == $p) | .main] | .[0] // empty' <<<"$json" 2>/dev/null)
+        cmd=$(jq -r --arg p "$p" '[.apps[]? | select(.package == $p) | .main as $m
+            | if ($m != "" and (.commands | index($m))) then $m else .commands[0] end] | .[0] // empty' <<<"$json" 2>/dev/null)
+        if [[ -n $gui ]]; then
+            say "$(T "Find it in Launchpad as %s." "${B}$gui${R}")"
+        elif [[ -n $cmd ]]; then
+            say "$(T "Start it with: %s (runs in the sandbox, without access to your files)" "${B}$cmd${R}")"
+            say "$(T "To use it with your files, install it into the system: %s" "${B}lux install --system $p${R}")"
+        elif [[ -n $main ]]; then
+            # prikaz stejneho jmena uz je v systemu - ten v terminalu vyhraje
+            say "$(T "Start it with: %s" "${B}luxos-sandbox run --net -- $main${R}")"
+            say "$(T "%s in the terminal starts the version installed in the system." "${B}$main${R}")"
+        else
+            say "$(T "Start it with: %s" "${B}luxos-sandbox shell --net${R}")"
+        fi
+    done
 }
 
 # --- Flathub ----------------------------------------------------------------
@@ -494,6 +519,7 @@ flathub_install() {
         ask "$(T "Install %s?" "${B}$id${R}")" Y || die "$(T "Cancelled")"
         flatpak install -y --noninteractive flathub "$id" || exit 1
     done
+    flatpak_menu_sync "$@"
 }
 
 # Flatpak aplikace k odebrani: ID nebo nazev nainstalovane aplikace -> ID
@@ -504,6 +530,31 @@ flatpak_installed_id() {
         tolower($1) == q { print $1; found = 1; exit }
         tolower($2) == q { ids[++n] = $1 }
         END { if (!found && n == 1) print ids[1] }' | grep .
+}
+
+# Aplikace z Flathubu hned v Launchpadu a nabidce: odkazy v /var/lib/luxos/apps (v XDG_DATA_DIRS kazde
+# relace) obnovuje luxos-apps-sync z luxos-desktop - spousti ho luxos-flatpak-apps.path pri kazde zmene
+# exportu Flatpaku. Root ho spusti rovnou; jinak lux chvili (nejvys 3 s) pocka, nez odkazy nainstalovanych
+# aplikaci vzniknou a odebranych zmizi, aby aplikace v Launchpadu byla, jakmile lux skonci.
+LUX_APPS_SYNC=${LUX_APPS_SYNC:-/usr/lib/luxos/luxos-apps-sync}
+LUX_APPS_DIR=${LUX_APPS_DIR:-/var/lib/luxos/apps}
+LUX_FLATPAK_EXPORTS=${LUX_FLATPAK_EXPORTS:-/var/lib/flatpak/exports/share}
+flatpak_menu_sync() {
+    [[ -x $LUX_APPS_SYNC ]] || return 0
+    if ((EUID == 0)); then "$LUX_APPS_SYNC" &>/dev/null; return 0; fi
+    local id i ready
+    for ((i = 0; i < 30; i++)); do
+        ready=1
+        for id; do
+            if [[ -e $LUX_FLATPAK_EXPORTS/applications/$id.desktop ]]; then
+                [[ -e $LUX_APPS_DIR/applications/$id.desktop ]] || ready=0
+            elif [[ -L $LUX_APPS_DIR/applications/$id.desktop ]]; then ready=0
+            fi
+        done
+        ((ready)) && return 0
+        sleep 0.1
+    done
+    return 0
 }
 
 flatpak_cleanup() {  # nepouzivana prostredi (runtime) po odebrani a aktualizaci
@@ -549,19 +600,27 @@ cmd_install() {
 
 cmd_remove() {
     (($#)) || die "$(T "Usage: lux remove <package...>")"
-    local -a pac=() flat=()
+    local -a pac=() flat=() sbx=()
     local p id
     for p in "$@"; do
         if lp_installed "$p"; then as_root "$LUX_SELF" __lux-remove "$p" || exit 1
         elif ! "$LUX_ENGINE" -Q -- "$p" &>/dev/null && id=$(flatpak_installed_id "$p"); then flat+=("$id")
+        elif ((EUID != 0)) && [[ -x $LUX_SANDBOX ]] && ! "$LUX_ENGINE" -Q -- "$p" &>/dev/null &&
+            "$LUX_SANDBOX" __has-app "$p" &>/dev/null; then sbx+=("$p")   # z komunity do sandboxu (lux install)
         else pac+=("$p"); fi
     done
+    if ((${#sbx[@]})); then
+        ask "$(T "Remove %s from the sandbox?" "${B}${sbx[*]}${R}")" "$([[ -t 0 ]] && echo Y || echo n)" || die "$(T "Cancelled")"
+        "$LUX_SANDBOX" remove-app "${sbx[@]}" || exit 1      # odebere i jeho prikazy a polozky Launchpadu
+        ok "$(T "Removed from the sandbox: %s" "${sbx[*]}")"
+    fi
     if ((${#flat[@]})); then
         # bez terminalu a bez -y se nic neodebira (vychozi odpoved "ne")
         ask "$(T "Remove %s?" "${B}${flat[*]}${R}")" "$([[ -t 0 ]] && echo Y || echo n)" || die "$(T "Cancelled")"
         # data aplikaci (~/.var/app) zustavaji
         flatpak uninstall -y --noninteractive "${flat[@]}" || exit 1
         flatpak_cleanup
+        flatpak_menu_sync "${flat[@]}"
         ok "$(T "Removed: %s" "${flat[*]}")"
     fi
     ((${#pac[@]})) || return 0
@@ -651,6 +710,7 @@ cmd_update() {
     if ((FLATPAK)) && command -v flatpak &>/dev/null && [[ $ONLY == "" ]]; then
         say "$(T "Updating Flatpak apps")"; flatpak update -y --noninteractive
         flatpak_cleanup
+        flatpak_menu_sync
     fi
 
     # Kroky jinych baliku LuxOS po aktualizaci (napr. luxos-care: prechod na jadro LuxOS);
@@ -662,6 +722,9 @@ cmd_update() {
             as_root "$hook" || warn "$(T "Step after the update failed:") ${hook##*/}"
         done
     fi
+
+    # Spoustece aplikaci ze sandboxu (prikazy, Launchpad) - i pro aplikace z doby pred jejich zavedenim
+    if ((EUID != 0)) && [[ -x $LUX_SANDBOX ]]; then "$LUX_SANDBOX" sync-launchers --quiet &>/dev/null || true; fi
 
     local luxnew
     luxnew=$(find /etc \( -name '*.luxnew' -o -name '*.pacnew' \) 2>/dev/null)
