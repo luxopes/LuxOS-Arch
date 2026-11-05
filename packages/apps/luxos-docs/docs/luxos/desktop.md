@@ -14,6 +14,19 @@ Window buttons sit on the left (close, minimize, maximize: xfwm4 `button_layout=
 centred, and a double click on the title bar maximizes. The default fonts are Inter 10 and
 JetBrainsMono Nerd Font 10. The themes are WhiteSur GTK, icons and cursors, plus LuxOS icons.
 
+New windows are placed like on macOS (xfwm4 from [luxos], `placement_mode=luxos`): in the centre of
+the monitor under the pointer when nothing is there, otherwise in a free spot that overlaps no other
+window, and when the screen is full they cascade 28 px right and down from the topmost window of the
+same app (WM_CLASS), starting a new column at the top or left edge of the work area. A new window
+never lands exactly on top of another one. Dialogs, transient and utility windows, splash screens,
+windows that set their own position (PPosition/USPosition) and windows restored from the session
+keep their position. `placement_ratio` is not used in this mode; choosing Center or Under the mouse
+in Window Manager Tweaks switches back to the stock behaviour. Profiles from earlier versions that
+still have the old default (`center`, ratio 50) are switched once at login (marker
+`~/.config/luxos/window-placement`). After an update of xfwm4, `luxos-hub` replaces the running window
+manager with the new version (`xfwm4 --replace`, windows stay) within about two minutes, so no
+re-login is needed.
+
 ## Top bar (menu bar)
 
 The top bar is an xfce4-panel ("panel-1", 28 px, at the top of the primary monitor, translucent).
@@ -26,7 +39,7 @@ Its items, from left to right:
 | Open windows | icons of open windows (tasklist, grouped) | switch to that window |
 | Keyboard flag | xkb plugin: the flag of the current keyboard layout, Caps Lock indicator | switches layout; "Keyboard settings" opens Keyboard Layouts (`luxos-keyboard`) |
 | Tray | status icons (systray, symbolic) | - |
-| "!" network warning | shown only when you are connected but there is no internet (`luxos-netcheck`) | opens the captive-portal sign-in page (`http://ping.archlinux.org/`) or Control Center |
+| "!" network warning | shown only when you are connected but there is no internet (`luxos-netcheck`) | opens the captive-portal sign-in window (`luxos-network-login`, also after you closed it) or Control Center |
 | Sound | PulseAudio plugin (volume, media keys); the menu labels its sliders "Output: <device>" (volume) and "Input: <microphone>" (microphone sensitivity), without a microphone only the output slider is shown | mixer: `pavucontrol` |
 | Battery | icon and percentage (`luxos-battery`); hidden on computers without a battery | opens Control Center; the scroll wheel changes screen brightness (`luxos-brightness up/down`, 5 % steps, not below 10 %) |
 | Search (magnifier) | `luxos-search --panel` (genmon) | opens or closes Search, same as `Super+Space` |
@@ -104,6 +117,12 @@ Contents:
 - **Display** slider: brightness. With a backlight it uses `brightnessctl`. Without one (desktop
   monitor, VM) it uses software brightness of all outputs (`luxos-displays brightness N`, saved in
   `~/.config/luxos/brightness`). The minimum is 10 %. Clicking the brightness icon opens Displays.
+- **Screens**: appears only while two or more monitors are connected. **Mirror** (same picture on
+  all screens), **Extend** (one desktop across the screens) and, on laptops, **External Only**
+  (built-in screen off, e.g. with the lid closed). The active one is blue and the line at the top says
+  what is in use ("Mirroring · 1920 × 1080", "Extended"). A click switches at once
+  (`luxos-displays mirror|extend|external`) and the choice is remembered for this set of monitors.
+  Nothing pops up when a monitor is plugged in. See [settings-apps.md](settings-apps.md#displays).
 - **Sound** slider: `pactl set-sink-volume @DEFAULT_SINK@`. Clicking the icon mutes; moving the
   slider while muted turns the sound back on.
 - **Now playing**: appears only when an MPRIS player (Firefox, Spotify, VLC, mpv…) runs, with
@@ -150,6 +169,13 @@ running.
 - In both, text that matches no app (or any text with **Ctrl+Enter**) is sent to LuxAI as a
   question in Agent mode (`luxai --agent "<text>"`, through `luxos-luxai-rofi`).
 - Running the command again (or pressing the shortcut again) closes the window.
+
+## Emoji & Symbols
+
+`Super+.` or `Ctrl+Super+Space` (like `Win+.` on Windows and `Ctrl+Cmd+Space` on macOS) opens a
+small emoji panel with search in the system language and English, categories, skin tones and
+recently used emoji; Enter inserts the emoji into the app you were typing in. Details:
+[emoji.md](emoji.md).
 
 ## Notifications
 
@@ -240,7 +266,8 @@ Login screen, login transition, lock screen and screen savers: see [login-lock.m
 
 `luxos-hub` is one light process that replaces several background programs:
 
-- keeps Control Center (SIGUSR1) and Calendar (SIGUSR2) preloaded;
+- keeps Control Center (SIGUSR1) and Calendar (SIGUSR2) preloaded, as well as the screenshot toolbar
+  and the Emoji & Symbols panel (`luxos-screenshot` and `luxos-emoji` pass requests over a socket);
 - locks the Safe on screen lock and before sleep;
 - marks new networks as metered while Data Saver is on;
 - notifies when earlyoom ended a program because memory ran low;
@@ -253,10 +280,11 @@ Login screen, login transition, lock screen and screen savers: see [login-lock.m
 
 ## Multiple monitors
 
-When a monitor is connected, LuxOS extends the desktop onto it. Windows from a disconnected
-monitor move back to the main one. `Super+P` (or the Display key) opens a quick menu: Extend,
-Mirror, Only external screen, Only this computer's screen (`luxos-displays menu`). The chosen mode
-is remembered for the next connection. Resolution, refresh rate, rotation and text size are in the
+When a monitor is connected, LuxOS extends the desktop onto it, or uses the mode you chose last time
+for the same monitors. No dialog pops up. Windows from a disconnected monitor move back to the main
+one. To mirror or extend, use **Control Center › Screens** (Mirror / Extend / External Only), or
+`Super+P` (or the Display key) for a quick menu: Extend, Mirror, Only external screen, Only this
+computer's screen (`luxos-displays menu`). The mode is remembered per set of monitors. Resolution, refresh rate, rotation and text size are in the
 Displays app. Details: [settings-apps.md](settings-apps.md#displays).
 
 ## Touchpad
@@ -268,5 +296,5 @@ method, touchpad off while typing, and adaptive acceleration.
 ## Keyboard shortcuts
 
 `Super` plays the role of the macOS Cmd key: `Super+Space` Search, `Super` alone or `Super+A` Launchpad, `Super+Q`
-close, `Super+Shift+4` screenshot of an area. The full list and how to change it:
+close, `Super+Shift+4` screenshot of an area, `Super+.` or `Ctrl+Super+Space` emoji. The full list and how to change it:
 [keyboard.md](keyboard.md).

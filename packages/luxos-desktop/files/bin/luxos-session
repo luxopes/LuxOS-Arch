@@ -18,9 +18,31 @@ if [[ ! -e $cfg/initialized ]]; then
     : > "$cfg/initialized"
 fi
 
+# Chromium: WebGPU na Linuxu jen s Vulkanem (bez techto voleb stranky hlasi chybejici grafiku) - jednou,
+# a jen kdyz uzivatel vlastni soubor s volbami nema (jeho volby se nikdy nemeni)
+if [[ ! -e $cfg/chromium-webgpu ]]; then
+    f="${XDG_CONFIG_HOME:-$HOME/.config}/chromium-flags.conf"
+    [[ -e $f ]] || printf '%s\n' '# LuxOS: WebGPU (Vulkan) - smazanim radku ho vypnete' \
+        '--enable-features=Vulkan' '--enable-unsafe-webgpu' >"$f"
+    : >"$cfg/chromium-webgpu"
+fi
+
 # Lupa (Hledani) v horni liste i u profilu z drivejsich verzi: jednou, pred Ovladaci centrum. Restart
 # listy hned po prihlaseni zakryje prechod na plochu (luxos-session-cover --login).
 [[ -e $cfg/search-icon-added ]] || luxos-search --add-to-panel &
+
+# Emoji a symboly i u profilu z drivejsich verzi (jednou): Super+. a Ctrl+Super+Mezernik -> luxos-emoji.
+# Jen volne zkratky - vlastni prirazeni uzivatele (i vypnuta zkratka v Klavesovych zkratkach) zustava.
+if [[ ! -e $cfg/emoji-shortcuts ]] && command -v luxos-emoji >/dev/null; then
+    if xfconf-query -c xfce4-keyboard-shortcuts -l >/dev/null 2>&1; then
+        for k in '<Super>period' '<Primary><Super>space'; do
+            xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$k" >/dev/null 2>&1 ||
+                xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$k" -n -t string -s luxos-emoji 2>/dev/null
+        done
+        : >"$cfg/emoji-shortcuts"
+    fi
+    unset k
+fi
 
 # Terminal LuxOS misto xfce4-terminal i u profilu z drivejsich verzi (jednou): zkratky Super+T
 # a Ctrl+Alt+T, ikona v Docku, oblibene v nabidce, vlastni volba terminalu pro exo (Otevrit
@@ -145,6 +167,28 @@ if [[ ! -e $cfg/alttab-previews ]]; then
     : >"$cfg/alttab-previews"
 fi
 
+# Nove okno na volne misto, jinak kaskadou od posledniho okna stejne aplikace (xfwm4 z [luxos], jednou):
+# jen kdyz ma profil v xfconf porad puvodni vychozi hodnotu LuxOS (center a placement_ratio 50) -
+# vlastni volbu uzivatele nemeni. Profily bez vlastni hodnoty berou novou vychozi z /etc/xdg.
+if [[ ! -e $cfg/window-placement ]] && xfconf-query -c xfwm4 -l >/dev/null 2>&1; then
+    if [[ $(xfconf-query -c xfwm4 -p /general/placement_mode 2>/dev/null) == center &&
+          $(xfconf-query -c xfwm4 -p /general/placement_ratio 2>/dev/null) == 50 ]]; then
+        xfconf-query -c xfwm4 -p /general/placement_mode -s luxos 2>/dev/null
+    fi
+    : >"$cfg/window-placement"
+fi
+
+# Alt+` / Shift+Alt+` = okna aktualni aplikace i u profilu z drivejsich verzi (jednou). Jen volne
+# zkratky - vlastni prirazeni uzivatele (i vypnuta zkratka v Klavesovych zkratkach) zustava.
+if [[ ! -e $cfg/app-windows-shortcuts ]] && xfconf-query -c xfce4-keyboard-shortcuts -l >/dev/null 2>&1; then
+    for k in '<Alt>grave:cycle_app_windows_key' '<Alt><Shift>grave:cycle_reverse_app_windows_key'; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/${k%%:*}" >/dev/null 2>&1 ||
+            xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/${k%%:*}" -n -t string -s "${k#*:}" 2>/dev/null
+    done
+    : >"$cfg/app-windows-shortcuts"
+    unset k
+fi
+
 # Prepinac ploch (pager), pokud si ho uzivatel prida do listy: cisla ploch misto miniatur (sede
 # bloky; miniatury jdou zapnout v jeho nastaveni - pak uz se to nemeni) a plochy s vychozimi
 # nazvy "Workspace N" pojmenovane cisly (tlacitka by jinak byla dlouha)
@@ -194,6 +238,12 @@ if [[ $(luxos-appearance mode) == auto ]]; then
     m=$(python3 -I /usr/lib/luxos/python/luxos_sun.py mode 2>/dev/null)
     [[ -n $m && $m != "$(luxos-appearance status)" ]] && luxos-appearance auto
 fi
+
+# Pripojeni monitoru nikdy neotevre okno s volbami (dialog Xfce "minimal"): rezim resi luxos-displays
+# a prepina se v Ovladacim centru. Vychozi Notify=0 je v /etc/xdg/luxos; starsi vlastni hodnotu uzivatele vratit.
+_n=$(xfconf-query -c displays -p /Notify 2>/dev/null)
+[[ -n $_n && $_n != 0 ]] && xfconf-query -c displays -p /Notify -s 0 2>/dev/null
+unset _n
 
 # Ulozene rozliseni/otoceni (Monitory) a rezim vice monitoru (Super+P) plati i po prihlaseni.
 # Profil "Default" z xfsettingsd (kanal displays) se pouzije drive, toto ho prepise.

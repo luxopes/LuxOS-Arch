@@ -65,6 +65,12 @@ def build():
     if r.returncode != 0:
         print(r.stdout + r.stderr)
         return None
+    # maly klient Emoji a symbolu (pozadavky na hub pres socket)
+    r = subprocess.run([LSLC, "--target", "linux-x86_64-gnu", os.path.join(src, "luxos-emoji.lsl"), os.path.join(out, "luxos-emoji")],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stdout + r.stderr)
+        return None
     return out
 
 
@@ -88,6 +94,7 @@ NOTIFY_XML = """<node><interface name="org.freedesktop.Notifications">
   <method name="Notify"><arg type="s" direction="in"/><arg type="u" direction="in"/><arg type="s" direction="in"/>
     <arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="as" direction="in"/><arg type="a{sv}" direction="in"/>
     <arg type="i" direction="in"/><arg type="u" direction="out"/></method>
+  <method name="CloseNotification"><arg type="u" direction="in"/></method>
   <signal name="ActionInvoked"><arg type="u"/><arg type="s"/></signal>
 </interface></node>"""
 LOGIN_XML = """<node><interface name="org.freedesktop.login1.Manager">
@@ -230,7 +237,8 @@ class Hub(unittest.TestCase):
                "LUXOS_CARE_DELAY": "1", "LUXOS_DRIVERS_DELAY": "1", "LUXOS_DRM_DIR": os.path.join(self.home, "drm"),
                "LUXOS_MOUNTINFO": os.path.join(self.home, "mountinfo"), "GTK_THEME": "Adwaita:dark",
                "LUXOS_HUB_NO_AUTOHIDE": "1", "LUXOS_GPU": "/nonexistent", "LUXOS_GPU_DELAY": "1",
-               "LUXOS_AUDIO_HELPER": os.path.join(self.home, "no-audio-helper")}   # zvuk jen v test_audio_*      # pod Xvfb bez spravce oken by se okno hned zavrelo ztratou fokusu
+               "LUXOS_AUDIO_HELPER": os.path.join(self.home, "no-audio-helper"),
+               "LUXOS_HUB_NO_WM_REPLACE": "1"}   # skutecny xfwm4 uzivatele se nikdy nevymeni (jen test_wm_replaced_after_update)   # zvuk jen v test_audio_*      # pod Xvfb bez spravce oken by se okno hned zavrelo ztratou fokusu
         if "XAUTHORITY" in os.environ:
             env["XAUTHORITY"] = os.environ["XAUTHORITY"]
         env.update(extra)
@@ -271,6 +279,34 @@ class Hub(unittest.TestCase):
 
     def run_prog(self, name, *args, **extra):
         return subprocess.run([os.path.join(BIN, name), *args], env=self.env(**extra), capture_output=True, text=True, timeout=20)
+
+    # ---- vymena spravce oken po aktualizaci xfwm4 -----------------------------------------------------
+    def test_wm_replaced_after_update(self):
+        # falesny "spravce oken": kopie sleep s vlastnim nazvem procesu, jejiz soubor se pak smaze
+        # (jako po aktualizaci baliku: /proc/PID/exe ukazuje "(deleted)"); xfwm4 v PATH jen zapise volani
+        wm_bin = os.path.join(self.home, "luxtestwm")
+        shutil.copy("/usr/bin/sleep", wm_bin)
+        wm = subprocess.Popen([wm_bin, "120"])
+        try:
+            fake_xfwm4 = os.path.join(self.home, "bin")
+            os.makedirs(fake_xfwm4)
+            with open(os.path.join(fake_xfwm4, "xfwm4"), "w") as f:
+                f.write('#!/bin/sh\nprintf "%s\\n" "xfwm4 $*" >>"$FAKE_LOG"\n')
+            os.chmod(os.path.join(fake_xfwm4, "xfwm4"), 0o755)
+            path = fake_xfwm4 + ":" + self.fake + ":/usr/bin:/bin"
+            self.start_hub(LUXOS_HUB_UPDATE_CHECK="1", LUXOS_HUB_WM_NAME="luxtestwm", LUXOS_HUB_NO_WM_REPLACE="",
+                           PATH=path)
+            time.sleep(3)
+            self.assertNotIn("xfwm4 --replace", self.calls())          # binarka beze zmeny: nic
+            os.unlink(wm_bin)
+            self.assertTrue(self.wait_for(lambda: "xfwm4 --replace" in self.calls(), 8), (self.calls(), self.hub_err()))
+            self.assertIn("replacing the window manager", self.hub_err())
+            time.sleep(3)
+            self.assertEqual(self.calls().count("xfwm4 --replace"), 1)    # jen jednou
+            self.assertIsNone(self.hub.poll())                            # hub bezi dal
+        finally:
+            wm.kill()
+            wm.wait()
 
     # ---- okna, signaly, pid soubory ------------------------------------------------------------------
     def test_windows_on_signals_and_clean_exit(self):
@@ -327,6 +363,35 @@ class Hub(unittest.TestCase):
         err = self.hub_err()
         self.assertNotIn("LSL callback error", err, err)
 
+    def test_emoji_served_by_hub(self):
+        """luxos-emoji preda pozadavek bezicimu hubu: okno s daty pripravene predem, stejna zkratka ho zavre."""
+        data = os.path.join(self.home, "emoji-data")
+        os.makedirs(data)
+        with open(os.path.join(data, "emoji.tsv"), "w", encoding="utf-8") as f:
+            f.write("# luxos-emoji-data 1\n😀\t0\t\n❤️\t0\t\n👋\t1\t👋🏻 👋🏼 👋🏽 👋🏾 👋🏿\n")
+        with open(os.path.join(data, "en.tsv"), "w", encoding="utf-8") as f:
+            f.write("😀\tgrinning face\t\t|grinning face|smile|\n❤️\tred heart\t\t|red heart|love|\n"
+                    "👋\twaving hand\t\t|waving hand|hello|\n")
+        log = os.path.join(self.home, "emoji.log")
+        extra = {"LUXOS_EMOJI_DATA": data, "LUXOS_EMOJI_TEST_LOG": log, "LUXOS_EMOJI_UI": "/nonexistent"}
+        hub = self.start_hub(**extra)
+        events = lambda: [l.rsplit(" @", 1)[0] for l in open(log, encoding="utf-8").read().splitlines()] if os.path.exists(log) else []
+        r = self.run_prog("luxos-emoji", **extra)
+        self.assertEqual(r.returncode, 0, (r.stderr, self.hub_err()))
+        self.assertTrue(self.wait_for(lambda: "shown" in events()), (events(), self.hub_err()))
+        r = self.run_prog("luxos-emoji", **extra)          # stejna zkratka okno zavre
+        self.assertEqual(r.returncode, 0)
+        self.assertTrue(self.wait_for(lambda: "hidden" in events()), events())
+        r = self.run_prog("luxos-emoji", "--search", "heart", **extra)
+        self.assertTrue(self.wait_for(lambda: events().count("shown") == 2), events())
+        self.assertEqual(self.run_prog("luxos-emoji", "--close", **extra).returncode, 0)
+        self.assertTrue(self.wait_for(lambda: events().count("hidden") == 2), events())
+        hub.send_signal(signal.SIGTERM)
+        self.assertEqual(hub.wait(5), 143)
+        err = self.hub_err()
+        self.assertNotIn("LSL callback error", err, err)
+        self.assertNotIn("emoji:", err, err)
+
     def test_profile_picture_in_control_center(self):
         # ~/.face z Profilove fotky: kolecko profilu ukaze fotku (styl .avatar.photo) misto pismena
         gi.require_version("GdkPixbuf", "2.0")
@@ -376,27 +441,186 @@ class Hub(unittest.TestCase):
         with open(os.path.join(fake, "nmcli"), "w") as f:
             f.write('#!/bin/sh\nst=$(cat "%s")\ncase "$*" in\n'
                     '  "radio wifi") [ "$st" = off ] && echo disabled || echo enabled;;\n'
-                    '  "-t -f ACTIVE,SSID device wifi") [ "$st" = on ] && printf "no:Soused\\nyes:Domov\\n" || echo "no:Soused";;\n'
+                    '  "-t -f ACTIVE,SSID device wifi") case $st in on|portal) printf "no:Soused\\nyes:Domov\\n";; *) echo "no:Soused";; esac;;\n'
+                    '  "-t -f CONNECTIVITY general") [ "$st" = portal ] && echo limited || echo full;;\n'
                     '  "-t -f TYPE,STATE device") echo "wifi:disconnected";;\n'
                     'esac\n' % state)
         os.chmod(os.path.join(fake, "nmcli"), 0o755)
         hub = self.start_hub(PATH=fake + ":" + self.fake + ":/usr/bin:/bin")
         shown = 0
-        for st, expect in (("on", "wifi-qr:share"), ("noconn", "wifi-qr:scan"), ("off", "wifi-qr:")):
+        # portal / omezene pripojeni: "Prihlasit se do site „Domov“…" (i po zavrenem okne prihlaseni)
+        for st, expect in (("on", "wifi-qr:share"), ("portal", "wifi-signin:Domov"), ("noconn", "wifi-qr:scan"), ("off", "wifi-qr:")):
             with open(state, "w") as f:
                 f.write(st)
             hub.send_signal(signal.SIGUSR1)
             shown += 1
             self.assertTrue(self.wait_for(lambda: self.ui_log("cc.log").count("shown") == shown))
             self.assertTrue(self.wait_for(lambda: self.ui_log("cc.log")[-1] == expect), (st, self.ui_log("cc.log")))
-            if st == "on" and os.environ.get("LUXOS_TEST_SHOTS"):
+            if st in ("on", "portal") and os.environ.get("LUXOS_TEST_SHOTS"):
                 time.sleep(0.5)
-                subprocess.run([sys.executable, "-c", SHOT, os.path.join(os.environ["LUXOS_TEST_SHOTS"], "cc-wifi-qr.png")],
+                name = "cc-wifi-qr.png" if st == "on" else "cc-wifi-signin.png"
+                subprocess.run([sys.executable, "-c", SHOT, os.path.join(os.environ["LUXOS_TEST_SHOTS"], name)],
                                env=dict(os.environ), timeout=20)
             hub.send_signal(signal.SIGUSR1)
             self.assertTrue(self.wait_for(lambda: self.ui_log("cc.log")[-1] == "hidden"))
         err = self.hub_err()
         self.assertNotIn("LSL callback error", err, err)
+
+    @unittest.skipUnless(shutil.which("xdotool"), "xdotool neni nainstalovany")
+    def test_control_center_screens_mirror_extend(self):
+        """Obrazovky v Ovladacim centru: skryte s jednim monitorem, se dvema Zrcadlit / Rozsirit / Jen externi.
+        Klik spusti skutecny luxos-displays nad falesnym xrandr (fake-displays), stav se ukaze v Ovladacim centru
+        a rezim se ulozi pro sadu monitoru. Svetly i tmavy motiv; LUXOS_TEST_SHOTS ulozi snimky."""
+        import test_luxos_displays as td
+        import luxos_displays as ld
+        fake = os.path.join(self.home, "fake-xr")
+        os.makedirs(fake)
+        for name in ("xrandr", "wmctrl", "dconf", "luxos-appearance"):
+            os.symlink(os.path.join(td.FAKE, name), os.path.join(fake, name))
+        # skutecny luxos-displays z repozitare (obal ve fake-displays hleda skript relativne k $0)
+        with open(os.path.join(fake, "luxos-displays"), "w") as f:
+            f.write('#!/bin/sh\necho "luxos-displays $*" >>"$FAKE_LOG"\nexec bash "%s" "$@"\n'
+                    % os.path.normpath(os.path.join(td.BIN, "luxos-displays")))
+        os.chmod(os.path.join(fake, "luxos-displays"), 0o755)
+        icons = os.path.join(self.home, ".local", "share", "icons", "hicolor", "scalable", "apps")
+        os.makedirs(icons)
+        for svg in glob.glob(os.path.join(HERE, "..", "files", "icons", "luxos-display-*-symbolic.svg")):
+            shutil.copy(svg, icons)
+        state = os.path.join(self.home, "xrandr.json")
+        two = td.fake_state()
+        one = td.fake_state()
+        one["outputs"][1].update({"connected": False, "current": None})
+        shots = os.environ.get("LUXOS_TEST_SHOTS")
+
+        def write(st):
+            with open(state, "w") as f:
+                json.dump(st, f)
+
+        def read():
+            # falesny xrandr zapisuje stav primo (ne atomicky): rozepsany soubor zkusit znovu
+            for _ in range(50):
+                try:
+                    with open(state) as f:
+                        return {o["name"]: o for o in json.load(f)["outputs"]}
+                except ValueError:
+                    time.sleep(0.02)
+            raise AssertionError("stav xrandr nejde precist")
+
+        def shot(name):
+            if shots:
+                time.sleep(0.6)
+                subprocess.run([sys.executable, "-c", SHOT, os.path.join(shots, name)], env=dict(os.environ), timeout=20)
+
+        def log():
+            return self.ui_log("cc.log")
+
+        def probe():
+            """Snimek obrazovky: (obrys okna = nečerne pixely na cernem pozadi Xvfb, stred modreho kolecka
+            zapnuteho rezimu #3d7bff nebo None)."""
+            path = os.path.join(self.home, "probe.png")
+            subprocess.run([sys.executable, "-c", SHOT, path], env=dict(os.environ), timeout=20)
+            gi.require_version("GdkPixbuf", "2.0")
+            from gi.repository import GdkPixbuf
+            pb = GdkPixbuf.Pixbuf.new_from_file(path)
+            px, stride, nch = pb.get_pixels(), pb.get_rowstride(), pb.get_n_channels()
+            xs, ys, hits = [], [], []
+            for y in range(0, pb.get_height(), 2):
+                for x in range(0, pb.get_width(), 2):
+                    i = y * stride + x * nch
+                    r, g, b = px[i], px[i + 1], px[i + 2]
+                    if r + g + b > 60:
+                        xs.append(x)
+                        ys.append(y)
+                    if abs(r - 0x3d) < 14 and abs(g - 0x7b) < 14 and b > 235:
+                        hits.append((x, y))
+            geo = (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)) if xs else None
+            bubble = None
+            if len(hits) >= 10:
+                bubble = (sum(p[0] for p in hits) // len(hits), sum(p[1] for p in hits) // len(hits))
+            return geo, bubble
+
+        def click(x, y):
+            # jen virtualni X testu (DISPLAY z xvfb-run zachyceny pri importu)
+            subprocess.run(["xdotool", "mousemove", str(x), str(y), "click", "1"], timeout=10,
+                           env=dict(os.environ, DISPLAY=DISPLAY))
+
+        for theme, icon_theme in (("light", "WhiteSur-light"), ("dark", "WhiteSur-dark")):
+            gtk_theme = "WhiteSur-Light" if theme == "light" else "WhiteSur-Dark"
+            os.makedirs(os.path.join(self.home, ".config", "gtk-3.0"), exist_ok=True)
+            with open(os.path.join(self.home, ".config", "gtk-3.0", "settings.ini"), "w") as f:
+                f.write(f"[Settings]\ngtk-theme-name={gtk_theme}\ngtk-icon-theme-name={icon_theme}\n")
+            for p in (os.path.join(self.home, "cc.log"), os.path.join(self.cfg, "displays.json"),
+                      os.path.join(self.cfg, "displays-mode")):
+                if os.path.exists(p):
+                    os.unlink(p)
+            write(one)
+            hub = self.start_hub(PATH=fake + ":" + self.fake + ":/usr/bin:/bin", FAKE_XRANDR_STATE=state,
+                                 LUXOS_PYDIR=td.PYDIR, GTK_THEME=gtk_theme)
+            # 1 monitor: sekce Obrazovky neni
+            hub.send_signal(signal.SIGUSR1)
+            self.assertTrue(self.wait_for(lambda: log().count("shown") == 1), self.hub_err())
+            time.sleep(1.0)
+            self.assertFalse([e for e in log() if e.startswith("displays:")], log())
+            shot(f"cc-1-monitor-{theme}.png")
+            hub.send_signal(signal.SIGUSR1)
+            self.assertTrue(self.wait_for(lambda: log()[-1] == "hidden"))
+
+            # 2 monitory (rozsireno): sekce s rozsvicenym Rozsirit
+            write(two)
+            hub.send_signal(signal.SIGUSR1)
+            self.assertTrue(self.wait_for(lambda: "displays:extend:2" in log()), (log(), self.hub_err()))
+            shot(f"cc-2-extend-{theme}.png")
+            geo, bubble = probe()
+            self.assertIsNotNone(geo)
+            self.assertIsNotNone(bubble, "modre kolecko Rozsirit nenalezeno")
+            # tri stejne siroke sloupce (Zrcadlit | Rozsirit | Jen externi) v sekci s okraji 12 + 12 px
+            step = (geo[2] - 50 - 16) // 3 + 8
+
+            click(bubble[0] - step, bubble[1])
+            self.assertTrue(self.wait_for(lambda: "display-set:mirror" in log(), 5), log())
+            # tlacitko se rozsviti hned (displays:mirror:2), luxos-displays pak zmeni falesny xrandr
+            self.assertTrue(self.wait_for(lambda: "displays:mirror:2" in log(), 5), (log(), self.hub_err()))
+            self.assertTrue(self.wait_for(lambda: read()["HDMI-1"]["pos"] == [0, 0], 15), (read(), self.calls()))
+            st = read()
+            self.assertEqual(st["eDP-1"]["pos"], [0, 0])
+            self.assertEqual(st["HDMI-1"]["pos"], [0, 0])
+            self.assertEqual(st["eDP-1"]["current"][0], st["HDMI-1"]["current"][0])
+            self.assertEqual(ld.load_modes(os.path.join(self.cfg, "displays.json")),
+                             {"HDMI-1|%s+eDP-1|" % ld.edid_id(td.EDID_DELL): {"mode": "mirror"}})
+            self.assertTrue(self.wait_for(lambda: log().count("display-done") == 1, 15), log())
+            self.assertTrue(self.wait_for(lambda: "displays:mirror:2" == [e for e in log() if e.startswith("displays:")][-1]))
+            shot(f"cc-2-mirror-{theme}.png")
+
+            # Jen externi, pak zpet Rozsirit (projektor vpravo od notebooku)
+            click(bubble[0] + step, bubble[1])
+            self.assertTrue(self.wait_for(lambda: "displays:external:2" in log(), 15), (log(), self.hub_err()))
+            self.assertTrue(self.wait_for(lambda: read()["eDP-1"]["current"] is None, 15), read())
+            self.assertTrue(self.wait_for(lambda: log().count("display-done") == 2, 15), log())
+            shot(f"cc-2-external-{theme}.png")
+            click(bubble[0], bubble[1])
+            self.assertTrue(self.wait_for(lambda: log().count("displays:extend:2") == 2, 15), (log(), self.hub_err()))
+            self.assertTrue(self.wait_for(lambda: read()["HDMI-1"]["pos"] == [1920, 0], 15), read())
+            st = read()
+            self.assertEqual(st["HDMI-1"]["pos"], [1920, 0])
+            self.assertTrue(st["eDP-1"]["primary"])
+            # Stolni pocitac (bez vestaveneho displeje): jen Zrcadlit a Rozsirit, Jen externi neni
+            hub.send_signal(signal.SIGUSR1)
+            self.assertTrue(self.wait_for(lambda: log()[-1] == "hidden"))
+            desk = td.fake_state()
+            desk["outputs"][0]["name"] = "DP-2"
+            write(desk)
+            hub.send_signal(signal.SIGUSR1)
+            self.assertTrue(self.wait_for(lambda: log().count("shown") == 3))
+            time.sleep(1.0)
+            shot(f"cc-2-desktop-{theme}.png")
+            geo, bubble2 = probe()
+            self.assertIsNotNone(bubble2)
+            # dva sloupce: modre kolecko Rozsirit je v prave polovine sekce
+            self.assertGreater(bubble2[0], geo[0] + geo[2] // 2)
+            err = self.hub_err()
+            self.assertNotIn("LSL callback error", err, err)
+            hub.send_signal(signal.SIGTERM)
+            hub.wait(5)
 
     def test_calendar_weather_line(self):
         """Kalendar ukaze pod dneskem souhrn z aplikace Pocasi, jen kdyz je cerstvy (do 3 h)."""
@@ -432,6 +656,7 @@ class Hub(unittest.TestCase):
         nm = self.service("org.freedesktop.NetworkManager", [("/org/freedesktop/NetworkManager", NM_XML)],
                           {"State": GLib.Variant("u", 70), "Connectivity": GLib.Variant("u", 3)})
         panel = self.service("org.xfce.Panel", [("/org/xfce/Panel", PANEL_XML)])
+        notifier = self.service("org.freedesktop.Notifications", [("/org/freedesktop/Notifications", NOTIFY_XML)])
         open(os.path.join(self.cfg, "datasaver"), "w").close()
         self.start_hub()
         # po prihlaseni: obnova pluginu "!" a jedno upozorneni (bez internetu)
@@ -456,10 +681,15 @@ class Hub(unittest.TestCase):
         nm.properties["Connectivity"] = GLib.Variant("u", 2)
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
                 GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"State": GLib.Variant("u", 70)}, [])))
-        self.assertTrue(self.wait_for(lambda: len([c for c in self.calls() if c.startswith("notify-send")]) == 2, 5))
-        portal_note = [c for c in self.calls() if c.startswith("notify-send")][-1]
-        self.assertIn(translation("This network requires you to sign in before you can use the internet."), portal_note)
-        self.assertIn("-A login=" + translation("Sign In"), portal_note)
+        portal_notes = lambda: [c[1] for c in notifier.calls if c[0] == "Notify" and c[1][2].startswith("luxos-network")]  # noqa: E731
+        self.assertTrue(self.wait_for(portal_notes, 5))
+        self.assertEqual(len(portal_notes()), 1)
+        portal_note = portal_notes()[0]
+        self.assertEqual(portal_note[3], translation("Sign in to the network"))
+        self.assertEqual(portal_note[4], translation("This network requires you to sign in before you can use the internet."))
+        self.assertEqual(portal_note[5], ["default", translation("Sign In")])
+        self.assertEqual(portal_note[7], 0)          # zustava, dokud ho uzivatel nezavre
+        self.assertTrue(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
         # sit s portalem: okno pro prihlaseni se otevre samo, jen jednou
         self.assertTrue(self.wait_for(lambda: any(c.startswith("luxos-network-login") for c in self.calls()), 5))
         login_pid = int([c for c in self.calls() if c.startswith("luxos-network-login")][0].split()[1])
@@ -474,6 +704,9 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: not os.path.exists(f"/proc/{login_pid}") or
                                       open(f"/proc/{login_pid}/stat").read().split()[2] == "Z", 5))
         self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
+        # upozorneni portalu zavrene, stav pro listu smazany
+        self.assertTrue(self.wait_for(lambda: any(c[0] == "CloseNotification" for c in notifier.calls), 5), notifier.calls)
+        self.assertFalse(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
         # nove pripojeni -> Sporic dat znovu (jen s priznakem datasaver)
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
                 GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"ActiveConnections": GLib.Variant("ao", [])}, [])))
@@ -484,11 +717,15 @@ class Hub(unittest.TestCase):
         nm = self.service("org.freedesktop.NetworkManager", [("/org/freedesktop/NetworkManager", NM_XML)],
                           {"State": GLib.Variant("u", 70), "Connectivity": GLib.Variant("u", 3)})
         self.service("org.xfce.Panel", [("/org/xfce/Panel", PANEL_XML)])
+        notes = self.service("org.freedesktop.Notifications", [("/org/freedesktop/Notifications", NOTIFY_XML)])
         self.start_hub(FAKE_PORTAL="portal http://login.portal.test/guest 10.5.0.2", LUXOS_HUB_NOINET_DELAY="3")
         self.assertTrue(self.wait_for(lambda: any(c.startswith("luxos-network-login") for c in self.calls()), 8))
         login = [c for c in self.calls() if c.startswith("luxos-network-login")]
         self.assertEqual(login[0].split()[2:], ["http://login.portal.test/guest", "10.5.0.2"])
-        self.assertTrue(self.wait_for(lambda: any(translation("Sign in to the network") in c for c in self.calls()), 5))
+        self.assertTrue(self.wait_for(lambda: any(c[0] == "Notify" and c[1][3] == translation("Sign in to the network") for c in notes.calls), 5))
+        # stav pro listu a Ovladaci centrum: adresa a IP portalu
+        with open(os.path.join(self.runtime, "luxos-portal")) as f:
+            self.assertEqual(f.read().split(), ["http://login.portal.test/guest", "10.5.0.2"])
         time.sleep(4.5)
         # portal: zadne "Bez internetu", okno jen jednou i pres dalsi kontroly
         self.assertFalse(any(translation("No internet connection") in c for c in self.calls()), self.calls())
@@ -500,6 +737,104 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: not os.path.exists(f"/proc/{login_pid}") or
                                       open(f"/proc/{login_pid}/stat").read().split()[2] == "Z", 5))
         self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
+
+    def test_portal_reopen_after_window_closed(self):
+        """Zavrene okno bez prihlaseni: portal trva (lista, stav), pripominka az po LUXOS_HUB_PORTAL_REMIND,
+        jedna a bez smycky oken; tlacitko v upozorneni okno otevre znovu; restart hubu okno znovu neotevre."""
+        nm = self.service("org.freedesktop.NetworkManager", [("/org/freedesktop/NetworkManager", NM_XML)],
+                          {"State": GLib.Variant("u", 70), "Connectivity": GLib.Variant("u", 2)})
+        self.service("org.xfce.Panel", [("/org/xfce/Panel", PANEL_XML)])
+        notes = self.service("org.freedesktop.Notifications", [("/org/freedesktop/Notifications", NOTIFY_XML)])
+        state = os.path.join(self.runtime, "luxos-portal")
+
+        def logins():
+            return [c for c in self.calls() if c.startswith("luxos-network-login")]
+
+        def portal_notes():
+            return [(i, c) for i, c in enumerate(notes.calls) if c[0] == "Notify" and c[1][3] == translation("Sign in to the network")]
+
+        self.start_hub(LUXOS_HUB_PORTAL_REMIND="3")
+        self.assertTrue(self.wait_for(lambda: logins() and portal_notes(), 8))
+        self.assertTrue(os.path.exists(state))
+        nid = 41 + portal_notes()[0][0]
+        # uzivatel zavre okno (bez prihlaseni) i upozorneni
+        os.kill(int(logins()[0].split()[1]), signal.SIGTERM)
+        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "NotificationClosed",
+                   GLib.Variant("(uu)", (nid, 2)))
+        time.sleep(1.5)
+        self.assertEqual(len(logins()), 1)                 # zadne nove okno samo od sebe
+        self.assertEqual(len(portal_notes()), 1)           # pripominka jeste ne
+        self.assertTrue(os.path.exists(state))             # lista porad ukazuje "Prihlasit se"
+        # pripominka po limitu: jedno upozorneni, okno se samo neotevre
+        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 2, 6), notes.calls)
+        self.assertEqual(portal_notes()[1][1][1][1], 0)    # nove upozorneni (predchozi je zavrene)
+        time.sleep(1.0)
+        self.assertEqual(len(logins()), 1)
+        self.assertEqual(len(portal_notes()), 2)
+        # tlacitko "Prihlasit se" otevre okno znovu
+        nid = 41 + portal_notes()[1][0]
+        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
+                   GLib.Variant("(us)", (nid, "default")))
+        self.assertTrue(self.wait_for(lambda: len(logins()) == 2, 5), self.calls())
+        # cizi id upozorneni se ignoruje
+        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
+                   GLib.Variant("(us)", (9999, "default")))
+        time.sleep(1.0)
+        self.assertEqual(len(logins()), 2)
+        # dalsi pripominka az po dvojnasobku (6 s) a jen se zavrenym oknem: okno je otevrene -> nic
+        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "NotificationClosed",
+                   GLib.Variant("(uu)", (nid, 2)))
+        time.sleep(7.5)
+        self.assertEqual(len(portal_notes()), 2, notes.calls)
+        # restart hubu (aktualizace) za portalem: okno se znovu samo neotevre, stav zustava
+        os.kill(int(logins()[1].split()[1]), signal.SIGTERM)
+        self.hub.send_signal(signal.SIGTERM)
+        self.hub.wait(5)
+        self.start_hub(LUXOS_HUB_PORTAL_REMIND="2")
+        time.sleep(2.0)
+        self.assertEqual(len(logins()), 2)
+        self.assertTrue(os.path.exists(state))
+        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 3, 6), notes.calls)
+        # prihlaseno: upozorneni zavrene, stav smazany, zadna dalsi pripominka
+        nm.properties["Connectivity"] = GLib.Variant("u", 4)
+        nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"Connectivity": GLib.Variant("u", 4)}, [])))
+        self.assertTrue(self.wait_for(lambda: any(c[0] == "CloseNotification" for c in notes.calls), 5), notes.calls)
+        self.assertTrue(self.wait_for(lambda: not os.path.exists(state), 5))
+        self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
+        time.sleep(3.0)
+        self.assertEqual(len(portal_notes()), 3)
+        err = self.hub_err()
+        self.assertNotIn("LSL callback error", err, err)
+
+    def test_portal_closes_manually_opened_window(self):
+        """Okno spustene rucne (lista, Ovladaci centrum; pid soubor luxos-network-login) zavre hub po pripojeni."""
+        nm = self.service("org.freedesktop.NetworkManager", [("/org/freedesktop/NetworkManager", NM_XML)],
+                          {"State": GLib.Variant("u", 70), "Connectivity": GLib.Variant("u", 3)})
+        self.service("org.xfce.Panel", [("/org/xfce/Panel", PANEL_XML)])
+        manual = subprocess.Popen(["/bin/bash", "-c", "exec -a luxos-network-login sleep 60"])
+        self.addCleanup(manual.kill)
+        pidfile = os.path.join(self.runtime, "luxos-network-login.pid")
+        with open(pidfile, "w") as f:
+            f.write("%d\n" % manual.pid)
+        # cizi proces s cizim jmenem v pid souboru se nezabiji
+        other = subprocess.Popen(["sleep", "60"])
+        self.addCleanup(other.kill)
+        self.start_hub(LUXOS_HUB_NOINET_DELAY="30")
+        time.sleep(1.5)
+        self.assertIsNone(manual.poll())
+        nm.properties["Connectivity"] = GLib.Variant("u", 4)
+        nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"Connectivity": GLib.Variant("u", 4)}, [])))
+        self.assertTrue(self.wait_for(lambda: manual.poll() is not None, 5))
+        with open(pidfile, "w") as f:
+            f.write("%d\n" % other.pid)
+        for conn in (3, 4):
+            nm.properties["Connectivity"] = GLib.Variant("u", conn)
+            nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                    GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"Connectivity": GLib.Variant("u", conn)}, [])))
+            time.sleep(1.5)
+        self.assertIsNone(other.poll())
 
     def test_limited_without_portal_still_warns(self):
         """Omezene pripojeni bez portalu (kontrola vraci none): po limitu upozorneni Bez internetu."""
@@ -540,6 +875,22 @@ class Hub(unittest.TestCase):
         earlyoom.emit("/", "net.nuetzlich.SystemNotifications", "Notify", GLib.Variant("(ss)", ("process 4242 firefox;", "")))
         time.sleep(0.7)
         self.assertEqual(len([c for c in self.calls() if c.startswith("notify-send")]), 1)
+
+    def test_fork_bomb_notification(self):
+        """luxos-forkguard zastavil bombu: upozorneni jen pro vlastniho uzivatele."""
+        guard = self.service("cz.luxos.FakeForkGuard", [("/cz/luxos/ForkGuard", NM_XML)], {"State": GLib.Variant("u", 0), "Connectivity": GLib.Variant("u", 0)})
+        self.start_hub()
+        time.sleep(0.5)
+        # cizi uzivatel -> nic
+        guard.emit("/cz/luxos/ForkGuard", "cz.luxos.ForkGuard", "Stopped", GLib.Variant("(suu)", ("lsh", 3828, os.getuid() + 1)))
+        time.sleep(0.7)
+        self.assertFalse(any(c.startswith("notify-send") for c in self.calls()), self.calls())
+        guard.emit("/cz/luxos/ForkGuard", "cz.luxos.ForkGuard", "Stopped", GLib.Variant("(suu)", ("lsh", 3828, os.getuid())))
+        self.assertTrue(self.wait_for(lambda: any(c.startswith("notify-send") for c in self.calls()), 5))
+        note = [c for c in self.calls() if c.startswith("notify-send")][0]
+        self.assertIn("-u critical", note)
+        self.assertIn(translation("Runaway program stopped"), note)
+        self.assertIn(translation("“%s” started thousands of processes and was stopped so the computer would not freeze.").replace("%s", "lsh"), note)
 
     # ---- Trezor --------------------------------------------------------------------------------------------
     def test_safe_locks_on_screen_lock_and_sleep(self):

@@ -3879,6 +3879,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	Nazwa komputera dla domeny może mieć najwyżej 15 liter, cyfr i łączników.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	Nie znaleziono domeny w DNS. Sprawdź, czy komputer używa serwera DNS organizacji (zwykle z DHCP), lub podaj adres kontrolera domeny.
 Sign In to Network…	Zaloguj się do sieci…
+Sign In to “%s”…	Zaloguj się do sieci „%s”…
 Allow LuxAI requests from the phone	Zezwalaj na zapytania LuxAI z telefonu
 Allow saving notes to Calendar	Zezwalaj na zapisywanie notatek w Kalendarzu
 Allow “%s” to connect to LuxOS?	Zezwolić urządzeniu „%s” na połączenie z LuxOS?
@@ -4472,3 +4473,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	LuxOS nie znalazł sterownika dla tej drukarki. Wybierz go w menu Zaawansowane…
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	Program w tej karcie uruchomił zbyt wiele procesów (limit %u), więc kolejne są odrzucane. Reszta systemu działa dalej. Zamknij kartę, aby zatrzymać wszystkie jej procesy.
 Too many processes	Zbyt wiele procesów
+Runaway program stopped	Zatrzymano niekontrolowany program
+“%s” started thousands of processes and was stopped so the computer would not freeze.	„%s” uruchomił tysiące procesów i został zatrzymany, aby komputer się nie zawiesił.
+Older Terminal windows are not protected	Starsze okna Terminala nie są chronione
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	Okna Terminala otwarte przed ostatnią aktualizacją nadal działają bez limitów procesów i pamięci. Nowe okna i karty są chronione. Zamknij stare okna, kiedy będzie ci wygodnie.
+line 5	wiersz 5
+lines 1 and 10	wiersze 1 i 10
+lines 1 to 10	wiersze od 1 do 10
+from line 5 to the end	od wiersza 5 do końca
+the last line (-2 the one before it)	ostatni wiersz (-2 przedostatni)
+FILE...	PLIK...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	nieprawidłowy wybór wierszy: %s (przykłady: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	nie można odczytać %s
+Mirror	Powiel
+Extend	Rozszerz
+External Only	Tylko zewnętrzny
+Mirroring	Powielanie
+Extended	Rozszerzony pulpit
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Emoji i symbole
+Search emoji	Szukaj emoji
+Recently Used	Ostatnio używane
+Frequently Used	Często używane
+Smileys	Buźki
+People	Ludzie
+Animals & Nature	Zwierzęta i przyroda
+Food & Drink	Jedzenie i picie
+Activities	Aktywności
+Travel & Places	Podróże i miejsca
+Objects	Przedmioty
+Symbols	Symbole
+Flags	Flagi
+Default skin tone	Domyślny odcień skóry
+Skin tone	Odcień skóry
+No emoji found	Nie znaleziono emoji
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	Emoji jest w schowku. Wklej je za pomocą Ctrl+V.
+Switch windows of the current app	Przełączaj okna bieżącej aplikacji
+Switch windows of the current app backwards	Przełączaj okna bieżącej aplikacji wstecz
+Next window of the same app (without previews)	Następne okno tej samej aplikacji (bez podglądów)
+Group windows by app in Alt+Tab	Grupuj okna według aplikacji w Alt+Tab
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Każda aplikacja jest pokazana raz. Przytrzymując Alt, naciśnij strzałkę w dół lub `, aby zobaczyć okna wybranej aplikacji.

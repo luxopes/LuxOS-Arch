@@ -31,7 +31,7 @@
         {
           "path": "luxos/for-ai-assistants.md",
           "title": "Guide for AI assistants on LuxOS",
-          "summary": "How an AI assistant should do admin tasks safely on LuxOS: use lux not pacman, pkexec/polkit instead of passwords, which settings app or command to use for each task.",
+          "summary": "How an AI assistant should do admin tasks safely on LuxOS: use lux not pacman, pkexec/polkit instead of passwords, LuxAI administrator mode (password once, only for LuxAI), which settings app or command to use for each task.",
           "keywords": [
             "AI assistant",
             "agent",
@@ -64,7 +64,7 @@
         {
           "path": "luxos/troubleshooting.md",
           "title": "Troubleshooting LuxOS",
-          "summary": "Fixes for failed updates, locked package database, boot problems, drivers, displays, sound, Bluetooth, printing, keyboard layouts, network, memory, fork bombs in Terminal, Safe, Sandbox and LuxAI sign-in.",
+          "summary": "Fixes for failed updates, locked package database, boot problems, drivers, displays, sound, Bluetooth, printing, keyboard layouts, network, memory, fork bombs (luxos-forkguard), Safe, Sandbox and LuxAI sign-in.",
           "keywords": [
             "troubleshooting",
             "problem",
@@ -778,6 +778,33 @@
           ]
         },
         {
+          "path": "luxos/emoji.md",
+          "title": "Emoji & Symbols",
+          "summary": "Emoji picker (luxos-emoji, Super+. and Ctrl+Super+Space): search in the system language and English without diacritics, categories, skin tones, recently used, insertion into the focused app via the clipboard (Ctrl+V, Ctrl+Shift+V in terminals), emoji.conf, Unicode CLDR data.",
+          "keywords": [
+            "emoji",
+            "emoji picker",
+            "emoticon",
+            "smiley",
+            "symbols",
+            "character viewer",
+            "Super+.",
+            "Win+.",
+            "Ctrl+Super+Space",
+            "Ctrl+Cmd+Space",
+            "luxos-emoji",
+            "skin tone",
+            "recently used",
+            "insert emoji",
+            "type emoji",
+            "clipboard",
+            "emoji.conf",
+            "CLDR",
+            "Noto Color Emoji",
+            "smajlik"
+          ]
+        },
+        {
           "path": "luxos/printing-scanning.md",
           "title": "Printing and Scanning",
           "summary": "Automatic driverless printer and scanner setup (luxos-printing), Printers & Scanners and Scanner apps, helper commands and troubleshooting.",
@@ -1011,7 +1038,7 @@
         {
           "path": "luxos/terminal.md",
           "title": "Terminal (luxos-terminal)",
-          "summary": "Default terminal (GTK3 + VTE): tabs, shortcuts, light/dark profiles, find, links, SIXEL images, fastfetch logo, terminal.conf, command-line options, per-tab process limit (fork bomb protection, luxos-terminal.service, scopes), default-terminal integration, speed.",
+          "summary": "Default terminal (GTK3 + VTE): tabs, shortcuts, light/dark profiles, find, links, SIXEL images, fastfetch logo, terminal.conf, command-line options, per-tab process and memory limits (fork bomb protection, luxos-terminal2.service, scopes, after an update), default-terminal integration, speed.",
           "keywords": [
             "terminal",
             "luxos-terminal",
@@ -1102,6 +1129,29 @@
             "delete account",
             "answer style",
             "settings"
+          ]
+        },
+        {
+          "path": "luxos/luxai-admin-mode.md",
+          "title": "LuxAI administrator mode",
+          "summary": "How LuxAI runs agent commands as root: administrator mode since 2.0.2 (password once, remembered ~5 minutes only for the LuxAI process, requests from other programs always confirmed), the removed passwordless rule of 2.0.1, residual risks.",
+          "keywords": [
+            "LuxAI",
+            "administrator mode",
+            "admin mode",
+            "root",
+            "pkexec",
+            "polkit",
+            "auth_admin_keep",
+            "luxai-root",
+            "luxai-root-auto",
+            "luxai-root-setup",
+            "org.luxai.root-auto",
+            "49-luxai-root",
+            "password",
+            "agent permissions",
+            "security",
+            "privilege escalation"
           ]
         },
         {

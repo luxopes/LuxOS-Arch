@@ -3878,6 +3878,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	De computernaam voor het domein mag maximaal 15 letters, cijfers en koppeltekens hebben.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	Het domein is niet gevonden in DNS. Controleer of de computer de DNS-server van de organisatie gebruikt (meestal via DHCP) of voer het adres van een domeincontroller in.
 Sign In to Network…	Aanmelden bij netwerk…
+Sign In to “%s”…	Aanmelden bij netwerk ‘%s’…
 Allow LuxAI requests from the phone	LuxAI-verzoeken vanaf de telefoon toestaan
 Allow saving notes to Calendar	Notities opslaan in Agenda toestaan
 Allow “%s” to connect to LuxOS?	Toestaan dat ‘%s’ verbinding maakt met LuxOS?
@@ -4471,3 +4472,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	LuxOS heeft geen stuurprogramma voor deze printer gevonden. Kies er een via Geavanceerd…
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	Een programma in dit tabblad heeft te veel processen gestart (limiet %u), nieuwe worden geweigerd. De rest van het systeem blijft werken. Sluit het tabblad om al zijn processen te stoppen.
 Too many processes	Te veel processen
+Runaway program stopped	Op hol geslagen programma gestopt
+“%s” started thousands of processes and was stopped so the computer would not freeze.	‘%s’ startte duizenden processen en is gestopt zodat de computer niet vastloopt.
+Older Terminal windows are not protected	Oudere Terminal-vensters zijn niet beschermd
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	Terminal-vensters die vóór de laatste update zijn geopend, draaien nog steeds zonder limieten voor processen en geheugen. Nieuwe vensters en tabbladen zijn beschermd. Sluit de oude vensters wanneer het u uitkomt.
+line 5	regel 5
+lines 1 and 10	regels 1 en 10
+lines 1 to 10	regels 1 tot en met 10
+from line 5 to the end	vanaf regel 5 tot het einde
+the last line (-2 the one before it)	de laatste regel (-2 de voorlaatste)
+FILE...	BESTAND...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	ongeldige regelselectie: %s (voorbeelden: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	kan %s niet lezen
+Mirror	Dupliceren
+Extend	Uitbreiden
+External Only	Alleen extern
+Mirroring	Gedupliceerd
+Extended	Uitgebreid
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Emoji en symbolen
+Search emoji	Emoji zoeken
+Recently Used	Recent gebruikt
+Frequently Used	Vaak gebruikt
+Smileys	Smileys
+People	Mensen
+Animals & Nature	Dieren en natuur
+Food & Drink	Eten en drinken
+Activities	Activiteiten
+Travel & Places	Reizen en plaatsen
+Objects	Objecten
+Symbols	Symbolen
+Flags	Vlaggen
+Default skin tone	Standaardhuidskleur
+Skin tone	Huidskleur
+No emoji found	Geen emoji gevonden
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	De emoji staat op het klembord. Plak hem met Ctrl+V.
+Switch windows of the current app	Wisselen tussen vensters van de huidige app
+Switch windows of the current app backwards	Vensters van de huidige app achteruit wisselen
+Next window of the same app (without previews)	Volgend venster van dezelfde app (zonder voorbeelden)
+Group windows by app in Alt+Tab	Vensters per app groeperen in Alt+Tab
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Elke app wordt één keer getoond. Houd Alt ingedrukt en druk op Omlaag of ` om de vensters van de gekozen app te zien.

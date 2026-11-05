@@ -3879,6 +3879,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	Назва комп’ютера для домену може мати щонайбільше 15 літер, цифр і дефісів.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	Домен не знайдено в DNS. Перевірте, що комп’ютер використовує DNS-сервер організації (зазвичай із DHCP), або введіть адресу контролера домену.
 Sign In to Network…	Увійти в мережу…
+Sign In to “%s”…	Увійти в мережу «%s»…
 Allow LuxAI requests from the phone	Дозволити запити LuxAI з телефона
 Allow saving notes to Calendar	Дозволити збереження нотаток у Календар
 Allow “%s” to connect to LuxOS?	Дозволити «%s» підключатися до LuxOS?
@@ -4472,3 +4473,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	LuxOS не знайшов драйвер для цього принтера. Виберіть його в меню Додатково…
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	Програма в цій вкладці запустила забагато процесів (ліміт %u), тому нові відхиляються. Решта системи працює далі. Закрийте вкладку, щоб зупинити всі її процеси.
 Too many processes	Забагато процесів
+Runaway program stopped	Некерована програма зупинена
+“%s” started thousands of processes and was stopped so the computer would not freeze.	«%s» запустила тисячі процесів і була зупинена, щоб комп’ютер не завис.
+Older Terminal windows are not protected	Старіші вікна Терміналу не захищені
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	Вікна Терміналу, відкриті до останнього оновлення, досі працюють без обмежень процесів і пам’яті. Нові вікна та вкладки захищені. Закрийте старі вікна, коли вам буде зручно.
+line 5	рядок 5
+lines 1 and 10	рядки 1 і 10
+lines 1 to 10	рядки з 1 до 10
+from line 5 to the end	від рядка 5 до кінця
+the last line (-2 the one before it)	останній рядок (-2 передостанній)
+FILE...	ФАЙЛ...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	неправильний вибір рядків: %s (приклади: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	не вдається прочитати %s
+Mirror	Дублювати
+Extend	Розширити
+External Only	Лише зовнішній
+Mirroring	Дублювання
+Extended	Розширений екран
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Емодзі та символи
+Search emoji	Пошук емодзі
+Recently Used	Нещодавно використані
+Frequently Used	Часто використовувані
+Smileys	Смайлики
+People	Люди
+Animals & Nature	Тварини та природа
+Food & Drink	Їжа та напої
+Activities	Активності
+Travel & Places	Подорожі та місця
+Objects	Предмети
+Symbols	Символи
+Flags	Прапори
+Default skin tone	Типовий відтінок шкіри
+Skin tone	Відтінок шкіри
+No emoji found	Емодзі не знайдено
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	Емодзі скопійовано в буфер обміну. Вставте його клавішами Ctrl+V.
+Switch windows of the current app	Перемикати вікна поточного застосунку
+Switch windows of the current app backwards	Перемикати вікна поточного застосунку назад
+Next window of the same app (without previews)	Наступне вікно того самого застосунку (без мініатюр)
+Group windows by app in Alt+Tab	Групувати вікна за застосунками в Alt+Tab
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Кожен застосунок показано один раз. Утримуючи Alt, натисніть «Вниз» або `, щоб побачити вікна вибраного застосунку.

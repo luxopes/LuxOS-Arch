@@ -3970,6 +3970,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	Název počítače pro doménu může mít nejvýš 15 písmen, číslic a pomlček.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	Doména nebyla v DNS nalezena. Zkontrolujte, že počítač používá DNS server organizace (obvykle z DHCP), nebo zadejte adresu řadiče domény.
 Sign In to Network…	Přihlásit se do sítě…
+Sign In to “%s”…	Přihlásit se do sítě „%s“…
 Allow LuxAI requests from the phone	Povolit požadavky LuxAI z telefonu
 Allow saving notes to Calendar	Povolit ukládání poznámek do Kalendáře
 Allow “%s” to connect to LuxOS?	Povolit telefonu „%s“ připojení k LuxOS?
@@ -4560,3 +4561,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	LuxOS pro tuto tiskárnu nenašel ovladač. Vyberte ho v nabídce Pokročilé…
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	Program v tomto panelu spustil příliš mnoho procesů (limit %u), další proto nedostane. Zbytek systému funguje dál. Zavřením panelu ukončíte všechny jeho procesy.
 Too many processes	Příliš mnoho procesů
+Runaway program stopped	Neovladatelný program zastaven
+“%s” started thousands of processes and was stopped so the computer would not freeze.	„%s“ spustil tisíce procesů a byl zastaven, aby počítač nezamrzl.
+Older Terminal windows are not protected	Starší okna Terminálu nejsou chráněná
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	Okna Terminálu otevřená před poslední aktualizací stále běží bez limitu procesů a paměti. Nová okna a panely jsou chráněné. Stará okna zavřete, až se vám to bude hodit.
+line 5	5. řádek
+lines 1 and 10	1. a 10. řádek
+lines 1 to 10	řádky 1 až 10
+from line 5 to the end	od 5. řádku do konce
+the last line (-2 the one before it)	poslední řádek (-2 předposlední)
+FILE...	SOUBOR...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	neplatný výběr řádků: %s (příklady: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	nelze číst %s
+Mirror	Zrcadlit
+Extend	Rozšířit
+External Only	Jen externí
+Mirroring	Zrcadlení
+Extended	Rozšířená plocha
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Emoji a symboly
+Search emoji	Hledat emoji
+Recently Used	Naposledy použité
+Frequently Used	Často používané
+Smileys	Smajlíci
+People	Lidé
+Animals & Nature	Zvířata a příroda
+Food & Drink	Jídlo a pití
+Activities	Aktivity
+Travel & Places	Cestování a místa
+Objects	Předměty
+Symbols	Symboly
+Flags	Vlajky
+Default skin tone	Výchozí odstín pleti
+Skin tone	Odstín pleti
+No emoji found	Žádné emoji nenalezeno
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	Emoji je ve schránce. Vložte ho pomocí Ctrl+V.
+Switch windows of the current app	Přepínat okna aktuální aplikace
+Switch windows of the current app backwards	Přepínat okna aktuální aplikace pozpátku
+Next window of the same app (without previews)	Další okno stejné aplikace (bez náhledů)
+Group windows by app in Alt+Tab	Seskupit okna podle aplikací v Alt+Tab
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Každá aplikace se ukáže jednou. Se stisknutým Alt ukáže šipka dolů nebo ` okna vybrané aplikace.

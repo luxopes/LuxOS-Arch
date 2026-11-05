@@ -3878,6 +3878,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	A számítógép tartományi neve legfeljebb 15 betűből, számjegyből és kötőjelből állhat.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	A tartomány nem található a DNS-ben. Ellenőrizd, hogy a gép a szervezet DNS-kiszolgálóját használja-e (általában DHCP-ből), vagy add meg egy tartományvezérlő címét.
 Sign In to Network…	Bejelentkezés a hálózatba…
+Sign In to “%s”…	Bejelentkezés a(z) „%s” hálózatba…
 Allow LuxAI requests from the phone	LuxAI-kérések engedélyezése a telefonról
 Allow saving notes to Calendar	Jegyzetek mentésének engedélyezése a Naptárba
 Allow “%s” to connect to LuxOS?	Engedélyezi, hogy a(z) „%s” csatlakozzon a LuxOS-hez?
@@ -4471,3 +4472,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	A LuxOS nem talált illesztőprogramot ehhez a nyomtatóhoz. Válasszon egyet a Speciális… menüben.
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	A lapon futó program túl sok folyamatot indított (korlát: %u), ezért újakat nem indíthat. A rendszer többi része tovább működik. A lap bezárásával minden folyamata leáll.
 Too many processes	Túl sok folyamat
+Runaway program stopped	Elszabadult program leállítva
+“%s” started thousands of processes and was stopped so the computer would not freeze.	A(z) „%s” több ezer folyamatot indított, ezért leállítottuk, hogy a számítógép ne fagyjon le.
+Older Terminal windows are not protected	A régebbi Terminál-ablakok nincsenek védve
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	A legutóbbi frissítés előtt megnyitott Terminál-ablakok továbbra is folyamat- és memóriakorlát nélkül futnak. Az új ablakok és lapok védettek. A régi ablakokat zárja be, amikor alkalmas.
+line 5	5. sor
+lines 1 and 10	1. és 10. sor
+lines 1 to 10	1–10. sor
+from line 5 to the end	az 5. sortól a végéig
+the last line (-2 the one before it)	az utolsó sor (-2 az utolsó előtti)
+FILE...	FÁJL...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	érvénytelen sorkijelölés: %s (példák: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	nem olvasható: %s
+Mirror	Tükrözés
+Extend	Kiterjesztés
+External Only	Csak külső
+Mirroring	Tükrözve
+Extended	Kiterjesztve
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Emodzsik és szimbólumok
+Search emoji	Emodzsi keresése
+Recently Used	Legutóbb használt
+Frequently Used	Gyakran használt
+Smileys	Hangulatjelek
+People	Emberek
+Animals & Nature	Állatok és természet
+Food & Drink	Étel és ital
+Activities	Tevékenységek
+Travel & Places	Utazás és helyek
+Objects	Tárgyak
+Symbols	Szimbólumok
+Flags	Zászlók
+Default skin tone	Alapértelmezett bőrtónus
+Skin tone	Bőrtónus
+No emoji found	Nincs találat
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	Az emodzsi a vágólapra került. Illessze be a Ctrl+V billentyűkkel.
+Switch windows of the current app	Váltás az aktuális alkalmazás ablakai között
+Switch windows of the current app backwards	Váltás az aktuális alkalmazás ablakai között visszafelé
+Next window of the same app (without previews)	Ugyanazon alkalmazás következő ablaka (előnézet nélkül)
+Group windows by app in Alt+Tab	Ablakok csoportosítása alkalmazásonként az Alt+Tab-ban
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Minden alkalmazás egyszer jelenik meg. Az Alt nyomva tartása közben a Le nyíl vagy a ` megmutatja a kiválasztott alkalmazás ablakait.

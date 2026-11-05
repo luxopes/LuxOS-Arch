@@ -3878,6 +3878,7 @@ The clock of this computer differs from the domain by more than 5 minutes. Set t
 The computer name for the domain may have at most 15 letters, digits and hyphens.	O nome do computador para o domínio pode ter no máximo 15 letras, dígitos e hífens.
 The domain was not found in DNS. Check that the computer uses the DNS server of the organization (usually from DHCP) or enter the address of a domain controller.	O domínio não foi encontrado no DNS. Verifique se o computador usa o servidor DNS da organização (geralmente via DHCP) ou digite o endereço de um controlador de domínio.
 Sign In to Network…	Entrar na rede…
+Sign In to “%s”…	Entrar na rede «%s»…
 Allow LuxAI requests from the phone	Permitir pedidos ao LuxAI a partir do telemóvel
 Allow saving notes to Calendar	Permitir guardar notas no Calendário
 Allow “%s” to connect to LuxOS?	Permitir que “%s” se ligue ao LuxOS?
@@ -4471,3 +4472,43 @@ The printer driver could not be installed. Check the internet connection and try
 LuxOS did not find a driver for this printer. Choose one in Advanced…	O LuxOS não encontrou um controlador para esta impressora. Escolha um em Avançado…
 A program in this tab started too many processes (limit %u), so new ones are refused. The rest of the system keeps working. Close the tab to stop all its processes.	Um programa neste separador iniciou demasiados processos (limite %u), por isso os novos são recusados. O resto do sistema continua a funcionar. Feche o separador para parar todos os seus processos.
 Too many processes	Demasiados processos
+Runaway program stopped	Programa descontrolado parado
+“%s” started thousands of processes and was stopped so the computer would not freeze.	“%s” iniciou milhares de processos e foi parado para que o computador não bloqueasse.
+Older Terminal windows are not protected	As janelas antigas do Terminal não estão protegidas
+Terminal windows opened before the last update still run without the process and memory limits. New windows and tabs are protected. Close the old windows when it suits you.	As janelas do Terminal abertas antes da última atualização continuam a funcionar sem limites de processos e de memória. As novas janelas e separadores estão protegidos. Feche as janelas antigas quando lhe for conveniente.
+line 5	linha 5
+lines 1 and 10	linhas 1 e 10
+lines 1 to 10	linhas 1 a 10
+from line 5 to the end	da linha 5 até ao fim
+the last line (-2 the one before it)	a última linha (-2 a penúltima)
+FILE...	FICHEIRO...
+invalid line selection: %s (examples: 5, 1,10, 1-10, 5-, -1)	seleção de linhas inválida: %s (exemplos: 5, 1,10, 1-10, 5-, -1)
+cannot read %s	não é possível ler %s
+Mirror	Espelhar
+Extend	Estender
+External Only	Só externa
+Mirroring	Espelhando
+Extended	Estendido
+# Emoji a symboly (luxos-emoji)
+Emoji & Symbols	Emoji e símbolos
+Search emoji	Procurar emoji
+Recently Used	Usados recentemente
+Frequently Used	Usados frequentemente
+Smileys	Smileys
+People	Pessoas
+Animals & Nature	Animais e natureza
+Food & Drink	Comida e bebida
+Activities	Atividades
+Travel & Places	Viagens e locais
+Objects	Objetos
+Symbols	Símbolos
+Flags	Bandeiras
+Default skin tone	Tom de pele predefinido
+Skin tone	Tom de pele
+No emoji found	Nenhum emoji encontrado
+The emoji was copied to the clipboard. Paste it with Ctrl+V.	O emoji foi copiado para a área de transferência. Cole-o com Ctrl+V.
+Switch windows of the current app	Alternar janelas do app atual
+Switch windows of the current app backwards	Alternar janelas do app atual para trás
+Next window of the same app (without previews)	Próxima janela do mesmo app (sem pré-visualizações)
+Group windows by app in Alt+Tab	Agrupar janelas por app no Alt+Tab
+Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Cada app aparece uma vez. Segurando Alt, pressione Baixo ou ` para ver as janelas do app selecionado.
