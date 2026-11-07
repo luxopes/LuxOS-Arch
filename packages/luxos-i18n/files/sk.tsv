@@ -4689,3 +4689,100 @@ This is not an IMAP server.	Toto nie je server IMAP.
 Password for %s	Heslo pre %s
 Signing in failed	Prihlásenie zlyhalo
 Read your email and get notified about new messages	Čítanie e-mailu a upozornenia na nové správy
+# Obchod LuxOS - popisy aplikaci LuxOS
+AI assistant that can work with your computer	AI asistent, ktorý vie pracovať s vaším počítačom
+Calculate with LuxOS Calculator	Kalkulačka LuxOS
+Securely send files and folders to nearby LuxOS computers and LocalSend apps	Bezpečné posielanie súborov a priečinkov do počítačov LuxOS a aplikácie LocalSend v okolí
+Automatic backups to an external or network disk and restoring files	Automatické zálohy na externý alebo sieťový disk a obnova súborov
+Encrypted folder for sensitive files	Šifrovaný priečinok pre citlivé súbory
+Development environment for Lux Simple Lang	Vývojové prostredie pre Lux Simple Lang
+Build, edit and debug projects with an AI coding agent	Vývoj, úpravy a ladenie projektov s AI agentom
+Open the shared folders of another LuxOS computer next to your files	Otvoriť zdieľané priečinky iného počítača LuxOS vedľa vašich súborov
+Detected hardware and its drivers (graphics, Wi-Fi, camera)	Rozpoznaný hardvér a jeho ovládače (grafika, Wi-Fi, kamera)
+Turn the firewall on or off and allow apps to accept connections from the network	Zapnutie firewallu a povolenie aplikácií, ktoré majú prijímať spojenia zo siete
+Protection against harmful programs and restoring deleted files	Ochrana pred škodlivými programami a obnova zmazaných súborov
+Sign in to LuxAI for AI in LuxOS apps	Prihlásenie do LuxAI pre AI v aplikáciách LuxOS
+Print, scan and see your printers	Tlač, skenovanie a prehľad tlačiarní
+Run untrusted apps in an isolated system	Spúšťanie nedôveryhodných aplikácií v izolovanom systéme
+See how your computer is doing and quit apps that stopped responding	Výkon počítača v grafoch a ukončenie aplikácií, ktoré nereagujú
+%s is running in the sandbox	%s beží v sandboxe
+It has no window. It cannot see or change your files.	Nemá žiadne okno. Nevidí vaše súbory a nemôže ich zmeniť.
+Show Output	Zobraziť výstup
+%s was stopped	%s bol zastavený
+The program in the sandbox was ended.	Program v sandboxe bol ukončený.
+%s crashed in the sandbox	%s v sandboxe spadol
+It ran in the sandbox and could not change your files.	Bežal v sandboxe a vaše súbory zmeniť nemohol.
+%s ran safely in the sandbox	%s bezpečne prebehol v sandboxe
+It could not see or change your files.	Nevidel vaše súbory a nemohol ich zmeniť.
+%s finished with an error	%s skončil s chybou
+It finished with error code %d. It ran in the sandbox, so your files were not affected.	Skončil s chybovým kódom %d. Bežal v sandboxe, vašich súborov sa to nedotklo.
+It did not print anything.	Nič nevypísal.
+… (only the last %d KB of the output is kept)	… (uchováva sa len posledných %d KB výstupu)
+Output of %s	Výstup programu %s
+Ran in the sandbox without access to your files	Bežal v sandboxe bez prístupu k vašim súborom
+The output is no longer available.	Výstup už nie je k dispozícii.
+The program did not print anything.	Program nič nevypísal.
+Continue as %s	Pokračovať ako %s
+Use Another Account…	Použiť iný účet…
+Add LuxAI Mailbox…	Pridať schránku LuxAI…
+LuxAI Mailboxes	Schránky LuxAI
+Mailboxes of %s	Schránky používateľa %s
+Mail signs in with your LuxAI account – no password is needed.	Pošta sa prihlási vaším účtom LuxAI – heslo nie je potrebné.
+Your LuxAI account has no mailbox on the LuxAI server. Add your email account – its address is already filled in.	Váš účet LuxAI nemá schránku na serveri LuxAI. Pridajte svoj e-mailový účet – jeho adresa je už vyplnená.
+Sign In to LuxAI	Prihlásenie do LuxAI
+Sign In…	Prihlásiť sa…
+Your LuxAI sign-in has expired. Sign in to your LuxAI account again.	Prihlásenie do LuxAI vypršalo. Prihláste sa do svojho účtu LuxAI znova.
+No LuxAI account is signed in on this computer.	Na tomto počítači nie je prihlásený žiadny účet LuxAI.
+Your LuxAI account no longer has access to %s.	Váš účet LuxAI už nemá prístup k schránke %s.
+Your LuxAI account has no access to this mailbox.	Váš účet LuxAI nemá prístup k tejto schránke.
+Too many requests to LuxAI. Try again in a minute.	Príliš veľa požiadaviek na LuxAI. Skúste to o minútu znova.
+The LuxAI server is not available right now.	Server LuxAI teraz nie je dostupný.
+The mail server does not support signing in with a LuxAI account.	Poštový server nepodporuje prihlásenie účtom LuxAI.
+The mail server cannot verify the sign-in right now. Mail tries again later.	Poštový server teraz nemôže overiť prihlásenie. Pošta to skúsi neskôr znova.
+The mail server did not accept the LuxAI sign-in for %s.	Poštový server neprijal prihlásenie účtom LuxAI pre %s.
+Cannot reach the LuxAI server. Check your internet connection.	Server LuxAI nie je dostupný. Skontrolujte pripojenie k internetu.
+The LuxAI Account app (luxos-account) is not installed.	Aplikácia Účet LuxAI (luxos-account) nie je nainštalovaná.
+Automatic (%s)	Automaticky (%s)
+Animated Background	Animované pozadie
+Which unit do you prefer?	Aké jednotky chcete používať?
+We picked %s for your region. You can change it any time in ⋯ › Units.	Pre váš región sme vybrali %s. Kedykoľvek to zmeníte v ⋯ › Jednotky.
+Celsius (°C)	Celzius (°C)
+Fahrenheit (°F)	Fahrenheit (°F)
+Keep Automatic	Ponechať automaticky
+%s accepts only “Sign in with %s” (OAuth), not a password. Mail does not support it yet – use the webmail for now.	%s prijíma iba „Prihlásiť sa účtom %s“ (OAuth), nie heslo. Pošta to zatiaľ nepodporuje – zatiaľ použite webmail.
+%s closed the connection.	%s ukončil spojenie.
+%s did not accept the password. Use an app password, not your normal password.	%s neprijal heslo. Použite heslo aplikácie, nie svoje bežné heslo.
+%s does not accept passwords from mail apps, only sign-in with a token (OAuth), which Mail does not support for this provider yet.	%s neprijíma heslá z poštových aplikácií, iba prihlásenie tokenom (OAuth), ktoré Pošta pri tomto poskytovateľovi zatiaľ nepodporuje.
+%s requires an app password: open the account security settings, create an app password for Mail and enter it here instead of your normal password.	%s vyžaduje heslo aplikácie: otvorte nastavenia zabezpečenia účtu, vytvorte heslo aplikácie pre Poštu a zadajte ho sem namiesto svojho bežného hesla.
+All Mail	Všetky správy
+All Mail, Starred and Important (Gmail)	Všetky správy, S hviezdičkou a Dôležité (Gmail)
+Centrum, Atlas and Volný: use your normal password. If signing in fails, check in the webmail settings that access by mail apps (IMAP) is allowed for your mailbox.	Centrum, Atlas a Volný: použite svoje bežné heslo. Ak prihlásenie zlyhá, skontrolujte v nastaveniach webmailu, že je pre vašu schránku povolený prístup poštových aplikácií (IMAP).
+Create App Password	Vytvoriť heslo aplikácie
+GMX and WEB.DE: first allow access by mail apps (POP3/IMAP) in the webmail settings, then use your normal password.	GMX a WEB.DE: najprv v nastaveniach webmailu povoľte prístup poštových aplikácií (POP3/IMAP), potom použite svoje bežné heslo.
+Google did not accept the password. Google accepts only an app password here, not your normal Google password: turn on 2-Step Verification and create an app password.	Google heslo neprijal. Google tu prijíma iba heslo aplikácie, nie vaše bežné heslo Google: zapnite dvojstupňové overenie a vytvorte heslo aplikácie.
+Google requires an app password: turn on 2-Step Verification for your Google account, then create an app password and enter it here instead of your normal password.	Google vyžaduje heslo aplikácie: zapnite pre svoj účet Google dvojstupňové overenie, potom vytvorte heslo aplikácie a zadajte ho sem namiesto svojho bežného hesla.
+If your organization manages the account, its administrator must allow app passwords.	Ak účet spravuje vaša organizácia, heslá aplikácií musí povoliť jej správca.
+Important	Dôležité
+Less	Menej
+Menu (F10)	Ponuka (F10)
+Microsoft no longer accepts passwords from mail apps for Outlook.com, Hotmail, Live and Microsoft 365 mailboxes – only “Sign in with Microsoft”, which Mail does not support yet. Until then, read this mailbox in Outlook on the web.	Microsoft už neprijíma heslá z poštových aplikácií pre schránky Outlook.com, Hotmail, Live a Microsoft 365 – iba „Prihlásiť sa účtom Microsoft“, ktoré Pošta zatiaľ nepodporuje. Dovtedy čítajte túto schránku v Outlooku na webe.
+More	Ďalšie
+Open Outlook on the Web	Otvoriť Outlook na webe
+Open Seznam Account	Otvoriť účet Seznam
+Open Webmail	Otvoriť webmail
+Server:	Server:
+Seznam: use your normal password. With two-factor authentication turned on, create an app password in your Seznam account security settings instead. If signing in fails, allow IMAP access in the mail settings.	Seznam: použite svoje bežné heslo. So zapnutým dvojstupňovým overením si namiesto neho vytvorte heslo pre aplikácie v nastaveniach zabezpečenia účtu Seznam. Ak prihlásenie zlyhá, povoľte v nastaveniach pošty prístup cez IMAP.
+Signing in failed.	Prihlásenie sa nepodarilo.
+Starred	S hviezdičkou
+iCloud Mail requires an app-specific password: turn on two-factor authentication for your Apple Account, then in Sign-In and Security choose App-Specific Passwords, create one and enter it here.	iCloud Mail vyžaduje heslo pre konkrétnu aplikáciu: zapnite pre svoj Apple účet dvojfaktorové overenie, potom v časti Prihlásenie a zabezpečenie zvoľte Heslá pre konkrétne aplikácie, jedno vytvorte a zadajte ho sem.
+Screenshot %d of %d	Snímka obrazovky %d z %d
+Previous screenshot	Predchádzajúca snímka
+Next screenshot	Ďalšia snímka
+Screenshots are not available offline.	Snímky obrazovky nie sú bez internetu k dispozícii.
+Show screenshots	Zobraziť snímky obrazovky
+Network scanner (eSCL/AirScan)	Sieťový skener (eSCL/AirScan)
+Network scanner (WSD)	Sieťový skener (WSD)
+Scanner (eSCL/AirScan)	Skener (eSCL/AirScan)
+Sheet-fed scanner	Skener s podávačom
+Film scanner	Filmový skener
+Handheld scanner	Ručný skener

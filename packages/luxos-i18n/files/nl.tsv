@@ -4689,3 +4689,100 @@ This is not an IMAP server.	Dit is geen IMAP-server.
 Password for %s	Wachtwoord voor %s
 Signing in failed	Aanmelden mislukt
 Read your email and get notified about new messages	Lees uw e-mail en krijg meldingen van nieuwe berichten
+# Obchod LuxOS - popisy aplikaci LuxOS
+AI assistant that can work with your computer	AI-assistent die met je computer kan werken
+Calculate with LuxOS Calculator	Rekenen met de LuxOS-rekenmachine
+Securely send files and folders to nearby LuxOS computers and LocalSend apps	Bestanden en mappen veilig naar LuxOS-computers en LocalSend-apps in de buurt sturen
+Automatic backups to an external or network disk and restoring files	Automatische back-ups naar een externe of netwerkschijf en bestanden terugzetten
+Encrypted folder for sensitive files	Versleutelde map voor gevoelige bestanden
+Development environment for Lux Simple Lang	Ontwikkelomgeving voor Lux Simple Lang
+Build, edit and debug projects with an AI coding agent	Projecten bouwen, bewerken en debuggen met een AI-programmeeragent
+Open the shared folders of another LuxOS computer next to your files	De gedeelde mappen van een andere LuxOS-computer naast je bestanden openen
+Detected hardware and its drivers (graphics, Wi-Fi, camera)	Gedetecteerde hardware en stuurprogramma’s (grafisch, wifi, camera)
+Turn the firewall on or off and allow apps to accept connections from the network	De firewall aan- of uitzetten en apps verbindingen vanaf het netwerk laten accepteren
+Protection against harmful programs and restoring deleted files	Bescherming tegen schadelijke programma’s en verwijderde bestanden terugzetten
+Sign in to LuxAI for AI in LuxOS apps	Aanmelden bij LuxAI voor AI in LuxOS-apps
+Print, scan and see your printers	Afdrukken, scannen en je printers bekijken
+Run untrusted apps in an isolated system	Niet-vertrouwde apps in een geïsoleerd systeem uitvoeren
+See how your computer is doing and quit apps that stopped responding	Zien hoe je computer presteert en apps afsluiten die niet meer reageren
+%s is running in the sandbox	%s draait in de sandbox
+It has no window. It cannot see or change your files.	Het heeft geen venster. Het kan je bestanden niet zien of wijzigen.
+Show Output	Uitvoer tonen
+%s was stopped	%s is gestopt
+The program in the sandbox was ended.	Het programma in de sandbox is beëindigd.
+%s crashed in the sandbox	%s is vastgelopen in de sandbox
+It ran in the sandbox and could not change your files.	Het draaide in de sandbox en kon je bestanden niet wijzigen.
+%s ran safely in the sandbox	%s is veilig uitgevoerd in de sandbox
+It could not see or change your files.	Het kon je bestanden niet zien of wijzigen.
+%s finished with an error	%s is met een fout beëindigd
+It finished with error code %d. It ran in the sandbox, so your files were not affected.	Het is beëindigd met foutcode %d. Het draaide in de sandbox, dus je bestanden zijn niet geraakt.
+It did not print anything.	Het heeft niets weergegeven.
+… (only the last %d KB of the output is kept)	… (alleen de laatste %d KB van de uitvoer wordt bewaard)
+Output of %s	Uitvoer van %s
+Ran in the sandbox without access to your files	Uitgevoerd in de sandbox zonder toegang tot je bestanden
+The output is no longer available.	De uitvoer is niet meer beschikbaar.
+The program did not print anything.	Het programma heeft niets weergegeven.
+Continue as %s	Doorgaan als %s
+Use Another Account…	Ander account gebruiken…
+Add LuxAI Mailbox…	LuxAI-mailbox toevoegen…
+LuxAI Mailboxes	LuxAI-mailboxen
+Mailboxes of %s	Mailboxen van %s
+Mail signs in with your LuxAI account – no password is needed.	Mail meldt zich aan met je LuxAI-account – geen wachtwoord nodig.
+Your LuxAI account has no mailbox on the LuxAI server. Add your email account – its address is already filled in.	Je LuxAI-account heeft geen mailbox op de LuxAI-server. Voeg je e-mailaccount toe – het adres is al ingevuld.
+Sign In to LuxAI	Aanmelden bij LuxAI
+Sign In…	Aanmelden…
+Your LuxAI sign-in has expired. Sign in to your LuxAI account again.	Je LuxAI-aanmelding is verlopen. Meld je opnieuw aan bij je LuxAI-account.
+No LuxAI account is signed in on this computer.	Er is geen LuxAI-account aangemeld op deze computer.
+Your LuxAI account no longer has access to %s.	Je LuxAI-account heeft geen toegang meer tot %s.
+Your LuxAI account has no access to this mailbox.	Je LuxAI-account heeft geen toegang tot deze mailbox.
+Too many requests to LuxAI. Try again in a minute.	Te veel verzoeken aan LuxAI. Probeer het over een minuut opnieuw.
+The LuxAI server is not available right now.	De LuxAI-server is nu niet beschikbaar.
+The mail server does not support signing in with a LuxAI account.	De mailserver ondersteunt geen aanmelding met een LuxAI-account.
+The mail server cannot verify the sign-in right now. Mail tries again later.	De mailserver kan de aanmelding nu niet controleren. Mail probeert het later opnieuw.
+The mail server did not accept the LuxAI sign-in for %s.	De mailserver heeft de LuxAI-aanmelding voor %s niet geaccepteerd.
+Cannot reach the LuxAI server. Check your internet connection.	Kan de LuxAI-server niet bereiken. Controleer je internetverbinding.
+The LuxAI Account app (luxos-account) is not installed.	De app LuxAI-account (luxos-account) is niet geïnstalleerd.
+Automatic (%s)	Automatisch (%s)
+Animated Background	Geanimeerde achtergrond
+Which unit do you prefer?	Welke eenheid heeft je voorkeur?
+We picked %s for your region. You can change it any time in ⋯ › Units.	We hebben %s gekozen voor je regio. Je kunt dit altijd wijzigen via ⋯ › Eenheden.
+Celsius (°C)	Celsius (°C)
+Fahrenheit (°F)	Fahrenheit (°F)
+Keep Automatic	Automatisch houden
+%s accepts only “Sign in with %s” (OAuth), not a password. Mail does not support it yet – use the webmail for now.	%s accepteert alleen ‘Inloggen met %s’ (OAuth), geen wachtwoord. Mail ondersteunt dat nog niet – gebruik voorlopig de webmail.
+%s closed the connection.	%s heeft de verbinding verbroken.
+%s did not accept the password. Use an app password, not your normal password.	%s heeft het wachtwoord niet geaccepteerd. Gebruik een app-wachtwoord, niet je gewone wachtwoord.
+%s does not accept passwords from mail apps, only sign-in with a token (OAuth), which Mail does not support for this provider yet.	%s accepteert geen wachtwoorden van mail-apps, alleen inloggen met een token (OAuth), wat Mail voor deze provider nog niet ondersteunt.
+%s requires an app password: open the account security settings, create an app password for Mail and enter it here instead of your normal password.	%s vereist een app-wachtwoord: open de beveiligingsinstellingen van het account, maak een app-wachtwoord voor Mail en voer dat hier in in plaats van je gewone wachtwoord.
+All Mail	Alle berichten
+All Mail, Starred and Important (Gmail)	Alle berichten, Met ster en Belangrijk (Gmail)
+Centrum, Atlas and Volný: use your normal password. If signing in fails, check in the webmail settings that access by mail apps (IMAP) is allowed for your mailbox.	Centrum, Atlas en Volný: gebruik je gewone wachtwoord. Lukt inloggen niet, controleer dan in de webmailinstellingen of toegang door mail-apps (IMAP) voor je mailbox is toegestaan.
+Create App Password	App-wachtwoord maken
+GMX and WEB.DE: first allow access by mail apps (POP3/IMAP) in the webmail settings, then use your normal password.	GMX en WEB.DE: sta eerst in de webmailinstellingen toegang door mail-apps (POP3/IMAP) toe en gebruik daarna je gewone wachtwoord.
+Google did not accept the password. Google accepts only an app password here, not your normal Google password: turn on 2-Step Verification and create an app password.	Google heeft het wachtwoord niet geaccepteerd. Google accepteert hier alleen een app-wachtwoord, niet je gewone Google-wachtwoord: zet verificatie in twee stappen aan en maak een app-wachtwoord.
+Google requires an app password: turn on 2-Step Verification for your Google account, then create an app password and enter it here instead of your normal password.	Google vereist een app-wachtwoord: zet verificatie in twee stappen aan voor je Google-account, maak daarna een app-wachtwoord en voer dat hier in in plaats van je gewone wachtwoord.
+If your organization manages the account, its administrator must allow app passwords.	Als je organisatie het account beheert, moet de beheerder app-wachtwoorden toestaan.
+Important	Belangrijk
+Less	Minder
+Menu (F10)	Menu (F10)
+Microsoft no longer accepts passwords from mail apps for Outlook.com, Hotmail, Live and Microsoft 365 mailboxes – only “Sign in with Microsoft”, which Mail does not support yet. Until then, read this mailbox in Outlook on the web.	Microsoft accepteert geen wachtwoorden van mail-apps meer voor mailboxen van Outlook.com, Hotmail, Live en Microsoft 365 – alleen ‘Inloggen met Microsoft’, wat Mail nog niet ondersteunt. Lees deze mailbox tot die tijd in Outlook op het web.
+More	Meer
+Open Outlook on the Web	Outlook op het web openen
+Open Seznam Account	Seznam-account openen
+Open Webmail	Webmail openen
+Server:	Server:
+Seznam: use your normal password. With two-factor authentication turned on, create an app password in your Seznam account security settings instead. If signing in fails, allow IMAP access in the mail settings.	Seznam: gebruik je gewone wachtwoord. Met tweestapsverificatie aan maak je in plaats daarvan een app-wachtwoord in de beveiligingsinstellingen van je Seznam-account. Lukt inloggen niet, sta dan IMAP-toegang toe in de mailinstellingen.
+Signing in failed.	Inloggen mislukt.
+Starred	Met ster
+iCloud Mail requires an app-specific password: turn on two-factor authentication for your Apple Account, then in Sign-In and Security choose App-Specific Passwords, create one and enter it here.	iCloud Mail vereist een appspecifiek wachtwoord: zet twee-factor-authenticatie aan voor je Apple Account, kies daarna bij Inloggen en beveiliging voor Appspecifieke wachtwoorden, maak er een en voer het hier in.
+Screenshot %d of %d	Schermafbeelding %d van %d
+Previous screenshot	Vorige schermafbeelding
+Next screenshot	Volgende schermafbeelding
+Screenshots are not available offline.	Schermafbeeldingen zijn offline niet beschikbaar.
+Show screenshots	Schermafbeeldingen tonen
+Network scanner (eSCL/AirScan)	Netwerkscanner (eSCL/AirScan)
+Network scanner (WSD)	Netwerkscanner (WSD)
+Scanner (eSCL/AirScan)	Scanner (eSCL/AirScan)
+Sheet-fed scanner	Doorvoerscanner
+Film scanner	Filmscanner
+Handheld scanner	Handscanner

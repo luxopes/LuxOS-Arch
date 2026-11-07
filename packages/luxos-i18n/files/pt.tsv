@@ -4689,3 +4689,100 @@ This is not an IMAP server.	Este não é um servidor IMAP.
 Password for %s	Palavra-passe de %s
 Signing in failed	Falha ao iniciar sessão
 Read your email and get notified about new messages	Leia o seu e-mail e seja notificado de novas mensagens
+# Obchod LuxOS - popisy aplikaci LuxOS
+AI assistant that can work with your computer	Assistente de IA que consegue trabalhar com o seu computador
+Calculate with LuxOS Calculator	Calcular com a Calculadora do LuxOS
+Securely send files and folders to nearby LuxOS computers and LocalSend apps	Enviar ficheiros e pastas em segurança para computadores LuxOS e apps LocalSend próximos
+Automatic backups to an external or network disk and restoring files	Cópias de segurança automáticas para um disco externo ou de rede e restauro de ficheiros
+Encrypted folder for sensitive files	Pasta encriptada para ficheiros confidenciais
+Development environment for Lux Simple Lang	Ambiente de desenvolvimento para Lux Simple Lang
+Build, edit and debug projects with an AI coding agent	Criar, editar e depurar projetos com um agente de programação de IA
+Open the shared folders of another LuxOS computer next to your files	Abrir as pastas partilhadas de outro computador LuxOS junto aos seus ficheiros
+Detected hardware and its drivers (graphics, Wi-Fi, camera)	Hardware detetado e os respetivos controladores (gráficos, Wi-Fi, câmara)
+Turn the firewall on or off and allow apps to accept connections from the network	Ligar ou desligar a firewall e permitir que apps aceitem ligações da rede
+Protection against harmful programs and restoring deleted files	Proteção contra programas maliciosos e recuperação de ficheiros eliminados
+Sign in to LuxAI for AI in LuxOS apps	Iniciar sessão no LuxAI para IA nas apps do LuxOS
+Print, scan and see your printers	Imprimir, digitalizar e ver as suas impressoras
+Run untrusted apps in an isolated system	Executar apps não fidedignas num sistema isolado
+See how your computer is doing and quit apps that stopped responding	Veja como está o seu computador e feche apps que deixaram de responder
+%s is running in the sandbox	%s está a ser executado na sandbox
+It has no window. It cannot see or change your files.	Não tem janela. Não pode ver nem alterar os seus ficheiros.
+Show Output	Mostrar saída
+%s was stopped	%s foi parado
+The program in the sandbox was ended.	O programa na sandbox foi terminado.
+%s crashed in the sandbox	%s falhou na sandbox
+It ran in the sandbox and could not change your files.	Foi executado na sandbox e não pôde alterar os seus ficheiros.
+%s ran safely in the sandbox	%s foi executado em segurança na sandbox
+It could not see or change your files.	Não pôde ver nem alterar os seus ficheiros.
+%s finished with an error	%s terminou com um erro
+It finished with error code %d. It ran in the sandbox, so your files were not affected.	Terminou com o código de erro %d. Foi executado na sandbox, por isso os seus ficheiros não foram afetados.
+It did not print anything.	Não mostrou nada.
+… (only the last %d KB of the output is kept)	… (só são guardados os últimos %d KB da saída)
+Output of %s	Saída de %s
+Ran in the sandbox without access to your files	Executado na sandbox sem acesso aos seus ficheiros
+The output is no longer available.	A saída já não está disponível.
+The program did not print anything.	O programa não mostrou nada.
+Continue as %s	Continuar como %s
+Use Another Account…	Usar outra conta…
+Add LuxAI Mailbox…	Adicionar caixa LuxAI…
+LuxAI Mailboxes	Caixas de correio LuxAI
+Mailboxes of %s	Caixas de correio de %s
+Mail signs in with your LuxAI account – no password is needed.	O Correio inicia sessão com a sua conta LuxAI – não é necessária palavra-passe.
+Your LuxAI account has no mailbox on the LuxAI server. Add your email account – its address is already filled in.	A sua conta LuxAI não tem caixa de correio no servidor LuxAI. Adicione a sua conta de e-mail – o endereço já está preenchido.
+Sign In to LuxAI	Iniciar sessão na LuxAI
+Sign In…	Iniciar sessão…
+Your LuxAI sign-in has expired. Sign in to your LuxAI account again.	A sua sessão LuxAI expirou. Inicie sessão novamente na sua conta LuxAI.
+No LuxAI account is signed in on this computer.	Não há nenhuma conta LuxAI com sessão iniciada neste computador.
+Your LuxAI account no longer has access to %s.	A sua conta LuxAI já não tem acesso a %s.
+Your LuxAI account has no access to this mailbox.	A sua conta LuxAI não tem acesso a esta caixa de correio.
+Too many requests to LuxAI. Try again in a minute.	Demasiados pedidos à LuxAI. Tente novamente dentro de um minuto.
+The LuxAI server is not available right now.	O servidor LuxAI não está disponível neste momento.
+The mail server does not support signing in with a LuxAI account.	O servidor de correio não suporta o início de sessão com uma conta LuxAI.
+The mail server cannot verify the sign-in right now. Mail tries again later.	O servidor de correio não consegue verificar o início de sessão agora. O Correio tentará mais tarde.
+The mail server did not accept the LuxAI sign-in for %s.	O servidor de correio não aceitou o início de sessão LuxAI para %s.
+Cannot reach the LuxAI server. Check your internet connection.	Não é possível contactar o servidor LuxAI. Verifique a sua ligação à internet.
+The LuxAI Account app (luxos-account) is not installed.	A aplicação Conta LuxAI (luxos-account) não está instalada.
+Automatic (%s)	Automático (%s)
+Animated Background	Fundo animado
+Which unit do you prefer?	Que unidade prefere?
+We picked %s for your region. You can change it any time in ⋯ › Units.	Escolhemos %s para a sua região. Pode alterar a qualquer momento em ⋯ › Unidades.
+Celsius (°C)	Celsius (°C)
+Fahrenheit (°F)	Fahrenheit (°F)
+Keep Automatic	Manter automático
+%s accepts only “Sign in with %s” (OAuth), not a password. Mail does not support it yet – use the webmail for now.	%s aceita apenas “Iniciar sessão com %s” (OAuth), não uma palavra-passe. O Mail ainda não o suporta – por agora use o webmail.
+%s closed the connection.	%s fechou a ligação.
+%s did not accept the password. Use an app password, not your normal password.	%s não aceitou a palavra-passe. Use uma palavra-passe de aplicação, não a sua palavra-passe normal.
+%s does not accept passwords from mail apps, only sign-in with a token (OAuth), which Mail does not support for this provider yet.	%s não aceita palavras-passe de aplicações de correio, apenas início de sessão com um token (OAuth), que o Mail ainda não suporta para este fornecedor.
+%s requires an app password: open the account security settings, create an app password for Mail and enter it here instead of your normal password.	%s exige uma palavra-passe de aplicação: abra as definições de segurança da conta, crie uma palavra-passe de aplicação para o Mail e introduza-a aqui em vez da sua palavra-passe normal.
+All Mail	Todo o correio
+All Mail, Starred and Important (Gmail)	Todo o correio, Com estrela e Importante (Gmail)
+Centrum, Atlas and Volný: use your normal password. If signing in fails, check in the webmail settings that access by mail apps (IMAP) is allowed for your mailbox.	Centrum, Atlas e Volný: use a sua palavra-passe normal. Se o início de sessão falhar, verifique nas definições do webmail se o acesso por aplicações de correio (IMAP) está permitido para a sua caixa.
+Create App Password	Criar palavra-passe de aplicação
+GMX and WEB.DE: first allow access by mail apps (POP3/IMAP) in the webmail settings, then use your normal password.	GMX e WEB.DE: primeiro permita o acesso por aplicações de correio (POP3/IMAP) nas definições do webmail e depois use a sua palavra-passe normal.
+Google did not accept the password. Google accepts only an app password here, not your normal Google password: turn on 2-Step Verification and create an app password.	O Google não aceitou a palavra-passe. Aqui o Google aceita apenas uma palavra-passe de aplicação, não a sua palavra-passe normal do Google: ative a validação em dois passos e crie uma palavra-passe de aplicação.
+Google requires an app password: turn on 2-Step Verification for your Google account, then create an app password and enter it here instead of your normal password.	O Google exige uma palavra-passe de aplicação: ative a validação em dois passos na sua conta Google, depois crie uma palavra-passe de aplicação e introduza-a aqui em vez da sua palavra-passe normal.
+If your organization manages the account, its administrator must allow app passwords.	Se a sua organização gere a conta, o administrador tem de permitir palavras-passe de aplicação.
+Important	Importante
+Less	Menos
+Menu (F10)	Menu (F10)
+Microsoft no longer accepts passwords from mail apps for Outlook.com, Hotmail, Live and Microsoft 365 mailboxes – only “Sign in with Microsoft”, which Mail does not support yet. Until then, read this mailbox in Outlook on the web.	A Microsoft já não aceita palavras-passe de aplicações de correio para caixas Outlook.com, Hotmail, Live e Microsoft 365 – apenas “Iniciar sessão com a Microsoft”, que o Mail ainda não suporta. Até lá, leia esta caixa no Outlook na Web.
+More	Mais
+Open Outlook on the Web	Abrir o Outlook na Web
+Open Seznam Account	Abrir conta Seznam
+Open Webmail	Abrir webmail
+Server:	Servidor:
+Seznam: use your normal password. With two-factor authentication turned on, create an app password in your Seznam account security settings instead. If signing in fails, allow IMAP access in the mail settings.	Seznam: use a sua palavra-passe normal. Com a autenticação de dois fatores ativa, crie antes uma palavra-passe de aplicação nas definições de segurança da sua conta Seznam. Se o início de sessão falhar, permita o acesso IMAP nas definições do correio.
+Signing in failed.	Falha ao iniciar sessão.
+Starred	Com estrela
+iCloud Mail requires an app-specific password: turn on two-factor authentication for your Apple Account, then in Sign-In and Security choose App-Specific Passwords, create one and enter it here.	O iCloud Mail exige uma palavra-passe específica da app: ative a autenticação de dois fatores na sua Conta Apple, depois em Início de sessão e segurança escolha Palavras-passe específicas da app, crie uma e introduza-a aqui.
+Screenshot %d of %d	Captura de ecrã %d de %d
+Previous screenshot	Captura anterior
+Next screenshot	Captura seguinte
+Screenshots are not available offline.	As capturas de ecrã não estão disponíveis offline.
+Show screenshots	Mostrar capturas de ecrã
+Network scanner (eSCL/AirScan)	Scanner de rede (eSCL/AirScan)
+Network scanner (WSD)	Scanner de rede (WSD)
+Scanner (eSCL/AirScan)	Scanner (eSCL/AirScan)
+Sheet-fed scanner	Scanner com alimentador
+Film scanner	Scanner de filmes
+Handheld scanner	Scanner de mão

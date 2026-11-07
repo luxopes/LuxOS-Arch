@@ -1,9 +1,12 @@
 # Posta LuxOS - sluzba na pozadi (`luxos-mail --background`, spousti ji relace pres XDG autostart).
 # Drzi jedno spojeni IMAP na ucet: po synchronizaci ceka v IDLE na INBOX (server sam oznami novou zpravu),
-# bez IDLE kontroluje kazdych 5 minut. Nova neprectena zprava -> upozorneni "Nova posta od X" s akci
-# Otevrit (otevre aplikaci na te zprave); rezim Nerusit respektuje xfce4-notifyd. Po zmene site
+# bez IDLE kontroluje kazdych 5 minut. Nova neprectena zprava -> trvale upozorneni "Nova posta od X"
+# s akci Otevrit (otevre aplikaci na te zprave), ulozene i v historii oznameni (zvonek v liste); dalsi
+# zpravy ho nahradi souhrnem, po precteni se zavre. Rezim Nerusit respektuje xfce4-notifyd. Po zmene site
 # (NetworkManager) a probuzeni (logind) se spoji znovu, pri vypadku ceka 5 s, 10 s ... nejvys 15 min.
 # Spatne heslo se znovu nezkousi (zadne zablokovani uctu na serveru), az po zadani noveho.
+# Schranky LuxAI (ucet "auth": "luxai") heslo nemaji: pred kazdym spojenim si sluzba vyzada od serveru
+# LuxAI kratkodoby token (ucet LuxAI tohoto pocitace, mail_luxai) a prihlasi se SASL OAUTHBEARER/XOAUTH2.
 #
 # Okno (luxos-mail) mezipamet jen cte a o vse ostatni zada sluzbu pres abstraktni socket UNIX
 # "luxos-mail-<uid>" (jen procesy tehoz uzivatele): radky JSON {"id", "op", ...} -> {"id", "ok", ...}
@@ -18,6 +21,8 @@ load mail_mime as mime
 load mail_imap as imap
 load mail_store as store
 load mail_secret as secret
+load mail_luxai as luxai
+load mail_provider as provider
 
 ITEMS = "UID FLAGS INTERNALDATE RFC822.SIZE ENVELOPE BODYSTRUCTURE"
 INITIAL = 500
@@ -140,7 +145,8 @@ end
 
 function new_state(cfg):
     return {"cfg": cfg, "conn": {}, "state": "offline", "kind": "", "error": "", "password": "", "watch": [], "backoff": 0,
-            "retry": 0, "idle_timer": 0, "poll_timer": 0, "debounce": 0, "boxes": [], "started": False}
+            "retry": 0, "idle_timer": 0, "poll_timer": 0, "debounce": 0, "boxes": [], "started": False,
+            "note": {"id": 0, "pending": []}}
 end
 
 function status_of(st):
@@ -194,10 +200,52 @@ function disconnect(st):
     return 0
 end
 
+function is_luxai(cfg):
+    return cfg.get("auth", "") == "luxai"
+end
+
+# Chyby, po kterych se samo znovu nezkousi (cekani na uzivatele: nove heslo, prihlaseni k LuxAI)
+function blocked_kind(kind):
+    return kind in ["auth", "oauthonly", "nopassword", "luxai_session", "luxai_signedout", "luxai_denied", "nooauth"]
+end
+
+# Spojeni a prihlaseni tokenem LuxAI (novy token pri kazdem spojeni; plati 15 minut, otevrene spojeni
+# vcetne IDLE plati dal)
+function luxai_login(cfg, s):
+    address = String(s.get("user", cfg["email"]))
+    t = luxai.token(address)
+    if not t["ok"]:
+        call imap.fail(t["kind"], t["error"])
+    end
+    conn = imap.connect(s["host"], s["port"], s["security"], 15000)
+    try:
+        call imap.login_oauth(conn, address, t["token"], s["port"])
+    else:
+        err = last_error()
+        call imap.close(conn)
+        Error(MailError: String(err).replace("MailError: ", ""))
+    end
+    return conn
+end
+
 # Spojeni, prihlaseni, seznam schranek; MailError pri chybe
 function open_connection(st):
     cfg = st["cfg"]
     s = cfg["imap"]
+    if is_luxai(cfg):
+        call set_state(st, "connecting", "", "")
+        conn = luxai_login(cfg, s)
+        try:
+            call imap.enable_extensions(conn)
+        else:
+            err = last_error()
+            call imap.close(conn)
+            Error(MailError: String(err).replace("MailError: ", ""))
+        end
+        st["conn"] = conn
+        call refresh_mailboxes(st)
+        return conn
+    end
     if st["password"] == "":
         st["password"] = secret.lookup(cfg["id"])
     end
@@ -257,6 +305,9 @@ function update_box_counts(st, raw, unseen, total):
     end
     call store.save_mailboxes(st["cfg"]["id"], boxes)
     call update_badge()
+    if raw == "INBOX":
+        call check_read(st)
+    end
     return 0
 end
 
@@ -427,9 +478,28 @@ function sync_mailbox(st, raw, older=False):
     elif info["uidnext"] == 0 or info["uidnext"] > state["uidnext"] or last_uid == 0:
         fetched = imap.fetches(imap.uid_fetch(conn, String(last_uid + 1) + ":*", ITEMS)["untagged"])
     end
+    # Dovecot posila behem FETCH i nevyzadane "* n FETCH (UID u MODSEQ (m) FLAGS (...))" (zmena priznaku,
+    # napr. $HasNoAttachment po BODYSTRUCTURE); se zapnutym CONDSTORE/QRESYNC maji UID. Odpovedi pro stejne
+    # UID se slouci (pozdejsi priznaky, obalka z prvni), jinak by prazdna odpoved prepsala zpravu.
+    merged = {}
+    order = []
     for f in fetched:
         uid = imap.tint(f.get("UID", None), 0)
-        if uid <= 0 or uid in by_uid:
+        if uid <= 0:
+            continue
+        end
+        if uid in merged:
+            for key in f.keys():
+                merged[uid][key] = f[key]
+            end
+        else:
+            merged[uid] = f
+            order.append(uid)
+        end
+    end
+    for uid in order:
+        f = merged[uid]
+        if uid in by_uid or "ENVELOPE" not in f:
             continue
         end
         if not first and not older and uid <= last_uid:
@@ -551,6 +621,13 @@ end
 
 # ---- upozorneni ------------------------------------------------------------------------------------------------
 
+# Jedno trvale upozorneni na ucet: zustane, dokud ho uzivatel nezavre (expire_timeout 0), s hintem
+# x-luxos-keep se ulozi do historie oznameni (zvonek v liste, cervena tecka = neprectene). Dalsi nove
+# zpravy ho nahradi (stejne id -> souhrn "Nove zpravy: N", xfce4-notifyd prepise i zaznam v historii).
+# Kdyz jsou vsechny ohlasene zpravy prectene (v Poste nebo jinde - IMAP \Seen), upozorneni se zavre
+# (CloseNotification, zaznam v historii se oznaci jako precteny).
+NOTE_LINES = 3
+
 function notify_new(st, raw, result):
     id = st["cfg"]["id"]
     state = result["state"]
@@ -572,41 +649,74 @@ function notify_new(st, raw, result):
     if len(fresh) == 0 or svc["session"] == 0:
         return 0
     end
-    if len(fresh) > 3:
-        summary = i18n.TF("New messages: %d", [len(fresh)])
-        body = st["cfg"]["email"]
-        newest = fresh[0]
-        for r in fresh:
-            if r["uid"] > newest["uid"]:
-                newest = r
-            end
-        end
-        call send_note(summary, body, {"account": id, "mailbox": raw, "uid": newest["uid"]})
-        return 0
+    note = st["note"]
+    known = {}
+    for p in note["pending"]:
+        known[p["uid"]] = True
     end
     for r in fresh:
-        who = r["from_name"]
-        if who == "":
-            who = r["from_email"]
+        if r["uid"] not in known:
+            note["pending"].append({"uid": r["uid"], "from_name": r["from_name"], "from_email": r["from_email"],
+                                    "subject": r["subject"], "preview": r["preview"]})
         end
-        subject = r["subject"]
-        if subject == "":
-            subject = i18n.T("(no subject)")
-        end
-        body = glib.markup_escape(subject)
-        if r["preview"] != "":
-            body = body + "\n" + glib.markup_escape(r["preview"][0:min(len(r["preview"]), 120)])
-        end
-        call send_note(i18n.TF("New mail from %s", [who]), body, {"account": id, "mailbox": raw, "uid": r["uid"]})
     end
+    call show_note(st, raw)
     return 0
 end
 
-function send_note(summary, body, target):
+function note_sender(p):
+    if p["from_name"] != "":
+        return p["from_name"]
+    end
+    return p["from_email"]
+end
+
+function note_subject(p):
+    if p["subject"] == "":
+        return i18n.T("(no subject)")
+    end
+    return p["subject"]
+end
+
+function show_note(st, raw):
+    note = st["note"]
+    pending = note["pending"]
+    # nejnovejsi nahore
+    newest = []
+    for p in pending:
+        i = 0
+        while i < len(newest) and newest[i]["uid"] > p["uid"]:
+            i += 1
+        end
+        newest.insert(i, p)
+    end
+    if len(newest) == 1:
+        p = newest[0]
+        summary = i18n.TF("New mail from %s", [note_sender(p)])
+        body = glib.markup_escape(note_subject(p))
+        if p["preview"] != "":
+            body = body + "\n" + glib.markup_escape(p["preview"][0:min(len(p["preview"]), 120)])
+        end
+    else:
+        summary = i18n.TF("New messages: %d", [len(newest)])
+        lines = []
+        for p in newest[0:min(len(newest), NOTE_LINES)]:
+            lines.append(glib.markup_escape(note_sender(p) + ": " + note_subject(p)))
+        end
+        if len(newest) > NOTE_LINES:
+            lines.append("…")
+        end
+        body = "\n".join(lines)
+    end
+    call send_note(note["id"], summary, body, {"account": st["cfg"]["id"], "mailbox": raw, "uid": newest[0]["uid"]})
+    return 0
+end
+
+function send_note(replaces, summary, body, target):
     actions = ["default", i18n.T("Open")]
-    hints = {"category": ["s", "email.arrived"], "desktop-entry": ["s", "luxos-mail"]}
+    hints = {"category": ["s", "email.arrived"], "desktop-entry": ["s", "luxos-mail"], "x-luxos-keep": ["b", True]}
     call gio.call_async(svc["session"], "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
-                        [i18n.T("Mail"), 0, "luxos-mail", summary, body, actions, hints, -1],
+                        [i18n.T("Mail"), replaces, "luxos-mail", summary, body, actions, hints, 0],
                         "(susssasa{sv}i)", 5000, on_notified, target)
     return 0
 end
@@ -617,10 +727,63 @@ function on_notified(target, values, error):
         return 0
     end
     svc["notes"][values[0]] = target
+    if target["account"] in svc["accounts"]:
+        svc["accounts"][target["account"]]["note"]["id"] = values[0]
+    end
     if env.get("LUXOS_MAIL_NOTIFY_LOG", "") != "":
         safe:
             call appendfile(env.get("LUXOS_MAIL_NOTIFY_LOG", ""), json.encode({"id": values[0], "target": target}) + "\n")
         end
+    end
+    return 0
+end
+
+# Po kazde zmene INBOXu (synchronizace, priznak z okna, IDLE): prectene/smazane zpravy z upozorneni
+# vypadnou; kdyz nezbyde zadna, upozorneni se zavre. Castecne precteny souhrn se nemeni (nahrazeni
+# by v historii vytvorilo novy neprecteny zaznam a zvonek by se znovu rozsvitil).
+function check_read(st):
+    note = st["note"]
+    if len(note["pending"]) == 0:
+        return 0
+    end
+    flags = {}
+    for r in store.load_index(st["cfg"]["id"], "INBOX"):
+        flags[r["uid"]] = r["flags"]
+    end
+    keep = []
+    for p in note["pending"]:
+        f = flags.get(p["uid"], None)
+        if f != None and f.find("S") < 0 and f.find("D") < 0:
+            keep.append(p)
+        end
+    end
+    note["pending"] = keep
+    if len(keep) == 0:
+        call close_note(st)
+    end
+    return 0
+end
+
+function close_note(st):
+    note = st["note"]
+    nid = note["id"]
+    st["note"] = {"id": 0, "pending": []}
+    if nid == 0 or svc["session"] == 0:
+        return 0
+    end
+    if nid in svc["notes"]:
+        call svc["notes"].pop(nid)
+    end
+    safe:
+        call gio.call_async(svc["session"], "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "CloseNotification",
+                            [nid], "(u)", 5000, on_note_closed, nid)
+    end
+    return 0
+end
+
+function on_note_closed(nid, values, error):
+    if values == None:
+        call log("closing notification failed: " + error)
     end
     return 0
 end
@@ -634,9 +797,28 @@ function on_action(sender, path, interface, signal, values):
     return 0
 end
 
+# Zavrene uzivatelem (krizek, akce: duvod 2) nebo aplikaci (3) -> dalsi posta zacne nove upozorneni.
+# Duvod 4 posila xfce4-notifyd hned, kdyz popup vubec neukaze (Nerusit) - upozorneni ale zustava
+# v historii, takze ho dal nahrazujeme a po precteni zavreme.
 function on_closed(sender, path, interface, signal, values):
-    if len(values) >= 1 and values[0] in svc["notes"]:
+    if len(values) < 1:
+        return 0
+    end
+    reason = 0
+    if len(values) >= 2:
+        reason = values[1]
+    end
+    if reason != 2 and reason != 3:
+        return 0
+    end
+    if values[0] in svc["notes"]:
         call svc["notes"].pop(values[0])
+    end
+    for id in svc["order"]:
+        st = svc["accounts"][id]
+        if st["note"]["id"] == values[0]:
+            st["note"] = {"id": 0, "pending": []}
+        end
     end
     return 0
 end
@@ -688,11 +870,13 @@ function start_account(st):
     return True
 end
 
-# Pocty neprectenych v ostatnich schrankach (STATUS), jen pro schranky bez mistni mezipameti
+# Pocty neprectenych v ostatnich schrankach (STATUS), jen pro schranky bez mistni mezipameti.
+# Gmail "Vsechny zpravy", "Dulezite", "S hvezdickou" ne (jen jine pohledy na tytez zpravy; STATUS velke
+# schranky "All Mail" muze trvat)
 function refresh_counts(st):
     conn = st["conn"]
     for b in st["boxes"]:
-        if b["raw"] == "INBOX" or not b.get("selectable", True) or b["role"] == "junk" or b["role"] == "trash":
+        if b["raw"] == "INBOX" or not b.get("selectable", True) or b["role"] in ["junk", "trash", "all", "important", "starred"]:
             continue
         end
         r = imap.command(conn, "STATUS " + imap.quote(b["raw"]) + " (MESSAGES UNSEEN)", False)
@@ -722,8 +906,9 @@ function connection_failed(st, err):
     kind = imap.error_kind(err)
     call disconnect(st)
     call log("account " + st["cfg"]["id"] + ": " + kind[0] + ": " + kind[1])
-    if kind[0] == "auth" or kind[0] == "nopassword":
-        # spatne heslo: nezkouset znovu (server by ucet zablokoval), cekat na nove heslo
+    if blocked_kind(kind[0]):
+        # spatne heslo: nezkouset znovu (server by ucet zablokoval), cekat na nove heslo;
+        # schranka LuxAI: cekat na nove prihlaseni k uctu LuxAI (fail2ban na serveru po opakovani blokuje)
         st["password"] = ""
         call set_state(st, "error", kind[0], kind[1])
         return 0
@@ -930,7 +1115,7 @@ function begin_op(st):
         return 0
     end
     # odmitnute heslo: nezkouset ho znovu pri kazde akci v okne (server by ucet zablokoval)
-    if st["state"] == "error" and (st["kind"] == "auth" or st["kind"] == "nopassword"):
+    if st["state"] == "error" and blocked_kind(st["kind"]):
         call imap.fail(st["kind"], st["error"])
     end
     call disconnect(st)
@@ -943,11 +1128,11 @@ end
 function end_op(st, err):
     if err != "":
         kind = imap.error_kind(err)
-        if kind[0] == "closed" or kind[0] == "timeout" or kind[0] == "connect" or kind[0] == "tls":
+        if kind[0] == "closed" or kind[0] == "timeout" or kind[0] == "connect" or kind[0] == "tls" or kind[0] == "unavailable" or kind[0].startswith("luxai_"):
             call connection_failed(st, err)
             return 0
         end
-        if kind[0] == "auth" or kind[0] == "nopassword" or kind[0] == "cert":
+        if blocked_kind(kind[0]) or kind[0] == "cert":
             call connection_failed(st, err)
             return 0
         end
@@ -1149,6 +1334,14 @@ function add_account(req):
         smtp = {}
     end
     cfg = {"id": id, "email": email, "name": String(req.get("name", "")), "imap": s, "smtp": smtp}
+    # znamy poskytovatel (Google, Microsoft ...): texty chyb a napovedy hesla v okne
+    prov = String(req.get("provider", ""))
+    if len(provider.info(prov)) == 0:
+        prov = provider.detect(provider.domain_of(email), s["host"], [])
+    end
+    if prov != "":
+        cfg["provider"] = prov
+    end
     out.append(cfg)
     call store.save_accounts(out)
     if id in svc["accounts"]:
@@ -1161,6 +1354,73 @@ function add_account(req):
     svc["accounts"][id] = st
     call start_account(st)
     return {"ok": True, "account": id, "state": st["state"], "error": st["error"]}
+end
+
+# Schranky LuxAI uctu tohoto pocitace; "added" = uz pridane v Poste
+function luxai_mailboxes(req):
+    r = luxai.mailboxes()
+    if not r["ok"]:
+        return r
+    end
+    ids = []
+    for a in store.load_accounts():
+        ids.append(a["id"])
+    end
+    for m in r["mailboxes"]:
+        m["added"] = store.account_id(m["address"]) in ids
+    end
+    return {"ok": True, "mailboxes": r["mailboxes"]}
+end
+
+# Nova schranka LuxAI: nastaveni serveru vzdy ze serveru LuxAI (ne z pozadavku okna), overeni prihlaseni
+# tokenem, ulozeni uctu bez hesla a pripojeni
+function add_luxai_account(req):
+    address = String(req.get("address", "")).strip().lower()
+    r = luxai.mailboxes()
+    if not r["ok"]:
+        return r
+    end
+    box = {}
+    for m in r["mailboxes"]:
+        if m["address"] == address:
+            box = m
+        end
+    end
+    if len(box) == 0:
+        return {"ok": False, "kind": "luxai_denied", "error": "The LuxAI account has no access to " + address + "."}
+    end
+    conn = luxai_login({"email": address}, box["imap"])
+    call imap.logout(conn)
+    id = store.account_id(address)
+    out = []
+    for a in store.load_accounts():
+        if a["id"] != id:
+            out.append(a)
+        end
+    end
+    name = String(box.get("display_name", ""))
+    cfg = {"id": id, "email": address, "name": name, "auth": "luxai", "imap": box["imap"], "smtp": box["smtp"]}
+    out.append(cfg)
+    call store.save_accounts(out)
+    # stary zaznam v klicence (drive pridano heslem) uz neni potreba
+    call secret.clear(id)
+    if id in svc["accounts"]:
+        call disconnect(svc["accounts"][id])
+    else:
+        svc["order"].append(id)
+    end
+    st = new_state(cfg)
+    svc["accounts"][id] = st
+    call start_account(st)
+    return {"ok": True, "account": id, "state": st["state"], "error": st["error"]}
+end
+
+# Znovu pripojit ucet i po chybe prihlaseni (po novem prihlaseni k LuxAI)
+function retry_account(req):
+    st = account_state(req.get("account", ""))
+    st["backoff"] = 0
+    call start_account(st)
+    return {"ok": True, "state": st["state"], "kind": st["kind"]}
 end
 
 function set_password(req):
@@ -1190,6 +1450,7 @@ function remove_account(req):
     id = req.get("account", "")
     if id in svc["accounts"]:
         call disconnect(svc["accounts"][id])
+        call close_note(svc["accounts"][id])
         call svc["accounts"].pop(id)
         call svc["order"].remove(id)
     end
@@ -1218,6 +1479,12 @@ function handle(req):
         return add_account(req)
     elif op == "set_password":
         return set_password(req)
+    elif op == "luxai_mailboxes":
+        return luxai_mailboxes(req)
+    elif op == "add_luxai_account":
+        return add_luxai_account(req)
+    elif op == "retry_account":
+        return retry_account(req)
     elif op == "remove_account":
         return remove_account(req)
     elif op == "reconnect":

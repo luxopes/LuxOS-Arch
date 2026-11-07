@@ -4689,3 +4689,100 @@ This is not an IMAP server.	Ez nem IMAP-kiszolgáló.
 Password for %s	%s jelszava
 Signing in failed	A bejelentkezés sikertelen
 Read your email and get notified about new messages	Levelek olvasása és értesítés az új üzenetekről
+# Obchod LuxOS - popisy aplikaci LuxOS
+AI assistant that can work with your computer	MI-asszisztens, amely kezelni tudja a számítógépét
+Calculate with LuxOS Calculator	LuxOS Számológép
+Securely send files and folders to nearby LuxOS computers and LocalSend apps	Fájlok és mappák biztonságos küldése a közeli LuxOS-gépekre és LocalSend alkalmazásokba
+Automatic backups to an external or network disk and restoring files	Automatikus mentés külső vagy hálózati lemezre és fájlok visszaállítása
+Encrypted folder for sensitive files	Titkosított mappa bizalmas fájlokhoz
+Development environment for Lux Simple Lang	Fejlesztőkörnyezet a Lux Simple Langhoz
+Build, edit and debug projects with an AI coding agent	Projektek fejlesztése, szerkesztése és hibakeresése MI-ügynökkel
+Open the shared folders of another LuxOS computer next to your files	Egy másik LuxOS-gép megosztott mappáinak megnyitása a saját fájljai mellett
+Detected hardware and its drivers (graphics, Wi-Fi, camera)	Felismert hardver és illesztőprogramjai (grafika, Wi-Fi, kamera)
+Turn the firewall on or off and allow apps to accept connections from the network	A tűzfal be- és kikapcsolása, és hálózati kapcsolatok engedélyezése alkalmazásoknak
+Protection against harmful programs and restoring deleted files	Védelem a kártékony programok ellen és törölt fájlok visszaállítása
+Sign in to LuxAI for AI in LuxOS apps	Bejelentkezés a LuxAI-ba a LuxOS-alkalmazások MI-funkcióihoz
+Print, scan and see your printers	Nyomtatás, szkennelés és a nyomtatók áttekintése
+Run untrusted apps in an isolated system	Nem megbízható alkalmazások futtatása elszigetelt rendszerben
+See how your computer is doing and quit apps that stopped responding	A számítógép állapota és a nem válaszoló alkalmazások bezárása
+%s is running in the sandbox	%s fut a sandboxban
+It has no window. It cannot see or change your files.	Nincs ablaka. Nem látja és nem módosíthatja a fájljait.
+Show Output	Kimenet megjelenítése
+%s was stopped	%s leállítva
+The program in the sandbox was ended.	A sandboxban futó program leállt.
+%s crashed in the sandbox	%s összeomlott a sandboxban
+It ran in the sandbox and could not change your files.	A sandboxban futott, és nem módosíthatta a fájljait.
+%s ran safely in the sandbox	%s biztonságosan lefutott a sandboxban
+It could not see or change your files.	Nem látta és nem módosíthatta a fájljait.
+%s finished with an error	%s hibával fejeződött be
+It finished with error code %d. It ran in the sandbox, so your files were not affected.	%d hibakóddal fejeződött be. A sandboxban futott, így a fájljait nem érintette.
+It did not print anything.	Nem írt ki semmit.
+… (only the last %d KB of the output is kept)	… (csak a kimenet utolsó %d KB-ja marad meg)
+Output of %s	%s kimenete
+Ran in the sandbox without access to your files	A sandboxban futott, a fájljaihoz való hozzáférés nélkül
+The output is no longer available.	A kimenet már nem érhető el.
+The program did not print anything.	A program nem írt ki semmit.
+Continue as %s	Folytatás mint %s
+Use Another Account…	Másik fiók használata…
+Add LuxAI Mailbox…	LuxAI-postafiók hozzáadása…
+LuxAI Mailboxes	LuxAI-postafiókok
+Mailboxes of %s	%s postafiókjai
+Mail signs in with your LuxAI account – no password is needed.	A Levelezés a LuxAI-fiókjával jelentkezik be – nincs szükség jelszóra.
+Your LuxAI account has no mailbox on the LuxAI server. Add your email account – its address is already filled in.	LuxAI-fiókjának nincs postafiókja a LuxAI-kiszolgálón. Adja hozzá e-mail-fiókját – a címe már ki van töltve.
+Sign In to LuxAI	Bejelentkezés a LuxAI-ba
+Sign In…	Bejelentkezés…
+Your LuxAI sign-in has expired. Sign in to your LuxAI account again.	A LuxAI-bejelentkezés lejárt. Jelentkezzen be újra a LuxAI-fiókjába.
+No LuxAI account is signed in on this computer.	Ezen a számítógépen nincs bejelentkezett LuxAI-fiók.
+Your LuxAI account no longer has access to %s.	LuxAI-fiókja már nem fér hozzá ehhez: %s.
+Your LuxAI account has no access to this mailbox.	LuxAI-fiókja nem fér hozzá ehhez a postafiókhoz.
+Too many requests to LuxAI. Try again in a minute.	Túl sok kérés a LuxAI felé. Próbálja újra egy perc múlva.
+The LuxAI server is not available right now.	A LuxAI-kiszolgáló most nem érhető el.
+The mail server does not support signing in with a LuxAI account.	A levelezőkiszolgáló nem támogatja a LuxAI-fiókkal való bejelentkezést.
+The mail server cannot verify the sign-in right now. Mail tries again later.	A levelezőkiszolgáló most nem tudja ellenőrizni a bejelentkezést. A Levelezés később újra megpróbálja.
+The mail server did not accept the LuxAI sign-in for %s.	A levelezőkiszolgáló nem fogadta el a LuxAI-bejelentkezést ehhez: %s.
+Cannot reach the LuxAI server. Check your internet connection.	A LuxAI-kiszolgáló nem érhető el. Ellenőrizze az internetkapcsolatot.
+The LuxAI Account app (luxos-account) is not installed.	A LuxAI-fiók alkalmazás (luxos-account) nincs telepítve.
+Automatic (%s)	Automatikus (%s)
+Animated Background	Animált háttér
+Which unit do you prefer?	Melyik mértékegységet szeretné?
+We picked %s for your region. You can change it any time in ⋯ › Units.	A régiója alapján ezt választottuk: %s. Bármikor módosíthatja itt: ⋯ › Mértékegységek.
+Celsius (°C)	Celsius (°C)
+Fahrenheit (°F)	Fahrenheit (°F)
+Keep Automatic	Automatikus marad
+%s accepts only “Sign in with %s” (OAuth), not a password. Mail does not support it yet – use the webmail for now.	A(z) %s csak a „Bejelentkezés %s-fiókkal” (OAuth) módot fogadja el, jelszót nem. A Levelezés ezt még nem támogatja – addig használja a webes levelezést.
+%s closed the connection.	A(z) %s bontotta a kapcsolatot.
+%s did not accept the password. Use an app password, not your normal password.	A(z) %s nem fogadta el a jelszót. Alkalmazásjelszót használjon, ne a szokásos jelszavát.
+%s does not accept passwords from mail apps, only sign-in with a token (OAuth), which Mail does not support for this provider yet.	A(z) %s nem fogad el jelszót levelezőalkalmazásoktól, csak tokenes bejelentkezést (OAuth), amelyet a Levelezés ennél a szolgáltatónál még nem támogat.
+%s requires an app password: open the account security settings, create an app password for Mail and enter it here instead of your normal password.	A(z) %s alkalmazásjelszót kér: nyissa meg a fiók biztonsági beállításait, hozzon létre alkalmazásjelszót a Levelezés számára, és azt írja be ide a szokásos jelszava helyett.
+All Mail	Összes levél
+All Mail, Starred and Important (Gmail)	Összes levél, Csillagozott és Fontos (Gmail)
+Centrum, Atlas and Volný: use your normal password. If signing in fails, check in the webmail settings that access by mail apps (IMAP) is allowed for your mailbox.	Centrum, Atlas és Volný: a szokásos jelszavát használja. Ha a bejelentkezés nem sikerül, ellenőrizze a webes levelező beállításaiban, hogy engedélyezett-e a levelezőalkalmazások (IMAP) hozzáférése a postafiókjához.
+Create App Password	Alkalmazásjelszó létrehozása
+GMX and WEB.DE: first allow access by mail apps (POP3/IMAP) in the webmail settings, then use your normal password.	GMX és WEB.DE: előbb engedélyezze a webes levelező beállításaiban a levelezőalkalmazások (POP3/IMAP) hozzáférését, majd a szokásos jelszavát használja.
+Google did not accept the password. Google accepts only an app password here, not your normal Google password: turn on 2-Step Verification and create an app password.	A Google nem fogadta el a jelszót. A Google itt csak alkalmazásjelszót fogad el, nem a szokásos Google-jelszavát: kapcsolja be a kétlépcsős azonosítást, és hozzon létre alkalmazásjelszót.
+Google requires an app password: turn on 2-Step Verification for your Google account, then create an app password and enter it here instead of your normal password.	A Google alkalmazásjelszót kér: kapcsolja be Google-fiókjában a kétlépcsős azonosítást, majd hozzon létre alkalmazásjelszót, és azt írja be ide a szokásos jelszava helyett.
+If your organization manages the account, its administrator must allow app passwords.	Ha a fiókot a szervezete kezeli, a rendszergazdának engedélyeznie kell az alkalmazásjelszavakat.
+Important	Fontos
+Less	Kevesebb
+Menu (F10)	Menü (F10)
+Microsoft no longer accepts passwords from mail apps for Outlook.com, Hotmail, Live and Microsoft 365 mailboxes – only “Sign in with Microsoft”, which Mail does not support yet. Until then, read this mailbox in Outlook on the web.	A Microsoft már nem fogad el jelszót levelezőalkalmazásoktól az Outlook.com, Hotmail, Live és Microsoft 365 postafiókoknál – csak a „Bejelentkezés Microsoft-fiókkal” módot, amelyet a Levelezés még nem támogat. Addig olvassa ezt a postafiókot a webes Outlookban.
+More	Továbbiak
+Open Outlook on the Web	Webes Outlook megnyitása
+Open Seznam Account	Seznam-fiók megnyitása
+Open Webmail	Webes levelezés megnyitása
+Server:	Kiszolgáló:
+Seznam: use your normal password. With two-factor authentication turned on, create an app password in your Seznam account security settings instead. If signing in fails, allow IMAP access in the mail settings.	Seznam: a szokásos jelszavát használja. Bekapcsolt kétlépcsős azonosítás esetén helyette hozzon létre alkalmazásjelszót a Seznam-fiók biztonsági beállításaiban. Ha a bejelentkezés nem sikerül, engedélyezze az IMAP-hozzáférést a levelezés beállításaiban.
+Signing in failed.	A bejelentkezés nem sikerült.
+Starred	Csillagozott
+iCloud Mail requires an app-specific password: turn on two-factor authentication for your Apple Account, then in Sign-In and Security choose App-Specific Passwords, create one and enter it here.	Az iCloud Mail alkalmazásspecifikus jelszót kér: kapcsolja be Apple-fiókjában a kétlépcsős hitelesítést, majd a Bejelentkezés és biztonság részben válassza az Alkalmazásspecifikus jelszavak lehetőséget, hozzon létre egyet, és írja be ide.
+Screenshot %d of %d	%d. képernyőkép (összesen %d)
+Previous screenshot	Előző képernyőkép
+Next screenshot	Következő képernyőkép
+Screenshots are not available offline.	A képernyőképek internet nélkül nem érhetők el.
+Show screenshots	Képernyőképek megjelenítése
+Network scanner (eSCL/AirScan)	Hálózati szkenner (eSCL/AirScan)
+Network scanner (WSD)	Hálózati szkenner (WSD)
+Scanner (eSCL/AirScan)	Szkenner (eSCL/AirScan)
+Sheet-fed scanner	Lapadagolós szkenner
+Film scanner	Filmszkenner
+Handheld scanner	Kézi szkenner

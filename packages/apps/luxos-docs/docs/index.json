@@ -598,7 +598,7 @@
         {
           "path": "luxos/weather.md",
           "title": "Weather",
-          "summary": "Weather app (luxos-weather): current conditions, hourly and 7-day forecast from Open-Meteo, saved places, city search, approximate location only after consent, units, 30-minute cache and offline use, weather in the Calendar.",
+          "summary": "Weather app (luxos-weather): current conditions, hourly and 7-day forecast from Open-Meteo, saved places, city search, location only after consent, automatic units with a one-time °C/°F question, animated weather backgrounds, cache and offline use, weather in the Calendar.",
           "keywords": [
             "weather",
             "forecast",
@@ -621,6 +621,9 @@
             "units",
             "celsius",
             "fahrenheit",
+            "LC_MEASUREMENT",
+            "background",
+            "animation",
             "cache",
             "offline",
             "weather.json",
@@ -999,7 +1002,7 @@
         {
           "path": "luxos/mail.md",
           "title": "LuxOS Mail",
-          "summary": "LuxOS Mail (luxos-mail, LSL): add an IMAP account with automatic server discovery, TLS and keyring passwords, three-column reading, keyboard shortcuts, instant new-mail notifications via IMAP IDLE, offline cache, files and troubleshooting.",
+          "summary": "LuxOS Mail (luxos-mail, LSL): sign in with the LuxAI account (LuxAI mailboxes without a password, OAUTHBEARER/XOAUTH2), IMAP accounts with server discovery, Gmail app passwords, Outlook/iCloud/Seznam advice, TLS, keyring, shortcuts, IDLE notifications, offline cache, troubleshooting.",
           "keywords": [
             "Mail",
             "Pošta",
@@ -1008,6 +1011,9 @@
             "luxos-mail",
             "luxos-mail-service",
             "IMAP",
+            "LuxAI mailbox",
+            "OAUTHBEARER",
+            "XOAUTH2",
             "IDLE",
             "new mail notification",
             "upozornění na poštu",
@@ -1020,7 +1026,14 @@
             "Inbox",
             "attachment",
             "unread count",
-            "Dock badge"
+            "Dock badge",
+            "Gmail",
+            "app password",
+            "heslo aplikace",
+            "Google Workspace",
+            "Outlook",
+            "Seznam",
+            "show password"
           ]
         },
         {
@@ -1055,6 +1068,23 @@
             "LuxOS Recovery",
             "deleted files",
             "old version"
+          ]
+        },
+        {
+          "path": "luxos/temporary-files.md",
+          "title": "Temporary files (/tmp)",
+          "summary": "/tmp on disk instead of RAM (Btrfs subvolume @tmp, nodev,nosuid, exec allowed), emptied at every start and after 10 days, excluded from snapshots, automatic switch of existing installs (luxos-tmp-setup), live ISO keeps tmpfs",
+          "keywords": [
+            "/tmp",
+            "tmp",
+            "tmpfs",
+            "@tmp",
+            "tmp.mount",
+            "luxos-tmp-setup",
+            "temporary files",
+            "tmpfiles",
+            "/var/tmp",
+            "RAM"
           ]
         },
         {

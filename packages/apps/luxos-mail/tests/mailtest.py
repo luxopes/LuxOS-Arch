@@ -65,16 +65,29 @@ def wait_for(predicate, timeout=10.0, step=0.05):
 
 
 class FakeServer:
-    def __init__(self, workdir, certs, seed=None, qresync=False, bad=False, ports=None):
-        self.ready = os.path.join(workdir, "server-%d.json" % int(time.time() * 1000))
+    def __init__(self, workdir, certs, seed=None, qresync=False, bad=False, ports=None, oauth="", sasl_ir=True, dovecot_flags=False,
+                 personality="", user=USER, password=PASSWORD, account_password=None, alert_untagged=False):
+        self.ready = os.path.join(workdir, "server-%d-%d.json" % (int(time.time() * 1000), id(self)))
         args = [sys.executable, os.path.join(HERE, "fake_imap.py"), "--cert", certs["bad_cert" if bad else "cert"],
-                "--key", certs["bad_key" if bad else "key"], "--ready", self.ready, "--user", USER, "--password", PASSWORD]
+                "--key", certs["bad_key" if bad else "key"], "--ready", self.ready, "--user", user, "--password", password]
+        if personality:
+            args += ["--personality", personality]
+        if account_password is not None:
+            args += ["--account-password", account_password]
+        if alert_untagged:
+            args.append("--alert-untagged")
         if seed:
             args += ["--seed", seed]
         if qresync:
             args.append("--qresync")
         if ports:
             args += ["--port", str(ports["tls"]), "--starttls-port", str(ports["starttls"])]
+        if oauth:
+            args += ["--oauth", oauth]
+        if not sasl_ir:
+            args.append("--no-sasl-ir")
+        if dovecot_flags:
+            args.append("--dovecot-flags")
         self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if not wait_for(lambda: os.path.exists(self.ready), 10):
             raise RuntimeError("fake IMAP server did not start: " + self.proc.stderr.read().decode())
@@ -175,6 +188,14 @@ class Session:
                 for line in f:
                     out.append(json.loads(line))
         return out
+
+    def closed_notifications(self):
+        """Id upozorneni zavrenych sluzbou (CloseNotification)."""
+        try:
+            with open(self.notify_log + ".closed") as f:
+                return [int(x) for x in f.read().split()]
+        except OSError:
+            return []
 
     def secret_lookup(self, account):
         r = subprocess.run(["secret-tool", "lookup", "service", "luxos-mail", "account", account], capture_output=True, env=self.env, timeout=10)
