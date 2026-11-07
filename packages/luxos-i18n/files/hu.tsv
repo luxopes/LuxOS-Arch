@@ -4512,3 +4512,180 @@ Switch windows of the current app backwards	Váltás az aktuális alkalmazás ab
 Next window of the same app (without previews)	Ugyanazon alkalmazás következő ablaka (előnézet nélkül)
 Group windows by app in Alt+Tab	Ablakok csoportosítása alkalmazásonként az Alt+Tab-ban
 Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Minden alkalmazás egyszer jelenik meg. Az Alt nyomva tartása közben a Le nyíl vagy a ` megmutatja a kiválasztott alkalmazás ablakait.
+# Firewall LuxOS (luxos-firewall, Nastaveni > Firewall, upozorneni v luxos-hub)
+A container (Podman)	Egy konténer (Podman)
+add one with: luxos-firewall allow PORT	adj hozzá egy kivételt ezzel: luxos-firewall allow PORT
+administrator rights are needed (sudo luxos-firewall ...)	rendszergazdai jogosultság szükséges (sudo luxos-firewall ...)
+Allow a port	Port engedélyezése
+Allowed automatically	Automatikusan engedélyezve
+Allowed automatically:	Automatikusan engedélyezve:
+Allowed incoming connections to %s (%s).	Bejövő kapcsolatok engedélyezve ide: %s (%s).
+allow: --from lan (default) = only devices on this network, --from any = everywhere	allow: --from lan (alapértelmezett) = csak az ezen a hálózaton lévő eszközök, --from any = bárhonnan
+Allow will let only devices on this network connect (not the internet).	Az Engedélyezés csak az ezen a hálózaton lévő eszközöket engedi csatlakozni (az internetről nem).
+A program	Egy program
+Blocks incoming connections from the network. Your apps can still use the internet, and apps listed below keep working.	Letiltja a hálózatról érkező bejövő kapcsolatokat. Az alkalmazásaid továbbra is használhatják az internetet, és az alább felsorolt alkalmazások tovább működnek.
+Connection from %s	Kapcsolat innen: %s
+Devices on this network can connect to port %s. You can change it in Firewall settings.	Az ezen a hálózaton lévő eszközök csatlakozhatnak a(z) %s porthoz. Ezt a Tűzfal beállításaiban módosíthatod.
+everywhere	bárhonnan
+Everywhere	Bárhonnan
+Firewall: off - the computer accepts connections from the network.	Tűzfal: ki - a számítógép fogadja a hálózatról érkező kapcsolatokat.
+Firewall: on, but the rules are not loaded (the network is open).	Tűzfal: be, de a szabályok nincsenek betöltve (a hálózat nyitott).
+Firewall: on - incoming connections from the network are blocked, except:	Tűzfal: be - a hálózatról érkező bejövő kapcsolatok le vannak tiltva, kivéve:
+Firewall Settings	Tűzfal beállításai
+from	innen
+Keep Blocked	Maradjon letiltva
+LuxDrop and exceptions for this network also accept connections from your Tailscale devices.	A LuxDrop és az ehhez a hálózathoz tartozó kivételek a Tailscale-eszközeidről érkező kapcsolatokat is fogadják.
+LuxOS firewall	LuxOS tűzfal
+Nothing	Semmi
+Off - the computer accepts connections from the network.	Ki - a számítógép fogadja a hálózatról érkező kapcsolatokat.
+On, but the rules are not loaded - the network is open. Try turning the firewall off and on.	Be, de a szabályok nincsenek betöltve - a hálózat nyitott. Próbáld ki- és újra bekapcsolni a tűzfalat.
+On - the computer is protected.	Be - a számítógép védett.
+Open Firewall settings and try it there.	Nyisd meg a Tűzfal beállításait, és próbáld ott.
+pkexec could not be started.	A pkexec nem indítható el.
+Port, e.g. 8080	Port, pl. 8080
+Port %s is blocked again.	A(z) %s port ismét le van tiltva.
+Printer sharing	Nyomtatómegosztás
+Recently blocked	Nemrég letiltva
+Recently blocked (a program on this computer was listening):	Nemrég letiltva (egy program ezen a számítógépen figyelt):
+%s can now accept connections	%s mostantól fogadhat kapcsolatokat
+You can also change it in Settings > Firewall.	Ezt a Beállítások > Tűzfal részben is módosíthatod.
+%s is damaged; using the default settings	%s sérült; az alapértelmezett beállítások vannak használatban
+"%s" is not a valid port (e.g. 8080, 8080/tcp, 8000-8010/udp)	„%s” nem érvényes port (pl. 8080, 8080/tcp, 8000-8010/udp)
+Something stopped working on the network? Allow it here, or run "luxos-firewall allow PORT" in Terminal.	Valami nem működik a hálózaton? Engedélyezd itt, vagy futtasd a Terminálban: „luxos-firewall allow PORT”.
+SSH (remote login)	SSH (távoli bejelentkezés)
+%s wants to accept connections from the network	%s kapcsolatokat szeretne fogadni a hálózatról
+Tailscale devices are no longer treated as this network.	A Tailscale-eszközök már nem számítanak e hálózat részének.
+Tailscale devices are treated as this network.	A Tailscale-eszközök e hálózat részének számítanak.
+TCP and UDP	TCP és UDP
+The change could not be made.	A módosítás nem hajtható végre.
+The firewall blocked a connection to port %s from a Tailscale device (%s).	A tűzfal letiltott egy kapcsolatot a(z) %s portra egy Tailscale-eszközről (%s).
+The firewall blocked a connection to port %s from %s.	A tűzfal letiltott egy kapcsolatot a(z) %s portra innen: %s.
+The firewall exception could not be added	A tűzfal-kivételt nem sikerült hozzáadni
+The firewall is off; the change applies when you turn it on.	A tűzfal ki van kapcsolva; a módosítás a bekapcsoláskor lép életbe.
+The firewall is off. Turn it on again with: luxos-firewall on	A tűzfal ki van kapcsolva. Kapcsold be újra ezzel: luxos-firewall on
+The firewall is on.	A tűzfal be van kapcsolva.
+the firewall rules could not be loaded:	a tűzfalszabályokat nem sikerült betölteni:
+The LuxOS firewall is not installed (lux install luxos-firewall).	A LuxOS tűzfal nincs telepítve (lux install luxos-firewall).
+There is no exception for %s.	Nincs kivétel ehhez: %s.
+this network only	csak ez a hálózat
+This network only	Csak ez a hálózat
+"This network only" means devices on your Wi-Fi or cable network, not the internet.	A „Csak ez a hálózat” a Wi-Fi- vagy vezetékes hálózatodon lévő eszközöket jelenti, nem az internetet.
+To allow your Tailscale devices, turn on "Treat Tailscale devices as this network" in Firewall settings.	A Tailscale-eszközeid engedélyezéséhez kapcsold be a Tűzfal beállításaiban a „Tailscale-eszközök kezelése e hálózat részeként” lehetőséget.
+Treat Tailscale devices as this network	Tailscale-eszközök kezelése e hálózat részeként
+Try: sudo systemctl restart luxos-firewall	Próbáld: sudo systemctl restart luxos-firewall
+Your exceptions	Kivételeid
+Your exceptions:	Kivételeid:
+Firewall: allow = incoming ports open from everywhere, allow_lan = only from this network, e.g. ["22/tcp"]	Tűzfal: allow = bárhonnan nyitott bejövő portok, allow_lan = csak erről a hálózatról, pl. ["22/tcp"]
+The LuxOS firewall is not installed; add "luxos-firewall" to packages.	A LuxOS tűzfal nincs telepítve; add hozzá a "luxos-firewall" elemet a packages listához.
+allow incoming %s from everywhere	bejövő %s engedélyezése bárhonnan
+allow incoming %s from this network	bejövő %s engedélyezése erről a hálózatról
+stop allowing incoming %s from everywhere	bejövő %s engedélyezésének visszavonása bárhonnan
+stop allowing incoming %s from this network	bejövő %s engedélyezésének visszavonása erről a hálózatról
+%s is missing; the anonymous weekly count was not checked.	%s hiányzik; a névtelen heti számlálás nem lett ellenőrizve.
+anonymous weekly count: %s	névtelen heti számlálás: %s
+Changing the anonymous weekly count needs a newer lux-engine (lux update).	A névtelen heti számlálás módosításához újabb lux-engine szükséges (lux update).
+countme = once a week anonymously report that this computer uses LuxOS (version, channel, install age; no ID)	countme = hetente egyszer névtelenül jelezni, hogy ez a számítógép LuxOS-t használ (verzió, csatorna, a telepítés kora; azonosító nélkül)
+Privacy	Adatvédelem
+Anonymously report that this computer uses LuxOS	Névtelen jelzés arról, hogy ez a számítógép LuxOS-t használ
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. It helps to see how many people use LuxOS.	Hetente egyszer, azonosító és személyes adatok nélkül: csak a LuxOS verziója, a frissítési csatorna és az, hogy mióta van telepítve a LuxOS. Segít megtudni, hányan használják a LuxOS-t.
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. You can turn it off later in Software Update.	Hetente egyszer, azonosító és személyes adatok nélkül: csak a LuxOS verziója, a frissítési csatorna és az, hogy mióta van telepítve a LuxOS. Később kikapcsolhatja a Szoftverfrissítésben.
+Usage count	Használatszámlálás
+anonymous, weekly	névtelen, heti
+Could not turn off the anonymous weekly count in the installed system.	A névtelen heti számlálást nem sikerült kikapcsolni a telepített rendszerben.
+LuxOS can anonymously report once a week that this computer uses LuxOS - only the version, update channel and install age, no ID or personal data.	A LuxOS hetente egyszer névtelenül jelezheti, hogy ez a számítógép LuxOS-t használ – csak a verziót, a frissítési csatornát és a telepítés korát, azonosító és személyes adatok nélkül.
+Anonymously report that this computer uses LuxOS?	Névtelenül jelezze, hogy ez a számítógép LuxOS-t használ?
+Invalid COUNTME (use 0 or 1)	Érvénytelen COUNTME (0 vagy 1 adható meg)
+Could not change the anonymous weekly count.	A névtelen heti számlálást nem sikerült módosítani.
+Usage: lux config countme [on|off]	Használat: lux config countme [on|off]
+Usage: lux config [check|show|edit|engine|migrate|channel|countme]	Használat: lux config [check|show|edit|engine|migrate|channel|countme]
+Could not start %s in the sandbox	A(z) %s nem indítható el a sandboxban
+The program ended with error code %d.	A program %d hibakóddal fejeződött be.
+The launcher does not contain a program to run.	Az indító nem tartalmaz futtatható programot.
+No terminal application was found.	Nem található terminálalkalmazás.
+# Posta (luxos-mail)
+New messages: %d	Új üzenetek: %d
+(no subject)	(nincs tárgy)
+New mail from %s	Új levél tőle: %s
+Mail	Levelezés
+The mail service stopped.	A levelezőszolgáltatás leállt.
+Inbox	Beérkezett
+Sent	Elküldött
+Drafts	Piszkozatok
+Trash	Kuka
+Junk	Levélszemét
+Archive	Archívum
+Get Mail (Ctrl+R)	Levelek letöltése (Ctrl+R)
+New Message (Ctrl+N)	Új üzenet (Ctrl+N)
+Mark as Read/Unread (Ctrl+Shift+U)	Megjelölés olvasottként/olvasatlanként (Ctrl+Shift+U)
+Move to Trash (Delete)	Áthelyezés a kukába (Delete)
+Filter (Ctrl+F)	Szűrő (Ctrl+F)
+Welcome to Mail	Üdvözli a Levelezés
+Add your email account to read your mail and get notified about new messages.	Adja hozzá e-mail-fiókját a levelek olvasásához és az új üzenetek értesítéseihez.
+Add Account…	Fiók hozzáadása…
+No messages	Nincsenek üzenetek
+No Message Selected	Nincs kijelölt üzenet
+Unread: %d	Olvasatlan: %d
+To: %s	Címzett: %s
+Load Older Messages	Régebbi üzenetek betöltése
+To:	Címzett:
+Cc:	Másolat:
+This message could not be displayed.	Ez az üzenet nem jeleníthető meg.
+(This message has no text.)	(Ennek az üzenetnek nincs szövege.)
+This message was formatted as a web page; Mail shows its text. Images and remote content are not loaded.	Az üzenet weboldalként van formázva; a Levelezés a szövegét mutatja. Képek és távoli tartalmak nem töltődnek be.
+Save attachment…	Melléklet mentése…
+Save Attachment	Melléklet mentése
+The attachment could not be saved.	A melléklet nem menthető.
+Delete this message permanently?	Véglegesen törli az üzenetet?
+It is already in the Trash. This cannot be undone.	Már a kukában van. A művelet nem vonható vissza.
+The server rejected the password for %s.	A kiszolgáló elutasította %s jelszavát.
+The password is not in the keyring. Enter it again.	A jelszó nincs a kulcstartóban. Adja meg újra.
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password.	%s biztonsági tanúsítványa érvénytelen (%s). A Levelezés nem csatlakozik, hogy védje a jelszavát.
+Cannot reach %s. Showing saved messages.	%s nem érhető el. A mentett üzenetek láthatók.
+%s does not offer an encrypted connection. Mail does not send your password unencrypted.	%s nem kínál titkosított kapcsolatot. A Levelezés nem küldi el titkosítatlanul a jelszavát.
+Offline – showing saved messages.	Offline – a mentett üzenetek láthatók.
+Enter Password…	Jelszó megadása…
+This message is not available offline.	Ez az üzenet offline nem érhető el.
+The message no longer exists on the server.	Az üzenet már nincs a kiszolgálón.
+New Message	Új üzenet
+Writing messages is coming soon	Az üzenetírás hamarosan érkezik
+This version of Mail reads your mail and notifies you about new messages. Writing and replying will come in a future update; until then use your webmail.	A Levelezés e verziója olvassa a leveleit és értesít az új üzenetekről. Az írás és a válaszadás egy későbbi frissítésben érkezik; addig használja a webes levelezőt.
+Recipient:	Címzett:
+Copy Address	Cím másolása
+Change Password for %s…	%s jelszavának módosítása…
+Remove %s…	%s eltávolítása…
+Saved messages and the password are removed from this computer. Nothing is deleted on the server.	A mentett üzenetek és a jelszó törlődnek erről a számítógépről. A kiszolgálón semmi sem törlődik.
+Previous / next message	Előző / következő üzenet
+Read the message text	Üzenet szövegének olvasása
+Mark as read / unread	Megjelölés olvasottként / olvasatlanként
+Filter the message list	Üzenetlista szűrése
+Get mail	Levelek letöltése
+Close Mail	Levelezés bezárása
+Add Account	Fiók hozzáadása
+Add an Email Account	E-mail-fiók hozzáadása
+Mail finds the server settings for most providers automatically.	A Levelezés a legtöbb szolgáltatónál magától megtalálja a kiszolgáló beállításait.
+Optional	Nem kötelező
+Email	E-mail
+Incoming server (IMAP)	Bejövő kiszolgáló (IMAP)
+Port	Port
+Outgoing server (SMTP)	Kimenő kiszolgáló (SMTP)
+Configure Manually	Kézi beállítás
+Enter the server settings from your email provider.	Adja meg az e-mail-szolgáltatótól kapott kiszolgálóbeállításokat.
+Enter a valid email address.	Adjon meg érvényes e-mail-címet.
+Enter your password.	Adja meg a jelszavát.
+Looking up the server settings…	Kiszolgálóbeállítások keresése…
+Enter the incoming server.	Adja meg a bejövő kiszolgálót.
+Signing in to %s…	Bejelentkezés: %s…
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password. Check the server name with your provider.	%s biztonsági tanúsítványa érvénytelen (%s). A Levelezés nem csatlakozik, hogy védje a jelszavát. Ellenőrizze a kiszolgáló nevét a szolgáltatójánál.
+The server settings were not found automatically. Enter them below.	A kiszolgáló beállításai nem találhatók automatikusan. Adja meg őket alább.
+Settings provided by your email provider.	Az e-mail-szolgáltató által megadott beállítások.
+Settings found in the Thunderbird provider database.	A Thunderbird szolgáltatói adatbázisában talált beállítások.
+Settings found in the DNS records of your domain.	A domain DNS-rekordjaiban talált beállítások.
+Settings guessed from your address – please check them.	A cím alapján kitalált beállítások – ellenőrizze őket.
+The email address or password is not correct.	Az e-mail-cím vagy a jelszó helytelen.
+Cannot connect to %s. Check the server name and port.	Nem lehet csatlakozni ehhez: %s. Ellenőrizze a kiszolgáló nevét és a portot.
+%s did not answer in time.	%s nem válaszolt időben.
+The password could not be saved in the keyring.	A jelszó nem menthető a kulcstartóba.
+This is not an IMAP server.	Ez nem IMAP-kiszolgáló.
+Password for %s	%s jelszava
+Signing in failed	A bejelentkezés sikertelen
+Read your email and get notified about new messages	Levelek olvasása és értesítés az új üzenetekről

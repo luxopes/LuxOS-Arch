@@ -4512,3 +4512,180 @@ Switch windows of the current app backwards	Prepínať okná aktuálnej aplikác
 Next window of the same app (without previews)	Ďalšie okno rovnakej aplikácie (bez náhľadov)
 Group windows by app in Alt+Tab	Zoskupiť okná podľa aplikácií v Alt+Tab
 Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Každá aplikácia sa ukáže raz. So stlačeným Alt ukáže šípka dole alebo ` okná vybranej aplikácie.
+# Firewall LuxOS (luxos-firewall, Nastaveni > Firewall, upozorneni v luxos-hub)
+A container (Podman)	Kontajner (Podman)
+add one with: luxos-firewall allow PORT	pridajte výnimku príkazom: luxos-firewall allow PORT
+administrator rights are needed (sudo luxos-firewall ...)	sú potrebné práva správcu (sudo luxos-firewall ...)
+Allow a port	Povoliť port
+Allowed automatically	Povolené automaticky
+Allowed automatically:	Povolené automaticky:
+Allowed incoming connections to %s (%s).	Prichádzajúce spojenia na %s (%s) sú povolené.
+allow: --from lan (default) = only devices on this network, --from any = everywhere	allow: --from lan (predvolené) = len zariadenia v tejto sieti, --from any = odkiaľkoľvek
+Allow will let only devices on this network connect (not the internet).	Povoliť pustí len zariadenia v tejto sieti (nie z internetu).
+A program	Program
+Blocks incoming connections from the network. Your apps can still use the internet, and apps listed below keep working.	Blokuje prichádzajúce spojenia zo siete. Vaše aplikácie môžu naďalej používať internet a aplikácie uvedené nižšie fungujú ďalej.
+Connection from %s	Spojenie z %s
+Devices on this network can connect to port %s. You can change it in Firewall settings.	Zariadenia v tejto sieti sa môžu pripojiť k portu %s. Zmeniť to môžete v nastaveniach Firewallu.
+everywhere	odkiaľkoľvek
+Everywhere	Odkiaľkoľvek
+Firewall: off - the computer accepts connections from the network.	Firewall: vypnutý - počítač prijíma spojenia zo siete.
+Firewall: on, but the rules are not loaded (the network is open).	Firewall: zapnutý, ale pravidlá nie sú načítané (sieť je otvorená).
+Firewall: on - incoming connections from the network are blocked, except:	Firewall: zapnutý - prichádzajúce spojenia zo siete sú blokované, okrem:
+Firewall Settings	Nastavenia firewallu
+from	z
+Keep Blocked	Nechať blokované
+LuxDrop and exceptions for this network also accept connections from your Tailscale devices.	LuxDrop a výnimky pre túto sieť prijímajú spojenia aj z vašich zariadení v Tailscale.
+LuxOS firewall	Firewall LuxOS
+Nothing	Nič
+Off - the computer accepts connections from the network.	Vypnuté - počítač prijíma spojenia zo siete.
+On, but the rules are not loaded - the network is open. Try turning the firewall off and on.	Zapnuté, ale pravidlá nie sú načítané - sieť je otvorená. Skúste firewall vypnúť a znova zapnúť.
+On - the computer is protected.	Zapnuté - počítač je chránený.
+Open Firewall settings and try it there.	Otvorte nastavenia Firewallu a skúste to tam.
+pkexec could not be started.	pkexec sa nepodarilo spustiť.
+Port, e.g. 8080	Port, napr. 8080
+Port %s is blocked again.	Port %s je znova blokovaný.
+Printer sharing	Zdieľanie tlačiarní
+Recently blocked	Nedávno blokované
+Recently blocked (a program on this computer was listening):	Nedávno blokované (program na tomto počítači načúval):
+%s can now accept connections	%s teraz môže prijímať spojenia
+You can also change it in Settings > Firewall.	Zmeniť to môžete aj v Nastavenia > Firewall.
+%s is damaged; using the default settings	%s je poškodený; používajú sa predvolené nastavenia
+"%s" is not a valid port (e.g. 8080, 8080/tcp, 8000-8010/udp)	„%s“ nie je platný port (napr. 8080, 8080/tcp, 8000-8010/udp)
+Something stopped working on the network? Allow it here, or run "luxos-firewall allow PORT" in Terminal.	Niečo v sieti prestalo fungovať? Povoľte to tu alebo v Termináli spustite „luxos-firewall allow PORT“.
+SSH (remote login)	SSH (vzdialené prihlásenie)
+%s wants to accept connections from the network	%s chce prijímať spojenia zo siete
+Tailscale devices are no longer treated as this network.	Zariadenia v Tailscale sa už nepovažujú za túto sieť.
+Tailscale devices are treated as this network.	Zariadenia v Tailscale sa považujú za túto sieť.
+TCP and UDP	TCP a UDP
+The change could not be made.	Zmenu sa nepodarilo vykonať.
+The firewall blocked a connection to port %s from a Tailscale device (%s).	Firewall zablokoval spojenie na port %s zo zariadenia v Tailscale (%s).
+The firewall blocked a connection to port %s from %s.	Firewall zablokoval spojenie na port %s z %s.
+The firewall exception could not be added	Výnimku vo firewalle sa nepodarilo pridať
+The firewall is off; the change applies when you turn it on.	Firewall je vypnutý; zmena sa prejaví, keď ho zapnete.
+The firewall is off. Turn it on again with: luxos-firewall on	Firewall je vypnutý. Znova ho zapnete príkazom: luxos-firewall on
+The firewall is on.	Firewall je zapnutý.
+the firewall rules could not be loaded:	pravidlá firewallu sa nepodarilo načítať:
+The LuxOS firewall is not installed (lux install luxos-firewall).	Firewall LuxOS nie je nainštalovaný (lux install luxos-firewall).
+There is no exception for %s.	Pre %s neexistuje žiadna výnimka.
+this network only	len táto sieť
+This network only	Len táto sieť
+"This network only" means devices on your Wi-Fi or cable network, not the internet.	„Len táto sieť“ znamená zariadenia vo vašej Wi-Fi alebo káblovej sieti, nie internet.
+To allow your Tailscale devices, turn on "Treat Tailscale devices as this network" in Firewall settings.	Ak chcete povoliť svoje zariadenia v Tailscale, zapnite v nastaveniach Firewallu „Považovať zariadenia v Tailscale za túto sieť“.
+Treat Tailscale devices as this network	Považovať zariadenia v Tailscale za túto sieť
+Try: sudo systemctl restart luxos-firewall	Skúste: sudo systemctl restart luxos-firewall
+Your exceptions	Vaše výnimky
+Your exceptions:	Vaše výnimky:
+Firewall: allow = incoming ports open from everywhere, allow_lan = only from this network, e.g. ["22/tcp"]	Firewall: allow = prichádzajúce porty otvorené odkiaľkoľvek, allow_lan = len z tejto siete, napr. ["22/tcp"]
+The LuxOS firewall is not installed; add "luxos-firewall" to packages.	Firewall LuxOS nie je nainštalovaný; pridajte "luxos-firewall" do packages.
+allow incoming %s from everywhere	povoliť prichádzajúce %s odkiaľkoľvek
+allow incoming %s from this network	povoliť prichádzajúce %s z tejto siete
+stop allowing incoming %s from everywhere	zrušiť povolenie prichádzajúcich %s odkiaľkoľvek
+stop allowing incoming %s from this network	zrušiť povolenie prichádzajúcich %s z tejto siete
+%s is missing; the anonymous weekly count was not checked.	%s chýba; anonymné týždenné počítanie nebolo skontrolované.
+anonymous weekly count: %s	anonymné týždenné počítanie: %s
+Changing the anonymous weekly count needs a newer lux-engine (lux update).	Zmena anonymného týždenného počítania potrebuje novší lux-engine (lux update).
+countme = once a week anonymously report that this computer uses LuxOS (version, channel, install age; no ID)	countme = raz týždenne anonymne nahlásiť, že tento počítač používa LuxOS (verzia, kanál, vek inštalácie; žiadne ID)
+Privacy	Súkromie
+Anonymously report that this computer uses LuxOS	Anonymne hlásiť, že tento počítač používa LuxOS
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. It helps to see how many people use LuxOS.	Raz týždenne, bez ID a osobných údajov: len verzia LuxOS, kanál aktualizácií a ako dávno bol LuxOS nainštalovaný. Pomáha to zistiť, koľko ľudí LuxOS používa.
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. You can turn it off later in Software Update.	Raz týždenne, bez ID a osobných údajov: len verzia LuxOS, kanál aktualizácií a ako dávno bol LuxOS nainštalovaný. Vypnúť sa to dá neskôr v Aktualizácii softvéru.
+Usage count	Počítanie
+anonymous, weekly	anonymné, týždenne
+Could not turn off the anonymous weekly count in the installed system.	Anonymné týždenné počítanie sa v nainštalovanom systéme nepodarilo vypnúť.
+LuxOS can anonymously report once a week that this computer uses LuxOS - only the version, update channel and install age, no ID or personal data.	LuxOS môže raz týždenne anonymne nahlásiť, že tento počítač používa LuxOS – len verziu, kanál aktualizácií a vek inštalácie, žiadne ID ani osobné údaje.
+Anonymously report that this computer uses LuxOS?	Anonymne hlásiť, že tento počítač používa LuxOS?
+Invalid COUNTME (use 0 or 1)	Neplatné COUNTME (použite 0 alebo 1)
+Could not change the anonymous weekly count.	Anonymné týždenné počítanie sa nepodarilo zmeniť.
+Usage: lux config countme [on|off]	Použitie: lux config countme [on|off]
+Usage: lux config [check|show|edit|engine|migrate|channel|countme]	Použitie: lux config [check|show|edit|engine|migrate|channel|countme]
+Could not start %s in the sandbox	%s sa v sandboxe nepodarilo spustiť
+The program ended with error code %d.	Program skončil s chybovým kódom %d.
+The launcher does not contain a program to run.	Spúšťač neobsahuje žiadny program na spustenie.
+No terminal application was found.	Nenašla sa žiadna aplikácia terminálu.
+# Posta (luxos-mail)
+New messages: %d	Nové správy: %d
+(no subject)	(bez predmetu)
+New mail from %s	Nová pošta od %s
+Mail	Pošta
+The mail service stopped.	Služba pošty sa zastavila.
+Inbox	Doručená pošta
+Sent	Odoslané
+Drafts	Koncepty
+Trash	Kôš
+Junk	Nevyžiadaná pošta
+Archive	Archív
+Get Mail (Ctrl+R)	Stiahnuť poštu (Ctrl+R)
+New Message (Ctrl+N)	Nová správa (Ctrl+N)
+Mark as Read/Unread (Ctrl+Shift+U)	Označiť ako prečítané/neprečítané (Ctrl+Shift+U)
+Move to Trash (Delete)	Presunúť do koša (Delete)
+Filter (Ctrl+F)	Filter (Ctrl+F)
+Welcome to Mail	Vitajte v Pošte
+Add your email account to read your mail and get notified about new messages.	Pridajte svoj e-mailový účet, aby ste mohli čítať poštu a dostávať upozornenia na nové správy.
+Add Account…	Pridať účet…
+No messages	Žiadne správy
+No Message Selected	Nie je vybraná žiadna správa
+Unread: %d	Neprečítané: %d
+To: %s	Komu: %s
+Load Older Messages	Načítať staršie správy
+To:	Komu:
+Cc:	Kópia:
+This message could not be displayed.	Túto správu nie je možné zobraziť.
+(This message has no text.)	(Táto správa nemá žiadny text.)
+This message was formatted as a web page; Mail shows its text. Images and remote content are not loaded.	Správa je naformátovaná ako webová stránka; Pošta zobrazuje jej text. Obrázky a obsah z internetu sa nenačítavajú.
+Save attachment…	Uložiť prílohu…
+Save Attachment	Uložiť prílohu
+The attachment could not be saved.	Prílohu nie je možné uložiť.
+Delete this message permanently?	Odstrániť správu natrvalo?
+It is already in the Trash. This cannot be undone.	Už je v koši. Túto akciu nie je možné vrátiť.
+The server rejected the password for %s.	Server odmietol heslo pre %s.
+The password is not in the keyring. Enter it again.	Heslo nie je v kľúčenke. Zadajte ho znova.
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password.	Bezpečnostný certifikát servera %s nie je platný (%s). Pošta sa nepripojí, aby ochránila vaše heslo.
+Cannot reach %s. Showing saved messages.	Server %s nie je dostupný. Zobrazujú sa uložené správy.
+%s does not offer an encrypted connection. Mail does not send your password unencrypted.	%s neponúka šifrované spojenie. Pošta neposiela heslo nešifrovane.
+Offline – showing saved messages.	Offline – zobrazujú sa uložené správy.
+Enter Password…	Zadať heslo…
+This message is not available offline.	Táto správa nie je dostupná offline.
+The message no longer exists on the server.	Správa už na serveri nie je.
+New Message	Nová správa
+Writing messages is coming soon	Písanie správ už čoskoro
+This version of Mail reads your mail and notifies you about new messages. Writing and replying will come in a future update; until then use your webmail.	Táto verzia Pošty číta vašu poštu a upozorňuje na nové správy. Písanie a odpovedanie príde v niektorej z budúcich aktualizácií; dovtedy použite webmail.
+Recipient:	Príjemca:
+Copy Address	Skopírovať adresu
+Change Password for %s…	Zmeniť heslo pre %s…
+Remove %s…	Odobrať %s…
+Saved messages and the password are removed from this computer. Nothing is deleted on the server.	Uložené správy a heslo sa z tohto počítača odstránia. Na serveri sa nič neodstráni.
+Previous / next message	Predchádzajúca / ďalšia správa
+Read the message text	Čítať text správy
+Mark as read / unread	Označiť ako prečítané / neprečítané
+Filter the message list	Filtrovať zoznam správ
+Get mail	Stiahnuť poštu
+Close Mail	Zavrieť Poštu
+Add Account	Pridať účet
+Add an Email Account	Pridať e-mailový účet
+Mail finds the server settings for most providers automatically.	Pošta u väčšiny poskytovateľov nájde nastavenia servera sama.
+Optional	Nepovinné
+Email	E-mail
+Incoming server (IMAP)	Server prichádzajúcej pošty (IMAP)
+Port	Port
+Outgoing server (SMTP)	Server odchádzajúcej pošty (SMTP)
+Configure Manually	Nastaviť ručne
+Enter the server settings from your email provider.	Zadajte nastavenia servera od svojho poskytovateľa e-mailu.
+Enter a valid email address.	Zadajte platnú e-mailovú adresu.
+Enter your password.	Zadajte heslo.
+Looking up the server settings…	Hľadám nastavenia servera…
+Enter the incoming server.	Zadajte server prichádzajúcej pošty.
+Signing in to %s…	Prihlasujem sa k %s…
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password. Check the server name with your provider.	Bezpečnostný certifikát servera %s nie je platný (%s). Pošta sa nepripojí, aby ochránila vaše heslo. Overte názov servera u svojho poskytovateľa.
+The server settings were not found automatically. Enter them below.	Nastavenia servera sa nepodarilo nájsť automaticky. Zadajte ich nižšie.
+Settings provided by your email provider.	Nastavenia od vášho poskytovateľa e-mailu.
+Settings found in the Thunderbird provider database.	Nastavenia nájdené v databáze poskytovateľov Thunderbirdu.
+Settings found in the DNS records of your domain.	Nastavenia nájdené v záznamoch DNS vašej domény.
+Settings guessed from your address – please check them.	Nastavenia odhadnuté podľa adresy – skontrolujte ich, prosím.
+The email address or password is not correct.	E-mailová adresa alebo heslo nie sú správne.
+Cannot connect to %s. Check the server name and port.	Nie je možné pripojiť sa k %s. Skontrolujte názov servera a port.
+%s did not answer in time.	%s neodpovedal včas.
+The password could not be saved in the keyring.	Heslo nie je možné uložiť do kľúčenky.
+This is not an IMAP server.	Toto nie je server IMAP.
+Password for %s	Heslo pre %s
+Signing in failed	Prihlásenie zlyhalo
+Read your email and get notified about new messages	Čítanie e-mailu a upozornenia na nové správy

@@ -4513,3 +4513,180 @@ Switch windows of the current app backwards	Przełączaj okna bieżącej aplikac
 Next window of the same app (without previews)	Następne okno tej samej aplikacji (bez podglądów)
 Group windows by app in Alt+Tab	Grupuj okna według aplikacji w Alt+Tab
 Each app is shown once. While holding Alt, press Down or ` to see the windows of the selected app.	Każda aplikacja jest pokazana raz. Przytrzymując Alt, naciśnij strzałkę w dół lub `, aby zobaczyć okna wybranej aplikacji.
+# Firewall LuxOS (luxos-firewall, Nastaveni > Firewall, upozorneni v luxos-hub)
+A container (Podman)	Kontener (Podman)
+add one with: luxos-firewall allow PORT	dodaj wyjątek poleceniem: luxos-firewall allow PORT
+administrator rights are needed (sudo luxos-firewall ...)	wymagane są uprawnienia administratora (sudo luxos-firewall ...)
+Allow a port	Zezwól na port
+Allowed automatically	Dozwolone automatycznie
+Allowed automatically:	Dozwolone automatycznie:
+Allowed incoming connections to %s (%s).	Zezwolono na połączenia przychodzące do %s (%s).
+allow: --from lan (default) = only devices on this network, --from any = everywhere	allow: --from lan (domyślnie) = tylko urządzenia w tej sieci, --from any = zewsząd
+Allow will let only devices on this network connect (not the internet).	Zezwól pozwoli łączyć się tylko urządzeniom w tej sieci (nie z internetu).
+A program	Program
+Blocks incoming connections from the network. Your apps can still use the internet, and apps listed below keep working.	Blokuje połączenia przychodzące z sieci. Twoje aplikacje nadal mogą korzystać z internetu, a aplikacje wymienione poniżej działają dalej.
+Connection from %s	Połączenie z %s
+Devices on this network can connect to port %s. You can change it in Firewall settings.	Urządzenia w tej sieci mogą łączyć się z portem %s. Możesz to zmienić w ustawieniach Zapory.
+everywhere	zewsząd
+Everywhere	Zewsząd
+Firewall: off - the computer accepts connections from the network.	Zapora: wyłączona - komputer przyjmuje połączenia z sieci.
+Firewall: on, but the rules are not loaded (the network is open).	Zapora: włączona, ale reguły nie są wczytane (sieć jest otwarta).
+Firewall: on - incoming connections from the network are blocked, except:	Zapora: włączona - połączenia przychodzące z sieci są blokowane, z wyjątkiem:
+Firewall Settings	Ustawienia zapory
+from	z
+Keep Blocked	Nadal blokuj
+LuxDrop and exceptions for this network also accept connections from your Tailscale devices.	LuxDrop i wyjątki dla tej sieci przyjmują też połączenia z Twoich urządzeń w Tailscale.
+LuxOS firewall	Zapora LuxOS
+Nothing	Nic
+Off - the computer accepts connections from the network.	Wyłączona - komputer przyjmuje połączenia z sieci.
+On, but the rules are not loaded - the network is open. Try turning the firewall off and on.	Włączona, ale reguły nie są wczytane - sieć jest otwarta. Spróbuj wyłączyć i ponownie włączyć zaporę.
+On - the computer is protected.	Włączona - komputer jest chroniony.
+Open Firewall settings and try it there.	Otwórz ustawienia Zapory i spróbuj tam.
+pkexec could not be started.	Nie udało się uruchomić pkexec.
+Port, e.g. 8080	Port, np. 8080
+Port %s is blocked again.	Port %s jest znowu zablokowany.
+Printer sharing	Udostępnianie drukarek
+Recently blocked	Ostatnio zablokowane
+Recently blocked (a program on this computer was listening):	Ostatnio zablokowane (program na tym komputerze nasłuchiwał):
+%s can now accept connections	%s może teraz przyjmować połączenia
+You can also change it in Settings > Firewall.	Możesz to też zmienić w Ustawienia > Zapora.
+%s is damaged; using the default settings	%s jest uszkodzony; używane są ustawienia domyślne
+"%s" is not a valid port (e.g. 8080, 8080/tcp, 8000-8010/udp)	„%s” nie jest prawidłowym portem (np. 8080, 8080/tcp, 8000-8010/udp)
+Something stopped working on the network? Allow it here, or run "luxos-firewall allow PORT" in Terminal.	Coś przestało działać w sieci? Zezwól na to tutaj albo uruchom w Terminalu „luxos-firewall allow PORT”.
+SSH (remote login)	SSH (zdalne logowanie)
+%s wants to accept connections from the network	%s chce przyjmować połączenia z sieci
+Tailscale devices are no longer treated as this network.	Urządzenia w Tailscale nie są już traktowane jako ta sieć.
+Tailscale devices are treated as this network.	Urządzenia w Tailscale są traktowane jako ta sieć.
+TCP and UDP	TCP i UDP
+The change could not be made.	Nie udało się wprowadzić zmiany.
+The firewall blocked a connection to port %s from a Tailscale device (%s).	Zapora zablokowała połączenie z portem %s z urządzenia w Tailscale (%s).
+The firewall blocked a connection to port %s from %s.	Zapora zablokowała połączenie z portem %s z %s.
+The firewall exception could not be added	Nie udało się dodać wyjątku zapory
+The firewall is off; the change applies when you turn it on.	Zapora jest wyłączona; zmiana zacznie działać po jej włączeniu.
+The firewall is off. Turn it on again with: luxos-firewall on	Zapora jest wyłączona. Włącz ją ponownie poleceniem: luxos-firewall on
+The firewall is on.	Zapora jest włączona.
+the firewall rules could not be loaded:	nie udało się wczytać reguł zapory:
+The LuxOS firewall is not installed (lux install luxos-firewall).	Zapora LuxOS nie jest zainstalowana (lux install luxos-firewall).
+There is no exception for %s.	Brak wyjątku dla %s.
+this network only	tylko ta sieć
+This network only	Tylko ta sieć
+"This network only" means devices on your Wi-Fi or cable network, not the internet.	„Tylko ta sieć” oznacza urządzenia w Twojej sieci Wi-Fi lub kablowej, nie internet.
+To allow your Tailscale devices, turn on "Treat Tailscale devices as this network" in Firewall settings.	Aby zezwolić na Twoje urządzenia w Tailscale, włącz w ustawieniach Zapory opcję „Traktuj urządzenia w Tailscale jako tę sieć”.
+Treat Tailscale devices as this network	Traktuj urządzenia w Tailscale jako tę sieć
+Try: sudo systemctl restart luxos-firewall	Spróbuj: sudo systemctl restart luxos-firewall
+Your exceptions	Twoje wyjątki
+Your exceptions:	Twoje wyjątki:
+Firewall: allow = incoming ports open from everywhere, allow_lan = only from this network, e.g. ["22/tcp"]	Zapora: allow = porty przychodzące otwarte zewsząd, allow_lan = tylko z tej sieci, np. ["22/tcp"]
+The LuxOS firewall is not installed; add "luxos-firewall" to packages.	Zapora LuxOS nie jest zainstalowana; dodaj "luxos-firewall" do packages.
+allow incoming %s from everywhere	zezwól na przychodzące %s zewsząd
+allow incoming %s from this network	zezwól na przychodzące %s z tej sieci
+stop allowing incoming %s from everywhere	przestań zezwalać na przychodzące %s zewsząd
+stop allowing incoming %s from this network	przestań zezwalać na przychodzące %s z tej sieci
+%s is missing; the anonymous weekly count was not checked.	Brak %s; anonimowe cotygodniowe liczenie nie zostało sprawdzone.
+anonymous weekly count: %s	anonimowe cotygodniowe liczenie: %s
+Changing the anonymous weekly count needs a newer lux-engine (lux update).	Zmiana anonimowego cotygodniowego liczenia wymaga nowszego lux-engine (lux update).
+countme = once a week anonymously report that this computer uses LuxOS (version, channel, install age; no ID)	countme = raz w tygodniu anonimowo zgłaszać, że ten komputer używa LuxOS (wersja, kanał, wiek instalacji; bez ID)
+Privacy	Prywatność
+Anonymously report that this computer uses LuxOS	Anonimowo zgłaszaj, że ten komputer używa LuxOS
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. It helps to see how many people use LuxOS.	Raz w tygodniu, bez ID i danych osobowych: tylko wersja LuxOS, kanał aktualizacji i jak dawno zainstalowano LuxOS. Pomaga to ustalić, ile osób używa LuxOS.
+Once a week, with no ID or personal data: only the LuxOS version, update channel and how long ago LuxOS was installed. You can turn it off later in Software Update.	Raz w tygodniu, bez ID i danych osobowych: tylko wersja LuxOS, kanał aktualizacji i jak dawno zainstalowano LuxOS. Można to później wyłączyć w Aktualizacji oprogramowania.
+Usage count	Liczenie użycia
+anonymous, weekly	anonimowo, co tydzień
+Could not turn off the anonymous weekly count in the installed system.	Nie udało się wyłączyć anonimowego cotygodniowego liczenia w zainstalowanym systemie.
+LuxOS can anonymously report once a week that this computer uses LuxOS - only the version, update channel and install age, no ID or personal data.	LuxOS może raz w tygodniu anonimowo zgłaszać, że ten komputer używa LuxOS – tylko wersję, kanał aktualizacji i wiek instalacji, bez ID i danych osobowych.
+Anonymously report that this computer uses LuxOS?	Anonimowo zgłaszać, że ten komputer używa LuxOS?
+Invalid COUNTME (use 0 or 1)	Nieprawidłowe COUNTME (użyj 0 lub 1)
+Could not change the anonymous weekly count.	Nie udało się zmienić anonimowego cotygodniowego liczenia.
+Usage: lux config countme [on|off]	Użycie: lux config countme [on|off]
+Usage: lux config [check|show|edit|engine|migrate|channel|countme]	Użycie: lux config [check|show|edit|engine|migrate|channel|countme]
+Could not start %s in the sandbox	Nie udało się uruchomić %s w piaskownicy
+The program ended with error code %d.	Program zakończył się z kodem błędu %d.
+The launcher does not contain a program to run.	Program uruchamiający nie zawiera programu do uruchomienia.
+No terminal application was found.	Nie znaleziono aplikacji terminala.
+# Posta (luxos-mail)
+New messages: %d	Nowe wiadomości: %d
+(no subject)	(brak tematu)
+New mail from %s	Nowa wiadomość od %s
+Mail	Poczta
+The mail service stopped.	Usługa poczty została zatrzymana.
+Inbox	Odebrane
+Sent	Wysłane
+Drafts	Szkice
+Trash	Kosz
+Junk	Spam
+Archive	Archiwum
+Get Mail (Ctrl+R)	Pobierz pocztę (Ctrl+R)
+New Message (Ctrl+N)	Nowa wiadomość (Ctrl+N)
+Mark as Read/Unread (Ctrl+Shift+U)	Oznacz jako przeczytane/nieprzeczytane (Ctrl+Shift+U)
+Move to Trash (Delete)	Przenieś do kosza (Delete)
+Filter (Ctrl+F)	Filtr (Ctrl+F)
+Welcome to Mail	Witamy w Poczcie
+Add your email account to read your mail and get notified about new messages.	Dodaj konto e-mail, aby czytać pocztę i otrzymywać powiadomienia o nowych wiadomościach.
+Add Account…	Dodaj konto…
+No messages	Brak wiadomości
+No Message Selected	Nie wybrano wiadomości
+Unread: %d	Nieprzeczytane: %d
+To: %s	Do: %s
+Load Older Messages	Wczytaj starsze wiadomości
+To:	Do:
+Cc:	DW:
+This message could not be displayed.	Nie można wyświetlić tej wiadomości.
+(This message has no text.)	(Ta wiadomość nie zawiera tekstu.)
+This message was formatted as a web page; Mail shows its text. Images and remote content are not loaded.	Wiadomość sformatowano jak stronę internetową; Poczta pokazuje jej tekst. Obrazy i treści zdalne nie są wczytywane.
+Save attachment…	Zapisz załącznik…
+Save Attachment	Zapisz załącznik
+The attachment could not be saved.	Nie można zapisać załącznika.
+Delete this message permanently?	Usunąć wiadomość na stałe?
+It is already in the Trash. This cannot be undone.	Jest już w koszu. Tej operacji nie można cofnąć.
+The server rejected the password for %s.	Serwer odrzucił hasło dla %s.
+The password is not in the keyring. Enter it again.	Hasła nie ma w bazie kluczy. Wprowadź je ponownie.
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password.	Certyfikat bezpieczeństwa %s jest nieprawidłowy (%s). Poczta nie połączy się, aby chronić Twoje hasło.
+Cannot reach %s. Showing saved messages.	Nie można połączyć się z %s. Wyświetlane są zapisane wiadomości.
+%s does not offer an encrypted connection. Mail does not send your password unencrypted.	%s nie oferuje szyfrowanego połączenia. Poczta nie wysyła hasła bez szyfrowania.
+Offline – showing saved messages.	Offline – wyświetlane są zapisane wiadomości.
+Enter Password…	Wprowadź hasło…
+This message is not available offline.	Ta wiadomość nie jest dostępna offline.
+The message no longer exists on the server.	Wiadomość nie istnieje już na serwerze.
+New Message	Nowa wiadomość
+Writing messages is coming soon	Pisanie wiadomości już wkrótce
+This version of Mail reads your mail and notifies you about new messages. Writing and replying will come in a future update; until then use your webmail.	Ta wersja Poczty czyta Twoją pocztę i powiadamia o nowych wiadomościach. Pisanie i odpowiadanie pojawi się w przyszłej aktualizacji; do tego czasu korzystaj z poczty w przeglądarce.
+Recipient:	Odbiorca:
+Copy Address	Kopiuj adres
+Change Password for %s…	Zmień hasło dla %s…
+Remove %s…	Usuń %s…
+Saved messages and the password are removed from this computer. Nothing is deleted on the server.	Zapisane wiadomości i hasło zostaną usunięte z tego komputera. Na serwerze nic nie zostanie usunięte.
+Previous / next message	Poprzednia / następna wiadomość
+Read the message text	Czytaj treść wiadomości
+Mark as read / unread	Oznacz jako przeczytane / nieprzeczytane
+Filter the message list	Filtruj listę wiadomości
+Get mail	Pobierz pocztę
+Close Mail	Zamknij Pocztę
+Add Account	Dodaj konto
+Add an Email Account	Dodaj konto e-mail
+Mail finds the server settings for most providers automatically.	Poczta sama znajduje ustawienia serwera u większości dostawców.
+Optional	Opcjonalnie
+Email	E-mail
+Incoming server (IMAP)	Serwer poczty przychodzącej (IMAP)
+Port	Port
+Outgoing server (SMTP)	Serwer poczty wychodzącej (SMTP)
+Configure Manually	Konfiguruj ręcznie
+Enter the server settings from your email provider.	Wprowadź ustawienia serwera od swojego dostawcy poczty.
+Enter a valid email address.	Wprowadź prawidłowy adres e-mail.
+Enter your password.	Wprowadź hasło.
+Looking up the server settings…	Wyszukiwanie ustawień serwera…
+Enter the incoming server.	Wprowadź serwer poczty przychodzącej.
+Signing in to %s…	Logowanie do %s…
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password. Check the server name with your provider.	Certyfikat bezpieczeństwa %s jest nieprawidłowy (%s). Poczta nie połączy się, aby chronić Twoje hasło. Sprawdź nazwę serwera u swojego dostawcy.
+The server settings were not found automatically. Enter them below.	Nie znaleziono automatycznie ustawień serwera. Wprowadź je poniżej.
+Settings provided by your email provider.	Ustawienia od Twojego dostawcy poczty.
+Settings found in the Thunderbird provider database.	Ustawienia znalezione w bazie dostawców Thunderbirda.
+Settings found in the DNS records of your domain.	Ustawienia znalezione w rekordach DNS Twojej domeny.
+Settings guessed from your address – please check them.	Ustawienia odgadnięte na podstawie adresu – sprawdź je.
+The email address or password is not correct.	Adres e-mail lub hasło są nieprawidłowe.
+Cannot connect to %s. Check the server name and port.	Nie można połączyć się z %s. Sprawdź nazwę serwera i port.
+%s did not answer in time.	%s nie odpowiedział na czas.
+The password could not be saved in the keyring.	Nie można zapisać hasła w bazie kluczy.
+This is not an IMAP server.	To nie jest serwer IMAP.
+Password for %s	Hasło dla %s
+Signing in failed	Logowanie nie powiodło się
+Read your email and get notified about new messages	Czytaj pocztę i otrzymuj powiadomienia o nowych wiadomościach

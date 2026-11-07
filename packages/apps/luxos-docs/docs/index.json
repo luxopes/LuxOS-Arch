@@ -295,6 +295,26 @@
           ]
         },
         {
+          "path": "luxos/countme.md",
+          "title": "Anonymous usage count (countme)",
+          "summary": "Weekly anonymous count of active LuxOS installs (like Fedora countme): exactly what is sent (v, arch, ch, age), when not, never slows updates, what the server stores (no IPs), lux config countme, turning it off (Software Update > Privacy, lux.conf, system.lsl, installer).",
+          "keywords": [
+            "countme",
+            "telemetry",
+            "privacy",
+            "statistics",
+            "usage",
+            "anonymous",
+            "opt-out",
+            "lux config countme",
+            "lux-config set-countme",
+            "/var/lib/lux/countme",
+            "usage.json",
+            "soukromí",
+            "telemetrie"
+          ]
+        },
+        {
           "path": "luxos/system-protection.md",
           "title": "System protection",
           "summary": "Read-only /usr (only lux, Software Update, Store and lux system apply change it), weekly integrity check of system files against the package database with repair from signed repositories, settings, opt-in for older installations, design and plans for dm-verity/composefs.",
@@ -940,6 +960,67 @@
             "Run in Sandbox",
             "Run Anyway",
             "luxos-guard-agent"
+          ]
+        },
+        {
+          "path": "luxos/firewall.md",
+          "title": "LuxOS Firewall",
+          "summary": "LuxOS firewall (on by default, nftables table inet luxos): what is allowed automatically (DHCP, IPv6, mDNS, printers, LuxDrop, Steam, SSH, Tailscale), notifications for blocked programs, Settings > Firewall, luxos-firewall allow/deny/on/off, when something stopped working.",
+          "keywords": [
+            "firewall",
+            "nftables",
+            "nft",
+            "luxos-firewall",
+            "port",
+            "open port",
+            "allow port",
+            "blocked",
+            "incoming connections",
+            "something stopped working",
+            "cannot connect",
+            "network",
+            "LAN",
+            "this network",
+            "LuxDrop",
+            "Steam",
+            "SSH",
+            "Tailscale",
+            "Podman",
+            "container",
+            "published port",
+            "hotspot",
+            "ufw",
+            "firewalld",
+            "Settings > Firewall",
+            "luxos-firewall-settings",
+            "firewall.json"
+          ]
+        },
+        {
+          "path": "luxos/mail.md",
+          "title": "LuxOS Mail",
+          "summary": "LuxOS Mail (luxos-mail, LSL): add an IMAP account with automatic server discovery, TLS and keyring passwords, three-column reading, keyboard shortcuts, instant new-mail notifications via IMAP IDLE, offline cache, files and troubleshooting.",
+          "keywords": [
+            "Mail",
+            "Pošta",
+            "email",
+            "e-mail",
+            "luxos-mail",
+            "luxos-mail-service",
+            "IMAP",
+            "IDLE",
+            "new mail notification",
+            "upozornění na poštu",
+            "Thunderbird",
+            "autoconfig",
+            "mailto",
+            "keyring",
+            "secret-tool",
+            "certificate",
+            "Inbox",
+            "attachment",
+            "unread count",
+            "Dock badge"
           ]
         },
         {
