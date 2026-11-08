@@ -4875,3 +4875,53 @@ Scanner (eSCL/AirScan)	Skener (eSCL/AirScan)
 Sheet-fed scanner	Skener s podavačem
 Film scanner	Filmový skener
 Handheld scanner	Ruční skener
+%s accepts only “Sign in with %s”, not a password.	%s přijímá jen „Přihlásit se účtem %s“, ne heslo.
+%s did not accept the sign-in for %s. Sign in again.	%s nepřijal přihlášení pro %s. Přihlaste se znovu.
+Cannot reach %s to renew the sign-in. Mail tries again later.	%s není k zastižení kvůli obnovení přihlášení. Pošta to zkusí znovu později.
+Cannot reach %s. Check your internet connection.	%s není k zastižení. Zkontrolujte připojení k internetu.
+Continue in your web browser. Mail adds the account as soon as you have signed in.	Pokračujte ve webovém prohlížeči. Pošta účet přidá, jakmile se přihlásíte.
+Mail could not prepare signing in on this computer.	Pošta nemohla na tomto počítači připravit přihlášení.
+Mail did not get access to your %s account. You can close this page and return to Mail.	Pošta nedostala přístup k vašemu účtu %s. Tuto stránku můžete zavřít a vrátit se do Pošty.
+Mail is now connected to your %s account %s. You can close this page and return to Mail.	Pošta je teď připojená k vašemu účtu %s %s. Tuto stránku můžete zavřít a vrátit se do Pošty.
+Opening the web browser…	Otevírání webového prohlížeče…
+Return to Mail	Zpět do Pošty
+Return to Mail to see what went wrong and try again.	Vraťte se do Pošty, uvidíte, co se pokazilo, a zkuste to znovu.
+Sign In Again to %s…	Přihlásit se znovu k %s…
+Sign In Again…	Přihlásit se znovu…
+Sign in with %s	Přihlásit se účtem %s
+Sign in with your %s account in your web browser. Mail never sees your password.	Přihlaste se účtem %s ve webovém prohlížeči. Pošta vaše heslo nikdy neuvidí.
+Signing in did not finish	Přihlášení se nedokončilo
+Signing in in the browser did not finish in time. Try again.	Přihlášení v prohlížeči se nedokončilo včas. Zkuste to znovu.
+Signing in was cancelled	Přihlášení bylo zrušeno
+Signing in with %s failed.	Přihlášení účtem %s se nepodařilo.
+Signing in with %s is not set up on this computer.	Přihlášení účtem %s není na tomto počítači nastavené.
+Signing in with %s was cancelled in the browser.	Přihlášení účtem %s bylo v prohlížeči zrušeno.
+The browser sent an invalid request.	Prohlížeč poslal neplatný požadavek.
+The mail server did not accept the %s sign-in.	Poštovní server nepřijal přihlášení účtem %s.
+The sign-in could not be saved in the keyring.	Přihlášení se nepodařilo uložit do klíčenky.
+This sign-in page is out of date. Return to Mail and start signing in again.	Tato přihlašovací stránka je zastaralá. Vraťte se do Pošty a začněte přihlášení znovu.
+Use an app password instead	Použít raději heslo aplikace
+You are signed in	Jste přihlášeni
+You signed in as %s in the browser, but this account is %s. Sign in with the same account.	V prohlížeči jste se přihlásili jako %s, ale tento účet je %s. Přihlaste se stejným účtem.
+Your %s sign-in for %s has expired. Sign in again to keep getting new mail.	Vaše přihlášení %s pro %s vypršelo. Přihlaste se znovu, abyste dál dostávali novou poštu.
+Updated %s; your settings were kept	Aktualizováno %s; vaše nastavení zůstala
+The new version of %s could not be combined with your changes automatically.	Novou verzi %s se nepodařilo automaticky spojit s vašimi změnami.
+Your current file stays in use and the system works normally. To review it: sudo lux config-diff %s	Dál se používá váš současný soubor a systém funguje normálně. Projít ji můžete příkazem: sudo lux config-diff %s
+No new version of %s is waiting - nothing to do.	Žádná nová verze %s nečeká – není co dělat.
+(yours, in use)	(vaše, používaná)
+(new version)	(nová verze)
+LuxOS can combine both: your settings stay, new settings and comments are added.	LuxOS umí obě spojit: vaše nastavení zůstanou, přibudou nová nastavení a komentáře.
+[m] combine (recommended)  [k] keep yours  [n] use the new version  [d] show the result  [s] skip: 	[m] spojit (doporučeno)  [k] ponechat svou  [n] použít novou verzi  [d] ukázat výsledek  [s] přeskočit: 
+[k] keep yours  [n] use the new version (yours is saved as .lux-old)  [s] skip: 	[k] ponechat svou  [n] použít novou verzi (vaše zůstane jako .lux-old)  [s] přeskočit: 
+(combined)	(spojeno)
+The two versions cannot be combined automatically - choose to keep yours or use the new version.	Obě verze nejde spojit automaticky – zvolte, zda ponechat svou, nebo použít novou verzi.
+Kept your version of %s	Ponechána vaše verze %s
+review a new config file version: combine, keep yours or use the new one	projde novou verzi konfiguračního souboru: spojit, ponechat svou nebo použít novou
+Review one with: sudo lux config-diff <file>	Projděte ji příkazem: sudo lux config-diff <soubor>
+New version of a configuration file: %s	Nová verze konfiguračního souboru: %s
+Microsoft accepted the sign-in, but did not open the mailbox for Mail. On outlook.com open Settings, Mail, Forwarding and IMAP, turn on "Let devices and apps use IMAP" and save. If Microsoft asks you to confirm the sign-in at account.live.com/activity, choose "This was me". Then try again.	Microsoft přihlášení přijal, ale schránku Poště neotevřel. Na outlook.com otevřete Nastavení, Pošta, Předávání a IMAP, zapněte „Povolit zařízením a aplikacím používat IMAP“ a uložte. Pokud vás Microsoft požádá o potvrzení přihlášení na account.live.com/activity, zvolte „To jsem byl(a) já“. Pak to zkuste znovu.
+%s accepted the sign-in, but the mail server did not open the mailbox. Try again later.	%s přihlášení přijal, ale poštovní server schránku neotevřel. Zkuste to později.
+Mail uses this access only to download, show and organize your mail on this computer. Your mail and the sign-in stay on this computer and are never sent to LuxOS or anyone else.	Pošta tento přístup používá jen ke stažení, zobrazení a třídění vaší pošty v tomto počítači. Vaše pošta i přihlášení zůstávají v tomto počítači a nikdy se neposílají LuxOS ani nikomu jinému.
+Privacy Policy	Zásady ochrany soukromí
+Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	Uložené zprávy a přihlášení se z tohoto počítače odstraní a přístup Pošty k vašemu účtu %s se zruší. Na serveru se nic nesmaže.
+Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	Uložené zprávy a přihlášení se z tohoto počítače odstraní. Na serveru se nic nesmaže.

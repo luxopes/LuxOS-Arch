@@ -4786,3 +4786,53 @@ Scanner (eSCL/AirScan)	Escáner (eSCL/AirScan)
 Sheet-fed scanner	Escáner con alimentador
 Film scanner	Escáner de película
 Handheld scanner	Escáner de mano
+%s accepts only “Sign in with %s”, not a password.	%s solo acepta «Iniciar sesión con %s», no una contraseña.
+%s did not accept the sign-in for %s. Sign in again.	%s no aceptó el inicio de sesión de %s. Vuelve a iniciar sesión.
+Cannot reach %s to renew the sign-in. Mail tries again later.	No se puede contactar con %s para renovar el inicio de sesión. Correo lo intentará más tarde.
+Cannot reach %s. Check your internet connection.	No se puede contactar con %s. Comprueba tu conexión a internet.
+Continue in your web browser. Mail adds the account as soon as you have signed in.	Continúa en el navegador web. Correo añadirá la cuenta en cuanto inicies sesión.
+Mail could not prepare signing in on this computer.	Correo no pudo preparar el inicio de sesión en este ordenador.
+Mail did not get access to your %s account. You can close this page and return to Mail.	Correo no obtuvo acceso a tu cuenta de %s. Puedes cerrar esta página y volver a Correo.
+Mail is now connected to your %s account %s. You can close this page and return to Mail.	Correo ya está conectado a tu cuenta de %s %s. Puedes cerrar esta página y volver a Correo.
+Opening the web browser…	Abriendo el navegador web…
+Return to Mail	Volver a Correo
+Return to Mail to see what went wrong and try again.	Vuelve a Correo para ver qué salió mal e inténtalo de nuevo.
+Sign In Again to %s…	Volver a iniciar sesión en %s…
+Sign In Again…	Volver a iniciar sesión…
+Sign in with %s	Iniciar sesión con %s
+Sign in with your %s account in your web browser. Mail never sees your password.	Inicia sesión con tu cuenta de %s en el navegador web. Correo nunca ve tu contraseña.
+Signing in did not finish	El inicio de sesión no terminó
+Signing in in the browser did not finish in time. Try again.	El inicio de sesión en el navegador no terminó a tiempo. Inténtalo de nuevo.
+Signing in was cancelled	Se canceló el inicio de sesión
+Signing in with %s failed.	No se pudo iniciar sesión con %s.
+Signing in with %s is not set up on this computer.	El inicio de sesión con %s no está configurado en este ordenador.
+Signing in with %s was cancelled in the browser.	Se canceló el inicio de sesión con %s en el navegador.
+The browser sent an invalid request.	El navegador envió una solicitud no válida.
+The mail server did not accept the %s sign-in.	El servidor de correo no aceptó el inicio de sesión con %s.
+The sign-in could not be saved in the keyring.	No se pudo guardar el inicio de sesión en el llavero.
+This sign-in page is out of date. Return to Mail and start signing in again.	Esta página de inicio de sesión está caducada. Vuelve a Correo e inicia sesión de nuevo.
+Use an app password instead	Usar una contraseña de aplicación
+You are signed in	Has iniciado sesión
+You signed in as %s in the browser, but this account is %s. Sign in with the same account.	Iniciaste sesión en el navegador como %s, pero esta cuenta es %s. Inicia sesión con la misma cuenta.
+Your %s sign-in for %s has expired. Sign in again to keep getting new mail.	Tu inicio de sesión de %s para %s ha caducado. Vuelve a iniciar sesión para seguir recibiendo correo nuevo.
+Updated %s; your settings were kept	%s actualizado; se han conservado sus ajustes
+The new version of %s could not be combined with your changes automatically.	La nueva versión de %s no se pudo combinar automáticamente con sus cambios.
+Your current file stays in use and the system works normally. To review it: sudo lux config-diff %s	Su archivo actual sigue en uso y el sistema funciona con normalidad. Para revisarla: sudo lux config-diff %s
+No new version of %s is waiting - nothing to do.	No hay ninguna nueva versión de %s pendiente: no hay nada que hacer.
+(yours, in use)	(la suya, en uso)
+(new version)	(nueva versión)
+LuxOS can combine both: your settings stay, new settings and comments are added.	LuxOS puede combinar ambas: sus ajustes se mantienen y se añaden los nuevos ajustes y comentarios.
+[m] combine (recommended)  [k] keep yours  [n] use the new version  [d] show the result  [s] skip: 	[m] combinar (recomendado)  [k] conservar la suya  [n] usar la nueva versión  [d] mostrar el resultado  [s] omitir: 
+[k] keep yours  [n] use the new version (yours is saved as .lux-old)  [s] skip: 	[k] conservar la suya  [n] usar la nueva versión (la suya se guarda como .lux-old)  [s] omitir: 
+(combined)	(combinada)
+The two versions cannot be combined automatically - choose to keep yours or use the new version.	Las dos versiones no se pueden combinar automáticamente: elija conservar la suya o usar la nueva versión.
+Kept your version of %s	Se ha conservado su versión de %s
+review a new config file version: combine, keep yours or use the new one	revisa una nueva versión de un archivo de configuración: combinar, conservar la suya o usar la nueva
+Review one with: sudo lux config-diff <file>	Revísela con: sudo lux config-diff <archivo>
+New version of a configuration file: %s	Nueva versión de un archivo de configuración: %s
+Microsoft accepted the sign-in, but did not open the mailbox for Mail. On outlook.com open Settings, Mail, Forwarding and IMAP, turn on "Let devices and apps use IMAP" and save. If Microsoft asks you to confirm the sign-in at account.live.com/activity, choose "This was me". Then try again.	Microsoft aceptó el inicio de sesión, pero no abrió el buzón para Correo. En outlook.com abra Configuración, Correo, Reenvío e IMAP, active «Permitir que los dispositivos y las aplicaciones usen IMAP» y guarde. Si Microsoft le pide confirmar el inicio de sesión en account.live.com/activity, elija «Fui yo». Después vuelva a intentarlo.
+%s accepted the sign-in, but the mail server did not open the mailbox. Try again later.	%s aceptó el inicio de sesión, pero el servidor de correo no abrió el buzón. Inténtelo más tarde.
+Mail uses this access only to download, show and organize your mail on this computer. Your mail and the sign-in stay on this computer and are never sent to LuxOS or anyone else.	Correo usa este acceso solo para descargar, mostrar y organizar tu correo en este equipo. Tu correo y el inicio de sesión se quedan en este equipo y nunca se envían a LuxOS ni a nadie más.
+Privacy Policy	Política de privacidad
+Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	Los mensajes guardados y el inicio de sesión se eliminan de este equipo, y se revoca el acceso de Correo a tu cuenta de %s. No se elimina nada en el servidor.
+Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	Los mensajes guardados y el inicio de sesión se eliminan de este equipo. No se elimina nada en el servidor.
