@@ -4925,3 +4925,191 @@ Mail uses this access only to download, show and organize your mail on this comp
 Privacy Policy	Zásady ochrany soukromí
 Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	Uložené zprávy a přihlášení se z tohoto počítače odstraní a přístup Pošty k vašemu účtu %s se zruší. Na serveru se nic nesmaže.
 Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	Uložené zprávy a přihlášení se z tohoto počítače odstraní. Na serveru se nic nesmaže.
+Printer “%s” is not connected	Tiskárna „%s“ není připojená
+A document is waiting for printer “%s”	Dokument čeká na tiskárnu „%s“
+Turn the printer on and connect it to the same network. The document will print automatically.	Zapněte tiskárnu a připojte ji ke stejné síti. Dokument se vytiskne automaticky.
+Connect the USB cable or turn the printer on. The document will print automatically.	Připojte kabel USB nebo zapněte tiskárnu. Dokument se vytiskne automaticky.
+Printer “%s” is connected again	Tiskárna „%s“ je znovu připojená
+Waiting documents are printing now.	Čekající dokumenty se teď tisknou.
+Not connected – connect the USB cable or turn the printer on	Nepřipojená – připojte kabel USB nebo zapněte tiskárnu
+Not connected – connect the USB cable or turn the printer on. Documents will print automatically.	Nepřipojená – připojte kabel USB nebo zapněte tiskárnu. Dokumenty se vytisknou automaticky.
+Offline – turn the printer on. Documents will print automatically.	Nedostupná – zapněte tiskárnu. Dokumenty se vytisknou automaticky.
+Waiting for the printer	Čeká na tiskárnu
+# Posta: psani a odesilani, zobrazeni zpravy
+Send (Ctrl+Enter)	Odeslat (Ctrl+Enter)
+Attach Files… (Ctrl+Shift+A)	Přiložit soubory… (Ctrl+Shift+A)
+Attach Files…	Přiložit soubory…
+Delete Draft	Smazat koncept
+From:	Od:
+Bcc:	Skrytá kopie:
+Subject:	Předmět:
+%s is not a file that can be attached.	%s není soubor, který lze přiložit.
+%s cannot be read.	%s nelze přečíst.
+Remove Attachment	Odebrat přílohu
+Remove attachment %s	Odebrat přílohu %s
+Total %s	Celkem %s
+Total %s – many servers refuse messages over 25 MB	Celkem %s – mnoho serverů odmítá zprávy větší než 25 MB
+Attach Files	Přiložit soubory
+Attach	Přiložit
+Check the address: %s	Zkontrolujte adresu: %s
+Add at least one recipient.	Přidejte alespoň jednoho příjemce.
+Send this message without a subject?	Odeslat tuto zprávu bez předmětu?
+The attachment %s no longer exists.	Příloha %s už neexistuje.
+The message could not be prepared.	Zprávu se nepodařilo připravit.
+The outgoing server did not accept the sign-in for %s.	Server odchozí pošty nepřijal přihlášení pro %s.
+The password is not in the keyring. Enter it again in the main window.	Heslo není v klíčence. Zadejte ho znovu v hlavním okně.
+The server refused these recipients: %s	Server odmítl tyto příjemce: %s
+The message is too large for the server (at most %s). Remove some attachments.	Zpráva je pro server příliš velká (nejvýše %s). Odeberte některé přílohy.
+The message is too large for the server. Remove some attachments.	Zpráva je pro server příliš velká. Odeberte některé přílohy.
+The outgoing server refused the message.	Server odchozí pošty zprávu odmítl.
+The outgoing server does not allow this account to sign in.	Server odchozí pošty tomuto účtu nepovoluje přihlášení.
+The security certificate of the outgoing server is not valid (%s). Mail does not send to protect your password.	Bezpečnostní certifikát serveru odchozí pošty není platný (%s). Pošta zprávu neodešle, aby chránila vaše heslo.
+The outgoing server does not offer an encrypted connection. Mail does not send your password unencrypted.	Server odchozí pošty nenabízí šifrované spojení. Pošta neodesílá vaše heslo nešifrovaně.
+The outgoing server does not accept addresses with accented characters.	Server odchozí pošty nepřijímá adresy s diakritikou.
+The account of this message no longer exists.	Účet této zprávy už neexistuje.
+Your sign-in has expired. Sign in again in the main window, then send the message again.	Platnost přihlášení vypršela. Přihlaste se znovu v hlavním okně a pak zprávu odešlete znovu.
+Your LuxAI sign-in is not available. Sign in again, then send the message again.	Přihlášení k LuxAI není k dispozici. Přihlaste se znovu a pak zprávu odešlete znovu.
+The message could not be sent.	Zprávu se nepodařilo odeslat.
+Draft saved	Koncept uložen
+Draft saved on this computer	Koncept uložen v tomto počítači
+Save this message as a draft?	Uložit tuto zprávu jako koncept?
+You can finish it later in Drafts.	Dokončit ji můžete později v Konceptech.
+Delete this message?	Smazat tuto zprávu?
+The draft is deleted from this computer and from Drafts on the server.	Koncept se smaže z tohoto počítače i z Konceptů na serveru.
+Recovered – Mail closed before this message was sent or saved.	Obnoveno – Pošta se zavřela dřív, než byla tato zpráva odeslána nebo uložena.
+A message could not be sent	Jednu zprávu se nepodařilo odeslat
+Get Mail (F5)	Stáhnout poštu (F5)
+Reply (Ctrl+R)	Odpovědět (Ctrl+R)
+Reply All (Ctrl+Shift+R)	Odpovědět všem (Ctrl+Shift+R)
+Forward (Ctrl+Shift+F)	Přeposlat (Ctrl+Shift+F)
+Remote images are hidden to protect your privacy.	Obrázky z internetu jsou skryté kvůli ochraně vašeho soukromí.
+Load Images	Načíst obrázky
+Always	Vždy
+Find in Message	Najít ve zprávě
+Previous (Shift+Enter)	Předchozí (Shift+Enter)
+Next (Enter)	Další (Enter)
+Close (Esc)	Zavřít (Esc)
+Outbox	Odchozí pošta
+Some messages could not be sent.	Některé zprávy se nepodařilo odeslat.
+Open or save the attachment	Otevřít nebo uložit přílohu
+The attachment could not be opened.	Přílohu se nepodařilo otevřít.
+Always from %s	Vždy od %s
+The message is still downloading.	Zpráva se ještě stahuje.
+Try again when the message is shown.	Zkuste to znovu, až se zpráva zobrazí.
+Forwarded message	Přeposlaná zpráva
+Date:	Datum:
+On %s, %s wrote:	Dne %s %s napsal(a):
+Not sent	Neodesláno
+Waiting to be sent – Mail tries again automatically.	Čeká na odeslání – Pošta to automaticky zkusí znovu.
+Delete this unsent message?	Smazat tuto neodeslanou zprávu?
+It is removed from the Outbox and will not be sent.	Zpráva se odebere z odchozí pošty a nebude odeslána.
+Send Again	Odeslat znovu
+Send Now	Odeslat hned
+Signature	Podpis
+Signature for %s	Podpis pro %s
+Added to new messages, replies and forwards, below the line “-- ”.	Přidává se do nových zpráv, odpovědí a přeposlaných zpráv pod čáru „-- “.
+Signature for %s…	Podpis pro %s…
+Filter the message list; in the message: find in the text	Filtrovat seznam zpráv; ve zprávě: hledat v textu
+New message	Nová zpráva
+Reply	Odpovědět
+Reply all	Odpovědět všem
+Forward	Přeposlat
+Send (in the message window)	Odeslat (v okně zprávy)
+Print	Tisk
+Text size of the message	Velikost textu zprávy
+Add your email account to write to %s.	Chcete-li napsat na %s, přidejte svůj e-mailový účet.
+Invalid SECUREBOOT_ENROLL (use auto, yes or no)	Neplatné SECUREBOOT_ENROLL (použijte auto, yes nebo no)
+Secure Boot key enrollment could not be prepared (LuxOS starts normally).	Zápis klíče pro Secure Boot se nepodařilo připravit (LuxOS startuje normálně).
+Secure Boot: on the first start a blue screen appears. Press a key, choose Enroll MOK, Continue, Yes, type the password %s and choose Reboot. Then Secure Boot can be turned on in the firmware settings at any time.	Secure Boot: při prvním startu se objeví modrá obrazovka. Stiskněte klávesu, vyberte Enroll MOK, Continue, Yes, napište heslo %s a vyberte Reboot. Pak můžete Secure Boot kdykoli zapnout v nastavení firmwaru.
+The LuxOS key is already enrolled - Secure Boot can be turned on in the firmware settings.	Klíč LuxOS už je zapsaný – Secure Boot můžete zapnout v nastavení firmwaru.
+Ready. Restart the computer. A blue screen "Press any key to perform MOK management" appears - press a key within %s s:	Hotovo. Restartujte počítač. Objeví se modrá obrazovka „Press any key to perform MOK management“ – do %s s stiskněte klávesu:
+Then you can turn on Secure Boot in the firmware settings. Show the password again: sudo luxos-secureboot status	Pak můžete zapnout Secure Boot v nastavení firmwaru. Heslo znovu ukáže: sudo luxos-secureboot status
+Enrollment cancelled.	Zápis klíče zrušen.
+Usage: luxos-secureboot COMMAND	Použití: luxos-secureboot PŘÍKAZ
+show the Secure Boot state, LuxOS key, boot path and signatures	stav Secure Boot, klíče LuxOS, cesty startu a podpisů
+install shim and the signed boot menu on the EFI partition (automatic)	nainstalovat shim a podepsanou nabídku na oddíl EFI (automaticky)
+prepare enrolling the LuxOS key: shows a one-time password for the next start	připravit zápis klíče LuxOS: ukáže jednorázové heslo pro další start
+cancel a prepared enrollment	zrušit připravený zápis
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS"), which shows the blue screen.	Další start půjde přes shim (položka UEFI Boot%s „LuxOS“), který ukáže modrou obrazovku.
+If the blue screen does not appear: open the boot menu while the computer starts (often F12, F11, F8 or Esc) and choose "LuxOS".	Pokud se modrá obrazovka neobjeví: při startu počítače otevřete nabídku startu (často F12, F11, F8 nebo Esc) a vyberte „LuxOS“.
+Note: this start did not go through shim (the firmware started another boot entry first). The boot order has been fixed.	Poznámka: tento start nešel přes shim (firmware spustil nejdřív jinou položku). Pořadí startu je opravené.
+The firmware keeps its own boot order; LuxOS sets the next start through shim at every shutdown instead.	Firmware si drží vlastní pořadí startu; LuxOS proto při každém vypnutí nastaví další start přes shim.
+Could not create the UEFI boot entry. Choose "LuxOS" or the disk in the boot menu while the computer starts (often F12).	Položku UEFI se nepodařilo vytvořit. Při startu počítače vyberte v nabídce startu (často F12) „LuxOS“ nebo disk.
+LuxOS (shim) is the first entry in the firmware boot order.	LuxOS (shim) je první položkou v pořadí startu firmwaru.
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS").	Další start půjde přes shim (položka UEFI Boot%s „LuxOS“).
+The next start will not show the enrollment screen (the firmware starts another boot entry first). Run: sudo luxos-secureboot fix-boot	Při dalším startu se obrazovka pro zápis klíče neukáže (firmware spouští nejdřív jinou položku). Spusťte: sudo luxos-secureboot fix-boot
+Secure Boot ready: you can now turn it on in the firmware settings.	Secure Boot je připravený: teď ho můžete zapnout v nastavení firmwaru.
+Some details need root: sudo luxos-secureboot status	Některé údaje potřebují roota: sudo luxos-secureboot status
+This computer was not started in UEFI mode - Secure Boot is not available.	Počítač nebyl spuštěn v režimu UEFI – Secure Boot není k dispozici.
+Secure Boot is on.	Secure Boot je zapnutý.
+Do not turn on Secure Boot yet:	Secure Boot zatím nezapínejte:
+the firmware has no Secure Boot keys (Setup Mode): restore the factory keys in the firmware settings	firmware nemá klíče Secure Boot (Setup Mode): v nastavení firmwaru obnovte tovární klíče
+the LuxOS key is not enrolled: run sudo luxos-secureboot enroll	klíč LuxOS není zapsaný: spusťte sudo luxos-secureboot enroll
+the LuxOS key waits for confirmation: restart and confirm it in the blue MokManager screen	klíč LuxOS čeká na potvrzení: restartujte a potvrďte ho na modré obrazovce MokManageru
+cannot check the LuxOS key (mokutil is missing)	klíč LuxOS nelze ověřit (chybí mokutil)
+LuxOS (shim) is not the first entry in the firmware boot order: run sudo luxos-secureboot fix-boot	LuxOS (shim) není první položkou v pořadí startu firmwaru: spusťte sudo luxos-secureboot fix-boot
+this start did not go through shim: restart the computer once more	tento start nešel přes shim: restartujte počítač ještě jednou
+the kernel is not signed with the LuxOS key: update the system (lux update)	jádro není podepsané klíčem LuxOS: aktualizujte systém (lux update)
+cannot check the kernel signature without root: sudo luxos-secureboot check	podpis jádra nelze bez roota ověřit: sudo luxos-secureboot check
+Secure Boot ready	Secure Boot je připravený
+The LuxOS key is enrolled and LuxOS starts through shim. You can now turn on Secure Boot in the firmware settings.	Klíč LuxOS je zapsaný a LuxOS startuje přes shim. Teď můžete zapnout Secure Boot v nastavení firmwaru.
+tell whether Secure Boot can be turned on in the firmware now	zjistit, jestli už jde Secure Boot zapnout ve firmwaru
+put LuxOS (shim) first in the firmware boot order and start through it next time	dát LuxOS (shim) na první místo v pořadí startu firmwaru a příště startovat přes něj
+# EFI oddil: misto, poskozene zavadece a initramfs (luxos-secureboot, luxos-care)
+Not enough space on the EFI partition: %s MB needed, %s MB free. Nothing was changed.	Na oddílu EFI není dost místa: potřeba %s MB, volných %s MB. Nic se nezměnilo.
+Package file %s is missing or empty - the boot loader was not changed.	Soubor balíčku %s chybí nebo je prázdný – zavaděč se nezměnil.
+Writing %s failed: %s. The previous file was kept.	Zápis %s selhal: %s. Původní soubor zůstal.
+the copy does not match the package	kopie neodpovídá balíčku
+The Secure Boot loader on the EFI partition could not be updated. The previous files were kept; LuxOS starts as before. Free space on the EFI partition (for example: sudo luxos-care esp-clean) and run: sudo luxos-secureboot sync	Zavaděč Secure Boot na oddílu EFI se nepodařilo aktualizovat. Původní soubory zůstaly, LuxOS startuje jako dřív. Uvolněte místo na oddílu EFI (například: sudo luxos-care esp-clean) a spusťte: sudo luxos-secureboot sync
+Boot loader files on the EFI partition are damaged (%s). Run: sudo luxos-secureboot sync	Soubory zavaděče na oddílu EFI jsou poškozené (%s). Spusťte: sudo luxos-secureboot sync
+boot loader files on the EFI partition are damaged (%s): run sudo luxos-secureboot sync	soubory zavaděče na oddílu EFI jsou poškozené (%s): spusťte sudo luxos-secureboot sync
+The boot partition is almost full	Zaváděcí oddíl je téměř plný
+The boot image of the kernel is damaged	Zaváděcí obraz jádra je poškozený
+Boot loader files on the EFI partition are damaged	Soubory zavaděče na oddílu EFI jsou poškozené
+free space on the boot partition: leftovers and older snapshot kernels (root)	uvolnit místo na zaváděcím oddílu: zbytky a jádra starších snímků (root)
+No boot partition with LuxOS kernels was found.	Zaváděcí oddíl s jádry LuxOS nebyl nalezen.
+Removed the kernel of older snapshots: %s	Odstraněno jádro starších snímků: %s
+Free space on the boot partition: %d MB	Volné místo na zaváděcím oddílu: %d MB
+The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	Zaváděcí obraz je poškozený (%s) a nepodařilo se ho znovu sestavit. Počítač zatím nerestartujte: uvolněte místo na zaváděcím oddílu a spusťte: sudo mkinitcpio -P
+The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	Oddíl EFI je menší než 1 GB: ze zaváděcí nabídky půjde spustit méně snímků systému.
+CPU	Procesor
+Play/Pause	Přehrát/Pozastavit
+Widgets	Widgety
+System Health	Stav systému
+Excellent	Výborné
+Busy	Vytížené
+Alarm	Budík
+Alarms	Budíky
+Clock & Weather	Hodiny a počasí
+Default Layout	Výchozí rozmístění
+Drag a widget on the desktop to move it. Right-click it for more.	Widget na ploše přesunete přetažením. Další možnosti najdete pod pravým tlačítkem.
+Edit Widgets…	Upravit widgety…
+Every day	Každý den
+Label	Popisek
+Lap	Mezičas
+Lap %s	Mezičas %s
+Large time and date with the weather of your place. Click the time for Clock.	Velký čas a datum s počasím vašeho místa. Klik na čas otevře Hodiny.
+Music and videos appear here	Tady se zobrazí hudba a videa
+New Alarm	Nový budík
+No alarms. Add one with +.	Žádné budíky. Přidejte budík tlačítkem +.
+Nothing is playing	Nic nehraje
+Now Playing	Právě hraje
+Once	Jednou
+Pause	Pozastavit
+Put all widgets back under each other in the corner	Vrátit všechny widgety pod sebe do rohu
+Show widgets	Zobrazit widgety
+Snooze	Odložit
+Snoozed alarm	Odložený budík
+Stopwatch	Stopky
+System health with CPU, memory and storage usage.	Stav systému s vytížením procesoru, paměti a úložiště.
+This month with today highlighted.	Tento měsíc se zvýrazněným dneškem.
+Time is up	Čas vypršel
+Tomorrow	Zítra
+Weekdays	Pracovní dny
+Weekends	Víkendy
+What is playing, with Play/Pause and Next. Shown only while something plays.	Co právě hraje, s tlačítky Přehrát/Pozastavit a Další. Zobrazí se, jen když něco hraje.
+Widget	Widget
+World Clock	Světový čas
+h	h
+min	min
+s	s

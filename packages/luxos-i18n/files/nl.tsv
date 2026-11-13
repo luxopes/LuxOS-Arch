@@ -4836,3 +4836,150 @@ Mail uses this access only to download, show and organize your mail on this comp
 Privacy Policy	Privacybeleid
 Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	Opgeslagen berichten en de aanmelding worden van deze computer verwijderd en de toegang van Mail tot je %s-account wordt ingetrokken. Op de server wordt niets verwijderd.
 Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	Opgeslagen berichten en de aanmelding worden van deze computer verwijderd. Op de server wordt niets verwijderd.
+Printer “%s” is not connected	Printer “%s” is niet verbonden
+A document is waiting for printer “%s”	Een document wacht op printer “%s”
+Turn the printer on and connect it to the same network. The document will print automatically.	Zet de printer aan en verbind hem met hetzelfde netwerk. Het document wordt automatisch afgedrukt.
+Connect the USB cable or turn the printer on. The document will print automatically.	Sluit de USB-kabel aan of zet de printer aan. Het document wordt automatisch afgedrukt.
+Printer “%s” is connected again	Printer “%s” is weer verbonden
+Waiting documents are printing now.	Wachtende documenten worden nu afgedrukt.
+Not connected – connect the USB cable or turn the printer on	Niet verbonden – sluit de USB-kabel aan of zet de printer aan
+Not connected – connect the USB cable or turn the printer on. Documents will print automatically.	Niet verbonden – sluit de USB-kabel aan of zet de printer aan. De documenten worden automatisch afgedrukt.
+Offline – turn the printer on. Documents will print automatically.	Offline – zet de printer aan. De documenten worden automatisch afgedrukt.
+Waiting for the printer	Wacht op de printer
+# Posta: psani a odesilani, zobrazeni zpravy
+Send (Ctrl+Enter)	Verzenden (Ctrl+Enter)
+Attach Files… (Ctrl+Shift+A)	Voeg bestanden toe… (Ctrl+Shift+A)
+Attach Files…	Voeg bestanden toe…
+Delete Draft	Verwijder concept
+From:	Van:
+Bcc:	Bcc:
+Subject:	Onderwerp:
+%s is not a file that can be attached.	%s is geen bestand dat kan worden bijgevoegd.
+%s cannot be read.	%s kan niet worden gelezen.
+Remove Attachment	Verwijder bijlage
+Remove attachment %s	Verwijder bijlage %s
+Total %s	Totaal %s
+Total %s – many servers refuse messages over 25 MB	Totaal %s – veel servers weigeren berichten groter dan 25 MB
+Attach Files	Voeg bestanden toe
+Attach	Voeg toe
+Check the address: %s	Controleer het adres: %s
+Add at least one recipient.	Voeg minstens één ontvanger toe.
+Send this message without a subject?	Dit bericht zonder onderwerp verzenden?
+The attachment %s no longer exists.	De bijlage %s bestaat niet meer.
+The message could not be prepared.	Het bericht kon niet worden voorbereid.
+The outgoing server did not accept the sign-in for %s.	De server voor uitgaande post heeft het inloggen voor %s niet geaccepteerd.
+The password is not in the keyring. Enter it again in the main window.	Het wachtwoord staat niet in de sleutelbos. Voer het opnieuw in in het hoofdvenster.
+The server refused these recipients: %s	De server heeft deze ontvangers geweigerd: %s
+The message is too large for the server (at most %s). Remove some attachments.	Het bericht is te groot voor de server (maximaal %s). Verwijder enkele bijlagen.
+The message is too large for the server. Remove some attachments.	Het bericht is te groot voor de server. Verwijder enkele bijlagen.
+The outgoing server refused the message.	De server voor uitgaande post heeft het bericht geweigerd.
+The outgoing server does not allow this account to sign in.	De server voor uitgaande post staat niet toe dat deze account inlogt.
+The security certificate of the outgoing server is not valid (%s). Mail does not send to protect your password.	Het beveiligingscertificaat van de server voor uitgaande post is niet geldig (%s). Mail verzendt niet om je wachtwoord te beschermen.
+The outgoing server does not offer an encrypted connection. Mail does not send your password unencrypted.	De server voor uitgaande post biedt geen versleutelde verbinding. Mail verzendt je wachtwoord niet onversleuteld.
+The outgoing server does not accept addresses with accented characters.	De server voor uitgaande post accepteert geen adressen met letters met accenten.
+The account of this message no longer exists.	De account van dit bericht bestaat niet meer.
+Your sign-in has expired. Sign in again in the main window, then send the message again.	Je aanmelding is verlopen. Log opnieuw in in het hoofdvenster en verzend het bericht dan opnieuw.
+Your LuxAI sign-in is not available. Sign in again, then send the message again.	Je LuxAI-aanmelding is niet beschikbaar. Log opnieuw in en verzend het bericht dan opnieuw.
+The message could not be sent.	Het bericht kon niet worden verzonden.
+Draft saved	Concept bewaard
+Draft saved on this computer	Concept bewaard op deze computer
+Save this message as a draft?	Dit bericht als concept bewaren?
+You can finish it later in Drafts.	Je kunt het later afmaken in Concepten.
+Delete this message?	Dit bericht verwijderen?
+The draft is deleted from this computer and from Drafts on the server.	Het concept wordt verwijderd van deze computer en uit Concepten op de server.
+Recovered – Mail closed before this message was sent or saved.	Hersteld – Mail werd gesloten voordat dit bericht was verzonden of bewaard.
+A message could not be sent	Een bericht kon niet worden verzonden
+Get Mail (F5)	Mail ophalen (F5)
+Reply (Ctrl+R)	Antwoord (Ctrl+R)
+Reply All (Ctrl+Shift+R)	Allen antwoord (Ctrl+Shift+R)
+Forward (Ctrl+Shift+F)	Stuur door (Ctrl+Shift+F)
+Remote images are hidden to protect your privacy.	Externe afbeeldingen zijn verborgen om je privacy te beschermen.
+Load Images	Laad afbeeldingen
+Always	Altijd
+Find in Message	Zoek in bericht
+Previous (Shift+Enter)	Vorige (Shift+Enter)
+Next (Enter)	Volgende (Enter)
+Close (Esc)	Sluit (Esc)
+Outbox	Postvak UIT
+Some messages could not be sent.	Sommige berichten konden niet worden verzonden.
+Open or save the attachment	Open of bewaar de bijlage
+The attachment could not be opened.	De bijlage kon niet worden geopend.
+Always from %s	Altijd van %s
+The message is still downloading.	Het bericht wordt nog gedownload.
+Try again when the message is shown.	Probeer het opnieuw wanneer het bericht wordt getoond.
+Forwarded message	Doorgestuurd bericht
+Date:	Datum:
+On %s, %s wrote:	Op %s schreef %s:
+Not sent	Niet verzonden
+Waiting to be sent – Mail tries again automatically.	Wacht op verzending – Mail probeert het automatisch opnieuw.
+Delete this unsent message?	Dit niet-verzonden bericht verwijderen?
+It is removed from the Outbox and will not be sent.	Het wordt verwijderd uit Postvak UIT en niet verzonden.
+Send Again	Opnieuw verzenden
+Send Now	Nu verzenden
+Signature	Handtekening
+Signature for %s	Handtekening voor %s
+Added to new messages, replies and forwards, below the line “-- ”.	Toegevoegd aan nieuwe berichten, antwoorden en doorgestuurde berichten, onder de regel “-- ”.
+Signature for %s…	Handtekening voor %s…
+Filter the message list; in the message: find in the text	Filter de berichtenlijst; in het bericht: zoek in de tekst
+New message	Nieuw bericht
+Reply	Antwoord
+Reply all	Allen antwoord
+Forward	Stuur door
+Send (in the message window)	Verzenden (in het berichtvenster)
+Print	Afdrukken
+Text size of the message	Tekstgrootte van het bericht
+Add your email account to write to %s.	Voeg je e-mailaccount toe om naar %s te schrijven.
+Invalid SECUREBOOT_ENROLL (use auto, yes or no)	Ongeldige SECUREBOOT_ENROLL (gebruik auto, yes of no)
+Secure Boot key enrollment could not be prepared (LuxOS starts normally).	Het registreren van de Secure Boot-sleutel kon niet worden voorbereid (LuxOS start normaal).
+Secure Boot: on the first start a blue screen appears. Press a key, choose Enroll MOK, Continue, Yes, type the password %s and choose Reboot. Then Secure Boot can be turned on in the firmware settings at any time.	Secure Boot: bij de eerste start verschijnt een blauw scherm. Druk op een toets, kies Enroll MOK, Continue, Yes, typ het wachtwoord %s en kies Reboot. Daarna kunt u Secure Boot op elk moment inschakelen in de firmware-instellingen.
+The LuxOS key is already enrolled - Secure Boot can be turned on in the firmware settings.	De LuxOS-sleutel is al geregistreerd – Secure Boot kan in de firmware-instellingen worden ingeschakeld.
+Ready. Restart the computer. A blue screen "Press any key to perform MOK management" appears - press a key within %s s:	Klaar. Start de computer opnieuw op. Er verschijnt een blauw scherm „Press any key to perform MOK management” – druk binnen %s s op een toets:
+Then you can turn on Secure Boot in the firmware settings. Show the password again: sudo luxos-secureboot status	Daarna kunt u Secure Boot in de firmware-instellingen inschakelen. Wachtwoord opnieuw tonen: sudo luxos-secureboot status
+Enrollment cancelled.	Registratie geannuleerd.
+Usage: luxos-secureboot COMMAND	Gebruik: luxos-secureboot OPDRACHT
+show the Secure Boot state, LuxOS key, boot path and signatures	toon de status van Secure Boot, de LuxOS-sleutel, het opstartpad en de handtekeningen
+install shim and the signed boot menu on the EFI partition (automatic)	shim en het ondertekende opstartmenu op de EFI-partitie installeren (automatisch)
+prepare enrolling the LuxOS key: shows a one-time password for the next start	registratie van de LuxOS-sleutel voorbereiden: toont een eenmalig wachtwoord voor de volgende start
+cancel a prepared enrollment	voorbereide registratie annuleren
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS"), which shows the blue screen.	De volgende start loopt via shim (UEFI-opstartitem Boot%s "LuxOS"), dat het blauwe scherm toont.
+If the blue screen does not appear: open the boot menu while the computer starts (often F12, F11, F8 or Esc) and choose "LuxOS".	Als het blauwe scherm niet verschijnt: open bij het starten van de computer het opstartmenu (vaak F12, F11, F8 of Esc) en kies "LuxOS".
+Note: this start did not go through shim (the firmware started another boot entry first). The boot order has been fixed.	Let op: deze start liep niet via shim (de firmware startte eerst een ander opstartitem). De opstartvolgorde is hersteld.
+The firmware keeps its own boot order; LuxOS sets the next start through shim at every shutdown instead.	De firmware houdt zijn eigen opstartvolgorde aan; daarom stelt LuxOS bij elke keer afsluiten de volgende start via shim in.
+Could not create the UEFI boot entry. Choose "LuxOS" or the disk in the boot menu while the computer starts (often F12).	Het UEFI-opstartitem kon niet worden gemaakt. Kies bij het starten van de computer in het opstartmenu (vaak F12) "LuxOS" of de schijf.
+LuxOS (shim) is the first entry in the firmware boot order.	LuxOS (shim) is het eerste item in de opstartvolgorde van de firmware.
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS").	De volgende start loopt via shim (UEFI-opstartitem Boot%s "LuxOS").
+The next start will not show the enrollment screen (the firmware starts another boot entry first). Run: sudo luxos-secureboot fix-boot	Bij de volgende start verschijnt het scherm voor het registreren van de sleutel niet (de firmware start eerst een ander item). Voer uit: sudo luxos-secureboot fix-boot
+Secure Boot ready: you can now turn it on in the firmware settings.	Secure Boot is klaar: u kunt het nu inschakelen in de firmware-instellingen.
+Some details need root: sudo luxos-secureboot status	Sommige gegevens hebben root nodig: sudo luxos-secureboot status
+This computer was not started in UEFI mode - Secure Boot is not available.	Deze computer is niet in UEFI-modus gestart – Secure Boot is niet beschikbaar.
+Secure Boot is on.	Secure Boot is ingeschakeld.
+Do not turn on Secure Boot yet:	Schakel Secure Boot nog niet in:
+the firmware has no Secure Boot keys (Setup Mode): restore the factory keys in the firmware settings	de firmware heeft geen Secure Boot-sleutels (Setup Mode): herstel de fabriekssleutels in de firmware-instellingen
+the LuxOS key is not enrolled: run sudo luxos-secureboot enroll	de LuxOS-sleutel is niet geregistreerd: voer sudo luxos-secureboot enroll uit
+the LuxOS key waits for confirmation: restart and confirm it in the blue MokManager screen	de LuxOS-sleutel wacht op bevestiging: herstart en bevestig hem in het blauwe MokManager-scherm
+cannot check the LuxOS key (mokutil is missing)	de LuxOS-sleutel kan niet worden gecontroleerd (mokutil ontbreekt)
+LuxOS (shim) is not the first entry in the firmware boot order: run sudo luxos-secureboot fix-boot	LuxOS (shim) is niet het eerste item in de opstartvolgorde van de firmware: voer sudo luxos-secureboot fix-boot uit
+this start did not go through shim: restart the computer once more	deze start liep niet via shim: herstart de computer nog een keer
+the kernel is not signed with the LuxOS key: update the system (lux update)	de kernel is niet ondertekend met de LuxOS-sleutel: werk het systeem bij (lux update)
+cannot check the kernel signature without root: sudo luxos-secureboot check	de kernelhandtekening kan zonder root niet worden gecontroleerd: sudo luxos-secureboot check
+Secure Boot ready	Secure Boot is klaar
+The LuxOS key is enrolled and LuxOS starts through shim. You can now turn on Secure Boot in the firmware settings.	De LuxOS-sleutel is geregistreerd en LuxOS start via shim. U kunt Secure Boot nu inschakelen in de firmware-instellingen.
+tell whether Secure Boot can be turned on in the firmware now	laten zien of Secure Boot nu in de firmware kan worden ingeschakeld
+put LuxOS (shim) first in the firmware boot order and start through it next time	LuxOS (shim) als eerste in de opstartvolgorde van de firmware zetten en de volgende keer daarlangs starten
+# EFI-partitie: ruimte, beschadigde bootloaders en initramfs
+Not enough space on the EFI partition: %s MB needed, %s MB free. Nothing was changed.	Niet genoeg ruimte op de EFI-partitie: %s MB nodig, %s MB vrij. Er is niets gewijzigd.
+Package file %s is missing or empty - the boot loader was not changed.	Pakketbestand %s ontbreekt of is leeg – de bootloader is niet gewijzigd.
+Writing %s failed: %s. The previous file was kept.	Schrijven van %s mislukt: %s. Het vorige bestand is behouden.
+the copy does not match the package	de kopie komt niet overeen met het pakket
+The Secure Boot loader on the EFI partition could not be updated. The previous files were kept; LuxOS starts as before. Free space on the EFI partition (for example: sudo luxos-care esp-clean) and run: sudo luxos-secureboot sync	De Secure Boot-bootloader op de EFI-partitie kon niet worden bijgewerkt. De vorige bestanden zijn behouden en LuxOS start zoals voorheen. Maak ruimte vrij op de EFI-partitie (bijvoorbeeld: sudo luxos-care esp-clean) en voer uit: sudo luxos-secureboot sync
+Boot loader files on the EFI partition are damaged (%s). Run: sudo luxos-secureboot sync	Bootloaderbestanden op de EFI-partitie zijn beschadigd (%s). Voer uit: sudo luxos-secureboot sync
+boot loader files on the EFI partition are damaged (%s): run sudo luxos-secureboot sync	bootloaderbestanden op de EFI-partitie zijn beschadigd (%s): voer sudo luxos-secureboot sync uit
+The boot partition is almost full	De opstartpartitie is bijna vol
+The boot image of the kernel is damaged	De opstartimage van de kernel is beschadigd
+Boot loader files on the EFI partition are damaged	Bootloaderbestanden op de EFI-partitie zijn beschadigd
+free space on the boot partition: leftovers and older snapshot kernels (root)	ruimte vrijmaken op de opstartpartitie: restanten en kernels van oudere momentopnamen (root)
+No boot partition with LuxOS kernels was found.	Geen opstartpartitie met LuxOS-kernels gevonden.
+Removed the kernel of older snapshots: %s	Kernel van oudere momentopnamen verwijderd: %s
+Free space on the boot partition: %d MB	Vrije ruimte op de opstartpartitie: %d MB
+The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	De opstartimage is beschadigd (%s) en kon niet opnieuw worden gemaakt. Start de computer nog niet opnieuw op: maak ruimte vrij op de opstartpartitie en voer uit: sudo mkinitcpio -P
+The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	De EFI-partitie is kleiner dan 1 GB: er kunnen minder momentopnamen van het systeem vanuit het opstartmenu worden gestart.

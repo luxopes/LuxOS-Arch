@@ -4836,3 +4836,150 @@ Mail uses this access only to download, show and organize your mail on this comp
 Privacy Policy	Informativa sulla privacy
 Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	I messaggi salvati e l’accesso vengono rimossi da questo computer e l’accesso di Posta al tuo account %s viene revocato. Sul server non viene eliminato nulla.
 Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	I messaggi salvati e l’accesso vengono rimossi da questo computer. Sul server non viene eliminato nulla.
+Printer “%s” is not connected	La stampante “%s” non è collegata
+A document is waiting for printer “%s”	Un documento è in attesa della stampante “%s”
+Turn the printer on and connect it to the same network. The document will print automatically.	Accendi la stampante e collegala alla stessa rete. Il documento verrà stampato automaticamente.
+Connect the USB cable or turn the printer on. The document will print automatically.	Collega il cavo USB o accendi la stampante. Il documento verrà stampato automaticamente.
+Printer “%s” is connected again	La stampante “%s” è di nuovo collegata
+Waiting documents are printing now.	I documenti in attesa vengono stampati ora.
+Not connected – connect the USB cable or turn the printer on	Non collegata – collega il cavo USB o accendi la stampante
+Not connected – connect the USB cable or turn the printer on. Documents will print automatically.	Non collegata – collega il cavo USB o accendi la stampante. I documenti verranno stampati automaticamente.
+Offline – turn the printer on. Documents will print automatically.	Offline – accendi la stampante. I documenti verranno stampati automaticamente.
+Waiting for the printer	In attesa della stampante
+# Posta: psani a odesilani, zobrazeni zpravy
+Send (Ctrl+Enter)	Invia (Ctrl+Enter)
+Attach Files… (Ctrl+Shift+A)	Allega file… (Ctrl+Shift+A)
+Attach Files…	Allega file…
+Delete Draft	Elimina bozza
+From:	Da:
+Bcc:	Ccn:
+Subject:	Oggetto:
+%s is not a file that can be attached.	%s non è un file che può essere allegato.
+%s cannot be read.	Impossibile leggere %s.
+Remove Attachment	Rimuovi allegato
+Remove attachment %s	Rimuovi allegato %s
+Total %s	Totale %s
+Total %s – many servers refuse messages over 25 MB	Totale %s – molti server rifiutano messaggi oltre 25 MB
+Attach Files	Allega file
+Attach	Allega
+Check the address: %s	Controlla l’indirizzo: %s
+Add at least one recipient.	Aggiungi almeno un destinatario.
+Send this message without a subject?	Inviare questo messaggio senza oggetto?
+The attachment %s no longer exists.	L’allegato %s non esiste più.
+The message could not be prepared.	Impossibile preparare il messaggio.
+The outgoing server did not accept the sign-in for %s.	Il server della posta in uscita non ha accettato l’accesso per %s.
+The password is not in the keyring. Enter it again in the main window.	La password non è nel portachiavi. Inseriscila di nuovo nella finestra principale.
+The server refused these recipients: %s	Il server ha rifiutato questi destinatari: %s
+The message is too large for the server (at most %s). Remove some attachments.	Il messaggio è troppo grande per il server (al massimo %s). Rimuovi alcuni allegati.
+The message is too large for the server. Remove some attachments.	Il messaggio è troppo grande per il server. Rimuovi alcuni allegati.
+The outgoing server refused the message.	Il server della posta in uscita ha rifiutato il messaggio.
+The outgoing server does not allow this account to sign in.	Il server della posta in uscita non consente l’accesso a questo account.
+The security certificate of the outgoing server is not valid (%s). Mail does not send to protect your password.	Il certificato di sicurezza del server della posta in uscita non è valido (%s). Posta non invia il messaggio per proteggere la tua password.
+The outgoing server does not offer an encrypted connection. Mail does not send your password unencrypted.	Il server della posta in uscita non offre una connessione cifrata. Posta non invia la tua password senza cifratura.
+The outgoing server does not accept addresses with accented characters.	Il server della posta in uscita non accetta indirizzi con caratteri accentati.
+The account of this message no longer exists.	L’account di questo messaggio non esiste più.
+Your sign-in has expired. Sign in again in the main window, then send the message again.	L’accesso è scaduto. Accedi di nuovo nella finestra principale, poi invia di nuovo il messaggio.
+Your LuxAI sign-in is not available. Sign in again, then send the message again.	L’accesso a LuxAI non è disponibile. Accedi di nuovo, poi invia di nuovo il messaggio.
+The message could not be sent.	Impossibile inviare il messaggio.
+Draft saved	Bozza salvata
+Draft saved on this computer	Bozza salvata su questo computer
+Save this message as a draft?	Salvare questo messaggio come bozza?
+You can finish it later in Drafts.	Puoi completarlo più tardi in Bozze.
+Delete this message?	Eliminare questo messaggio?
+The draft is deleted from this computer and from Drafts on the server.	La bozza viene eliminata da questo computer e da Bozze sul server.
+Recovered – Mail closed before this message was sent or saved.	Recuperato – Posta è stata chiusa prima che questo messaggio fosse inviato o salvato.
+A message could not be sent	Impossibile inviare un messaggio
+Get Mail (F5)	Scarica posta (F5)
+Reply (Ctrl+R)	Rispondi (Ctrl+R)
+Reply All (Ctrl+Shift+R)	Rispondi a tutti (Ctrl+Shift+R)
+Forward (Ctrl+Shift+F)	Inoltra (Ctrl+Shift+F)
+Remote images are hidden to protect your privacy.	Le immagini remote sono nascoste per proteggere la tua privacy.
+Load Images	Carica immagini
+Always	Sempre
+Find in Message	Trova nel messaggio
+Previous (Shift+Enter)	Precedente (Shift+Enter)
+Next (Enter)	Successivo (Enter)
+Close (Esc)	Chiudi (Esc)
+Outbox	Posta in uscita
+Some messages could not be sent.	Alcuni messaggi non sono stati inviati.
+Open or save the attachment	Apri o salva l’allegato
+The attachment could not be opened.	Impossibile aprire l’allegato.
+Always from %s	Sempre da %s
+The message is still downloading.	Il messaggio è ancora in fase di download.
+Try again when the message is shown.	Riprova quando il messaggio viene mostrato.
+Forwarded message	Messaggio inoltrato
+Date:	Data:
+On %s, %s wrote:	Il giorno %s, %s ha scritto:
+Not sent	Non inviato
+Waiting to be sent – Mail tries again automatically.	In attesa di invio – Posta riproverà automaticamente.
+Delete this unsent message?	Eliminare questo messaggio non inviato?
+It is removed from the Outbox and will not be sent.	Verrà rimosso da Posta in uscita e non sarà inviato.
+Send Again	Invia di nuovo
+Send Now	Invia ora
+Signature	Firma
+Signature for %s	Firma per %s
+Added to new messages, replies and forwards, below the line “-- ”.	Aggiunta ai nuovi messaggi, alle risposte e agli inoltri, sotto la riga «-- ».
+Signature for %s…	Firma per %s…
+Filter the message list; in the message: find in the text	Filtra l’elenco dei messaggi; nel messaggio: trova nel testo
+New message	Nuovo messaggio
+Reply	Rispondi
+Reply all	Rispondi a tutti
+Forward	Inoltra
+Send (in the message window)	Invia (nella finestra del messaggio)
+Print	Stampa
+Text size of the message	Dimensione del testo del messaggio
+Add your email account to write to %s.	Aggiungi il tuo account e-mail per scrivere a %s.
+Invalid SECUREBOOT_ENROLL (use auto, yes or no)	SECUREBOOT_ENROLL non valido (usare auto, yes o no)
+Secure Boot key enrollment could not be prepared (LuxOS starts normally).	Non è stato possibile preparare la registrazione della chiave Secure Boot (LuxOS si avvia normalmente).
+Secure Boot: on the first start a blue screen appears. Press a key, choose Enroll MOK, Continue, Yes, type the password %s and choose Reboot. Then Secure Boot can be turned on in the firmware settings at any time.	Secure Boot: al primo avvio compare una schermata blu. Premere un tasto, scegliere Enroll MOK, Continue, Yes, digitare la password %s e scegliere Reboot. Poi Secure Boot si può attivare in qualsiasi momento nelle impostazioni del firmware.
+The LuxOS key is already enrolled - Secure Boot can be turned on in the firmware settings.	La chiave LuxOS è già registrata: Secure Boot si può attivare nelle impostazioni del firmware.
+Ready. Restart the computer. A blue screen "Press any key to perform MOK management" appears - press a key within %s s:	Pronto. Riavviare il computer. Compare una schermata blu «Press any key to perform MOK management»: premere un tasto entro %s s:
+Then you can turn on Secure Boot in the firmware settings. Show the password again: sudo luxos-secureboot status	Poi si può attivare Secure Boot nelle impostazioni del firmware. Rivedere la password: sudo luxos-secureboot status
+Enrollment cancelled.	Registrazione annullata.
+Usage: luxos-secureboot COMMAND	Uso: luxos-secureboot COMANDO
+show the Secure Boot state, LuxOS key, boot path and signatures	mostra lo stato di Secure Boot, la chiave LuxOS, il percorso di avvio e le firme
+install shim and the signed boot menu on the EFI partition (automatic)	installa shim e il menu di avvio firmato nella partizione EFI (automatico)
+prepare enrolling the LuxOS key: shows a one-time password for the next start	prepara la registrazione della chiave LuxOS: mostra una password monouso per il prossimo avvio
+cancel a prepared enrollment	annulla una registrazione preparata
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS"), which shows the blue screen.	Il prossimo avvio passerà da shim (voce UEFI Boot%s «LuxOS»), che mostra la schermata blu.
+If the blue screen does not appear: open the boot menu while the computer starts (often F12, F11, F8 or Esc) and choose "LuxOS".	Se la schermata blu non compare: all’avvio del computer apri il menu di avvio (spesso F12, F11, F8 o Esc) e scegli «LuxOS».
+Note: this start did not go through shim (the firmware started another boot entry first). The boot order has been fixed.	Nota: questo avvio non è passato da shim (il firmware ha avviato prima un’altra voce). L’ordine di avvio è stato corretto.
+The firmware keeps its own boot order; LuxOS sets the next start through shim at every shutdown instead.	Il firmware mantiene il proprio ordine di avvio; per questo LuxOS imposta a ogni spegnimento il prossimo avvio tramite shim.
+Could not create the UEFI boot entry. Choose "LuxOS" or the disk in the boot menu while the computer starts (often F12).	Impossibile creare la voce di avvio UEFI. All’avvio del computer scegli «LuxOS» o il disco nel menu di avvio (spesso F12).
+LuxOS (shim) is the first entry in the firmware boot order.	LuxOS (shim) è la prima voce nell’ordine di avvio del firmware.
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS").	Il prossimo avvio passerà da shim (voce UEFI Boot%s «LuxOS»).
+The next start will not show the enrollment screen (the firmware starts another boot entry first). Run: sudo luxos-secureboot fix-boot	Al prossimo avvio la schermata di registrazione della chiave non comparirà (il firmware avvia prima un’altra voce). Esegui: sudo luxos-secureboot fix-boot
+Secure Boot ready: you can now turn it on in the firmware settings.	Secure Boot è pronto: ora puoi attivarlo nelle impostazioni del firmware.
+Some details need root: sudo luxos-secureboot status	Alcuni dettagli richiedono root: sudo luxos-secureboot status
+This computer was not started in UEFI mode - Secure Boot is not available.	Questo computer non è stato avviato in modalità UEFI: Secure Boot non è disponibile.
+Secure Boot is on.	Secure Boot è attivo.
+Do not turn on Secure Boot yet:	Non attivare ancora Secure Boot:
+the firmware has no Secure Boot keys (Setup Mode): restore the factory keys in the firmware settings	il firmware non ha chiavi Secure Boot (Setup Mode): ripristina le chiavi di fabbrica nelle impostazioni del firmware
+the LuxOS key is not enrolled: run sudo luxos-secureboot enroll	la chiave LuxOS non è registrata: esegui sudo luxos-secureboot enroll
+the LuxOS key waits for confirmation: restart and confirm it in the blue MokManager screen	la chiave LuxOS attende conferma: riavvia e confermala nella schermata blu di MokManager
+cannot check the LuxOS key (mokutil is missing)	impossibile verificare la chiave LuxOS (manca mokutil)
+LuxOS (shim) is not the first entry in the firmware boot order: run sudo luxos-secureboot fix-boot	LuxOS (shim) non è la prima voce nell’ordine di avvio del firmware: esegui sudo luxos-secureboot fix-boot
+this start did not go through shim: restart the computer once more	questo avvio non è passato da shim: riavvia il computer ancora una volta
+the kernel is not signed with the LuxOS key: update the system (lux update)	il kernel non è firmato con la chiave LuxOS: aggiorna il sistema (lux update)
+cannot check the kernel signature without root: sudo luxos-secureboot check	impossibile verificare la firma del kernel senza root: sudo luxos-secureboot check
+Secure Boot ready	Secure Boot è pronto
+The LuxOS key is enrolled and LuxOS starts through shim. You can now turn on Secure Boot in the firmware settings.	La chiave LuxOS è registrata e LuxOS si avvia tramite shim. Ora puoi attivare Secure Boot nelle impostazioni del firmware.
+tell whether Secure Boot can be turned on in the firmware now	indica se ora Secure Boot si può attivare nel firmware
+put LuxOS (shim) first in the firmware boot order and start through it next time	mettere LuxOS (shim) al primo posto nell’ordine di avvio del firmware e avviare da lì la prossima volta
+# Partizione EFI: spazio, bootloader e initramfs danneggiati
+Not enough space on the EFI partition: %s MB needed, %s MB free. Nothing was changed.	Spazio insufficiente nella partizione EFI: servono %s MB, liberi %s MB. Non è stato modificato nulla.
+Package file %s is missing or empty - the boot loader was not changed.	Il file del pacchetto %s manca o è vuoto: il bootloader non è stato modificato.
+Writing %s failed: %s. The previous file was kept.	Scrittura di %s non riuscita: %s. Il file precedente è stato mantenuto.
+the copy does not match the package	la copia non corrisponde al pacchetto
+The Secure Boot loader on the EFI partition could not be updated. The previous files were kept; LuxOS starts as before. Free space on the EFI partition (for example: sudo luxos-care esp-clean) and run: sudo luxos-secureboot sync	Non è stato possibile aggiornare il bootloader Secure Boot nella partizione EFI. I file precedenti sono stati mantenuti e LuxOS si avvia come prima. Libera spazio nella partizione EFI (per esempio: sudo luxos-care esp-clean) ed esegui: sudo luxos-secureboot sync
+Boot loader files on the EFI partition are damaged (%s). Run: sudo luxos-secureboot sync	I file del bootloader nella partizione EFI sono danneggiati (%s). Esegui: sudo luxos-secureboot sync
+boot loader files on the EFI partition are damaged (%s): run sudo luxos-secureboot sync	i file del bootloader nella partizione EFI sono danneggiati (%s): esegui sudo luxos-secureboot sync
+The boot partition is almost full	La partizione di avvio è quasi piena
+The boot image of the kernel is damaged	L'immagine di avvio del kernel è danneggiata
+Boot loader files on the EFI partition are damaged	I file del bootloader nella partizione EFI sono danneggiati
+free space on the boot partition: leftovers and older snapshot kernels (root)	libera spazio nella partizione di avvio: residui e kernel di snapshot meno recenti (root)
+No boot partition with LuxOS kernels was found.	Nessuna partizione di avvio con kernel LuxOS trovata.
+Removed the kernel of older snapshots: %s	Rimosso il kernel di snapshot meno recenti: %s
+Free space on the boot partition: %d MB	Spazio libero nella partizione di avvio: %d MB
+The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	L'immagine di avvio è danneggiata (%s) e non è stato possibile ricrearla. Non riavviare ancora il computer: libera spazio nella partizione di avvio ed esegui: sudo mkinitcpio -P
+The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	La partizione EFI è più piccola di 1 GB: dal menu di avvio si potranno avviare meno snapshot del sistema.

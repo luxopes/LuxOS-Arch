@@ -4836,3 +4836,150 @@ Mail uses this access only to download, show and organize your mail on this comp
 Privacy Policy	Adatvédelmi irányelvek
 Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	A mentett üzenetek és a bejelentkezés törlődnek erről a számítógépről, és a Levelezés hozzáférése a(z) %s-fiókjához visszavonásra kerül. A szerveren semmi sem törlődik.
 Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	A mentett üzenetek és a bejelentkezés törlődnek erről a számítógépről. A szerveren semmi sem törlődik.
+Printer “%s” is not connected	A(z) „%s” nyomtató nincs csatlakoztatva
+A document is waiting for printer “%s”	Egy dokumentum a(z) „%s” nyomtatóra vár
+Turn the printer on and connect it to the same network. The document will print automatically.	Kapcsold be a nyomtatót, és csatlakoztasd ugyanahhoz a hálózathoz. A dokumentum automatikusan kinyomtatódik.
+Connect the USB cable or turn the printer on. The document will print automatically.	Csatlakoztasd az USB-kábelt, vagy kapcsold be a nyomtatót. A dokumentum automatikusan kinyomtatódik.
+Printer “%s” is connected again	A(z) „%s” nyomtató újra csatlakozik
+Waiting documents are printing now.	A várakozó dokumentumok nyomtatása most folyik.
+Not connected – connect the USB cable or turn the printer on	Nincs csatlakoztatva – csatlakoztasd az USB-kábelt, vagy kapcsold be a nyomtatót
+Not connected – connect the USB cable or turn the printer on. Documents will print automatically.	Nincs csatlakoztatva – csatlakoztasd az USB-kábelt, vagy kapcsold be a nyomtatót. A dokumentumok automatikusan kinyomtatódnak.
+Offline – turn the printer on. Documents will print automatically.	Offline – kapcsold be a nyomtatót. A dokumentumok automatikusan kinyomtatódnak.
+Waiting for the printer	A nyomtatóra vár
+# Posta: psani a odesilani, zobrazeni zpravy
+Send (Ctrl+Enter)	Küldés (Ctrl+Enter)
+Attach Files… (Ctrl+Shift+A)	Fájlok csatolása… (Ctrl+Shift+A)
+Attach Files…	Fájlok csatolása…
+Delete Draft	Piszkozat törlése
+From:	Feladó:
+Bcc:	Titkos másolat:
+Subject:	Tárgy:
+%s is not a file that can be attached.	A(z) %s nem csatolható fájl.
+%s cannot be read.	A(z) %s nem olvasható.
+Remove Attachment	Melléklet eltávolítása
+Remove attachment %s	A(z) %s melléklet eltávolítása
+Total %s	Összesen %s
+Total %s – many servers refuse messages over 25 MB	Összesen %s – sok szerver elutasítja a 25 MB-nál nagyobb üzeneteket
+Attach Files	Fájlok csatolása
+Attach	Csatolás
+Check the address: %s	Ellenőrizd a címet: %s
+Add at least one recipient.	Adj meg legalább egy címzettet.
+Send this message without a subject?	Elküldöd az üzenetet tárgy nélkül?
+The attachment %s no longer exists.	A(z) %s melléklet már nem létezik.
+The message could not be prepared.	Az üzenetet nem sikerült előkészíteni.
+The outgoing server did not accept the sign-in for %s.	A kimenő levelek kiszolgálója nem fogadta el a bejelentkezést ehhez: %s.
+The password is not in the keyring. Enter it again in the main window.	A jelszó nincs a kulcstartóban. Add meg újra a főablakban.
+The server refused these recipients: %s	A szerver elutasította ezeket a címzetteket: %s
+The message is too large for the server (at most %s). Remove some attachments.	Az üzenet túl nagy a szerver számára (legfeljebb %s). Távolíts el néhány mellékletet.
+The message is too large for the server. Remove some attachments.	Az üzenet túl nagy a szerver számára. Távolíts el néhány mellékletet.
+The outgoing server refused the message.	A kimenő levelek kiszolgálója elutasította az üzenetet.
+The outgoing server does not allow this account to sign in.	A kimenő levelek kiszolgálója nem engedi bejelentkezni ezt a fiókot.
+The security certificate of the outgoing server is not valid (%s). Mail does not send to protect your password.	A kimenő levelek kiszolgálójának biztonsági tanúsítványa érvénytelen (%s). A Levelezés a jelszavad védelme érdekében nem küldi el az üzenetet.
+The outgoing server does not offer an encrypted connection. Mail does not send your password unencrypted.	A kimenő levelek kiszolgálója nem kínál titkosított kapcsolatot. A Levelezés nem küldi el titkosítatlanul a jelszavadat.
+The outgoing server does not accept addresses with accented characters.	A kimenő levelek kiszolgálója nem fogad el ékezetes karaktereket tartalmazó címeket.
+The account of this message no longer exists.	Az üzenethez tartozó fiók már nem létezik.
+Your sign-in has expired. Sign in again in the main window, then send the message again.	A bejelentkezésed lejárt. Jelentkezz be újra a főablakban, majd küldd el újra az üzenetet.
+Your LuxAI sign-in is not available. Sign in again, then send the message again.	A LuxAI-bejelentkezésed nem érhető el. Jelentkezz be újra, majd küldd el újra az üzenetet.
+The message could not be sent.	Az üzenetet nem sikerült elküldeni.
+Draft saved	Piszkozat mentve
+Draft saved on this computer	Piszkozat mentve ezen a számítógépen
+Save this message as a draft?	Mented az üzenetet piszkozatként?
+You can finish it later in Drafts.	Később a Piszkozatok között befejezheted.
+Delete this message?	Törlöd ezt az üzenetet?
+The draft is deleted from this computer and from Drafts on the server.	A piszkozat törlődik erről a számítógépről és a szerveren lévő Piszkozatok közül.
+Recovered – Mail closed before this message was sent or saved.	Helyreállítva – A Levelezés bezárult, mielőtt ez az üzenet el lett volna küldve vagy mentve.
+A message could not be sent	Egy üzenetet nem sikerült elküldeni
+Get Mail (F5)	Levelek letöltése (F5)
+Reply (Ctrl+R)	Válasz (Ctrl+R)
+Reply All (Ctrl+Shift+R)	Válasz mindenkinek (Ctrl+Shift+R)
+Forward (Ctrl+Shift+F)	Továbbítás (Ctrl+Shift+F)
+Remote images are hidden to protect your privacy.	A távoli képek a magánszférád védelme érdekében rejtve vannak.
+Load Images	Képek betöltése
+Always	Mindig
+Find in Message	Keresés az üzenetben
+Previous (Shift+Enter)	Előző (Shift+Enter)
+Next (Enter)	Következő (Enter)
+Close (Esc)	Bezárás (Esc)
+Outbox	Kimenő
+Some messages could not be sent.	Néhány üzenetet nem sikerült elküldeni.
+Open or save the attachment	Melléklet megnyitása vagy mentése
+The attachment could not be opened.	A mellékletet nem sikerült megnyitni.
+Always from %s	Mindig tőle: %s
+The message is still downloading.	Az üzenet letöltése még folyamatban van.
+Try again when the message is shown.	Próbáld újra, amikor megjelenik az üzenet.
+Forwarded message	Továbbított üzenet
+Date:	Dátum:
+On %s, %s wrote:	%s időpontban %s ezt írta:
+Not sent	Nincs elküldve
+Waiting to be sent – Mail tries again automatically.	Küldésre vár – A Levelezés automatikusan újrapróbálja.
+Delete this unsent message?	Törlöd ezt az el nem küldött üzenetet?
+It is removed from the Outbox and will not be sent.	Az üzenet kikerül a Kimenő mappából, és nem lesz elküldve.
+Send Again	Küldés újra
+Send Now	Küldés most
+Signature	Aláírás
+Signature for %s	Aláírás ehhez: %s
+Added to new messages, replies and forwards, below the line “-- ”.	Az új üzenetekhez, válaszokhoz és továbbításokhoz adódik hozzá, a „-- ” vonal alá.
+Signature for %s…	Aláírás ehhez: %s…
+Filter the message list; in the message: find in the text	Üzenetlista szűrése; az üzenetben: keresés a szövegben
+New message	Új üzenet
+Reply	Válasz
+Reply all	Válasz mindenkinek
+Forward	Továbbítás
+Send (in the message window)	Küldés (az üzenetablakban)
+Print	Nyomtatás
+Text size of the message	Az üzenet szövegmérete
+Add your email account to write to %s.	Add hozzá az e-mail-fiókodat, hogy írhass ide: %s.
+Invalid SECUREBOOT_ENROLL (use auto, yes or no)	Érvénytelen SECUREBOOT_ENROLL (auto, yes vagy no adható meg)
+Secure Boot key enrollment could not be prepared (LuxOS starts normally).	A Secure Boot kulcs regisztrálását nem sikerült előkészíteni (a LuxOS normálisan indul).
+Secure Boot: on the first start a blue screen appears. Press a key, choose Enroll MOK, Continue, Yes, type the password %s and choose Reboot. Then Secure Boot can be turned on in the firmware settings at any time.	Secure Boot: az első indításkor kék képernyő jelenik meg. Nyomjon meg egy billentyűt, válassza az Enroll MOK, Continue, Yes pontot, írja be a(z) %s jelszót, és válassza a Reboot pontot. Ezután a Secure Boot bármikor bekapcsolható a firmware beállításaiban.
+The LuxOS key is already enrolled - Secure Boot can be turned on in the firmware settings.	A LuxOS kulcs már regisztrálva van – a Secure Boot bekapcsolható a firmware beállításaiban.
+Ready. Restart the computer. A blue screen "Press any key to perform MOK management" appears - press a key within %s s:	Kész. Indítsa újra a számítógépet. Megjelenik egy kék „Press any key to perform MOK management” képernyő – %s mp-en belül nyomjon meg egy billentyűt:
+Then you can turn on Secure Boot in the firmware settings. Show the password again: sudo luxos-secureboot status	Ezután bekapcsolhatja a Secure Bootot a firmware beállításaiban. A jelszó újra: sudo luxos-secureboot status
+Enrollment cancelled.	Regisztráció megszakítva.
+Usage: luxos-secureboot COMMAND	Használat: luxos-secureboot PARANCS
+show the Secure Boot state, LuxOS key, boot path and signatures	a Secure Boot, a LuxOS kulcs, az indítási út és az aláírások állapota
+install shim and the signed boot menu on the EFI partition (automatic)	a shim és az aláírt indítómenü telepítése az EFI partícióra (automatikus)
+prepare enrolling the LuxOS key: shows a one-time password for the next start	a LuxOS kulcs regisztrálásának előkészítése: egyszeri jelszót mutat a következő indításhoz
+cancel a prepared enrollment	előkészített regisztráció megszakítása
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS"), which shows the blue screen.	A következő indítás a shimen keresztül történik (Boot%s „LuxOS” UEFI-bejegyzés), amely megjeleníti a kék képernyőt.
+If the blue screen does not appear: open the boot menu while the computer starts (often F12, F11, F8 or Esc) and choose "LuxOS".	Ha a kék képernyő nem jelenik meg: a számítógép indításakor nyissa meg a rendszerindító menüt (gyakran F12, F11, F8 vagy Esc), és válassza a „LuxOS” elemet.
+Note: this start did not go through shim (the firmware started another boot entry first). The boot order has been fixed.	Megjegyzés: ez az indítás nem a shimen keresztül történt (a firmware előbb egy másik bejegyzést indított). Az indítási sorrend javítva.
+The firmware keeps its own boot order; LuxOS sets the next start through shim at every shutdown instead.	A firmware a saját indítási sorrendjét tartja meg; ezért a LuxOS minden leállításkor a shimen keresztül állítja be a következő indítást.
+Could not create the UEFI boot entry. Choose "LuxOS" or the disk in the boot menu while the computer starts (often F12).	Az UEFI-bejegyzést nem sikerült létrehozni. A számítógép indításakor válassza a rendszerindító menüben (gyakran F12) a „LuxOS” elemet vagy a lemezt.
+LuxOS (shim) is the first entry in the firmware boot order.	A LuxOS (shim) az első bejegyzés a firmware indítási sorrendjében.
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS").	A következő indítás a shimen keresztül történik (Boot%s „LuxOS” UEFI-bejegyzés).
+The next start will not show the enrollment screen (the firmware starts another boot entry first). Run: sudo luxos-secureboot fix-boot	A következő indításkor nem jelenik meg a kulcsregisztrációs képernyő (a firmware előbb egy másik bejegyzést indít). Futtassa: sudo luxos-secureboot fix-boot
+Secure Boot ready: you can now turn it on in the firmware settings.	A Secure Boot készen áll: most bekapcsolhatja a firmware beállításaiban.
+Some details need root: sudo luxos-secureboot status	Néhány adathoz root szükséges: sudo luxos-secureboot status
+This computer was not started in UEFI mode - Secure Boot is not available.	A számítógép nem UEFI módban indult – a Secure Boot nem érhető el.
+Secure Boot is on.	A Secure Boot be van kapcsolva.
+Do not turn on Secure Boot yet:	Még ne kapcsolja be a Secure Bootot:
+the firmware has no Secure Boot keys (Setup Mode): restore the factory keys in the firmware settings	a firmware-ben nincsenek Secure Boot kulcsok (Setup Mode): állítsa vissza a gyári kulcsokat a firmware beállításaiban
+the LuxOS key is not enrolled: run sudo luxos-secureboot enroll	a LuxOS-kulcs nincs regisztrálva: futtassa a sudo luxos-secureboot enroll parancsot
+the LuxOS key waits for confirmation: restart and confirm it in the blue MokManager screen	a LuxOS-kulcs megerősítésre vár: indítsa újra, és erősítse meg a MokManager kék képernyőjén
+cannot check the LuxOS key (mokutil is missing)	a LuxOS-kulcs nem ellenőrizhető (hiányzik a mokutil)
+LuxOS (shim) is not the first entry in the firmware boot order: run sudo luxos-secureboot fix-boot	a LuxOS (shim) nem az első bejegyzés a firmware indítási sorrendjében: futtassa a sudo luxos-secureboot fix-boot parancsot
+this start did not go through shim: restart the computer once more	ez az indítás nem a shimen keresztül történt: indítsa újra a számítógépet még egyszer
+the kernel is not signed with the LuxOS key: update the system (lux update)	a kernel nincs aláírva a LuxOS-kulccsal: frissítse a rendszert (lux update)
+cannot check the kernel signature without root: sudo luxos-secureboot check	a kernel aláírása root nélkül nem ellenőrizhető: sudo luxos-secureboot check
+Secure Boot ready	A Secure Boot készen áll
+The LuxOS key is enrolled and LuxOS starts through shim. You can now turn on Secure Boot in the firmware settings.	A LuxOS-kulcs regisztrálva van, és a LuxOS a shimen keresztül indul. Most bekapcsolhatja a Secure Bootot a firmware beállításaiban.
+tell whether Secure Boot can be turned on in the firmware now	megmutatja, hogy a Secure Boot most már bekapcsolható-e a firmware-ben
+put LuxOS (shim) first in the firmware boot order and start through it next time	a LuxOS (shim) a firmware indítási sorrendjének első helyére kerül, és legközelebb azon keresztül indul
+# EFI partíció: hely, sérült rendszerbetöltők és initramfs
+Not enough space on the EFI partition: %s MB needed, %s MB free. Nothing was changed.	Nincs elég hely az EFI partíción: %s MB kell, %s MB szabad. Semmi sem változott.
+Package file %s is missing or empty - the boot loader was not changed.	A(z) %s csomagfájl hiányzik vagy üres – a rendszerbetöltő nem változott.
+Writing %s failed: %s. The previous file was kept.	A(z) %s írása sikertelen: %s. Az előző fájl megmaradt.
+the copy does not match the package	a másolat nem egyezik a csomaggal
+The Secure Boot loader on the EFI partition could not be updated. The previous files were kept; LuxOS starts as before. Free space on the EFI partition (for example: sudo luxos-care esp-clean) and run: sudo luxos-secureboot sync	Az EFI partíción lévő Secure Boot rendszerbetöltőt nem sikerült frissíteni. Az előző fájlok megmaradtak, a LuxOS a korábbiak szerint indul. Szabadítson fel helyet az EFI partíción (például: sudo luxos-care esp-clean), majd futtassa: sudo luxos-secureboot sync
+Boot loader files on the EFI partition are damaged (%s). Run: sudo luxos-secureboot sync	Az EFI partíción lévő rendszerbetöltő-fájlok sérültek (%s). Futtassa: sudo luxos-secureboot sync
+boot loader files on the EFI partition are damaged (%s): run sudo luxos-secureboot sync	az EFI partíción lévő rendszerbetöltő-fájlok sérültek (%s): futtassa: sudo luxos-secureboot sync
+The boot partition is almost full	A rendszerindító partíció majdnem megtelt
+The boot image of the kernel is damaged	A kernel rendszerindító képe sérült
+Boot loader files on the EFI partition are damaged	Az EFI partíción lévő rendszerbetöltő-fájlok sérültek
+free space on the boot partition: leftovers and older snapshot kernels (root)	hely felszabadítása a rendszerindító partíción: maradványok és régebbi pillanatképek kerneljei (root)
+No boot partition with LuxOS kernels was found.	Nem található rendszerindító partíció LuxOS kernelekkel.
+Removed the kernel of older snapshots: %s	Régebbi pillanatképek kernele eltávolítva: %s
+Free space on the boot partition: %d MB	Szabad hely a rendszerindító partíción: %d MB
+The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	A rendszerindító kép sérült (%s), és nem sikerült újra elkészíteni. Még ne indítsa újra a számítógépet: szabadítson fel helyet a rendszerindító partíción, majd futtassa: sudo mkinitcpio -P
+The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	Az EFI partíció kisebb 1 GB-nál: a rendszerbetöltő menüből kevesebb rendszer-pillanatkép indítható.

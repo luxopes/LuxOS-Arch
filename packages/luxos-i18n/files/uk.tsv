@@ -4837,3 +4837,150 @@ Mail uses this access only to download, show and organize your mail on this comp
 Privacy Policy	Політика конфіденційності
 Saved messages and the sign-in are removed from this computer, and Mail’s access to your %s account is revoked. Nothing is deleted on the server.	Збережені листи й вхід буде вилучено з цього комп'ютера, а доступ Пошти до вашого облікового запису %s буде відкликано. На сервері нічого не видаляється.
 Saved messages and the sign-in are removed from this computer. Nothing is deleted on the server.	Збережені листи й вхід буде вилучено з цього комп'ютера. На сервері нічого не видаляється.
+Printer “%s” is not connected	Принтер «%s» не під’єднано
+A document is waiting for printer “%s”	Документ чекає на принтер «%s»
+Turn the printer on and connect it to the same network. The document will print automatically.	Увімкніть принтер і під’єднайте його до тієї самої мережі. Документ надрукується автоматично.
+Connect the USB cable or turn the printer on. The document will print automatically.	Під’єднайте кабель USB або увімкніть принтер. Документ надрукується автоматично.
+Printer “%s” is connected again	Принтер «%s» знову під’єднано
+Waiting documents are printing now.	Документи в очікуванні зараз друкуються.
+Not connected – connect the USB cable or turn the printer on	Не під’єднано – під’єднайте кабель USB або увімкніть принтер
+Not connected – connect the USB cable or turn the printer on. Documents will print automatically.	Не під’єднано – під’єднайте кабель USB або увімкніть принтер. Документи надрукуються автоматично.
+Offline – turn the printer on. Documents will print automatically.	Не в мережі – увімкніть принтер. Документи надрукуються автоматично.
+Waiting for the printer	Очікує на принтер
+# Posta: psani a odesilani, zobrazeni zpravy
+Send (Ctrl+Enter)	Надіслати (Ctrl+Enter)
+Attach Files… (Ctrl+Shift+A)	Вкласти файли… (Ctrl+Shift+A)
+Attach Files…	Вкласти файли…
+Delete Draft	Видалити чернетку
+From:	Від:
+Bcc:	Прихована копія:
+Subject:	Тема:
+%s is not a file that can be attached.	%s не є файлом, який можна вкласти.
+%s cannot be read.	Не вдається прочитати %s.
+Remove Attachment	Вилучити вкладення
+Remove attachment %s	Вилучити вкладення %s
+Total %s	Усього %s
+Total %s – many servers refuse messages over 25 MB	Усього %s – багато серверів відхиляють листи понад 25 МБ
+Attach Files	Вкласти файли
+Attach	Вкласти
+Check the address: %s	Перевірте адресу: %s
+Add at least one recipient.	Додайте принаймні одного одержувача.
+Send this message without a subject?	Надіслати цей лист без теми?
+The attachment %s no longer exists.	Вкладення %s більше не існує.
+The message could not be prepared.	Не вдалося підготувати лист.
+The outgoing server did not accept the sign-in for %s.	Сервер вихідної пошти не прийняв вхід для %s.
+The password is not in the keyring. Enter it again in the main window.	Пароля немає у сховищі ключів. Введіть його знову в головному вікні.
+The server refused these recipients: %s	Сервер відхилив цих одержувачів: %s
+The message is too large for the server (at most %s). Remove some attachments.	Лист завеликий для сервера (не більше %s). Вилучіть деякі вкладення.
+The message is too large for the server. Remove some attachments.	Лист завеликий для сервера. Вилучіть деякі вкладення.
+The outgoing server refused the message.	Сервер вихідної пошти відхилив лист.
+The outgoing server does not allow this account to sign in.	Сервер вихідної пошти не дозволяє вхід для цього облікового запису.
+The security certificate of the outgoing server is not valid (%s). Mail does not send to protect your password.	Сертифікат безпеки сервера вихідної пошти недійсний (%s). Пошта не надсилає лист, щоб захистити ваш пароль.
+The outgoing server does not offer an encrypted connection. Mail does not send your password unencrypted.	Сервер вихідної пошти не пропонує зашифрованого з’єднання. Пошта не надсилає ваш пароль без шифрування.
+The outgoing server does not accept addresses with accented characters.	Сервер вихідної пошти не приймає адрес із символами з діакритикою.
+The account of this message no longer exists.	Облікового запису цього листа більше не існує.
+Your sign-in has expired. Sign in again in the main window, then send the message again.	Термін дії входу минув. Увійдіть знову в головному вікні, а потім надішліть лист ще раз.
+Your LuxAI sign-in is not available. Sign in again, then send the message again.	Вхід у LuxAI недоступний. Увійдіть знову, а потім надішліть лист ще раз.
+The message could not be sent.	Не вдалося надіслати лист.
+Draft saved	Чернетку збережено
+Draft saved on this computer	Чернетку збережено на цьому комп’ютері
+Save this message as a draft?	Зберегти цей лист як чернетку?
+You can finish it later in Drafts.	Завершити його можна пізніше в Чернетках.
+Delete this message?	Видалити цей лист?
+The draft is deleted from this computer and from Drafts on the server.	Чернетку буде видалено з цього комп’ютера та з Чернеток на сервері.
+Recovered – Mail closed before this message was sent or saved.	Відновлено – Пошта закрилася до того, як цей лист було надіслано або збережено.
+A message could not be sent	Один лист не вдалося надіслати
+Get Mail (F5)	Отримати пошту (F5)
+Reply (Ctrl+R)	Відповісти (Ctrl+R)
+Reply All (Ctrl+Shift+R)	Відповісти всім (Ctrl+Shift+R)
+Forward (Ctrl+Shift+F)	Переслати (Ctrl+Shift+F)
+Remote images are hidden to protect your privacy.	Зображення з інтернету приховано для захисту вашої приватності.
+Load Images	Завантажити зображення
+Always	Завжди
+Find in Message	Знайти в листі
+Previous (Shift+Enter)	Попередній (Shift+Enter)
+Next (Enter)	Наступний (Enter)
+Close (Esc)	Закрити (Esc)
+Outbox	Вихідні
+Some messages could not be sent.	Деякі листи не вдалося надіслати.
+Open or save the attachment	Відкрити або зберегти вкладення
+The attachment could not be opened.	Не вдалося відкрити вкладення.
+Always from %s	Завжди від %s
+The message is still downloading.	Лист ще завантажується.
+Try again when the message is shown.	Спробуйте ще раз, коли лист з’явиться.
+Forwarded message	Пересланий лист
+Date:	Дата:
+On %s, %s wrote:	%s, %s написав(-ла):
+Not sent	Не надіслано
+Waiting to be sent – Mail tries again automatically.	Очікує надсилання – Пошта автоматично спробує ще раз.
+Delete this unsent message?	Видалити цей ненадісланий лист?
+It is removed from the Outbox and will not be sent.	Його буде вилучено з Вихідних, і його не буде надіслано.
+Send Again	Надіслати ще раз
+Send Now	Надіслати зараз
+Signature	Підпис
+Signature for %s	Підпис для %s
+Added to new messages, replies and forwards, below the line “-- ”.	Додається до нових листів, відповідей і пересланих листів під рядком «-- ».
+Signature for %s…	Підпис для %s…
+Filter the message list; in the message: find in the text	Фільтрувати список листів; у листі: шукати в тексті
+New message	Новий лист
+Reply	Відповісти
+Reply all	Відповісти всім
+Forward	Переслати
+Send (in the message window)	Надіслати (у вікні листа)
+Print	Друк
+Text size of the message	Розмір тексту листа
+Add your email account to write to %s.	Додайте свій обліковий запис e-mail, щоб написати на %s.
+Invalid SECUREBOOT_ENROLL (use auto, yes or no)	Неприпустиме SECUREBOOT_ENROLL (використовуйте auto, yes або no)
+Secure Boot key enrollment could not be prepared (LuxOS starts normally).	Не вдалося підготувати реєстрацію ключа Secure Boot (LuxOS запускається як завжди).
+Secure Boot: on the first start a blue screen appears. Press a key, choose Enroll MOK, Continue, Yes, type the password %s and choose Reboot. Then Secure Boot can be turned on in the firmware settings at any time.	Secure Boot: під час першого запуску з’явиться синій екран. Натисніть клавішу, виберіть Enroll MOK, Continue, Yes, введіть пароль %s і виберіть Reboot. Потім Secure Boot можна будь-коли ввімкнути в налаштуваннях мікропрограми.
+The LuxOS key is already enrolled - Secure Boot can be turned on in the firmware settings.	Ключ LuxOS уже зареєстровано – Secure Boot можна ввімкнути в налаштуваннях мікропрограми.
+Ready. Restart the computer. A blue screen "Press any key to perform MOK management" appears - press a key within %s s:	Готово. Перезапустіть комп’ютер. З’явиться синій екран «Press any key to perform MOK management» – натисніть клавішу протягом %s с:
+Then you can turn on Secure Boot in the firmware settings. Show the password again: sudo luxos-secureboot status	Потім можна ввімкнути Secure Boot у налаштуваннях мікропрограми. Показати пароль ще раз: sudo luxos-secureboot status
+Enrollment cancelled.	Реєстрацію скасовано.
+Usage: luxos-secureboot COMMAND	Використання: luxos-secureboot КОМАНДА
+show the Secure Boot state, LuxOS key, boot path and signatures	показати стан Secure Boot, ключа LuxOS, шляху запуску та підписів
+install shim and the signed boot menu on the EFI partition (automatic)	встановити shim і підписане меню запуску на розділ EFI (автоматично)
+prepare enrolling the LuxOS key: shows a one-time password for the next start	підготувати реєстрацію ключа LuxOS: показує одноразовий пароль для наступного запуску
+cancel a prepared enrollment	скасувати підготовлену реєстрацію
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS"), which shows the blue screen.	Наступний запуск пройде через shim (запис UEFI Boot%s «LuxOS»), який покаже синій екран.
+If the blue screen does not appear: open the boot menu while the computer starts (often F12, F11, F8 or Esc) and choose "LuxOS".	Якщо синій екран не з’явиться: під час запуску комп’ютера відкрийте меню завантаження (часто F12, F11, F8 або Esc) і виберіть «LuxOS».
+Note: this start did not go through shim (the firmware started another boot entry first). The boot order has been fixed.	Примітка: цей запуск пройшов не через shim (мікропрограма спершу запустила інший запис). Порядок завантаження виправлено.
+The firmware keeps its own boot order; LuxOS sets the next start through shim at every shutdown instead.	Мікропрограма тримає власний порядок завантаження; тому LuxOS під час кожного вимкнення встановлює наступний запуск через shim.
+Could not create the UEFI boot entry. Choose "LuxOS" or the disk in the boot menu while the computer starts (often F12).	Не вдалося створити запис завантаження UEFI. Під час запуску комп’ютера виберіть у меню завантаження (часто F12) «LuxOS» або диск.
+LuxOS (shim) is the first entry in the firmware boot order.	LuxOS (shim) — перший запис у порядку завантаження мікропрограми.
+The next start goes through shim (UEFI boot entry Boot%s "LuxOS").	Наступний запуск пройде через shim (запис UEFI Boot%s «LuxOS»).
+The next start will not show the enrollment screen (the firmware starts another boot entry first). Run: sudo luxos-secureboot fix-boot	Під час наступного запуску екран реєстрації ключа не з’явиться (мікропрограма спершу запускає інший запис). Виконайте: sudo luxos-secureboot fix-boot
+Secure Boot ready: you can now turn it on in the firmware settings.	Secure Boot готовий: тепер його можна увімкнути в налаштуваннях мікропрограми.
+Some details need root: sudo luxos-secureboot status	Деякі дані потребують root: sudo luxos-secureboot status
+This computer was not started in UEFI mode - Secure Boot is not available.	Цей комп’ютер запущено не в режимі UEFI — Secure Boot недоступний.
+Secure Boot is on.	Secure Boot увімкнено.
+Do not turn on Secure Boot yet:	Поки що не вмикайте Secure Boot:
+the firmware has no Secure Boot keys (Setup Mode): restore the factory keys in the firmware settings	мікропрограма не має ключів Secure Boot (Setup Mode): відновіть заводські ключі в налаштуваннях мікропрограми
+the LuxOS key is not enrolled: run sudo luxos-secureboot enroll	ключ LuxOS не зареєстровано: виконайте sudo luxos-secureboot enroll
+the LuxOS key waits for confirmation: restart and confirm it in the blue MokManager screen	ключ LuxOS чекає на підтвердження: перезапустіть і підтвердьте його на синьому екрані MokManager
+cannot check the LuxOS key (mokutil is missing)	неможливо перевірити ключ LuxOS (немає mokutil)
+LuxOS (shim) is not the first entry in the firmware boot order: run sudo luxos-secureboot fix-boot	LuxOS (shim) — не перший запис у порядку завантаження мікропрограми: виконайте sudo luxos-secureboot fix-boot
+this start did not go through shim: restart the computer once more	цей запуск пройшов не через shim: перезапустіть комп’ютер ще раз
+the kernel is not signed with the LuxOS key: update the system (lux update)	ядро не підписане ключем LuxOS: оновіть систему (lux update)
+cannot check the kernel signature without root: sudo luxos-secureboot check	без root неможливо перевірити підпис ядра: sudo luxos-secureboot check
+Secure Boot ready	Secure Boot готовий
+The LuxOS key is enrolled and LuxOS starts through shim. You can now turn on Secure Boot in the firmware settings.	Ключ LuxOS зареєстровано, і LuxOS запускається через shim. Тепер можна увімкнути Secure Boot у налаштуваннях мікропрограми.
+tell whether Secure Boot can be turned on in the firmware now	показати, чи можна вже увімкнути Secure Boot у мікропрограмі
+put LuxOS (shim) first in the firmware boot order and start through it next time	поставити LuxOS (shim) першим у порядку завантаження мікропрограми й наступного разу запускатися через нього
+# Rozdil EFI: misce, poshkodzheni zavantazhuvachi ta initramfs
+Not enough space on the EFI partition: %s MB needed, %s MB free. Nothing was changed.	На розділі EFI замало місця: потрібно %s МБ, вільно %s МБ. Нічого не змінено.
+Package file %s is missing or empty - the boot loader was not changed.	Файл пакунка %s відсутній або порожній – завантажувач не змінено.
+Writing %s failed: %s. The previous file was kept.	Не вдалося записати %s: %s. Попередній файл збережено.
+the copy does not match the package	копія не збігається з пакунком
+The Secure Boot loader on the EFI partition could not be updated. The previous files were kept; LuxOS starts as before. Free space on the EFI partition (for example: sudo luxos-care esp-clean) and run: sudo luxos-secureboot sync	Не вдалося оновити завантажувач Secure Boot на розділі EFI. Попередні файли збережено, LuxOS запускається як раніше. Звільніть місце на розділі EFI (наприклад: sudo luxos-care esp-clean) і виконайте: sudo luxos-secureboot sync
+Boot loader files on the EFI partition are damaged (%s). Run: sudo luxos-secureboot sync	Файли завантажувача на розділі EFI пошкоджено (%s). Виконайте: sudo luxos-secureboot sync
+boot loader files on the EFI partition are damaged (%s): run sudo luxos-secureboot sync	файли завантажувача на розділі EFI пошкоджено (%s): виконайте sudo luxos-secureboot sync
+The boot partition is almost full	Завантажувальний розділ майже заповнений
+The boot image of the kernel is damaged	Завантажувальний образ ядра пошкоджено
+Boot loader files on the EFI partition are damaged	Файли завантажувача на розділі EFI пошкоджено
+free space on the boot partition: leftovers and older snapshot kernels (root)	звільнити місце на завантажувальному розділі: залишки та ядра старіших знімків (root)
+No boot partition with LuxOS kernels was found.	Завантажувальний розділ з ядрами LuxOS не знайдено.
+Removed the kernel of older snapshots: %s	Видалено ядро старіших знімків: %s
+Free space on the boot partition: %d MB	Вільне місце на завантажувальному розділі: %d МБ
+The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	Завантажувальний образ пошкоджено (%s), і його не вдалося зібрати знову. Поки не перезавантажуйте комп'ютер: звільніть місце на завантажувальному розділі й виконайте: sudo mkinitcpio -P
+The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	Розділ EFI менший за 1 ГБ: з меню завантаження можна буде запустити менше знімків системи.

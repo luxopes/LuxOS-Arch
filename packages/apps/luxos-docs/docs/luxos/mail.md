@@ -5,9 +5,9 @@ written in LSL. It reads mail from any IMAP server and shows a notification the 
 arrives – also when the window is closed. Thunderbird stays available in the *Everyday* app set for
 people who need its features; Mail starts in a fraction of a second and uses a fraction of the memory.
 
-This first version **reads** mail and **notifies**. Writing, replying and sending (SMTP) come in a
-later update; until then **Ctrl+N** or a `mailto:` link shows a short note and the address can be
-copied to use in webmail.
+Mail **reads**, **writes**, **replies**, **forwards** and **sends** mail (SMTP) – with attachments,
+drafts saved on the server and an Outbox that sends by itself when you are back online – and
+**notifies** you about new mail. See [Write and send mail](mail-writing.md#write-and-send-mail).
 
 ## Sign in with your LuxAI account
 
@@ -58,7 +58,8 @@ after it (Tab, then Space; tooltip *Show password*) that shows what you typed.
 
 When the settings are not found automatically, Mail opens the server fields: **Incoming server
 (IMAP)**, **Port** (993 for SSL/TLS, 143 for STARTTLS), **Security** and **User name** (usually the
-whole address). The outgoing server (SMTP) is stored for the coming send feature.
+whole address), and the **Outgoing server (SMTP)** with its port and security (465 SSL/TLS or 587
+STARTTLS). The same user name and password are used for sending.
 
 ### Gmail, Outlook and other big providers
 
@@ -166,30 +167,9 @@ Test it in Terminal: `luxos-mail --discover name@example.com` (JSON with every s
   never loaded). Links are shown as `<https://…>` after the link text.
 - Mail files are private to the user (folders 0700, files 0600).
 
-## Reading mail
+## Writing, reading and technical details
 
-The window has three columns like Mail on macOS: mailboxes, the message list (sender, subject, date,
-preview, a blue dot for unread, a paper clip for attachments) and the message. A message is marked
-as read when you open it. Attachments are listed above the text; click one to save it.
-
-| Key | Action |
-| --- | --- |
-| ↑ ↓ | previous / next message (also in the mailbox list) |
-| Enter | move to the message text |
-| Delete | move to Trash (in Trash: delete permanently after a question) |
-| Ctrl+Shift+U | mark as read / unread |
-| Ctrl+F | filter the message list (sender, subject, preview); Esc clears it |
-| Ctrl+R, F5 | get mail now |
-| Ctrl+N | new message (coming in a later update) |
-| Ctrl+Q, Ctrl+W | close Mail |
-| F10 | menu (Add Account, Change Password, Remove …) |
-
-Messages that were opened once stay readable **offline**; the list always comes from the local cache,
-so Mail opens instantly also without a network. When the server cannot be reached, a yellow bar says
-so and **Try Again** reconnects.
-
-Special mailboxes (Inbox, Sent, Drafts, Archive, Junk, Trash) are recognised from the server's
-SPECIAL-USE flags, otherwise by common names in several languages (Odeslané, Koš, Gesendet …).
+Writing and sending mail, reading messages (links, pictures, remote images) and technical notes are on a separate page: [LuxOS Mail – writing, reading and technical notes](mail-writing.md).
 
 ## New mail notifications
 
@@ -219,40 +199,30 @@ A small background program, `luxos-mail-service` (no GTK, about 17 MB), starts w
 | `~/.local/share/luxos-mail/<account>/m-<hash>/index.tsv` | message list cache (one line per message) |
 | `~/.local/share/luxos-mail/<account>/m-<hash>/state.json` | UIDVALIDITY, UIDNEXT, HIGHESTMODSEQ, last notified message |
 | `~/.local/share/luxos-mail/<account>/m-<hash>/bodies/<uid>.eml` | messages that were opened (raw RFC 5322) |
+| `~/.local/share/luxos-mail/drafts/` | messages being written (crash-safe copy, removed after sending or saving to Drafts) |
+| `~/.local/share/luxos-mail/outbox/<id>.eml`, `<id>.json` | the Outbox: messages waiting to be sent, with their state |
+| `~/.local/share/luxos-mail/recipients.json` | addresses you wrote to (suggestions in the message window) |
+| `~/.config/luxos-mail/remote-images.json` | senders whose remote images are always loaded |
 
 **Remove** an account in the menu (**… › Remove …**): the cache and the keyring entry are deleted
 (Google accounts: Mail's access is also revoked at Google), nothing is deleted on the server. Deleting `~/.local/share/luxos-mail` only clears the cache; it is
 downloaded again.
-
-## Technical notes
-
-- IMAP4rev1/IMAP4rev2 with UIDs, CONDSTORE (only changed flags are fetched) and QRESYNC (deleted
-  messages arrive as VANISHED) when the server has them, MOVE/UIDPLUS, SASL PLAIN or LOGIN,
-  SASL OAUTHBEARER (RFC 7628) and XOAUTH2 with an access token (LuxAI mailboxes; the JSON error in the
-  server's continuation is answered as the RFC requires; `NO [UNAVAILABLE]` counts as a temporary
-  failure and is retried later), literals, ENVELOPE and BODYSTRUCTURE parsing; previews come from the
-  first 2 KB of the text part. Unsolicited `FETCH (UID … FLAGS …)` responses that Dovecot sends while
-  new messages are fetched are merged into the message, not stored as an empty line.
-- MIME: multipart (alternative, mixed, related, digest), base64, quoted-printable, RFC 2047 headers
-  (also words split in the middle of a character), RFC 2231 file names, format=flowed, any charset
-  known to iconv (cs/sk/pl: ISO-8859-2, windows-1250; uk: KOI8-U, windows-1251; ISO-8859-1 read as
-  windows-1252). Text without a charset is UTF-8, or windows-1250/1251/1252 by the user's language.
-- The window asks the background program for all network work over a private UNIX socket
-  (`luxos-mail-<uid>`, only the same user), so it never freezes on a slow server.
-- Logs: the background program writes to the session log with the prefix `luxos-mail:` (never
-  passwords).
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
 | No notifications | Check that `luxos-mail-service` runs (`pgrep -a luxos-mail`), Do Not Disturb is off, and the account has no error bar. Start it with `luxos-mail --background`. |
+| A message stays in the Outbox | Mail sends it when the server can be reached again. *Not sent* with a reason: correct it (Enter edits the message) and send again. |
+| "The outgoing server did not accept the sign-in" | Password accounts: the outgoing server uses the same password as the incoming one – change it with **… › Change Password**. Sign-in accounts: sign in again. |
+| "The server refused these recipients" | Check the address; nobody got the message, send it again after correcting it. |
+| Remote images are missing | Press **Load Images** (or **Always from <sender>** for senders you trust). |
 | "The security certificate … is not valid" | The server name does not match its certificate or the certificate expired. Use the exact server name from your provider (e.g. `mail.example.com` instead of `example.com`). |
 | "The password is not in the keyring" | The keyring was not unlocked at login (password changed?). Enter the password again with **Enter Password…**. |
 | Settings not found | Ask the provider for IMAP server, port and security, then **Configure Manually**. |
 | Gmail: "Google did not accept the password" | Use an app password, not your Google password – see [Gmail, Outlook and other big providers](#gmail-outlook-and-other-big-providers). |
-| Outlook/Hotmail: "accepts only Sign in with Microsoft" | Not supported yet; read the mailbox in Outlook on the web. |
+| Outlook/Hotmail: "accepts only Sign in with Microsoft" | Use **Sign in with Microsoft** (see above). |
 | "Your LuxAI sign-in has expired" | Press **Sign In…** (or run `luxos-account login`); Mail reconnects after signing in. |
 | "Your LuxAI account no longer has access to …" | The owner of the mailbox removed the access on the LuxAI server. Remove the account in the menu, or ask the owner and press **Try Again**. |
 | "The mail server did not accept the LuxAI sign-in" | Press **Try Again** once. If it repeats, the mail server cannot check tokens right now – wait a few minutes (repeated failures can block your address for an hour). |
-| A folder is missing | Press **Ctrl+R** (the mailbox list refreshes) – folders marked as hidden or not selectable on the server are not shown. |
+| A folder is missing | Press **F5** (the mailbox list refreshes) – folders marked as hidden or not selectable on the server are not shown. |

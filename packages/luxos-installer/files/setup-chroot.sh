@@ -36,6 +36,14 @@ other_systems_entries() {  # other_systems_entries ESP -> pocet systemu v nabidc
     echo "$count"
 }
 
+# Secure Boot: shim (Microsoft) + systemd-boot podepsany klicem LuxOS do EFI/LuxOS a zalozni EFI/BOOT
+# (luxos-secureboot). Polozku UEFI "LuxOS" -> shim zapise luxos-install z live systemu (v chrootu ne).
+# Bez baliku nebo s nepodepsanym systemd-boot zustava start primo pres systemd-boot jako driv.
+secureboot_loader() {  # secureboot_loader ESP
+    command -v luxos-secureboot >/dev/null || return 0
+    luxos-secureboot sync --esp "$1" --no-nvram || echo "   (Secure Boot loader not installed - LuxOS starts with Secure Boot off)"
+}
+
 echo "--> Locale ($LOCALE)"
 sed -i -E "s/^#\s*(${LOCALE//./\\.}\s)/\1/; s/^#\s*(en_US\.UTF-8\s)/\1/" /etc/locale.gen
 # OEM: vsechny jazyky LuxOS predem - majitel si jazyk vybere v Pruvodci nastavenim bez cekani
@@ -155,12 +163,24 @@ set -eu
 . /etc/luxos/esp.conf
 mountpoint -q "${ESP_DIR%%/EFI/*}" || { echo "luxos-esp-sync: ESP is not mounted" >&2; exit 0; }
 mkdir -p "$ESP_DIR"
+# Jadro a initramfs patri k sobe: nejdriv obe kopie (.new, fsync, kontrola obsahu), az pak obe prejmenovat.
+# Plny ESP (No space left on device): .new pryc, funkcni par na ESP zustava, chyba (kod 1).
+todo=()
 for f in "vmlinuz-$KERNEL" "initramfs-$KERNEL.img"; do
     [[ -e /boot/$f ]] || continue
-    cmp -s "/boot/$f" "$ESP_DIR/$f" && continue
-    cp "/boot/$f" "$ESP_DIR/$f.new"
-    mv -f "$ESP_DIR/$f.new" "$ESP_DIR/$f"
+    cmp -s "/boot/$f" "$ESP_DIR/$f" || todo+=("$f")
 done
+((${#todo[@]})) || exit 0
+for f in "${todo[@]}"; do
+    rm -f "$ESP_DIR/$f.new"
+    if ! cp "/boot/$f" "$ESP_DIR/$f.new" || ! sync "$ESP_DIR/$f.new" || ! cmp -s "/boot/$f" "$ESP_DIR/$f.new"; then
+        for g in "${todo[@]}"; do rm -f "$ESP_DIR/$g.new"; done
+        echo "luxos-esp-sync: copying $f to the EFI system partition failed (not enough space?) - the previous kernel there was kept" >&2
+        exit 1
+    fi
+done
+for f in "${todo[@]}"; do mv -f "$ESP_DIR/$f.new" "$ESP_DIR/$f"; done
+sync "$ESP_DIR" 2>/dev/null || true
 S
     # Po kazde transakci spravce baliku (po mkinitcpio) a po rucnim mkinitcpio
     install -Dm644 /dev/stdin /etc/lux/hooks/99-luxos-esp-sync.hook <<'H'
@@ -205,6 +225,7 @@ options $CMDLINE
 E
     others=$(other_systems_entries "$esp")
     ((others == 0)) || echo "   other systems in the boot menu: $others"
+    secureboot_loader "$esp"
     systemctl enable systemd-boot-update.service
 elif [[ $BOOTMODE == uefi ]]; then
     if ((${ESP_KEEP:-0})); then
@@ -249,6 +270,7 @@ initrd  /initramfs-$kernel-fallback.img
 options ${CMDLINE/quiet splash/}
 E
     fi
+    secureboot_loader /boot
     systemctl enable systemd-boot-update.service
 else
     # Skryta nabidka bez cekani (jako systemd-boot timeout 0): drzet Shift nebo mackat Esc pri startu
