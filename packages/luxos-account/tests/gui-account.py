@@ -3,6 +3,16 @@
 
     xvfb-run -a python3 packages/luxos-account/tests/gui-account.py [--shots DIR]
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import json
 import os
 import sys
@@ -298,7 +308,28 @@ def walk(w):
             yield from walk(c)
 
 
+def focus_hint():
+    """Prazdne pole e-mailu se nezameruje (GTK 3 by skrylo napovedu "E-mail" - instalator, krok LuxAI)."""
+    for email, want in (("", None), ("jan@example.com", "pw_pass")):
+        win = Gtk.Window()
+        btn = Gtk.Button(label="Continue", can_default=True)
+        p = accgtk.SignInPanel(lambda _a: None, email=email)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.pack_start(p, False, False, 0)
+        box.pack_start(btn, False, False, 0)
+        win.add(box)
+        win.show_all()
+        btn.grab_focus()
+        pump(0.3)
+        if want is None:
+            check("prazdny e-mail: pole se nezameri, napoveda zustane videt", win.get_focus() is not p.pw_email)
+        else:
+            check("vyplneny e-mail: zameri se heslo", win.get_focus() is getattr(p, want))
+        win.destroy()
+
+
 def main():
+    focus_hint()
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
     accgtk.open_url = lambda _w, url: OPENED.append(url)

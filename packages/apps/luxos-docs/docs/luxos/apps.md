@@ -40,11 +40,49 @@ with the `lsh` shell, [terminal.md](terminal.md)), Text Editor (`luxos-text`, [t
 Celluloid (video). In the top bar, some of them get short names such as "Files", "Terminal", "Text
 Editor", "Image Viewer" and "Document Viewer".
 
+Double-clicking a file in Files opens the default app from `/etc/xdg/luxos/mimeapps.list` (package
+`luxos-desktop`): text and source files in Text Editor, PDF, PostScript, DjVu, XPS and comic books
+(CBZ/CBR) in Evince, images (PNG, JPEG, GIF, WebP, BMP, TIFF, SVG) in Ristretto and archives (ZIP, 7z,
+RAR, tar.*) in Xarchiver - also after you install another app that handles the same type (e.g. a game
+launcher that opens ZIP files). Your own choice in *Open With › Other Application*
+(`~/.config/mimeapps.list`) always wins; a default app that is not installed is skipped.
+
+### Firefox in LuxOS
+
+LuxOS ships Firefox defaults in `/usr/lib/firefox` (package `luxos-desktop`); you can change every
+one of them in Firefox Settings or `about:config`:
+
+- **Window buttons like other LuxOS windows**: the close, minimize and maximize buttons in the tab
+  strip are the red, yellow and green circles of the LuxOS window frames, on the same side and in the
+  same order (from `gtk-decoration-layout`), grey in an inactive window, showing ×, − and arrows under
+  the mouse; correct in light and dark mode, private windows, with the menu bar or vertical tabs and
+  at 2x scaling. Firefox loads the style `luxos/titlebar.css` through the autoconfig file
+  `luxos.cfg` only into browser windows - your own `userChrome.css` keeps working and wins. Turn it
+  off with `luxos.titlebar.trafficlights = false` in `about:config` (applies immediately). If a new
+  Firefox version renames its buttons, Firefox simply shows its own buttons again.
+- **LuxOS welcome page on the first start**: a new Firefox profile opens a local page (no internet
+  needed, no tracking) in the system language: import bookmarks and passwords from Chrome or Edge
+  (the button opens Firefox's import wizard; bookmarks exported as HTML and passwords as CSV on
+  Windows work too), the privacy settings below and links to the LuxOS help, Store, LuxAI, keyboard
+  shortcuts and problem reports. It opens only once per profile - not on later starts or after
+  Firefox updates - and it does not replace your home page. Mozilla's privacy notice tab and
+  `about:welcome` are not shown.
+- **Privacy**: no telemetry or technical data to Mozilla (`datareporting.healthreport.uploadEnabled`,
+  `toolkit.telemetry.*`), no studies (`app.shield.optoutstudies.enabled`, `app.normandy.enabled`), no
+  sponsored shortcuts or stories on the new tab page.
+- **Speed and scrolling**: hardware video decoding (VA-API), unloading unused tabs when memory is low,
+  smooth scrolling with touchpad inertia ([scrolling.md](scrolling.md)).
+E-mail links (`mailto:` in Files, `xdg-email`) go through `luxos-mail-reader` (exo helper `MailReader` in
+`/etc/xdg/luxos/xfce4/helpers.rc`): the app set for `mailto` links, otherwise an installed mail app (LuxOS
+Mail, Thunderbird also from Flathub, Evolution, Geary). No mail app is installed by default; then a
+notification appears and the LuxOS Store opens with a search for mail apps.
+
 ## About This Computer
 
 Run `luxos-about`, or use the LuxOS logo menu (first favourite). It shows the LuxOS version and
-build ("Rolling release · based on Arch Linux"), computer model, processor, memory, graphics,
-storage, battery, kernel and the `lsh` version. Buttons: What's New, LuxOS Tour, Send Feedback…,
+build ("Rolling release · based on Arch Linux"), computer model, processor, memory (installed size
+as on the box, e.g. 16 GB – the kernel reports a little less because graphics and firmware reserve
+part of it), graphics, storage, battery, kernel and the `lsh` version. Buttons: What's New, LuxOS Tour, Send Feedback…,
 Software Update (`luxos-update`, or `lux update` in a terminal if LuxOS Care is missing), Close.
 
 ## Welcome to LuxOS
@@ -95,7 +133,9 @@ Run `luxos-calculator`, or press the Calculator key. It uses decimal arithmetic,
 
 - Basic mode is **Ctrl+1**, scientific mode is **Ctrl+2**. Scientific mode adds powers, roots,
   logarithms, trigonometric functions (degrees/radians), factorial and constants.
-- Keyboard: digits, `+ - * / ^ ( )`, Enter, Backspace, Esc, `%`, Ctrl+C and Ctrl+V.
+- Keyboard: digits, `+ - * / ^ ( )`, Enter, Backspace, Esc, `%`, Ctrl+C and Ctrl+V, Ctrl+W or Ctrl+Q
+  closes it. Ctrl+V pastes a number (also `1e5`); a number longer than the display is rounded and
+  text that is not a number is ignored.
 
 ## Calendar
 
@@ -151,6 +191,7 @@ Run `luxos-clock-app` (**Clock** in Launchpad), or click the time on the Clock &
 - **Alarm:** alarms with a time, a label and repeat days (or once); a switch turns each on or off,
   **+** adds one, **×** deletes it. A ringing alarm shows a window above all others with a sound and
   a notification: **Snooze** (10 minutes) or **Stop**. A one-time alarm turns itself off after ringing.
+  Nobody reacts: the sound and the window stop after 10 minutes, the notification stays.
 - **World Clock:** the local time and chosen cities with the time difference (search by city or time
   zone, from `/usr/share/zoneinfo/zone1970.tab`).
 - **Stopwatch** with laps and **Timer** (hours, minutes, seconds or 1-30 minute presets); a finished
@@ -158,6 +199,8 @@ Run `luxos-clock-app` (**Clock** in Launchpad), or click the time on the Clock &
 - Closing the window keeps the app in the background while an alarm is on or a timer runs, so alarms
   ring without the window. At login `luxos-clock-app --background` starts it only when an alarm is on.
   Opening it again just shows the running app. Data: `~/.local/share/luxos/clock/clock.json`.
+- **Ctrl+W** or **Ctrl+Q** closes the window (alarms keep running in the background), **Esc** closes
+  the new-alarm form.
 
 ## Screenshot
 

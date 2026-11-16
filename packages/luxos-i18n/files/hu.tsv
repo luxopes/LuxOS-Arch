@@ -5017,3 +5017,209 @@ Removing an unfinished reinstall	Befejezetlen újratelepítés eltávolítása
 Copying accounts and settings	Fiókok és beállítások másolása
 Creating the initramfs	Az initramfs létrehozása
 Generating the language failed: %s	A nyelv előállítása nem sikerült: %s
+# Hodiny (luxos-clock-app)
+Alarm	Ébresztő
+Alarms	Ébresztők
+Every day	Minden nap
+Label	Címke
+Lap	Kör
+Lap %s	%s. kör
+New Alarm	Új ébresztő
+No alarms. Add one with +.	Nincs ébresztő. Adjon hozzá egyet a + gombbal.
+Once	Egyszer
+Pause	Szünet
+Snooze	Szundi
+Snoozed alarm	Elhalasztott ébresztő
+Stopwatch	Stopper
+Time is up	Lejárt az idő
+Tomorrow	Holnap
+Weekdays	Hétköznap
+Weekends	Hétvégén
+World Clock	Világóra
+Reset@stopwatch	Nullázás
+Alarms, world clock, stopwatch and timer	Ébresztő, világóra, stopper és időzítő
+# Textovy editor: ulozeni bez opravneni
+You don’t have permission to save here. You can save a copy under another name or in another folder.	Ide nincs jogosultsága menteni. Másolatot menthet más néven vagy másik mappába.
+# Kratke nazvy aplikaci (luxos-apps-sync, rename.conf)
+Archive Manager	Archívumkezelő
+Files Settings	Fájlok beállításai
+Windows - Advanced	Ablakok - speciális
+Web Browser	Webböngésző
+No snapshots yet. One is taken before every update.	Még nincsenek pillanatképek. Minden frissítés előtt készül egy.
+running now	éppen fut
+not in the boot menu	nincs a rendszerindító menüben
+Snapshot %s created.	Pillanatkép elkészült: %s
+Add --yes to confirm (lux rollback asks first).	A megerősítéshez add hozzá a --yes kapcsolót (a lux rollback előbb rákérdez).
+Done. After a restart LuxOS starts as it was: %s	Kész. Újraindítás után a LuxOS ebben az állapotban indul: %s
+The current system was kept as the snapshot %s (nothing was deleted).	A jelenlegi rendszer pillanatképként megmaradt: %s (semmi sem lett törölve).
+No problems found.	Nem található probléma.
+Problems found: %d	Talált problémák: %d
+Add --yes to confirm (LuxOS Recovery asks first).	A megerősítéshez add hozzá a --yes kapcsolót (a LuxOS Recovery előbb rákérdez).
+LuxOS was reinstalled. Your files and accounts were kept.	A LuxOS újratelepítve. A fájljaid és a fiókjaid megmaradtak.
+The previous system was kept as the snapshot %s (nothing was deleted).	Az előző rendszer pillanatképként megmaradt: %s (semmi sem lett törölve).
+Not reinstalled (not from the repositories): %s	Nincs újratelepítve (nem a tárolókból származik): %s
+Usage: luxos-app-reset reset <app>	Használat: luxos-app-reset reset <alkalmazás>
+No settings found for %s.	Nem található beállítás ehhez: %s.
+%s is running. Quit it first.	%s fut. Előbb lépj ki belőle.
+These folders will be moved to a backup (nothing is deleted):	Ezek a mappák biztonsági mentésbe kerülnek (semmi sem törlődik):
+Reset the settings of %s?	Visszaállítod a(z) %s beállításait az alapértelmezésre?
+Done. The previous settings are in %s	Kész. Az előző beállítások itt vannak: %s
+Usage: luxos-app-reset restore <backup folder>	Használat: luxos-app-reset restore <mentési mappa>
+The backup could not be restored: %s	A biztonsági mentést nem sikerült visszaállítani: %s
+The settings were restored.	A beállítások visszaállítva.
+The settings from before the restore are in %s	A visszaállítás előtti beállítások itt vannak: %s
+Reset App Settings	Alkalmazásbeállítások visszaállítása
+An app that misbehaves often works again with its default settings. Resetting moves its settings to a backup folder - nothing is deleted and you can restore them later.	A rosszul működő alkalmazás az alapértelmezett beállításokkal gyakran újra rendben működik. A visszaállítás a beállításait egy biztonsági mentési mappába helyezi át – semmi sem törlődik, és később visszaállíthatod őket.
+Looking for apps…	Alkalmazások keresése…
+Other folders with settings	További mappák beállításokkal
+%d apps with settings	Beállításokkal rendelkező alkalmazások: %d
+%s is running	%s fut
+Quit the app first, then reset its settings.	Előbb lépj ki az alkalmazásból, majd állítsd vissza a beállításait.
+The app will start as if it was just installed. These folders are moved to a backup (nothing is deleted):	Az alkalmazás úgy indul el, mintha most telepítetted volna. Ezek a mappák biztonsági mentésbe kerülnek (semmi sem törlődik):
+Reset	Visszaállítás
+The settings could not be moved	A beállításokat nem sikerült áthelyezni
+Settings of %s were reset	A(z) %s beállításai visszaállítva
+The previous settings are in %s	Az előző beállítások itt vannak: %s
+Show Backup	Mentés megjelenítése
+Restore the settings of %s?	Visszaállítod a(z) %s beállításait a mentésből?
+Settings the app has now are moved to a new backup first.	Az alkalmazás jelenlegi beállításai előbb egy új biztonsági mentésbe kerülnek.
+Check the disk	Lemez ellenőrzése
+Checking the disk without changing anything. This can take several minutes.	A lemez ellenőrzése változtatás nélkül. Ez több percig is tarthat.
+LuxOS can repair what is safe to repair: data with a second copy on the disk and the boot partition.	A LuxOS kijavíthatja, amit biztonságosan lehet: a lemezen második példánnyal rendelkező adatokat és a rendszerindító partíciót.
+Repair now?	Kijavítod most?
+Restore a snapshot	Pillanatkép visszaállítása
+Which state should LuxOS return to?	Melyik állapotba térjen vissza a LuxOS?
+LuxOS will start as it was: %s	A LuxOS ebben az állapotban indul: %s
+Your files in /home are not changed. The current system is kept as a snapshot.	A /home mappában lévő fájljaid nem változnak. A jelenlegi rendszer pillanatképként megmarad.
+Restore this snapshot?	Visszaállítod ezt a pillanatképet?
+Restart the computer to finish.	A befejezéshez indítsd újra a számítógépet.
+Reinstall LuxOS	LuxOS újratelepítése
+LuxOS will be downloaded and installed again with the same apps. Kept: your files (/home),	A LuxOS újra letöltődik és települ ugyanazokkal az alkalmazásokkal. Megmarad: a fájljaid (/home),
+user accounts and passwords, language, keyboard, Wi-Fi networks and disk encryption.	a felhasználói fiókok és jelszavak, a nyelv, a billentyűzet, a Wi-Fi-hálózatok és a lemeztitkosítás.
+System settings you changed yourself are reset. The current system is kept as a snapshot.	Az általad módosított rendszerbeállítások visszaállnak az alapértelmezésre. A jelenlegi rendszer pillanatképként megmarad.
+Needs the internet and takes a while (like an update of the whole system).	Internetkapcsolat szükséges, és eltart egy ideig (mint a teljes rendszer frissítése).
+REINSTALL	ÚJRATELEPÍTÉS
+Type %s to continue:	A folytatáshoz írd be: %s
+The internet is not connected.	Nincs internetkapcsolat.
+Connect to Wi-Fi now?	Csatlakozol most Wi-Fi-hálózathoz?
+What do you want to do?	Mit szeretnél tenni?
+Restore a snapshot (state before an update)	Pillanatkép visszaállítása (frissítés előtti állapot)
+Reinstall LuxOS (keeps your files and accounts)	LuxOS újratelepítése (a fájlok és a fiókok megmaradnak)
+Shut down	Leállítás
+LuxOS was restored	A LuxOS helyreállítva
+LuxOS is back in the state: %s	A LuxOS visszaállt ebbe az állapotba: %s
+LuxOS is running from a snapshot	A LuxOS pillanatképből fut
+This is LuxOS before the update of %s. Changes are lost after a restart.	Ez a LuxOS a frissítés előtti állapotban (%s). Újraindítás után a változtatások elvesznek.
+Keep this version	Verzió megtartása
+No such snapshot: %s	Nincs ilyen pillanatkép: %s
+Another package operation is running. Try it again when it finishes.	Egy másik csomagművelet fut. Próbáld újra, ha befejeződött.
+The kernel of this snapshot (%s) was not kept, it cannot be started.	A pillanatkép kernele (%s) nem maradt meg, ezért nem indítható.
+The system subvolume %s was not found.	A rendszer alkötete nem található: %s
+The kernel could not be copied to the boot partition: %s	A kernelt nem sikerült a rendszerindító partícióra másolni: %s
+The system disk could not be opened: %s	A rendszerlemezt nem sikerült megnyitni: %s
+The system disk was not found.	A rendszerlemez nem található.
+The snapshot could not be created: %s	A pillanatképet nem sikerült létrehozni: %s
+The snapshot could not be deleted: %s	A pillanatképet nem sikerült törölni: %s
+The list of installed packages could not be read.	A telepített csomagok listáját nem sikerült beolvasni.
+The current kernel could not be saved, the reinstall was not started.	A jelenlegi kernelt nem sikerült elmenteni, az újratelepítés nem indult el.
+Installing the packages failed (is the internet connected?): %s	A csomagok telepítése nem sikerült (van internetkapcsolat?): %s
+Creating the initramfs failed: %s	Az initramfs létrehozása nem sikerült: %s
+Updating the boot loader failed: %s	A rendszerbetöltő frissítése nem sikerült: %s
+Snapshots are not available in the live system.	Élő rendszerben a pillanatképek nem érhetők el.
+Snapshots are turned off (SNAPSHOTS=no in /etc/luxos/care.conf).	A pillanatképek ki vannak kapcsolva (SNAPSHOTS=no az /etc/luxos/care.conf fájlban).
+Snapshots need the Btrfs file system (LuxOS installs on Btrfs).	A pillanatképekhez Btrfs fájlrendszer szükséges (a LuxOS Btrfs-re települ).
+Snapshots need the system on a Btrfs subvolume (LuxOS installs it as @).	A pillanatképekhez a rendszernek Btrfs-alkötetben kell lennie (a LuxOS @ néven telepíti).
+LuxOS is running from a snapshot.	A LuxOS pillanatképből fut.
+System snapshots need LuxOS Care (lux install luxos-care).	A rendszer-pillanatképekhez LuxOS Care szükséges (lux install luxos-care).
+LuxOS is running from a snapshot. Rollback keeps this version for good.	A LuxOS pillanatképből fut. A visszaállás véglegesen megtartja ezt a verziót.
+Usage: lux rollback <snapshot> (see lux snapshots)	Használat: lux rollback <pillanatkép> (lásd: lux snapshots)
+Return to which state? (number)	Melyik állapotba térjen vissza? (szám)
+Return LuxOS to: %s?	Visszaállítod a LuxOS-t erre az állapotra: %s?
+CPU	Processzor
+Play/Pause	Lejátszás/Szünet
+Widgets	Widgetek
+System Health	Rendszerállapot
+Excellent	Kiváló
+Busy	Terhelt
+Clock & Weather	Óra és időjárás
+Default Layout	Alapértelmezett elrendezés
+Drag a widget on the desktop to move it. Right-click it for more.	Egy widget áthelyezéséhez húzd el az íróasztalon. További lehetőségekért kattints rá a jobb gombbal.
+Edit Widgets…	Widgetek szerkesztése…
+Large time and date with the weather of your place. Click the time for Clock.	Nagy méretű idő és dátum a helyi időjárással. Az időre kattintva megnyílik az Óra.
+Music and videos appear here	Itt jelenik meg a zene és a videó
+Nothing is playing	Nincs lejátszás
+Now Playing	Most játszott
+Put all widgets back under each other in the corner	Az összes widget visszahelyezése egymás alá a sarokba
+Show widgets	Widgetek megjelenítése
+System health with CPU, memory and storage usage.	Rendszerállapot a processzor, a memória és a tárhely kihasználtságával.
+This month with today highlighted.	Az aktuális hónap a mai nap kiemelésével.
+What is playing, with Play/Pause and Next. Shown only while something plays.	Az éppen szóló tartalom Lejátszás/Szünet és Következő gombbal. Csak lejátszás közben látható.
+Widget	Widget
+h	ó
+min	perc
+s	mp
+Sandbox: %s	Sandbox: %s
+Usage: luxos-sandbox build-install [--asdeps] [--deps "a b"] <name> < directory.tar	Használat: luxos-sandbox build-install [--asdeps] [--deps "a b"] <név> < könyvtár.tar
+countme: last counted week: %s	countme: utoljára számolt hét: %s
+countme: not sent - %s	countme: nem küldi – %s
+countme: request (once per week, when the package lists are refreshed): %s	countme: kérés (hetente egyszer, a csomaglisták frissítésekor): %s
+countme: headers: %s	countme: fejlécek: %s
+countme: this week is already counted	countme: ez a hét már számolva van
+countme: turn off: lux config countme off	countme: kikapcsolás: lux config countme off
+countme: turn on: lux config countme on	countme: bekapcsolás: lux config countme on
+not root	root jogok nélkül
+other root	más gyökérkönyvtár
+live system	élő rendszer
+container	konténer
+setup assistant not finished (OEM)	a beállítási segéd még nem fejeződött be (OEM)
+turned off (countme = false in /etc/lux/lux.conf)	kikapcsolva (countme = false itt: /etc/lux/lux.conf)
+unknown channel	ismeretlen csatorna
+unknown LuxOS version	ismeretlen LuxOS-verzió
+unsupported architecture	nem támogatott architektúra
+%d%%	%d%%
+No serious problems - see the notes above	Nincs komoly probléma – lásd a fenti megjegyzéseket
+Launchpad	Launchpad
+System information	Rendszerinformáció
+Switch between light and dark appearance	Váltás világos és sötét megjelenés között
+Show all applications	Összes alkalmazás megjelenítése
+Search applications and files	Alkalmazások és fájlok keresése
+Get started with LuxOS	Első lépések a LuxOS-szel
+Wi-Fi, Bluetooth, sound, display, Data Saver and Battery Saver	Wi-Fi, Bluetooth, hang, kijelző, adattakarékos mód és akkukímélő
+When the screen saver starts and when to ask for the password	Mikor induljon a képernyővédő, és mikor kérje a jelszót
+Wallpaper, appearance, Dock and menu bar	Háttérkép, megjelenés, Dock és menüsor
+Toggle Dark Mode	Sötét mód be/ki
+Sign in to a Wi-Fi network that requires it (hotel, train, airport)	Bejelentkezés olyan Wi-Fi-hálózatba, amely ezt kéri (szálloda, vonat, repülőtér)
+Reset an app that misbehaves to its default settings (the old settings are kept in a backup)	Hibásan működő alkalmazás visszaállítása az alapbeállításokra (a régi beállítások biztonsági mentésben maradnak)
+Network administration	Hálózatkezelés
+Log in and unlock with your fingerprint	Bejelentkezés és feloldás ujjlenyomattal
+Connect headphones, a mouse, a keyboard or a phone	Fejhallgató, egér, billentyűzet vagy telefon csatlakoztatása
+Battery level, usage history, power mode and sleep settings	Akkumulátor töltöttsége, használati előzmények, energiamód és alvás
+Add, remove and arrange desktop widgets	Asztali widgetek hozzáadása, eltávolítása és elrendezése
+Network Sign-In	Hálózati bejelentkezés
+LuxOS	LuxOS
+Desktop Wallpaper	Asztali háttérkép
+Your desktop wallpaper with a large clock	Az asztali háttérkép nagy órával
+LuxOS wallpapers with a large clock	LuxOS-háttérképek nagy órával
+LuxOS wallpapers fading into each other with a large analog clock and the date	Egymásba úszó LuxOS-háttérképek nagy mutatós órával és dátummal
+Slowly flowing colored light	Lassan áramló színes fény
+Slideshow of your Pictures folder	Diavetítés a Képek mappából
+The LuxOS logo slowly floating around	A lassan lebegő LuxOS-logó
+Large clock on black, slowly moving	Nagy óra fekete háttéren, lassan mozog
+Finish the preparation: at the next start the owner creates their account	Előkészítés befejezése: a következő indításkor a tulajdonos létrehozza a fiókját
+Install LuxOS to this computer	A LuxOS telepítése erre a számítógépre
+Software Update & Care	Frissítések és karbantartás
+Updates, automatic repairs and the previous kernel fallback	Frissítések, automatikus javítások és az előző kernel tartaléknak
+LuxOS Bar	LuxOS-sáv
+Spacer with the clock in the middle of the bar; opaque bar under windows	Térköz órával a sáv közepén; átlátszatlan sáv az ablakok alatt
+Generic Monitor	Általános figyelő
+Show output of a command.	Parancs kimenetének megjelenítése.
+Status Tray Plugin	Értesítési terület
+Provides status notifier items (application indicators) and legacy systray items	Megjeleníti az alkalmazások állapotikonjait (indikátorokat) és a régi értesítési ikonokat
+# Posta pro odkazy mailto (luxos-mail-reader)
+No mail app is installed	Nincs telepítve levelezőalkalmazás
+Install one from the LuxOS Store, for example Thunderbird.	Telepítsen egyet a LuxOS Áruházból, például a Thunderbirdöt.
+test builds before a release - for testers	kiadás előtti tesztverziók – tesztelőknek
+Preparing the package signing keys…	Csomagellenőrző kulcsok előkészítése…
+Enter the server address.	Adja meg a kiszolgáló címét.
+Backups on an SFTP server cannot be encrypted.	Az SFTP-kiszolgálón lévő biztonsági mentések nem titkosíthatók.
+Encryption works with USB disks and shared folders (SMB). Turn off Encrypt backups, or use a shared folder.	A titkosítás USB-lemezekkel és megosztott mappákkal (SMB) működik. Kapcsolja ki a Mentések titkosítása lehetőséget, vagy használjon megosztott mappát.

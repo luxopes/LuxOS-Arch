@@ -6,6 +6,16 @@
 xfconf-query je falesny program v PATH; vykresleni se overuje do obrazku v pameti (cairo),
 okno jen pod xvfb-run (nikdy na skutecne obrazovce).
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import os
 import re
 import tempfile
@@ -202,6 +212,23 @@ class LockDefaults(unittest.TestCase):
         with open(os.path.join(HERE, "..", "luxos-desktop.install")) as f:
             inst = f.read()
         self.assertIn("_luxos_lock_now", inst.split("post_upgrade()")[1].splitlines()[0])
+
+
+@unittest.skipUnless(os.environ.get("DISPLAY"), "potrebuje X (xvfb-run)")
+class LockSettingsCombo(unittest.TestCase):
+    """Hodnota mimo nabidku (LOCK_AFTER od spravce, napr. 3 min) se ukaze, ne "Nikdy"/"Hned"."""
+
+    def test_custom_value_shown(self):
+        import sys
+        sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "luxos-i18n", "files")))
+        ls = SourceFileLoader("luxos_lock_settings", os.path.join(FILES, "bin", "luxos-lock-settings")).load_module()
+        opts = [(0, "Never"), (1, "1 minute"), (10, "10 minutes")]
+        c = ls.combo(opts, "3")
+        self.assertEqual(c.get_active_id(), "3")
+        self.assertEqual(c.get_active_text(), "3 min")
+        self.assertEqual(ls.combo(opts, "10").get_active_id(), "10")
+        self.assertEqual(ls.combo(opts, "garbage").get_active_id(), "0")
+        self.assertEqual(ls.combo([(0, "Now"), ("never", "Never")], "never").get_active_id(), "never")
 
 
 if __name__ == "__main__":

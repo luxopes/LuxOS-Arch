@@ -6,6 +6,16 @@ Jen pod virtualnim displejem, se soukromym XDG_RUNTIME_DIR a docasnym HOME (test
 Zadna skutecna databaze balicku ani instalace: lux, lux-engine a AppStream jsou nahrazene.
 STORE_SHOTS=SLOZKA ulozi snimky stranek ve svetlem a tmavem vzhledu.
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import importlib.machinery
 import importlib.util
 import json
@@ -556,6 +566,28 @@ class StoreGui(unittest.TestCase):
         pump(timeout=0.3)
         self.assertFalse([w for w in Gtk.Window.list_toplevels() if isinstance(w, store.ScreenshotViewer)
                           and w.get_visible()])
+
+    def test_10b_window_shortcuts(self):
+        # Ctrl+F hleda; Ctrl+W zavre okno jako krizek (delete-event, zablokovany - okno zustane testum)
+        ev = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        ev.keyval = Gdk.KEY_f
+        ev.state = Gdk.ModifierType.CONTROL_MASK
+        self.assertTrue(self.win.on_window_key(self.win, ev))
+        pump(timeout=0.2)
+        self.assertIs(self.win.get_focus(), self.win.search)
+        closed = []
+        hid = self.win.connect("delete-event", lambda *_a: closed.append(1) or True)
+        try:
+            for key in (Gdk.KEY_w, Gdk.KEY_Q):
+                ev.keyval = key
+                self.assertTrue(self.win.on_window_key(self.win, ev))
+                pump(timeout=0.2)
+        finally:
+            self.win.disconnect(hid)
+        self.assertEqual(len(closed), 2)
+        ev.state = 0
+        ev.keyval = Gdk.KEY_w
+        self.assertFalse(self.win.on_window_key(self.win, ev))   # samotne "w" se pise do hledani
 
     def test_11_offline_screenshots_and_no_screenshots(self):
         # Mapy: snimky v katalogu, soubory nedostupne (offline) -> poznamka misto prazdnych nahledu

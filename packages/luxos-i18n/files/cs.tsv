@@ -2715,7 +2715,7 @@ Done. After a restart LuxOS starts as it was: %s	Hotovo. Po restartu se LuxOS sp
 The current system was kept as the snapshot %s (nothing was deleted).	Současný systém zůstal jako snímek %s (nic se nesmazalo).
 No problems found.	Nenalezeny žádné problémy.
 Problems found: %d	Nalezené problémy: %d
-Add --yes to confirm (LuxOS Recovery asks first).	Potvrďte volbou --yes (Obnova LuxOS se nejdřív zeptá).
+Add --yes to confirm (LuxOS Recovery asks first).	Potvrďte volbou --yes (LuxOS Recovery se nejdřív zeptá).
 LuxOS was reinstalled. Your files and accounts were kept.	LuxOS je přeinstalovaný. Vaše soubory a účty zůstaly.
 The previous system was kept as the snapshot %s (nothing was deleted).	Předchozí systém zůstal jako snímek %s (nic se nesmazalo).
 Not reinstalled (not from the repositories): %s	Nepřeinstalováno (není z repozitářů): %s
@@ -5147,3 +5147,78 @@ Removing an unfinished reinstall	Odstraňuji nedokončenou přeinstalaci
 Copying accounts and settings	Kopíruji účty a nastavení
 Creating the initramfs	Vytvářím initramfs
 Generating the language failed: %s	Vygenerování jazyka selhalo: %s
+# Hodiny (luxos-clock-app)
+Reset@stopwatch	Vynulovat
+Alarms, world clock, stopwatch and timer	Budík, světový čas, stopky a minutka
+# Textovy editor: ulozeni bez opravneni
+You don’t have permission to save here. You can save a copy under another name or in another folder.	Sem nemáte oprávnění ukládat. Kopii můžete uložit pod jiným názvem nebo do jiné složky.
+# Kratke nazvy aplikaci (luxos-apps-sync, rename.conf)
+Archive Manager	Správce archivů
+Files Settings	Nastavení souborů
+Windows - Advanced	Okna - pokročilé
+Web Browser	Webový prohlížeč
+Sandbox: %s	Sandbox: %s
+Usage: luxos-sandbox build-install [--asdeps] [--deps "a b"] <name> < directory.tar	Použití: luxos-sandbox build-install [--asdeps] [--deps "a b"] <název> < adresář.tar
+countme: last counted week: %s	countme: naposledy započítaný týden: %s
+countme: not sent - %s	countme: neodesílá se – %s
+countme: request (once per week, when the package lists are refreshed): %s	countme: požadavek (jednou týdně, při stažení seznamů balíků): %s
+countme: headers: %s	countme: hlavičky: %s
+countme: this week is already counted	countme: tento týden je už započítaný
+countme: turn off: lux config countme off	countme: vypnutí: lux config countme off
+countme: turn on: lux config countme on	countme: zapnutí: lux config countme on
+not root	bez práv roota
+other root	jiný kořenový adresář
+live system	živý systém
+container	kontejner
+setup assistant not finished (OEM)	Průvodce nastavením ještě neproběhl (OEM)
+turned off (countme = false in /etc/lux/lux.conf)	vypnuto (countme = false v /etc/lux/lux.conf)
+unknown channel	neznámý kanál
+unknown LuxOS version	neznámá verze LuxOS
+unsupported architecture	nepodporovaná architektura
+%d%%	%d %%
+No serious problems - see the notes above	Žádné vážné problémy – viz upozornění výše
+Launchpad	Launchpad
+System information	Informace o systému
+Switch between light and dark appearance	Přepínání mezi světlým a tmavým vzhledem
+Show all applications	Zobrazit všechny aplikace
+Search applications and files	Hledání aplikací a souborů
+Get started with LuxOS	Začněte s LuxOS
+Wi-Fi, Bluetooth, sound, display, Data Saver and Battery Saver	Wi-Fi, Bluetooth, zvuk, jas, Spořič dat a Spořič baterie
+When the screen saver starts and when to ask for the password	Kdy se spustí spořič obrazovky a kdy chtít heslo
+Wallpaper, appearance, Dock and menu bar	Tapeta, vzhled, Dock a horní lišta
+Toggle Dark Mode	Přepnout tmavý režim
+Sign in to a Wi-Fi network that requires it (hotel, train, airport)	Přihlášení k Wi-Fi, která ho vyžaduje (hotel, vlak, letiště)
+Reset an app that misbehaves to its default settings (the old settings are kept in a backup)	Vrátí aplikaci, která nefunguje správně, do výchozího nastavení (staré nastavení zůstane v záloze)
+Network administration	Správa sítě
+Log in and unlock with your fingerprint	Přihlášení a odemknutí otiskem prstu
+Connect headphones, a mouse, a keyboard or a phone	Připojení sluchátek, myši, klávesnice nebo telefonu
+Battery level, usage history, power mode and sleep settings	Stav baterie, historie spotřeby, výkonový režim a uspání
+Add, remove and arrange desktop widgets	Přidat, odebrat a rozmístit widgety na ploše
+Network Sign-In	Přihlášení do sítě
+LuxOS	LuxOS
+Desktop Wallpaper	Tapeta plochy
+Your desktop wallpaper with a large clock	Tapeta plochy s velkými hodinami
+LuxOS wallpapers with a large clock	Tapety LuxOS s velkými hodinami
+LuxOS wallpapers fading into each other with a large analog clock and the date	Prolínající se tapety LuxOS s velkými ručičkovými hodinami a datem
+Slowly flowing colored light	Pomalu se přelévající barevné světlo
+Slideshow of your Pictures folder	Prezentace fotek ze složky Obrázky
+The LuxOS logo slowly floating around	Logo LuxOS pomalu pluje po obrazovce
+Large clock on black, slowly moving	Velké hodiny na černém pozadí, pomalu se posouvají
+Finish the preparation: at the next start the owner creates their account	Dokončit přípravu: při dalším startu si majitel založí účet
+Install LuxOS to this computer	Nainstalovat LuxOS do tohoto počítače
+Software Update & Care	Aktualizace a péče o systém
+Updates, automatic repairs and the previous kernel fallback	Aktualizace, automatické opravy a záložní jádro
+LuxOS Bar	Lišta LuxOS
+Spacer with the clock in the middle of the bar; opaque bar under windows	Mezera s hodinami uprostřed lišty; neprůhledná lišta pod okny
+Generic Monitor	Obecné sledování
+Show output of a command.	Zobrazit výstup příkazu.
+Status Tray Plugin	Oznamovací oblast
+Provides status notifier items (application indicators) and legacy systray items	Zobrazuje ikony stavu aplikací (indikátory) a starší ikony oznamovací oblasti
+# Posta pro odkazy mailto (luxos-mail-reader)
+No mail app is installed	Není nainstalovaná žádná poštovní aplikace
+Install one from the LuxOS Store, for example Thunderbird.	Nainstalujte si ji z Obchodu LuxOS, třeba Thunderbird.
+test builds before a release - for testers	testovací sestavení před vydáním – pro testery
+Preparing the package signing keys…	Připravuji klíče pro ověření balíků…
+Enter the server address.	Zadejte adresu serveru.
+Backups on an SFTP server cannot be encrypted.	Zálohy na serveru SFTP nelze šifrovat.
+Encryption works with USB disks and shared folders (SMB). Turn off Encrypt backups, or use a shared folder.	Šifrování funguje s disky USB a sdílenými složkami (SMB). Vypněte Šifrovat zálohy, nebo použijte sdílenou složku.

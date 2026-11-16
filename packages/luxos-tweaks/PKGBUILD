@@ -2,7 +2,7 @@
 
 pkgname=luxos-tweaks
 pkgver=1.0.0
-pkgrel=14
+pkgrel=16
 pkgdesc="LuxOS performance defaults: zram, sysctl, I/O schedulers, CPU scheduler (sched_ext scx_lavd), low-memory safeguard (earlyoom), Battery/Data Saver system parts, boot failure reporting, /tmp on disk"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -17,6 +17,8 @@ package() {
     install -Dm644 "$f/99-luxos.conf"        "$pkgdir/usr/lib/sysctl.d/99-luxos.conf"
     install -Dm644 "$f/modules-luxos.conf"   "$pkgdir/usr/lib/modules-load.d/luxos.conf"
     install -Dm644 "$f/journald.conf"        "$pkgdir/usr/lib/systemd/journald.conf.d/50-luxos.conf"
+    # mDNS jen Avahi (systemd-resolved na live ISO by hlasil jmeno podruhe: konflikt "luxos-2")
+    install -Dm644 "$f/resolved-mdns.conf"   "$pkgdir/usr/lib/systemd/resolved.conf.d/50-luxos-mdns.conf"
     install -Dm644 "$f/system.conf"          "$pkgdir/usr/lib/systemd/system.conf.d/50-luxos.conf"
     install -Dm644 "$f/user.conf"            "$pkgdir/usr/lib/systemd/user.conf.d/50-luxos.conf"
     install -Dm644 "$f/60-luxos-ioschedulers.rules" "$pkgdir/usr/lib/udev/rules.d/60-luxos-ioschedulers.rules"
@@ -49,6 +51,9 @@ package() {
     install -Dm755 "$f/boot/luxos-boot-failure" "$pkgdir/usr/lib/luxos/luxos-boot-failure"
     # Mirnejsi docasne zamceni uctu (10 chyb / 15 min -> 1 minuta), viz luxos.install
     install -Dm755 "$f/security/luxos-faillock-setup" "$pkgdir/usr/lib/luxos/luxos-faillock-setup"
+    # sudo bez anglicke "lecture" pri prvnim pouziti (adresar se stejnymi pravy jako v baliku sudo)
+    install -dm750 "$pkgdir/etc/sudoers.d"
+    install -m440 "$f/security/sudoers-luxos-lecture" "$pkgdir/etc/sudoers.d/05-luxos-lecture"
     install -Dm755 "$f/boot/luxos-boot-watch" "$pkgdir/usr/lib/luxos/boot/luxos-boot-watch"
     install -Dm644 -t "$pkgdir/usr/lib/luxos/boot" "$f/boot/luxos-boot-watch.service" "$f/boot/luxos-retry.conf" \
         "$f/boot/luxos-emergency.conf" "$f/boot/luxos-device-timeout.conf"
@@ -59,6 +64,9 @@ package() {
     install -Dm644 "$f/boot/luxos-slim.hook" "$pkgdir/usr/lib/initcpio/install/luxos-slim"
     install -Dm644 "$f/boot/zz-luxos-slim.conf" "$pkgdir/usr/lib/luxos/boot/zz-luxos-slim.conf"
     install -Dm644 "$f/boot/luxos-emergency.conf" "$pkgdir/usr/lib/systemd/system/emergency.service.d/luxos-boot-failure.conf"
+    # Kontrola zavadece Secure Boot (luxos-secureboot) dobehne na pozadi, prihlasovaci obrazovka na ni neceka
+    install -Dm644 "$f/boot/secureboot-sync-nowait.conf" \
+        "$pkgdir/usr/lib/systemd/system/luxos-secureboot-sync.service.d/10-luxos-no-wait.conf"
     # /tmp na disku misto v pameti (swap je jen zram, tmpfs vzdy zabira RAM): subvolume @tmp nebo
     # slozka korene, vyprazdneni pri startu; prechod u stavajicich instalaci (instalacni skript
     # a jednou pri startu), live ISO zustava s tmpfs

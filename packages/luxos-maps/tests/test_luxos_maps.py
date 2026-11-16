@@ -20,6 +20,16 @@ na "karlovo nam", "vodickova 30" a "mustek" u Prahy. transitous-plan-long.json j
 telefonu (fix po 1-5 s, presnost 5-50 m, korelovana chyba GPS) podel route-foot/route-car s odbockami.
 Ostatni dlazdice kresli server sam (svetla mrizka s cislem dlazdice). Snimky okna do LUXOS_TEST_SHOTS.
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import http.server
 import importlib.machinery
 import importlib.util
@@ -303,7 +313,7 @@ class FakeServer:
 
 SERVER = FakeServer()
 TMP = tempfile.mkdtemp(prefix="luxos-maps-test-")
-os.environ.update({
+ENV = {
     "LUXOS_MAPS_TILES": SERVER.base + "/tiles/{z}/{x}/{y}.png",
     "LUXOS_MAPS_SEARCH": SERVER.base + "/search",
     "LUXOS_MAPS_REVERSE": SERVER.base + "/reverse",
@@ -320,16 +330,35 @@ os.environ.update({
     "XDG_CACHE_HOME": os.path.join(TMP, "cache"),
     "XDG_CONFIG_HOME": os.path.join(TMP, "config"),
     "LANG": os.environ.get("LUXOS_TEST_LANG") or "en_GB.UTF-8",
-})
+}
+# testy Map a Pocasi muzou bezet v jednom procesu: prostredi se nastavi znovu pred testy
+# tohoto modulu (setUpModule) a pak se vrati
+os.environ.update(ENV)
 for _var in ("LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"):
     os.environ.pop(_var, None)
 
 import luxos_maps as lm  # noqa: E402
 
 
+_SAVED = {}
+
+
+def setUpModule():
+    for k in list(ENV) + ["LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"]:
+        _SAVED[k] = os.environ.get(k)
+    os.environ.update(ENV)
+    for k in ("LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"):
+        os.environ.pop(k, None)
+
+
 def tearDownModule():
     SERVER.close()
     shutil.rmtree(TMP, ignore_errors=True)
+    for k, v in _SAVED.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 
 def clean_state():
@@ -2312,6 +2341,12 @@ class TestWindow(unittest.TestCase):
         win.map.grab_focus()
         win.on_key(win, ev)
         self.assertTrue(self.pump(lambda: win.map.anim is None and abs(win.map.zoom - z - 1) < 1e-6))
+        # Ctrl+F do hledani i se zapnutym Caps Lockem (keyval "F")
+        ev.keyval = self.Gdk.KEY_F
+        ev.state = self.Gdk.ModifierType.CONTROL_MASK | self.Gdk.ModifierType.LOCK_MASK
+        self.assertTrue(win.on_key(win, ev))
+        self.assertTrue(self.pump(lambda: win.get_focus() is win.search_entry))
+        win.map.grab_focus()
         mx = win.map.mx
         E = types.SimpleNamespace
         press = E(type=self.Gdk.EventType.BUTTON_PRESS, button=1, x=500, y=300, time=1000, state=0)

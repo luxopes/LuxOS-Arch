@@ -5055,3 +5055,171 @@ Removing an unfinished reinstall	Entferne eine unvollständige Neuinstallation
 Copying accounts and settings	Kopiere Konten und Einstellungen
 Creating the initramfs	Erstelle das Initramfs
 Generating the language failed: %s	Erzeugen der Sprache fehlgeschlagen: %s
+# Hodiny (luxos-clock-app)
+Reset@stopwatch	Zurücksetzen
+Alarms, world clock, stopwatch and timer	Wecker, Weltuhr, Stoppuhr und Timer
+# Textovy editor: ulozeni bez opravneni
+You don’t have permission to save here. You can save a copy under another name or in another folder.	Sie haben keine Berechtigung, hier zu sichern. Sie können eine Kopie unter einem anderen Namen oder in einem anderen Ordner sichern.
+# Kratke nazvy aplikaci (luxos-apps-sync, rename.conf)
+Archive Manager	Archivverwaltung
+Files Settings	Dateien-Einstellungen
+Windows - Advanced	Fenster - erweitert
+Web Browser	Webbrowser
+No snapshots yet. One is taken before every update.	Noch keine Schnappschüsse. Vor jedem Update wird einer erstellt.
+running now	läuft gerade
+not in the boot menu	nicht im Startmenü
+Snapshot %s created.	Schnappschuss %s erstellt.
+Add --yes to confirm (lux rollback asks first).	Mit --yes bestätigen (lux rollback fragt vorher nach).
+Done. After a restart LuxOS starts as it was: %s	Fertig. Nach einem Neustart startet LuxOS im Zustand: %s
+The current system was kept as the snapshot %s (nothing was deleted).	Das aktuelle System wurde als Schnappschuss %s behalten (nichts wurde gelöscht).
+No problems found.	Keine Probleme gefunden.
+Problems found: %d	Gefundene Probleme: %d
+Add --yes to confirm (LuxOS Recovery asks first).	Mit --yes bestätigen (LuxOS Recovery fragt vorher nach).
+LuxOS was reinstalled. Your files and accounts were kept.	LuxOS wurde neu installiert. Ihre Dateien und Konten wurden behalten.
+The previous system was kept as the snapshot %s (nothing was deleted).	Das vorherige System wurde als Schnappschuss %s behalten (nichts wurde gelöscht).
+Not reinstalled (not from the repositories): %s	Nicht neu installiert (nicht aus den Paketquellen): %s
+Usage: luxos-app-reset reset <app>	Verwendung: luxos-app-reset reset <App>
+No settings found for %s.	Keine Einstellungen für %s gefunden.
+%s is running. Quit it first.	%s läuft. Beenden Sie die App zuerst.
+These folders will be moved to a backup (nothing is deleted):	Diese Ordner werden in ein Backup verschoben (nichts wird gelöscht):
+Reset the settings of %s?	Einstellungen von %s zurücksetzen?
+Done. The previous settings are in %s	Fertig. Die vorherigen Einstellungen befinden sich in %s
+Usage: luxos-app-reset restore <backup folder>	Verwendung: luxos-app-reset restore <Backup-Ordner>
+The backup could not be restored: %s	Das Backup konnte nicht wiederhergestellt werden: %s
+The settings were restored.	Die Einstellungen wurden wiederhergestellt.
+The settings from before the restore are in %s	Die Einstellungen vor der Wiederherstellung befinden sich in %s
+Reset App Settings	App-Einstellungen zurücksetzen
+An app that misbehaves often works again with its default settings. Resetting moves its settings to a backup folder - nothing is deleted and you can restore them later.	Eine App, die sich seltsam verhält, funktioniert mit den Standardeinstellungen oft wieder. Beim Zurücksetzen werden ihre Einstellungen in einen Backup-Ordner verschoben – nichts wird gelöscht und Sie können sie später wiederherstellen.
+Looking for apps…	Apps werden gesucht …
+Other folders with settings	Weitere Ordner mit Einstellungen
+%d apps with settings	Apps mit Einstellungen: %d
+%s is running	%s läuft
+Quit the app first, then reset its settings.	Beenden Sie zuerst die App und setzen Sie dann ihre Einstellungen zurück.
+The app will start as if it was just installed. These folders are moved to a backup (nothing is deleted):	Die App startet wie frisch installiert. Diese Ordner werden in ein Backup verschoben (nichts wird gelöscht):
+Reset	Zurücksetzen
+The settings could not be moved	Die Einstellungen konnten nicht verschoben werden
+Settings of %s were reset	Einstellungen von %s wurden zurückgesetzt
+The previous settings are in %s	Die vorherigen Einstellungen befinden sich in %s
+Show Backup	Backup anzeigen
+Restore the settings of %s?	Einstellungen von %s aus dem Backup wiederherstellen?
+Settings the app has now are moved to a new backup first.	Die aktuellen Einstellungen der App werden zuerst in ein neues Backup verschoben.
+Check the disk	Festplatte prüfen
+Checking the disk without changing anything. This can take several minutes.	Die Festplatte wird geprüft, ohne etwas zu ändern. Das kann einige Minuten dauern.
+LuxOS can repair what is safe to repair: data with a second copy on the disk and the boot partition.	LuxOS kann reparieren, was sich sicher reparieren lässt: Daten mit einer zweiten Kopie auf der Festplatte und die Boot-Partition.
+Repair now?	Jetzt reparieren?
+Restore a snapshot	Schnappschuss wiederherstellen
+Which state should LuxOS return to?	In welchen Zustand soll LuxOS zurückkehren?
+LuxOS will start as it was: %s	LuxOS startet im Zustand: %s
+Your files in /home are not changed. The current system is kept as a snapshot.	Ihre Dateien in /home werden nicht geändert. Das aktuelle System wird als Schnappschuss behalten.
+Restore this snapshot?	Diesen Schnappschuss wiederherstellen?
+Restart the computer to finish.	Starten Sie den Computer neu, um den Vorgang abzuschließen.
+Reinstall LuxOS	LuxOS neu installieren
+LuxOS will be downloaded and installed again with the same apps. Kept: your files (/home),	LuxOS wird mit denselben Apps erneut geladen und installiert. Erhalten bleiben: Ihre Dateien (/home),
+user accounts and passwords, language, keyboard, Wi-Fi networks and disk encryption.	Benutzerkonten und Passwörter, Sprache, Tastatur, WLAN-Netzwerke und Festplattenverschlüsselung.
+System settings you changed yourself are reset. The current system is kept as a snapshot.	Systemeinstellungen, die Sie selbst geändert haben, werden zurückgesetzt. Das aktuelle System wird als Schnappschuss behalten.
+Needs the internet and takes a while (like an update of the whole system).	Erfordert eine Internetverbindung und dauert eine Weile (wie ein Update des gesamten Systems).
+REINSTALL	NEU INSTALLIEREN
+Type %s to continue:	Geben Sie %s ein, um fortzufahren:
+The internet is not connected.	Keine Internetverbindung.
+Connect to Wi-Fi now?	Jetzt mit einem WLAN verbinden?
+What do you want to do?	Was möchten Sie tun?
+Restore a snapshot (state before an update)	Schnappschuss wiederherstellen (Zustand vor einem Update)
+Reinstall LuxOS (keeps your files and accounts)	LuxOS neu installieren (Dateien und Konten bleiben erhalten)
+Shut down	Ausschalten
+LuxOS was restored	LuxOS wurde wiederhergestellt
+LuxOS is back in the state: %s	LuxOS ist wieder im Zustand: %s
+LuxOS is running from a snapshot	LuxOS läuft von einem Schnappschuss
+This is LuxOS before the update of %s. Changes are lost after a restart.	Dies ist LuxOS vor dem Update vom %s. Änderungen gehen nach einem Neustart verloren.
+Keep this version	Diese Version behalten
+No such snapshot: %s	Schnappschuss %s existiert nicht
+Another package operation is running. Try it again when it finishes.	Ein anderer Paketvorgang läuft gerade. Versuchen Sie es erneut, wenn er abgeschlossen ist.
+The kernel of this snapshot (%s) was not kept, it cannot be started.	Der Kernel dieses Schnappschusses (%s) wurde nicht behalten, er kann nicht gestartet werden.
+The system subvolume %s was not found.	Das System-Subvolume %s wurde nicht gefunden.
+The kernel could not be copied to the boot partition: %s	Der Kernel konnte nicht auf die Boot-Partition kopiert werden: %s
+The system disk could not be opened: %s	Die Systemfestplatte konnte nicht geöffnet werden: %s
+The system disk was not found.	Die Systemfestplatte wurde nicht gefunden.
+The snapshot could not be created: %s	Der Schnappschuss konnte nicht erstellt werden: %s
+The snapshot could not be deleted: %s	Der Schnappschuss konnte nicht gelöscht werden: %s
+The list of installed packages could not be read.	Die Liste der installierten Pakete konnte nicht gelesen werden.
+The current kernel could not be saved, the reinstall was not started.	Der aktuelle Kernel konnte nicht gesichert werden, die Neuinstallation wurde nicht gestartet.
+Installing the packages failed (is the internet connected?): %s	Installation der Pakete fehlgeschlagen (besteht eine Internetverbindung?): %s
+Creating the initramfs failed: %s	Erstellen des initramfs fehlgeschlagen: %s
+Updating the boot loader failed: %s	Aktualisieren des Bootloaders fehlgeschlagen: %s
+Snapshots are not available in the live system.	Im Live-System sind keine Schnappschüsse verfügbar.
+Snapshots are turned off (SNAPSHOTS=no in /etc/luxos/care.conf).	Schnappschüsse sind deaktiviert (SNAPSHOTS=no in /etc/luxos/care.conf).
+Snapshots need the Btrfs file system (LuxOS installs on Btrfs).	Schnappschüsse erfordern das Dateisystem Btrfs (LuxOS wird auf Btrfs installiert).
+Snapshots need the system on a Btrfs subvolume (LuxOS installs it as @).	Schnappschüsse erfordern das System auf einem Btrfs-Subvolume (LuxOS installiert es als @).
+LuxOS is running from a snapshot.	LuxOS läuft von einem Schnappschuss.
+System snapshots need LuxOS Care (lux install luxos-care).	System-Schnappschüsse erfordern LuxOS Care (lux install luxos-care).
+LuxOS is running from a snapshot. Rollback keeps this version for good.	LuxOS läuft von einem Schnappschuss. Die Rückkehr behält diese Version dauerhaft.
+Usage: lux rollback <snapshot> (see lux snapshots)	Verwendung: lux rollback <Schnappschuss> (siehe lux snapshots)
+Return to which state? (number)	In welchen Zustand zurückkehren? (Nummer)
+Return LuxOS to: %s?	LuxOS in den Zustand %s zurückversetzen?
+h	h
+min	min
+s	s
+Sandbox: %s	Sandbox: %s
+Usage: luxos-sandbox build-install [--asdeps] [--deps "a b"] <name> < directory.tar	Verwendung: luxos-sandbox build-install [--asdeps] [--deps "a b"] <Name> < Verzeichnis.tar
+countme: last counted week: %s	countme: zuletzt gezählte Woche: %s
+countme: not sent - %s	countme: wird nicht gesendet – %s
+countme: request (once per week, when the package lists are refreshed): %s	countme: Anfrage (einmal pro Woche, beim Aktualisieren der Paketlisten): %s
+countme: headers: %s	countme: Header: %s
+countme: this week is already counted	countme: diese Woche ist bereits gezählt
+countme: turn off: lux config countme off	countme: ausschalten: lux config countme off
+countme: turn on: lux config countme on	countme: einschalten: lux config countme on
+not root	ohne Root-Rechte
+other root	anderes Wurzelverzeichnis
+live system	Live-System
+container	Container
+setup assistant not finished (OEM)	Einrichtungsassistent noch nicht abgeschlossen (OEM)
+turned off (countme = false in /etc/lux/lux.conf)	ausgeschaltet (countme = false in /etc/lux/lux.conf)
+unknown channel	unbekannter Kanal
+unknown LuxOS version	unbekannte LuxOS-Version
+unsupported architecture	nicht unterstützte Architektur
+%d%%	%d %%
+No serious problems - see the notes above	Keine ernsten Probleme – siehe Hinweise oben
+Launchpad	Launchpad
+System information	Systeminformationen
+Switch between light and dark appearance	Zwischen hellem und dunklem Erscheinungsbild wechseln
+Show all applications	Alle Apps anzeigen
+Search applications and files	Apps und Dateien suchen
+Get started with LuxOS	Erste Schritte mit LuxOS
+Wi-Fi, Bluetooth, sound, display, Data Saver and Battery Saver	WLAN, Bluetooth, Ton, Display, Datensparmodus und Stromsparmodus
+When the screen saver starts and when to ask for the password	Wann der Bildschirmschoner startet und wann das Passwort abgefragt wird
+Wallpaper, appearance, Dock and menu bar	Hintergrundbild, Erscheinungsbild, Dock und Menüleiste
+Toggle Dark Mode	Dunkelmodus umschalten
+Sign in to a Wi-Fi network that requires it (hotel, train, airport)	Bei einem WLAN anmelden, das es verlangt (Hotel, Zug, Flughafen)
+Reset an app that misbehaves to its default settings (the old settings are kept in a backup)	Eine App, die sich seltsam verhält, auf die Standardeinstellungen zurücksetzen (die alten Einstellungen bleiben in einem Backup)
+Network administration	Netzwerkverwaltung
+Log in and unlock with your fingerprint	Mit dem Fingerabdruck anmelden und entsperren
+Connect headphones, a mouse, a keyboard or a phone	Kopfhörer, Maus, Tastatur oder Telefon verbinden
+Battery level, usage history, power mode and sleep settings	Akkustand, Verbrauchsverlauf, Energiemodus und Ruhezustand
+Add, remove and arrange desktop widgets	Widgets auf dem Schreibtisch hinzufügen, entfernen und anordnen
+Network Sign-In	Netzwerkanmeldung
+LuxOS	LuxOS
+Desktop Wallpaper	Schreibtischhintergrund
+Your desktop wallpaper with a large clock	Ihr Schreibtischhintergrund mit einer großen Uhr
+LuxOS wallpapers with a large clock	LuxOS-Hintergründe mit einer großen Uhr
+LuxOS wallpapers fading into each other with a large analog clock and the date	Ineinander überblendende LuxOS-Hintergründe mit großer Analoguhr und Datum
+Slowly flowing colored light	Langsam fließendes farbiges Licht
+Slideshow of your Pictures folder	Diashow Ihres Bilderordners
+The LuxOS logo slowly floating around	Das LuxOS-Logo schwebt langsam umher
+Large clock on black, slowly moving	Große Uhr auf Schwarz, langsam wandernd
+Finish the preparation: at the next start the owner creates their account	Vorbereitung abschließen: Beim nächsten Start legt der Besitzer sein Konto an
+Install LuxOS to this computer	LuxOS auf diesem Computer installieren
+Software Update & Care	Softwareupdate und Pflege
+Updates, automatic repairs and the previous kernel fallback	Updates, automatische Reparaturen und der vorherige Kernel als Rückfall
+LuxOS Bar	LuxOS-Leiste
+Spacer with the clock in the middle of the bar; opaque bar under windows	Abstandhalter mit der Uhr in der Mitte der Leiste; undurchsichtige Leiste unter Fenstern
+Generic Monitor	Allgemeiner Monitor
+Show output of a command.	Ausgabe eines Befehls anzeigen.
+Status Tray Plugin	Statusbereich
+Provides status notifier items (application indicators) and legacy systray items	Zeigt Statussymbole von Apps (Indikatoren) und ältere Symbole des Statusbereichs
+# Posta pro odkazy mailto (luxos-mail-reader)
+No mail app is installed	Keine Mail-App installiert
+Install one from the LuxOS Store, for example Thunderbird.	Installieren Sie eine aus dem LuxOS Store, zum Beispiel Thunderbird.
+test builds before a release - for testers	Testversionen vor einer Veröffentlichung – für Tester
+Preparing the package signing keys…	Schlüssel für die Paketprüfung werden vorbereitet …
+Enter the server address.	Geben Sie die Serveradresse ein.
+Backups on an SFTP server cannot be encrypted.	Sicherungen auf einem SFTP-Server können nicht verschlüsselt werden.
+Encryption works with USB disks and shared folders (SMB). Turn off Encrypt backups, or use a shared folder.	Die Verschlüsselung funktioniert mit USB-Festplatten und freigegebenen Ordnern (SMB). Schalten Sie „Sicherungen verschlüsseln“ aus oder verwenden Sie einen freigegebenen Ordner.

@@ -147,14 +147,19 @@ def n_packages(n):
 
 
 # ---- formatovani ---------------------------------------------------------------------------
+def decimal(text):
+    """Desetinna carka ve vsech jazycich LuxOS krome anglictiny (12,4 MB, 3,2 s)."""
+    return text if lang() in ("en", "C", "POSIX") else text.replace(".", ",")
+
+
 def fmt_size(n):
-    """Velikost v jednotkach SI: 12.4 MB, 48 MB, 950 kB."""
+    """Velikost v jednotkach SI: 12.4 MB, 48 MB, 950 kB (cesky 12,4 MB)."""
     n = abs(int(n or 0))
     for unit, div in (("GB", 1e9), ("MB", 1e6), ("kB", 1e3)):
         if n >= div:
             v = n / div
             s = f"{v:.1f}" if v < 100 else f"{v:.0f}"
-            return (s[:-2] if s.endswith(".0") else s) + " " + unit
+            return decimal(s[:-2] if s.endswith(".0") else s) + " " + unit
     return f"{n} B"
 
 
@@ -164,7 +169,7 @@ def fmt_delta(n):
 
 def fmt_duration(sec):
     if sec < 60:
-        return f"{sec:.1f} s"
+        return decimal(f"{sec:.1f} s")
     m, s = divmod(int(round(sec)), 60)
     return f"{m} min {s} s"
 
@@ -1507,7 +1512,7 @@ class Lux:
             p = db.get_pkg(target)
             if p:
                 return [p]
-        name = re.split(r"[<>=]", target, 1)[0]
+        name = re.split(r"[<>=]", target, maxsplit=1)[0]
         if name == target:
             for db in dbs:
                 grp = db.read_grp(target) if hasattr(db, "read_grp") else None
@@ -1563,7 +1568,7 @@ class Lux:
         extra = []
         for p in pulled:
             for prov in p.provides:
-                virt = re.split(r"[<>=]", prov, 1)[0]
+                virt = re.split(r"[<>=]", prov, maxsplit=1)[0]
                 if not virt.endswith("-driver"):
                     continue
                 for name in prefer + GPU_FALLBACK.get(virt, []):
@@ -1572,7 +1577,7 @@ class Lux:
                     cand = next((db.get_pkg(name) for db in dbs if db.get_pkg(name)), None)
                     if cand is None:
                         continue
-                    if name == virt or any(re.split(r"[<>=]", x, 1)[0] == virt for x in cand.provides):
+                    if name == virt or any(re.split(r"[<>=]", x, maxsplit=1)[0] == virt for x in cand.provides):
                         extra.append(cand)
                         planned.add(name)
                         break
@@ -2557,7 +2562,7 @@ def cmd_clean(lux, args):
 def human_size(n):
     for unit in ("B", "kB", "MB", "GB"):
         if abs(n) < 1024 or unit == "GB":
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+            return f"{n:.0f} {unit}" if unit == "B" else decimal(f"{n:.1f} {unit}")
         n /= 1024
     return str(n)
 
@@ -2569,6 +2574,26 @@ def migration_pending(root="/"):
                 os.path.lexists(p("etc/pacman.conf.pacsave")), os.path.lexists(p("etc/pacman.conf.luxsave")),
                 os.path.islink(p("usr/lib/lux/alpm/bin/pacman")),
                 os.path.lexists(p("var/log/pacman.log")), os.path.islink(p("var/cache/pacman/pkg"))))
+
+
+LIVE_KEYRING_UNIT = "lux-keyring-init.service"
+
+
+def wait_live_keyring(ui, live="/run/archiso", run=subprocess.run):
+    """Live ISO: klicenka podpisu se pripravuje na pozadi po startu (nezdrzuje plochu). Transakce
+    (Obchod, lux install hned po startu) na ni pocka - jinak by overeni podpisu selhalo."""
+    if not os.path.isdir(live) or os.geteuid() != 0:
+        return
+    try:
+        if run(["systemctl", "is-active", "--quiet", LIVE_KEYRING_UNIT]).returncode == 0:
+            return
+        if run(["systemctl", "cat", LIVE_KEYRING_UNIT], stdout=subprocess.DEVNULL,
+               stderr=subprocess.DEVNULL).returncode != 0:
+            return
+        ui.note(_("Preparing the package signing keys…"))
+        run(["systemctl", "start", LIVE_KEYRING_UNIT])
+    except OSError:
+        pass
 
 
 def maybe_migrate(ui, now=False, force=False):
@@ -2710,6 +2735,7 @@ def main(argv=None, api=None, conf=None, out=None, inp=None):
     rc = 0
     if args.cmd in ROOT_CMDS and conf is None:
         maybe_migrate(ui)
+        wait_live_keyring(ui)
     global TRANSACTION
     TRANSACTION = args.cmd in ROOT_CMDS
     try:

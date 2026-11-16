@@ -11,6 +11,16 @@ test-dump (JSON), test-shot (snimek okna), test-type, test-goto, test-action. Kl
 (Ctrl+S, Ctrl+F, Ctrl+H...) a psani jdou skutecnou klavesnici pres xdotool.
 LUXOS_TEXT_SHOTS=adresar ulozi snimky svetleho a tmaveho vzhledu.
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import json
 import os
 import re
@@ -562,6 +572,30 @@ class GuiTest(unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertEqual(read(p), "Xabc\n")
+
+    def test_read_only_file_offers_save_as(self):
+        p = self.write("ro.txt", "abc\n")
+        os.chmod(p, 0o444)
+        ed = self.start(p)
+        ed.wait(lambda s: s.get("path") == p)
+        ed.call("test-type", "X")
+        ed.wait(lambda s: s["modified"])
+        ed.key("ctrl+s")
+        time.sleep(0.7)
+        # chyba ulozeni nabidne Ulozit jako... (vychozi tlacitko) - otevre se vyber souboru
+        subprocess.run(["xdotool", "key", "Return"], env=ed.env, timeout=10)
+        found = ""
+        for _ in range(40):
+            found = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "^Save As$"], env=ed.env,
+                                   capture_output=True, text=True).stdout.strip()
+            if found:
+                break
+            time.sleep(0.1)
+        self.assertTrue(found, "Save As dialog")
+        subprocess.run(["xdotool", "key", "Escape"], env=ed.env, timeout=10)
+        s = ed.wait(lambda s: s["modified"])
+        self.assertEqual(s["path"], p)
+        self.assertEqual(read(p), "abc\n")
 
     def test_single_instance_new_window(self):
         a = self.write("a.txt", "A\n")

@@ -12,6 +12,16 @@ s ulozenymi odpovedmi (tests/fixtures, Praha 2026-10-26). HOME, mezipamet a nast
 slozce. Okno se testuje jen pod xvfb-run (nikdy na skutecne obrazovce); snimky okna do
 LUXOS_TEST_SHOTS (je-li nastaveno).
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import http.server
 import importlib.machinery
 import importlib.util
@@ -94,7 +104,7 @@ class FakeServer:
 
 SERVER = FakeServer()
 TMP = tempfile.mkdtemp(prefix="luxos-weather-test-")
-os.environ.update({
+ENV = {
     "LUXOS_WEATHER_API": SERVER.base + "/v1/forecast",
     "LUXOS_WEATHER_GEO": SERVER.base + "/v1/search",
     "LUXOS_WEATHER_IP": SERVER.base + "/ip",
@@ -104,8 +114,11 @@ os.environ.update({
     "XDG_CACHE_HOME": os.path.join(TMP, "cache"),
     "XDG_CONFIG_HOME": os.path.join(TMP, "config"),
     "LANG": os.environ.get("LUXOS_TEST_LANG") or "en_GB.UTF-8",   # jednotky jako fixture: °C, km/h
-})
-os.environ["LUXOS_WEATHER_LOCALE_CONF"] = ""          # locale.conf systemu testy necte
+}
+ENV["LUXOS_WEATHER_LOCALE_CONF"] = ""          # locale.conf systemu testy necte
+# testy Map a Pocasi muzou bezet v jednom procesu: prostredi se nastavi znovu pred testy
+# tohoto modulu (setUpModule) a pak se vrati
+os.environ.update(ENV)
 for _var in ("LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"):
     os.environ.pop(_var, None)
 
@@ -114,9 +127,25 @@ import luxos_weather as lw  # noqa: E402
 PRAGUE = {"name": "Praha", "lat": 50.088, "lon": 14.4208, "country": "Česko", "tz": "Europe/Prague"}
 
 
+_SAVED = {}
+
+
+def setUpModule():
+    for k in list(ENV) + ["LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"]:
+        _SAVED[k] = os.environ.get(k)
+    os.environ.update(ENV)
+    for k in ("LC_ALL", "LC_MESSAGES", "LC_MEASUREMENT"):
+        os.environ.pop(k, None)
+
+
 def tearDownModule():
     SERVER.close()
     shutil.rmtree(TMP, ignore_errors=True)
+    for k, v in _SAVED.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 
 class TestJsonCLI(unittest.TestCase):
@@ -850,6 +879,27 @@ class TestWindow(unittest.TestCase):
             for c in widget.get_children():
                 out += self.labels(c)
         return out
+
+    def test_window_shortcuts(self):
+        win = self.app.WeatherWindow()
+        win.show_all()
+        self.addCleanup(win.destroy)
+        Gdk = self.Gdk
+        ev = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        ev.state = Gdk.ModifierType.CONTROL_MASK
+        ev.keyval = Gdk.KEY_f
+        self.assertTrue(win.on_window_key(win, ev))
+        self.assertTrue(win.add_btn.get_active(), "Ctrl+F otevre hledani mesta")
+        win.add_btn.set_active(False)
+        closed = []
+        win.connect("delete-event", lambda *_a: closed.append(1) or True)
+        for key in (Gdk.KEY_w, Gdk.KEY_q):
+            ev.keyval = key
+            self.assertTrue(win.on_window_key(win, ev))
+            self.pump(lambda: False, 0.1)
+        self.assertEqual(len(closed), 2, "Ctrl+W / Ctrl+Q zavre okno jako krizek")
+        ev.state = 0
+        self.assertFalse(win.on_window_key(win, ev))
 
     def test_first_run_and_offline(self):
         win = self.app.WeatherWindow()

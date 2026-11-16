@@ -2,6 +2,16 @@
 
     env -u DISPLAY xvfb-run -a python -m unittest packages/luxos-backup/tests/test_gui.py
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import importlib.machinery
 import importlib.util
 import os
@@ -163,6 +173,41 @@ class GuiTest(unittest.TestCase):
         self.assertEqual(dlg.choice(), (("net", "sftp://anna@nas/backup", ""), "a"))
         dlg.destroy()
         win.destroy()
+
+    def add_disk_with(self, choices):
+        """add_disk s falesnym dialogem: postupne volby, pak Zrusit; vraci zobrazene zpravy."""
+        shown = []
+
+        class FakeDialog:
+            def __init__(self, *_a):
+                self.left = list(choices)
+
+            def run(self):
+                return Gtk.ResponseType.OK if self.left else Gtk.ResponseType.CANCEL
+
+            def choice(self):
+                return self.left.pop(0)
+
+            def destroy(self):
+                pass
+
+        win = gui.BackupWindow()
+        with mock.patch.object(gui, "AddDiskDialog", FakeDialog), \
+                mock.patch.object(gui, "message", lambda _p, title, *_a: shown.append(title)), \
+                mock.patch.object(core, "add_sftp_disk", side_effect=AssertionError("must not be called")), \
+                mock.patch.object(core, "add_smb_disk", side_effect=AssertionError("must not be called")):
+            win.add_disk()
+        win.destroy()
+        return shown
+
+    def test_add_disk_sftp_encryption_refused(self):
+        # SFTP neumi sifrovat - heslo se nesmi tise zahodit (zalohy by byly nesifrovane)
+        shown = self.add_disk_with([(("net", "sftp://anna@nas/backup", ""), "secret")])
+        self.assertEqual(shown, ["Backups on an SFTP server cannot be encrypted."])
+
+    def test_add_disk_empty_address_explained(self):
+        shown = self.add_disk_with([(("net", "", ""), None)])
+        self.assertEqual(shown, ["Enter the server address."])
 
 
 if __name__ == "__main__":

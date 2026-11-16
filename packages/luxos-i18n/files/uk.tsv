@@ -5018,3 +5018,209 @@ Removing an unfinished reinstall	Вилучаю незавершене пере�
 Copying accounts and settings	Копіюю облікові записи та налаштування
 Creating the initramfs	Створюю initramfs
 Generating the language failed: %s	Не вдалося згенерувати мову: %s
+# Hodiny (luxos-clock-app)
+Alarm	Будильник
+Alarms	Будильники
+Every day	Щодня
+Label	Підпис
+Lap	Коло
+Lap %s	Коло %s
+New Alarm	Новий будильник
+No alarms. Add one with +.	Немає будильників. Додайте будильник кнопкою +.
+Once	Один раз
+Pause	Пауза
+Snooze	Відкласти
+Snoozed alarm	Відкладений будильник
+Stopwatch	Секундомір
+Time is up	Час вийшов
+Tomorrow	Завтра
+Weekdays	Робочі дні
+Weekends	Вихідні
+No snapshots yet. One is taken before every update.	Знімків ще немає. Знімок створюється перед кожним оновленням.
+running now	зараз запущено
+not in the boot menu	немає в меню завантаження
+Snapshot %s created.	Знімок %s створено.
+Add --yes to confirm (lux rollback asks first).	Підтвердьте параметром --yes (lux rollback спершу запитає).
+Done. After a restart LuxOS starts as it was: %s	Готово. Після перезавантаження LuxOS запуститься в стані: %s
+The current system was kept as the snapshot %s (nothing was deleted).	Поточну систему збережено як знімок %s (нічого не видалено).
+No problems found.	Проблем не знайдено.
+Problems found: %d	Знайдено проблем: %d
+Add --yes to confirm (LuxOS Recovery asks first).	Підтвердьте параметром --yes (LuxOS Recovery спершу запитає).
+LuxOS was reinstalled. Your files and accounts were kept.	LuxOS переінстальовано. Ваші файли та облікові записи збережено.
+The previous system was kept as the snapshot %s (nothing was deleted).	Попередню систему збережено як знімок %s (нічого не видалено).
+Not reinstalled (not from the repositories): %s	Не переінстальовано (не з репозиторіїв): %s
+Usage: luxos-app-reset reset <app>	Використання: luxos-app-reset reset <програма>
+No settings found for %s.	Для %s не знайдено жодних налаштувань.
+%s is running. Quit it first.	%s запущено. Спершу закрийте програму.
+These folders will be moved to a backup (nothing is deleted):	Ці папки буде переміщено до резервної копії (нічого не видаляється):
+Reset the settings of %s?	Скинути налаштування %s?
+Done. The previous settings are in %s	Готово. Попередні налаштування в %s
+Usage: luxos-app-reset restore <backup folder>	Використання: luxos-app-reset restore <папка резервної копії>
+The backup could not be restored: %s	Не вдалося відновити резервну копію: %s
+The settings were restored.	Налаштування відновлено.
+The settings from before the restore are in %s	Налаштування до відновлення в %s
+Reset App Settings	Скидання налаштувань програм
+An app that misbehaves often works again with its default settings. Resetting moves its settings to a backup folder - nothing is deleted and you can restore them later.	Програма, яка поводиться дивно, часто знову працює зі стандартними налаштуваннями. Скидання переміщує її налаштування до папки з резервною копією – нічого не видаляється, і пізніше їх можна відновити.
+Looking for apps…	Пошук програм…
+Other folders with settings	Інші папки з налаштуваннями
+%d apps with settings	Програм із налаштуваннями: %d
+%s is running	%s запущено
+Quit the app first, then reset its settings.	Спершу закрийте програму, потім скиньте її налаштування.
+The app will start as if it was just installed. These folders are moved to a backup (nothing is deleted):	Програма запуститься, наче щойно інстальована. Ці папки буде переміщено до резервної копії (нічого не видаляється):
+Reset	Скинути
+The settings could not be moved	Не вдалося перемістити налаштування
+Settings of %s were reset	Налаштування %s скинуто
+The previous settings are in %s	Попередні налаштування в %s
+Show Backup	Показати резервну копію
+Restore the settings of %s?	Відновити налаштування %s з резервної копії?
+Settings the app has now are moved to a new backup first.	Поточні налаштування програми спершу буде переміщено до нової резервної копії.
+Check the disk	Перевірити диск
+Checking the disk without changing anything. This can take several minutes.	Перевірка диска без жодних змін. Це може тривати кілька хвилин.
+LuxOS can repair what is safe to repair: data with a second copy on the disk and the boot partition.	LuxOS може виправити те, що безпечно виправити: дані з другою копією на диску та завантажувальний розділ.
+Repair now?	Виправити зараз?
+Restore a snapshot	Відновити знімок
+Which state should LuxOS return to?	До якого стану має повернутися LuxOS?
+LuxOS will start as it was: %s	LuxOS запуститься в стані: %s
+Your files in /home are not changed. The current system is kept as a snapshot.	Ваші файли в /home не змінюються. Поточну систему буде збережено як знімок.
+Restore this snapshot?	Відновити цей знімок?
+Restart the computer to finish.	Щоб завершити, перезавантажте комп’ютер.
+Reinstall LuxOS	Переінсталювати LuxOS
+LuxOS will be downloaded and installed again with the same apps. Kept: your files (/home),	LuxOS буде знову завантажено й інстальовано з тими самими програмами. Збережуться: ваші файли (/home),
+user accounts and passwords, language, keyboard, Wi-Fi networks and disk encryption.	облікові записи й паролі, мова, клавіатура, мережі Wi-Fi і шифрування диска.
+System settings you changed yourself are reset. The current system is kept as a snapshot.	Системні налаштування, які ви змінили самі, буде скинуто. Поточну систему буде збережено як знімок.
+Needs the internet and takes a while (like an update of the whole system).	Потрібен інтернет, триває певний час (як оновлення всієї системи).
+REINSTALL	REINSTALL
+Type %s to continue:	Щоб продовжити, введіть %s:
+The internet is not connected.	Інтернет не під’єднано.
+Connect to Wi-Fi now?	Під’єднатися до Wi-Fi зараз?
+What do you want to do?	Що ви хочете зробити?
+Restore a snapshot (state before an update)	Відновити знімок (стан перед оновленням)
+Reinstall LuxOS (keeps your files and accounts)	Переінсталювати LuxOS (файли й облікові записи збережуться)
+Shut down	Вимкнути
+LuxOS was restored	LuxOS відновлено
+LuxOS is back in the state: %s	LuxOS знову в стані: %s
+LuxOS is running from a snapshot	LuxOS працює зі знімка
+This is LuxOS before the update of %s. Changes are lost after a restart.	Це LuxOS до оновлення від %s. Після перезавантаження зміни буде втрачено.
+Keep this version	Залишити цю версію
+No such snapshot: %s	Знімка %s не існує
+Another package operation is running. Try it again when it finishes.	Триває інша операція з пакетами. Спробуйте ще раз, коли вона завершиться.
+The kernel of this snapshot (%s) was not kept, it cannot be started.	Ядро цього знімка (%s) не збережено, його не можна запустити.
+The system subvolume %s was not found.	Системний підтом %s не знайдено.
+The kernel could not be copied to the boot partition: %s	Не вдалося скопіювати ядро на завантажувальний розділ: %s
+The system disk could not be opened: %s	Не вдалося відкрити системний диск: %s
+The system disk was not found.	Системний диск не знайдено.
+The snapshot could not be created: %s	Не вдалося створити знімок: %s
+The snapshot could not be deleted: %s	Не вдалося видалити знімок: %s
+The list of installed packages could not be read.	Не вдалося прочитати список інстальованих пакетів.
+The current kernel could not be saved, the reinstall was not started.	Не вдалося зберегти поточне ядро, переінсталяцію не розпочато.
+Installing the packages failed (is the internet connected?): %s	Не вдалося інсталювати пакети (чи під’єднано інтернет?): %s
+Creating the initramfs failed: %s	Не вдалося створити initramfs: %s
+Updating the boot loader failed: %s	Не вдалося оновити завантажувач: %s
+Snapshots are not available in the live system.	У живій системі знімки недоступні.
+Snapshots are turned off (SNAPSHOTS=no in /etc/luxos/care.conf).	Знімки вимкнено (SNAPSHOTS=no в /etc/luxos/care.conf).
+Snapshots need the Btrfs file system (LuxOS installs on Btrfs).	Для знімків потрібна файлова система Btrfs (LuxOS інсталюється на Btrfs).
+Snapshots need the system on a Btrfs subvolume (LuxOS installs it as @).	Для знімків система має бути на підтомі Btrfs (LuxOS інсталює її як @).
+LuxOS is running from a snapshot.	LuxOS працює зі знімка.
+System snapshots need LuxOS Care (lux install luxos-care).	Для знімків системи потрібен LuxOS Care (lux install luxos-care).
+LuxOS is running from a snapshot. Rollback keeps this version for good.	LuxOS працює зі знімка. Повернення залишить цю версію назавжди.
+Usage: lux rollback <snapshot> (see lux snapshots)	Використання: lux rollback <знімок> (див. lux snapshots)
+Return to which state? (number)	До якого стану повернутися? (номер)
+Return LuxOS to: %s?	Повернути LuxOS до стану: %s?
+CPU	Процесор
+Play/Pause	Відтворити/Пауза
+Widgets	Віджети
+System Health	Стан системи
+Excellent	Відмінний
+Busy	Завантажений
+Clock & Weather	Годинник і погода
+Default Layout	Стандартне розташування
+Drag a widget on the desktop to move it. Right-click it for more.	Перетягніть віджет на робочому столі, щоб перемістити його. Інші дії – через клік правою кнопкою.
+Edit Widgets…	Редагувати віджети…
+Large time and date with the weather of your place. Click the time for Clock.	Великі час і дата з погодою у вашому місці. Клацніть час, щоб відкрити Годинник.
+Music and videos appear here	Тут з’являться музика й відео
+Nothing is playing	Нічого не відтворюється
+Now Playing	Зараз відтворюється
+Put all widgets back under each other in the corner	Знову розмістити всі віджети один під одним у куті
+Show widgets	Показати віджети
+System health with CPU, memory and storage usage.	Стан системи з використанням процесора, пам’яті та сховища.
+This month with today highlighted.	Цей місяць із виділеним сьогоднішнім днем.
+What is playing, with Play/Pause and Next. Shown only while something plays.	Що зараз відтворюється, з кнопками Відтворити/Пауза і Далі. Показується лише під час відтворення.
+Widget	Віджет
+World Clock	Світовий час
+h	год
+min	хв
+s	с
+Reset@stopwatch	Скинути
+Alarms, world clock, stopwatch and timer	Будильник, світовий час, секундомір і таймер
+# Textovy editor: ulozeni bez opravneni
+You don’t have permission to save here. You can save a copy under another name or in another folder.	Ви не маєте дозволу зберігати сюди. Можна зберегти копію під іншою назвою або в іншій теці.
+# Kratke nazvy aplikaci (luxos-apps-sync, rename.conf)
+Archive Manager	Менеджер архівів
+Files Settings	Параметри файлів
+Windows - Advanced	Вікна - додатково
+Web Browser	Веб-браузер
+Sandbox: %s	Пісочниця: %s
+Usage: luxos-sandbox build-install [--asdeps] [--deps "a b"] <name> < directory.tar	Використання: luxos-sandbox build-install [--asdeps] [--deps "a b"] <назва> < каталог.tar
+countme: last counted week: %s	countme: останній врахований тиждень: %s
+countme: not sent - %s	countme: не надсилається – %s
+countme: request (once per week, when the package lists are refreshed): %s	countme: запит (раз на тиждень, під час оновлення списків пакетів): %s
+countme: headers: %s	countme: заголовки: %s
+countme: this week is already counted	countme: цей тиждень уже враховано
+countme: turn off: lux config countme off	countme: вимкнути: lux config countme off
+countme: turn on: lux config countme on	countme: увімкнути: lux config countme on
+not root	без прав root
+other root	інший кореневий каталог
+live system	жива система
+container	контейнер
+setup assistant not finished (OEM)	Помічник налаштування ще не завершено (OEM)
+turned off (countme = false in /etc/lux/lux.conf)	вимкнено (countme = false у /etc/lux/lux.conf)
+unknown channel	невідомий канал
+unknown LuxOS version	невідома версія LuxOS
+unsupported architecture	непідтримувана архітектура
+%d%%	%d %%
+No serious problems - see the notes above	Серйозних проблем немає – див. примітки вище
+Launchpad	Launchpad
+System information	Відомості про систему
+Switch between light and dark appearance	Перемикання між світлим і темним оформленням
+Show all applications	Показати всі програми
+Search applications and files	Пошук програм і файлів
+Get started with LuxOS	Почніть роботу з LuxOS
+Wi-Fi, Bluetooth, sound, display, Data Saver and Battery Saver	Wi-Fi, Bluetooth, звук, екран, Економія даних і Економія заряду
+When the screen saver starts and when to ask for the password	Коли вмикається заставка і коли запитувати пароль
+Wallpaper, appearance, Dock and menu bar	Шпалери, оформлення, Dock і рядок меню
+Toggle Dark Mode	Перемкнути темний режим
+Sign in to a Wi-Fi network that requires it (hotel, train, airport)	Вхід до мережі Wi-Fi, яка цього вимагає (готель, потяг, аеропорт)
+Reset an app that misbehaves to its default settings (the old settings are kept in a backup)	Повернути програму, яка працює неправильно, до стандартних налаштувань (старі налаштування збережуться в резервній копії)
+Network administration	Адміністрування мережі
+Log in and unlock with your fingerprint	Вхід і розблокування відбитком пальця
+Connect headphones, a mouse, a keyboard or a phone	Підключення навушників, миші, клавіатури або телефону
+Battery level, usage history, power mode and sleep settings	Рівень заряду, історія використання, режим живлення і сон
+Add, remove and arrange desktop widgets	Додавання, вилучення та розташування віджетів на робочому столі
+Network Sign-In	Вхід до мережі
+LuxOS	LuxOS
+Desktop Wallpaper	Шпалери робочого столу
+Your desktop wallpaper with a large clock	Шпалери робочого столу з великим годинником
+LuxOS wallpapers with a large clock	Шпалери LuxOS з великим годинником
+LuxOS wallpapers fading into each other with a large analog clock and the date	Шпалери LuxOS, що плавно змінюються, з великим стрілковим годинником і датою
+Slowly flowing colored light	Повільно мінливе кольорове світло
+Slideshow of your Pictures folder	Слайд-шоу з теки «Зображення»
+The LuxOS logo slowly floating around	Логотип LuxOS повільно пливе екраном
+Large clock on black, slowly moving	Великий годинник на чорному тлі, повільно рухається
+Finish the preparation: at the next start the owner creates their account	Завершити підготовку: під час наступного запуску власник створить свій обліковий запис
+Install LuxOS to this computer	Установити LuxOS на цей комп’ютер
+Software Update & Care	Оновлення та догляд за системою
+Updates, automatic repairs and the previous kernel fallback	Оновлення, автоматичні виправлення та резервне ядро
+LuxOS Bar	Панель LuxOS
+Spacer with the clock in the middle of the bar; opaque bar under windows	Проміжок із годинником посередині панелі; непрозора панель під вікнами
+Generic Monitor	Загальний монітор
+Show output of a command.	Показати вивід команди.
+Status Tray Plugin	Область сповіщень
+Provides status notifier items (application indicators) and legacy systray items	Показує значки стану програм (індикатори) і старі значки області сповіщень
+# Posta pro odkazy mailto (luxos-mail-reader)
+No mail app is installed	Не встановлено жодного поштового застосунку
+Install one from the LuxOS Store, for example Thunderbird.	Установіть його з Крамниці LuxOS, наприклад Thunderbird.
+test builds before a release - for testers	тестові збірки перед випуском – для тестувальників
+Preparing the package signing keys…	Підготовка ключів для перевірки пакетів…
+Enter the server address.	Введіть адресу сервера.
+Backups on an SFTP server cannot be encrypted.	Резервні копії на сервері SFTP не можна зашифрувати.
+Encryption works with USB disks and shared folders (SMB). Turn off Encrypt backups, or use a shared folder.	Шифрування працює з USB-дисками та спільними папками (SMB). Вимкніть «Шифрувати резервні копії» або скористайтеся спільною папкою.

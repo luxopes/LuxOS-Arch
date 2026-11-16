@@ -1,6 +1,6 @@
 #!/bin/bash
 # LuxOS - vzhled: svetly/tmavy rezim, tapeta, pruhlednost horni listy a docku
-# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync]
+# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme]
 #          auto = podle vychodu/zapadu slunce (poloha z casoveho pasma), watch = hlidani v relaci
 #          luxos-appearance wallpaper SOUBOR | bar-opacity 0-100 | dock-opacity 0-100|default
 #          luxos-appearance bar-style classic|rounded | bar-clock right|center | bar-text auto|white
@@ -9,6 +9,7 @@ set -u
 state_dir="${XDG_CONFIG_HOME:-$HOME/.config}/luxos"
 state_file="$state_dir/appearance"
 prefs="$state_dir/appearance.conf"   # BAR_*, DOCK_OPACITY (nastaveni Plocha a Dock); cte i plugin luxos-bar
+ink_file="$state_dir/bar-ink"       # dark = bile pismo listy prepnute na tmave (svetla tapeta, rozhoduje luxos-bar)
 wall_dir=/usr/share/backgrounds/luxos
 BAR_OPACITY=62
 BAR_STYLE=classic    # rounded = zaoblene spodni rohy listy
@@ -50,6 +51,16 @@ sun_mode() {
     python3 -I /usr/lib/luxos/python/luxos_sun.py mode 2>/dev/null || current
 }
 
+# Cisla ploch pro tapetu: aspon 0-3, pri vic plochach (Prepinac ploch, "+") vsechny - jinak mela
+# pata a dalsi plocha porad starou tapetu
+workspaces() {
+    local n
+    n=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null)
+    [[ $n =~ ^[0-9]+$ && $n -gt 4 ]] || n=4
+    ((n > 32)) && n=32
+    seq 0 $((n - 1))
+}
+
 # Nastavi tapetu LuxOS na vsech monitorech a plochach.
 # force=0: jen tam, kde zadna tapeta neni; force=1 i misto vychozi tapety druheho
 # rezimu (jinou vybranou tapetu, i z galerie LuxOS, nemeni).
@@ -66,7 +77,7 @@ set_wallpaper() {
         have[$prop]=${cur#"${cur%%[![:space:]]*}"}
     done < <(xfconf-query -c xfce4-desktop -l -v 2>/dev/null)
     for mon in $(xrandr --listactivemonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
-        for ws in 0 1 2 3; do
+        for ws in $(workspaces); do
             prop="/backdrop/screen0/monitor$mon/workspace$ws"
             cur=${have[$prop/last-image]-}
             if [[ -z $cur ]] || [[ $force == 1 && $cur == "$wall_dir"/luxos-@(dark|light).jpg ]]; then
@@ -140,14 +151,35 @@ greeter_sync() {
 }
 
 # Selektory pro okno listy a okna externich pluginu: bar_sel ' label' ' image' -> "#XfcePanelWindow label, ..."
+bar_windows=('#XfcePanelWindow' '#XfcePanelWindowWrapper')
 bar_sel() {
     local w x out=
     for x in "$@"; do
-        for w in '#XfcePanelWindow' '#XfcePanelWindowWrapper'; do
+        for w in "${bar_windows[@]}"; do
             out+="${out:+, }$w$x"
         done
     done
     printf '%s' "$out"
+}
+
+# Barva textu a ikon listy pro okna v bar_windows: ink_rules BARVA STIN(0/1)
+ink_rules() {
+    local fg=$1 shadow=$2
+    printf '%s { color: %s; }\n' "$(bar_sel '' ' label' ' button' ' image')" "$fg"
+    if (( shadow )); then
+        printf '%s { text-shadow: 0 1px 2px alpha(black, 0.35); } %s { -gtk-icon-shadow: 0 1px 2px alpha(black, 0.35); }\n' \
+            "$(bar_sel ' label')" "$(bar_sel ' image')"
+    else
+        printf '%s { text-shadow: none; -gtk-icon-shadow: none; }\n' "$(bar_sel ' label' ' image')"
+    fi
+    # Nabidky a vyskakovaci okna pluginu (zvuk, Wi-Fi, ...): GTK je ve stromu CSS veda pod tlacitkem
+    # listy (window(XfcePanelWindow) button window.popup menu menuitem label) - barvu a stin vratit
+    # motivu, jinak by byl text listy i v nabidce.
+    printf '%s { color: inherit; text-shadow: none; -gtk-icon-shadow: none; }\n' \
+        "$(bar_sel ' window label' ' window button' ' window image' ' popover label' ' popover button' ' popover image')"
+    # cisla ploch (pager)
+    printf '%s { color: alpha(%s, 0.55); }\n' "$(bar_sel ' grid > button label')" "$fg"
+    printf '%s { color: %s; }\n' "$(bar_sel ' grid > button:checked label')" "$fg"
 }
 
 # Barva textu horni listy: WhiteSur pocita s tmavou listou, ve svetlem rezimu ji prebarvime.
@@ -159,21 +191,27 @@ panel_css() {
     local mode=$1 css="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css" fg block old
     mkdir -p "${css%/*}"
     touch "$css"
+    # Bile pismo ve svetlem rezimu na prilis svetle tapete: tmave pismo (rozhodnuti pluginu luxos-bar)
+    local white=0
+    [[ $mode == light && $BAR_TEXT == white && $(cat "$ink_file" 2>/dev/null) != dark ]] && white=1
     fg='#ffffff'
-    [[ $mode == light && $BAR_TEXT != white ]] && fg='#1d1d1f'
+    [[ $mode == light && $white == 0 ]] && fg='#1d1d1f'
     block="/* LuxOS appearance begin */"$'\n'
     # Jen okno listy (#XfcePanelWindow) a okna externich pluginu (#XfcePanelWindowWrapper):
     # tridu .xfce4-panel maji i vyskakovaci okna pluginu.
-    [[ $mode == light ]] &&
-        block+="$(bar_sel '' ' label' ' button' ' image') { color: $fg; }"$'\n'
-    # bile pismo na svetle liste: jemny stin, aby bylo citelne i na svetle tapete
-    [[ $mode == light && $BAR_TEXT == white ]] &&
-        block+="$(bar_sel ' label') { text-shadow: 0 1px 2px alpha(black, 0.35); } $(bar_sel ' image') { -gtk-icon-shadow: 0 1px 2px alpha(black, 0.35); }"$'\n'
-    # Nabidky a vyskakovaci okna pluginu (zvuk, Wi-Fi, ...): GTK je ve stromu CSS veda pod tlacitkem
-    # listy (window(XfcePanelWindow) button window.popup menu menuitem label) - barvu a stin vratit
-    # motivu, jinak by byl bily text listy i v bile nabidce.
-    [[ $mode == light ]] &&
-        block+="$(bar_sel ' window label' ' window button' ' window image' ' popover label' ' popover button' ' popover image') { color: inherit; text-shadow: none; -gtk-icon-shadow: none; }"$'\n'
+    # Bile pismo na svetle liste ma jemny stin, aby bylo citelne i na svetle tapete.
+    [[ $mode == light ]] && block+=$(ink_rules "$fg" "$white")$'\n'
+    # Bile pismo ve svetlem rezimu: plugin luxos-bar prepina pismo podle tapety bez restartu panelu
+    # tridou okna listy (luxos-ink-dark / luxos-ink-white) - pluginy v procesu panelu se prebarvi hned;
+    # externi pluginy (vlastni procesy) plugin restartuje a ty nactou zakladni pravidla vyse (bar-ink).
+    if [[ $mode == light && $BAR_TEXT == white ]]; then
+        local -a saved=("${bar_windows[@]}")
+        bar_windows=('#XfcePanelWindow.luxos-ink-dark')
+        block+=$(ink_rules '#1d1d1f' 0)$'\n'
+        bar_windows=('#XfcePanelWindow.luxos-ink-white')
+        block+=$(ink_rules '#ffffff' 1)$'\n'
+        bar_windows=("${saved[@]}")
+    fi
     # Zaoblene spodni rohy: nahore lista licuje s obrazovkou; pod oknem (trida luxos-covered od pluginu
     # luxos-bar) rovne, jinak by v rozich prosvitala tapeta. Externi pluginy (vlastni okna ve svem
     # procesu) maji tutez tridu - bez zaobleni; krajni plugin by kreslil pres roh, proto jsou na
@@ -182,10 +220,10 @@ panel_css() {
         block+="#XfcePanelWindow.xfce4-panel.background { border-radius: 0 0 10px 10px; }"$'\n'"#XfcePanelWindowWrapper.xfce4-panel.background, #XfcePanelWindow.xfce4-panel.background.luxos-covered { border-radius: 0; }"$'\n'
     # pager v rezimu cisel (vychozi LuxOS, luxos-session): tlacitka v mrizce - jine pluginy listy mrizku nemaji
     block+="$(bar_sel ' grid > button') { min-width: 20px; min-height: 0; padding: 0 4px; margin: 4px 1px; border-radius: 6px; background: transparent; box-shadow: none; border: none; }"$'\n'
-    block+="$(bar_sel ' grid > button label') { color: alpha($fg, 0.55); font-weight: 600; }"$'\n'
+    block+="$(bar_sel ' grid > button label') { font-weight: 600; }"$'\n'
+    [[ $mode == light ]] || block+="$(bar_sel ' grid > button label') { color: alpha($fg, 0.55); }"$'\n'"$(bar_sel ' grid > button:checked label') { color: $fg; }"$'\n'
     block+="$(bar_sel ' grid > button:hover') { background: alpha($fg, 0.08); }"$'\n'
     block+="$(bar_sel ' grid > button:checked') { background: alpha(#3d7bff, 0.22); }"$'\n'
-    block+="$(bar_sel ' grid > button:checked label') { color: $fg; }"$'\n'
     # miniatury (zapnute v nastaveni pageru): bez sedych bloku; ztmaveni neaktivnich ploch kresli libwnck napevno
     block+="$(bar_sel ' wnck-pager') { background: transparent; }"$'\n'
     block+="$(bar_sel ' wnck-pager:hover') { background: alpha($fg, 0.08); }"$'\n'
@@ -196,6 +234,36 @@ panel_css() {
     sed -i '/\/\* LuxOS appearance begin \*\//,/\/\* LuxOS appearance end \*\//d' "$css"
     printf '%s\n' "$block" >>"$css"
     return 0
+}
+
+# Tlacitka oken aplikaci GTK 4/libadwaita (Videa - Celluloid a dalsi): libadwaita tema GTK nepouziva
+# a kreslila by sede kulate x - □ misto barevnych tlacitek jako ostatni okna (xfwm4 WhiteSur).
+# Uzivatelsky ~/.config/gtk-4.0/gtk.css cte kazda aplikace GTK 4 vcetne libadwaita; spravovany blok,
+# ostatni obsah souboru zustava. Barvy jsou stejne ve svetlem i tmavem rezimu.
+gtk4_css() {
+    local css="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" block old b='windowcontrols > button'
+    mkdir -p "${css%/*}"
+    touch "$css"
+    block="/* LuxOS window buttons begin */"$'\n'
+    # kolecko kresli obrazek v tlacitku (tlacitko samo se v zahlavi roztahne na celou vysku)
+    block+="windowcontrols { border-spacing: 0; }"$'\n'
+    block+="$b, $b:hover, $b:active, $b:backdrop { min-width: 0; min-height: 0; padding: 0 5px; margin: 0;"
+    block+=" border: none; background: none; box-shadow: none; transition: none; }"$'\n'
+    block+="$b > image { min-width: 0; min-height: 0; padding: 1px; margin: 0; border-radius: 999px;"
+    block+=" background-image: none; box-shadow: inset 0 0 0 1px alpha(black, 0.12); color: transparent;"
+    block+=" -gtk-icon-size: 12px; }"$'\n'
+    block+="$b.close > image { background-color: #ff5f57; }"$'\n'
+    block+="$b.minimize > image { background-color: #febc2e; }"$'\n'
+    block+="$b.maximize > image { background-color: #28c840; }"$'\n'
+    block+="$b:hover > image { color: alpha(black, 0.55); }"$'\n'
+    block+="$b:active > image { filter: brightness(0.85); }"$'\n'
+    # neaktivni okno: sede jako v macOS, pod mysi zase barevne
+    block+="$b:backdrop:not(:hover) > image { background-color: alpha(currentColor, 0.2); box-shadow: none; }"$'\n'
+    block+="/* LuxOS window buttons end */"
+    old=$(sed -n '/\/\* LuxOS window buttons begin \*\//,/\/\* LuxOS window buttons end \*\//p' "$css")
+    [[ $old == "$block" ]] && return 0
+    sed -i '/\/\* LuxOS window buttons begin \*\//,/\/\* LuxOS window buttons end \*\//d' "$css"
+    printf '%s\n' "$block" >>"$css"
 }
 
 # Je plugin luxos-bar nainstalovany? (panel jinak hlasi chybejici plugin)
@@ -253,8 +321,59 @@ bar_layout() {
     "${q[@]}" -p "$ids" --force-array "${args[@]}"
 }
 
+# Tema ramecku oken xfwm4: pri meritku oken 2x (Nastaveni > Vzhled > Meritko oken) varianta -xhdpi
+# s dvojnasobnymi obrazky, jinak by byla lista okna polovicni a titulek oriznuty.
+# Zmenu meritka hlida luxos-hub (luxos-appearance wm-theme).
+themes_dir=${LUXOS_THEMES_DIR:-/usr/share/themes}
+wm_theme() {  # wm_theme WhiteSur-Light -> WhiteSur-Light nebo WhiteSur-Light-xhdpi
+    local scale
+    scale=$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)
+    if [[ $scale =~ ^[0-9]+$ ]] && (( scale >= 2 )) && [[ -r $themes_dir/$1-xhdpi/xfwm4/themerc ]]; then
+        echo "$1-xhdpi"
+    else
+        echo "$1"
+    fi
+}
+
+# Restart panelu teto relace. pgrep -u vidi i panel jine relace stejneho uzivatele a panel, ktery se
+# prave spousti (pri prihlaseni, po predchozim restartu), jeste nemusi nabizet objekt /org/xfce/Panel -
+# "xfce4-panel -r" by pak ukazal okno "Failed to restart the panel". Stejne tak dva restarty tesne po
+# sobe (pri prihlaseni luxos-appearance a luxos-search --add-to-panel): druhy by trefil konciici nebo
+# startujici panel. Proto: restarty po jednom (zamek), az kdyz panel objekt opravdu nabizi, a dalsi
+# restart az po nabehnuti noveho panelu (jiny vlastnik jmena na sbernici).
+panel_ready() {
+    gdbus introspect --session --dest org.xfce.Panel --object-path /org/xfce/Panel 2>/dev/null |
+        grep -q 'interface org\.xfce\.Panel '
+}
+panel_owner() {
+    gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.GetNameOwner org.xfce.Panel 2>/dev/null
+}
 restart_panel() {
-    pgrep -u "$USER" -x xfce4-panel >/dev/null && xfce4-panel -r >/dev/null 2>&1 &
+    pgrep -u "$USER" -x xfce4-panel >/dev/null || return 0
+    local lock="${XDG_RUNTIME_DIR:-/tmp}/luxos-panel-restart.lock" old _
+    {
+        # Bezny pripad (panel bezi, nikdo jiny nerestartuje): volajici pocka jen na prikaz restartu.
+        # Jinak se na pozadi ceka (nejdele ~10 s) - vystup presmerovat, at na to nikdo, kdo cte
+        # vystup luxos-appearance, neceka.
+        if ! { flock -n 9 && panel_ready; }; then
+            exec >/dev/null 2>&1
+            flock -w 20 9 || exit 0
+            for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+                panel_ready && break
+                sleep 0.5
+            done
+            panel_ready || exit 0
+        fi
+        old=$(panel_owner)
+        xfce4-panel -r >/dev/null 2>&1
+        exec >/dev/null 2>&1
+        # zamek drzet, dokud novy panel nenabehne
+        for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            sleep 0.5
+            [[ $(panel_owner) != "$old" ]] && panel_ready && break
+        done
+    } 9>"$lock" &
 }
 
 apply() {
@@ -272,7 +391,7 @@ apply() {
     if command -v xfconf-query >/dev/null; then
         xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "$gtk"
         xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s "$icons"
-        xfconf-query -c xfwm4 -p /general/theme -n -t string -s "$gtk"
+        xfconf-query -c xfwm4 -p /general/theme -n -t string -s "$(wm_theme "$gtk")"
         xfconf-query -c xfce4-notifyd -p /theme -n -t string -s "$gtk"
         xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s "$([[ $mode == dark ]] && echo true || echo false)"
         xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -n \
@@ -292,24 +411,24 @@ apply() {
     local old
     old=$(cat "$state_file" 2>/dev/null)
     panel_css "$mode" || true
+    gtk4_css
     mkdir -p "$state_dir"
     echo "$mode" > "$state_file"
     # Panel nacita gtk.css jen pri startu
-    if [[ $old != "$mode" ]] && pgrep -u "$USER" -x xfce4-panel >/dev/null; then
-        xfce4-panel -r >/dev/null 2>&1 &
-    fi
+    if [[ $old != "$mode" ]]; then restart_panel; fi
 }
 
 usage() {  # usage [SYNTAXE] - napoveda/chyba pouziti; preklady az tady (bezne volani zustava rychle)
     . /usr/lib/luxos/i18n.sh 2>/dev/null || T() { local f=$1; shift; printf -- "$f" "$@"; }
     if [[ -n ${1-} ]]; then echo "$(T "Usage:") luxos-appearance $1" >&2; exit 2; fi
-    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE|greeter-sync|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white]"
+    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE|greeter-sync|wm-theme|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white]"
 }
 
 case ${1:-status} in
     # Po aktualizaci LuxOS (luxos-session pri prihlaseni): obnovit spravovany blok, panel jen pri zmene
     # (a doplnit plugin luxos-bar do listy)
     panel-css)  c=1
+                gtk4_css
                 panel_css "$(current)" && c=0
                 bar_layout && c=0
                 (( c )) || restart_panel ;;
@@ -325,6 +444,14 @@ case ${1:-status} in
                 BAR_CLOCK=$2
                 set_pref BAR_CLOCK "$2"
                 if bar_layout; then restart_panel; fi ;;
+    # Interni: restart panelu teto relace po jednom (luxos-search --add-to-panel)
+    restart-panel) restart_panel ;;
+    # Interni (plugin luxos-bar): bile pismo na svetle tapete prepnout na tmave a zpet
+    # "live" = plugin pismo prepne sam bez restartu panelu (trida okna listy, restart externich pluginu)
+    bar-ink)    [[ ${2-} == @(dark|white) && ${3-live} == live ]] || usage "bar-ink dark|white [live]"
+                mkdir -p "$state_dir"
+                if [[ $2 == dark ]]; then echo dark >"$ink_file"; else rm -f "$ink_file"; fi
+                if panel_css "$(current)" && [[ ${3-} != live ]]; then restart_panel; fi ;;
     bar-text)   [[ ${2-} == @(auto|white) ]] || usage "bar-text auto|white"
                 BAR_TEXT=$2
                 set_pref BAR_TEXT "$2"
@@ -344,12 +471,19 @@ case ${1:-status} in
             [[ $m == "$(current)" ]] || { apply "$m"; set_wallpaper "$m" 1; greeter_sync; }
         done ;;
     reapply)    set_wallpaper "$(current)" 0 ;;
+    # Po zmene meritka oken: jen tema ramecku (vlastni tema xfwm4 mimo WhiteSur zustava)
+    wm-theme)   cur=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)
+                if [[ -z $cur || $cur == WhiteSur-@(Light|Dark)?(-xhdpi) ]]; then
+                    m=$([[ $(current) == dark ]] && echo Dark || echo Light)
+                    want=$(wm_theme "WhiteSur-$m")
+                    [[ $cur == "$want" ]] || xfconf-query -c xfwm4 -p /general/theme -n -t string -s "$want"
+                fi ;;
     greeter-sync) greeter_sync ;;
     status)     current ;;
     wallpaper)
         [[ -r ${2-} ]] || usage "wallpaper FILE"
         for mon in $(xrandr --listactivemonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
-            for ws in 0 1 2 3; do
+            for ws in $(workspaces); do
                 xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace$ws/last-image" -n -t string -s "$2"
                 xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace$ws/image-style" -n -t int -s 5
             done

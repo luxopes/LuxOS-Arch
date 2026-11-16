@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=70
+pkgrel=76
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -30,6 +30,8 @@ sha256sums=('1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda'
 # balik z [luxos-apps] (packages/apps/lsl), container-build.sh ho do kontejneru nainstaluje z tohoto sestaveni;
 # xfce4-panel + xfconf: hlavicky pro plugin luxos-bar (libxfce4panel-2.0, libxfconf-0)
 makedepends=(python xfce4-settings xfce4-session xfce4-panel xfconf libxi xorgproto libxtst libxrandr libxfixes libxcomposite libxrender gtk3 cairo pango pkgconf 'lsl>=0.10.6' libwnck3)
+# hlidac tlacitek okna Firefoxu: selektory luxos/titlebar.css proti omni.ja nainstalovaneho Firefoxu
+checkdepends=(python firefox unzip nodejs)
 install=luxos-desktop.install
 depends=(
     # LuxOS
@@ -63,6 +65,9 @@ depends=(
     # Snimek obrazovky: obrazek ve schrance drzi xclip i po skonceni programu; kurzor ve snimku (XFixes)
     xclip libxfixes libxrender
     thunar thunar-volman thunar-archive-plugin thunar-media-tags-plugin tumbler ffmpegthumbnailer poppler-glib
+    # Nahledy EPUB, ODF (LibreOffice) a RAW fotek: tumbler tyto pluginy nacita vzdy a bez knihoven pri kazdem
+    # startu tumblerd hlasi "Failed to load plugin"; dohromady ~5 MB (webkit2gtk-4.1 pro libgepub uz je nize)
+    libgepub libgsf libopenraw
     # Dock, Hledani, prihlaseni
     # rofi z [luxos]: Launchpad potrebuje -hover-no-scroll a -custom-exit (packages/rofi)
     plank 'rofi>=2.0.0-1.2' lightdm lightdm-gtk-greeter dconf yad
@@ -164,6 +169,12 @@ build() {
         emoji-data cs sk de fr es it pl pt nl sv hu uk
 }
 
+check() {
+    # Firefox: luxos.cfg, titlebar.css (styl musi cilit na tlacitka teto verze Firefoxu), uvitaci stranka;
+    # cast se skutecnym Firefoxem bezi jen pod xvfb-run (tady se preskoci)
+    env -u DISPLAY python3 -I "$startdir/tests/test_firefox_titlebar.py"
+}
+
 package() {
     local f="$startdir/files"
 
@@ -174,6 +185,8 @@ package() {
     python3 "$f/merge-xfconf.py" /etc/xdg/xfce4/xfconf/xfce-perchannel-xml \
         "$f/xdg/xfce4/xfconf/xfce-perchannel-xml" "$pkgdir/etc/xdg/luxos/xfce4/xfconf/xfce-perchannel-xml"
 
+    # posta pro exo-open (MailReader v helpers.rc)
+    install -Dm644 -t "$pkgdir/usr/share/xfce4/helpers" "$f"/helpers/*.desktop
     install -Dm755 -t "$pkgdir/usr/bin" "$f"/bin/* luxos-menubar luxos-session-cover \
         luxos-clock luxos-battery luxos-netcheck luxos-cc-toggle luxos-calendar-toggle luxos-appname luxos-hub \
         luxos-screenshot luxos-gpu luxos-firewall-settings luxos-widgets luxos-clock-app luxos-scrolling
@@ -283,8 +296,15 @@ package() {
     install -Dm644 "$f/lightdm/lightdm-gtk-greeter.conf" \
         "$pkgdir/usr/share/lightdm/lightdm-gtk-greeter.conf.d/50-luxos.conf"
 
-    # Firefox: hardwarove dekodovani videa, uvolnovani panelu pri nedostatku pameti, plynule posouvani
+    # Firefox: hardwarove dekodovani videa, uvolnovani panelu pri nedostatku pameti, plynule posouvani,
+    # bez telemetrie a sponzorovaneho obsahu
     install -Dm644 "$f/firefox/luxos.js" "$pkgdir/usr/lib/firefox/defaults/pref/luxos.js"
+    # Firefox autoconfig (luxos.cfg): tlacitka okna jako barevna kolecka LuxOS (titlebar.css, vypnuti
+    # luxos.titlebar.trafficlights) a uvitaci stranka LuxOS pri prvnim spusteni profilu v jazyce systemu
+    install -Dm644 "$f/firefox/luxos-autoconfig.js" "$pkgdir/usr/lib/firefox/defaults/pref/luxos-autoconfig.js"
+    install -Dm644 "$f/firefox/luxos.cfg" "$pkgdir/usr/lib/firefox/luxos.cfg"
+    install -Dm644 "$f/firefox/titlebar.css" "$pkgdir/usr/lib/firefox/luxos/titlebar.css"
+    install -Dm644 -t "$pkgdir/usr/lib/firefox/luxos/welcome" "$f"/firefox/welcome/{index.html,strings.js,welcome.js}
 
     install -Dm644 "$f/networkmanager/30-luxos-connectivity.conf" \
         "$pkgdir/usr/lib/NetworkManager/conf.d/30-luxos-connectivity.conf"
@@ -299,4 +319,14 @@ package() {
     install -Dm644 "$f/fontconfig/60-luxos.conf" "$pkgdir/usr/share/fontconfig/conf.avail/60-luxos.conf"
     install -dm755 "$pkgdir/etc/fonts/conf.d"
     ln -s /usr/share/fontconfig/conf.avail/60-luxos.conf "$pkgdir/etc/fonts/conf.d/60-luxos.conf"
+
+    # Nazvy a popisy aplikaci (Launchpad, Hledani, nabidka) ve vsech 12 jazycich z tabulek luxos-i18n -
+    # ne jen Name[cs]; rucne napsane preklady v souborech maji prednost
+    local i18n
+    for i18n in "$startdir/../luxos-i18n/files" "$startdir/../../luxos-i18n/files"; do
+        [[ -f $i18n/desktop-i18n.py ]] && break
+    done
+    [[ -f $i18n/desktop-i18n.py ]] || { echo "luxos-i18n/files/desktop-i18n.py not found" >&2; return 1; }
+    python "$i18n/desktop-i18n.py" "$i18n" "$pkgdir"/usr/share/applications/*.desktop \
+        "$pkgdir"/usr/share/applications/screensavers/*.desktop "$pkgdir"/usr/lib/luxos/panel/share/xfce4/panel/plugins/*.desktop
 }

@@ -13,6 +13,16 @@ Modul se prelozi ze zdroju (nebo LUXOS_SCROLL_MODULE = sestaveny libluxos-scroll
 Co test neumi: skutecny touchpad (libinput, jeho rychlost a cas udalosti) - posloupnost udalosti
 napodobuje to, co xf86-input-libinput posila (posuny po ~10 ms a nulovy posun po zvednuti prstu).
 """
+# LuxOS: testy GUI nikdy na skutecne obrazovce a v relaci uzivatele (scripts/luxos_testguard.py)
+import os as _tg_os, sys as _tg_sys  # noqa: E401
+_tg_d = _tg_os.path.dirname(_tg_os.path.abspath(__file__))
+while _tg_d != "/" and not _tg_os.path.exists(_tg_os.path.join(_tg_d, "scripts", "luxos_testguard.py")):
+    _tg_d = _tg_os.path.dirname(_tg_d)
+if _tg_d != "/":
+    _tg_sys.path.insert(0, _tg_os.path.join(_tg_d, "scripts"))
+    import luxos_testguard  # noqa: E402,F401
+else:
+    _tg_os.environ.pop("DISPLAY", None)
 import json
 import os
 import shutil
@@ -84,6 +94,24 @@ class TestSources(unittest.TestCase):
         if os.environ.get("LUXOS_SCROLL_MODULE"):
             self.skipTest("prebuilt module given")
         self.assertTrue(os.path.exists(build_module(d)))
+
+    def test_module_stays_resident(self):
+        """Odebrani z Gtk/Modules (GTK zavola g_module_close) modul neuvolni - jinak spadnou vsechny aplikace."""
+        d = workdir("test-scroll-resident-")
+        self.addCleanup(shutil.rmtree, d, True)
+        so = build_module(d)
+        code = (
+            "import ctypes, sys\n"
+            "g = ctypes.CDLL('libgmodule-2.0.so.0')\n"
+            "g.g_module_open.restype = ctypes.c_void_p\n"
+            "g.g_module_open.argtypes = [ctypes.c_char_p, ctypes.c_int]\n"
+            "g.g_module_close.argtypes = [ctypes.c_void_p]\n"
+            "m = g.g_module_open(sys.argv[1].encode(), 0)\n"
+            "assert m, 'open failed'\n"
+            "g.g_module_close(m)\n"
+            "print(sys.argv[1] in open('/proc/self/maps').read())\n")
+        out = subprocess.run([sys.executable, "-c", code, so], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.strip(), "True", out.stderr)
 
     def test_loaded_by_xsettings(self):
         """Modul nacita xsettings Gtk/Modules (vychozi kanal i blok luxos-session)."""
