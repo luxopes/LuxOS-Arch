@@ -752,6 +752,8 @@ Username	Ім’я користувача
 Log In	Увійти
 Caps Lock is on	Увімкнено Caps Lock
 Incorrect password. Try again.	Неправильний пароль. Спробуйте ще раз.
+Incorrect password – Caps Lock is on	Неправильний пароль – увімкнено Caps Lock
+Keyboard layout: %s	Розкладка клавіатури: %s
 Could not start the session.	Не вдалося запустити сеанс.
 This action is not available right now.	Ця дія зараз недоступна.
 # LuxDrop
@@ -2705,7 +2707,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	Докладніше: запустіть команду знову з --verbose
 The list of apps is out of date. Install the updates first, then try again.	Список застосунків застарів. Спочатку встановіть оновлення, а потім спробуйте знову.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Дата й час комп'ютера неправильні, тому безпечне з'єднання неможливе. Перевірте налаштування часу.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Довша робота від батареї: повільніший процесор без турбо, трохи нижча яскравість, без збільшення в Dock, невикористовувані пристрої засинають, фонові завдання призупиняються.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Довша робота від батареї: повільніший процесор без турбо, трохи нижча яскравість, невикористовувані пристрої засинають, фонові завдання призупиняються.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	Призупинено на батареї – копіювання почнеться, коли комп’ютер заряджатиметься
 Paused by Battery Saver	Призупинено Економією заряду
@@ -4984,3 +4986,35 @@ Removed the kernel of older snapshots: %s	Видалено ядро старіш
 Free space on the boot partition: %d MB	Вільне місце на завантажувальному розділі: %d МБ
 The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	Завантажувальний образ пошкоджено (%s), і його не вдалося зібрати знову. Поки не перезавантажуйте комп'ютер: звільніть місце на завантажувальному розділі й виконайте: sudo mkinitcpio -P
 The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	Розділ EFI менший за 1 ГБ: з меню завантаження можна буде запустити менше знімків системи.
+Nothing is changed until you choose an action and confirm it.	Нічого не зміниться, доки ви не виберете дію і не підтвердите її.
+Checking what will be kept and what will be lost...	Перевіряю, що залишиться, а що буде втрачено...
+Copying the apps from Flathub to the new system failed: %s	Не вдалося скопіювати застосунки з Flathub у нову систему: %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Залишиться: ваші файли в /home, облікові записи та паролі (%s), мова, клавіатура, часовий пояс, шифрування диска і налаштування завантажувача.
+Kept Wi-Fi and network connections: %s	Залишаться мережі Wi-Fi та з'єднання: %s
+Installed again from the LuxOS repositories: %d packages.	Буде перевстановлено з репозиторіїв LuxOS: %d пакетів.
+Kept apps from Flathub: %d.	Залишаться застосунки з Flathub: %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	БУДЕ ВТРАЧЕНО - застосунки не з репозиторіїв LuxOS (AUR, спільнота, встановлені вручну); потім встановіть їх знову:
+LOST - system settings you changed yourself (they return to the defaults):	БУДЕ ВТРАЧЕНО - системні налаштування, які ви змінили самі (повернуться до типових):
+LOST - programs installed outside the package manager:	БУДЕ ВТРАЧЕНО - програми, встановлені поза менеджером пакетів:
+Nothing else is lost.	Більше нічого не буде втрачено.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Усе залишиться в знімку «перед перевстановленням» - у LuxOS Recovery до нього можна повернутися.
+show what a reinstall keeps and what is lost, without changing anything (root)	показує, що перевстановлення збереже, а що буде втрачено, нічого не змінюючи (root)
+LuxOS (before update of %s)	LuxOS (перед оновленням %s)
+LuxOS (before rollback of %s)	LuxOS (перед поверненням %s)
+LuxOS (before reinstall of %s)	LuxOS (перед перевстановленням %s)
+LuxOS (snapshot of %s)	LuxOS (знімок %s)
+LuxOS (before system change of %s)	LuxOS (перед зміною системи %s)
+Scrolling	Прокручування
+Smooth scrolling with the mouse wheel	Плавне прокручування коліщатком миші
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	Сторінка плавно доїжджає до нового місця замість стрибка. Вимкнено, коли анімації вимкнені (економія батареї).
+Inertia on the touchpad	Інерція на тачпаді
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Після швидкого руху по тачпаду вміст ще трохи рухається й сповільнюється. Рух вказівника або клацання його зупиняє.
+Mouse and touchpad	Миша й тачпад
+Mouse and touchpad settings	Налаштування миші й тачпада
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Швидкість вказівника, напрямок прокручування, прокручування біля краю або двома пальцями, дотик як клацання.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	Зміни діють одразу, також у відкритих вікнах. Firefox і Пошта прокручують плавно самі.
+Installing %d packages	Встановлюю %d пакетів
+Removing an unfinished reinstall	Вилучаю незавершене перевстановлення
+Copying accounts and settings	Копіюю облікові записи та налаштування
+Creating the initramfs	Створюю initramfs
+Generating the language failed: %s	Не вдалося згенерувати мову: %s

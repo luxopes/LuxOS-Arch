@@ -29,9 +29,27 @@ CARRY = [
     "etc/lux/lux.conf", "etc/lux/conf.d", "etc/lux/mirrorlist", "etc/lux/hooks",
     "etc/luxos", "etc/sudoers.d/10-luxos", "etc/lightdm/lightdm.conf.d/60-autologin.conf",
     "etc/NetworkManager/system-connections", "var/lib/bluetooth",
+    # klicenka lux (mistni klic + duvera klicum repozitaru): bez ni novy system neaktualizoval ("unable
+    # to update database" - overeno ve VM); subuid/subgid = rozsahy ID lidskych uctu (kontejnery)
+    "etc/lux/keyring", "etc/subuid", "etc/subgid",
     "usr/local/sbin/luxos-esp-sync", "etc/initcpio/post/luxos-esp-sync",
 ]
 ACCOUNT_FILES = ("etc/passwd", "etc/group", "etc/shadow", "etc/gshadow")
+# Data aplikaci mimo /home, ktera se prenesou cela (kopie s reflink na stejnem btrfs = bez mista navic):
+# aplikace z Flathubu pro vsechny uzivatele (lux, Obchod: flatpak --system)
+CARRY_DATA = ["var/lib/flatpak"]
+# Soubory v /etc, ktere nepatri zadnemu baliku, ale vytvari je system sam (v seznamu ztrat nemaji co delat)
+GENERATED = ("etc/ssl/", "etc/ca-certificates/", "etc/pacman.d/gnupg/", "etc/lux/gnupg/", "etc/ld.so.cache",
+             "etc/.pwd.lock", "etc/.updated", "etc/lux/keyring/", "etc/systemd/user/", "etc/adjtime", "etc/passwd-", "etc/group-", "etc/shadow-",
+             "etc/gshadow-", "etc/subuid", "etc/subgid", "etc/subuid-", "etc/subgid-", "etc/resolv.conf",
+             "etc/systemd/system/", "etc/mtab", "etc/os-release", "etc/machine-info", "etc/udev/hwdb.bin",
+             "etc/xml/catalog", "etc/fonts/conf.d/", "etc/pki/", "etc/ssh/ssh_host_", "etc/lux/engine",
+             "etc/.luxos", "etc/mkinitcpio.d/", "etc/initcpio/", "etc/lightdm/lightdm.conf.d/",
+             "etc/plymouth/", "etc/gtk-", "etc/dconf/db/",
+             # upravuji instalacni skripty baliku LuxOS - nova instalace je nastavi stejne (overeno ve VM)
+             "etc/default/useradd", "etc/issue", "etc/nsswitch.conf", "etc/security/faillock.conf",
+             "etc/shells", "etc/skel/")
+PLAN_MAX = 30
 UID_MIN, UID_MAX = 1000, 60000
 ESSENTIAL = ("base", "lux-engine", "lux", "luxos-care")
 
@@ -88,6 +106,69 @@ def fat_only_dirty(output):
     return dirty
 
 
+_FAT_DIFF_LINE = re.compile(r"^[, ]*\d+:[0-9a-fA-F]{2}/[0-9a-fA-F]{2}(?:, \d+:[0-9a-fA-F]{2}/[0-9a-fA-F]{2})*,?$")
+
+
+def fat_backup_only(output):
+    """True, kdyz fsck.fat -n hlasi jen rozdil hlavniho a zalozniho boot sektoru (pripadne s priznakem
+    dirty) a nic jineho. fsck.fat -a takovy rozdil neopravi ("Not automatically fixing this")."""
+    found = False
+    for ln in output.splitlines():
+        ln = ln.strip()
+        if not ln:
+            continue
+        if ln.startswith("There are differences between boot sector and its backup"):
+            found = True
+            continue
+        if _FAT_DIFF_LINE.match(ln) or any(r.match(ln) for r in _FAT_HARMLESS):
+            continue
+        return False
+    return found
+
+
+def fat_copy_backup(dev):
+    """Hlavni boot sektor FAT32 do zalozniho (BPB_BkBootSec) - totez, co nabizi interaktivni fsck.fat
+    ("Copy original to backup"). Jen na odpojenem oddilu. -> True = zapsano."""
+    import struct
+    fd = os.open(dev, os.O_RDWR)
+    try:
+        boot = os.pread(fd, 512, 0)
+        if len(boot) != 512 or boot[510:512] != b"\x55\xaa":
+            return False
+        bps = struct.unpack_from("<H", boot, 11)[0]
+        fat16_size = struct.unpack_from("<H", boot, 22)[0]
+        bk = struct.unpack_from("<H", boot, 50)[0]
+        if fat16_size != 0 or bps not in (512, 1024, 2048, 4096) or not 1 <= bk <= 32:
+            return False                         # zalozni sektor ma jen FAT32
+        sector = os.pread(fd, bps, 0)
+        if os.pwrite(fd, sector, bk * bps) != bps:
+            return False
+        os.fsync(fd)
+        return True
+    finally:
+        os.close(fd)
+
+
+def repair_boot_partition(fstype, dev):
+    """Oprava odpojeneho EFI/boot oddilu a kontrola po ni. -> (ok, vystup). ok podle kontroly
+    PO oprave (fsck.fat -a vraci uspech i kdyz rozdil boot sektoru nechal byt)."""
+    rc, o = snap.sh(fsck_cmd(fstype, dev, True), timeout=3600)
+    log = o
+    rc2, o2 = snap.sh(fsck_cmd(fstype, dev, False), timeout=3600)
+    # fsck.fat -n vraci 0 i pri rozdilu boot sektoru a zalohy ("mostly harmless") - kontrola na
+    # pripojenem oddilu ho ale hlasi (overeno ve VM: oprava hlasila uspech a rozdil zustal)
+    if fstype == "vfat" and "differences between boot sector and its backup" in o2 and fat_backup_only(o2):
+        try:
+            copied = fat_copy_backup(dev)
+        except OSError as e:
+            copied = False
+            log += f"\ncopying the boot sector to its backup failed: {e}"
+        if copied:
+            log += "\nboot sector copied to its backup"
+            rc2, o2 = snap.sh(fsck_cmd(fstype, dev, False), timeout=3600)
+    return rc2 == 0, (log + "\n" + o2).strip()
+
+
 def disk_check(top, repair=False, out=print):
     """Kontrola (repair=False: nic se nezapisuje). -> [(krok, ok, vystup)]."""
     results = []
@@ -116,8 +197,10 @@ def disk_check(top, repair=False, out=print):
             results.append((f"fsck {mp}", False, o.strip()))
             continue
         try:
-            # fsck.fat -a: 0 = v poradku, 1 = opraveno; e2fsck -p: 0/1 = v poradku/opraveno
-            step(f"fsck {mp}", fsck_cmd(fstype, bdev, True), ok_codes=(0, 1))
+            # vysledek podle kontroly po oprave, ne podle navratoveho kodu opravy
+            out(f"fsck {mp}")
+            ok, o = repair_boot_partition(fstype, bdev)
+            results.append((f"fsck {mp}", ok, o[-4000:]))
         finally:
             snap.sh(["mount", mp], timeout=120)
     return results
@@ -216,7 +299,19 @@ def copy_path(src_root, dst_root, rel):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     st = os.lstat(src)
     if stat.S_ISDIR(st.st_mode):
-        shutil.copytree(src, dst, symlinks=True, dirs_exist_ok=True)
+        # sokety a jine specialni soubory (napr. gpg-agent S.*) copytree neumi - preskocit
+        def special(d, names):
+            out = []
+            for n in names:
+                try:
+                    m = os.lstat(os.path.join(d, n)).st_mode
+                except OSError:
+                    out.append(n)
+                    continue
+                if not (stat.S_ISDIR(m) or stat.S_ISREG(m) or stat.S_ISLNK(m)):
+                    out.append(n)
+            return out
+        shutil.copytree(src, dst, symlinks=True, dirs_exist_ok=True, ignore=special)
         shutil.copystat(src, dst)
     else:
         if os.path.lexists(dst) or os.path.islink(dst):
@@ -227,6 +322,120 @@ def copy_path(src_root, dst_root, rel):
     except OSError:
         pass
     return True
+
+
+def carry_data(old, new):
+    """Data aplikaci (CARRY_DATA): cp --reflink=auto (stejny btrfs: sdilene bloky, hned hotovo)."""
+    done = []
+    for rel in CARRY_DATA:
+        src = os.path.join(old, rel)
+        if not os.path.isdir(src) or os.path.islink(src):
+            continue
+        dst = os.path.join(new, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.isdir(dst):
+            shutil.rmtree(dst, ignore_errors=True)
+        rc, o = snap.sh(["cp", "-a", "--reflink=auto", src, dst], timeout=3600)
+        if rc != 0:
+            raise snap.SnapshotError("copy_failed", f"{rel}: {o.strip()[-300:]}")
+        done.append(rel)
+    return done
+
+
+def _carried(rel):
+    return any(rel == c or rel.startswith(c.rstrip("/") + "/") for c in CARRY + list(ACCOUNT_FILES))
+
+
+def changed_settings(old):
+    """Nastaveni systemu, ktera preinstalace vrati do vychoziho stavu (prenasi se jen CARRY):
+    upravene konfiguracni soubory baliku (backup, MODIFIED) a vlastni soubory v /etc mimo baliky.
+    -> serazeny seznam cest ("/etc/...")."""
+    db = os.path.join(old, "var/lib/lux")
+    out = set()
+    prefix = old.rstrip("/")
+
+    def rel_of(path):
+        # s --root vypisuje lux-engine cesty i s korenem (/run/.../@/etc/x)
+        path = path.strip()
+        if path.startswith(prefix + "/"):
+            path = path[len(prefix):]
+        return path.lstrip("/").rstrip("/")
+    rc, text = snap.sh([care.ENGINE, "--root", old, "--dbpath", db, "-Qii"], timeout=300)
+    if rc == 0:
+        for ln in text.splitlines():
+            # "Backup Files    : /etc/x [modified]" / "                  /etc/y [modified]"
+            m = re.match(r"^\s*(?:Backup Files\s*:\s*)?(/\S+) \[modified\]\s*$", ln) or \
+                re.match(r"^\s*MODIFIED\s+(/\S+)", ln)
+            if m:
+                rel = rel_of(m.group(1))
+                if rel.startswith("etc/") and not _carried(rel) and not rel.startswith(GENERATED):
+                    out.add("/" + rel)
+    rc2, files = snap.sh([care.ENGINE, "--root", old, "--dbpath", db, "-Qlq"], timeout=300)
+    if rc2 == 0:
+        owned = {rel_of(f) for f in files.splitlines() if f.strip()}
+        base = os.path.join(old, "etc")
+        for d, dirs, names in os.walk(base):
+            dirs.sort()
+            for n in sorted(names):
+                rel = os.path.relpath(os.path.join(d, n), old)
+                if rel in owned or _carried(rel) or rel.startswith(GENERATED) \
+                        or rel.endswith((".luxnew", ".luxsave", ".pacnew", ".pacsave", "~")):
+                    continue
+                out.add("/" + rel)
+    return sorted(out)
+
+
+def extra_places(old):
+    """Vlastni programy mimo baliky, ktere preinstalace neprenese: /opt, /usr/local (krome LuxOS)."""
+    out = []
+    for rel in ("opt", "usr/local/bin", "usr/local/sbin", "usr/local/lib", "usr/local/share"):
+        try:
+            names = sorted(os.listdir(os.path.join(old, rel)))
+        except OSError:
+            continue
+        for n in names:
+            r = f"{rel}/{n}"
+            p = os.path.join(old, r)
+            # odkazy (napr. /usr/local/bin/mousepad -> luxos-text) a prazdne slozky (/opt/lux) vytvari
+            # LuxOS sam a nova instalace je vytvori znovu
+            if _carried(r) or n == "man" or os.path.islink(p) or (os.path.isdir(p) and not os.listdir(p)):
+                continue
+            out.append("/" + r)
+    return out
+
+
+def reinstall_plan(top):
+    """Co preinstalace prenese a co ne (zobrazi se pred potvrzenim). -> dict."""
+    snaps = snap.list_snapshots(top)
+    system = snap.system_subvol(top, snaps)
+    old = os.path.join(top, system)
+    if not snap.BTRFS.is_subvolume(old):
+        raise snap.SnapshotError("no_subvolume", system)
+    native, foreign = explicit_packages(old)
+    if not native:
+        raise snap.SnapshotError("no_packages")
+    flatpaks = []
+    try:
+        flatpaks = sorted(os.listdir(os.path.join(old, "var/lib/flatpak/app")))
+    except OSError:
+        pass
+    users = human_users(_read(os.path.join(old, "etc/passwd")))
+    wifi = []
+    try:
+        wifi = sorted(n.rsplit(".nmconnection", 1)[0] for n in os.listdir(
+            os.path.join(old, "etc/NetworkManager/system-connections")) if n.endswith(".nmconnection"))
+    except OSError:
+        pass
+    return {"system": system, "packages": len(native), "foreign": foreign, "flatpaks": flatpaks,
+            "settings": changed_settings(old), "extra": extra_places(old), "users": users, "wifi": wifi}
+
+
+def _read(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except OSError:
+        return ""
 
 
 def carry_config(old, new):
@@ -257,7 +466,9 @@ def carry_services(old, new):
             p = os.path.join(d, f)
             if not os.path.islink(p):
                 continue
-            if not (rel_dir.endswith((".wants", ".requires")) or (rel_dir == "." and f == "default.target")):
+            # *.wants/*.requires, vychozi cil a aliasy (display-manager.service -> lightdm.service,
+            # dbus-org.*.service) - bez aliasu display-manager po preinstalaci nenabehlo prihlaseni (VM)
+            if not (rel_dir.endswith((".wants", ".requires")) or rel_dir == "."):
                 continue
             target = os.readlink(p)
             unit = os.path.basename(target)
@@ -298,7 +509,7 @@ def reinstall(top, out=print, now=None, lay=None):
     if files and not old_kernel:
         raise snap.SnapshotError("kernel_not_saved")
     if os.path.lexists(new):
-        out("removing an unfinished reinstall")
+        out("Removing an unfinished reinstall")
         snap.BTRFS.delete(new)
     mounts = Mounts()
     swapped = False
@@ -313,17 +524,33 @@ def reinstall(top, out=print, now=None, lay=None):
         for mp in ("/boot", "/efi", "/var/cache", "/var/log"):
             if snap.is_mountpoint(mp):
                 mounts.mount(["mount", "--bind", P(mp)], os.path.join(new, mp.lstrip("/")))
-        out("installing %d packages" % len(native))
+        out("Installing %d packages", len(native))
+        # --disable-sandbox: stahovani pod uzivatelem alpm (lux.conf [downloads] user) by do noveho
+        # systemu pod /run/luxos-snapshots (0700) nezapsalo - ve VM "luxos.db.part: Permission denied".
+        # Baliky dal overuje podpis.
         rc, o = snap.sh([care.ENGINE, "--root", new, "--dbpath", os.path.join(new, "var/lib/lux"),
-                         "--cachedir", os.path.join(new, "var/cache/lux/pkg"), "--noconfirm", "--needed",
-                         "-Sy", "--"] + native, timeout=6 * 3600)
+                         "--cachedir", os.path.join(new, "var/cache/lux/pkg"), "--disable-sandbox",
+                         # /boot (/efi) je pripojeny EFI oddil puvodniho systemu: soubory baliku na nem
+                         # (amd-ucode.img, intel-ucode.img) nova databaze nezna - ve VM "conflicting files";
+                         # s --root plati jen vzor bez uvodniho / (overeno ve VM, "/boot/*" nezabral)
+                         "--overwrite", "boot/*", "--overwrite", "efi/*",
+                         "--noconfirm", "--needed", "-Sy", "--"] + native, timeout=6 * 3600)
         if rc != 0:
             raise snap.SnapshotError("install_failed", o.strip()[-1500:])
-        out("copying accounts and settings")
+        out("Copying accounts and settings")
         carry_config(old, new)
         carry_services(old, new)
+        carry_data(old, new)
+        # prvni start noveho systemu se overi (nabidka zavadece pri dalsim startu, kdyz selze)
+        care.atomic_write(os.path.join(new, care.VERIFY_BOOT.lstrip("/")), f"{care.now()}\n")
         rc, o = snap.sh(["chroot", new, "systemctl", "set-default", "graphical.target"], timeout=120)
-        out("creating the initramfs")
+        # jazyk: prenesene /etc/locale.gen se musi i vygenerovat (jinak po preinstalaci "Cannot set
+        # LC_CTYPE" a aplikace anglicky - overeno ve VM); dela to i instalator (setup-chroot.sh)
+        if os.path.exists(os.path.join(new, "usr/bin/locale-gen")):
+            rc, o = snap.sh(["chroot", new, "locale-gen"], timeout=600)
+            if rc != 0:
+                out("Generating the language failed: %s", o.strip()[-300:])
+        out("Creating the initramfs")
         rc, o = snap.sh(["chroot", new, "mkinitcpio", "-P"], timeout=1800)
         if rc != 0:
             raise snap.SnapshotError("initramfs_failed", o.strip()[-1500:])

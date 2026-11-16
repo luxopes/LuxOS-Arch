@@ -752,6 +752,8 @@ Username	Felhasználónév
 Log In	Bejelentkezés
 Caps Lock is on	A Caps Lock be van kapcsolva
 Incorrect password. Try again.	Hibás jelszó. Próbáld újra.
+Incorrect password – Caps Lock is on	Hibás jelszó – a Caps Lock be van kapcsolva
+Keyboard layout: %s	Billentyűzetkiosztás: %s
 Could not start the session.	Nem sikerült elindítani a munkamenetet.
 This action is not available right now.	Ez a művelet most nem érhető el.
 # LuxDrop
@@ -2704,7 +2706,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	További részletek: futtassa újra a parancsot a --verbose kapcsolóval
 The list of apps is out of date. Install the updates first, then try again.	Az alkalmazáslista elavult. Előbb telepítse a frissítéseket, majd próbálja újra.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	A számítógép dátuma és ideje hibás, ezért nem lehetséges biztonságos kapcsolat. Ellenőrizze az időbeállításokat.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Hosszabb akkumulátor-üzemidő: lassabb processzor turbó nélkül, kissé kisebb fényerő, nincs nagyítás a Dockban, a nem használt eszközök alvó állapotba kerülnek, a háttérfeladatok szünetelnek.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Hosszabb akkumulátor-üzemidő: lassabb processzor turbó nélkül, kissé kisebb fényerő, a nem használt eszközök alvó állapotba kerülnek, a háttérfeladatok szünetelnek.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	Akkumulátoros üzemben szünetel – töltés közben ment
 Paused by Battery Saver	Az Akkukímélő miatt szünetel
@@ -4983,3 +4985,35 @@ Removed the kernel of older snapshots: %s	Régebbi pillanatképek kernele eltáv
 Free space on the boot partition: %d MB	Szabad hely a rendszerindító partíción: %d MB
 The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	A rendszerindító kép sérült (%s), és nem sikerült újra elkészíteni. Még ne indítsa újra a számítógépet: szabadítson fel helyet a rendszerindító partíción, majd futtassa: sudo mkinitcpio -P
 The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	Az EFI partíció kisebb 1 GB-nál: a rendszerbetöltő menüből kevesebb rendszer-pillanatkép indítható.
+Nothing is changed until you choose an action and confirm it.	Semmi sem változik, amíg ki nem választ és meg nem erősít egy műveletet.
+Checking what will be kept and what will be lost...	Annak ellenőrzése, mi marad meg és mi vész el...
+Copying the apps from Flathub to the new system failed: %s	A Flathub-alkalmazások átmásolása az új rendszerbe nem sikerült: %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Megmarad: a fájljai a /home mappában, a felhasználói fiókok és jelszavak (%s), a nyelv, a billentyűzet, az időzóna, a lemeztitkosítás és a rendszerbetöltő beállításai.
+Kept Wi-Fi and network connections: %s	Megmaradnak a Wi-Fi-hálózatok és kapcsolatok: %s
+Installed again from the LuxOS repositories: %d packages.	Újratelepítés a LuxOS tárolóiból: %d csomag.
+Kept apps from Flathub: %d.	Megmaradnak a Flathub-alkalmazások: %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	ELVÉSZ - nem a LuxOS tárolóiból származó alkalmazások (AUR, közösségi, kézzel telepített); utána telepítse őket újra:
+LOST - system settings you changed yourself (they return to the defaults):	ELVÉSZ - az Ön által módosított rendszerbeállítások (visszaállnak az alapértékre):
+LOST - programs installed outside the package manager:	ELVÉSZ - a csomagkezelőn kívül telepített programok:
+Nothing else is lost.	Más nem vész el.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Minden megmarad az „újratelepítés előtt” pillanatképben - a LuxOS Recoveryben visszatérhet hozzá.
+show what a reinstall keeps and what is lost, without changing anything (root)	megmutatja, mit tart meg az újratelepítés és mi vész el, semmit sem módosít (root)
+LuxOS (before update of %s)	LuxOS (frissítés előtt, %s)
+LuxOS (before rollback of %s)	LuxOS (visszaállítás előtt, %s)
+LuxOS (before reinstall of %s)	LuxOS (újratelepítés előtt, %s)
+LuxOS (snapshot of %s)	LuxOS (pillanatkép, %s)
+LuxOS (before system change of %s)	LuxOS (rendszermódosítás előtt, %s)
+Scrolling	Görgetés
+Smooth scrolling with the mouse wheel	Sima görgetés az egérgörgővel
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	Az oldal ugrás helyett simán siklik az új helyre. Kikapcsolt animációk esetén (energiatakarékos mód) nem működik.
+Inertia on the touchpad	Tehetetlenség az érintőpadon
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Egy gyors húzás után a tartalom még mozog és lassul. A mutató mozgatása vagy egy kattintás megállítja.
+Mouse and touchpad	Egér és érintőpad
+Mouse and touchpad settings	Egér és érintőpad beállításai
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Mutatósebesség, görgetési irány, görgetés a szélén vagy két ujjal, koppintás kattintásként.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	A változások azonnal érvényesek, a nyitott ablakokban is. A Firefox és a Levelezés maguktól simán görgetnek.
+Installing %d packages	%d csomag telepítése
+Removing an unfinished reinstall	Befejezetlen újratelepítés eltávolítása
+Copying accounts and settings	Fiókok és beállítások másolása
+Creating the initramfs	Az initramfs létrehozása
+Generating the language failed: %s	A nyelv előállítása nem sikerült: %s

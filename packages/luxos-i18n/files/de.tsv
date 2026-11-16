@@ -752,6 +752,8 @@ Username	Benutzername
 Log In	Anmelden
 Caps Lock is on	Feststelltaste ist aktiviert
 Incorrect password. Try again.	Falsches Passwort. Versuchen Sie es erneut.
+Incorrect password – Caps Lock is on	Falsches Passwort – Feststelltaste ist aktiviert
+Keyboard layout: %s	Tastaturbelegung: %s
 Could not start the session.	Die Sitzung konnte nicht gestartet werden.
 This action is not available right now.	Diese Aktion ist gerade nicht verfügbar.
 # LuxDrop
@@ -2704,7 +2706,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	Weitere Details: Befehl erneut mit --verbose ausführen
 The list of apps is out of date. Install the updates first, then try again.	Die App-Liste ist veraltet. Installieren Sie zuerst die Updates und versuchen Sie es dann erneut.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Datum und Uhrzeit des Computers sind falsch, daher ist keine sichere Verbindung möglich. Prüfen Sie die Zeiteinstellungen.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Längere Akkulaufzeit: langsamerer Prozessor ohne Turbo, etwas geringere Helligkeit, keine Dock-Vergrößerung, ungenutzte Geräte ruhen und Hintergrundaufgaben pausieren.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Längere Akkulaufzeit: langsamerer Prozessor ohne Turbo, etwas geringere Helligkeit, ungenutzte Geräte ruhen und Hintergrundaufgaben pausieren.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	Im Akkubetrieb pausiert – sichert, wenn der Computer lädt
 Paused by Battery Saver	Durch Stromsparmodus pausiert
@@ -5021,3 +5023,35 @@ Weekends	Wochenenden
 What is playing, with Play/Pause and Next. Shown only while something plays.	Was gerade läuft, mit Wiedergabe/Pause und Weiter. Nur sichtbar, während etwas läuft.
 Widget	Widget
 World Clock	Weltuhr
+Nothing is changed until you choose an action and confirm it.	Nichts wird geändert, bis Sie eine Aktion wählen und bestätigen.
+Checking what will be kept and what will be lost...	Prüfe, was erhalten bleibt und was verloren geht...
+Copying the apps from Flathub to the new system failed: %s	Das Kopieren der Flathub-Apps in das neue System ist fehlgeschlagen: %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Erhalten bleiben: Ihre Dateien in /home, Benutzerkonten und Passwörter (%s), Sprache, Tastatur, Zeitzone, Festplattenverschlüsselung und die Bootloader-Einstellungen.
+Kept Wi-Fi and network connections: %s	Erhalten bleiben WLAN- und Netzwerkverbindungen: %s
+Installed again from the LuxOS repositories: %d packages.	Neu installiert aus den LuxOS-Paketquellen: %d Pakete.
+Kept apps from Flathub: %d.	Erhalten bleiben Apps von Flathub: %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	GEHT VERLOREN - Apps, die nicht aus den LuxOS-Paketquellen stammen (AUR, Community, von Hand installiert); installieren Sie sie danach neu:
+LOST - system settings you changed yourself (they return to the defaults):	GEHT VERLOREN - Systemeinstellungen, die Sie selbst geändert haben (sie werden auf die Standardwerte zurückgesetzt):
+LOST - programs installed outside the package manager:	GEHT VERLOREN - Programme, die außerhalb der Paketverwaltung installiert wurden:
+Nothing else is lost.	Sonst geht nichts verloren.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Alles bleibt im Snapshot „vor der Neuinstallation“ erhalten - in LuxOS Recovery können Sie dorthin zurückkehren.
+show what a reinstall keeps and what is lost, without changing anything (root)	zeigt, was eine Neuinstallation behält und was verloren geht, ohne etwas zu ändern (root)
+LuxOS (before update of %s)	LuxOS (vor dem Update vom %s)
+LuxOS (before rollback of %s)	LuxOS (vor der Wiederherstellung vom %s)
+LuxOS (before reinstall of %s)	LuxOS (vor der Neuinstallation vom %s)
+LuxOS (snapshot of %s)	LuxOS (Snapshot vom %s)
+LuxOS (before system change of %s)	LuxOS (vor der Systemänderung vom %s)
+Scrolling	Scrollen
+Smooth scrolling with the mouse wheel	Sanftes Scrollen mit dem Mausrad
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	Die Seite gleitet zur neuen Position, statt zu springen. Aus, solange Animationen aus sind (Akkusparmodus).
+Inertia on the touchpad	Trägheit auf dem Touchpad
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Nach einem schnellen Wisch auf dem Touchpad läuft der Inhalt weiter und wird langsamer. Zeigerbewegung oder Klick stoppt ihn.
+Mouse and touchpad	Maus und Touchpad
+Mouse and touchpad settings	Maus- und Touchpad-Einstellungen
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Zeigergeschwindigkeit, Scrollrichtung, Scrollen am Rand oder mit zwei Fingern, Tippen zum Klicken.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	Änderungen gelten sofort, auch in geöffneten Fenstern. Firefox und Mail scrollen selbst sanft.
+Installing %d packages	Installiere %d Pakete
+Removing an unfinished reinstall	Entferne eine unvollständige Neuinstallation
+Copying accounts and settings	Kopiere Konten und Einstellungen
+Creating the initramfs	Erstelle das Initramfs
+Generating the language failed: %s	Erzeugen der Sprache fehlgeschlagen: %s

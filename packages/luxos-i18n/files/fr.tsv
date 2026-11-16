@@ -752,6 +752,8 @@ Username	Nom d’utilisateur
 Log In	Ouvrir la session
 Caps Lock is on	Le verrouillage des majuscules est activé
 Incorrect password. Try again.	Mot de passe incorrect. Réessayez.
+Incorrect password – Caps Lock is on	Mot de passe incorrect – le verrouillage des majuscules est activé
+Keyboard layout: %s	Disposition du clavier : %s
 Could not start the session.	Impossible de démarrer la session.
 This action is not available right now.	Cette action n’est pas disponible pour le moment.
 # LuxDrop
@@ -2704,7 +2706,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	Plus de détails : relancez la commande avec --verbose
 The list of apps is out of date. Install the updates first, then try again.	La liste des applications est obsolète. Installez d'abord les mises à jour, puis réessayez.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	La date et l'heure de l'ordinateur sont incorrectes, une connexion sécurisée est donc impossible. Vérifiez les réglages de l'heure.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Autonomie prolongée : processeur plus lent sans turbo, luminosité légèrement réduite, pas d'agrandissement du Dock, les appareils inactifs se mettent en veille et les tâches de fond sont suspendues.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Autonomie prolongée : processeur plus lent sans turbo, luminosité légèrement réduite, les appareils inactifs se mettent en veille et les tâches de fond sont suspendues.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	En pause sur batterie – sauvegarde pendant la charge de l’ordinateur
 Paused by Battery Saver	En pause (économiseur de batterie)
@@ -4983,3 +4985,35 @@ Removed the kernel of older snapshots: %s	Noyau d'anciens instantanés supprimé
 Free space on the boot partition: %d MB	Espace libre sur la partition de démarrage : %d Mo
 The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	L'image de démarrage est endommagée (%s) et n'a pas pu être reconstruite. Ne redémarrez pas encore l'ordinateur : libérez de l'espace sur la partition de démarrage puis lancez : sudo mkinitcpio -P
 The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	La partition EFI fait moins de 1 Go : moins d'instantanés du système pourront être démarrés depuis le menu de démarrage.
+Nothing is changed until you choose an action and confirm it.	Rien n'est modifié tant que vous ne choisissez pas une action et ne la confirmez pas.
+Checking what will be kept and what will be lost...	Vérification de ce qui sera conservé et de ce qui sera perdu...
+Copying the apps from Flathub to the new system failed: %s	La copie des applications Flathub vers le nouveau système a échoué : %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Conservé : vos fichiers dans /home, les comptes utilisateur et mots de passe (%s), la langue, le clavier, le fuseau horaire, le chiffrement du disque et les réglages du chargeur d'amorçage.
+Kept Wi-Fi and network connections: %s	Réseaux Wi-Fi et connexions conservés : %s
+Installed again from the LuxOS repositories: %d packages.	Réinstallé depuis les dépôts LuxOS : %d paquets.
+Kept apps from Flathub: %d.	Applications Flathub conservées : %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	PERDU - applications qui ne viennent pas des dépôts LuxOS (AUR, communauté, installées à la main) ; réinstallez-les ensuite :
+LOST - system settings you changed yourself (they return to the defaults):	PERDU - réglages système que vous avez modifiés vous-même (ils reviennent aux valeurs par défaut) :
+LOST - programs installed outside the package manager:	PERDU - programmes installés en dehors du gestionnaire de paquets :
+Nothing else is lost.	Rien d'autre n'est perdu.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Tout reste dans l'instantané « avant réinstallation » - vous pouvez y revenir dans LuxOS Recovery.
+show what a reinstall keeps and what is lost, without changing anything (root)	affiche ce qu'une réinstallation conserve et ce qui est perdu, sans rien modifier (root)
+LuxOS (before update of %s)	LuxOS (avant la mise à jour du %s)
+LuxOS (before rollback of %s)	LuxOS (avant la restauration du %s)
+LuxOS (before reinstall of %s)	LuxOS (avant la réinstallation du %s)
+LuxOS (snapshot of %s)	LuxOS (instantané du %s)
+LuxOS (before system change of %s)	LuxOS (avant la modification du système du %s)
+Scrolling	Défilement
+Smooth scrolling with the mouse wheel	Défilement fluide à la molette
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	La page glisse vers sa nouvelle position au lieu de sauter. Désactivé quand les animations sont désactivées (économie de batterie).
+Inertia on the touchpad	Inertie sur le pavé tactile
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Après un glissement rapide sur le pavé tactile, le contenu continue puis ralentit. Bouger le pointeur ou cliquer l’arrête.
+Mouse and touchpad	Souris et pavé tactile
+Mouse and touchpad settings	Réglages de la souris et du pavé tactile
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Vitesse du pointeur, sens du défilement, défilement sur le bord ou à deux doigts, toucher pour cliquer.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	Les changements s’appliquent tout de suite, aussi dans les fenêtres ouvertes. Firefox et Mail défilent seuls en douceur.
+Installing %d packages	Installation de %d paquets
+Removing an unfinished reinstall	Suppression d'une réinstallation inachevée
+Copying accounts and settings	Copie des comptes et des réglages
+Creating the initramfs	Création de l'initramfs
+Generating the language failed: %s	La génération de la langue a échoué : %s

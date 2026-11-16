@@ -94,7 +94,10 @@ class Btrfs:
             raise SnapshotError("subvolume_failed", out.strip()[-500:])
 
     def delete(self, path):
-        rc, out = sh(["btrfs", "subvolume", "delete", path])
+        # -R: system odlozeny navratem/preinstalaci (puvodni @) obsahuje vnorene subvolume systemd
+        # (var/lib/machines, var/lib/portables) - bez -R "Directory not empty" a snimky se nikdy
+        # nemazaly (ve VM 9 snimku misto 5)
+        rc, out = sh(["btrfs", "subvolume", "delete", "-R", path])
         if rc != 0:
             raise SnapshotError("delete_failed", out.strip()[-500:])
 
@@ -328,22 +331,25 @@ def new_name(top, now=None):
     return name
 
 
-def label(meta):
-    """Nazev v nabidce zavadece (zavadec neumi preklady - anglicky)."""
+LABEL_FMT = {
+    "before-rollback": "LuxOS (before rollback of %s)",
+    "before-reinstall": "LuxOS (before reinstall of %s)",
+    "manual": "LuxOS (snapshot of %s)",
+    "system": "LuxOS (before system change of %s)",
+    "update": "LuxOS (before update of %s)",
+}
+
+
+def label(meta, tr=None, seconds=False):
+    """Nazev v nabidce zavadece (zavadec neumi preklady - anglicky); tr = preklad (luxos_i18n._)
+    pro LuxOS Recovery a prikazovou radku; seconds = cas i se sekundami (dva snimky v jedne minute)."""
     try:
-        t = datetime.datetime.strptime(meta["name"], NAME_FMT).strftime("%Y-%m-%d %H:%M")
+        t = datetime.datetime.strptime(meta["name"], NAME_FMT).strftime(
+            "%Y-%m-%d %H:%M:%S" if seconds else "%Y-%m-%d %H:%M")
     except ValueError:
         t = meta["name"]
-    kind = meta.get("kind")
-    if kind == "before-rollback":
-        return f"LuxOS (before rollback of {t})"
-    if kind == "before-reinstall":
-        return f"LuxOS (before reinstall of {t})"
-    if kind == "manual":
-        return f"LuxOS (snapshot of {t})"
-    if kind == "system":
-        return f"LuxOS (before system change of {t})"
-    return f"LuxOS (before update of {t})"
+    fmt = LABEL_FMT.get(meta.get("kind"), LABEL_FMT["update"])
+    return (tr(fmt) if tr else fmt) % t
 
 
 # ---- uchovavani ----------------------------------------------------------------------------
@@ -831,7 +837,9 @@ def snapshot_params(name):
 
 
 def recovery_params():
-    return [f"systemd.unit={RECOVERY_TARGET}", "plymouth.enable=0"]
+    # vconsole.font: pismo s ě/ř/ů pro konzoli obnovy. setfont v nabidce nestaci - systemd-vconsole-setup
+    # (udev po prevzeti konzole grafikou) ho ve VM prepsal vychozim pismem 0,1 s po startu nabidky
+    return [f"systemd.unit={RECOVERY_TARGET}", "plymouth.enable=0", "vconsole.font=eurlatgr"]
 
 
 def bootable(lay, top, meta):
@@ -961,14 +969,22 @@ def grub_entry(title, ident, uuid, linux, initrd, opts):
 def grub_cfg(lay, top, snaps, system, kernel):
     store = kernel_store(lay, top)
     base = grub_options()
-    parts = ["# LuxOS snapshots and recovery - managed automatically by luxos-care (do not edit)\n"]
+    parts = ["# LuxOS snapshots and recovery - managed automatically by luxos-care (do not edit)\n",
+             # predchozi start po zmene systemu selhal (luxos_menu v grubenv, luxos-care): nabidka 10 s
+             f'if [ "${{{care.GRUB_MENU_VAR}}}" = "1" ]; then\n'
+             f"\tset timeout_style=menu\n\tset timeout={care.RESCUE_MENU_SECONDS}\nfi\n"]
     uuid = fs_uuid(store["grub"]["path"]) if store else ""
     if store and uuid:
+        # GRUB stejne nazvy nerozlisi (systemd-boot pripise version) - pri shode cas i se sekundami
+        counts = {}
+        for s in snaps:
+            counts[label(s)] = counts.get(label(s), 0) + 1
         for s in reversed(snaps):
             if not bootable(lay, top, s):
                 continue
             k = f"{store['loader']}/{s['kset']}"
-            parts.append(grub_entry(label(s), f"luxos-snapshot-{s['name']}", uuid, f"{k}/vmlinuz",
+            title = label(s, seconds=counts[label(s)] > 1)
+            parts.append(grub_entry(title, f"luxos-snapshot-{s['name']}", uuid, f"{k}/vmlinuz",
                                     f"{k}/initramfs.img",
                                     entry_options(base, f"{SNAP_SUBVOL}/{s['name']}", snapshot_params(s["name"]))))
     rs = recovery_snapshot(lay, top, snaps) if store and uuid else None
@@ -1035,6 +1051,10 @@ def sync_boot(top, lay=None, snaps=None):
     if lay["kind"] == "sdboot" and lay.get("main"):
         files = sdboot_entries(lay, top, snaps, system)
         write_sdboot(lay, files)
+        try:
+            care.hide_auto_entries(lay)
+        except OSError as e:
+            care.log(f"loader.conf: {e}")
         return sorted(files)
     if lay["kind"] == "grub":
         write_grub(grub_cfg(lay, top, snaps, system, lay["kernel"]))
@@ -1248,9 +1268,12 @@ def rollback(top, name, now=None, lay=None, kind="before-rollback", build=None):
     write_meta(top, {"name": replaced, "time": care.now(), "kind": kind, "source": system, "kver": cur_ver,
                      "kset": cur_kid, "overlay": cur_overlay, "recovery": os.path.exists(P(RECOVERY_BIN)),
                      "packages": [], "count": 0, "version": os_version()})
-    flag = {"time": care.now(), "from": replaced, "to": name, "label": label(meta), "kind": kind}
+    flag = {"time": care.now(), "from": replaced, "to": name, "label": label(meta), "kind": kind,
+            "to_kind": meta.get("kind")}
     try:
         care.atomic_write(os.path.join(sys_path, AFTER_ROLLBACK.lstrip("/")), json.dumps(flag) + "\n")
+        # prvni start obnoveneho systemu se overi: kdyz selze, dalsi start ukaze nabidku zavadece
+        care.atomic_write(os.path.join(sys_path, care.VERIFY_BOOT.lstrip("/")), f"{care.now()}\n")
         # Stejna aktualizace by se hned nainstalovala znovu: automaticke aktualizace pockaji
         st_path = os.path.join(sys_path, care.STATE.lstrip("/"))
         try:
@@ -1267,7 +1290,7 @@ def rollback(top, name, now=None, lay=None, kind="before-rollback", build=None):
     gc_kernels(lay, top, snaps)
     sync_boot(top, lay, snaps)
     care.history("rollback", ok=True, to=name, replaced=replaced, target_kind=kind)
-    return {"target": name, "replaced": replaced, "label": label(meta)}
+    return {"target": name, "replaced": replaced, "label": label(meta), "kind": meta.get("kind")}
 
 
 def after_rollback():
@@ -1289,7 +1312,15 @@ def after_rollback():
     if os.path.exists("/usr/local/sbin/luxos-esp-sync") and not care.ROOT:
         sh(["/usr/local/sbin/luxos-esp-sync"], timeout=300)
     care.history("rollback_done", ok=True, **{("target_kind" if k == "kind" else k): flag.get(k) for k in ("from", "to", "kind")})
-    care.add_event("rolled_back", label=flag.get("label", ""), kind=flag.get("kind", "before-rollback"))
+    # Upozorneni v jazyce systemu (sluzba dostane LANG z /etc/locale.conf); zavadec zustava anglicky
+    lab = flag.get("label", "")
+    if NAME_RE.match(flag.get("to") or "") and flag.get("to_kind"):
+        try:
+            from luxos_i18n import _ as tr
+        except ImportError:
+            tr = None
+        lab = label({"name": flag["to"], "kind": flag["to_kind"]}, tr)
+    care.add_event("rolled_back", label=lab, target_kind=flag.get("kind", "before-rollback"))
     return 0
 
 

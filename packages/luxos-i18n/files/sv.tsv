@@ -752,6 +752,8 @@ Username	Användarnamn
 Log In	Logga in
 Caps Lock is on	Caps Lock är på
 Incorrect password. Try again.	Fel lösenord. Försök igen.
+Incorrect password – Caps Lock is on	Fel lösenord – Caps Lock är på
+Keyboard layout: %s	Tangentbordslayout: %s
 Could not start the session.	Det gick inte att starta sessionen.
 This action is not available right now.	Den här åtgärden är inte tillgänglig just nu.
 # LuxDrop
@@ -2704,7 +2706,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	Mer information: kör kommandot igen med --verbose
 The list of apps is out of date. Install the updates first, then try again.	Applistan är inaktuell. Installera uppdateringarna först och försök sedan igen.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	Datorns datum och tid är fel, så en säker anslutning är inte möjlig. Kontrollera tidsinställningarna.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Längre batteritid: långsammare processor utan turbo, något lägre ljusstyrka, ingen förstoring i Dock, oanvända enheter går i viloläge och bakgrundsuppgifter pausas.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Längre batteritid: långsammare processor utan turbo, något lägre ljusstyrka, oanvända enheter går i viloläge och bakgrundsuppgifter pausas.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	Pausad på batteri – säkerhetskopierar när datorn laddas
 Paused by Battery Saver	Pausad av Batterisparläge
@@ -4983,3 +4985,35 @@ Removed the kernel of older snapshots: %s	Kärnan för äldre ögonblicksbilder 
 Free space on the boot partition: %d MB	Ledigt utrymme på startpartitionen: %d MB
 The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	Startavbilden är skadad (%s) och kunde inte skapas på nytt. Starta inte om datorn än: frigör utrymme på startpartitionen och kör: sudo mkinitcpio -P
 The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	EFI-partitionen är mindre än 1 GB: färre ögonblicksbilder av systemet kan startas från startmenyn.
+Nothing is changed until you choose an action and confirm it.	Ingenting ändras förrän du väljer en åtgärd och bekräftar den.
+Checking what will be kept and what will be lost...	Kontrollerar vad som behålls och vad som går förlorat...
+Copying the apps from Flathub to the new system failed: %s	Det gick inte att kopiera apparna från Flathub till det nya systemet: %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Behålls: dina filer i /home, användarkonton och lösenord (%s), språk, tangentbord, tidszon, diskkryptering och starthanterarens inställningar.
+Kept Wi-Fi and network connections: %s	Wi-Fi-nätverk och anslutningar som behålls: %s
+Installed again from the LuxOS repositories: %d packages.	Installeras om från LuxOS-förråden: %d paket.
+Kept apps from Flathub: %d.	Appar från Flathub som behålls: %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	GÅR FÖRLORAT - appar som inte kommer från LuxOS-förråden (AUR, community, installerade för hand); installera dem igen efteråt:
+LOST - system settings you changed yourself (they return to the defaults):	GÅR FÖRLORAT - systeminställningar som du själv har ändrat (de återgår till standard):
+LOST - programs installed outside the package manager:	GÅR FÖRLORAT - program som installerats utanför pakethanteraren:
+Nothing else is lost.	Inget annat går förlorat.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Allt finns kvar i ögonblicksbilden ”före ominstallation” - du kan gå tillbaka till den i LuxOS Recovery.
+show what a reinstall keeps and what is lost, without changing anything (root)	visar vad en ominstallation behåller och vad som går förlorat, utan att ändra något (root)
+LuxOS (before update of %s)	LuxOS (före uppdatering %s)
+LuxOS (before rollback of %s)	LuxOS (före återställning %s)
+LuxOS (before reinstall of %s)	LuxOS (före ominstallation %s)
+LuxOS (snapshot of %s)	LuxOS (ögonblicksbild %s)
+LuxOS (before system change of %s)	LuxOS (före systemändring %s)
+Scrolling	Rullning
+Smooth scrolling with the mouse wheel	Mjuk rullning med mushjulet
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	Sidan glider till den nya platsen i stället för att hoppa. Av när animationer är avstängda (batterisparläge).
+Inertia on the touchpad	Tröghet på styrplattan
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Efter ett snabbt svep på styrplattan fortsätter innehållet att röra sig och saktar in. Att flytta pekaren eller klicka stoppar det.
+Mouse and touchpad	Mus och styrplatta
+Mouse and touchpad settings	Inställningar för mus och styrplatta
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Pekarhastighet, rullningsriktning, rullning vid kanten eller med två fingrar, tryck för att klicka.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	Ändringar gäller direkt, även i öppna fönster. Firefox och E-post rullar mjukt av sig själva.
+Installing %d packages	Installerar %d paket
+Removing an unfinished reinstall	Tar bort en ofullständig ominstallation
+Copying accounts and settings	Kopierar konton och inställningar
+Creating the initramfs	Skapar initramfs
+Generating the language failed: %s	Det gick inte att generera språket: %s

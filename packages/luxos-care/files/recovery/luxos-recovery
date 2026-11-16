@@ -15,6 +15,8 @@
 set -u
 
 CARE=${LUXOS_CARE:-/usr/bin/luxos-care}
+# zaznamy historie LuxOS Care (JSON) nepatri na obrazovku obnovy - zustanou v history.jsonl
+export LUXOS_CARE_QUIET=1
 LUX_SYSTEM=${LUXOS_LUX_SYSTEM:-/usr/lib/lux/lux_system.py}
 ROOT=${LUXOS_RECOVERY_ROOT-}
 
@@ -23,12 +25,34 @@ if [[ -z ${LANG-} || $LANG == C* ]] && [[ -r $ROOT/etc/locale.conf ]]; then
     LANG=$(sed -n 's/^LANG=//p' "$ROOT/etc/locale.conf" | tr -d '"' | head -1)
 fi
 export LANG=${LANG:-C.UTF-8}
-if [[ -z ${LUXOS_RECOVERY_PLAIN-} && -t 0 ]] && command -v setfont >/dev/null; then
-    case ${LANG%%_*} in
-        uk) export LANG=C.UTF-8 ;;          # cyrilice v konzoli neni - anglicky
-        *) setfont eurlatgr 2>/dev/null || true ;;
-    esac
-fi
+[[ ${LANG%%_*} == uk ]] && export LANG=C.UTF-8      # cyrilice v konzoli neni - anglicky
+# Pismo s diakritikou (eurlatgr, i vconsole.font= v polozce obnovy) pred kazdym vykreslenim nabidky.
+console_font() {
+    [[ -z ${LUXOS_RECOVERY_PLAIN-} && -t 0 ]] || return 0
+    if [[ -z ${FONT_DONE-} ]]; then
+        # Poprve: pockat, az konzoli prevezme fbcon (odlozene prevzeti - ve VM az 0,6 s po startu obnovy)
+        # a dobehne systemd-vconsole-setup, ktery pri tom pismo nastavi znovu. Jinak se prvni radky
+        # vypsaly vychozim pismem bez ě/ř a "í" se po zmene pisma rozbilo (overeno ve VM).
+        local i v st
+        for ((i = 0; i < 30; i++)); do
+            printf '\r'
+            for v in /sys/class/vtconsole/vtcon*; do
+                [[ $(cat "$v/name" 2>/dev/null) == *"frame buffer"* && $(cat "$v/bind" 2>/dev/null) == 1 ]] && break 2
+            done
+            [[ -e /sys/class/graphics/fb0 ]] || break           # bez framebufferu neni na co cekat
+            sleep 0.1
+        done
+        command -v udevadm >/dev/null && udevadm settle --timeout=5 2>/dev/null
+        for ((i = 0; i < 50; i++)); do
+            st=$(systemctl is-active systemd-vconsole-setup.service 2>/dev/null)
+            [[ $st == activating ]] || systemctl list-jobs --no-legend 2>/dev/null | grep -q systemd-vconsole-setup || break
+            sleep 0.1
+        done
+        FONT_DONE=1
+    fi
+    command -v setfont >/dev/null && setfont eurlatgr 2>/dev/null
+    clear
+}
 [[ -r /usr/lib/luxos/i18n.sh ]] && . /usr/lib/luxos/i18n.sh
 declare -F T >/dev/null || T() { local f=$1; shift; printf -- "$f" "$@"; }
 
@@ -55,8 +79,22 @@ choose() {
     for i in "${!items[@]}"; do printf '  %d) %s\n' $((i + 1)) "${items[i]}" >&2; done
     printf '> ' >&2
     read -r a || exit 0
+    a=$(digits "$a")
     [[ $a =~ ^[0-9]+$ ]] && ((a >= 1 && a <= ${#items[@]})) && echo "$a"
     return 0
+}
+
+# Ceska a slovenska klavesnice: horni rada bez Shiftu pise +ěščřžýáíé (sk +ľščťžýáíé) misto cislic
+digits() {
+    local a=$1 out="" c i
+    for ((i = 0; i < ${#a}; i++)); do
+        c=${a:i:1}
+        case $c in
+            +) c=1 ;; ě|ľ) c=2 ;; š) c=3 ;; č) c=4 ;; ř|ť) c=5 ;; ž) c=6 ;; ý) c=7 ;; á) c=8 ;; í) c=9 ;; é) c=0 ;;
+        esac
+        out+=$c
+    done
+    printf '%s' "$out"
 }
 
 confirm() {  # confirm "otazka" -> 0 = ano (vychozi ne)
@@ -98,9 +136,13 @@ rollback() {
     local -a names=() labels=()
     while IFS=$'\t' read -r n l; do
         [[ -n $n ]] && names+=("$n") && labels+=("$l")
+    # Popisek + baliky transakce (dva snimky ve stejne minute by jinak vypadaly stejne)
     done < <(python3 -c 'import json,sys
 for s in reversed(json.load(sys.stdin)):
-    print(s["name"] + "\t" + s["label"] + ("  *" if s.get("booted") else ""))' <<<"$json")
+    p = s.get("packages") or []
+    n = max(int(s.get("count") or 0), len(p))
+    extra = (" - " + ", ".join(p[:3]) + (" +%d" % (n - 3) if n > 3 else "")) if p else ""
+    print(s["name"] + "\t" + (s.get("label_local") or s["label"]) + extra)' <<<"$json")
     if ((${#names[@]} == 0)); then
         echo "$(T "No snapshots yet. One is taken before every update.")"; pause; return
     fi
@@ -125,12 +167,20 @@ reinstall() {
     echo "$(T "System settings you changed yourself are reset. The current system is kept as a snapshot.")"
     echo "$(T "Needs the internet and takes a while (like an update of the whole system).")"
     echo
+    # Presny seznam toho, co se ztrati (cizi aplikace jmenem, zmenena nastaveni) - pred potvrzenim
+    echo "$(T "Checking what will be kept and what will be lost...")"
+    echo
+    if ! "$CARE" reinstall --plan; then
+        echo "$(T "Cancelled.")"; pause; return
+    fi
+    echo
     local word
     word=$(T "REINSTALL")
     printf '%s ' "$(T "Type %s to continue:" "$word")" >&2
     local a
     read -r a || return
-    if [[ $a != "$word" && $a != REINSTALL ]]; then
+    # Velka/mala pismena a hacky se neporovnavaji: velke Ř se na ceske klavesnici pise jen s Caps Lock
+    if [[ $(plain_word "$a") != "$(plain_word "$word")" && $(plain_word "$a") != reinstall ]]; then
         echo "$(T "Cancelled.")"; pause; return
     fi
     if ! net_ok; then
@@ -140,6 +190,14 @@ reinstall() {
     fi
     "$CARE" reinstall --yes && echo && echo "$(T "Restart the computer to finish.")"
     pause
+}
+
+plain_word() {  # "PŘEINSTALOVAT" -> "preinstalovat"
+    local w
+    # napred bez hacku (iconv), pak mala pismena - ${,,} na Ř nefunguje bez vygenerovaneho locale
+    w=$(printf '%s' "$1" | LC_ALL=C.UTF-8 iconv -f UTF-8 -t ASCII//TRANSLIT 2>/dev/null) || w=$1
+    w=$(printf '%s' "$w" | tr 'A-Z' 'a-z')
+    printf '%s' "${w//[^a-z]/}"
 }
 
 net_ok() {
@@ -171,9 +229,17 @@ system_fix() {
 }
 
 main_menu() {
+    # Prvni vykresleni ve VM melo v prvnim radku s diakritikou jine pismo nez zbytek (konzole se
+    # dokonfiguruje az pri prvnim vypisu) - napred jednou "nanecisto", pak cista nabidka
+    if [[ -z ${LUXOS_RECOVERY_PLAIN-} && -t 0 ]]; then
+        console_font
+        echo "$(T "Nothing is changed until you choose an action and confirm it.")"
+        sleep 0.5
+    fi
     while true; do
-        ((GUM)) && clear
+        console_font
         title "LuxOS Recovery"
+        echo "$(T "Nothing is changed until you choose an action and confirm it.")"
         local n
         n=$(choose "$(T "What do you want to do?")" \
             "$(T "Check the disk")" \

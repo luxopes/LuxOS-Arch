@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -323,6 +324,8 @@ class SdBoot(Env):
         self.assertIn("title   LuxOS Recovery", r)
         self.assertIn("systemd.unit=luxos-recovery.target", r)
         self.assertIn("plymouth.enable=0", r)
+        self.assertIn("vconsole.font=eurlatgr", r)       # cesky text v konzoli obnovy (ě, ř, ů)
+        self.assertNotIn("vconsole.font", e)              # bezne polozky beze zmeny
         self.assertNotIn(" quiet", r)
         self.assertNotIn("splash", r)
         self.assertNotIn("vt.global_cursor_default", r)
@@ -570,6 +573,9 @@ class SdBoot(Env):
         with open(os.path.join(self.top, "@", snap.AFTER_ROLLBACK.lstrip("/"))) as f:
             flag = json.load(f)
         self.assertEqual(flag["to"], a["name"])
+        self.assertEqual(flag["to_kind"], a["kind"])
+        # prvni start obnoveneho systemu se overi (nabidka zavadece, kdyz selze)
+        self.assertTrue(os.path.exists(os.path.join(self.top, "@", care.VERIFY_BOOT.lstrip("/"))))
         with open(os.path.join(self.top, "@/var/lib/luxos-care/state.json")) as f:
             self.assertGreater(json.load(f)["next_attempt"], care.now() + 2 * 24 * 3600)
         self.assertIn(f"snapshot-luxos-{res['replaced']}.conf", self.entries())
@@ -686,11 +692,23 @@ class SdBoot(Env):
 
     def test_after_rollback(self):
         self.w(snap.AFTER_ROLLBACK, json.dumps({"from": "a", "to": "b", "label": "LuxOS (x)", "kind": "before-rollback"}))
-        with mock.patch.object(care, "add_event") as ev:
-            snap.after_rollback()
+        # skutecny add_event (drive mock skryl TypeError "multiple values for argument 'kind'" -
+        # sluzba po navratu ve VM selhala a upozorneni "LuxOS byl obnoven" se neukazalo)
+        self.assertEqual(snap.after_rollback(), 0)
         self.assertFalse(os.path.exists(self.root + snap.AFTER_ROLLBACK))
         self.assertIn(["mkinitcpio", "-P"], self.cmds)
-        ev.assert_called_once_with("rolled_back", label="LuxOS (x)", kind="before-rollback")
+        ev = json.loads(self.r(care.EVENTS))["events"][-1]
+        self.assertEqual((ev["kind"], ev["label"], ev["target_kind"]), ("rolled_back", "LuxOS (x)", "before-rollback"))
+
+    def test_after_rollback_label_in_system_language(self):
+        self.w(snap.AFTER_ROLLBACK, json.dumps({"from": "a", "to": "2026-11-16_13-30-00", "label": "LuxOS (x)",
+                                                "kind": "before-rollback", "to_kind": "update"}))
+        fake = types.ModuleType("luxos_i18n")
+        fake._ = lambda t: {"LuxOS (before update of %s)": "LuxOS (před aktualizací %s)"}.get(t, t)
+        with mock.patch.dict(sys.modules, {"luxos_i18n": fake}):
+            snap.after_rollback()
+        ev = json.loads(self.r(care.EVENTS))["events"][-1]
+        self.assertEqual(ev["label"], "LuxOS (před aktualizací 2026-11-16 13:30)")
 
     def test_describe_and_hint(self):
         a = snap.create(self.top, "manual", now=self.at(1))
@@ -720,6 +738,15 @@ class Grub(Env):
         self.assertIn(f"rootflags=subvol=@snapshots/{meta['name']}", cfg)
         self.assertNotIn("initrd=\\initramfs", cfg)              # z /proc/cmdline jen volby
         self.assertIn("menuentry 'LuxOS Recovery'", cfg)
+        # nabidka po nepovedenem startu (luxos_menu v grubenv) - pred polozkami, bez grub-mkconfig
+        self.assertIn('if [ "${luxos_menu}" = "1" ]; then\n\tset timeout_style=menu\n\tset timeout=10\nfi\n', cfg)
+        self.assertLess(cfg.index("luxos_menu"), cfg.index("menuentry"))
+        # dva snimky ve stejne minute: GRUB je jinak nerozlisi (ve VM dvakrat stejny nazev)
+        snap.create(self.top, now=self.at(3, 40))
+        snap.sync_boot(self.top)
+        cfg = self.r(snap.GRUB_CFG)
+        self.assertIn("menuentry 'LuxOS (before update of 2026-10-26 14:03:12)'", cfg)
+        self.assertIn("menuentry 'LuxOS (before update of 2026-10-26 14:03:40)'", cfg)
         # grub.cfg uz luxos-snapshots.cfg nacita: zadny grub-mkconfig
         self.assertFalse(any(c[0] == "grub-mkconfig" for c in self.cmds))
 
@@ -757,6 +784,15 @@ class Grub(Env):
         with open(self.root + "/boot/vmlinuz-linux-luxos", "rb") as f:
             self.assertEqual(f.read(), b"kernel-1")
         self.assertIn(["grub-editenv", "/boot/grub/grubenv", "unset", "luxos_tries"], self.cmds)
+
+
+class BtrfsCommands(unittest.TestCase):
+    def test_delete_recursive(self):
+        """Snimek "pred navratem" je puvodni @ i s vnorenymi subvolume systemd - mazat rekurzivne."""
+        calls = []
+        with mock.patch.object(snap, "sh", lambda cmd, timeout=600: calls.append(cmd) or (0, "")):
+            snap.Btrfs().delete("/top/@snapshots/2026-11-16_12-05-35")
+        self.assertEqual(calls, [["btrfs", "subvolume", "delete", "-R", "/top/@snapshots/2026-11-16_12-05-35"]])
 
 
 if __name__ == "__main__":

@@ -297,6 +297,36 @@
           ]
         },
         {
+          "path": "luxos/recovery.md",
+          "title": "LuxOS Recovery",
+          "summary": "LuxOS Recovery in the boot menu: how to open it (Space while starting, menu shown by itself after a failed start), that nothing runs without confirmation, disk check, restore a snapshot, reinstall keeping /home, accounts, Wi-Fi and Flathub apps, and exactly what a reinstall loses.",
+          "keywords": [
+            "recovery",
+            "LuxOS Recovery",
+            "boot menu",
+            "Space",
+            "systemd-boot",
+            "GRUB",
+            "failed start",
+            "broken update",
+            "rollback",
+            "snapshot",
+            "restore",
+            "reinstall",
+            "keep files",
+            "disk check",
+            "btrfs scrub",
+            "fsck",
+            "safe",
+            "nothing changes",
+            "Secure Boot",
+            "bootctl",
+            "LoaderConfigTimeout",
+            "AUR lost",
+            "Flathub"
+          ]
+        },
+        {
           "path": "luxos/countme.md",
           "title": "Anonymous usage count (countme)",
           "summary": "Weekly anonymous count of active LuxOS installs (like Fedora countme): exactly what is sent (v, arch, ch, age), when not, never slows updates, what the server stores (no IPs), lux config countme, turning it off (Software Update > Privacy, lux.conf, system.lsl, installer).",
@@ -500,6 +530,32 @@
             "search icon",
             "login animation",
             "luxos-session-cover"
+          ]
+        },
+        {
+          "path": "luxos/scrolling.md",
+          "title": "Scrolling, Mouse and Touchpad",
+          "summary": "Touchpad inertia (kinetic scrolling) and smooth mouse-wheel scrolling in GTK 3 apps, Terminal, Firefox and Mail; Settings › Scrolling (luxos-scrolling), scrolling.conf, the luxos-scroll GTK module, MOZ_USE_XINPUT2, touchpad driver settings and troubleshooting.",
+          "keywords": [
+            "scrolling",
+            "smooth scrolling",
+            "kinetic scrolling",
+            "inertia",
+            "momentum",
+            "touchpad",
+            "mouse wheel",
+            "luxos-scrolling",
+            "luxos-scroll",
+            "scrolling.conf",
+            "Gtk/Modules",
+            "MOZ_USE_XINPUT2",
+            "libinput",
+            "edge scrolling",
+            "two-finger scrolling",
+            "natural scrolling",
+            "xfce4-mouse-settings",
+            "terminal scrolling",
+            "firefox"
           ]
         },
         {

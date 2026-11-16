@@ -752,6 +752,8 @@ Username	Nome utente
 Log In	Accedi
 Caps Lock is on	Il blocco maiuscole è attivo
 Incorrect password. Try again.	Password errata. Riprova.
+Incorrect password – Caps Lock is on	Password errata – il blocco maiuscole è attivo
+Keyboard layout: %s	Layout della tastiera: %s
 Could not start the session.	Impossibile avviare la sessione.
 This action is not available right now.	Questa azione non è disponibile al momento.
 # LuxDrop
@@ -2704,7 +2706,7 @@ The package lists are out of date: the server no longer has this version. Update
 More details: run the command again with --verbose	Altri dettagli: esegui di nuovo il comando con --verbose
 The list of apps is out of date. Install the updates first, then try again.	L'elenco delle app non è aggiornato. Installa prima gli aggiornamenti, poi riprova.
 The computer's date and time are wrong, so a secure connection is not possible. Check the time settings.	La data e l'ora del computer sono errate, quindi non è possibile una connessione sicura. Controlla le impostazioni dell'ora.
-Longer battery life: slower processor without turbo, slightly lower brightness, no Dock magnification, idle devices sleep and background tasks pause.	Batteria più duratura: processore più lento senza turbo, luminosità leggermente ridotta, nessun ingrandimento nel Dock, i dispositivi inattivi vanno in sospensione e le attività in background si mettono in pausa.
+Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause.	Batteria più duratura: processore più lento senza turbo, luminosità leggermente ridotta, i dispositivi inattivi vanno in sospensione e le attività in background si mettono in pausa.
 # LuxOS Zalohy (luxos-backup)
 Paused on battery – backs up when the computer is charging	In pausa con la batteria – il backup riprende quando il computer è in carica
 Paused by Battery Saver	In pausa per Risparmio batteria
@@ -4983,3 +4985,35 @@ Removed the kernel of older snapshots: %s	Rimosso il kernel di snapshot meno rec
 Free space on the boot partition: %d MB	Spazio libero nella partizione di avvio: %d MB
 The boot image is damaged (%s) and could not be rebuilt. Do not restart the computer yet: free space on the boot partition and run: sudo mkinitcpio -P	L'immagine di avvio è danneggiata (%s) e non è stato possibile ricrearla. Non riavviare ancora il computer: libera spazio nella partizione di avvio ed esegui: sudo mkinitcpio -P
 The EFI system partition is smaller than 1 GB: fewer system snapshots can be started from the boot menu.	La partizione EFI è più piccola di 1 GB: dal menu di avvio si potranno avviare meno snapshot del sistema.
+Nothing is changed until you choose an action and confirm it.	Non viene modificato nulla finché non scegli un'azione e la confermi.
+Checking what will be kept and what will be lost...	Verifica di cosa verrà mantenuto e cosa verrà perso...
+Copying the apps from Flathub to the new system failed: %s	La copia delle app di Flathub nel nuovo sistema non è riuscita: %s
+Kept: your files in /home, user accounts and passwords (%s), language, keyboard, time zone, disk encryption and the boot settings.	Mantenuti: i tuoi file in /home, gli account utente e le password (%s), la lingua, la tastiera, il fuso orario, la cifratura del disco e le impostazioni del boot loader.
+Kept Wi-Fi and network connections: %s	Reti Wi-Fi e connessioni mantenute: %s
+Installed again from the LuxOS repositories: %d packages.	Reinstallati dai repository di LuxOS: %d pacchetti.
+Kept apps from Flathub: %d.	App di Flathub mantenute: %d.
+LOST - apps not from the LuxOS repositories (AUR, community, installed by hand); install them again afterwards:	PERSO - app che non provengono dai repository di LuxOS (AUR, community, installate a mano); reinstallale dopo:
+LOST - system settings you changed yourself (they return to the defaults):	PERSO - impostazioni di sistema che hai modificato tu (tornano ai valori predefiniti):
+LOST - programs installed outside the package manager:	PERSO - programmi installati al di fuori del gestore dei pacchetti:
+Nothing else is lost.	Nient'altro viene perso.
+Everything stays in the snapshot "before reinstall" - you can return to it in LuxOS Recovery.	Tutto resta nello snapshot «prima della reinstallazione»: puoi tornarci da LuxOS Recovery.
+show what a reinstall keeps and what is lost, without changing anything (root)	mostra cosa mantiene una reinstallazione e cosa viene perso, senza modificare nulla (root)
+LuxOS (before update of %s)	LuxOS (prima dell'aggiornamento del %s)
+LuxOS (before rollback of %s)	LuxOS (prima del ripristino del %s)
+LuxOS (before reinstall of %s)	LuxOS (prima della reinstallazione del %s)
+LuxOS (snapshot of %s)	LuxOS (snapshot del %s)
+LuxOS (before system change of %s)	LuxOS (prima della modifica di sistema del %s)
+Scrolling	Scorrimento
+Smooth scrolling with the mouse wheel	Scorrimento fluido con la rotellina del mouse
+The page glides to the new position instead of jumping. Off while animations are off (battery saver).	La pagina scivola nella nuova posizione invece di saltare. Disattivato quando le animazioni sono disattivate (risparmio batteria).
+Inertia on the touchpad	Inerzia sul touchpad
+After a quick swipe on the touchpad the content keeps moving and slows down. Moving the pointer or clicking stops it.	Dopo uno scorrimento rapido sul touchpad il contenuto continua a muoversi e rallenta. Muovere il puntatore o fare clic lo ferma.
+Mouse and touchpad	Mouse e touchpad
+Mouse and touchpad settings	Impostazioni di mouse e touchpad
+Pointer speed, scrolling direction, edge or two-finger scrolling, tap to click.	Velocità del puntatore, direzione di scorrimento, scorrimento sul bordo o con due dita, tocco per fare clic.
+Changes apply right away, also in open windows. Firefox and Mail scroll smoothly by themselves.	Le modifiche valgono subito, anche nelle finestre aperte. Firefox e Posta scorrono fluidi da soli.
+Installing %d packages	Installazione di %d pacchetti
+Removing an unfinished reinstall	Rimozione di una reinstallazione non completata
+Copying accounts and settings	Copia di account e impostazioni
+Creating the initramfs	Creazione dell'initramfs
+Generating the language failed: %s	Generazione della lingua non riuscita: %s
