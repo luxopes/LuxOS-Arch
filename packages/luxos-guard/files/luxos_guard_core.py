@@ -13,6 +13,7 @@ Puvod "zvenku" (jen takove soubory Lux Guard hlida):
     otevreny soubor zvenku (rozbalovani archivu ze Stazenych, kopirovani z USB),
   - kopie hlidaneho souboru (stejny obsah - porovna se velikost a pak SHA-256).
 """
+import grp
 import hashlib
 import json
 import os
@@ -27,6 +28,9 @@ DB_PATH = STATE_DIR + "/state.json"
 RUN_DIR = "/run/luxos-guard"
 SOCKET = RUN_DIR + "/guard.sock"
 SNAP_DIR_NAME = ".luxos-guard-snapshots"
+# Pomocnik v sezeni: jen tento program (setgid skupina AGENT_GROUP) smi u sluzby odpovidat na dotazy
+AGENT_EXE = "/usr/lib/luxos-guard/luxos-guard-agent"
+AGENT_GROUP = "luxos-guard"
 VERSION = "1.0.0"
 
 RISKY = "risky"
@@ -382,6 +386,57 @@ SKIP_PARTS = ("/.cache/", "/.mozilla/", "/.thunderbird/", "/.config/chromium/", 
               "/.cargo/registry/", "/.rustup/", "/.var/app/", "/" + SNAP_DIR_NAME + "/")
 
 
+def agent_gid(group=AGENT_GROUP):
+    try:
+        return grp.getgrnam(group).gr_gid
+    except KeyError:
+        return None
+
+
+def _pidfd_alive(pidfd):
+    """True, dokud proces za pidfd bezi (pidfd je citelny az po skonceni procesu)."""
+    import select
+    p = select.poll()
+    p.register(pidfd, select.POLLIN)
+    return not p.poll(0)
+
+
+def agent_peer_ok(pid, uid, gid, pidfd=None, exe_path=AGENT_EXE, group_gid=None, proc_root="/proc"):
+    """Je protistrana socketu (SO_PEERCRED v okamziku connect) skutecny luxos-guard-agent?
+
+    - root (uid 0) smi vse,
+    - jinak efektivni GID pri connect() = skupina luxos-guard: tu dostane jen proces spusteneho programu
+      AGENT_EXE (setgid, root:luxos-guard 2755). Jadro zaroven takovy proces chrani pred ptrace a cizim
+      ctenim /proc/<pid>/{mem,environ,fd} - jiny program uzivatele nemuze prevzit jeho spojeni.
+    - navic /proc/<pid>/exe = AGENT_EXE (i "(deleted)" po aktualizaci baliku: stary program bezi do
+      prechodu na novy) a soubor programu patri rootu, nikdo jiny do nej nesmi zapisovat;
+    - pidfd (SO_PEERPIDFD) drzi presne proces, ktery se pripojil: kdyz behem kontroly skoncil (PID by
+      mohl dostat jiny proces), kontrola neplati.
+    """
+    if uid == 0:
+        return True
+    if group_gid is None:
+        group_gid = agent_gid()
+    if group_gid is None or gid != group_gid or pid is None or pid <= 0:
+        return False
+    try:
+        target = os.readlink(f"{proc_root}/{pid}/exe")
+        st = os.stat(f"{proc_root}/{pid}/exe")
+    except OSError:
+        return False
+    if target not in (exe_path, exe_path + " (deleted)"):
+        return False
+    if not stat.S_ISREG(st.st_mode) or st.st_uid != 0 or st.st_mode & 0o022:
+        return False
+    if pidfd is not None:
+        try:
+            if not _pidfd_alive(pidfd):
+                return False
+        except (OSError, ValueError):
+            return False
+    return True
+
+
 def location_origin(path, users):
     """Puvod podle polohy: ('download'|'removable'|'sandbox'|'mail', detail) nebo None."""
     if path.startswith(REMOVABLE_ROOTS):
@@ -440,9 +495,24 @@ def writer_origin(info, state, users, path):
     for fd_path in info.get("fds") or ():
         if fd_path == path:
             continue
-        if location_origin(fd_path, users) or state.by_path(fd_path):
+        if location_origin(fd_path, users):
+            return ("copy", fd_path)        # rozbaleni/kopie ze Stazenych, USB, prilohy
+        e = state.by_path(fd_path)
+        if e and _copy_of(e, path):
             return ("copy", fd_path)
     return None
+
+
+def _copy_of(entry, path):
+    """Zapsany soubor je kopie hlidaneho souboru, ktery ma zapisujici proces otevreny (stejna velikost).
+    Drive stacilo, ze proces mel hlidany soubor otevreny: git (clone, worktree, checkout) cte mnoho
+    souboru naraz a kazdy jim zapsany skript se stal "kopii" - hooky gitu i skripty repozitare
+    majitele pak byly rizikove a jeden kriticky (F-13). Upravena kopie (jina velikost) se pozna
+    podle otisku (stejny obsah) nebo zustane nehlidana jako vlastni soubor uzivatele."""
+    try:
+        return entry.get("size") == os.stat(path).st_size
+    except OSError:
+        return False
 
 
 def sha256_fd(fd, limit=None):

@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=76
+pkgrel=80
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -49,7 +49,8 @@ depends=(
     luxos-terminal
     'xfce4-whiskermenu-plugin>=2.10.1-2.1' xfce4-genmon-plugin 'xfce4-pulseaudio-plugin>=0.5.1-1.1' xfce4-xkb-plugin
     xfce4-cpugraph-plugin  # graf vytizeni CPU (jde pridat do listy, ve vychozi liste neni)
-    xorg-setxkbmap xorg-xprop libxi libxtst libxrandr
+    # xorg-xauth: luxos-xauth-wildcard (pristup k obrazovce i po zmene nazvu pocitace)
+    xorg-setxkbmap xorg-xprop xorg-xauth libxi libxtst libxrandr
     brightnessctl luxos-i18n luxos-store luxos-account
     # Lux Guard: kontrola stazenych programu a snimky /home (i u starsich instalaci pres lux update)
     luxos-guard
@@ -86,6 +87,8 @@ depends=(
     webkit2gtk-4.1 iputils hwdata
     # Textovy editor LuxOS misto Mousepadu (packages/luxos-text); Mousepad nahradi (replaces v luxos-text)
     luxos-text
+    # Firefox bez reklam: uBlock Origin jako doplnek v adresari aplikace (zapne se sam, aktualizuje se se systemem)
+    firefox-ublock-origin
     firefox ristretto evince xarchiver 7zip unzip zip celluloid python-gobject python-cairo libwnck3 upower libnotify wmctrl
     # Kamera (luxos-camera): v4l2src, jpegdec, videoflip, vp8enc/webmmux, pulsesrc (good); opusenc (base)
     gstreamer gst-plugins-base gst-plugins-good
@@ -118,6 +121,9 @@ build() {
     # Kontextove nabidky horni listy bez sedeho nazvu pluginu
     gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-panel-menus.so "$startdir/files/src/luxos-panel-menus.c" \
         $(pkg-config --cflags --libs gtk+-3.0)
+    # Nabidka plochy (xfdesktop) s polozkou "Upravit widgety..."
+    gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-desktop-menu.so "$startdir/files/src/luxos-desktop-menu.c" \
+        $(pkg-config --cflags --libs gtk+-3.0)
     # Pojistka proti fork bombe kdekoli v relaci (systemova sluzba, viz files/src/luxos-forkguard.c);
     # C: smycka bez alokaci se zamcenou pameti i pri vycerpane RAM (sd-bus z libsystemd jen pro upozorneni)
     gcc $CFLAGS $LDFLAGS -o luxos-forkguard "$startdir/files/src/luxos-forkguard.c" -lsystemd
@@ -128,7 +134,7 @@ build() {
     gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-scroll.so "$startdir/files/src/luxos-scroll.c" \
         $(pkg-config --cflags --libs gtk+-3.0 xi x11) -lm
     strip --strip-all luxos-menubar luxos-session-cover luxos-forkguard
-    strip --strip-unneeded libluxos-rgba-menus.so libluxos-lock-fix.so libluxos-panel-menus.so libluxos-bar.so \
+    strip --strip-unneeded libluxos-rgba-menus.so libluxos-lock-fix.so libluxos-panel-menus.so libluxos-desktop-menu.so libluxos-bar.so \
         libluxos-scroll.so
 
     # Casto spoustene programy horni listy v LSL (files/lsl, viz docs/perf/lsl-rewrite-plan.md):
@@ -202,6 +208,10 @@ package() {
     ln -s luxos-search "$pkgdir/usr/bin/luxos-spotlight"   # starsi zkratky v xfconf
     # Vychozi nastaveni NOVYCH uzivatelu od spravce (/etc/luxos/new-users.conf z lux system), pri prvnim prihlaseni
     install -Dm755 "$f/session/luxos-new-user-defaults" "$pkgdir/usr/lib/luxos/luxos-new-user-defaults"
+    # Pristup k obrazovce nezavisly na nazvu pocitace (FamilyWild v ~/.Xauthority) a presun starych kopii
+    # programu LuxOS z ~/.local (pri prihlaseni: xinitrc.d a luxos-session)
+    install -Dm755 -t "$pkgdir/usr/lib/luxos" "$f/session/luxos-xauth-wildcard" "$f/session/luxos-shadow-guard"
+    install -Dm755 "$f/xinit/10-luxos-xauth.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/10-luxos-xauth.sh"
     # Sledovani aktivniho okna (bash, xprop -spy) pro "luxos-appname watch"
     install -Dm755 "$f/luxos-appname-watch" "$pkgdir/usr/lib/luxos/luxos-appname-watch"
     install -Dm644 -t "$pkgdir/usr/lib/luxos/python" "$f"/python/*.py
@@ -292,6 +302,7 @@ package() {
     install -Dm755 libluxos-rgba-menus.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-rgba-menus.so"
     install -Dm755 libluxos-lock-fix.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-lock-fix.so"
     install -Dm755 libluxos-panel-menus.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-panel-menus.so"
+    install -Dm755 libluxos-desktop-menu.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-desktop-menu.so"
     install -Dm755 libluxos-scroll.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-scroll.so"
     install -Dm644 "$f/lightdm/lightdm-gtk-greeter.conf" \
         "$pkgdir/usr/share/lightdm/lightdm-gtk-greeter.conf.d/50-luxos.conf"

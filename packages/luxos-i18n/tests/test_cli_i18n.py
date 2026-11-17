@@ -76,6 +76,20 @@ TOOLS = (
     ("luxos-desktop/files/fingerprint/luxos-fingerprint-pam", ["--help"], True),
     ("lux-engine/lux_config.py", ["--help"], True),
 )
+
+
+def pk(rel):
+    """Cesta k nastroji: packages/<rel>, proprietarni soucasti (luxos-domain) ze soukromeho repozitare
+    luxos-private, pokud je LUXOS_PRIVATE_DIR nastavene (ve verejnem repozitari jsou jen zastupne slozky)."""
+    path = os.path.join(PK, rel)
+    private = os.environ.get("LUXOS_PRIVATE_DIR")
+    if not os.path.exists(path) and private:
+        return os.path.join(private, "packages", rel)
+    return path
+
+
+# bez soukromeho repozitare se nastroje proprietarnich soucasti preskoci
+TOOLS = tuple(t for t in TOOLS if os.path.exists(pk(t[0])))
 LANGS = ("cs", "sk", "pl", "uk", "hu", "de", "fr", "es", "it", "pt", "nl", "sv")
 LOCALES = {"cs": "cs_CZ", "sk": "sk_SK", "pl": "pl_PL", "uk": "uk_UA", "hu": "hu_HU", "de": "de_DE",
            "fr": "fr_FR", "es": "es_ES", "it": "it_IT", "pt": "pt_BR", "nl": "nl_NL", "sv": "sv_SE"}
@@ -93,19 +107,36 @@ DIACRITICS = re.compile(r"[áéíóúýěščřžůňťďÁÉÍÓÚÝĚŠČŘŽ�
 
 
 def run(rel, args, lang, tmp):
-    path = os.path.join(PK, rel)
+    path = pk(rel)
     home = tempfile.mkdtemp(dir=tmp)
     os.makedirs(os.path.join(home, "run"), mode=0o700)
     env = {"PATH": "/usr/bin:/bin", "HOME": home, "XDG_RUNTIME_DIR": os.path.join(home, "run"),
            "XDG_CONFIG_HOME": os.path.join(home, ".config"), "XDG_DATA_HOME": os.path.join(home, ".local/share"),
            "XDG_CACHE_HOME": os.path.join(home, ".cache"), "XDG_STATE_HOME": os.path.join(home, ".local/state"),
            "LANG": lang, "LUXOS_I18N_DIR": I18N, "TERM": "dumb", "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1",
-           "LUX_DOMAIN": os.path.join(PK, "luxos-domain", "files", "lux-domain")}
+           "LUX_DOMAIN": pk("luxos-domain/files/lux-domain")}
+    if os.environ.get("LUXOS_PRIVATE_DIR"):
+        env["LUXOS_PRIVATE_DIR"] = os.environ["LUXOS_PRIVATE_DIR"]   # moduly proprietarnich soucasti (run_tool.py)
     with open(path, encoding="utf-8") as f:
         first = f.readline()
     cmd = [sys.executable, RUN, path] if "python" in first else ["bash", path]
     r = subprocess.run(cmd + args, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
     return r.returncode, r.stdout + r.stderr
+
+
+# Chybejici cizi modul Pythonu (cista nadoba bez python-cryptography, python-gobject ...): nastroj se
+# preskoci s duvodem. Chybejici vlastni modul LuxOS (luxos_*, luxdrop, lux_*) je chyba a test selze.
+MISSING_MODULE = re.compile(r"ModuleNotFoundError: No module named '([A-Za-z0-9_.]+)'")
+OWN_MODULE = re.compile(r"^(luxos|luxdrop|lux_|lux$)")
+
+
+def missing_dependency(out):
+    """Jmeno chybejiciho ciziho modulu Pythonu z vystupu nastroje, jinak None."""
+    m = MISSING_MODULE.search(out)
+    if not m:
+        return None
+    top = m.group(1).split(".")[0]
+    return None if OWN_MODULE.match(top) else top
 
 
 def prose(line):
@@ -118,6 +149,15 @@ def prose(line):
         if words >= 3:
             return True
     return False
+
+
+class MissingDependency(unittest.TestCase):
+    def test_foreign_module_is_skipped_own_module_fails(self):
+        self.assertEqual(missing_dependency("ModuleNotFoundError: No module named 'cryptography'"), "cryptography")
+        self.assertEqual(missing_dependency("ModuleNotFoundError: No module named 'gi.repository'"), "gi")
+        for own in ("luxos_care", "luxdrop.cli", "lux_system", "lux"):
+            self.assertIsNone(missing_dependency("ModuleNotFoundError: No module named '%s'" % own), own)
+        self.assertIsNone(missing_dependency("Usage: luxos-care [-h]"))
 
 
 class CliHelpI18n(unittest.TestCase):
@@ -140,6 +180,9 @@ class CliHelpI18n(unittest.TestCase):
         for rel, args, _internal in TOOLS:
             with self.subTest(tool=rel, args=args):
                 rc, out = self.english(rel, args)
+                dep = missing_dependency(out)
+                if dep:
+                    self.skipTest("%s needs the Python module %s (not installed here)" % (rel, dep))
                 self.assertIn(rc, (0, 1, 2), out)
                 self.assertTrue(out.strip(), "empty help")
                 self.assertNotIn("Traceback", out)
@@ -152,10 +195,15 @@ class CliHelpI18n(unittest.TestCase):
         for rel, args, internal in TOOLS:
             if internal:
                 continue
-            if not HAVE_SH_I18N and "python" not in open(os.path.join(PK, rel), encoding="utf-8").readline():
+            with open(pk(rel), encoding="utf-8") as f:
+                python_tool = "python" in f.readline()
+            if not HAVE_SH_I18N and not python_tool:
                 continue
             with self.subTest(lang=code, tool=rel, args=args):
                 rc_en, en = self.english(rel, args)
+                dep = missing_dependency(en)
+                if dep:
+                    self.skipTest("%s needs the Python module %s (not installed here)" % (rel, dep))
                 rc, out = run(rel, args, locale, self.tmp)
                 self.assertEqual(rc, rc_en, out)
                 self.assertNotIn("Traceback", out)
@@ -181,8 +229,9 @@ class CliHelpI18n(unittest.TestCase):
                 self.check_translated(code)
 
 
-# Zdroje, ktere se nedodavaji uzivatelum (sestaveni balicku, vyvojove nastroje)
-NOT_SHIPPED = re.compile(r"/(tests|tools|lsl-ide|src|pkg)/|/(make-[\w-]+\.py|merge-xfconf\.py|gen-[\w-]+\.py)$")
+# Zdroje, ktere se nedodavaji uzivatelum (sestaveni balicku, vyvojove nastroje; desktop-i18n.py pouzivaji jen
+# PKGBUILDy pri sestaveni, luxos-i18n ho neinstaluje)
+NOT_SHIPPED = re.compile(r"/(tests|tools|lsl-ide|src|pkg)/|/(make-[\w-]+\.py|merge-xfconf\.py|gen-[\w-]+\.py|desktop-i18n\.py)$")
 PRINT_DOC = re.compile(r"(print|write|exit)\s*\(\s*__doc__|__doc__\s*\.\s*(strip|split)")
 SHELL_SELF = re.compile(r"\b(sed|head|tail|grep|awk|cat)\b[^|\n]*\"?\$(0|\{0\}|\{BASH_SOURCE)")
 

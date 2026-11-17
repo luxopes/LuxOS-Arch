@@ -16,9 +16,10 @@ target=${1:-all}
 # (lux-engine = jadro lux: libalpm a nastroje z pacmanu Arch Linuxu, bez prikazu pacman; potrebuji ho lux, pyalpm i base;
 #  gdk-pixbuf2 = nahrada baliku z Archu bez glycinu, obrazky se dekoduji v procesu, luxos-pixbuf-svg = zavadec SVG,
 #  vte3 = VTE z Archu s obrazky SIXEL pro luxos-terminal,
+#  xfwm4 = xfwm4 z Archu s okny LuxOS (umisteni, Alt+`, prechod ploch) - luxos-desktop ho vyzaduje,
 #  adcli + realmd = overene kopie z AUR pro luxos-domain - pripojeni k domene Active Directory,
 #  plank = Dock z Archu s opravami LuxOS - zamrzla animace, hlidac, pady Loggeru)
-PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin plank luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-text luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-secureboot luxos-care luxos-guard luxos-backup luxos-firewall luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
+PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfwm4 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin plank luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-text luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-secureboot luxos-care luxos-guard luxos-backup luxos-firewall luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
           # Legacy ovladace NVIDIA z AUR (Maxwell/Pascal/Volta 580xx, Kepler 470xx) - jen online, ne v ISO
           nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-470xx-utils lib32-nvidia-470xx-utils)
 # Baliky, ktere se nekopiruji do mistniho repozitare v ISO (velke, potrebuje je jen malo pocitacu;
@@ -117,8 +118,43 @@ sb_sign_packages() {  # sb_sign_packages ADRESAR_BALIKU - jadro a systemd-boot k
     LUXOS_SB_CERT=$LUXOS_SB_DIR/luxos-secureboot.crt bash "$ROOT/scripts/sb-sign.sh" verify "${pkgs[@]}"
 }
 
-pkg_src() {  # pkg_src NAZEV -> adresar baliku (v TEST sestaveni pripadne upravena kopie)
-    if [[ -n ${LUXOS_TEST:-} && -d $TEST_SRC/$1 ]]; then echo "$TEST_SRC/$1"; else echo "$ROOT/packages/$1"; fi
+pkg_src() {  # pkg_src NAZEV|apps/NAZEV -> adresar se zdroji (v TEST sestaveni pripadne upravena kopie),
+              # prazdne = proprietarni soucast bez zdroju (soubor PROPRIETARY, viz use_prebuilt)
+    if [[ -n ${LUXOS_TEST:-} && -d $TEST_SRC/$1 ]]; then echo "$TEST_SRC/$1"
+    elif [[ -f $ROOT/packages/$1/PKGBUILD ]]; then echo "$ROOT/packages/$1"
+    elif [[ -n $PRIVATE && -f $PRIVATE/packages/$1/PKGBUILD ]]; then echo "$PRIVATE/packages/$1"
+    elif [[ ! -f $ROOT/packages/$1/PROPRIETARY ]]; then echo "$ROOT/packages/$1"   # chybu ohlasi build_one
+    fi
+}
+
+# Proprietarni soucasti LuxOS (LuxAI, Lux Code, LSL IDE, luxos-domain): ve verejnem repozitari je misto
+# zdroju jen README.md a PROPRIETARY (repo=..., pkgnames=...). Zdroje jsou v soukromem repozitari
+# luxos-private: build.sh ho pripoji do /luxos-private (LUXOS_PRIVATE_DIR=cesta), pak se stavi jako ostatni
+# baliky. Bez nej se vezme podepsany balik ze zverejneneho repozitare LuxOS (podpis overi
+# scripts/fetch-published-repo.sh klicem z packages/luxos-keyring) - verejne CI zdroje nikdy nepotrebuje.
+PRIVATE=${LUXOS_PRIVATE:-}
+published_url() {
+    if [[ -n ${LUXOS_REPO_URL:-} ]]; then echo "$LUXOS_REPO_URL"
+    elif [[ ${LUXOS_CHANNEL:-stable} == staging ]]; then echo https://luxos.lux-ai.cz/staging
+    else echo https://luxos.lux-ai.cz/repo; fi
+}
+use_prebuilt() {  # use_prebuilt NAZEV|apps/NAZEV CIL_PKGDEST
+    local marker=$ROOT/packages/$1/PROPRIETARY dest=$2 repo names
+    [[ -f $marker ]] || { echo "packages/$1: no PKGBUILD and no PROPRIETARY marker" >&2; exit 1; }
+    repo=$(sed -n 's/^repo=//p' "$marker")
+    names=$(sed -n 's/^pkgnames=//p' "$marker")
+    [[ $repo == @(luxos|luxos-apps) && -n $names ]] || { echo "Bad marker $marker" >&2; exit 1; }
+    msg "Proprietary package(s) $names: signed binary from the LuxOS repository ($(published_url))"
+    rm -rf "$BUILD/prebuilt"
+    LUXOS_FETCH_OUT=$BUILD/prebuilt LUXOS_FETCH_REPOS=$repo LUXOS_FETCH_ONLY=$names \
+        bash "$ROOT/scripts/fetch-published-repo.sh" "$(published_url)" >/dev/null
+    install -m644 "$BUILD/prebuilt/$repo/$ARCH"/*.pkg.tar.zst "$dest/"
+    rm -rf "$BUILD/prebuilt"
+}
+build_or_fetch() {  # build_or_fetch NAZEV|apps/NAZEV CIL_PKGDEST
+    local src
+    src=$(pkg_src "$1")
+    if [[ -n $src ]]; then build_one "$src" "$2"; else use_prebuilt "$1" "$2"; fi
 }
 
 build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
@@ -278,10 +314,10 @@ build_packages() {
 
     local p
     for p in "${APPS[@]}"; do
-        build_one "$ROOT/packages/apps/$p" "$BUILD/pkgs/luxos-apps"
+        build_or_fetch "apps/$p" "$BUILD/pkgs/luxos-apps"
     done
     for p in "${PACKAGES[@]}"; do
-        build_one "$(pkg_src "$p")" "$BUILD/pkgs/luxos"
+        build_or_fetch "$p" "$BUILD/pkgs/luxos"
     done
     chown -R root: "$SOURCES"
     # Jadro LuxOS se stavi na GitHub Actions (luxopes/luxos-kernel); build.sh ho stahne a overi
@@ -311,7 +347,7 @@ build_apps() {
 
     local p
     for p in "${APPS[@]}"; do
-        build_one "$ROOT/packages/apps/$p" "$BUILD/pkgs/luxos-apps"
+        build_or_fetch "apps/$p" "$BUILD/pkgs/luxos-apps"
     done
     chown -R root: "$SOURCES"
 
@@ -353,6 +389,19 @@ build_drivers() {
 CFLAGS+=" -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 export CC="gcc -std=gnu17 -fpermissive"
 EOF
+    # Prava v balicich ovladacu: setuid/setgid a zapis pro vsechny odebere krok tidy makepkg (jen pro ovladace:
+    # kopie /usr/share/makepkg + drivers/makepkg-tidy-luxos-perms.sh), hotovy balik pak zkontroluje luxdrv.py perms
+    local mklib=$BUILD/makepkg-luxdrv
+    rm -rf "$mklib"
+    cp -a /usr/share/makepkg "$mklib"
+    install -m644 "$ROOT/drivers/makepkg-tidy-luxos-perms.sh" "$mklib/tidy/95-luxos-perms.sh"
+    python3 "$ROOT/drivers/luxdrv.py" perms-allow-tsv "$BUILD/perms-allow.tsv" ||
+        { echo "drivers/perms-allow.json is invalid" >&2; exit 1; }
+    chmod -R a+rX "$mklib" "$BUILD/perms-allow.tsv"
+    # klic sestaveni (commit + zaplaty LuxOS + verze pravidel prav): zmena = balik se sestavi znovu
+    local -A bkey=()
+    local kb kv
+    while IFS=$'\t' read -r kb kv; do bkey[$kb]=$kv; done < <(python3 "$ROOT/drivers/luxdrv.py" build-keys)
     local base commit dir n=0 failed=() rest progress f line
     rm -f "$BUILD"/drvmiss-*
     mapfile -t rest < <(jq -r 'to_entries[] | "\(.key) \(.value.commit)"' "$manifest" | sort)
@@ -417,7 +466,7 @@ EOF
                 fi
                 failed+=("$base (package $clash already exists in Arch Linux)"); continue
             fi
-            [[ $(head -1 "$DREPO/built/$base" 2>/dev/null) == "$commit" ]] && continue
+            [[ $(head -1 "$DREPO/built/$base" 2>/dev/null) == "${bkey[$base]}" ]] && continue
             dir=$BUILD/drv/$base
             rm -rf "$dir"
             # soubory presne overeneho commitu z mistniho zrcadla AUR (drivers/luxdrv.py verify)
@@ -470,10 +519,14 @@ EOF
             ((srcok)) || { failed+=("$base (verified source $sf missing - run drivers/luxdrv.py verify)"); continue; }
             chown -R builder: "$BUILD/drvsrc" "$BUILD/drvout"
             if (cd "$dir" && unshare -n sudo -u builder env -u GNUPGHOME HOME=/home/builder SRCDEST="$BUILD/drvsrc" \
-                    PKGDEST="$BUILD/drvout" makepkg --force --nodeps --noconfirm --cleanbuild >"$dir/.log" 2>&1); then
-                # stare verze baliku z tohoto pkgbase pryc, nove dovnitr (znacka: commit + nazvy baliku)
-                echo "$commit" >"$DREPO/built/$base.new"
-                rm -f "$BUILD"/drvout/*-debug-*.pkg.tar.zst
+                    PKGDEST="$BUILD/drvout" MAKEPKG_LIBRARY="$mklib" LUXDRV_PERMS_ALLOW_TSV="$BUILD/perms-allow.tsv" \
+                    makepkg --force --nodeps --noconfirm --cleanbuild >"$dir/.log" 2>&1) &&
+                    rm -f "$BUILD"/drvout/*-debug-*.pkg.tar.zst &&
+                    # zbyl setuid/setgid nebo zapis pro vsechny (i v .INSTALL) bez vyjimky -> nezverejnit
+                    { python3 "$ROOT/drivers/luxdrv.py" perms "$BUILD"/drvout/*.pkg.tar.zst >"$dir/.perms" 2>&1 ||
+                      { echo "LUXOS-PERMS" >>"$dir/.log"; false; }; }; then
+                # stare verze baliku z tohoto pkgbase pryc, nove dovnitr (znacka: klic sestaveni + nazvy baliku)
+                echo "${bkey[$base]}" >"$DREPO/built/$base.new"
                 for f in "$BUILD"/drvout/*.pkg.tar.zst; do
                     nm=$(tar --zstd -xOf "$f" .PKGINFO | awk -F' = ' '$1=="pkgname"{print $2; exit}')
                     drv_pkgfiles "$DREPO/pkgs" "$nm" | xargs -r rm -f
@@ -482,6 +535,14 @@ EOF
                 mv "$BUILD"/drvout/*.pkg.tar.zst "$DREPO/pkgs/"
                 mv "$DREPO/built/$base.new" "$DREPO/built/$base"
                 n=$((n + 1)); progress=1
+            elif grep -qx LUXOS-PERMS "$dir/.log"; then
+                # starsi zverejnena verze muze mit stejny problem - pryc z repozitare, dokud se neopravi
+                mkdir -p "$DREPO/logs"; cat "$dir/.log" "$dir/.perms" >"$DREPO/logs/$base.log"
+                if [[ -f $DREPO/built/$base ]]; then
+                    tail -n +2 "$DREPO/built/$base" | while read -r nm; do drv_pkgfiles "$DREPO/pkgs" "$nm" | xargs -r rm -f; done
+                    rm -f "$DREPO/built/$base"
+                fi
+                failed+=("$base (forbidden permissions: $(grep -m1 -v '^perms:' "$dir/.perms"))")
             else
                 mkdir -p "$DREPO/logs"; cp "$dir/.log" "$DREPO/logs/$base.log"
                 { echo "--- zdroje (SRCDEST, src):"; ls -la "$BUILD/drvsrc" "$dir/src" 2>&1 | head -40; } >>"$DREPO/logs/$base.log"
@@ -647,9 +708,16 @@ use_published_repos() {
 
 build_single() {
     local p=${1:?package name} src
-    src=$ROOT/packages/$p
-    [[ -f $src/PKGBUILD ]] || src=$ROOT/packages/apps/$p
-    [[ -f $src/PKGBUILD ]] || { echo "No package $p" >&2; exit 2; }
+    src=$(pkg_src "$p")
+    [[ -f $src/PKGBUILD ]] || src=$(pkg_src "apps/$p")
+    if [[ ! -f $src/PKGBUILD ]]; then
+        if [[ -f $ROOT/packages/$p/PROPRIETARY || -f $ROOT/packages/apps/$p/PROPRIETARY ]]; then
+            echo "$p is a proprietary component: build it with LUXOS_PRIVATE_DIR=<luxos-private checkout> ./build.sh one $p" >&2
+        else
+            echo "No package $p" >&2
+        fi
+        exit 2
+    fi
     msg "Updating build container"
     pacman -Syu --noconfirm --needed >/dev/null
     # az po aktualizaci kontejneru: lux-engine z [luxos] nahrazuje pacman (ten kontejner potrebuje)
