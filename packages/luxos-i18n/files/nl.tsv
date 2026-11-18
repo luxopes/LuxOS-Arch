@@ -306,6 +306,7 @@ Later	Later
 Restart now?	Nu herstarten?
 Config needs DISK, USERNAME and PASSWORD	Configuratie vereist DISK, USERNAME en PASSWORD
 Invalid USERNAME	Ongeldige USERNAME
+Invalid PASSWORD	Ongeldig PASSWORD
 Invalid HOSTNAME_SEL	Ongeldige HOSTNAME_SEL
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 vereist LUKS_PASS
 # Toetsenbordindelingen (installatieprogramma)
@@ -590,6 +591,21 @@ Run luxos-sandbox as a normal user, not root.	Voer luxos-sandbox uit als gewone 
 Sandbox directory is not owned by you: %s	De sandboxmap is niet van jou: %s
 Xephyr is not installed (package xorg-server-xephyr).	Xephyr is niet geïnstalleerd (pakket xorg-server-xephyr).
 Could not start the sandbox window (Xephyr).	Kan het sandboxvenster (Xephyr) niet starten.
+Warning: %s uses a trusted display (set in Sandbox). If the app breaks out of its sandbox window, it can see and type into your other windows.	Waarschuwing: %s gebruikt een vertrouwd scherm (ingesteld in Sandbox). Als de app uit zijn sandboxvenster breekt, kan hij je andere vensters zien en erin typen.
+Usage: luxos-sandbox trusted-display [<command> on|off]	Gebruik: luxos-sandbox trusted-display [<opdracht> on|off]
+%s will use a trusted display: faster drawing, but if the app breaks out of its sandbox window, it can see and type into your other windows.	%s gebruikt een vertrouwd scherm: sneller tekenen, maar als de app uit zijn sandboxvenster breekt, kan hij je andere vensters zien en erin typen.
+%s uses the protected display again.	%s gebruikt weer het beschermde scherm.
+Trusted display: %s	Vertrouwd scherm: %s
+Sandbox windows need the libraries libX11 and libXext.	Sandboxvensters hebben de bibliotheken libX11 en libXext nodig.
+Could not connect to your desktop display.	Kan geen verbinding maken met het scherm van je bureaublad.
+The X server of your desktop has no SECURITY extension; sandbox windows need it.	De X-server van je bureaublad heeft geen SECURITY-extensie; sandboxvensters hebben die nodig.
+Could not create a display permission for the sandbox window.	Kan geen schermtoestemming maken voor het sandboxvenster.
+Sandbox windows need a local X display (DISPLAY=:0).	Sandboxvensters hebben een lokaal X-scherm nodig (DISPLAY=:0).
+allow a trusted display for one app (faster, but less protected; default: protected)	een vertrouwd scherm toestaan voor één app (sneller, maar minder beschermd; standaard: beschermd)
+Trusted display	Vertrouwd scherm
+Off (recommended): the sandbox window has a protected link to your desktop.	Uit (aanbevolen): het sandboxvenster heeft een beschermde verbinding met je bureaublad.
+Use a trusted display for %s?	Een vertrouwd scherm gebruiken voor %s?
+Only for apps that are too slow in the sandbox window. A trusted display draws faster, but if the app breaks out of its sandbox window, it can see and type into your other windows. Leave it off unless you need it.	Alleen voor apps die te traag zijn in het sandboxvenster. Een vertrouwd scherm tekent sneller, maar als de app uit zijn sandboxvenster breekt, kan hij je andere vensters zien en erin typen. Laat het uit als je het niet nodig hebt.
 Network for the sandbox needs pasta (package passt).	Netwerk voor de sandbox vereist pasta (pakket passt).
 Warning: systemd user session not available, running without memory/CPU limits.	Waarschuwing: systemd-gebruikerssessie niet beschikbaar, er wordt gewerkt zonder geheugen-/CPU-limieten.
 The sandbox is damaged (home is not a directory). Run: luxos-sandbox reset	De sandbox is beschadigd (home is geen map). Voer uit: luxos-sandbox reset
@@ -1689,6 +1705,8 @@ The volume group %s was not found.	De volumegroep %s is niet gevonden.
 The logical volume %s was not found.	Het logische volume %s is niet gevonden.
 The name %s is already used by an open volume.	De naam %s wordt al gebruikt door een geopend volume.
 %s cannot be resized (only ext4, btrfs and NTFS).	De grootte van %s kan niet worden gewijzigd (alleen ext4, btrfs en NTFS).
+Windows on %s is not fully shut down (hibernation or Fast Startup). Start Windows and shut it down while holding Shift, then try again.	Windows op %s is niet volledig afgesloten (sluimerstand of snel opstarten). Start Windows en sluit het af terwijl u Shift ingedrukt houdt, en probeer het opnieuw.
+Windows must check the disk %s first. Start Windows, restart it once, then try again.	Windows moet eerst de schijf %s controleren. Start Windows, herstart het één keer en probeer het opnieuw.
 The kept EFI system partition %s is not FAT32.	De behouden EFI-systeempartitie %s is geen FAT32.
 The EFI system partition %s is smaller than 300 MB.	De EFI-systeempartitie %s is kleiner dan 300 MB.
 ERASE the whole disk %s	De hele schijf %s WISSEN
@@ -1984,6 +2002,7 @@ DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition vereist ROOT_PART
 %s cannot be used as /home: %s	%s kan niet worden gebruikt als /home: %s
 does not exist	bestaat niet
 not a partition	geen partitie
+not a whole disk	geen hele schijf
 installation medium	installatiemedium
 in use (mounted)	in gebruik (gekoppeld)
 extended partition	uitgebreide partitie
@@ -2834,6 +2853,13 @@ Back up again	Maak opnieuw een back-up
 Backing up…	Back-up maken…
 You can keep working, or close this window.	Je kunt doorwerken of dit venster sluiten.
 Backups already on the disk are kept.	Back-ups die al op de schijf staan, blijven bewaard.
+The network disk already has unencrypted backups of this computer. Turn off Encrypt backups to keep using them.	De netwerkschijf bevat al onversleutelde back-ups van deze computer. Zet Versleutel back-ups uit om ze te blijven gebruiken.
+The backups of this computer on the network disk are encrypted. Turn on Encrypt backups and enter their password to keep using them.	De back-ups van deze computer op de netwerkschijf zijn versleuteld. Zet Versleutel back-ups aan en voer hun wachtwoord in om ze te blijven gebruiken.
+Wrong password for the encrypted backups on the network disk.	Onjuist wachtwoord voor de versleutelde back-ups op de netwerkschijf.
+The backup image on the network disk contains other data.	De back-upkopie op de netwerkschijf bevat andere gegevens.
+The backup image is in use. Try again later.	De back-upkopie is in gebruik. Probeer het later opnieuw.
+Erase backups on %s?	Back-ups op %s wissen?
+Erasing deletes all backups of this computer on the network disk. This cannot be undone.	Wissen verwijdert alle back-ups van deze computer op de netwerkschijf. Dit kan niet ongedaan worden gemaakt.
 Stop Using	Stop met gebruiken
 Exclude Folder	Sluit map uit
 Modified	Gewijzigd
@@ -2856,6 +2882,8 @@ Back up now?	Nu een back-up maken?
 The first backup can take a while. You can keep working.	De eerste back-up kan even duren. Je kunt gewoon doorwerken.
 Backup from %s	Back-up van %s
 Restore failed	Herstellen mislukt
+Some files could not be restored (%d).	Sommige bestanden konden niet worden hersteld (%d).
+Some files could not be restored.	Sommige bestanden konden niet worden hersteld.
 Files that already exist were kept; the restored copies have “restored” in their name.	Bestaande bestanden zijn bewaard; de herstelde kopieën hebben “hersteld” in hun naam.
 Restore everything from %s?	Alles herstellen uit de back-up van %s?
 External disk	Externe schijf
@@ -4013,6 +4041,7 @@ Some characters cannot be saved in %s.	Sommige tekens kunnen niet in %s worden o
 Syntax	Syntaxis
 Syntax:	Syntaxis:
 The file appears to be a binary file.	Het bestand lijkt een binair bestand te zijn.
+The file is too large (%s). Text Editor opens files up to %s.	Het bestand is te groot (%s). Teksteditor opent bestanden tot %s.
 The file cannot be read as %s.	Het bestand kan niet als %s worden gelezen.
 The file was changed by another program.	Het bestand is door een ander programma gewijzigd.
 The file was deleted or moved by another program. Save it to keep it.	Het bestand is door een ander programma verwijderd of verplaatst. Sla het op om het te bewaren.
@@ -5258,3 +5287,46 @@ not verified	niet bevestigd
 Confirm in the Lux Guard window...	Bevestig in het Lux Guard-venster...
 Not allowed - it was not confirmed in the Lux Guard window.	Niet toegestaan – niet bevestigd in het Lux Guard-venster.
 Allowing needs the Lux Guard window in your desktop session (or as administrator: sudo luxos-guard allow FILE).	Toestaan vereist het Lux Guard-venster in uw bureaubladsessie (of als beheerder: sudo luxos-guard allow BESTAND).
+The connection was lost just after the message was handed to the server. It may have been sent; check Sent before sending it again.	De verbinding werd verbroken net nadat het bericht aan de server was overgedragen. Het is mogelijk verzonden; controleer Verzonden voordat u het opnieuw verstuurt.
+This event was changed or deleted elsewhere.	Deze afspraak is elders gewijzigd of verwijderd.
+Updating the system to match the refreshed package lists	Systeem bijwerken volgens de vernieuwde pakketlijsten
+The system is older than the downloaded package lists (%s). Installing without updating the rest of the system could leave programs that do not start.	Het systeem is ouder dan de gedownloade pakketlijsten (%s). Installeren zonder de rest van het systeem bij te werken kan programma's achterlaten die niet starten.
+Update the whole system first (lux update), then try again.	Werk eerst het hele systeem bij (lux update) en probeer het daarna opnieuw.
+Update the whole system together with it?	Het hele systeem meteen mee bijwerken?
+The disk %s changed since it was selected (a disk was connected or removed?). Nothing was erased - select the disk again.	De schijf %s is veranderd sinds hij werd gekozen (is er een schijf aangesloten of verwijderd?). Er is niets gewist – kies de schijf opnieuw.
+The encrypted volume %s under / could not be identified for unlocking at startup.	Het versleutelde volume %s onder / kon niet worden bepaald voor ontgrendeling bij het opstarten.
+This account is not allowed to use the mailbox.	Dit account mag de mailbox niet gebruiken.
+The password or the account has expired. Renew it with your email provider.	Het wachtwoord of het account is verlopen. Vernieuw het bij je e-mailprovider.
+The server requires an encrypted connection.	De server vereist een versleutelde verbinding.
+Contact your email provider or administrator.	Neem contact op met je e-mailprovider of beheerder.
+The server is temporarily unavailable. Try again later.	De server is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+Too many connections or sign-in attempts. Wait a few minutes and try again.	Te veel verbindingen of aanmeldpogingen. Wacht een paar minuten en probeer het opnieuw.
+The mailbox is full.	De mailbox is vol.
+The server reported an internal error. Try again later.	De server meldde een interne fout. Probeer het later opnieuw.
+The mailbox is in use by another program. Try again later.	De mailbox wordt door een ander programma gebruikt. Probeer het later opnieuw.
+The account does not have permission for this.	Het account heeft hiervoor geen toestemming.
+Mail could not save the password.	Mail kon het wachtwoord niet bewaren.
+Mail could not save the sign-in.	Mail kon de aanmelding niet bewaren.
+Mail could not read the password.	Mail kon het wachtwoord niet lezen.
+The system keyring that keeps passwords safe is not available or is locked. Unlock it, or sign out and sign in to the desktop again, then try again.	De systeemsleutelbos die wachtwoorden veilig bewaart is niet beschikbaar of vergrendeld. Ontgrendel hem, of meld je af en weer aan bij het bureaublad, en probeer het daarna opnieuw.
+Mail could not connect to %s. Showing saved messages.	Mail kon geen verbinding maken met %s. Opgeslagen berichten worden getoond.
+Other	Andere
+Add a %s account	Een %s-account toevoegen
+Another email provider	Andere e-mailprovider
+Incoming mail (IMAP)	Inkomende mail (IMAP)
+Outgoing mail (SMTP)	Uitgaande mail (SMTP)
+Server	Server
+Target Disk	Doelschijf
+Updates & Maintenance	Updates en onderhoud
+Anonymous usage count	Anonieme gebruiksstatistiek
+on - once a week, no personal data	aan – eens per week, zonder persoonlijke gegevens
+Include this computer in the anonymous LuxOS usage count (once a week)	Deze computer anoniem meetellen in de gebruiksstatistiek van LuxOS (eens per week)
+Choose where to install LuxOS first.	Kies eerst waar LuxOS moet worden geïnstalleerd.
+Linux kernel	Linux-kernel
+Charging complete	Opladen voltooid
+Not reported	Niet beschikbaar
+Not charging	Laadt niet op
+running on the power adapter	werkt op de netadapter
+Not connected to a network	Niet verbonden met een netwerk
+Clock in the middle	Klok in het midden
+Rounded corners	Afgeronde hoeken

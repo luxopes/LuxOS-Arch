@@ -41,6 +41,7 @@ import getpass
 import json
 import os
 import re
+import secrets
 import shlex
 import shutil
 import socket
@@ -611,8 +612,70 @@ def find_disk(cfg, ident=None):
     raise BackupError(_("Unknown backup disk: %s") % ident)
 
 
+# ---- sdilene pouziti disku vice procesy -------------------------------------------------
+# Okno Zaloh (prochazeni, obnova) a hodinova zaloha z casovace pouzivaji stejny disk kazdy ve svem
+# procesu. Kdo disk pripojil, ten ho na konci odpojil - i kdyz ho druhy proces jeste pouzival
+# (prochazeni zaloh v okne pak selhalo). Proto evidence uzivatelu disku: kazda Session se zapise
+# (pid), na konci se odpoji jen posledni; kdo konci driv, preda svoje kroky odpojeni ostatnim.
+def use_dir():
+    rt = os.environ.get("XDG_RUNTIME_DIR")
+    base = os.path.join(rt, "luxos-backup") if rt and os.path.isdir(rt) else os.path.join(state_dir(), "run")
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    return base
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _undo_order(cmd):
+    """Poradi kroku navratu: odpojit, zamknout LUKS, uvolnit loop zarizeni."""
+    for n, word in enumerate(("unmount", "lock", "loop-delete")):
+        if word in cmd:
+            return n
+    return 3
+
+
+class _DiskUse:
+    """Zapis uzivatelu jednoho disku (soubor JSON pod zamkem flock)."""
+
+    def __init__(self, disk_id):
+        name = safe_name(str(disk_id)) or "disk"
+        self.path = os.path.join(use_dir(), f"use-{name}.json")
+        self.fd = None
+
+    def __enter__(self):
+        self.fd = os.open(self.path + ".lock", os.O_RDWR | os.O_CREAT, 0o600)
+        fcntl.flock(self.fd, fcntl.LOCK_EX)
+        st = read_json(self.path, {}) or {}
+        holders = [h for h in st.get("holders", []) if isinstance(h, str) and h.split(":")[0].isdigit()]
+        self.holders = [h for h in holders if _pid_alive(int(h.split(":")[0]))]
+        self.undo = [c for c in st.get("undo", []) if isinstance(c, list)] if self.holders else []
+        return self
+
+    def save(self):
+        if self.holders:
+            write_json(self.path, {"holders": self.holders, "undo": self.undo})
+        else:
+            try:
+                os.unlink(self.path)
+            except FileNotFoundError:
+                pass
+
+    def __exit__(self, *exc):
+        os.close(self.fd)
+        return False
+
+
 class Session:
-    """Pristup k disku zaloh po dobu jedne operace: pripoji/odemkne a pak vrati, jak bylo."""
+    """Pristup k disku zaloh po dobu jedne operace: pripoji/odemkne a pak vrati, jak bylo
+    (kdyz disk mezitim nepouziva jiny proces LuxOS Zaloh - ten ho vrati, az skonci)."""
 
     def __init__(self, disk, mount=True):
         self.disk = disk
@@ -620,13 +683,30 @@ class Session:
         self.undo = []
         self.root = None          # mistni slozka <disk>/LuxOS-Backups/<pocitac> nebo None u sftp
         self.remote = None        # (ssh argumenty, vzdalena slozka) u sftp
+        self.token = None
+
+    def _register(self):
+        try:
+            with _DiskUse(self.disk.get("id")) as use:
+                self.token = f"{os.getpid()}:{secrets.token_hex(4)}"
+                use.holders.append(self.token)
+                use.save()
+        except OSError:
+            self.token = None             # bez evidence jako drive (vlastni odpojeni)
 
     def __enter__(self):
-        kind = self.disk["kind"]
-        if kind == "sftp":
+        if self.disk["kind"] == "sftp":
             self.remote = (ssh_base(self.disk), posix_join(self.disk.get("path") or ".", TOP,
                                                            self.disk.get("machine") or machine_name()))
             return self
+        self._register()
+        try:
+            return self._enter_local()
+        except BaseException:
+            self.__exit__()
+            raise
+
+    def _enter_local(self):
         mnt = self.local_mount()
         self.root = os.path.join(mnt, TOP, self.disk.get("machine") or machine_name())
         return self
@@ -638,6 +718,7 @@ class Session:
         if d.get("path"):
             if not os.path.isdir(d["path"]):
                 raise NotConnected(_("The backup disk is not connected."))
+            check_fixed_path(d)
             return d["path"]
         return os.path.join(self.mount_uuid(d.get("uuid"), d.get("luks_uuid")), d.get("subdir") or "")
 
@@ -685,7 +766,32 @@ class Session:
         return self.mount_uuid(self.disk.get("uuid"), self.disk.get("luks_uuid"))
 
     def __exit__(self, *exc):
-        for cmd in self.undo:
+        undo = self.undo
+        self.undo = []
+        if self.token:
+            try:
+                with _DiskUse(self.disk.get("id")) as use:
+                    if self.token in use.holders:
+                        use.holders.remove(self.token)
+                    merged = list(use.undo)
+                    for cmd in undo:
+                        if cmd not in merged:
+                            merged.append(cmd)
+                    merged.sort(key=_undo_order)
+                    if use.holders:
+                        use.undo = merged        # disk jeste pouziva jiny proces - vrati ho on
+                        use.save()
+                        merged = []
+                    else:
+                        use.save()
+                    for cmd in merged:
+                        run(cmd, timeout=120)
+                    self.token = None
+                    return False
+            except OSError:
+                pass
+            self.token = None
+        for cmd in undo:
             run(cmd, timeout=120)
         return False
 
@@ -735,10 +841,14 @@ def posix_join(*parts):
 
 
 def ssh_base(disk):
-    args = ["ssh", "-p", str(disk.get("port") or 22), "-o", "StrictHostKeyChecking=accept-new",
-            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ConnectTimeout=20"]
-    user = disk.get("user")
-    return args + [f"{user}@{disk['host']}" if user else disk["host"]]
+    """ssh argumenty; posledni je cil (rsync -e dostane vse pred nim), pred cilem "--" -
+    nic za nim uz ssh nebere jako volbu (ani prikaz v ssh_run)."""
+    user, host = disk.get("user") or "", str(disk.get("host") or "")
+    if not SSH_HOST_RE.match(host) or (user and not SSH_USER_RE.match(user)):
+        raise BackupError(_("Use a network address like sftp://user@server/folder"))
+    args = ["ssh", "-p", str(int(disk.get("port") or 22)), "-o", "StrictHostKeyChecking=accept-new",
+            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ConnectTimeout=20", "--"]
+    return args + [f"{user}@{host}" if user else host]
 
 
 def ssh_env(disk):
@@ -750,7 +860,7 @@ def ssh_env(disk):
 
 def ssh_run(sess, script, timeout=120):
     """Prikaz na serveru (sh -c); argumenty se citují shlex.quote."""
-    rc, out, err = run(sess.remote[0] + ["--", script], env=ssh_env(sess.disk), timeout=timeout)
+    rc, out, err = run(sess.remote[0] + [script], env=ssh_env(sess.disk), timeout=timeout)
     if rc == 255:
         raise NotConnected(err.strip() or _("Could not connect to the server."))
     return rc, out, err
@@ -783,7 +893,9 @@ def free_space(sess):
 
 
 def delete_snapshot(sess, name):
-    if not (SNAP_RE.match(name) or name.endswith(".partial")):
+    # jen skutecne jmeno zalohy nebo jeji rozpracovana .partial - nikdy "..", cesty ani jine slozky
+    if not isinstance(name, str) or not (SNAP_RE.fullmatch(name) or
+                                         (name.endswith(".partial") and SNAP_RE.fullmatch(name[:-8]))):
         raise BackupError(f"refusing to delete {name}")
     if sess.remote:
         ssh_run(sess, "rm -rf -- " + shlex.quote(posix_join(sess.remote[1], name)), timeout=3600)
@@ -906,18 +1018,27 @@ def same_file(a, b):
             stat.S_IMODE(a.st_mode) == stat.S_IMODE(b.st_mode))
 
 
-def py_copy(src, dst, patterns=(), link_dest=None, skip_existing=False, backup_dir=None, one_fs=True):
+def py_copy(src, dst, patterns=(), link_dest=None, skip_existing=False, backup_dir=None, one_fs=True, stats=None):
     """Kopie stromu bez rsync. link_dest: nezmeneny soubor = pevny odkaz na predchozi zalohu.
     skip_existing: existujici cil nechat; backup_dir: existujici cil presunout sem (obnova vseho).
-    Vrati pocet preskocenych (necitelnych nebo existujicich) souboru."""
+    Vrati pocet preskocenych (necitelnych nebo existujicich) souboru. stats (dict) dostane
+    "failed" = pocet polozek, ktere se zkopirovat nepodarilo (bez zamerne ponechanych existujicich)."""
     skipped = 0
+    failed = 0
     try:
         root_dev = os.lstat(src).st_dev
     except OSError as e:
         raise BackupError(str(e))
     os.makedirs(dst, exist_ok=True)
     dirs_meta = []
-    for cur, dnames, fnames in os.walk(src):
+
+    def walk_error(_exc):
+        # os.walk jinak necitelnou slozku potichu vynecha vcetne celeho obsahu.
+        nonlocal skipped, failed
+        skipped += 1
+        failed += 1
+
+    for cur, dnames, fnames in os.walk(src, onerror=walk_error):
         rel_dir = os.path.relpath(cur, src)
         rel_dir = "" if rel_dir == "." else rel_dir
         keep = []
@@ -928,20 +1049,21 @@ def py_copy(src, dst, patterns=(), link_dest=None, skip_existing=False, backup_d
                 st = os.lstat(sp)
             except OSError:
                 skipped += 1
+                failed += 1
                 continue
             if stat.S_ISLNK(st.st_mode):
                 fnames.append(d)
                 continue
             if is_excluded(rel, True, patterns) or (one_fs and st.st_dev != root_dev):
                 continue
-            keep.append(d)
             dp = os.path.join(dst, rel)
-            if os.path.lexists(dp) and not os.path.isdir(dp):
+            if os.path.lexists(dp) and (os.path.islink(dp) or not os.path.isdir(dp)):
                 if skip_existing and not backup_dir:
                     skipped += 1
                     continue
                 replace_path(dp, dst, backup_dir)
             os.makedirs(dp, exist_ok=True)
+            keep.append(d)
             dirs_meta.append((sp, dp))
         dnames[:] = keep
         for fn in fnames:
@@ -951,6 +1073,7 @@ def py_copy(src, dst, patterns=(), link_dest=None, skip_existing=False, backup_d
                 st = os.lstat(sp)
             except OSError:
                 skipped += 1
+                failed += 1
                 continue
             if is_excluded(rel, False, patterns):
                 continue
@@ -978,9 +1101,12 @@ def py_copy(src, dst, patterns=(), link_dest=None, skip_existing=False, backup_d
                 if e.errno == errno.ENOSPC:
                     raise DiskFull(str(e))
                 skipped += 1
+                failed += 1
     for sp, dp in reversed(dirs_meta):
         with contextlib.suppress(OSError):
             shutil.copystat(sp, dp, follow_symlinks=False)
+    if stats is not None:
+        stats["failed"] = failed
     return skipped
 
 
@@ -1070,6 +1196,10 @@ def backup(disk, cfg, log=print, on_progress=None):
         if not sess.remote:
             check_target_fs(sess.root)
         eng = engine_for(sess)
+        if sess.remote:
+            # rozpracovanou zalohu z preruseneho behu dokoncit pod novym jmenem, ostatni smazat - jinak
+            # by osirele .partial plnily server a make_space by kvuli nim mazal skutecne zalohy
+            _reuse_partial_remote(sess, name)
         deleted = make_space(sess, log=log)
         names = list_snapshots(sess)
         prev = names[-1] if names else None
@@ -1123,6 +1253,9 @@ def _copy(sess, eng, src, name, prev, pats, meta, info, cfg, on_progress, log):
     if eng == "python":
         part = os.path.join(sess.root, name + ".partial")
         _reuse_partial(sess, part)
+        # py_copy nema --delete: rozpracovany strom postavit znovu, jinak v nem zustanou
+        # smazane/vyloucene soubory. Pevne odkazy se znovu pouziji z posledni hotove zalohy.
+        rmtree(part)
         try:
             warnings += py_copy(src, os.path.join(part, "home"), pats,
                                 os.path.join(sess.root, prev, "home") if prev else None)
@@ -1224,10 +1357,14 @@ def _copy(sess, eng, src, name, prev, pats, meta, info, cfg, on_progress, log):
                        os.path.join(sess.root, prev, "system", "etc") if prev else None, progress=False)
         if os.path.exists(os.path.join(meta, "system", "packages.txt")):
             shutil.copy2(os.path.join(meta, "system", "packages.txt"), os.path.join(part, "system"))
+    else:
+        rmtree(os.path.join(part, "system"))
     if vault:
         os.makedirs(os.path.join(part, "safe", "vault"), exist_ok=True)
         warnings += go(vault, os.path.join(part, "safe", "vault"), None,
                        os.path.join(sess.root, prev, "safe", "vault") if prev else None, progress=False)
+    else:
+        rmtree(os.path.join(part, "safe"))
     _finish_local(part, os.path.join(sess.root, name), info, warnings)
     return warnings
 
@@ -1238,6 +1375,22 @@ def _reuse_partial(sess, part):
         if n.endswith(".partial") and os.path.join(sess.root, n) != part:
             os.rename(os.path.join(sess.root, n), part)
             break
+
+
+def _reuse_partial_remote(sess, name):
+    """SFTP: nejnovejsi platnou .partial prejmenovat na <name>.partial (rsync doplni zbytek), starsi smazat."""
+    rc, out, _e = ssh_run(sess, "ls -1 -- " + shlex.quote(sess.remote[1]) + " 2>/dev/null")
+    parts = sorted(n for n in out.split("\n")
+                   if n.endswith(".partial") and SNAP_RE.fullmatch(n[:-8]) and n != name + ".partial")
+    if not parts:
+        return
+    keep = parts.pop()
+    rc, _o, err = ssh_run(sess, "mv -- %s %s" % (shlex.quote(posix_join(sess.remote[1], keep)),
+                                                 shlex.quote(posix_join(sess.remote[1], name + ".partial"))))
+    if rc:
+        parts.append(keep)          # nejde prejmenovat: aspon uvolnit misto
+    for n in parts:
+        delete_snapshot(sess, n)
 
 
 def _finish_local(part, final, info, warnings):
@@ -1463,8 +1616,10 @@ def _copy_out(sess, src, dst):
             raise BackupError(err.strip()[-500:])
         return
     if os.path.isdir(src) and not os.path.islink(src):
-        py_copy(src, dst, one_fs=False)
+        skipped = py_copy(src, dst, one_fs=False)
         _fix_mode(dst)
+        if skipped:
+            raise BackupError(_("Some files could not be restored (%d).") % skipped)
     elif os.path.islink(src):
         os.symlink(os.readlink(src), dst)
     else:
@@ -1522,18 +1677,25 @@ def restore_all(sess, name, target=None, replace=False, log=print):
             cmd += [src + "/"]
         cmd += [target.rstrip("/") + "/"]
         rc, err = run_rsync(cmd, env=ssh_env(sess.disk))
-        if rc not in RSYNC_OK + (RSYNC_PARTIAL,):
+        if rc == RSYNC_PARTIAL:
+            # cast souboru se obnovit nepodarila: nehlasit uspech (C-01)
+            raise BackupError(_("Some files could not be restored.") + "\n" + err.strip()[-800:])
+        if rc not in RSYNC_OK:
             raise BackupError(err.strip()[-800:])
         skipped = 0
     else:
         if sess.remote:
             raise BackupError("rsync: not found")
-        skipped = py_copy(src, target, skip_existing=not replace, backup_dir=backup_dir, one_fs=False)
+        stats = {}
+        skipped = py_copy(src, target, skip_existing=not replace, backup_dir=backup_dir, one_fs=False, stats=stats)
         if owner:
             for cur, dnames, fnames in os.walk(target):
                 for n in dnames + fnames:
                     with contextlib.suppress(OSError):
                         os.lchown(os.path.join(cur, n), *owner)
+        if stats["failed"]:
+            # necitelne soubory nejsou "ponechane existujici": nehlasit uspech (C-01)
+            raise BackupError(_("Some files could not be restored (%d).") % stats["failed"])
     log(_("Home folder restored from the backup from %s.") % snap_label(name))
     if backup_dir and os.path.isdir(backup_dir):
         log(_("Replaced files were moved to %s") % backup_dir)
@@ -1541,13 +1703,34 @@ def restore_all(sess, name, target=None, replace=False, log=print):
         os.path.join(sess.root, name, "system", "packages.txt")
     if not sess.remote and os.path.exists(pk):
         log(_("Apps installed on the old system: %s (install them with: lux install $(cat FILE))") % pk)
-    vault = os.path.join(sess.root, name, "safe", "vault")
-    if not sess.remote and os.path.isfile(os.path.join(vault, "gocryptfs.conf")):
-        log(_("The backup contains your encrypted Safe: %s (see the Safe documentation for restoring it)") % vault)
+    if not sess.remote:
+        vault = os.path.join(sess.root, name, "safe", "vault")
+        if os.path.isfile(os.path.join(vault, "gocryptfs.conf")):
+            log(_("The backup contains your encrypted Safe: %s (see the Safe documentation for restoring it)") % vault)
     return skipped
 
 
 # ---- pridani a priprava disku ------------------------------------------------------
+MOUNT_AREAS = ("/mnt", "/media", "/run/media", "/srv")
+
+
+def check_fixed_path(disk):
+    """Disk ulozeny pevnou cestou (napr. /mnt/zalohy): po odpojeni slozka zustane na systemovem
+    disku a zaloha by ho zaplnila. Cesta musi lezet na stejnem souborovem systemu (pripojeni a UUID)
+    jako pri pridani; u starsich nastaveni bez tohoto zaznamu se odmitne slozka v /mnt, /media...,
+    ktera lezi primo na korenovem souborovem systemu."""
+    path = disk["path"]
+    uuid, target = fs_uuid(path)
+    if target is None:
+        return                                    # findmnt nevi - jako drive
+    if disk.get("fs_target"):
+        if target != disk["fs_target"] or (disk.get("fs_uuid") and uuid and uuid != disk["fs_uuid"]):
+            raise NotConnected(_("The backup disk is not connected."))
+        return
+    if target == "/" and any(path == a or path.startswith(a + "/") for a in MOUNT_AREAS):
+        raise NotConnected(_("The backup disk is not connected."))
+
+
 def add_local_disk(cfg, path, name=None):
     """Slozka na pripojenem disku (napr. /run/media/anna/USB)."""
     path = os.path.abspath(path)
@@ -1568,6 +1751,10 @@ def add_local_disk(cfg, path, name=None):
             disk["luks_uuid"], disk["encrypted"] = parent, True
     else:
         disk["path"] = path
+        if target:                                # pozdeji poznat odpojeny disk (check_fixed_path)
+            disk["fs_target"] = target
+            if uuid:
+                disk["fs_uuid"] = uuid
     test = os.path.join(path, f".luxos-backup-test{os.getpid()}")
     try:
         os.makedirs(os.path.join(path, TOP), exist_ok=True)
@@ -1596,9 +1783,16 @@ def _add(cfg, disk):
     save_config(cfg)
 
 
+# Jmeno serveru a uzivatele pro ssh: jen bezne znaky a ne pomlcka na zacatku (jinak by je ssh
+# vzalo jako volbu, napr. -oProxyCommand=... = spusteni prikazu na tomto pocitaci)
+SSH_HOST_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,252}$")
+SSH_USER_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$")
+
+
 def parse_sftp(url):
     m = re.match(r"^(?:sftp|ssh)://(?:([^@/:]+)@)?([^/:]+)(?::(\d+))?(/.*)?$", url)
-    if not m:
+    if not m or not SSH_HOST_RE.match(m.group(2)) or (m.group(1) and not SSH_USER_RE.match(m.group(1))) \
+            or not 0 < int(m.group(3) or 22) < 65536:
         raise BackupError(_("Use a network address like sftp://user@server/folder"))
     return {"user": m.group(1) or "", "host": m.group(2), "port": int(m.group(3) or 22),
             "path": m.group(4) or "."}
@@ -1620,13 +1814,65 @@ def add_sftp_disk(cfg, url, password=None, name=None, check=True):
     return disk
 
 
-def add_smb_disk(cfg, url, password=None, size_gb=None, encrypt_pw=None, name=None):
-    """Sitova slozka SMB: obraz disku <sdileni>/LuxOS-Backups/<pocitac>.img naformatovany jako btrfs."""
+class ExistingBackups(BackupError):
+    """Na cili uz jsou zalohy (nebo cizi data), ktere by pripraveni smazalo - jen s potvrzenim."""
+
+
+def _dev_info(dev):
+    run(["udevadm", "settle"], timeout=30)
+    return next((d for d in flatten(lsblk()) if d.get("path") == dev), None) or {}
+
+
+def _reuse_image(dev, encrypt_pw):
+    """Obraz uz obsahuje zalohy tohoto pocitace (po "Prestat pouzivat" a novem pridani): pouzit ho,
+    nemazat. -> uuids, nebo None (prazdny obraz - lze pripravit). ExistingBackups, kdyz by se mazalo."""
+    info = _dev_info(dev)
+    fstype = info.get("fstype")
+    if not fstype:
+        return None                                   # prazdny (napr. prerusene pridani)
+    if fstype == "btrfs" and not encrypt_pw:
+        return {"uuid": info.get("uuid"), "encrypted": False}
+    if fstype == "btrfs":
+        raise ExistingBackups(_("The network disk already has unencrypted backups of this computer. "
+                                "Turn off Encrypt backups to keep using them."))
+    if fstype == "crypto_LUKS" and not encrypt_pw:
+        raise ExistingBackups(_("The backups of this computer on the network disk are encrypted. "
+                                "Turn on Encrypt backups and enter their password to keep using them."))
+    if fstype == "crypto_LUKS":
+        opened = next((c for c in info.get("children") or [] if c.get("type") == "crypt"), None)
+        if opened:                                    # odemceny jinou operaci: heslo overit nejde
+            raise BackupError(_("The backup image is in use. Try again later."))
+        try:
+            clear = udisks_unlock(dev, encrypt_pw)
+        except NotConnected:
+            raise BackupError(_("Wrong password for the encrypted backups on the network disk.")) from None
+        try:
+            inner = _dev_info(clear)
+        finally:
+            run(["udisksctl", "lock", "-b", dev, "--no-user-interaction"], timeout=60)
+        if inner.get("fstype") == "btrfs":
+            return {"uuid": inner.get("uuid"), "luks_uuid": info.get("uuid"), "encrypted": True}
+    raise ExistingBackups(_("The backup image on the network disk contains other data."))
+
+
+def add_smb_disk(cfg, url, password=None, size_gb=None, encrypt_pw=None, name=None, erase=False):
+    """Sitova slozka SMB: obraz disku <sdileni>/LuxOS-Backups/<pocitac>.img naformatovany jako btrfs.
+    Existujici obraz se zalohami se pouzije tak, jak je; smaze se jen s erase=True (potvrzeni)."""
     p = smb_parse(url)
     disk = {"id": new_disk_id(), "kind": "smb", "name": name or f"{p['host']}/{p['share']}", "url": url,
             "machine": machine_name(), "added": snap_name()}
+    if any(d.get("url") == url for d in cfg["disks"]):     # driv nez se obraz pripadne smaze
+        raise BackupError(_("This disk is already used for backups."))
     if password:
         secret_set(disk["id"], _("LuxOS Backups: %s") % disk["name"], password)
+    try:
+        return _add_smb_image(cfg, disk, size_gb, encrypt_pw, erase)
+    except BaseException:
+        secret_clear(disk["id"])                  # disk nepridan - heslo v klicence nenechat
+        raise
+
+
+def _add_smb_image(cfg, disk, size_gb, encrypt_pw, erase):
     share = smb_fuse_path(disk)
     folder = os.path.join(share, TOP)
     os.makedirs(folder, exist_ok=True)
@@ -1639,15 +1885,23 @@ def add_smb_disk(cfg, url, password=None, size_gb=None, encrypt_pw=None, name=No
             raise BackupError(_("The network disk needs at least 8 GB of free space."))
         with open(image, "wb") as f:
             f.truncate(size)                      # ridky soubor - zabira jen zapsana data
-    rc, out, err = run(["udisksctl", "loop-setup", "-f", image, "--no-user-interaction"], timeout=60)
-    m = re.search(r" as (/dev/loop\d+)", out)
-    if rc or not m:
-        raise BackupError(err.strip() or _("Could not open the backup image"))
-    dev = m.group(1)
+    dev = loop_for(image)
+    own = dev is None
+    if own:
+        rc, out, err = run(["udisksctl", "loop-setup", "-f", image, "--no-user-interaction"], timeout=60)
+        m = re.search(r" as (/dev/loop\d+)", out)
+        if rc or not m:
+            raise BackupError(err.strip() or _("Could not open the backup image"))
+        dev = m.group(1)
     try:
-        uuids = format_device(dev, encrypt_pw, label="LuxOS Backups")
+        uuids = None if erase else _reuse_image(dev, encrypt_pw)
+        if uuids is None:
+            if not own:
+                raise BackupError(_("The backup image is in use. Try again later."))
+            uuids = format_device(dev, encrypt_pw, label="LuxOS Backups")
     finally:
-        run(["udisksctl", "loop-delete", "-b", dev, "--no-user-interaction"], timeout=60)
+        if own:
+            run(["udisksctl", "loop-delete", "-b", dev, "--no-user-interaction"], timeout=60)
     disk.update(uuids)
     if encrypt_pw:
         secret_set(luks_secret(disk), _("LuxOS Backups: %s") % disk["name"], encrypt_pw)
@@ -1679,9 +1933,23 @@ def format_device(dev, passphrase=None, label="LuxOS Backups"):
     return {"uuid": info.get("uuid"), "encrypted": False}
 
 
+SYSTEM_MOUNTS = ("/", "/home", "/boot", "/efi", "/boot/efi", "/usr", "/var", "[SWAP]")
+
+
+def system_devices():
+    """Zarizeni, na kterych lezi bezici system - vcetne disku a oddilu pod LUKS a LVM
+    (pripojena je jen /dev/mapper/..., smazat ale nejde ani oddil, ani cely disk pod nim)."""
+    out = set()
+    for d in flatten(lsblk()):
+        if any(m in SYSTEM_MOUNTS for sub in flatten([d]) for m in (sub.get("mountpoints") or []) if m):
+            out.add(d.get("path"))
+    out.discard(None)
+    return out
+
+
 def prepare_disk(cfg, device, passphrase=None, name=None):
     """Smaze disk/oddil a pripravi ho pro zalohy (btrfs se zstd, volitelne sifrovani)."""
-    system = {d.get("path") for d in flatten(lsblk()) if mountpoint(d) in ("/", "/home", "/boot", "/efi")}
+    system = system_devices()
     cands = {d["path"] for d in external_disks()} | {d["drive"] for d in external_disks()}
     if device not in cands:
         raise BackupError(_("%s is not an external disk.") % device)

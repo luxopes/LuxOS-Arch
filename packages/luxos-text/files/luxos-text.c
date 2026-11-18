@@ -333,8 +333,12 @@ static char *buffer_text(Doc *d)
     return gtk_text_buffer_get_text(GTK_TEXT_BUFFER(d->buf), &s, &e, TRUE);
 }
 
+static char *last_message;   /* posledni chybova zprava (jen pro testy: test-dump) */
+
 static void message(GtkWindow *parent, const char *primary, const char *secondary)
 {
+    g_free(last_message);
+    last_message = g_strconcat(primary, secondary ? "\n" : NULL, secondary, NULL);
     GtkWidget *m = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_ERROR,
                                           GTK_BUTTONS_CLOSE, "%s", primary);
     if (secondary) gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(m), "%s", secondary);
@@ -1012,6 +1016,16 @@ static gboolean load_doc(Doc *d, const char *path, const TxEncoding *force, GErr
     char *data = NULL;
     gsize len = 0;
     GError *e = NULL;
+    /* velikost pred nactenim: obri soubor (log, dump) by zabral pamet a editor zamrzl */
+    goffset size = 0;
+    if (tx_file_too_large(path, &size)) {
+        char *has = g_format_size(size), *max = g_format_size(TX_MAX_FILE_SIZE);
+        g_set_error(err, G_IO_ERROR, G_IO_ERROR_FAILED, T("The file is too large (%s). Text Editor opens files up to %s."),
+                    has, max);
+        g_free(has);
+        g_free(max);
+        return FALSE;
+    }
     if (!g_file_get_contents(path, &data, &len, &e)) {
         if (!g_error_matches(e, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
             g_propagate_error(err, e);
@@ -1507,7 +1521,7 @@ static void on_dir_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEven
 
 static void watch_dir(Win *w, const char *dir)
 {
-    if (g_hash_table_contains(w->dir_mons, dir)) return;
+    if (!w->dir_mons || g_hash_table_contains(w->dir_mons, dir)) return;   /* NULL = okno se zavira */
     GFile *f = g_file_new_for_path(dir);
     GFileMonitor *m = g_file_monitor_directory(f, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
     g_object_unref(f);
@@ -1522,6 +1536,7 @@ static void drop_dir_monitors(Win *w)
 {
     GHashTableIter hi;
     gpointer k, v;
+    if (!w->dir_mons) return;
     g_hash_table_iter_init(&hi, w->dir_mons);
     while (g_hash_table_iter_next(&hi, &k, &v)) {
         g_object_set_data(G_OBJECT(v), "win", NULL);
@@ -2463,6 +2478,14 @@ static gboolean on_delete(GtkWidget *wdg, GdkEvent *e, Win *w)
     return stop;
 }
 
+static void free_win(gpointer data, GObject *gone)
+{
+    (void)gone;
+    Win *w = data;
+    g_free(w->root);
+    g_free(w);
+}
+
 static void on_destroy(GtkWidget *wdg, Win *w)
 {
     w->closing = TRUE;
@@ -2477,11 +2500,12 @@ static void on_destroy(GtkWidget *wdg, Win *w)
     }
     g_list_free(docs);
     drop_dir_monitors(w);
-    g_hash_table_unref(w->dir_mons);
+    g_clear_pointer(&w->dir_mons, g_hash_table_unref);
     g_clear_object(&w->ss);
     windows = g_list_remove(windows, w);
-    g_free(w->root);
-    g_free(w);
+    /* Win az po zaniku okna: signal "destroy" bezi pred zrusenim potomku (zalozky, postranni panel)
+     * a jejich obsluhy (switch-page...) jeste dostavaji w - s w->closing jen skonci */
+    g_object_weak_ref(G_OBJECT(wdg), free_win, w);
 }
 
 static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, Win *w)
@@ -2915,6 +2939,7 @@ static void act_test_dump(GSimpleAction *a, GVariant *v, gpointer p)
         json_kv(s, "text", text);
         g_free(text);
     }
+    json_kv(s, "last_message", last_message);
     g_string_append_printf(s, "\"font_size\":%d,\"wrap\":%s,\"invisibles\":%s}", cfg.font_size,
                            cfg.wrap ? "true" : "false", cfg.invisibles ? "true" : "false");
     g_file_set_contents(g_variant_get_string(v, NULL), s->str, s->len, NULL);

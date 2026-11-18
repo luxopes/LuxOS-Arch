@@ -306,6 +306,7 @@ Later	Später
 Restart now?	Jetzt neu starten?
 Config needs DISK, USERNAME and PASSWORD	Die Konfiguration benötigt DISK, USERNAME und PASSWORD
 Invalid USERNAME	Ungültiger USERNAME
+Invalid PASSWORD	Ungültiges PASSWORD
 Invalid HOSTNAME_SEL	Ungültiger HOSTNAME_SEL
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 erfordert LUKS_PASS
 # Rozlozeni klavesnice (instalator)
@@ -590,6 +591,21 @@ Run luxos-sandbox as a normal user, not root.	Führen Sie luxos-sandbox als norm
 Sandbox directory is not owned by you: %s	Das Sandbox-Verzeichnis gehört nicht Ihnen: %s
 Xephyr is not installed (package xorg-server-xephyr).	Xephyr ist nicht installiert (Paket xorg-server-xephyr).
 Could not start the sandbox window (Xephyr).	Das Sandbox-Fenster (Xephyr) konnte nicht gestartet werden.
+Warning: %s uses a trusted display (set in Sandbox). If the app breaks out of its sandbox window, it can see and type into your other windows.	Warnung: %s verwendet eine vertrauenswürdige Anzeige (in Sandbox eingestellt). Bricht die App aus ihrem Sandbox-Fenster aus, kann sie Ihre anderen Fenster sehen und in sie tippen.
+Usage: luxos-sandbox trusted-display [<command> on|off]	Verwendung: luxos-sandbox trusted-display [<Befehl> on|off]
+%s will use a trusted display: faster drawing, but if the app breaks out of its sandbox window, it can see and type into your other windows.	%s verwendet eine vertrauenswürdige Anzeige: schnelleres Zeichnen, aber bricht die App aus ihrem Sandbox-Fenster aus, kann sie Ihre anderen Fenster sehen und in sie tippen.
+%s uses the protected display again.	%s verwendet wieder die geschützte Anzeige.
+Trusted display: %s	Vertrauenswürdige Anzeige: %s
+Sandbox windows need the libraries libX11 and libXext.	Sandbox-Fenster benötigen die Bibliotheken libX11 und libXext.
+Could not connect to your desktop display.	Verbindung zur Anzeige Ihres Schreibtischs nicht möglich.
+The X server of your desktop has no SECURITY extension; sandbox windows need it.	Der X-Server Ihres Schreibtischs hat keine SECURITY-Erweiterung; Sandbox-Fenster benötigen sie.
+Could not create a display permission for the sandbox window.	Für das Sandbox-Fenster konnte keine Anzeigeberechtigung erstellt werden.
+Sandbox windows need a local X display (DISPLAY=:0).	Sandbox-Fenster benötigen eine lokale X-Anzeige (DISPLAY=:0).
+allow a trusted display for one app (faster, but less protected; default: protected)	vertrauenswürdige Anzeige für eine App erlauben (schneller, aber weniger geschützt; Standard: geschützt)
+Trusted display	Vertrauenswürdige Anzeige
+Off (recommended): the sandbox window has a protected link to your desktop.	Aus (empfohlen): Das Sandbox-Fenster ist geschützt mit Ihrem Schreibtisch verbunden.
+Use a trusted display for %s?	Vertrauenswürdige Anzeige für %s verwenden?
+Only for apps that are too slow in the sandbox window. A trusted display draws faster, but if the app breaks out of its sandbox window, it can see and type into your other windows. Leave it off unless you need it.	Nur für Apps, die im Sandbox-Fenster zu langsam sind. Eine vertrauenswürdige Anzeige zeichnet schneller, aber bricht die App aus ihrem Sandbox-Fenster aus, kann sie Ihre anderen Fenster sehen und in sie tippen. Lassen Sie sie aus, wenn Sie sie nicht brauchen.
 Network for the sandbox needs pasta (package passt).	Netzwerk für die Sandbox benötigt pasta (Paket passt).
 Warning: systemd user session not available, running without memory/CPU limits.	Warnung: systemd-Benutzersitzung nicht verfügbar, Ausführung ohne Speicher-/CPU-Limits.
 The sandbox is damaged (home is not a directory). Run: luxos-sandbox reset	Die Sandbox ist beschädigt (home ist kein Verzeichnis). Ausführen: luxos-sandbox reset
@@ -1689,6 +1705,8 @@ The volume group %s was not found.	Die Volume-Gruppe %s wurde nicht gefunden.
 The logical volume %s was not found.	Das logische Volume %s wurde nicht gefunden.
 The name %s is already used by an open volume.	Der Name %s wird bereits von einem geöffneten Volume verwendet.
 %s cannot be resized (only ext4, btrfs and NTFS).	Die Größe von %s kann nicht geändert werden (nur ext4, btrfs und NTFS).
+Windows on %s is not fully shut down (hibernation or Fast Startup). Start Windows and shut it down while holding Shift, then try again.	Windows auf %s ist nicht vollständig heruntergefahren (Ruhezustand oder Schnellstart). Starten Sie Windows und fahren Sie es mit gedrückter Umschalttaste herunter, dann versuchen Sie es erneut.
+Windows must check the disk %s first. Start Windows, restart it once, then try again.	Windows muss den Datenträger %s zuerst prüfen. Starten Sie Windows, starten Sie es einmal neu und versuchen Sie es dann erneut.
 The kept EFI system partition %s is not FAT32.	Die beibehaltene EFI-Systempartition %s ist nicht FAT32.
 The EFI system partition %s is smaller than 300 MB.	Die EFI-Systempartition %s ist kleiner als 300 MB.
 ERASE the whole disk %s	Gesamte Festplatte %s LÖSCHEN
@@ -1984,6 +2002,7 @@ DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition benötigt ROOT_PART
 %s cannot be used as /home: %s	%s kann nicht als /home verwendet werden: %s
 does not exist	existiert nicht
 not a partition	keine Partition
+not a whole disk	keine ganze Festplatte
 installation medium	Installationsmedium
 in use (mounted)	in Benutzung (eingehängt)
 extended partition	erweiterte Partition
@@ -2834,6 +2853,13 @@ Back up again	Erneut sichern
 Backing up…	Wird gesichert…
 You can keep working, or close this window.	Sie können weiterarbeiten oder dieses Fenster schließen.
 Backups already on the disk are kept.	Vorhandene Sicherungen auf der Festplatte bleiben erhalten.
+The network disk already has unencrypted backups of this computer. Turn off Encrypt backups to keep using them.	Die Netzwerkfestplatte enthält bereits unverschlüsselte Sicherungen dieses Computers. Schalten Sie „Sicherungen verschlüsseln“ aus, um sie weiter zu verwenden.
+The backups of this computer on the network disk are encrypted. Turn on Encrypt backups and enter their password to keep using them.	Die Sicherungen dieses Computers auf der Netzwerkfestplatte sind verschlüsselt. Schalten Sie „Sicherungen verschlüsseln“ ein und geben Sie ihr Passwort ein, um sie weiter zu verwenden.
+Wrong password for the encrypted backups on the network disk.	Falsches Passwort für die verschlüsselten Sicherungen auf der Netzwerkfestplatte.
+The backup image on the network disk contains other data.	Das Sicherungsabbild auf der Netzwerkfestplatte enthält andere Daten.
+The backup image is in use. Try again later.	Das Sicherungsabbild wird gerade verwendet. Versuchen Sie es später erneut.
+Erase backups on %s?	Sicherungen auf %s löschen?
+Erasing deletes all backups of this computer on the network disk. This cannot be undone.	Beim Löschen werden alle Sicherungen dieses Computers auf der Netzwerkfestplatte entfernt. Dies kann nicht rückgängig gemacht werden.
 Stop Using	Nicht mehr verwenden
 Exclude Folder	Ordner ausschließen
 Modified	Geändert
@@ -2856,6 +2882,8 @@ Back up now?	Jetzt sichern?
 The first backup can take a while. You can keep working.	Die erste Sicherung kann eine Weile dauern. Sie können weiterarbeiten.
 Backup from %s	Sicherung vom %s
 Restore failed	Wiederherstellung fehlgeschlagen
+Some files could not be restored (%d).	Einige Dateien konnten nicht wiederhergestellt werden (%d).
+Some files could not be restored.	Einige Dateien konnten nicht wiederhergestellt werden.
 Files that already exist were kept; the restored copies have “restored” in their name.	Bereits vorhandene Dateien wurden behalten; die wiederhergestellten Kopien enthalten „wiederhergestellt“ im Namen.
 Restore everything from %s?	Alles aus der Sicherung vom %s wiederherstellen?
 External disk	Externe Festplatte
@@ -4013,6 +4041,7 @@ Some characters cannot be saved in %s.	Einige Zeichen können nicht in %s gespei
 Syntax	Syntax
 Syntax:	Syntax:
 The file appears to be a binary file.	Die Datei scheint eine Binärdatei zu sein.
+The file is too large (%s). Text Editor opens files up to %s.	Die Datei ist zu groß (%s). Der Texteditor öffnet Dateien bis %s.
 The file cannot be read as %s.	Die Datei kann nicht als %s gelesen werden.
 The file was changed by another program.	Die Datei wurde von einem anderen Programm geändert.
 The file was deleted or moved by another program. Save it to keep it.	Die Datei wurde von einem anderen Programm gelöscht oder verschoben. Speichern Sie sie, um sie zu behalten.
@@ -5258,3 +5287,46 @@ not verified	nicht bestätigt
 Confirm in the Lux Guard window...	Bitte im Lux-Guard-Fenster bestätigen...
 Not allowed - it was not confirmed in the Lux Guard window.	Nicht erlaubt – im Lux-Guard-Fenster nicht bestätigt.
 Allowing needs the Lux Guard window in your desktop session (or as administrator: sudo luxos-guard allow FILE).	Zum Erlauben wird das Lux-Guard-Fenster in Ihrer Desktop-Sitzung benötigt (oder als Administrator: sudo luxos-guard allow DATEI).
+The connection was lost just after the message was handed to the server. It may have been sent; check Sent before sending it again.	Die Verbindung brach direkt nach der Übergabe der Nachricht an den Server ab. Sie wurde möglicherweise gesendet; prüfen Sie „Gesendet“, bevor Sie sie erneut senden.
+This event was changed or deleted elsewhere.	Dieser Termin wurde an anderer Stelle geändert oder gelöscht.
+Updating the system to match the refreshed package lists	System wird an die aktualisierten Paketlisten angepasst
+The system is older than the downloaded package lists (%s). Installing without updating the rest of the system could leave programs that do not start.	Das System ist älter als die heruntergeladenen Paketlisten (%s). Eine Installation ohne Aktualisierung des restlichen Systems könnte Programme hinterlassen, die nicht starten.
+Update the whole system first (lux update), then try again.	Aktualisieren Sie zuerst das ganze System (lux update) und versuchen Sie es dann erneut.
+Update the whole system together with it?	Das ganze System gleich mit aktualisieren?
+The disk %s changed since it was selected (a disk was connected or removed?). Nothing was erased - select the disk again.	Der Datenträger %s hat sich seit der Auswahl geändert (wurde ein Datenträger angeschlossen oder entfernt?). Es wurde nichts gelöscht – wählen Sie den Datenträger erneut.
+The encrypted volume %s under / could not be identified for unlocking at startup.	Das verschlüsselte Volume %s unter / konnte für das Entsperren beim Start nicht ermittelt werden.
+This account is not allowed to use the mailbox.	Dieses Konto darf das Postfach nicht verwenden.
+The password or the account has expired. Renew it with your email provider.	Das Passwort oder das Konto ist abgelaufen. Erneuern Sie es bei Ihrem E-Mail-Anbieter.
+The server requires an encrypted connection.	Der Server verlangt eine verschlüsselte Verbindung.
+Contact your email provider or administrator.	Wenden Sie sich an Ihren E-Mail-Anbieter oder Administrator.
+The server is temporarily unavailable. Try again later.	Der Server ist vorübergehend nicht erreichbar. Versuchen Sie es später erneut.
+Too many connections or sign-in attempts. Wait a few minutes and try again.	Zu viele Verbindungen oder Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut.
+The mailbox is full.	Das Postfach ist voll.
+The server reported an internal error. Try again later.	Der Server hat einen internen Fehler gemeldet. Versuchen Sie es später erneut.
+The mailbox is in use by another program. Try again later.	Das Postfach wird von einem anderen Programm verwendet. Versuchen Sie es später erneut.
+The account does not have permission for this.	Das Konto hat dafür keine Berechtigung.
+Mail could not save the password.	Mail konnte das Passwort nicht speichern.
+Mail could not save the sign-in.	Mail konnte die Anmeldung nicht speichern.
+Mail could not read the password.	Mail konnte das Passwort nicht lesen.
+The system keyring that keeps passwords safe is not available or is locked. Unlock it, or sign out and sign in to the desktop again, then try again.	Der Systemschlüsselbund, der Passwörter sicher aufbewahrt, ist nicht verfügbar oder gesperrt. Entsperren Sie ihn oder melden Sie sich ab und wieder an und versuchen Sie es dann erneut.
+Mail could not connect to %s. Showing saved messages.	Mail konnte keine Verbindung zu %s herstellen. Gespeicherte Nachrichten werden angezeigt.
+Other	Andere
+Add a %s account	%s-Konto hinzufügen
+Another email provider	Anderer E-Mail-Anbieter
+Incoming mail (IMAP)	Posteingang (IMAP)
+Outgoing mail (SMTP)	Postausgang (SMTP)
+Server	Server
+Target Disk	Ziellaufwerk
+Updates & Maintenance	Updates und Wartung
+Anonymous usage count	Anonyme Nutzungsstatistik
+on - once a week, no personal data	an – einmal pro Woche, ohne persönliche Daten
+Include this computer in the anonymous LuxOS usage count (once a week)	Diesen Computer anonym in der LuxOS-Nutzungsstatistik zählen (einmal pro Woche)
+Choose where to install LuxOS first.	Wählen Sie zuerst aus, wohin LuxOS installiert werden soll.
+Linux kernel	Linux-Kernel
+Charging complete	Vollständig geladen
+Not reported	Keine Angabe
+Not charging	Wird nicht geladen
+running on the power adapter	läuft am Netzteil
+Not connected to a network	Nicht mit einem Netzwerk verbunden
+Clock in the middle	Uhr in der Mitte
+Rounded corners	Abgerundete Ecken

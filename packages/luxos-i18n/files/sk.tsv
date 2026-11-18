@@ -306,6 +306,7 @@ Later	Neskôr
 Restart now?	Reštartovať teraz?
 Config needs DISK, USERNAME and PASSWORD	Konfigurácia musí obsahovať DISK, USERNAME a PASSWORD
 Invalid USERNAME	Neplatné USERNAME
+Invalid PASSWORD	Neplatné PASSWORD
 Invalid HOSTNAME_SEL	Neplatné HOSTNAME_SEL
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 vyžaduje LUKS_PASS
 # Rozlozeni klavesnice (instalator)
@@ -590,6 +591,21 @@ Run luxos-sandbox as a normal user, not root.	Spúšťajte luxos-sandbox ako be�
 Sandbox directory is not owned by you: %s	Adresár sandboxu vám nepatrí: %s
 Xephyr is not installed (package xorg-server-xephyr).	Xephyr nie je nainštalovaný (balík xorg-server-xephyr).
 Could not start the sandbox window (Xephyr).	Nepodarilo sa otvoriť okno sandboxu (Xephyr).
+Warning: %s uses a trusted display (set in Sandbox). If the app breaks out of its sandbox window, it can see and type into your other windows.	Upozornenie: %s používa dôveryhodný displej (nastavené v Sandboxe). Ak aplikácia unikne zo svojho okna sandboxu, uvidí vaše ostatné okná a môže do nich písať.
+Usage: luxos-sandbox trusted-display [<command> on|off]	Použitie: luxos-sandbox trusted-display [<príkaz> on|off]
+%s will use a trusted display: faster drawing, but if the app breaks out of its sandbox window, it can see and type into your other windows.	%s bude používať dôveryhodný displej: rýchlejšie kreslenie, ale ak aplikácia unikne zo svojho okna sandboxu, uvidí vaše ostatné okná a môže do nich písať.
+%s uses the protected display again.	%s znova používa chránený displej.
+Trusted display: %s	Dôveryhodný displej: %s
+Sandbox windows need the libraries libX11 and libXext.	Okná sandboxu potrebujú knižnice libX11 a libXext.
+Could not connect to your desktop display.	Nepodarilo sa pripojiť k displeju vašej plochy.
+The X server of your desktop has no SECURITY extension; sandbox windows need it.	X server vašej plochy nemá rozšírenie SECURITY; okná sandboxu ho potrebujú.
+Could not create a display permission for the sandbox window.	Nepodarilo sa vytvoriť oprávnenie k displeju pre okno sandboxu.
+Sandbox windows need a local X display (DISPLAY=:0).	Okná sandboxu potrebujú miestny X displej (DISPLAY=:0).
+allow a trusted display for one app (faster, but less protected; default: protected)	povoliť dôveryhodný displej pre jednu aplikáciu (rýchlejšie, ale menej chránené; predvolené: chránený)
+Trusted display	Dôveryhodný displej
+Off (recommended): the sandbox window has a protected link to your desktop.	Vypnuté (odporúčané): okno sandboxu má s vašou plochou chránené spojenie.
+Use a trusted display for %s?	Použiť pre %s dôveryhodný displej?
+Only for apps that are too slow in the sandbox window. A trusted display draws faster, but if the app breaks out of its sandbox window, it can see and type into your other windows. Leave it off unless you need it.	Len pre aplikácie, ktoré sú v okne sandboxu príliš pomalé. Dôveryhodný displej kreslí rýchlejšie, ale ak aplikácia unikne zo svojho okna sandboxu, uvidí vaše ostatné okná a môže do nich písať. Ak to nepotrebujete, nechajte ho vypnutý.
 Network for the sandbox needs pasta (package passt).	Sieť pre sandbox potrebuje pasta (balík passt).
 Warning: systemd user session not available, running without memory/CPU limits.	Upozornenie: používateľská relácia systemd nie je dostupná, spúšťam bez obmedzenia pamäte a procesora.
 The sandbox is damaged (home is not a directory). Run: luxos-sandbox reset	Sandbox je poškodený (domovský priečinok nie je adresár). Spustite: luxos-sandbox reset
@@ -1690,6 +1706,8 @@ The volume group %s was not found.	Skupina zväzkov %s sa nenašla.
 The logical volume %s was not found.	Logický zväzok %s sa nenašiel.
 The name %s is already used by an open volume.	Názov %s už používa otvorený zväzok.
 %s cannot be resized (only ext4, btrfs and NTFS).	Veľkosť %s nemožno zmeniť (len ext4, btrfs a NTFS).
+Windows on %s is not fully shut down (hibernation or Fast Startup). Start Windows and shut it down while holding Shift, then try again.	Windows na %s nie je úplne vypnutý (hibernácia alebo Rýchle spustenie). Spustite Windows a vypnite ho so stlačeným klávesom Shift, potom to skúste znova.
+Windows must check the disk %s first. Start Windows, restart it once, then try again.	Windows musí najprv skontrolovať disk %s. Spustite Windows, raz ho reštartujte a potom to skúste znova.
 The kept EFI system partition %s is not FAT32.	Ponechaný systémový oddiel EFI %s nie je FAT32.
 The EFI system partition %s is smaller than 300 MB.	Systémový oddiel EFI %s je menší ako 300 MB.
 ERASE the whole disk %s	VYMAZAŤ celý disk %s
@@ -1985,6 +2003,7 @@ DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition vyžaduje ROOT_PART
 %s cannot be used as /home: %s	%s nemožno použiť ako /home: %s
 does not exist	neexistuje
 not a partition	nie je oddiel
+not a whole disk	nie je celý disk
 installation medium	inštalačné médium
 in use (mounted)	používa sa (pripojené)
 extended partition	rozšírený oddiel
@@ -2834,6 +2853,13 @@ Back up again	Zálohovať znova
 Backing up…	Zálohujem…
 You can keep working, or close this window.	Môžete ďalej pracovať alebo toto okno zavrieť.
 Backups already on the disk are kept.	Zálohy, ktoré už sú na disku, zostanú zachované.
+The network disk already has unencrypted backups of this computer. Turn off Encrypt backups to keep using them.	Sieťový disk už obsahuje nešifrované zálohy tohto počítača. Ak ich chcete ďalej používať, vypnite Šifrovať zálohy.
+The backups of this computer on the network disk are encrypted. Turn on Encrypt backups and enter their password to keep using them.	Zálohy tohto počítača na sieťovom disku sú šifrované. Ak ich chcete ďalej používať, zapnite Šifrovať zálohy a zadajte ich heslo.
+Wrong password for the encrypted backups on the network disk.	Nesprávne heslo k šifrovaným zálohám na sieťovom disku.
+The backup image on the network disk contains other data.	Obraz záloh na sieťovom disku obsahuje iné údaje.
+The backup image is in use. Try again later.	Obraz záloh sa práve používa. Skúste to neskôr.
+Erase backups on %s?	Vymazať zálohy na %s?
+Erasing deletes all backups of this computer on the network disk. This cannot be undone.	Vymazaním zmiznú všetky zálohy tohto počítača na sieťovom disku. Túto akciu nemožno vrátiť.
 Stop Using	Prestať používať
 Exclude Folder	Vylúčiť priečinok
 Modified	Zmenené
@@ -2856,6 +2882,8 @@ Back up now?	Zálohovať teraz?
 The first backup can take a while. You can keep working.	Prvé zálohovanie môže chvíľu trvať. Môžete ďalej pracovať.
 Backup from %s	Záloha z %s
 Restore failed	Obnovenie zlyhalo
+Some files could not be restored (%d).	Niektoré súbory sa nepodarilo obnoviť (%d).
+Some files could not be restored.	Niektoré súbory sa nepodarilo obnoviť.
 Files that already exist were kept; the restored copies have “restored” in their name.	Súbory, ktoré už existujú, zostali zachované; obnovené kópie majú v názve „obnovené“.
 Restore everything from %s?	Obnoviť všetko zo zálohy z %s?
 External disk	Externý disk
@@ -4013,6 +4041,7 @@ Some characters cannot be saved in %s.	Niektoré znaky nemožno uložiť v kódo
 Syntax	Syntax
 Syntax:	Syntax:
 The file appears to be a binary file.	Súbor je zrejme binárny.
+The file is too large (%s). Text Editor opens files up to %s.	Súbor je príliš veľký (%s). Textový editor otvára súbory s veľkosťou do %s.
 The file cannot be read as %s.	Súbor nemožno prečítať ako %s.
 The file was changed by another program.	Súbor zmenil iný program.
 The file was deleted or moved by another program. Save it to keep it.	Súbor vymazal alebo presunul iný program. Ak ho chcete zachovať, uložte ho.
@@ -4671,13 +4700,13 @@ Incoming server (IMAP)	Server prichádzajúcej pošty (IMAP)
 Port	Port
 Outgoing server (SMTP)	Server odchádzajúcej pošty (SMTP)
 Configure Manually	Nastaviť ručne
-Enter the server settings from your email provider.	Zadajte nastavenia servera od svojho poskytovateľa e-mailu.
+Enter the server settings from your email provider.	Zadajte nastavenia servera od vášho poskytovateľa e-mailu.
 Enter a valid email address.	Zadajte platnú e-mailovú adresu.
 Enter your password.	Zadajte heslo.
 Looking up the server settings…	Hľadám nastavenia servera…
 Enter the incoming server.	Zadajte server prichádzajúcej pošty.
 Signing in to %s…	Prihlasujem sa k %s…
-The security certificate of %s is not valid (%s). Mail does not connect to protect your password. Check the server name with your provider.	Bezpečnostný certifikát servera %s nie je platný (%s). Pošta sa nepripojí, aby ochránila vaše heslo. Overte názov servera u svojho poskytovateľa.
+The security certificate of %s is not valid (%s). Mail does not connect to protect your password. Check the server name with your provider.	Bezpečnostný certifikát servera %s nie je platný (%s). Pošta sa nepripojí, aby ochránila vaše heslo. Overte názov servera u vášho poskytovateľa.
 The server settings were not found automatically. Enter them below.	Nastavenia servera sa nepodarilo nájsť automaticky. Zadajte ich nižšie.
 Settings provided by your email provider.	Nastavenia od vášho poskytovateľa e-mailu.
 Settings found in the Thunderbird provider database.	Nastavenia nájdené v databáze poskytovateľov Thunderbirdu.
@@ -5258,3 +5287,46 @@ not verified	neoverené
 Confirm in the Lux Guard window...	Potvrďte v okne Lux Guard...
 Not allowed - it was not confirmed in the Lux Guard window.	Nepovolené – v okne Lux Guard to nebolo potvrdené.
 Allowing needs the Lux Guard window in your desktop session (or as administrator: sudo luxos-guard allow FILE).	Povolenie potrebuje okno Lux Guard vo vašej grafickej relácii (alebo ako správca: sudo luxos-guard allow SÚBOR).
+The connection was lost just after the message was handed to the server. It may have been sent; check Sent before sending it again.	Spojenie sa prerušilo hneď po odovzdaní správy serveru. Správa možno odišla; skôr než ju pošlete znova, pozrite sa do Odoslaných.
+This event was changed or deleted elsewhere.	Táto udalosť bola medzitým zmenená alebo odstránená inde.
+Updating the system to match the refreshed package lists	Aktualizácia systému podľa obnovených zoznamov balíkov
+The system is older than the downloaded package lists (%s). Installing without updating the rest of the system could leave programs that do not start.	Systém je starší ako stiahnuté zoznamy balíkov (%s). Inštalácia bez aktualizácie zvyšku systému by mohla zanechať programy, ktoré sa nespustia.
+Update the whole system first (lux update), then try again.	Najprv aktualizujte celý systém (lux update), potom to skúste znova.
+Update the whole system together with it?	Aktualizovať spolu s tým celý systém?
+The disk %s changed since it was selected (a disk was connected or removed?). Nothing was erased - select the disk again.	Disk %s sa od výberu zmenil (bol pripojený alebo odpojený disk?). Nič nebolo vymazané – vyberte disk znova.
+The encrypted volume %s under / could not be identified for unlocking at startup.	Šifrovaný zväzok %s pod / sa nepodarilo určiť na odomknutie pri štarte.
+This account is not allowed to use the mailbox.	Tento účet nemá povolený prístup k schránke.
+The password or the account has expired. Renew it with your email provider.	Platnosť hesla alebo účtu vypršala. Obnovte ju u vášho poskytovateľa e-mailu.
+The server requires an encrypted connection.	Server vyžaduje šifrované spojenie.
+Contact your email provider or administrator.	Obráťte sa na poskytovateľa e-mailu alebo správcu.
+The server is temporarily unavailable. Try again later.	Server je dočasne nedostupný. Skúste to neskôr.
+Too many connections or sign-in attempts. Wait a few minutes and try again.	Príliš veľa pripojení alebo pokusov o prihlásenie. Počkajte niekoľko minút a skúste to znova.
+The mailbox is full.	Schránka je plná.
+The server reported an internal error. Try again later.	Server ohlásil vnútornú chybu. Skúste to neskôr.
+The mailbox is in use by another program. Try again later.	Schránku práve používa iný program. Skúste to neskôr.
+The account does not have permission for this.	Účet na to nemá oprávnenie.
+Mail could not save the password.	Pošta nemohla uložiť heslo.
+Mail could not save the sign-in.	Pošta nemohla uložiť prihlásenie.
+Mail could not read the password.	Pošta nemohla načítať heslo.
+The system keyring that keeps passwords safe is not available or is locked. Unlock it, or sign out and sign in to the desktop again, then try again.	Systémová kľúčenka, ktorá bezpečne uchováva heslá, nie je dostupná alebo je zamknutá. Odomknite ju alebo sa odhláste a znova prihláste do počítača a potom to skúste znova.
+Mail could not connect to %s. Showing saved messages.	Pošta sa nemohla pripojiť k %s. Zobrazujú sa uložené správy.
+Other	Iný
+Add a %s account	Pridať účet %s
+Another email provider	Iný poskytovateľ e-mailu
+Incoming mail (IMAP)	Prichádzajúca pošta (IMAP)
+Outgoing mail (SMTP)	Odchádzajúca pošta (SMTP)
+Server	Server
+Target Disk	Disk
+Updates & Maintenance	Aktualizácie a údržba
+Anonymous usage count	Anonymná štatistika používania
+on - once a week, no personal data	zapnuté – raz týždenne, bez osobných údajov
+Include this computer in the anonymous LuxOS usage count (once a week)	Započítať tento počítač do anonymnej štatistiky používania LuxOS (raz týždenne)
+Choose where to install LuxOS first.	Najprv vyberte, kam LuxOS nainštalovať.
+Linux kernel	Linuxové jadro
+Charging complete	Nabíjanie dokončené
+Not reported	Neuvádza sa
+Not charging	Nenabíja sa
+running on the power adapter	beží z nabíjačky
+Not connected to a network	Nie ste pripojení k sieti
+Clock in the middle	Hodiny v strede
+Rounded corners	Zaoblené rohy

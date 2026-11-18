@@ -562,8 +562,10 @@ def update_due(st, t=None, every=UPDATE_EVERY):
 
 
 # ---- spravce baliku: blokovani a aktualizace ---------------------------------------------------
-PKG_MANAGERS = {"lux-engine", "lux-engine-key", "pacman", "yay", "paru", "pamac", "pacman-key", "makepkg",
-                "pacstrap", "lux_alpm.py"}
+# stejne jako PKG_MANAGERS v /usr/bin/lux; navic samotny lux (mezi kroky transakce) a demoni pamac/PackageKit,
+# kteri drzi db.lck - beh kohokoli z nich = zamek neni opusteny
+PKG_MANAGERS = {"lux", "lux-engine", "lux-engine-key", "pacman", "yay", "paru", "pamac", "pacman-key", "makepkg",
+                "pacstrap", "lux_alpm.py", "pamac-daemon", "packagekitd"}
 
 # Transakce dela lux (libalpm: stejna databaze, podpisy a hooky jako jadro) ve strojovem rezimu;
 # jeho vystup obsahuje i radky ve stylu jadra ("upgrading x...", "error: ...", "x: /f exists in
@@ -757,29 +759,50 @@ class Updater:
         out, done = [], [0]
         try:
             self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                         env=env, stdin=subprocess.DEVNULL)
+                                         env=env, stdin=subprocess.DEVNULL, start_new_session=True)
         except OSError as e:
             return 127, str(e)
         self.proc.luxos_phase = phase
         stop_poll = threading.Event()
         if phase == "download" and sizes:
             threading.Thread(target=self._poll_download, args=(sizes, base, span, stop_poll), daemon=True).start()
-        start = time.time()
-        for line in self.proc.stdout:
-            out.append(line)
-            if phase == "install" and line.startswith(":: Running post-transaction hooks"):
-                set_progress("install", base + span, "hooks")
-            elif phase == "install" and total:
-                if re.match(r"^(installing|upgrading|reinstalling|downgrading|removing) \S+\.\.\.", line):
-                    done[0] += 1
-                    name = line.split()[1].rstrip(".")
-                    set_progress("install", base + span * min(1.0, done[0] / total), name,
-                                 done=done[0], total=total)
-            if time.time() - start > timeout:
-                self.proc.kill()
-        rc = self.proc.wait()
-        stop_poll.set()
+        proc = self.proc
+        expired = threading.Event()
+
+        def expire():
+            # Cteni radku muze cekat navzdy bez vystupu. Potomci take mohou drzet rouru
+            # po skonceni spoustece (napr. systemd-inhibit), proto ukoncit celou vlastni skupinu.
+            expired.set()
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+        timer = threading.Timer(timeout, expire)
+        timer.daemon = True
+        timer.start()
+        try:
+            for line in proc.stdout:
+                out.append(line)
+                if phase == "install" and line.startswith(":: Running post-transaction hooks"):
+                    set_progress("install", base + span, "hooks")
+                elif phase == "install" and total:
+                    if re.match(r"^(installing|upgrading|reinstalling|downgrading|removing) \S+\.\.\.", line):
+                        done[0] += 1
+                        name = line.split()[1].rstrip(".")
+                        set_progress("install", base + span * min(1.0, done[0] / total), name,
+                                     done=done[0], total=total)
+            rc = proc.wait()
+        finally:
+            timer.cancel()
+            stop_poll.set()
+        close = getattr(proc.stdout, "close", None)
+        if close:
+            close()
         self.proc = None
+        if expired.is_set():
+            rc = 124
+            out.append(f"\nluxos-care: command timed out after {timeout:g} seconds\n")
         text = "".join(out)
         self.output.append(text[-20000:])
         return rc, text
@@ -1532,17 +1555,26 @@ def build_prev_initramfs(ver, out):
     return True
 
 
-def install_prev_boot(lay, ver, rebuild=False):
-    """Zalozni jadro na misto, odkud ho zavadec nacte, + polozka. -> (ok, duvod)."""
+def install_prev_boot(lay, ver, rebuild=False, src=None, clean=True):
+    """Zalozni jadro na misto, odkud ho zavadec nacte, + polozka. -> (ok, duvod).
+    src=(vmlinuz, initramfs): soubory z jineho korene (navrat ke snimku); clean=False bez uklidu ESP
+    (volajici uz drzi zamek snimku)."""
     if lay["kind"] == "none":
         return False, "no_bootloader"
-    vml_src = P(f"{MODULES}/{ver}/vmlinuz")
-    if not os.path.isfile(vml_src):
-        return False, "no_vmlinuz"
-    img = P(f"{KSTATE}/initramfs-{ver}.img")
-    if rebuild or not os.path.isfile(img):
-        if not build_prev_initramfs(ver, img):
+    if src:
+        vml_src, img = src
+        if not os.path.isfile(vml_src):
+            return False, "no_vmlinuz"
+        if not os.path.isfile(img):
             return False, "initramfs"
+    else:
+        vml_src = P(f"{MODULES}/{ver}/vmlinuz")
+        if not os.path.isfile(vml_src):
+            return False, "no_vmlinuz"
+        img = P(f"{KSTATE}/initramfs-{ver}.img")
+        if rebuild or not os.path.isfile(img):
+            if not build_prev_initramfs(ver, img):
+                return False, "initramfs"
     kdir = P(lay["kdir"])
     if lay["kind"] == "sdboot" and not os.path.isdir(P(lay["esp"] + "/loader")):
         return False, "esp_missing"
@@ -1552,7 +1584,7 @@ def install_prev_boot(lay, ver, rebuild=False):
     # Novy soubor se pise vedle stareho (.new + prejmenovani): potreba je cela velikost, stare soubory
     # se nepocitaji (driv ano - na plnem ESP pak zustal neuplny initramfs-...-prev.img.new)
     need = sum(os.path.getsize(s) for s, _d in todo) + 4 * 1024 * 1024
-    if todo and free_bytes(kdir) < need:
+    if todo and clean and free_bytes(kdir) < need:
         try:
             import luxos_snapshots
             luxos_snapshots.esp_clean(need=need, reserve=0, lay=lay)
@@ -1949,18 +1981,35 @@ def kernel_migrate():
 
 
 # ---- kontrola po startu (pred boot-complete.target) --------------------------------------
+def unit_props(unit):
+    """{vlastnost: hodnota} pro LoadState/ActiveState/UnitFileState (bez --value: poradi vystupu
+    neurcuje poradi -p a prazdna hodnota by posunula ostatni)."""
+    rc, out = run(["systemctl", "show", "-p", "LoadState", "-p", "ActiveState", "-p", "UnitFileState", unit],
+                  timeout=20)
+    return dict(ln.split("=", 1) for ln in (out or "").splitlines() if "=" in ln)
+
+
 def unit_state(unit):
-    rc, out = run(["systemctl", "show", "-p", "ActiveState", "-p", "UnitFileState", "--value", unit], timeout=20)
-    vals = out.split()
-    return (vals[0] if vals else "", vals[1] if len(vals) > 1 else "")
+    p = unit_props(unit)
+    return p.get("ActiveState", ""), p.get("UnitFileState", "")
+
+
+def dm_expected():
+    """Ma se pri startu cekat na display-manager.service? Neexistujici jednotka hlasi ActiveState
+    "inactive" (neprazdny retezec), proto rozhoduje LoadState: jen nactena a zapnuta nebo spustena."""
+    p = unit_props("display-manager.service")
+    if p.get("LoadState") != "loaded":
+        return False
+    return p.get("UnitFileState") in ("enabled", "enabled-runtime", "static", "alias", "indirect", "generated") \
+        or p.get("ActiveState") in ("active", "activating", "reloading", "failed")
 
 
 def boot_check(wait=True):
     """Start je v poradku? Pri uspechu zaznamena overene jadro (pro zalozni) a GRUB pocitadlo.
     Neuspech -> boot-complete.target selze, systemd-bless-boot polozku neoznaci za dobrou."""
     problems = []
-    dm_active, dm_enabled = unit_state("display-manager.service")
-    if dm_enabled or dm_active:
+    if dm_expected():
+        dm_active = ""
         for _i in range(30 if wait else 1):
             dm_active, _e = unit_state("display-manager.service")
             if dm_active == "active":

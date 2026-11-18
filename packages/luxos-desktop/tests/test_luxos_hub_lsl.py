@@ -910,7 +910,8 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: any("firefox" in c for c in self.calls()), 5))
         note = [c for c in self.calls() if c.startswith("notify-send")][0]
         self.assertIn("-u critical", note)
-        self.assertIn(translation("Memory is running low"), note)
+        # text odvozeny od nazvu programu nesmi notify-send brat jako volbu
+        self.assertIn("-i dialog-warning -- " + translation("Memory is running low"), note)
         self.assertIn(translation("“%s” used too much memory and was closed so the computer would not freeze.").replace("%s", "firefox"), note)
         # davka stejnych signalu -> jedno upozorneni
         earlyoom.emit("/", "net.nuetzlich.SystemNotifications", "Notify", GLib.Variant("(ss)", ("process 4242 firefox;", "")))
@@ -1332,6 +1333,16 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: "TIME_CHANGE=0" in self.read(conf), 5))
         with open(conf) as f:
             self.assertEqual(f.read(), "OTHER=1\nTIME_CHANGE=0\n")
+
+    def test_time_change_negative_dst_zones(self):
+        # Dublin: zimni GMT ma v tzdata priznak DST, letni IST ne - v breznu se nesmi hlasit zimni cas
+        self.time_change_hub("Europe/Dublin", (2026, 3, 28, 19, 0))
+        self.assertTrue(self.wait_for(lambda: self.time_notes(), 8), self.calls())
+        note = self.time_notes()[0]
+        self.assertNotIn(translation("Winter time starts tonight"), note)
+        self.assertIn(translation("The time changes tonight"), note)
+        self.assertIn(translation("Clocks go forward from %s to %s. Your computer changes the time automatically.")
+                      .replace("%s", "01:00", 1).replace("%s", "02:00", 1), note)
 
     def test_time_change_off_and_zones_without_change(self):
         with open(os.path.join(self.cfg, "notifications.conf"), "w") as f:

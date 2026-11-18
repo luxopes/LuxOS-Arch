@@ -159,6 +159,18 @@ function local_from_zone(moment, zone):
     return local_from_unix(t)
 end
 
+# Naivni mistni cas -> naivni cas v jinem pasmu (opak local_from_zone); nezname pasmo = beze zmeny
+function zone_from_local(moment, zone):
+    if zone == "" or not exists("/usr/share/zoneinfo/" + zone):
+        return moment
+    end
+    t = unix_from_local(moment)
+    call glib.set_tz(zone)
+    f = glib.localtime(t)
+    call glib.unset_tz()
+    return make(ordinal(f[0], f[1], f[2]), f[3], f[4], f[5])
+end
+
 # Naivni cas v UTC -> naivni mistni cas
 function local_from_utc(moment):
     ymd = from_ordinal(date_of(moment))
@@ -220,8 +232,13 @@ function local_tz_name():
     end
     target = glib.realpath("/etc/localtime")
     cut = target.find("/zoneinfo/")
-    if cut >= 0:
-        return target[cut + 10:]
+    if cut < 0:
+        return ""
     end
-    return ""
+    name = target[cut + 10:]
+    # zoneinfo/posix/Europe/Prague: TZID musi byt "Europe/Prague" (jine kalendare "posix/..." neznaji)
+    if name.startswith("posix/") or name.startswith("right/"):
+        name = name[6:]
+    end
+    return name
 end

@@ -192,6 +192,12 @@ function stack_show(stack, name):
     end
 end
 
+function widget_get_visible(widget):
+    unsafe:
+        return __lsl_qbe_call1(__lsl_symbol("gtk_widget_get_visible"), ptr(widget)) != 0
+    end
+end
+
 # Jmeno viditelne stranky (stopa testu: co uzivatel prave vidi)
 function stack_visible(stack):
     unsafe:
@@ -464,5 +470,18 @@ end
 function stop_emission(instance, signal):
     unsafe:
         return __lsl_qbe_call2(__lsl_symbol("g_signal_stop_emission_by_name"), ptr(instance), cstr(signal))
+    end
+end
+
+# Rozbalovaci "Podrobnosti" (puvodni text serveru pod prelozenou chybou)
+function expander_new(text):
+    unsafe:
+        return __lsl_qbe_call1(__lsl_symbol("gtk_expander_new"), cstr(text))
+    end
+end
+
+function expander_set_expanded(expander, value):
+    unsafe:
+        return __lsl_qbe_call2(__lsl_symbol("gtk_expander_set_expanded"), ptr(expander), flag(value))
     end
 end

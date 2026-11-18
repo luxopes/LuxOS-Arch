@@ -306,6 +306,7 @@ Later	Mais Tarde
 Restart now?	Reiniciar agora?
 Config needs DISK, USERNAME and PASSWORD	A configuração requer DISK, USERNAME e PASSWORD
 Invalid USERNAME	USERNAME inválido
+Invalid PASSWORD	PASSWORD inválido
 Invalid HOSTNAME_SEL	HOSTNAME_SEL inválido
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 requer LUKS_PASS
 # Rozlozeni klavesnice (instalator)
@@ -590,6 +591,21 @@ Run luxos-sandbox as a normal user, not root.	Execute luxos-sandbox como usuári
 Sandbox directory is not owned by you: %s	O diretório da sandbox não pertence a você: %s
 Xephyr is not installed (package xorg-server-xephyr).	O Xephyr não está instalado (pacote xorg-server-xephyr).
 Could not start the sandbox window (Xephyr).	Não foi possível abrir a janela da sandbox (Xephyr).
+Warning: %s uses a trusted display (set in Sandbox). If the app breaks out of its sandbox window, it can see and type into your other windows.	Aviso: %s usa um ecrã de confiança (definido na Sandbox). Se a aplicação escapar da sua janela da sandbox, pode ver as suas outras janelas e escrever nelas.
+Usage: luxos-sandbox trusted-display [<command> on|off]	Utilização: luxos-sandbox trusted-display [<comando> on|off]
+%s will use a trusted display: faster drawing, but if the app breaks out of its sandbox window, it can see and type into your other windows.	%s vai usar um ecrã de confiança: desenho mais rápido, mas se a aplicação escapar da sua janela da sandbox, pode ver as suas outras janelas e escrever nelas.
+%s uses the protected display again.	%s volta a usar o ecrã protegido.
+Trusted display: %s	Ecrã de confiança: %s
+Sandbox windows need the libraries libX11 and libXext.	As janelas da sandbox precisam das bibliotecas libX11 e libXext.
+Could not connect to your desktop display.	Não foi possível ligar ao ecrã do seu ambiente de trabalho.
+The X server of your desktop has no SECURITY extension; sandbox windows need it.	O servidor X do seu ambiente de trabalho não tem a extensão SECURITY; as janelas da sandbox precisam dela.
+Could not create a display permission for the sandbox window.	Não foi possível criar uma permissão de ecrã para a janela da sandbox.
+Sandbox windows need a local X display (DISPLAY=:0).	As janelas da sandbox precisam de um ecrã X local (DISPLAY=:0).
+allow a trusted display for one app (faster, but less protected; default: protected)	permitir um ecrã de confiança para uma aplicação (mais rápido, mas menos protegido; predefinição: protegido)
+Trusted display	Ecrã de confiança
+Off (recommended): the sandbox window has a protected link to your desktop.	Desligado (recomendado): a janela da sandbox tem uma ligação protegida ao seu ambiente de trabalho.
+Use a trusted display for %s?	Usar um ecrã de confiança para %s?
+Only for apps that are too slow in the sandbox window. A trusted display draws faster, but if the app breaks out of its sandbox window, it can see and type into your other windows. Leave it off unless you need it.	Apenas para aplicações demasiado lentas na janela da sandbox. Um ecrã de confiança desenha mais depressa, mas se a aplicação escapar da sua janela da sandbox, pode ver as suas outras janelas e escrever nelas. Deixe-o desligado se não precisar.
 Network for the sandbox needs pasta (package passt).	A rede da sandbox requer o pasta (pacote passt).
 Warning: systemd user session not available, running without memory/CPU limits.	Aviso: sessão de usuário do systemd indisponível, executando sem limites de memória/CPU.
 The sandbox is damaged (home is not a directory). Run: luxos-sandbox reset	A sandbox está danificada (home não é um diretório). Execute: luxos-sandbox reset
@@ -1689,6 +1705,8 @@ The volume group %s was not found.	O grupo de volumes %s não foi encontrado.
 The logical volume %s was not found.	O volume lógico %s não foi encontrado.
 The name %s is already used by an open volume.	O nome %s já é usado por um volume aberto.
 %s cannot be resized (only ext4, btrfs and NTFS).	%s não pode ser redimensionado (apenas ext4, btrfs e NTFS).
+Windows on %s is not fully shut down (hibernation or Fast Startup). Start Windows and shut it down while holding Shift, then try again.	O Windows em %s não foi totalmente desligado (hibernação ou Inicialização rápida). Inicie o Windows e desligue-o mantendo a tecla Shift premida; depois tente novamente.
+Windows must check the disk %s first. Start Windows, restart it once, then try again.	O Windows tem de verificar primeiro o disco %s. Inicie o Windows, reinicie-o uma vez e tente novamente.
 The kept EFI system partition %s is not FAT32.	A partição de sistema EFI mantida %s não é FAT32.
 The EFI system partition %s is smaller than 300 MB.	A partição de sistema EFI %s tem menos de 300 MB.
 ERASE the whole disk %s	APAGAR o disco inteiro %s
@@ -1984,6 +2002,7 @@ DISK_MODE=partition needs ROOT_PART	DISK_MODE=partition requer ROOT_PART
 %s cannot be used as /home: %s	%s não pode ser usada como /home: %s
 does not exist	não existe
 not a partition	não é uma partição
+not a whole disk	não é um disco inteiro
 installation medium	mídia de instalação
 in use (mounted)	em uso (montada)
 extended partition	partição estendida
@@ -2834,6 +2853,13 @@ Back up again	Fazer backup novamente
 Backing up…	Fazendo backup…
 You can keep working, or close this window.	Você pode continuar trabalhando ou fechar esta janela.
 Backups already on the disk are kept.	Os backups que já estão no disco são mantidos.
+The network disk already has unencrypted backups of this computer. Turn off Encrypt backups to keep using them.	O disco de rede já tem backups não criptografados deste computador. Desative Criptografar backups para continuar a usá-los.
+The backups of this computer on the network disk are encrypted. Turn on Encrypt backups and enter their password to keep using them.	Os backups deste computador no disco de rede estão criptografados. Ative Criptografar backups e introduza a senha deles para continuar a usá-los.
+Wrong password for the encrypted backups on the network disk.	Senha incorreta para os backups criptografados no disco de rede.
+The backup image on the network disk contains other data.	A imagem de backups no disco de rede contém outros dados.
+The backup image is in use. Try again later.	A imagem de backups está em uso. Tente novamente mais tarde.
+Erase backups on %s?	Apagar os backups em %s?
+Erasing deletes all backups of this computer on the network disk. This cannot be undone.	Apagar elimina todos os backups deste computador no disco de rede. Esta ação não pode ser desfeita.
 Stop Using	Parar de usar
 Exclude Folder	Excluir pasta
 Modified	Modificado
@@ -2856,6 +2882,8 @@ Back up now?	Fazer backup agora?
 The first backup can take a while. You can keep working.	O primeiro backup pode demorar um pouco. Você pode continuar trabalhando.
 Backup from %s	Backup de %s
 Restore failed	Falha na restauração
+Some files could not be restored (%d).	Não foi possível restaurar alguns arquivos (%d).
+Some files could not be restored.	Não foi possível restaurar alguns arquivos.
 Files that already exist were kept; the restored copies have “restored” in their name.	Os arquivos que já existiam foram mantidos; as cópias restauradas têm “restaurado” no nome.
 Restore everything from %s?	Restaurar tudo do backup de %s?
 External disk	Disco externo
@@ -4013,6 +4041,7 @@ Some characters cannot be saved in %s.	Alguns caracteres não podem ser salvos e
 Syntax	Sintaxe
 Syntax:	Sintaxe:
 The file appears to be a binary file.	O arquivo parece ser binário.
+The file is too large (%s). Text Editor opens files up to %s.	O arquivo é grande demais (%s). O Editor de Texto abre arquivos de até %s.
 The file cannot be read as %s.	O arquivo não pode ser lido como %s.
 The file was changed by another program.	O arquivo foi alterado por outro programa.
 The file was deleted or moved by another program. Save it to keep it.	O arquivo foi excluído ou movido por outro programa. Salve-o para mantê-lo.
@@ -5258,3 +5287,46 @@ not verified	não verificado
 Confirm in the Lux Guard window...	Confirme na janela do Lux Guard...
 Not allowed - it was not confirmed in the Lux Guard window.	Não permitido – não foi confirmado na janela do Lux Guard.
 Allowing needs the Lux Guard window in your desktop session (or as administrator: sudo luxos-guard allow FILE).	Para permitir é necessária a janela do Lux Guard na sua sessão de ambiente de trabalho (ou como administrador: sudo luxos-guard allow FICHEIRO).
+The connection was lost just after the message was handed to the server. It may have been sent; check Sent before sending it again.	A conexão caiu logo depois de a mensagem ser entregue ao servidor. Ela pode ter sido enviada; verifique Enviados antes de enviá-la novamente.
+This event was changed or deleted elsewhere.	Este evento foi alterado ou eliminado noutro local.
+Updating the system to match the refreshed package lists	A atualizar o sistema de acordo com as listas de pacotes renovadas
+The system is older than the downloaded package lists (%s). Installing without updating the rest of the system could leave programs that do not start.	O sistema é mais antigo do que as listas de pacotes transferidas (%s). Instalar sem atualizar o resto do sistema pode deixar programas que não arrancam.
+Update the whole system first (lux update), then try again.	Atualize primeiro todo o sistema (lux update) e tente novamente.
+Update the whole system together with it?	Atualizar todo o sistema ao mesmo tempo?
+The disk %s changed since it was selected (a disk was connected or removed?). Nothing was erased - select the disk again.	O disco %s mudou desde que foi selecionado (foi ligado ou removido um disco?). Nada foi apagado – selecione o disco novamente.
+The encrypted volume %s under / could not be identified for unlocking at startup.	Não foi possível identificar o volume encriptado %s sob / para o desbloquear no arranque.
+This account is not allowed to use the mailbox.	Esta conta não tem permissão para usar a caixa de correio.
+The password or the account has expired. Renew it with your email provider.	A palavra-passe ou a conta expirou. Renove-a junto do seu fornecedor de email.
+The server requires an encrypted connection.	O servidor exige uma ligação encriptada.
+Contact your email provider or administrator.	Contacte o seu fornecedor de email ou o administrador.
+The server is temporarily unavailable. Try again later.	O servidor está temporariamente indisponível. Tente novamente mais tarde.
+Too many connections or sign-in attempts. Wait a few minutes and try again.	Demasiadas ligações ou tentativas de início de sessão. Aguarde alguns minutos e tente novamente.
+The mailbox is full.	A caixa de correio está cheia.
+The server reported an internal error. Try again later.	O servidor comunicou um erro interno. Tente novamente mais tarde.
+The mailbox is in use by another program. Try again later.	A caixa de correio está a ser usada por outro programa. Tente novamente mais tarde.
+The account does not have permission for this.	A conta não tem permissão para isto.
+Mail could not save the password.	O Correio não conseguiu guardar a palavra-passe.
+Mail could not save the sign-in.	O Correio não conseguiu guardar o início de sessão.
+Mail could not read the password.	O Correio não conseguiu ler a palavra-passe.
+The system keyring that keeps passwords safe is not available or is locked. Unlock it, or sign out and sign in to the desktop again, then try again.	O porta-chaves do sistema que guarda as palavras-passe em segurança não está disponível ou está bloqueado. Desbloqueie-o, ou termine e volte a iniciar a sessão, e tente novamente.
+Mail could not connect to %s. Showing saved messages.	O Correio não conseguiu ligar-se a %s. A mostrar as mensagens guardadas.
+Other	Outro
+Add a %s account	Adicionar uma conta %s
+Another email provider	Outro fornecedor de email
+Incoming mail (IMAP)	Correio recebido (IMAP)
+Outgoing mail (SMTP)	Correio enviado (SMTP)
+Server	Servidor
+Target Disk	Disco de destino
+Updates & Maintenance	Atualizações e manutenção
+Anonymous usage count	Estatísticas de utilização anónimas
+on - once a week, no personal data	ativado – uma vez por semana, sem dados pessoais
+Include this computer in the anonymous LuxOS usage count (once a week)	Contar este computador de forma anónima nas estatísticas de utilização do LuxOS (uma vez por semana)
+Choose where to install LuxOS first.	Escolha primeiro onde instalar o LuxOS.
+Linux kernel	Kernel Linux
+Charging complete	Carregamento concluído
+Not reported	Sem dados
+Not charging	Não está a carregar
+running on the power adapter	a funcionar com o carregador
+Not connected to a network	Sem ligação a uma rede
+Clock in the middle	Relógio ao centro
+Rounded corners	Cantos arredondados

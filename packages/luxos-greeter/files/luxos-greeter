@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import warnings
 
@@ -48,6 +49,11 @@ try:
 except ImportError:  # mimo LuxOS (testy)
     def _(text):
         return text
+try:
+    # datum v jazyce greeteru (nezavisle na vygenerovanych locale: s jen en_US by strftime dal anglictinu)
+    from luxos_i18n import format_date as i18n_format_date
+except ImportError:  # starsi luxos-i18n bez formatovani data
+    i18n_format_date = None
 
 import cairo  # noqa: E402
 import gi  # noqa: E402
@@ -97,7 +103,8 @@ def load_config():
         idle = max(5, int(g.get("idle-timeout", 30)))
     except ValueError:
         idle = 30
-    date_fmt = str(g.get("date-format", "")).strip() or ("%A %-d. %B" if LANG == "cs" else "%A, %B %-d")
+    # bez vyslovneho date-format (strftime) se datum sklada podle jazyka greeteru (localized_date)
+    date_fmt = str(g.get("date-format", "")).strip()
     return {
         "background": str(g.get("background", "")).strip() or DEFAULT_BG,
         "user-background": flag("user-background", True),
@@ -109,6 +116,28 @@ def load_config():
         "battery": flag("show-battery", True),
         "network": flag("show-network", True),
     }
+
+
+def localized_date(now, fmt=""):
+    """Datum nad hodinami: vlastni date-format z konfigurace (strftime), jinak podle jazyka greeteru
+    pres luxos_i18n.format_date - nezavisle na tom, ktera locale jsou v systemu vygenerovana."""
+    if fmt:
+        try:
+            return time.strftime(fmt, now)
+        except ValueError:
+            pass
+    if i18n_format_date is not None:
+        try:
+            return i18n_format_date(now, "long", LANG)
+        except Exception as e:  # noqa: BLE001 - datum nesmi shodit prihlasovaci obrazovku
+            log("date:", e)
+    if LANG == "cs":
+        days = "pondělí úterý středa čtvrtek pátek sobota neděle".split()
+        months = "ledna února března dubna května června července srpna září října listopadu prosince".split()
+        return f"{days[now.tm_wday]} {now.tm_mday}. {months[now.tm_mon - 1]}"
+    if LANG == "en":
+        return time.strftime("%A, %B %-d", now)
+    return time.strftime("%-d. %-m.", now)   # neznamy jazyk bez luxos-i18n: aspon bez anglickych slov
 
 
 # ---- LightDM a demo backend --------------------------------------------------------------
@@ -658,8 +687,7 @@ def fprint_enabled(demo=False):
     return "pam_fprintd" in read("/etc/pam.d/lightdm") and os.path.exists("/usr/lib/security/pam_fprintd.so")
 
 
-def battery_state():
-    base = "/sys/class/power_supply"
+def battery_state(base="/sys/class/power_supply"):
     try:
         names = sorted(os.listdir(base))
     except OSError:
@@ -667,10 +695,12 @@ def battery_state():
     for n in names:
         d = os.path.join(base, n)
         if read(d + "/type") == "Battery" and read(d + "/scope", "System") != "Device":
+            # baterie bez (citelne) kapacity se preskoci - driv se ukazalo "-1 %" nebo hledani skoncilo
             try:
-                return int(read(d + "/capacity", "-1")), battery_plugged(read(d + "/status"), base, names)
+                cap = int(read(d + "/capacity", ""))
             except ValueError:
-                return None
+                continue
+            return max(0, min(100, cap)), battery_plugged(read(d + "/status"), base, names)
     return None
 
 
@@ -684,8 +714,7 @@ def battery_plugged(status, base, names):
                read(os.path.join(base, n, "online")) == "1" for n in names)
 
 
-def network_state():
-    base = "/sys/class/net"
+def network_state(base="/sys/class/net"):
     try:
         names = sorted(os.listdir(base))
     except OSError:
@@ -723,12 +752,13 @@ FRAME_SMALL_NAME = "login-frame-small.raw"  # mala rozmazana tapeta: nahrada, kd
 def write_frame(path, surf):
     """ImageSurface RGB24 do souboru pro luxos-session-cover: "LUXFRAME1 <w> <h>\\n" + w*h*4 bajtu BGRx
     (pamet cairo na little-endian). Docasny soubor + prejmenovani: prechod nikdy nenacte pulku snimku.
-    Cist ho musi uzivatel relace (slozka LightDM je jeho, soubor patri greeteru) - proto 0644."""
+    Cist ho musi uzivatel relace (slozka LightDM je jeho, soubor patri greeteru) - proto 0644.
+    Do slozky muze zapisovat i uzivatel: docasny soubor proto vzdy novy s nahodnym jmenem (O_EXCL, nikdy
+    pres symbolicky odkaz) a prava pres fchmod - jinak by greeter prepsal nebo zpristupnil cizi soubor."""
     surf.flush()
     w, h, stride = surf.get_width(), surf.get_height(), surf.get_stride()
     data = surf.get_data()
-    tmp = path + ".tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(path) + ".", suffix=".tmp", dir=os.path.dirname(path))
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(b"LUXFRAME1 %d %d\n" % (w, h))
@@ -738,7 +768,7 @@ def write_frame(path, surf):
                 mv = memoryview(data)
                 for y in range(h):
                     f.write(mv[y * stride:y * stride + w * 4])
-        os.chmod(tmp, 0o644)        # umask greeteru
+            os.fchmod(f.fileno(), 0o644)    # mkstemp vytvari 0600
         os.replace(tmp, path)
     except OSError:
         try:
@@ -940,45 +970,93 @@ def icon_wired(cr, x, y, s):
     cr.stroke()
 
 
-def icon_battery(cr, x, y, h, level, charging):
+# Ikona baterie - stejna kresba jako na zamku (packages/xfce4-screensaver/luxos-lock-battery.c),
+# pri zmene upravit obe. Blesk je videt pri kazdem nabiti a na kazde tapete: nad vyplni tmavy s bilym
+# lemem, nad prazdnou casti bily s tmavym lemem; vnitrek ma tmavy podklad a obrys tmavy stin. Driv
+# byl blesk nad prazdnou casti bily bez podkladu a na svetle tapete splynul s pozadim.
+BATTERY_H = 0.9          # vyska ikony vuci sz["status"] (driv 0.78 - pri 1280x800 blesk 3x6 px)
+BOLT_PTS = ((0.14, -1.0), (-0.58, 0.14), (-0.07, 0.14), (-0.14, 1.0), (0.58, -0.14), (0.07, -0.14))
+
+
+def battery_geom(x, y, h, level):
     w = h * 2.05
-    lw = max(1.0, h * 0.09)
-    cr.set_line_width(lw)
-    cr.set_source_rgba(1, 1, 1, 0.55)
-    rounded(cr, x + lw / 2, y + lw / 2, w - h * 0.22 - lw, h - lw, h * 0.26)
+    g = {"lw": max(1.0, h * 0.09)}
+    lw = g["lw"]
+    g.update(bx=x + lw / 2, by=y + lw / 2, bw=w - h * 0.22 - lw, bh=h - lw, br=h * 0.26,
+             ix=x + lw, iy=y + lw, ih=h - 2 * lw)
+    g["iw"] = g["bw"] - lw
+    inner = g["iw"] - h * 0.16
+    frac = max(0.0, min(1.0, level / 100.0))
+    g.update(fx=g["ix"] + h * 0.08, fy=g["iy"] + h * 0.08, fw=max(h * 0.12, inner * frac),
+             fh=g["ih"] - h * 0.16, ring=max(1.0, h * 0.08), cx=g["bx"] + g["bw"] / 2, cy=y + h / 2)
+    g["k"] = g["ih"] / 2 - g["ring"] * 0.75
+    return g
+
+
+def battery_bolt_path(cr, g):
+    cr.new_path()
+    for px, py in BOLT_PTS:
+        cr.line_to(g["cx"] + px * g["k"], g["cy"] + py * g["k"])
+    cr.close_path()
+
+
+def icon_battery(cr, x, y, h, level, charging):
+    g = battery_geom(x, y, h, level)
+    halo = max(0.75, h * 0.06)
+    w = h * 2.05
+    cr.save()
+    cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    # tmavy stin obrysu a podklad vnitrku: baterie je videt i na svetle tapete
+    cr.set_source_rgba(0, 0, 0, 0.38)
+    cr.set_line_width(g["lw"] + 2 * halo)
+    rounded(cr, g["bx"], g["by"], g["bw"], g["bh"], g["br"])
+    cr.stroke()
+    rounded(cr, x + w - h * 0.2 - halo, y + h * 0.33 - halo, h * 0.14 + 2 * halo, h * 0.34 + 2 * halo,
+            h * 0.06 + halo)
+    cr.fill()
+    cr.set_source_rgba(0, 0, 0, 0.38)
+    rounded(cr, g["ix"], g["iy"], g["iw"], g["ih"], max(0.0, g["br"] - g["lw"] / 2))
+    cr.fill()
+    # obrys a vystupek
+    cr.set_source_rgba(1, 1, 1, 0.9)
+    cr.set_line_width(g["lw"])
+    rounded(cr, g["bx"], g["by"], g["bw"], g["bh"], g["br"])
     cr.stroke()
     rounded(cr, x + w - h * 0.2, y + h * 0.33, h * 0.14, h * 0.34, h * 0.06)
     cr.fill()
-    inner = w - h * 0.22 - lw * 2 - h * 0.16
-    frac = max(0.0, min(1.0, level / 100.0))
+    # vypln
     if level <= 15 and not charging:
         cr.set_source_rgba(1.0, 0.36, 0.33, 1)
     else:
         cr.set_source_rgba(1, 1, 1, 0.95)
-    fx, fy = x + lw + h * 0.08, y + lw + h * 0.08
-    fw, fh = max(h * 0.12, inner * frac), h - 2 * lw - h * 0.16
-    rounded(cr, fx, fy, fw, fh, h * 0.14)
+    rounded(cr, g["fx"], g["fy"], g["fw"], g["fh"], h * 0.14)
     cr.fill()
     if charging:
-        # Blesk je dvoubarevny: bily nad prazdnou casti baterie, tmavy nad vyplni.
-        # Driv byl cely cerny, takze pri nizsim nabiti (stred nevyplneny) nebyl videt.
-        cx, cy = x + (w - h * 0.22) / 2, y + h / 2
-        cr.save()
-        cr.move_to(cx + h * 0.08, cy - h * 0.42)
-        cr.line_to(cx - h * 0.2, cy + h * 0.06)
-        cr.line_to(cx - h * 0.01, cy + h * 0.06)
-        cr.line_to(cx - h * 0.08, cy + h * 0.42)
-        cr.line_to(cx + h * 0.2, cy - h * 0.06)
-        cr.line_to(cx + h * 0.01, cy - h * 0.06)
-        cr.close_path()
-        cr.clip_preserve()
-        cr.set_source_rgba(1, 1, 1, 0.95)
-        cr.fill()
-        cr.rectangle(fx, fy, fw, fh)
-        cr.clip()
-        cr.set_source_rgba(0, 0, 0, 0.75)
-        cr.paint()
-        cr.restore()
+        ex = g["fx"] + g["fw"]
+        cr.set_line_width(2 * g["ring"])
+        # nad vyplni: tmavy blesk s bilym lemem
+        if ex > g["ix"]:
+            cr.save()
+            cr.rectangle(g["ix"], g["iy"], ex - g["ix"], g["ih"])
+            cr.clip()
+            battery_bolt_path(cr, g)
+            cr.set_source_rgba(1, 1, 1, 0.95)
+            cr.stroke_preserve()
+            cr.set_source_rgba(0.10, 0.10, 0.12, 0.92)
+            cr.fill()
+            cr.restore()
+        # nad prazdnou casti: bily blesk s tmavym lemem
+        if ex < g["ix"] + g["iw"]:
+            cr.save()
+            cr.rectangle(ex, g["iy"], g["ix"] + g["iw"] - ex, g["ih"])
+            cr.clip()
+            battery_bolt_path(cr, g)
+            cr.set_source_rgba(0, 0, 0, 0.60)
+            cr.stroke_preserve()
+            cr.set_source_rgba(1, 1, 1, 0.97)
+            cr.fill()
+            cr.restore()
+    cr.restore()
 
 
 # ---- hlavni okno -------------------------------------------------------------------------
@@ -1311,7 +1389,7 @@ class Greeter(Gtk.Window):
             b.area.set_size_request(self.sz["round"] + px(8, 6), self.sz["round"] + px(8, 6))
             b.get_child().set_spacing(px(5, 3))
         self.net_icon.set_size_request(self.sz["status"] + 4, self.sz["status"] + 4)
-        self.bat_icon.set_size_request(round(self.sz["status"] * 2.05) + 2, self.sz["status"] + 4)
+        self.bat_icon.set_size_request(math.ceil(self.sz["status"] * BATTERY_H * 2.05) + 4, self.sz["status"] + 4)
 
         f = self.cfg["font"]
         css = f"""
@@ -1426,9 +1504,9 @@ class Greeter(Gtk.Window):
         now = time.localtime()
         try:
             clock = time.strftime(self.cfg["clock"], now)
-            date = time.strftime(self.cfg["date"], now)
         except ValueError:
-            clock, date = time.strftime("%H:%M", now), time.strftime("%x", now)
+            clock = time.strftime("%H:%M", now)
+        date = localized_date(now, self.cfg["date"])
         cx = m.x + m.width / 2
         y0 = m.y + m.height * 0.105 - e * m.height * 0.045
         alpha = 1.0 - 0.12 * e
@@ -1487,6 +1565,38 @@ class Greeter(Gtk.Window):
             self.focus_ring(cr, 0, 0, a.width, a.height, a.height * radius_frac)
         return False
 
+    def field_veil(self, widget, tint):
+        """Sila tmaveho zavoje pod textem pole podle jasu tapety pod nim: pozadi pole (rozmazana tapeta
+        + bily zavoj tint) se ztmavi na relativni jas <= 0.13, aby bily text mel kontrast aspon 4.5:1."""
+        small = self.blur_small
+        if small is None or not self.W or not self.H:
+            return 0.30
+        ox, oy = widget.translate_coordinates(self, 0, 0) or (0, 0)
+        a = widget.get_allocation()
+        key = (id(small), ox, oy, a.width, a.height, tint)
+        if getattr(self, "_veil_key", None) == key:
+            return self._veil
+        sw, sh = small.get_width(), small.get_height()
+        x0, x1 = max(0, int(ox * sw / self.W)), min(sw, int((ox + a.width) * sw / self.W) + 1)
+        y0, y1 = max(0, int(oy * sh / self.H)), min(sh, int((oy + a.height) * sh / self.H) + 1)
+        small.flush()
+        data, stride = small.get_data(), small.get_stride()
+
+        def lin(c):
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        total = n = 0
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                i = y * stride + x * 4      # RGB24: B G R x
+                b, g, r = (data[i + k] / 255 * (1 - tint) + tint for k in range(3))
+                total += 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+                n += 1
+        lum = total / n if n else 0.5
+        # ztmaveni cernou s pruhlednosti v: jas ~ (1 - v)^2.2
+        veil = 0.24 if lum <= 0.13 else 1 - (0.13 / lum) ** (1 / 2.2)
+        self._veil_key, self._veil = key, max(0.24, min(0.62, veil))
+        return self._veil
+
     def set_placeholder(self, text):
         self.placeholder = text
         self.pw.queue_draw()
@@ -1494,6 +1604,12 @@ class Greeter(Gtk.Window):
     def draw_pw(self, w, cr):
         """Pole pro heslo: matny ovál + vlastni zastupny text (GTK 3 ho u aktivniho pole skryva)."""
         self.draw_frost_widget(w, cr, 0.5, 0.20)
+        # tmavy zavoj pod textem: bily zastupny text i tecky hesla zustanou citelne i na svetle/oranzove
+        # tapete (driv bily text 62 % na oranzove skoro zanikal)
+        a = w.get_allocation()
+        rounded(cr, 1, 1, a.width - 2, a.height - 2, (a.height - 2) * 0.5)
+        cr.set_source_rgba(0, 0, 0, self.field_veil(w, 0.20))
+        cr.fill()
         if self.placeholder and not self.entry.get_text():
             ex, ey = self.entry.translate_coordinates(w, 0, 0) or (0, 0)
             ea = self.entry.get_allocation()
@@ -1501,9 +1617,14 @@ class Greeter(Gtk.Window):
             lay.set_width((ea.width - self.sz["pw_pad"] - 4) * Pango.SCALE)
             lay.set_ellipsize(Pango.EllipsizeMode.END)
             _i, lg = lay.get_pixel_extents()
+            px, py = ex + self.sz["pw_pad"] + 2, ey + (ea.height - lg.height) / 2
+            sens = self.entry.get_sensitive()
             cr.new_path()
-            cr.move_to(ex + self.sz["pw_pad"] + 2, ey + (ea.height - lg.height) / 2)
-            cr.set_source_rgba(1, 1, 1, 0.62 if self.entry.get_sensitive() else 0.35)
+            cr.move_to(px, py + 1)
+            cr.set_source_rgba(0, 0, 0, 0.35 if sens else 0.2)
+            PangoCairo.show_layout(cr, lay)
+            cr.move_to(px, py)
+            cr.set_source_rgba(1, 1, 1, 0.92 if sens else 0.5)
             PangoCairo.show_layout(cr, lay)
         return False
 
@@ -1626,7 +1747,7 @@ class Greeter(Gtk.Window):
         if self._battery is None:
             return False
         a = area.get_allocation()
-        h = self.sz["status"] * 0.78
+        h = self.sz["status"] * BATTERY_H
         icon_battery(cr, 1, (a.height - h) / 2, h, *self._battery)
         return False
 
@@ -1653,8 +1774,12 @@ class Greeter(Gtk.Window):
     def update_status(self):
         if self.kbd_btn.get_child() is None:
             return False            # okno zrusene (testy): casovac skoncit
-        self._battery = battery_state() if self.cfg["battery"] else None
-        self._network = network_state() if self.cfg["network"] else None
+        # testy: v rezimu --demo napodobeny /sys/class/power_supply a /sys/class/net
+        # (LUXOS_GREETER_DEMO_POWER_SUPPLY, LUXOS_GREETER_DEMO_NET)
+        ps = (self.demo and os.environ.get("LUXOS_GREETER_DEMO_POWER_SUPPLY")) or "/sys/class/power_supply"
+        net = (self.demo and os.environ.get("LUXOS_GREETER_DEMO_NET")) or "/sys/class/net"
+        self._battery = battery_state(ps) if self.cfg["battery"] else None
+        self._network = network_state(net) if self.cfg["network"] else None
         self.bat_icon.set_visible(self._battery is not None)
         self.bat_label.set_visible(self._battery is not None)
         if self._battery is not None:

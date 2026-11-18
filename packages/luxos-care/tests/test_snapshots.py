@@ -501,6 +501,42 @@ class SdBoot(Env):
         self.assertEqual(set(os.listdir(self.root + "/boot/luxos-snapshots")), kept)
         self.assertEqual(len(kept), 2)
 
+    def test_gc_keeps_kernel_set_when_description_unreadable(self):
+        a = snap.create(self.top, now=self.at(0))
+        self.kernel(KVER2, b"kernel-2")
+        b = snap.create(self.top, now=self.at(1))
+        self.assertNotEqual(a["kset"], b["kset"])
+        store = self.root + "/boot/luxos-snapshots"
+        os.makedirs(os.path.join(store, "x.new"))
+        meta = os.path.join(snap.snap_dir(self.top), a["name"] + ".json")
+        for broken in ("{not json", None):           # poskozeny popis, chybejici popis
+            if broken is None:
+                os.unlink(meta)
+            else:
+                with open(meta, "w") as f:
+                    f.write(broken)
+            snaps = snap.list_snapshots(self.top)
+            self.assertTrue(snaps[0].get("_unreadable"))
+            gone = snap.gc_kernels(snap.care.detect_layout(), self.top, snaps)
+            self.assertEqual(gone, ["x.new"] if broken else [])     # zbytek zapisu ano, sady ne
+            self.assertEqual(set(os.listdir(store)), {a["kset"], b["kset"]})
+        # nedostatek mista: sada bez odkazu jde jako prvni, sada citelneho snimku zustava
+        with mock.patch.object(care, "free_bytes", side_effect=[0, 10 << 30]):
+            _free, removed = snap.esp_budget(snap.care.detect_layout(), self.top, snap.list_snapshots(self.top))
+        self.assertEqual(removed, [a["kset"]])
+        self.assertEqual(os.listdir(store), [b["kset"]])
+
+    def test_write_meta_drops_internal_keys(self):
+        a = snap.create(self.top, now=self.at(0))
+        meta = os.path.join(snap.snap_dir(self.top), a["name"] + ".json")
+        with open(meta, "w") as f:
+            f.write("[]")
+        m = snap.read_meta(self.top, a["name"])
+        self.assertTrue(m["_unreadable"])
+        snap.write_meta(self.top, m)
+        with open(meta) as f:
+            self.assertNotIn("_unreadable", json.load(f))
+
     def test_pre_transaction_skipped_after_system_apply_snapshot(self):
         # lux system apply uz snimek udelal (kind "system"); transakce uvnitr apply druhy nedela
         meta = snap.create(self.top, "system", now=self.at(0))
@@ -602,6 +638,46 @@ class SdBoot(Env):
         # pocitadlo pokusu pryc (navrat = znamy dobry stav)
         self.assertIn("luxos.conf", self.entries())
         self.assertNotIn("luxos+0-3.conf", self.entries())
+
+    def _old_prev_on_esp(self, ver="6.16.5-luxos1-1"):
+        """Zalozni jadro puvodniho systemu na ESP (soubory + polozka luxos-prev.conf)."""
+        self.w("/boot/vmlinuz-linux-luxos-prev", b"old-prev-kernel")
+        self.w("/boot/initramfs-linux-luxos-prev.img", b"old-prev-initramfs")
+        self.w("/boot/loader/entries/luxos-prev.conf", "title   LuxOS (previous kernel)\nversion " + ver +
+               "\nlinux   /vmlinuz-linux-luxos-prev\ninitrd  /initramfs-linux-luxos-prev.img\noptions " + OPTS + "\n")
+
+    def test_rollback_prev_kernel_of_restored_system(self):
+        """Zalozni jadro po navratu patri obnovenemu systemu (jeho moduly), ne puvodnimu."""
+        pv = "6.16.9-luxos1-1"
+        self.sysfile("/var/lib/luxos-care/kernel/prev", pv + "\n")
+        self.sysfile(f"/usr/lib/modules/{pv}/vmlinuz", "snap-prev-kernel")
+        self.sysfile(f"/var/lib/luxos-care/kernel/initramfs-{pv}.img", "snap-prev-initramfs")
+        a = snap.create(self.top, now=self.at(1))
+        # po snimku: aktualizace jadra, puvodni system ma jine zalozni jadro (jeho moduly snimek nema)
+        self.kernel(KVER2, b"kernel-2")
+        self._old_prev_on_esp()
+        snap.rollback(self.top, a["name"], now=self.at(30))
+        with open(self.root + "/boot/vmlinuz-linux-luxos-prev", "rb") as f:
+            self.assertEqual(f.read(), b"snap-prev-kernel")
+        with open(self.root + "/boot/initramfs-linux-luxos-prev.img", "rb") as f:
+            self.assertEqual(f.read(), b"snap-prev-initramfs")
+        entry = self.r("/boot/loader/entries/luxos-prev.conf")
+        self.assertIn(f"version {pv}", entry)
+        self.assertNotIn("6.16.5", entry)
+        self.assertIn("linux   /vmlinuz-linux-luxos-prev", entry)
+
+    def test_rollback_drops_prev_kernel_without_modules(self):
+        """Obnoveny system zalozni jadro nema (nebo bez modulu): polozka a soubory pryc."""
+        self.sysfile("/var/lib/luxos-care/kernel/prev", "6.16.5-luxos1-1\n")   # moduly ve snimku chybi
+        a = snap.create(self.top, now=self.at(1))
+        self.kernel(KVER2, b"kernel-2")
+        self._old_prev_on_esp()
+        snap.rollback(self.top, a["name"], now=self.at(30))
+        self.assertNotIn("luxos-prev.conf", self.entries())
+        self.assertFalse(os.path.exists(self.root + "/boot/vmlinuz-linux-luxos-prev"))
+        self.assertFalse(os.path.exists(self.root + "/boot/initramfs-linux-luxos-prev.img"))
+        # neplatny zaznam verze (cesta) se nepouzije
+        self.assertEqual(snap.prev_boot_for_root(care.detect_layout(), "/nonexistent"), "")
 
     def test_rollback_kernel_missing_refused(self):
         a = snap.create(self.top, now=self.at(1))
@@ -749,6 +825,21 @@ class Grub(Env):
         self.assertIn("menuentry 'LuxOS (before update of 2026-10-26 14:03:40)'", cfg)
         # grub.cfg uz luxos-snapshots.cfg nacita: zadny grub-mkconfig
         self.assertFalse(any(c[0] == "grub-mkconfig" for c in self.cmds))
+
+    def test_grub_rollback_prev_kernel(self):
+        """GRUB: /boot/luxos-prev po navratu = zalozni jadro obnoveneho systemu."""
+        pv = "6.16.9-luxos1-1"
+        self.sysfile("/var/lib/luxos-care/kernel/prev", pv + "\n")
+        self.sysfile(f"/usr/lib/modules/{pv}/vmlinuz", "snap-prev-kernel")
+        self.sysfile(f"/var/lib/luxos-care/kernel/initramfs-{pv}.img", "snap-prev-initramfs")
+        a = snap.create(self.top, now=self.at(1))
+        self.w("/boot/luxos-prev/vmlinuz", b"old-prev")
+        self.w("/boot/luxos-prev/initramfs.img", b"old-prev-initramfs")
+        snap.rollback(self.top, a["name"], now=self.at(30))
+        with open(self.root + "/boot/luxos-prev/vmlinuz", "rb") as f:
+            self.assertEqual(f.read(), b"snap-prev-kernel")
+        with open(self.root + "/boot/luxos-prev/initramfs.img", "rb") as f:
+            self.assertEqual(f.read(), b"snap-prev-initramfs")
 
     def test_grub_mkconfig_once(self):
         self.w("/boot/grub/grub.cfg", "menuentry LuxOS {}\n")

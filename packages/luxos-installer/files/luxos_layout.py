@@ -912,12 +912,23 @@ class Layout:
                     out.append(("DELETE partition %s", (n.dev,)))
                     continue
                 if n.resize:
-                    out.append(("Resize %s to %s", (n.dev, size_spec(n.resize))))
+                    out.append(("Resize %s to %s", (n.dev, display_size(n.resize))))
             if n.kind == "lv" and n.existing and n.delete:
                 out.append(("DELETE logical volume %s", (self.label(n),)))
                 continue
-            if n.existing and n.kind in ("part", "lv") and not n.delete:
+            if n.existing and n.kind in ("part", "lv", "luks") and not n.delete:
                 if n.kind == "part" and self.disk_node(n.disk).wipe:
+                    continue
+                if n.kind == "luks":
+                    # Odemceny existujici LUKS: formatovani obsahu (nebo nova VG) smaze data uvnitr
+                    base = self.nodes.get(n.on)
+                    if base is None or base.delete or (base.kind == "part" and self.disk_node(base.disk).wipe):
+                        continue
+                    what = f"{self.label(base)} (LUKS {self.label(n)})"
+                    if any(not c.existing and c.kind == "vg" for c in self.consumers(n.id)):
+                        out.append(("ERASE %s (new LVM physical volume)", (what,)))
+                    if n.use and n.use.get("format", True):
+                        out.append(("FORMAT %s", (what,)))
                     continue
                 for c in self.consumers(n.id):
                     if not c.existing and c.kind == "luks":
@@ -1107,6 +1118,10 @@ def size_spec(b):
     if b % GiB == 0:
         return f"{b // GiB}G"
     return f"{-(-b // MiB)}M"
+
+
+def display_size(b):   # GUI nahradi vlastnim zapisem (desetinne GB jako ve zbytku pruvodce)
+    return size_spec(b)
 
 
 def _(s):   # nahradi GUI prekladem (modul je pouzitelny i bez GUI)
