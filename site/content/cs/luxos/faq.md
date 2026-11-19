@@ -6,7 +6,7 @@ LuxOS je rychlý a lehký linuxový systém postavený na Arch Linuxu s prostře
 Xfce). Má vlastní správce balíků `lux`, vlastní sestavení jádra `linux-luxos`, automatické ovladače,
 aktualizace, které jde vrátit, AI asistenta LuxAI, terminálového programovacího agenta Lux Code
 a vlastní programovací jazyk LSL. Je to průběžně aktualizovaný systém (rolling release); aktuální verze
-je 1.0.2 „Sirius“, stále ve fázi beta.
+je 1.0.3 „Sirius“, stále ve fázi beta.
 
 ## Je LuxOS zdarma? Jakou má licenci?
 
@@ -140,7 +140,7 @@ Balíky jsou podepsané. Viz [Lux Guard](guard.html) (anglicky).
 
 ## Jak ověřím stažené ISO?
 
-Spusťte `sha256sum -c SHA256SUMS`, naimportujte klíč LuxOS příkazem `gpg --import luxos.gpg` a ověřte
+Spusťte `sha256sum -c --ignore-missing SHA256SUMS`, naimportujte klíč LuxOS příkazem `gpg --import luxos.gpg` a ověřte
 podpis `gpg --verify luxos-VERZE-x86_64.iso.sig luxos-VERZE-x86_64.iso`. Otisk klíče je na úvodní stránce.
 
 ## Funguje s grafikou NVIDIA?

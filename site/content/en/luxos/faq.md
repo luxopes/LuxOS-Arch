@@ -5,7 +5,7 @@
 LuxOS is a fast, lightweight Linux distribution based on Arch Linux with a macOS-like desktop (Xfce
 underneath). It has its own package manager `lux`, its own kernel build `linux-luxos`, automatic
 drivers, updates that can be rolled back, the AI assistant LuxAI, the terminal coding agent Lux Code
-and its own programming language, LSL. It is a rolling release; the current version is 1.0.2
+and its own programming language, LSL. It is a rolling release; the current version is 1.0.3
 "Sirius", still in beta.
 
 ## Is LuxOS free? What licence does it use?
@@ -145,7 +145,7 @@ blocks unexpected incoming connections. Packages are signed. See [Lux Guard](gua
 
 ## How do I verify the downloaded ISO?
 
-Run `sha256sum -c SHA256SUMS`, import the LuxOS key with `gpg --import luxos.gpg` and check the
+Run `sha256sum -c --ignore-missing SHA256SUMS`, import the LuxOS key with `gpg --import luxos.gpg` and check the
 signature with `gpg --verify luxos-VERSION-x86_64.iso.sig luxos-VERSION-x86_64.iso`. The key
 fingerprint is on the home page.
 

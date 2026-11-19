@@ -307,6 +307,7 @@ Restart now?	Redémarrer maintenant ?
 Config needs DISK, USERNAME and PASSWORD	La configuration nécessite DISK, USERNAME et PASSWORD
 Invalid USERNAME	USERNAME non valide
 Invalid PASSWORD	PASSWORD non valide
+Invalid LUKS_PASS	LUKS_PASS non valide
 Invalid HOSTNAME_SEL	HOSTNAME_SEL non valide
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 nécessite LUKS_PASS
 # Rozlozeni klavesnice (instalator)
@@ -5330,3 +5331,12 @@ running on the power adapter	sur l’adaptateur secteur
 Not connected to a network	Non connecté à un réseau
 Clock in the middle	Horloge au centre
 Rounded corners	Coins arrondis
+Connect the backup disk %s to back up this computer.	Connectez le disque de sauvegarde %s pour sauvegarder cet ordinateur.
+No snapshot could be taken before the update, so there is no way back to the state before it. Check the free space on the disk.	Aucun instantané n'a pu être créé avant la mise à jour : impossible de revenir à l'état précédent. Vérifiez l'espace libre sur le disque.
+Stopped part-way: only some packages were installed. Finish with: lux update	Arrêté en cours de route : seule une partie des paquets a été installée. Terminez avec : lux update
+The account this message was written from no longer exists. Check the sender in From.	Le compte depuis lequel ce message a été rédigé n’existe plus. Vérifiez l’expéditeur dans le champ De.
+The message is in Outbox.	Le message est dans la boîte d’envoi.
+It could not be sent right now. Mail sends it automatically as soon as it can.	Il n’a pas pu être envoyé pour le moment. Mail l’enverra automatiquement dès que possible.
+Printer “%s” found on the network	Imprimante « %s » trouvée sur le réseau
+Click Add to set it up. Add only printers you know.	Cliquez sur Ajouter pour la configurer. N’ajoutez que des imprimantes que vous connaissez.
+The calendar file cannot be read. Nothing was saved, so no events were lost.	Impossible de lire le fichier du calendrier. Rien n’a été enregistré, aucun événement n’a donc été perdu.

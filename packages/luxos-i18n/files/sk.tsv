@@ -307,6 +307,7 @@ Restart now?	Reštartovať teraz?
 Config needs DISK, USERNAME and PASSWORD	Konfigurácia musí obsahovať DISK, USERNAME a PASSWORD
 Invalid USERNAME	Neplatné USERNAME
 Invalid PASSWORD	Neplatné PASSWORD
+Invalid LUKS_PASS	Neplatné LUKS_PASS
 Invalid HOSTNAME_SEL	Neplatné HOSTNAME_SEL
 ENCRYPT=1 needs LUKS_PASS	ENCRYPT=1 vyžaduje LUKS_PASS
 # Rozlozeni klavesnice (instalator)
@@ -5330,3 +5331,12 @@ running on the power adapter	beží z nabíjačky
 Not connected to a network	Nie ste pripojení k sieti
 Clock in the middle	Hodiny v strede
 Rounded corners	Zaoblené rohy
+Connect the backup disk %s to back up this computer.	Pripojte zálohovací disk %s, aby ste mohli zálohovať tento počítač.
+No snapshot could be taken before the update, so there is no way back to the state before it. Check the free space on the disk.	Pred aktualizáciou sa nepodarilo vytvoriť snímku, takže sa nedá vrátiť do stavu pred ňou. Skontrolujte voľné miesto na disku.
+Stopped part-way: only some packages were installed. Finish with: lux update	Zastavené v polovici: nainštalovala sa len časť balíkov. Dokončite to príkazom: lux update
+The account this message was written from no longer exists. Check the sender in From.	Účet, z ktorého bola správa písaná, už neexistuje. Skontrolujte odosielateľa v poli Od.
+The message is in Outbox.	Správa čaká v Odchádzajúcej pošte.
+It could not be sent right now. Mail sends it automatically as soon as it can.	Teraz ju nebolo možné odoslať. Pošta ju odošle sama, hneď ako to pôjde.
+Printer “%s” found on the network	V sieti je tlačiareň „%s“
+Click Add to set it up. Add only printers you know.	Kliknite na Pridať a tlačiareň sa nastaví. Pridávajte len tlačiarne, ktoré poznáte.
+The calendar file cannot be read. Nothing was saved, so no events were lost.	Súbor kalendára sa nedá prečítať. Nič sa neuložilo, takže žiadne udalosti sa nestratili.
