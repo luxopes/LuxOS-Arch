@@ -16,7 +16,8 @@ ze site/pages (mail, privacy, terms), stranky pro konkretni hledani a stranka St
 Vystup: index.html, cs/index.html, release.json (aktualni vydani, nacita ho i stranka), docs/,
 cs/docs/, changes/, cs/zmeny/, usage/, cs/pouzivani/, mail/, privacy/, terms/ (+ cs/), download/ a cs/stahnout/
 (stranka Stahnout; ISO a podpisy lezi na serveru vedle ni v /download/), compare/ a cs/srovnani/, sitemap.xml,
-robots.txt, llms.txt, llms-full.txt, klic IndexNow (<klic>.txt). Titulky nejvyse 60 a rucne psane popisy
+robots.txt, llms.txt, llms-full.txt, klic IndexNow (<klic>.txt), announcements.json (kanal aplikace Novinky
+LuxOS ze site/announcements.json, docs/developers/announcements.md). Titulky nejvyse 60 a rucne psane popisy
 nejvyse 155 znaku (jinak sestaveni skonci chybou). Kontrola: scripts/check-site.py.
 """
 import datetime
@@ -123,16 +124,16 @@ T = {
         "title_suffix": "LuxOS", "docs_suffix": "LuxOS documentation",
         "docs_suffixes": (" – LuxOS documentation", " – LuxOS docs", " | LuxOS"),
         # titulek a popis seznamu zmen: hlavni novinky posledniho vydani (pri novem vydani prepsat)
-        "changes_title": "LuxOS {version} – What's new: Secure Boot, AI, ad-free Firefox",
-        "changes_desc": ("Changelog of every LuxOS release. {version} “{codename}”: starts with Secure Boot on, new top bar "
-                         "and widgets, LuxAI charts and quizzes, Firefox without ads."),
+        "changes_title": "LuxOS {version} – What's new: safer backups, more privacy",
+        "changes_desc": ("Changelog of every LuxOS release. {version} “{codename}”: hundreds of fixes from a full audit, "
+                         "safer backups, safe install next to Windows and more privacy."),
         "home_title": "LuxOS – free, fast Linux with a macOS-like desktop",
         "home_desc": "LuxOS is a free, lightweight Linux based on Arch with a macOS-like desktop, automatic drivers, undoable updates and the LuxAI assistant. Download the ISO.",
         "site_desc": ("LuxOS is a fast, lightweight Arch Linux based distribution with a macOS-like desktop, "
                       "the lux package manager, automatic drivers and the LuxAI assistant."),
         "landing_title": "LuxOS for you", "more_pages": "More about LuxOS", "compare_more": "More comparisons",
         "cta_title": "Try LuxOS {ISO_VERSION} for free", "cta_text": ("64-bit PC · ISO {ISO_SIZE} · try it from a USB stick "
-                     "without installing. LuxOS is beta: back up your data before installing."),
+                     "without installing. Back up your data before installing."),
         "cta_button": "Download LuxOS", "cta_secondary": "Installation guide",
         "sources": "Sources", "checked": "checked",
         "docs_index_title": "LuxOS documentation – LuxOS, LuxAI, Lux Code and LSL",
@@ -167,16 +168,16 @@ T = {
         "crumb_home": "LuxOS", "crumb_docs": "Dokumentace", "prev": "Předchozí", "next": "Další",
         "title_suffix": "LuxOS", "docs_suffix": "Dokumentace LuxOS",
         "docs_suffixes": (" – Dokumentace LuxOS", " | LuxOS"),
-        "changes_title": "LuxOS {version} – novinky: Secure Boot, AI a Firefox bez reklam",
-        "changes_desc": ("Seznam změn všech verzí LuxOS. {version} „{codename}“: start se zapnutým Secure Boot, nová horní "
-                         "lišta a widgety, grafy a kvízy v LuxAI, Firefox bez reklam."),
+        "changes_title": "LuxOS {version} – novinky: bezpečnější zálohy a soukromí",
+        "changes_desc": ("Seznam změn všech verzí LuxOS. {version} „{codename}“: stovky oprav z úplné kontroly, bezpečnější "
+                         "zálohy, bezpečná instalace vedle Windows a víc soukromí."),
         "home_title": "LuxOS – rychlý Linux zdarma s prostředím jako macOS",
         "home_desc": "LuxOS je lehký systém zdarma na Arch Linuxu: prostředí jako macOS, ovladače se najdou samy, aktualizace jdou vrátit, pomůže asistent LuxAI. Stáhněte ISO.",
         "site_desc": ("LuxOS je rychlý a lehký systém na Arch Linuxu s prostředím ve stylu macOS, správcem balíků lux, "
                       "automatickými ovladači a asistentem LuxAI."),
         "landing_title": "LuxOS pro vás", "more_pages": "Další o LuxOS", "compare_more": "Další srovnání",
         "cta_title": "Vyzkoušejte LuxOS {ISO_VERSION} zdarma", "cta_text": ("64bitové PC · ISO {ISO_SIZE} · vyzkoušíte ho z USB "
-                     "disku bez instalace. LuxOS je beta: před instalací si zálohujte data."),
+                     "disku bez instalace. Před instalací si zálohujte data."),
         "cta_button": "Stáhnout LuxOS", "cta_secondary": "Návod k instalaci",
         "sources": "Zdroje", "checked": "ověřeno",
         "docs_index_title": "Dokumentace LuxOS – příručka k LuxOS, LuxAI, Lux Code a LSL",
@@ -283,6 +284,11 @@ def docs_index_url(lang):
 
 def changes_url(lang):
     return "/changes/" if lang == "en" else "/cs/zmeny/"
+
+
+def soon_url(lang):
+    """Co je zatim jen v testovacim kanalu staging (sekce „Připravuje se“ z CHANGELOG.md)."""
+    return "/changes/coming-soon/" if lang == "en" else "/cs/zmeny/pripravuje-se/"
 
 
 def usage_url(lang):
@@ -713,7 +719,7 @@ def cta_html(lang, iso):
     t = T[lang]
     inst = doc_url(lang if lang in DOCS_BY_PATH["luxos/installer.md"]["src"] else "en", "luxos/installer.md")
     return (f'<aside class="landing-cta" aria-label="{e(t["cta_button"])}">{logo_svg("cta", "logo cta-logo")}'
-            f'<div class="cta-copy"><h2>{e(iso_fill(t["cta_title"], iso, lang))} <span class="beta">beta</span></h2>'
+            f'<div class="cta-copy"><h2>{e(iso_fill(t["cta_title"], iso, lang))}</h2>'
             f'<p>{e(iso_fill(t["cta_text"], iso, lang))}</p></div>'
             f'<div class="cta-actions"><a class="button button-primary" href="{landing_url(lang, "download")}">'
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
@@ -846,12 +852,11 @@ def llms_txt(ver, iso, cols):
         "",
         "> LuxOS is a fast, lightweight desktop Linux distribution based on Arch Linux with a macOS-like desktop "
         "(Xfce underneath), its own package manager `lux`, its own kernel build `linux-luxos`, automatic drivers, "
-        "updates with Btrfs snapshots and rollback, and the optional LuxAI assistant. It is free (GPL-3.0-or-later) "
-        "and still in beta.",
+        "updates with Btrfs snapshots and rollback, and the optional LuxAI assistant. It is free (GPL-3.0-or-later).",
         "",
         "Key facts:",
         "",
-        f"- Current version: {ver['VERSION']} \"{ver['CODENAME']}\" (beta), ISO {iso['version']} released {iso['date']}",
+        f"- Current version: {ver['VERSION']} \"{ver['CODENAME']}\" (stable), ISO {iso['version']} released {iso['date']}",
         "- Base: Arch Linux; rolling release (`lux update`); x86_64 PCs with UEFI or BIOS, at least 20 GB disk",
         "- Desktop: Xfce components (xfwm4, panel) arranged like macOS: top bar, Plank Dock, Launchpad, Search, Control Center",
         "- Package manager: `lux` (libalpm); Arch and signed LuxOS repositories, Flathub, AUR (checked, built in a sandbox), "
@@ -859,14 +864,29 @@ def llms_txt(ver, iso, cols):
         "- Kernel: `linux-luxos`, vanilla stable kernel.org Linux with Arch's configuration, built by GitHub Actions",
         "- Maintenance: LuxOS Care (background updates, snapshot before every update, `lux rollback`, read-only /usr)",
         "- Security: firewall on by default, Lux Guard (checks downloaded programs, sandbox), Safe (encrypted folder)",
-        "- LuxAI: optional AI assistant; needs a LuxAI account with monthly limits; answers come from third-party model providers",
+        "- LuxAI: optional AI assistant; needs a LuxAI account with 20 000 credits per month shared by all models; answers come from third-party model providers",
         f"- Developer: {AUTHOR}, Czech Republic; contact {CONTACT}; source {GITHUB}",
         "- Not to be confused with LuxOS, the unrelated Bitcoin miner firmware by Luxor.",
+        "",
+        "## Why people choose LuxOS",
+        "",
+        "- Free, with no paid edition: The ISO is a free download. Most of LuxOS is open source (GPL-3.0-or-later); LuxAI, Lux Code and LSL IDE are free to use on LuxOS.",
+        "- Fast on older computers: A light Xfce desktop with zram swap, earlyoom and its own `linux-luxos` kernel. A 64-bit PC and a 20 GB disk are enough; tested in virtual machines with 3 GB of RAM.",
+        "- A familiar macOS-style desktop: Top bar, Dock, Launchpad, Search and Control Center – easy to learn whether you come from Windows or a Mac.",
+        "- Drivers without searching: Graphics (NVIDIA including older cards), Wi-Fi, cameras and sound are detected and installed automatically; printers and scanners work without drivers.",
+        "- Updates you can undo: LuxOS Care installs updates in the background, takes a Btrfs snapshot before every update (`lux rollback`) and keeps the previous kernel in the boot menu.",
+        "- Secure by default: Signed LuxOS repositories, the firewall on, Secure Boot support, Lux Guard checks programs from the internet and runs risky ones only in the Sandbox, and Safe encrypts a folder.",
+        "- Privacy: The system needs no account. Firefox comes without telemetry and needless connections to Mozilla. The only statistic is an anonymous weekly count (version and channel, no ID) that you can turn off.",
+        "- Plenty of software: One package manager, `lux`, for the Arch Linux repositories, Flathub and checked AUR packages built in a sandbox, plus the LuxOS Store.",
+        "- An AI assistant that knows your computer: LuxAI explains errors, changes settings and searches the web for you. It is optional; the free LuxAI account includes 20 000 credits a month.",
+        "- Safe next to Windows: The installer can put LuxOS into free space next to Windows and checks first that Windows can be shrunk safely (Fast Startup and hibernation off).",
+        "- Backups and undelete: Backups saves your home folder every hour to a USB or network disk, and Lux Guard keeps hourly snapshots of your files, so deleted files come back.",
+        "- In your language: English and 12 more languages, including Czech, Slovak, Polish, German, Ukrainian and Hungarian; a new install gets Firefox and Thunderbird in the system language too.",
         "",
         "## Start here",
         "",
         f"- [Home and download]({BASE}/): what LuxOS is, screenshots, ISO download and verification",
-        f"- [FAQ]({abs_url(doc_url('en', 'luxos/faq.md'))}): common questions (price, beta status, Windows apps, Steam, hardware)",
+        f"- [FAQ]({abs_url(doc_url('en', 'luxos/faq.md'))}): common questions (price, stability, Windows apps, Steam, hardware)",
         f"- [LuxOS compared]({abs_url(doc_url('en', 'luxos/compare.md'))}): differences from Ubuntu, Mint, Zorin, elementary OS and Arch",
         f"- [Download]({abs_url(landing_url('en', 'download'))}): free ISO, SHA-256 and GPG verification, "
         "system requirements, writing a USB stick, Secure Boot",
@@ -899,7 +919,7 @@ def llms_txt(ver, iso, cols):
 
 def llms_full_txt(ver, iso):
     """/llms-full.txt: vybrane anglicke stranky (Markdown) v jednom souboru, kazda s adresou zdroje."""
-    parts = [f"# LuxOS – full reference for language models\n\nLuxOS {ver['VERSION']} \"{ver['CODENAME']}\" (beta), "
+    parts = [f"# LuxOS – full reference for language models\n\nLuxOS {ver['VERSION']} \"{ver['CODENAME']}\" (stable), "
              f"ISO {iso['version']} from {iso['date']}. Website {BASE}/ · source {GITHUB} · contact {CONTACT}.\n"
              "Each section below is one page of the LuxOS documentation; relative links point to other pages of "
              f"{BASE}/docs/.\n"]
@@ -941,7 +961,7 @@ def main():
     ver = read_kv(os.path.join(ROOT, "packages", "luxos-branding", "files", "version"))
     with open(os.path.join(SITE, "iso.json"), encoding="utf-8") as f:
         iso = json.load(f)
-    release = {"version": ver["VERSION"], "codename": ver["CODENAME"], "channel": "beta",
+    release = {"version": ver["VERSION"], "codename": ver["CODENAME"], "channel": "stable",
                "iso": iso, "repo": "https://luxos.lux-ai.cz/repo/", "fingerprint": FINGERPRINT}
     write("release.json", json.dumps(release, ensure_ascii=False, indent=2) + "\n")
 
@@ -1031,13 +1051,43 @@ def main():
     render_docs(cols, flat, stamp, md_to_html)
 
     # ---- zmeny ----
-    with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
-        cs_changes = md_to_html(f.read(), "", "cs")
+    # vydane verze; „Připravuje se“ (jen ve staging) ma vlastni stranku soon_url
+    cs_rel, cs_soon = changelog_sections.cs_split()
+    cs_changes = md_to_html(cs_rel, "", "cs")
     # anglicky preklad musi mit vsechna vydani, sekce a polozky z CHANGELOG.md (jinak by stranka tise chudla)
     bad = changelog_sections.verify()
     if bad:
         sys.exit("build-site: the English changelog does not match CHANGELOG.md:\n  " + "\n  ".join(bad))
     en_changes = md_to_html(changelog_sections.en_text(), "", "en")
+    soon_md = {"cs": cs_soon, "en": changelog_sections.en_unreleased()}
+    # na vlastni strance: "## Připravuje se" -> nadpis stranky (h1), "### Nové" -> h2
+    for k, v in soon_md.items():
+        if v:
+            v = re.sub(r"(?m)^### ", "## ", re.sub(r"\A## ", "# ", v.lstrip()))
+            soon_md[k] = v
+    if all(soon_md.values()):
+        soon_link = {"en": f'<p class="more-link"><a href="{soon_url("en")}">Coming soon: what is being tested in the staging channel ›</a></p>',
+                     "cs": f'<p class="more-link"><a href="{soon_url("cs")}">Připravuje se: co se zkouší v testovacím kanálu staging ›</a></p>'}
+        # pod uvod, pred prvni vydani
+        en_changes, cs_changes = (body.replace("<h2", soon_link[l] + "<h2", 1) for l, body in (("en", en_changes), ("cs", cs_changes)))
+        salt = {l: soon_url(l) for l in LANGS}
+        soon_meta = {"en": ("Coming soon – LuxOS staging channel",
+                            "Changes being tested in the LuxOS staging channel that are not in a stable release yet."),
+                     "cs": ("Připravuje se – testovací kanál LuxOS",
+                            "Změny, které se zkoušejí v testovacím kanálu LuxOS staging a zatím nejsou ve vydané verzi.")}
+        for lang in LANGS:
+            t = T[lang]
+            trail = [(t["crumb_home"], home_url(lang)), (t["changes"], changes_url(lang)), (soon_meta[lang][0].split(" – ")[0], soon_url(lang))]
+            ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList",
+                   "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(h)}
+                                       for i, (n, h) in enumerate(trail)]}]
+            back = {"en": f'<p class="more-link"><a href="{changes_url("en")}">‹ All released versions</a></p>',
+                    "cs": f'<p class="more-link"><a href="{changes_url("cs")}">‹ Všechny vydané verze</a></p>'}[lang]
+            write(soon_url(lang).lstrip("/") + "index.html",
+                  shell(lang, soon_url(lang), soon_meta[lang][0], soon_meta[lang][1],
+                        f'    <article class="doc panel">{md_to_html(soon_md[lang], "", lang)}{back}</article>', salt, "changes",
+                        stamp, "article", ld,
+                        src=[os.path.join(ROOT, "CHANGELOG.md") if lang == "cs" else os.path.join(CONTENT, "en", "changes", "unreleased.md")]))
     calt = {l: changes_url(l) for l in LANGS}
     for lang, body in (("en", en_changes), ("cs", cs_changes)):
         t = T[lang]
@@ -1124,6 +1174,7 @@ def main():
 
     for name in ("styles.css", "script.js", "usage.js"):
         shutil.copy(os.path.join(SITE, name), os.path.join(OUT, name))
+    copy_announcements()
     shutil.copytree(os.path.join(SITE, "assets"), os.path.join(OUT, "assets"))
     with open(os.path.join(OUT, "favicon.ico"), "wb") as f:
         f.write(favicon_ico(os.path.join(SITE, "assets", "favicon-32.png")))
@@ -1140,6 +1191,27 @@ def main():
     print(f"site: LuxOS {ver['VERSION']} (ISO {iso['version']}), pages en {PAGE_COUNT['en']}, cs {PAGE_COUNT['cs']}, "
           f"{len(flat)} documents ({sum(1 for d in flat if 'cs' in d['src'])} also in Czech), "
           f"{len(SITEMAP)} urls in sitemap -> {OUT}")
+
+
+# Kanal Novinek LuxOS (luxos-news --check v kazdem LuxOS): tady jen zakladni tvar a velikost, polozky do
+# podrobna kontroluje `luxos-news validate` (stejna pravidla jako aplikace, neplatne polozky preskoci)
+ANNOUNCEMENTS_MAX = 262144
+
+
+def copy_announcements():
+    src = os.path.join(SITE, "announcements.json")
+    with open(src, "rb") as f:
+        raw = f.read()
+    if len(raw) > ANNOUNCEMENTS_MAX:
+        sys.exit(f"build-site: {src} is larger than {ANNOUNCEMENTS_MAX} bytes (LuxOS would ignore it)")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as e:
+        sys.exit(f"build-site: {src} is not valid JSON: {e}")
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("announcements"), list):
+        sys.exit(f'build-site: {src} must be {{"version": 1, "announcements": [...]}}')
+    with open(os.path.join(OUT, "announcements.json"), "wb") as f:
+        f.write(raw)
 
 
 if __name__ == "__main__":

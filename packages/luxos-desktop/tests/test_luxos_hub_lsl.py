@@ -176,7 +176,7 @@ class Hub(unittest.TestCase):
         os.makedirs(cls.fake, exist_ok=True)
         for name in ("notify-send", "luxos-datasaver", "luxos-appearance", "luxos-safe", "luxos-powersaver", "brightnessctl",
                      "luxos-displays", "xfce4-panel", "luxos-update", "luxos-drivers", "xfce4-session-logout", "nmcli", "pactl",
-                     "pkexec", "luxos-firewall-settings"):
+                     "pkexec", "luxos-firewall-settings", "luxos-news"):
             with open(os.path.join(cls.fake, name), "w") as f:
                 f.write('#!/bin/sh\nprintf "%s\\n" "$(basename "$0") $*" >>"$FAKE_LOG"\n')
             os.chmod(os.path.join(cls.fake, name), 0o755)
@@ -249,6 +249,7 @@ class Hub(unittest.TestCase):
                "LUXOS_MOUNTINFO": os.path.join(self.home, "mountinfo"), "GTK_THEME": "Adwaita:dark",
                "LUXOS_HUB_NO_AUTOHIDE": "1", "LUXOS_GPU": "/nonexistent", "LUXOS_GPU_DELAY": "1",
                "LUXOS_AUDIO_HELPER": os.path.join(self.home, "no-audio-helper"),
+               "LUXOS_HUB_NEWS_DELAY": "600",   # kontrola Novinek jen v test_news_check_after_login
                "LUXOS_HUB_NO_WM_REPLACE": "1"}   # skutecny xfwm4 uzivatele se nikdy nevymeni (jen test_wm_replaced_after_update)   # zvuk jen v test_audio_*      # pod Xvfb bez spravce oken by se okno hned zavrelo ztratou fokusu
         if "XAUTHORITY" in os.environ:
             env["XAUTHORITY"] = os.environ["XAUTHORITY"]
@@ -1095,6 +1096,19 @@ class Hub(unittest.TestCase):
         r = call_agent("Release", None)
         self.assertEqual(r.unpack(), ())
 
+    # ---- Novinky LuxOS -------------------------------------------------------------------------------------------
+    def test_news_check_after_login(self):
+        """Po prihlaseni (LUXOS_HUB_NEWS_DELAY) jedno `luxos-news --check` v samostatnem procesu, hub bezi dal."""
+        self.start_hub(LUXOS_HUB_NEWS_DELAY="1")
+
+        def checks():
+            return [c for c in self.calls() if c.startswith("luxos-news")]
+        self.assertTrue(self.wait_for(lambda: len(checks()) == 1, 5), self.calls())
+        self.assertEqual(checks(), ["luxos-news --check"])
+        time.sleep(1.0)
+        self.assertEqual(len(checks()), 1, "dalsi kontrola az za 6 h")
+        self.assertEqual(self.hub.poll(), None)
+
     # ---- tapeta prihlasovaci obrazovky ---------------------------------------------------------------------------
     def test_wallpaper_change_syncs_login_screen(self):
         """Zmena tapety plochy (xfconf xfce4-desktop .../last-image) -> jedno luxos-appearance greeter-sync."""
@@ -1281,11 +1295,15 @@ class Hub(unittest.TestCase):
             self.assertEqual(f.read().strip(), "2")
         with open(os.path.join(self.cache, "care-ai-asked")) as f:
             self.assertEqual(f.read().split(), ["0123456789ab"])
-        # akce upozorneni: "open" u Care otevre luxos-update, "ignore" u Ovladacu zapise odmitnute baliky
+        # akce upozorneni: "open" u Care otevre luxos-update (po aktualizaci s rozbalenym nejnovejsim
+        # zaznamem historie, u problemu jen okno), "ignore" u Ovladacu zapise odmitnute baliky
         ids = {c[1][3]: 41 + i for i, c in enumerate(notes.calls) if c[0] == "Notify"}
         notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
                    GLib.Variant("(us)", (ids[translation("LuxOS was updated")], "open")))
-        self.assertTrue(self.wait_for(lambda: "luxos-update " in self.calls(), 5))
+        self.assertTrue(self.wait_for(lambda: "luxos-update --latest update" in self.calls(), 5), self.calls())
+        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
+                   GLib.Variant("(us)", (ids[translation("LuxOS found a problem")], "default")))
+        self.assertTrue(self.wait_for(lambda: "luxos-update " in self.calls(), 5), self.calls())
         notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
                    GLib.Variant("(us)", (ids[translation("Additional drivers are available")], "ignore")))
         ignored = os.path.join(self.cfg, "drivers-ignored")

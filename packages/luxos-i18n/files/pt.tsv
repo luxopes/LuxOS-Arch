@@ -498,7 +498,6 @@ Confirm the sign-in in the browser…	Confirme o início de sessão no navegador
 After you confirm your e-mail, come back and sign in.	Depois de confirmar seu e-mail, volte e inicie a sessão.
 AI usage this month	Uso de IA neste mês
 Unlimited	Ilimitado
-%s: %s of %s tokens	%s: %s de %s tokens
 Loading…	Carregando…
 Used by	Usado por
 Manage on lux-ai.cz	Gerenciar em lux-ai.cz
@@ -3193,7 +3192,7 @@ New password again	Repita a nova palavra-passe
 Sessions and Devices	Sessões e dispositivos
 Changing the password…	A alterar a palavra-passe…
 AI Answer Style	Estilo das respostas da IA
-Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	Aplica-se às novas respostas no chat LuxAI. Não altera o modelo escolhido nem o limite de tokens.
+Applies to new answers in LuxAI chat. It does not change the selected model or the monthly credits.	Aplica-se às novas respostas no chat LuxAI. Não altera o modelo escolhido nem os créditos mensais.
 Appearance on the Web	Aspeto na web
 Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Guardado na sua conta LuxAI e usado em lux-ai.cz em todos os seus dispositivos. O aspeto do LuxOS define-se em Definições › Aspeto.
 Export Your Data	Exportar os seus dados
@@ -3237,6 +3236,12 @@ All chats, settings and the usage history of %s will be deleted. Export your dat
 The limits reset on %s (in %d days).	Os limites são repostos a %s (dias restantes: %d).
 Downloading chat %d of %d…	A transferir chat %d de %d…
 %s of %s tokens	%s de %s tokens
+LuxAI credits	Créditos LuxAI
+shared by all models	partilhados por todos os modelos
+%s of %s credits this month	%s de %s créditos este mês
+Credits renew on %s (in %d days).	Os créditos são renovados a %s (dias restantes: %d).
+You've used this month's LuxAI credits.	Já usou os créditos LuxAI deste mês.
+You've used this month's LuxAI credits. They renew on %s.	Já usou os créditos LuxAI deste mês. São renovados a %s.
 Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Use 3–32 minúsculas, dígitos ou . _ -; o primeiro carácter tem de ser uma letra ou um dígito.
 This username is already used by another account.	Este nome de utilizador já é usado por outra conta.
 The current password is not correct.	A palavra-passe atual não está correta.
@@ -5340,3 +5345,26 @@ It could not be sent right now. Mail sends it automatically as soon as it can.	N
 Printer “%s” found on the network	Encontrada a impressora «%s» na rede
 Click Add to set it up. Add only printers you know.	Clique em Adicionar para a configurar. Adicione apenas impressoras que conhece.
 The calendar file cannot be read. Nothing was saved, so no events were lost.	Não é possível ler o ficheiro do calendário. Nada foi guardado, por isso nenhum evento se perdeu.
+LuxOS News	Notícias do LuxOS
+No news yet	Ainda não há notícias
+Unread	Não lidas
+Earlier	Anteriores
+More information	Mais informações
+Could not check for news. Check your internet connection.	Não foi possível verificar as notícias. Verifique a ligação à Internet.
+News from the LuxOS team	Notícias da equipe do LuxOS
+New releases, planned maintenance and important changes.	Novas versões, manutenção programada e alterações importantes.
+Notify me about news	Avisar-me das notícias
+Check Now	Verificar agora
+Back to an older version: %s → %s	De volta a uma versão anterior: %s → %s
+Problem: %s	Problema: %s
+What LuxOS did: %s	O que o LuxOS fez: %s
+Reinstalled packages: %s	Pacotes reinstalados: %s
+Could not repair: %s	Não foi possível reparar: %s
+Affected packages: %s	Pacotes afetados: %s
+Details aren't available for this older update.	Não há detalhes disponíveis para esta atualização mais antiga.
+No more details were recorded.	Não foram registados mais detalhes.
+LuxOS release notes	Notas de lançamento do LuxOS
+Chimes	Sinos
+Crystal	Cristal
+Breeze	Brisa
+Pulse	Pulso

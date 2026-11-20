@@ -6,7 +6,7 @@ LuxOS is a fast, lightweight Linux distribution based on Arch Linux with a macOS
 underneath). It has its own package manager `lux`, its own kernel build `linux-luxos`, automatic
 drivers, updates that can be rolled back, the AI assistant LuxAI, the terminal coding agent Lux Code
 and its own programming language, LSL. It is a rolling release; the current version is 1.0.3
-"Sirius", still in beta.
+"Sirius", the first stable release.
 
 ## Is LuxOS free? What licence does it use?
 
@@ -15,7 +15,7 @@ LuxOS code (the `luxos-*` packages, `lux`, `luxdrop`, scripts and the installer)
 GPL-3.0-or-later; bundled third-party packages keep their own licences. A few apps – LuxAI, Lux Code,
 LSL IDE and the Organization network (Active Directory) – are proprietary: they are free to use on
 LuxOS, but their source code is not public. The optional LuxAI assistant uses a LuxAI account, which
-has a monthly usage limit.
+has 20 000 credits per month, shared by all models.
 
 ## Who makes LuxOS?
 
@@ -25,7 +25,8 @@ small, young project: the public repository started in October 2026.
 
 ## Is LuxOS stable? Is it safe to use?
 
-LuxOS is **beta**: expect bugs and back up your data before installing. Every update takes a system
+Yes – since 1.0.3 LuxOS is a stable release. It is still a young project, so back up your data before
+installing (as with any new system). Every update takes a system
 snapshot first, so a bad update can be undone, and the previous kernel stays in the boot menu. Packages
 from the LuxOS repositories are signed, the firewall is on by default and Lux Guard checks programs
 from the internet. For computers where stability matters most, an established distribution is still
@@ -121,12 +122,12 @@ listed in the [privacy policy](https://luxos.lux-ai.cz/privacy/). See [LuxAI](lu
 ## Do I need an account for LuxAI?
 
 Yes. LuxAI, Lux Code and LSL IDE share one LuxAI account, which you can create in the installer or in
-the **LuxAI Account** app. The account has monthly usage limits. See
-[LuxAI account](luxai-account.html).
+the **LuxAI Account** app. The account has 20 000 credits per month, shared by all models; LuxAI,
+Lux Code and LSL IDE draw from the same credits. See [LuxAI account](luxai-account.html).
 
 ## What is Lux Code?
 
-Lux Code is an AI coding agent for the terminal, written in LSL. It edits files, runs commands and
+Lux Code is an AI coding agent for the terminal, built on the open-source Oh My Pi. It edits files, runs commands and
 tests, and uses your LuxAI account. See [Lux Code](lux-code.html).
 
 ## What is LSL?

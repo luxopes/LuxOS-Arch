@@ -498,7 +498,6 @@ Confirm the sign-in in the browser…	Confirmez la connexion dans le navigateur�
 After you confirm your e-mail, come back and sign in.	Après avoir confirmé votre adresse e-mail, revenez et connectez-vous.
 AI usage this month	Utilisation de l’IA ce mois-ci
 Unlimited	Illimité
-%s: %s of %s tokens	%s : %s sur %s jetons
 Loading…	Chargement…
 Used by	Utilisé par
 Manage on lux-ai.cz	Gérer sur lux-ai.cz
@@ -3193,7 +3192,7 @@ New password again	Confirmer le nouveau mot de passe
 Sessions and Devices	Sessions et appareils
 Changing the password…	Modification du mot de passe…
 AI Answer Style	Style des réponses de l'IA
-Applies to new answers in LuxAI chat. It does not change the selected model or the token limit.	S'applique aux nouvelles réponses du chat LuxAI. Ne change ni le modèle choisi ni la limite de jetons.
+Applies to new answers in LuxAI chat. It does not change the selected model or the monthly credits.	S'applique aux nouvelles réponses du chat LuxAI. Ne change ni le modèle choisi ni les crédits mensuels.
 Appearance on the Web	Apparence sur le web
 Saved to your LuxAI account and used on lux-ai.cz on all your devices. The look of LuxOS is set in Settings › Appearance.	Enregistré dans votre compte LuxAI et utilisé sur lux-ai.cz sur tous vos appareils. L'apparence de LuxOS se règle dans Paramètres › Apparence.
 Export Your Data	Exporter vos données
@@ -3237,6 +3236,12 @@ All chats, settings and the usage history of %s will be deleted. Export your dat
 The limits reset on %s (in %d days).	Les limites seront réinitialisées le %s (jours restants : %d).
 Downloading chat %d of %d…	Téléchargement du chat %d sur %d…
 %s of %s tokens	%s sur %s jetons
+LuxAI credits	Crédits LuxAI
+shared by all models	partagés par tous les modèles
+%s of %s credits this month	%s sur %s crédits ce mois-ci
+Credits renew on %s (in %d days).	Les crédits seront renouvelés le %s (jours restants : %d).
+You've used this month's LuxAI credits.	Vous avez utilisé les crédits LuxAI de ce mois.
+You've used this month's LuxAI credits. They renew on %s.	Vous avez utilisé les crédits LuxAI de ce mois. Ils seront renouvelés le %s.
 Use 3-32 lowercase letters, digits or . _ -; the first character must be a letter or a digit.	Utilisez 3 à 32 minuscules, chiffres ou . _ - ; le premier caractère doit être une lettre ou un chiffre.
 This username is already used by another account.	Ce nom d'utilisateur est déjà utilisé par un autre compte.
 The current password is not correct.	Le mot de passe actuel est incorrect.
@@ -5340,3 +5345,26 @@ It could not be sent right now. Mail sends it automatically as soon as it can.	I
 Printer “%s” found on the network	Imprimante « %s » trouvée sur le réseau
 Click Add to set it up. Add only printers you know.	Cliquez sur Ajouter pour la configurer. N’ajoutez que des imprimantes que vous connaissez.
 The calendar file cannot be read. Nothing was saved, so no events were lost.	Impossible de lire le fichier du calendrier. Rien n’a été enregistré, aucun événement n’a donc été perdu.
+LuxOS News	Actualités LuxOS
+No news yet	Aucune actualité pour le moment
+Unread	Non lues
+Earlier	Plus anciennes
+More information	Plus d’informations
+Could not check for news. Check your internet connection.	Impossible de vérifier les actualités. Vérifiez votre connexion Internet.
+News from the LuxOS team	Actualités de l’équipe LuxOS
+New releases, planned maintenance and important changes.	Nouvelles versions, maintenances prévues et changements importants.
+Notify me about news	M’avertir des actualités
+Check Now	Vérifier maintenant
+Back to an older version: %s → %s	Retour à une version antérieure : %s → %s
+Problem: %s	Problème : %s
+What LuxOS did: %s	Ce qu’a fait LuxOS : %s
+Reinstalled packages: %s	Paquets réinstallés : %s
+Could not repair: %s	Réparation impossible : %s
+Affected packages: %s	Paquets concernés : %s
+Details aren't available for this older update.	Les détails ne sont pas disponibles pour cette ancienne mise à jour.
+No more details were recorded.	Aucun autre détail n’a été enregistré.
+LuxOS release notes	Notes de version de LuxOS
+Chimes	Carillon
+Crystal	Cristal
+Breeze	Brise
+Pulse	Pulsation

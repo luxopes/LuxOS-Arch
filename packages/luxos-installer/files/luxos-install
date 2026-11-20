@@ -353,17 +353,30 @@ iso_disk() {  # disk s instalacnim mediem; zdroj muze byt oddil, cely disk (dd) 
     lsblk -nsro NAME,TYPE "$src" 2>/dev/null | awk '$2 == "disk" {print $1; exit}'
 }
 
+lsblk_field() {  # lsblk_field RADEK_lsblk_-P KLIC -> hodnota (bez eval; lsblk -P escapuje zvlastni znaky)
+    [[ $1 =~ (^|[[:space:]])$2=\"([^\"]*)\" ]] && printf '%s' "${BASH_REMATCH[2]}"
+}
+
 list_disks() {
-    local iso; iso=$(iso_disk)
-    lsblk -dnpbo NAME,SIZE,TYPE,RO,MODEL | while read -r name size type ro model; do
-        [[ $type == disk && $ro == 0 ]] || continue
+    # Poradi = vychozi volba (U-14): vnitrni pred USB/vymenitelnymi, SSD/NVMe pred rotacnimi, pak nejvetsi.
+    # Jinak byl prvni flash disk (sda pred nvme0n1) a automaticka instalace mirila na nej.
+    local iso line name size type ro rm rota tran model ext
+    iso=$(iso_disk)
+    lsblk -dnpbP -o NAME,SIZE,TYPE,RO,RM,ROTA,TRAN,MODEL | while IFS= read -r line; do
+        name=$(lsblk_field "$line" NAME) size=$(lsblk_field "$line" SIZE) type=$(lsblk_field "$line" TYPE)
+        ro=$(lsblk_field "$line" RO) rm=$(lsblk_field "$line" RM) rota=$(lsblk_field "$line" ROTA)
+        tran=$(lsblk_field "$line" TRAN) model=$(lsblk_field "$line" MODEL)
+        model=$(printf '%b' "$model" | sed 's/[[:space:]]*$//')   # \xNN z lsblk -P zpet na znaky
+        [[ $type == disk && $ro == 0 && $size =~ ^[0-9]+$ ]] || continue
         [[ $name == /dev/zram* || $name == /dev/loop* ]] && continue
         [[ -n $iso && $name == "/dev/$iso" ]] && continue
         ((size >= 20 * 1000 * 1000 * 1000)) || continue
-        # "43 GB" s mezerou jako v GUI; disk bez modelu (virtio) jako "Disk" v jazyce pruvodce
-        printf '%s|%s  %s  %s\n' "$name" "$name" "$(numfmt --to=si --suffix=B "$size" | sed -E 's/([0-9])([kKMGTP]?B)$/\1 \2/')" \
-            "${model:-$(T "Disk")}"
-    done
+        ext=0; [[ $tran == usb || $rm == 1 ]] && ext=1
+        [[ $rota == 1 && $ext == 0 ]] || rota=0   # u USB (flash se hlasi jako SSD) rozhoduje jen velikost
+        # klic razeni | nazev | text v nabidce ("43 GB" s mezerou jako v GUI; bez modelu "Disk" v jazyce pruvodce)
+        printf '%d%d%016d|%s|%s  %s  %s\n' "$ext" "$rota" "$((9999999999999999 - size))" "$name" "$name" \
+            "$(numfmt --to=si --suffix=B "$size" | sed -E 's/([0-9])([kKMGTP]?B)$/\1 \2/')" "${model:-$(T "Disk")}"
+    done | sort -t'|' -k1,1 -k2,2 | cut -d'|' -f2-
 }
 
 detect_timezone() {  # odhad podle IP (ip-api.com umi zdarma jen http): odpoved jen ze seznamu pasem
@@ -2355,8 +2368,46 @@ chroot_engine() {  # jadro lux v cili (lux-engine), anglicky vystup kvuli pac_fi
     LC_ALL=C.UTF-8 arch-chroot "$TARGET" /usr/lib/lux/alpm/bin/lux-engine "$@"
 }
 
+# Jazykove balicky aplikaci ze zakladni sady ("balik-%lang% aplikace"): jen kdyz je aplikace v cili
+# a balik pro jazyk systemu existuje (cs_CZ -> thunderbird-i18n-cs, pt_BR -> -pt-br); anglictina je
+# v aplikaci vestavena. Potrebuje $avail a $installed jako tpl_resolve.
+# Firefox (z luxos-desktop) bez jazykoveho balicku zustane anglicky; s nim se sam prepne podle jazyka systemu.
+BASE_LANG_PACKS=("firefox-i18n-%lang% firefox" "thunderbird-i18n-%lang% thunderbird")
+base_lang_resolve() {
+    local entry name app c p
+    for entry in "${BASE_LANG_PACKS[@]}"; do
+        read -r name app <<<"$entry"
+        grep -qxF -- "$app" <<<"$installed" || continue
+        for c in $(lang_candidates -); do
+            [[ $c == en-us || $c == en ]] && break
+            p=${name//%lang%/$c}
+            if grep -qxF -- "$p" <<<"$avail"; then printf '%s\n' "$p"; break; fi
+        done
+    done
+}
+
+# Bez sablon jen jazykove balicky zakladni sady (bez noveho kroku; chyba se jen zapise do logu)
+install_base_lang() {
+    local attempt avail installed p
+    local -a pkgs
+    for attempt in 1 2 3; do
+        chroot_engine -Syy --noconfirm >>"$LOG" 2>&1 && break
+        ((attempt < 3)) || return 0
+        pac_cleanup
+        sleep $((attempt * 5))
+    done
+    avail=$(chroot_engine -Slq 2>>"$LOG" | sort -u) || return 0
+    installed=$(chroot_engine -Qq 2>>"$LOG") || return 0
+    mapfile -t pkgs < <(base_lang_resolve)
+    for p in "${pkgs[@]}"; do
+        pac_cleanup
+        chroot_engine -Su --needed --noconfirm "$p" >>"$LOG" 2>&1 || info "$(T "Package %s is not available - skipped." "$p")"
+    done
+    return 0
+}
+
 install_templates() {
-    ((${#TEMPLATE_IDS[@]})) || return 0
+    ((${#TEMPLATE_IDS[@]})) || { install_base_lang; return 0; }
     step "$(T "Installing additional software")"
     info "$(templates_text)"
     local id attempt ok=0 avail installed g
@@ -2392,6 +2443,7 @@ install_templates() {
         mapfile -t -O "${#pkgs[@]}" pkgs < <(tpl_resolve "$id")
         for g in $(tpl_field "$id" groups); do groups+=("$g"); done
     done
+    mapfile -t -O "${#pkgs[@]}" pkgs < <(base_lang_resolve)
     mapfile -t pkgs < <(printf '%s\n' "${pkgs[@]}" | awk 'NF && !seen[$0]++')
     mapfile -t failed <"$TPL_MISSING"
     rm -f "$TPL_MISSING"

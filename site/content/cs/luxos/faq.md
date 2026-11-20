@@ -6,7 +6,7 @@ LuxOS je rychlý a lehký linuxový systém postavený na Arch Linuxu s prostře
 Xfce). Má vlastní správce balíků `lux`, vlastní sestavení jádra `linux-luxos`, automatické ovladače,
 aktualizace, které jde vrátit, AI asistenta LuxAI, terminálového programovacího agenta Lux Code
 a vlastní programovací jazyk LSL. Je to průběžně aktualizovaný systém (rolling release); aktuální verze
-je 1.0.3 „Sirius“, stále ve fázi beta.
+je 1.0.3 „Sirius“, první stabilní verze.
 
 ## Je LuxOS zdarma? Jakou má licenci?
 
@@ -14,7 +14,7 @@ Ano, ISO si můžete zdarma stáhnout z webu LuxOS a placená edice neexistuje. 
 `luxos-*`, `lux`, `luxdrop`, skripty a instalátor) je otevřená pod licencí GPL-3.0-or-later; balíčky
 třetích stran mají vlastní licence. Několik aplikací – LuxAI, Lux Code, LSL IDE a Firemní síť (Active
 Directory) – je proprietárních: v LuxOS je používáte zdarma, jejich zdrojový kód ale není veřejný.
-Volitelný asistent LuxAI používá účet LuxAI s měsíčním limitem spotřeby.
+Volitelný asistent LuxAI používá účet LuxAI s 20 000 kredity měsíčně, společnými pro všechny modely.
 
 ## Kdo LuxOS dělá?
 
@@ -24,7 +24,8 @@ projekt: veřejný repozitář vznikl v říjnu 2026.
 
 ## Je LuxOS stabilní? Je bezpečné ho používat?
 
-LuxOS je **beta**: počítejte s chybami a před instalací si zálohujte data. Před každou aktualizací se
+Ano – od verze 1.0.3 je LuxOS stabilní vydání. Pořád je to mladý projekt, takže si před instalací
+zálohujte data (jako u každého nového systému). Před každou aktualizací se
 udělá snímek systému, takže nepovedenou aktualizaci jde vrátit, a předchozí jádro zůstává v nabídce
 spouštění. Balíky z repozitářů LuxOS jsou podepsané, firewall je zapnutý od začátku a Lux Guard
 kontroluje programy z internetu. Pro počítače, kde je nejdůležitější stabilita, je zatím bezpečnější
@@ -117,11 +118,12 @@ LuxOS plně funguje i bez něj. Odpovědi počítají jazykové modely poskytova
 ## Potřebuji pro LuxAI účet?
 
 Ano. LuxAI, Lux Code a LSL IDE sdílejí jeden účet LuxAI, který můžete založit v instalátoru nebo v
-aplikaci **Účet LuxAI**. Účet má měsíční limity spotřeby. Viz [Účet LuxAI](luxai-account.html) (anglicky).
+aplikaci **Účet LuxAI**. Účet má 20 000 kreditů měsíčně, společných pro všechny modely; LuxAI,
+Lux Code i LSL IDE berou ze stejných kreditů. Viz [Účet LuxAI](luxai-account.html) (anglicky).
 
 ## Co je Lux Code?
 
-Lux Code je AI agent pro programování v terminálu, napsaný v LSL. Upravuje soubory, spouští příkazy
+Lux Code je AI agent pro programování v terminálu, postavený na otevřeném projektu Oh My Pi. Upravuje soubory, spouští příkazy
 a testy a používá váš účet LuxAI. Viz [Lux Code](lux-code.html).
 
 ## Co je LSL?

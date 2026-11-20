@@ -733,13 +733,15 @@
         {
           "path": "luxos/apps.md",
           "title": "LuxOS Apps",
-          "summary": "Commands and features of LuxOS apps: About, Welcome, Tour, What's New, Calculator, Calendar, Camera (Wi-Fi QR scan mode), Weather, Wi-Fi QR Code, System Monitor, Screenshot, Feedback, network warning.",
+          "summary": "Commands and features of LuxOS apps: About, Welcome, Tour, What's New, LuxOS News (announcements), Calculator, Calendar, Camera (Wi-Fi QR scan mode), Weather, Wi-Fi QR Code, System Monitor, Screenshot, Feedback, network warning.",
           "keywords": [
             "apps",
             "luxos-about",
             "luxos-welcome",
             "luxos-tour",
             "luxos-whats-new",
+            "luxos-news",
+            "announcements",
             "calculator",
             "luxos-calculator",
             "calendar",
@@ -1198,9 +1200,41 @@
           ]
         },
         {
+          "path": "luxos/email.md",
+          "title": "E-mail – Thunderbird",
+          "summary": "Thunderbird is the e-mail app of LuxOS (installed on new systems with its language pack): installing it on older systems, adding Gmail/Google Workspace and Outlook/Microsoft 365 accounts with OAuth2, other providers, mailto default app, dark mode, troubleshooting.",
+          "keywords": [
+            "e-mail",
+            "email",
+            "mail",
+            "Pošta",
+            "Thunderbird",
+            "org.mozilla.Thunderbird",
+            "thunderbird-i18n",
+            "language pack",
+            "Gmail",
+            "Google Workspace",
+            "OAuth2",
+            "Outlook",
+            "Hotmail",
+            "Microsoft 365",
+            "Seznam",
+            "iCloud",
+            "app password",
+            "IMAP",
+            "SMTP",
+            "mailto",
+            "default mail app",
+            "mimeapps.list",
+            "luxos-mail-reader",
+            "eml",
+            "account setup"
+          ]
+        },
+        {
           "path": "luxos/mail.md",
-          "title": "LuxOS Mail",
-          "summary": "LuxOS Mail (luxos-mail, LSL): sign in with the LuxAI account (LuxAI mailboxes without a password, OAUTHBEARER/XOAUTH2), IMAP accounts with server discovery, Gmail app passwords, Outlook/iCloud/Seznam advice, TLS, keyring, shortcuts, IDLE notifications, offline cache, troubleshooting.",
+          "title": "LuxOS Mail (preview, staging only)",
+          "summary": "Preview, staging channel only (stable LuxOS: Thunderbird, email.md). LuxOS Mail (luxos-mail, LSL): LuxAI mailboxes without a password (OAUTHBEARER/XOAUTH2), IMAP with server discovery, Gmail/Outlook/Seznam advice, keyring, IDLE notifications, offline cache, troubleshooting.",
           "keywords": [
             "Mail",
             "Pošta",
@@ -1236,7 +1270,7 @@
         },
         {
           "path": "luxos/mail-writing.md",
-          "title": "LuxOS Mail – writing, reading and technical notes",
+          "title": "LuxOS Mail (preview) – writing, reading and technical notes",
           "summary": "LuxOS Mail: writing and sending (SMTP, XOAUTH2/OAUTHBEARER, drafts, Outbox, reply/forward, shortcuts), reading messages (safe HTML view, clickable links, remote images, attachments, find, print) and technical notes.",
           "keywords": [
             "Mail",
@@ -1464,7 +1498,7 @@
         {
           "path": "luxos/luxai-account.md",
           "title": "LuxAI account",
-          "summary": "Shared LuxAI account: luxos-account CLI, account.json, sign-in and registration, account management (username, password, sessions, AI answer style, data export, account deletion), Flash/Lite models and monthly limits, API usage",
+          "summary": "Shared LuxAI account: luxos-account CLI, account.json, sign-in and registration, account management (username, password, sessions, AI answer style, data export, account deletion), Flash/Lite models and monthly credits (20 000 per month, shared by all models), API usage",
           "keywords": [
             "luxai",
             "account",
@@ -1475,6 +1509,7 @@
             "flash",
             "lite",
             "limit",
+            "credits",
             "usage",
             "lux-ai.cz",
             "register",
@@ -2068,7 +2103,7 @@
         {
           "path": "lsl/lux-code.md",
           "title": "Lux Code and LSL IDE",
-          "summary": "Lux Code terminal AI coding agent (commands, sign-in, tools, permissions, configuration) and the LSL IDE graphical editor with its LuxAI agent.",
+          "summary": "Lux Code terminal AI coding agent built on Oh My Pi (commands, sign-in, tools, configuration) and the LSL IDE graphical editor with its LuxAI agent.",
           "keywords": [
             "Lux Code",
             "lux-code",
@@ -2076,7 +2111,8 @@
             "AI agent",
             "permissions",
             "slash commands",
-            "reference_search",
+            "Oh My Pi",
+            "subagents",
             "LSL IDE",
             "lsl-ide",
             "IDE",
