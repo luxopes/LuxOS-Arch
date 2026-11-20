@@ -27,7 +27,7 @@ Everything generated goes to `out/wl-test/` (`WLT_OUT`): `bin/`, `sysroot/`, `se
 - A compositor only ever gets `WLR_BACKENDS=headless` or `x11`, plus `WLR_RENDERER=pixman`, `WLR_DRM_DEVICES=/nonexistent` and `WLR_LIBINPUT_NO_DEVICES=1`. It never touches the host's DRM or input devices.
 - Sessions start from `env -i`. Nothing from the real session is passed on: no `DISPLAY`, `WAYLAND_DISPLAY`, session bus or `HOME`. `XDG_RUNTIME_DIR`, `HOME` and `XDG_CONFIG_HOME` are private under `out/wl-test/sessions/NAME/`.
 - Nested mode starts its own Xvfb on display :200–:299 (the test guard uses :90–:199).
-- The compositor runs under `systemd-run --user --scope -p TasksMax=300` (set `WLT_SCOPE=0` to skip this) and `timeout`. Clients run under `timeout`. `wlt stop` kills only PIDs the session started.
+- The compositor runs under `systemd-run --user --scope -p TasksMax=300 -p MemoryMax=1G -p MemorySwapMax=0` (`WLT_MEMORY_MAX` changes the limit) (set `WLT_SCOPE=0` to skip this) and `timeout`. Clients run under `timeout`. `wlt stop` kills only PIDs the session started.
 - Still run whole tests under `systemd-run --user --scope -p TasksMax=300 -- timeout ...`, with the `env -u DISPLAY ...` prefix from the plan.
 
 ## Setup
@@ -61,7 +61,7 @@ scripts/wl-test/wlt stop "$s"
   - `--config DIR`: labwc config directory
   - `-- COMMAND...`: another compositor, e.g. `-- luxwm -d`. The compositor must support `wlr-output-management` (for `--size` and the readiness check) and virtual pointer/keyboard (for `input`).
   - `WLT_COMPOSITOR_ENV="VAR=x ..."` adds variables to the compositor's environment.
-  - For luxwm, `start` writes `S/privileged.conf` with wlr-randr, grim and wlt-input, and passes it as `LUXWM_PRIVILEGED`. Only allowlisted programs get the privileged protocols (output management, capture, virtual input). It also sets `WLR_XWAYLAND` to the sysroot's Xwayland. XWayland creates its X socket in `/tmp/.X11-unix` on a free display number, never `:0`.
+  - For luxwm, `start` writes `S/privileged.conf` with wlr-randr, grim and wlt-input, and passes it as `LUXWM_PRIVILEGED`. `WLT_PRIVILEGED="/abs/prog ..."` adds programs under test (their real executables). Only allowlisted programs get the privileged protocols (output management, capture, virtual input). It also sets `WLR_XWAYLAND` to the sysroot's Xwayland. XWayland creates its X socket in `/tmp/.X11-unix` on a free display number, never `:0`.
 - `wlt-bar [--height N] [--bottom] [--color RRGGBB]` is a layer-shell bar with an exclusive zone, for placement tests below a bar or above a dock.
 - `wlt-client --events` prints `focus US` (CLOCK_MONOTONIC in µs) when it gets keyboard focus, for latency measurements.
 - `run S CMD...` runs a client in the session environment. With `--bg`, output goes to `S/clients.log`, so you can read what `wlt-client --events` received.
@@ -75,6 +75,11 @@ scripts/wl-test/wlt stop "$s"
   - `sleep SEC`
 
   Coordinates are pixels of the whole output layout (`S/layout`).
+- `WLT_STAMP=1 wlt input ...` prints `stamp KEY US` (CLOCK_MONOTONIC in µs) when a key goes down, for latency
+  measurements from a key press to a client's first frame.
+- Every `wlt input` call creates its own virtual keyboard and removes it at the end. labwc then takes the keyboard
+  focus away (the seat has no keyboard left) and a GTK client loses the first key of the next call. For keyboard
+  scenarios keep one `wlt input` running and feed it commands on stdin, as a real keyboard stays plugged in.
 - `env S` prints `export` lines for the session, e.g. for running an LSL client by hand.
 - Logs: `S/compositor.log`, `S/clients.log`, `S/xvfb.log`. For a debug log, use `wlt start -- labwc -d`.
 

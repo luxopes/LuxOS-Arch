@@ -1203,6 +1203,7 @@ Boot screen set to %s.	Startskärmen har ställts in på %s.
 Active app: %s	Aktiv app: %s
 Search apps or ask LuxAI	Sök appar eller fråga LuxAI
 Search or ask LuxAI	Sök eller fråga LuxAI
+Ask LuxAI	Fråga LuxAI
 # LuxOS 2026-10-21: pojistka pameti
 Memory is running low	Minnet håller på att ta slut
 “%s” used too much memory and was closed so the computer would not freeze.	”%s” använde för mycket minne och stängdes så att datorn inte skulle frysa.
@@ -5371,3 +5372,12 @@ Pulse	Puls
 Mailboxes at lux-ai.cz sign in with your LuxAI account, not with a password. This needs the LuxAI Account app (luxos-account), which is not installed.	Brevlådor på lux-ai.cz loggar in med ditt LuxAI-konto, inte med ett lösenord. Det kräver appen LuxAI-konto (luxos-account), som inte är installerad.
 Keep in Dock	Behåll i Dock
 Remove from Dock	Ta bort från Dock
+Change Wallpaper…	Byt skrivbordsbakgrund…
+Change…	Ändra…
+Keyboard Settings…	Tangentbordsinställningar…
+Press the new shortcut. Esc cancels, Backspace turns the shortcut off.	Tryck på det nya kortkommandot. Esc avbryter, Backsteg stänger av kortkommandot.
+This shortcut is used by another action. Press it again to use it here.	Kortkommandot används av en annan åtgärd. Tryck på det igen för att använda det här.
+Use System Layouts	Använd systemets layouter
+Choose a window to capture	Välj ett fönster att fånga
+No windows	Inga fönster
+Screen recording is not available on Wayland yet.	Skärminspelning är ännu inte tillgänglig i Wayland.

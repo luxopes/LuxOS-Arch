@@ -75,11 +75,18 @@ output_frame(struct wl_listener *listener, void *data)
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 	bool done = wlr_scene_output_commit(o->scene_output, NULL);
 	clock_gettime(CLOCK_MONOTONIC, &t1);
+	int64_t render_ns = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
 	if (done) {
 		lock_frame_done(o);
+		if (comp.grab != GRAB_NONE) {
+			comp.grab_frames++;
+			comp.grab_render_sum_ns += render_ns;
+			if (render_ns > comp.grab_render_max_ns) {
+				comp.grab_render_max_ns = render_ns;
+			}
+		}
 	}
-	workspaces_frame_done((t1.tv_sec - t0.tv_sec) * 1000000000LL
-		+ (t1.tv_nsec - t0.tv_nsec));
+	workspaces_frame_done(render_ns);
 	wlr_scene_output_send_frame_done(o->scene_output, &t1);
 }
 
@@ -392,6 +399,7 @@ void
 luxcomp_destroy(void)
 {
 	xwayland_finish();
+	ipc_finish();
 	wl_display_destroy_clients(comp.display);
 	wl_list_remove(&comp.toplevel_capture.link);
 	wl_list_remove(&comp.activate.link);
@@ -574,10 +582,20 @@ layer_update_focus(void)
 			}
 		}
 	}
-	if (comp.layer_focus) {
+	/* vrstva na pozadani (klikem) si klavesnici necha, dokud je videt a na pozadani zustava; mapovani
+	 * jine vrstvy (oznameni, lista) ji nebere */
+	if (comp.layer_focus && !layer_on_demand(comp.layer_focus)) {
 		comp.layer_focus = NULL;
 		luxcomp_view_focus(comp.focused ? comp.focused->id : 0);
 	}
+}
+
+bool
+layer_on_demand(struct wlr_surface *surface)
+{
+	struct wlr_layer_surface_v1 *ls = surface ? wlr_layer_surface_v1_try_from_wlr_surface(surface) : NULL;
+	return ls && ls->surface->mapped
+		&& ls->current.keyboard_interactive == ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND;
 }
 
 static void
@@ -628,8 +646,16 @@ layer_destroy(struct wl_listener *listener, void *data)
 	wl_list_remove(&l->map.link);
 	wl_list_remove(&l->unmap.link);
 	wl_list_remove(&l->commit.link);
+	wl_list_remove(&l->new_popup.link);
 	wl_list_remove(&l->destroy.link);
 	free(l);
+}
+
+static void
+layer_new_popup(struct wl_listener *listener, void *data)
+{
+	struct layer *l = wl_container_of(listener, l, new_popup);
+	popup_attach(data, l->scene->tree);
 }
 
 static void
@@ -660,6 +686,8 @@ new_layer_surface(struct wl_listener *listener, void *data)
 	wl_signal_add(&s->surface->events.unmap, &l->unmap);
 	l->commit.notify = layer_commit;
 	wl_signal_add(&s->surface->events.commit, &l->commit);
+	l->new_popup.notify = layer_new_popup;
+	wl_signal_add(&s->events.new_popup, &l->new_popup);
 	l->destroy.notify = layer_destroy;
 	wl_signal_add(&s->events.destroy, &l->destroy);
 }

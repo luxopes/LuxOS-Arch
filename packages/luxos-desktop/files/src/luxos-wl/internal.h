@@ -14,6 +14,7 @@ struct lwl_output {
 	int id;
 	uint32_t global;
 	struct wl_output *wl;
+	struct zxdg_output_v1 *xdg;     /* poloha v rozvrzeni (wl_output ji od wlroots posila 0, 0) */
 	char *name, *description;
 	int x, y, width, height, scale;
 	bool announced, dead;
@@ -42,6 +43,7 @@ struct lwl_state {
 	struct zwlr_output_manager_v1 *output_manager;
 	struct ext_idle_notifier_v1 *idle_notifier;
 	uint32_t idle_notifier_version;
+	struct zxdg_output_manager_v1 *xdg_outputs;
 };
 
 extern struct lwl_state lwl;
@@ -65,6 +67,8 @@ bool lwl_heads_bind(struct wl_registry *registry, uint32_t name, const char *int
 bool lwl_idle_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 void lwl_clipboard_seat(void);
 void lwl_lock_keyboard_update(void);
+void lwl_lock_output_gone(int output);
+void lwl_lock_output_changed(int output);
 void lwl_sweep(void);
 void lwl_toplevel_sweep(void);
 void lwl_heads_sweep(void);

@@ -1203,6 +1203,7 @@ Boot screen set to %s.	Opstartscherm ingesteld op %s.
 Active app: %s	Actieve app: %s
 Search apps or ask LuxAI	Zoek apps of vraag het LuxAI
 Search or ask LuxAI	Zoek of vraag het LuxAI
+Ask LuxAI	Vraag het LuxAI
 # LuxOS 2026-10-21: geheugenbeveiliging
 Memory is running low	Het geheugen raakt op
 “%s” used too much memory and was closed so the computer would not freeze.	“%s” gebruikte te veel geheugen en is gesloten zodat de computer niet zou vastlopen.
@@ -5371,3 +5372,12 @@ Pulse	Puls
 Mailboxes at lux-ai.cz sign in with your LuxAI account, not with a password. This needs the LuxAI Account app (luxos-account), which is not installed.	Bij mailboxen op lux-ai.cz log je in met je LuxAI-account, niet met een wachtwoord. Daarvoor is de app LuxAI-account (luxos-account) nodig, die niet is geïnstalleerd.
 Keep in Dock	In Dock houden
 Remove from Dock	Verwijderen uit Dock
+Change Wallpaper…	Achtergrond wijzigen…
+Change…	Wijzigen…
+Keyboard Settings…	Toetsenbordinstellingen…
+Press the new shortcut. Esc cancels, Backspace turns the shortcut off.	Druk op de nieuwe sneltoets. Esc annuleert, Backspace schakelt de sneltoets uit.
+This shortcut is used by another action. Press it again to use it here.	Deze sneltoets wordt door een andere actie gebruikt. Druk nogmaals om hem hier te gebruiken.
+Use System Layouts	Systeemindelingen gebruiken
+Choose a window to capture	Kies een venster om vast te leggen
+No windows	Geen vensters
+Screen recording is not available on Wayland yet.	Schermopname is nog niet beschikbaar onder Wayland.

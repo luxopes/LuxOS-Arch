@@ -20,17 +20,17 @@ for xml in $proto/stable/xdg-shell/xdg-shell.xml $proto/staging/cursor-shape/cur
   [[ $h -nt $xml ]] || "$sysroot/usr/bin/wayland-scanner" server-header "$xml" "$h"
 done
 cflags="-O2 -g -std=c11 -Wall -Wno-unused-parameter -DWLR_USE_UNSTABLE -I$comp/include -I$b/proto
-  $(pkg-config --cflags wlroots-0.20 wayland-server xkbcommon libdrm pixman-1 cairo pangocairo)
-  $(PKG_CONFIG_SYSROOT_DIR= PKG_CONFIG_PATH= pkg-config --cflags glib-2.0)"
+  $(pkg-config --cflags wlroots-0.20 wayland-server xkbcommon libdrm pixman-1 cairo pangocairo)"
 libs="$(pkg-config --libs wlroots-0.20 wayland-server xkbcommon cairo pangocairo) -lm"
 gcc $cflags -fPIC -fvisibility=hidden -shared -Wl,-soname,libluxcomp.so.0 -o "$b/libluxcomp.so.0" \
   "$comp"/lib/*.c $libs
 ln -sf libluxcomp.so.0 "$b/libluxcomp.so"
 gcc $cflags -o "$b/luxcomp-demo" "$comp/tests/demo.c" -L"$b" -lluxcomp -Wl,-rpath-link,"$sysroot/usr/lib"
 # luxwm: LSL vedle luxos_tokens.lsl (moduly se hledaji vedle zdroje)
-cp "$root"/packages/luxwm/*.lsl "$root"/packages/luxos-desktop/files/lsl/luxos_tokens.lsl "$b/src/"
+cp "$root"/packages/luxwm/*.lsl "$root"/packages/luxos-desktop/files/lsl/{luxos_tokens,luxos_luxwm}.lsl "$b/src/"
 if [[ -f $b/src/luxwm.lsl ]]; then
   # luxir hleda knihovny jen v systemovych adresarich: libluxcomp podstrcit v soukromem mount namespace
   unshare -rm sh -c "mount --bind \"$b\" /usr/local/lib && lslc --target linux-x86_64-gnu \"$b/src/luxwm.lsl\" \"$b/luxwm\""
+  lslc --target linux-x86_64-gnu "$b/src/luxwm-msg.lsl" "$b/luxwm-msg"
 fi
 echo "$b"

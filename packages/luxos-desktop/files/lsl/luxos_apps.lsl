@@ -6,14 +6,19 @@
 #
 #   find(id)                  aplikace podle id ("firefox.desktop") nebo absolutni cesty, 0 kdyz neni
 #   match(app_id)             aplikace okna: id, StartupWMClass, posledni cast reverse-DNS, spustitelny soubor; 0
-#   reload()                  zmena v adresarich aplikaci: zahodit rejstrik pro match
+#   reload()                  zmena v adresarich aplikaci: zahodit rejstrik pro match a nactene soubory
+#   all()                     vsechny .desktop aplikace (i NoDisplay; Launchpad si vybira sam)
 #   monitor()                 GAppInfoMonitor (signal "changed" po zmene .desktop souboru)
 #   id(a), name(a), path(a), wm_class(a), executable(a)
+#   generic_name(a), keywords(a) -> [..], categories(a) ("Network;WebBrowser;"), string(a, klic) (bez prekladu)
+#   nodisplay(a), shown_here(a) (OnlyShowIn/NotShowIn podle XDG_CURRENT_DESKTOP)
 #   launch(a)                 spusteni (GdkAppLaunchContext = xdg-activation na Waylandu); True kdyz bezi
+#   launch_uri(uri)           adresa ve vychozi aplikaci (soubor, slozka, trash:///) se stejnym kontextem
 #   icon(a, size, scale)      ikona aplikace jako cairo surface (volajici ji znici), 0 kdyz neni
-#   icon_named(name, size, scale), base_name(cesta)
+#   icon_named(name, size, scale), icon_gicon(gicon, size, scale), base_name(cesta)
 #
-# Objekty aplikaci se drzi po celou dobu behu (rejstrik a find sdileji jeden objekt na soubor).
+# Objekty aplikaci se drzi po celou dobu behu (rejstrik a find sdileji jeden objekt na soubor). Po reload() dostane
+# zmeneny soubor novy objekt; stare zustanou platne pro toho, kdo je drzi (zmena .desktop je vzacna).
 load glib
 load luxos_text as text
 
@@ -91,6 +96,57 @@ end
 function executable(info):
     unsafe:
         return glib.from_c(__lsl_qbe_call1(__lsl_symbol("g_app_info_get_executable"), ptr(info)))
+    end
+end
+
+function generic_name(info):
+    unsafe:
+        return glib.from_c(__lsl_qbe_call1(__lsl_symbol("g_desktop_app_info_get_generic_name"), ptr(info)))
+    end
+end
+
+function categories(info):
+    unsafe:
+        return glib.from_c(__lsl_qbe_call1(__lsl_symbol("g_desktop_app_info_get_categories"), ptr(info)))
+    end
+end
+
+function keywords(info):
+    out = []
+    unsafe:
+        list = __lsl_qbe_call1(__lsl_symbol("g_desktop_app_info_get_keywords"), ptr(info))
+        if list != 0:
+            at = list
+            while __lsl_qbe_load64(at) != 0:
+                out.append(glib.from_c(__lsl_qbe_load64(at)))
+                at += 8
+            end
+        end
+    end
+    return out
+end
+
+function string(info, key):
+    unsafe:
+        value = __lsl_qbe_call2(__lsl_symbol("g_desktop_app_info_get_string"), ptr(info), cstr(key))
+        if value == 0:
+            return ""
+        end
+        result = glib.from_c(value)
+        call __lsl_qbe_call1(__lsl_symbol("g_free"), value)
+    end
+    return result
+end
+
+function nodisplay(info):
+    unsafe:
+        return __lsl_qbe_icall1(__lsl_symbol("g_desktop_app_info_get_nodisplay"), ptr(info)) != 0
+    end
+end
+
+function shown_here(info):
+    unsafe:
+        return __lsl_qbe_icall2(__lsl_symbol("g_desktop_app_info_get_show_in"), ptr(info), 0) != 0
     end
 end
 
@@ -209,9 +265,14 @@ function match(app_id):
 end
 
 function reload():
-    global index
+    global index, by_path
     index = None
+    by_path = {}
     return 0
+end
+
+function all():
+    return all_infos()
 end
 
 function monitor():
@@ -249,6 +310,23 @@ function launch(info):
     return ok != 0
 end
 
+function launch_uri(uri):
+    context = launch_context()
+    unsafe:
+        cell = __lsl_byte_zeros(8)
+        cell_at = __lsl_qbe_load64(__lsl_address(cell) + 24)
+        ok = __lsl_qbe_icall3(__lsl_symbol("g_app_info_launch_default_for_uri"), cstr(uri), ptr(context), cell_at)
+        error = __lsl_qbe_load64(cell_at)
+        if error != 0:
+            call __lsl_qbe_call1(__lsl_symbol("g_error_free"), error)
+        end
+    end
+    if context != 0:
+        call unref(context)
+    end
+    return ok != 0
+end
+
 # ---- ikony ----
 
 function load_icon(icon_info):
@@ -270,16 +348,22 @@ function icon_named(icon_name, size, scale):
     return load_icon(found)
 end
 
+function icon_gicon(gicon, size, scale):
+    if gicon == 0:
+        return 0
+    end
+    unsafe:
+        theme = __lsl_qbe_call0(__lsl_symbol("gtk_icon_theme_get_default"))
+        found = __lsl_qbe_call5(__lsl_symbol("gtk_icon_theme_lookup_by_gicon_for_scale"), theme, ptr(gicon), ptr(size), ptr(scale), LOOKUP_FORCE_SIZE)
+    end
+    return load_icon(found)
+end
+
 function icon(info, size, scale):
     unsafe:
         gicon = __lsl_qbe_call1(__lsl_symbol("g_app_info_get_icon"), ptr(info))
-        found = 0
-        if gicon != 0:
-            theme = __lsl_qbe_call0(__lsl_symbol("gtk_icon_theme_get_default"))
-            found = __lsl_qbe_call5(__lsl_symbol("gtk_icon_theme_lookup_by_gicon_for_scale"), theme, gicon, ptr(size), ptr(scale), LOOKUP_FORCE_SIZE)
-        end
     end
-    surface = load_icon(found)
+    surface = icon_gicon(gicon, size, scale)
     if surface == 0:
         return icon_named(FALLBACK_ICON, size, scale)
     end

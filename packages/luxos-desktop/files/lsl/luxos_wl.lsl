@@ -9,25 +9,30 @@
 #   attach(display)        spojeni GTK (luxos_layer.wl_display()): shell ma jen jeden soket
 #   on_event(f)            f(kind, handle, a, b) pro vsechny udalosti (konstanty nize); nastavit pred connect
 #   roundtrip(), disconnect(), has(rozhrani) -> verze nebo 0, available() -> knihovna nactena
-# Vystupy:   outputs(), output_name(o), output_geometry(o) -> [x, y, w, h], output_scale(o)
+#   bind_only([rozhrani..])  pred connect/attach: navazat jen tyto globaly (plocha jen vystupy)
+# Vystupy:   outputs(), output_name(o), output_geometry(o) -> [x, y, w, h] (poloha z xdg-output),
+#            output_scale(o), output_name_at(x, y) -> nazev vystupu s levym hornim rohem x, y ("" = neni)
 # Okna:      toplevels() (wlr: ovladani), list_toplevels() (ext: identifikator pro snimek okna),
 #            toplevel_app_id/title/identifier/state(t), activate(t), minimize(t, zap), maximize(t, zap),
 #            close(t); STATE_* bity stavu
 # Zamek:     lock() -> LOCKED/LOCK_FINISHED, lock_surface(o) -> SURFACE_CONFIGURE(s, w, h),
-#            surface_begin(s) -> cairo surface (ARGB32) nebo 0, surface_commit(s, surface), KEY(s, keysym,
-#            znak), unlock()
+#            surface_begin(s) -> cairo surface (ARGB32, v pixelech) nebo 0, surface_scale(s) -> meritko
+#            (Float, i zlomkove; kreslit s cairo.scale), surface_commit(s, surface), KEY(s, keysym, znak), unlock()
+#            lock_secret(True): znaky hesla zustavaji v knihovne (KEY(s, 0 nebo keysym, delka)),
+#            lock_secret_write(fd) je posle do roury a smaze; KEYBOARD(s, caps, skupina), lock_layout_code(g)
 # Snimek:    capture_output(o, kurzor), capture_toplevel(lt, kurzor) -> READY(c, w, h)/FAILED(c, duvod),
 #            capture_surface(c, w, h) -> kopie jako cairo surface, capture_write_png(c, w, h, cesta),
 #            capture_format(c), capture_free(c)
-# Schranka:  clipboard_set(text, primarni), clipboard_types(primarni) -> [mime..], CLIPBOARD_CHANGED(0,
-#            primarni, text), clipboard_request(mime, primarni) -> CLIPBOARD_DATA(r, delka, chyba),
-#            clipboard_text(r), clipboard_free(r)
+# Schranka:  clipboard_set(text, primarni), clipboard_set_file(mime, cesta) (obrazek snimku),
+#            clipboard_types(primarni) -> [mime..], CLIPBOARD_CHANGED(0, primarni, text),
+#            clipboard_request(mime, primarni) -> CLIPBOARD_DATA(r, delka, chyba), clipboard_text(r), clipboard_free(r)
 # Emoji:     type_text(text) napise text do okna s fokusem (virtualni klavesnice)
 # Monitory:  heads(), head_info(h) -> [jmeno, popis, zapnuto, x, y, w, h, mHz, meritko/1000, otoceni],
 #            head_modes(h) -> [[w, h, mHz, preferovany, aktualni]..], output_config_begin(),
 #            output_config_head(h, zapnuto, w, h, mHz, x, y, otoceni, meritko/1000), output_config_apply(test)
 #            -> OUTPUT_CONFIG_RESULT(0, 1 ok / 0 chyba / 2 zruseno)
-# Necinnost: idle_watch(ms) -> IDLE(w)/RESUMED(w), idle_release(w)
+# Necinnost: idle_watch(ms) -> IDLE(w)/RESUMED(w), idle_release(w); idle_watch_inhibited(ms) bere v potaz
+#            i inhibitory (prehravani videa)
 #
 # Pamet: jeden zaznam zpetneho volani na cely proces (udalosti se rozesilaji podle druhu a handlu),
 # objekty a texty drzi knihovna a uvolnuje je sama; nic neroste s poctem udalosti.
@@ -57,6 +62,7 @@ OUTPUT_CONFIG_RESULT = 21
 IDLE = 22
 RESUMED = 23
 DISCONNECTED = 24
+KEYBOARD = 25
 
 STATE_ACTIVATED = 1
 STATE_MAXIMIZED = 2
@@ -64,19 +70,22 @@ STATE_MINIMIZED = 4
 STATE_FULLSCREEN = 8
 
 DEFAULT_LIB = "/usr/lib/luxos/libluxos-wl.so.0"
-NAMES = ["lwl_set_handler", "lwl_connect", "lwl_attach", "lwl_disconnect", "lwl_roundtrip", "lwl_has",
+NAMES = ["lwl_set_handler", "lwl_bind_only", "lwl_connect", "lwl_attach", "lwl_disconnect", "lwl_roundtrip", "lwl_has",
     "lwl_output_count", "lwl_output_at", "lwl_output_name", "lwl_output_x", "lwl_output_y", "lwl_output_width",
     "lwl_output_height", "lwl_output_scale", "lwl_toplevel_count", "lwl_toplevel_at", "lwl_toplevel_app_id",
     "lwl_toplevel_title", "lwl_toplevel_identifier", "lwl_toplevel_state", "lwl_toplevel_activate",
     "lwl_toplevel_set_minimized", "lwl_toplevel_set_maximized", "lwl_toplevel_close", "lwl_lock",
     "lwl_lock_surface", "lwl_unlock", "lwl_surface_width", "lwl_surface_height", "lwl_surface_begin",
     "lwl_surface_commit", "lwl_capture_output", "lwl_capture_toplevel", "lwl_capture_data", "lwl_capture_stride",
-    "lwl_capture_format", "lwl_capture_free", "lwl_clipboard_set", "lwl_clipboard_mime_types",
+    "lwl_capture_format", "lwl_capture_free", "lwl_clipboard_set", "lwl_clipboard_set_file", "lwl_clipboard_mime_types",
     "lwl_clipboard_request", "lwl_clipboard_data", "lwl_clipboard_free", "lwl_type", "lwl_head_count",
     "lwl_head_at", "lwl_head_name", "lwl_head_description", "lwl_head_enabled", "lwl_head_x", "lwl_head_y",
     "lwl_head_width", "lwl_head_height", "lwl_head_refresh", "lwl_head_scale", "lwl_head_transform",
     "lwl_head_mode_count", "lwl_head_mode", "lwl_output_config_begin", "lwl_output_config_head",
-    "lwl_output_config_apply", "lwl_idle_watch", "lwl_idle_release"]
+    "lwl_output_config_apply", "lwl_idle_watch", "lwl_idle_release", "lwl_idle_watch_full", "lwl_lock_secret",
+    "lwl_lock_secret_length", "lwl_lock_secret_clear", "lwl_lock_secret_write", "lwl_lock_caps", "lwl_lock_layout",
+    "lwl_lock_layout_count", "lwl_lock_layout_code", "lwl_surface_scale", "lwl_surface_buffer_width",
+    "lwl_surface_buffer_height"]
 
 # cairo_format_t podle formatu wl_shm (0 ARGB8888, 1 XRGB8888)
 CAIRO_ARGB32 = 0
@@ -209,6 +218,17 @@ function on_event(f):
     return True
 end
 
+function bind_only(interfaces):
+    if not load_library():
+        return False
+    end
+    names = ",".join(interfaces)
+    unsafe:
+        call __lsl_qbe_call1(sym("lwl_bind_only"), cstr(names))
+    end
+    return True
+end
+
 function connect(name):
     if not load_library():
         return False
@@ -275,6 +295,18 @@ end
 
 function output_scale(output):
     return call1("lwl_output_scale", output)
+end
+
+function output_name_at(x, y):
+    if lib == 0:
+        return ""
+    end
+    for output in outputs():
+        if call1("lwl_output_x", output) == x and call1("lwl_output_y", output) == y:
+            return output_name(output)
+        end
+    end
+    return ""
 end
 
 # ---- okna ----
@@ -344,14 +376,54 @@ function unlock():
     return call0("lwl_unlock") == 1
 end
 
+function lock_secret(on):
+    return call1("lwl_lock_secret", flag(on)) == 1
+end
+
+function lock_secret_length():
+    return call0("lwl_lock_secret_length")
+end
+
+function lock_secret_clear():
+    unsafe:
+        call __lsl_qbe_call0(sym("lwl_lock_secret_clear"))
+    end
+    return 0
+end
+
+function lock_secret_write(fd):
+    return call1("lwl_lock_secret_write", fd) == 1
+end
+
+function lock_caps():
+    return call0("lwl_lock_caps") == 1
+end
+
+function lock_layout():
+    return call0("lwl_lock_layout")
+end
+
+function lock_layout_count():
+    return call0("lwl_lock_layout_count")
+end
+
+function lock_layout_code(group):
+    return text1("lwl_lock_layout_code", group)
+end
+
 function surface_size(surface):
     return [call1("lwl_surface_width", surface), call1("lwl_surface_height", surface)]
 end
 
-# cairo surface nad volnym buferem plochy; po kresleni surface_commit (ten surface znici)
+function surface_scale(surface):
+    return Float(call1("lwl_surface_scale", surface)) / 120.0
+end
+
+# cairo surface nad volnym buferem plochy (pixely = logicka velikost * surface_scale); po kresleni
+# surface_commit (ten surface znici)
 function surface_begin(surface):
-    width = call1("lwl_surface_width", surface)
-    height = call1("lwl_surface_height", surface)
+    width = call1("lwl_surface_buffer_width", surface)
+    height = call1("lwl_surface_buffer_height", surface)
     unsafe:
         data = __lsl_qbe_call1(sym("lwl_surface_begin"), ptr(surface))
         if data == 0:
@@ -436,6 +508,12 @@ end
 function clipboard_set(text, primary):
     unsafe:
         return __lsl_qbe_icall2(sym("lwl_clipboard_set"), cstr(text), flag(primary)) == 1
+    end
+end
+
+function clipboard_set_file(mime, path):
+    unsafe:
+        return __lsl_qbe_icall2(sym("lwl_clipboard_set_file"), cstr(mime), cstr(path)) == 1
     end
 end
 
@@ -531,6 +609,10 @@ end
 
 function idle_watch(ms):
     return call1("lwl_idle_watch", ms)
+end
+
+function idle_watch_inhibited(ms):
+    return call2("lwl_idle_watch_full", ms, 0)
 end
 
 function idle_release(watch):

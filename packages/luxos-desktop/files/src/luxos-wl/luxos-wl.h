@@ -32,8 +32,11 @@ enum lwl_event {
 	LWL_LIST_TOPLEVEL_CLOSED,
 	LWL_LOCKED,                 /* ext-session-lock: kompozitor ukazuje jen nase zamykaci plochy */
 	LWL_LOCK_FINISHED,          /* zamek odmitnut nebo ukoncen kompozitorem */
-	LWL_SURFACE_CONFIGURE,      /* handle = zamykaci plocha, a = sirka, b = vyska; nakreslit a commit */
-	LWL_KEY,                    /* a = keysym, b = znak Unicode (0 = zadny); stisk na nasi plose */
+	LWL_SURFACE_CONFIGURE,      /* handle = zamykaci plocha, a = sirka, b = vyska (logicke); nakreslit a commit;
+	                               znovu i po zmene meritka */
+	LWL_KEY,                    /* a = keysym, b = znak Unicode (0 = zadny); stisk na nasi plose.
+	                               S lwl_lock_secret(1): znak jde jen do hesla v knihovne, a = 0 (znak)
+	                               nebo keysym ostatnich klaves, b = delka hesla ve znacich */
 	LWL_CAPTURE_READY,          /* handle = snimek, a = sirka, b = vyska */
 	LWL_CAPTURE_FAILED,         /* a = duvod (failure_reason ext_image_copy_capture_frame_v1) nebo -1 */
 	LWL_CLIPBOARD_CHANGED,      /* a = 1 primarni vyber, 0 schranka; b = 1 nabizi text */
@@ -46,6 +49,7 @@ enum lwl_event {
 	LWL_IDLE,                   /* handle = hlidani necinnosti */
 	LWL_RESUMED,
 	LWL_DISCONNECTED,           /* kompozitor skoncil */
+	LWL_KEYBOARD,               /* zamek: handle = plocha s fokusem, a = Caps Lock, b = skupina (rozlozeni) */
 };
 
 /* bity stavu okna */
@@ -55,6 +59,9 @@ enum lwl_event {
 #define LWL_STATE_FULLSCREEN 8
 
 void lwl_set_handler(lwl_handler cb, void *user);
+/* Navazat jen vyjmenovane globaly (nazvy rozhrani oddelene carkou), NULL = vsechny; plati pro dalsi
+ * connect/attach. Plocha tak nedrzi napr. zwlr_output_manager_v1 (wlroots 0.20.2 pak pada pri zapnuti vystupu). */
+void lwl_bind_only(const char *interfaces);
 int lwl_connect(const char *name);
 int lwl_attach(struct wl_display *display);
 void lwl_disconnect(void);
@@ -85,8 +92,19 @@ int lwl_toplevel_close(int toplevel);
 int lwl_lock(void);
 int lwl_lock_surface(int output);
 int lwl_unlock(void);
+int lwl_lock_secret(int on);
+int lwl_lock_secret_length(void);
+void lwl_lock_secret_clear(void);
+int lwl_lock_secret_write(int fd);
+int lwl_lock_caps(void);
+int lwl_lock_layout(void);
+int lwl_lock_layout_count(void);
+const char *lwl_lock_layout_code(int group);
 int lwl_surface_width(int surface);
 int lwl_surface_height(int surface);
+int lwl_surface_scale(int surface);           /* 1/120: 240 = 2x, 180 = 1.5x */
+int lwl_surface_buffer_width(int surface);
+int lwl_surface_buffer_height(int surface);
 void *lwl_surface_begin(int surface);
 int lwl_surface_commit(int surface);
 
@@ -98,6 +116,7 @@ int lwl_capture_format(int capture);
 void lwl_capture_free(int capture);
 
 int lwl_clipboard_set(const char *text, int primary);
+int lwl_clipboard_set_file(const char *mime, const char *path);
 const char *lwl_clipboard_mime_types(int primary);
 int lwl_clipboard_request(const char *mime, int primary);
 const char *lwl_clipboard_data(int request);
@@ -125,6 +144,7 @@ int lwl_output_config_head(int head, int enabled, int width, int height, int ref
 int lwl_output_config_apply(int test_only);
 
 int lwl_idle_watch(int timeout_ms);
+int lwl_idle_watch_full(int timeout_ms, int input_only);
 void lwl_idle_release(int watch);
 
 #endif
