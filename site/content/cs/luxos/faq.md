@@ -6,7 +6,7 @@ LuxOS je rychlý a lehký linuxový systém postavený na Arch Linuxu s prostře
 Xfce). Má vlastní správce balíků `lux`, vlastní sestavení jádra `linux-luxos`, automatické ovladače,
 aktualizace, které jde vrátit, AI asistenta LuxAI, terminálového programovacího agenta Lux Code
 a vlastní programovací jazyk LSL. Je to průběžně aktualizovaný systém (rolling release); aktuální verze
-je 1.0.3 „Sirius“, první stabilní verze.
+je 1.0.4 „Sirius“ (první stabilní verze byla 1.0.3).
 
 ## Je LuxOS zdarma? Jakou má licenci?
 
@@ -168,5 +168,6 @@ a `lux doctor` zkontroluje systém.
 
 ## Kam hlásit chyby a posílat dotazy?
 
-Pošlete hlášení z aplikace **Zpětná vazba** (nebo požádejte LuxAI), založte issue na
+Zeptejte se v kanálu **#support** na [Discordu LuxOS](https://discord.gg/FFpaF7Ayp) (bot odpovídá z dokumentace
+a těžší dotazy předá týmu). Pošlete hlášení z aplikace **Zpětná vazba** (nebo požádejte LuxAI), založte issue na
 [GitHubu](https://github.com/luxopes/LuxOS-Arch/issues), nebo napište na info@lux-ai.cz.

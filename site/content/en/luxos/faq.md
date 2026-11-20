@@ -5,8 +5,8 @@
 LuxOS is a fast, lightweight Linux distribution based on Arch Linux with a macOS-like desktop (Xfce
 underneath). It has its own package manager `lux`, its own kernel build `linux-luxos`, automatic
 drivers, updates that can be rolled back, the AI assistant LuxAI, the terminal coding agent Lux Code
-and its own programming language, LSL. It is a rolling release; the current version is 1.0.3
-"Sirius", the first stable release.
+and its own programming language, LSL. It is a rolling release; the current version is 1.0.4
+"Sirius" (the first stable release was 1.0.3).
 
 ## Is LuxOS free? What licence does it use?
 
@@ -174,5 +174,7 @@ keys, or `lux doctor` to check the system.
 
 ## Where do I report bugs or ask questions?
 
-Send a report from the **Feedback** app (or ask LuxAI to send one), open an issue on
-[GitHub](https://github.com/luxopes/LuxOS-Arch/issues), or write to info@lux-ai.cz.
+Ask in **#support** on the [LuxOS Discord](https://discord.gg/FFpaF7Ayp) (a bot answers from the
+documentation and hands harder questions to the team), send a report from the **Feedback** app (or ask
+LuxAI to send one), open an issue on [GitHub](https://github.com/luxopes/LuxOS-Arch/issues), or write
+to info@lux-ai.cz.
