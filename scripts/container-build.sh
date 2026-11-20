@@ -19,7 +19,7 @@ target=${1:-all}
 #  xfwm4 = xfwm4 z Archu s okny LuxOS (umisteni, Alt+`, prechod ploch) - luxos-desktop ho vyzaduje,
 #  adcli + realmd = overene kopie z AUR pro luxos-domain - pripojeni k domene Active Directory,
 #  plank = Dock z Archu s opravami LuxOS - zamrzla animace, hlidac, pady Loggeru)
-PACKAGES=(lux-engine gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfwm4 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin plank luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-text luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-secureboot luxos-care luxos-guard luxos-backup luxos-firewall luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
+PACKAGES=(lux-engine wlroots0.20 luxcomp luxwm gdk-pixbuf2 luxos-pixbuf-svg libfprint xfce4-genmon-plugin rofi vte3 xfwm4 xfce4-notifyd xfce4-screensaver xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin plank luxos-keyring luxos-i18n blesh lsh luxos-themes luxos-branding luxos-shell luxos-terminal luxos-text luxos-tweaks luxos-drivers lux luxos-account luxos-sandbox luxos-safe luxos-store luxos-greeter luxdrop luxos-secureboot luxos-care luxos-guard luxos-backup luxos-firewall luxos-printing adcli realmd luxos-domain luxos-weather luxos-maps luxos-companion luxos-desktop luxos-installer
           # Legacy ovladace NVIDIA z AUR (Maxwell/Pascal/Volta 580xx, Kepler 470xx) - jen online, ne v ISO
           nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-470xx-utils lib32-nvidia-470xx-utils)
 # Baliky, ktere se nekopiruji do mistniho repozitare v ISO (velke, potrebuje je jen malo pocitacu;
@@ -176,13 +176,14 @@ build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
     # Archu: nainstaluje se balik sestaveny drive v tomto behu (aplikace se stavi pred [luxos]).
     (set +u; depends=(); makedepends=(); checkdepends=(); source "$BUILD/$p/PKGBUILD"
      sync=(); local_pkgs=()
-     # depends z repozitaru Archu taky: baliky prevzate z Archu (libfprint, gdk-pixbuf2) proti nim linkuji
+     # depends z repozitaru Archu taky: baliky prevzate z Archu (libfprint, gdk-pixbuf2) proti nim linkuji.
+     # pacman -Sp (ne -Si) najde i poskytovane nazvy jako libvulkan.so (wlroots0.20)
      for d in "${depends[@]}"; do
-         pacman -Si "${d%%[<>=]*}" &>/dev/null && sync+=("$d")
+         pacman -Sp "${d%%[<>=]*}" &>/dev/null && sync+=("$d")
      done
      for d in "${makedepends[@]}" "${checkdepends[@]}"; do
          n=${d%%[<>=]*}
-         if pacman -Si "$n" &>/dev/null; then sync+=("$d"); continue; fi
+         if pacman -Sp "$n" &>/dev/null; then sync+=("$d"); continue; fi
          f=("$BUILD"/pkgs/*/"$n"-[0-9]*.pkg.tar.zst)
          if [[ -e ${f[0]} ]]; then local_pkgs+=("${f[0]}"); else echo "WARNING: build dependency $d of $p not found" >&2; fi
      done
