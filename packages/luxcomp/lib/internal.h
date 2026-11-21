@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 #include <wayland-server-core.h>
+#include <pixman.h>
 #include <wlr/util/box.h>
 #include "luxcomp.h"
 
@@ -23,6 +24,14 @@ struct xkb_keymap;
 
 enum grab_mode { GRAB_NONE, GRAB_MOVE, GRAB_RESIZE };
 
+struct blur;
+#define BLUR_SET_MAX 8
+struct blur_set {
+	char material[16];	/* "" = bez materialu; "popups" = jen popupy plochy (nabidka plochy) */
+	int radius;
+	struct blur *blur[BLUR_SET_MAX];
+};
+
 /* prvni polozka struktur, na ktere ukazuje node->data ve scene */
 enum node_kind { KIND_VIEW = 1, KIND_LAYER };
 
@@ -31,6 +40,7 @@ struct layer {
 	struct wlr_layer_surface_v1 *surface;
 	struct wlr_scene_layer_surface_v1 *scene;
 	struct output *output;
+	struct blur_set blur;		/* jmenny prostor "nazev@material[:polomer]" */
 	struct wl_listener map, unmap, commit, destroy, new_popup;
 };
 
@@ -67,8 +77,11 @@ struct view {
 	int layer;
 	int x, y;
 	bool mapped, visible, decorated;
+	bool compact;		/* luxcomp_view_set_compact(): lower title bar */
 	struct deco *deco;
 	char *badge;		/* luxcomp_view_set_badge(), drawn by deco.c */
+	char *app_id_override, *title_override;	/* luxcomp_view_set_names() */
+	int last_w, last_h;	/* size of the last VIEW_MAP/VIEW_SIZE */
 	struct wlr_xdg_toplevel_decoration_v1 *xdg_deco;
 	struct wl_listener map, unmap, commit, destroy;
 	struct wl_listener request_move, request_resize, request_maximize,
@@ -213,7 +226,7 @@ void deco_redraw(struct deco *deco);		/* unconditionally (badge) */
 void deco_set_ssd(struct deco *deco, bool on);	/* server-side title bar or only shadow + corners (CSD) */
 int deco_part_at(struct deco *deco, double x, double y);
 bool deco_owns_node(struct deco *deco, struct wlr_scene_node *node);
-int deco_height(void);
+int deco_height(struct deco *deco);		/* title bar of this view (normal or compact) */
 void deco_hover(struct deco *deco, int part);	/* NULL = pointer is not over a title bar */
 struct wlr_buffer *cairo_buffer_create(int width, int height, struct _cairo_surface **surface);
 
@@ -221,9 +234,23 @@ struct wlr_buffer *cairo_buffer_create(int width, int height, struct _cairo_surf
 struct shadow;
 struct shadow *shadow_create(struct wlr_scene_tree *parent);
 void shadow_destroy(struct shadow *shadow);
-/* frame = window incl. title bar, relative to parent; size 0 hides the shadow */
-void shadow_update(struct shadow *shadow, struct wlr_box frame, int size, int radius,
-	uint32_t argb, int scale);
+/* frame = window incl. title bar, relative to parent; size 0 hides the shadow; offset moves it
+ * down; blur false = a sharp outline 1 px around the frame (size 1) */
+void shadow_update(struct shadow *shadow, struct wlr_box frame, int size, int offset, int radius,
+	uint32_t argb, int scale, bool blur);
+
+/* blur.c: material (rozmazane pozadi a stin) pod plochami layer-shell a jejich popupy */
+
+bool blur_parse_namespace(const char *ns, char material[16], int *radius);
+struct blur *blur_create(struct wlr_scene_tree *parent, const char *material, int radius);
+void blur_destroy(struct blur *blur);
+void blur_set_box(struct blur *blur, struct wlr_box box);	/* v souradnicich parent */
+bool blur_output_frame(struct output *o);		/* pred vykreslenim; true = neco prepocital */
+void blur_frame_time(struct output *o, int64_t ns, bool worked);
+/* obdelniky vstupni oblasti povrchu w x h (nejvys BLUR_SET_MAX) */
+void blur_set_update(struct blur_set *set, struct wlr_scene_tree *parent, const pixman_region32_t *input,
+	int width, int height);
+void blur_set_clear(struct blur_set *set);
 
 /* view.c, shared with xwayland.c */
 struct view *view_create(void);
@@ -236,6 +263,7 @@ void view_destroy_common(struct view *v);
 struct wlr_surface *view_surface(struct view *v);
 int view_width(struct view *v);
 int view_height(struct view *v);
+void view_size_changed(struct view *v);
 struct view *view_from_surface(struct wlr_surface *surface);
 bool view_shown(struct view *v);
 void tree_track(struct wlr_scene_tree **tree);

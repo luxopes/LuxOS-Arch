@@ -62,9 +62,9 @@ usage_path = glib.user_data_dir() + "/luxos/launchpad-usage.json"
 
 entries = []
 usage = {}
-S = {"open": False, "mode": "launchpad", "sort": model.DEFAULT_MODE, "items": [], "sel": 0, "top": 0, "calc": None,
+S = {"blur": material.compositor_blur(), "shadow": None, "open": False, "mode": "launchpad", "sort": model.DEFAULT_MODE, "items": [], "sel": 0, "top": 0, "calc": None,
     "query": "", "light": True, "strip": None, "geo": {}, "size": [0, 0], "pending": False, "drawn": False,
-    "fade": 0, "tick": 0, "animate": True, "luxai": ""}
+    "fade": 0, "tick": 0, "animate": True, "luxai": "", "labels": []}
 window = 0
 entry = 0
 fixed = 0
@@ -286,8 +286,9 @@ function update_geometry():
         g["grid"] = [g["x"] + 8, g["y"] + 12 + FIELD_H + 10]
         g["tile_w"] = g["w"] - 16
     else:
-        g["w"] = max(min(w - 32, 560), min(1040, w * 6 // 10))
-        g["cols"] = 7
+        # 6 sloupcu po ~136 px (navrh 1.1.0): dvouradkove ceske nazvy se vejdou bez vypustky
+        g["w"] = max(min(w - 32, 560), min(880, w * 7 // 10))
+        g["cols"] = 6
         if g["w"] < 700:
             g["cols"] = 5
         end
@@ -429,7 +430,10 @@ function glass():
     if S["strip"] == None:
         g = S["geo"]
         S["strip"] = []
-        hit = material.strip("", S["size"][0], S["size"][1], g["x"], g["y"], g["w"], g["h"], 0, -1, gtk.widget_scale_factor(window))
+        hit = None
+        if not S["blur"]:
+            hit = material.strip("", S["size"][0], S["size"][1], g["x"], g["y"], g["w"], g["h"], 0, -1, gtk.widget_scale_factor(window))
+        end
         if hit != None:
             S["strip"] = hit
             S["light"] = hit[1]
@@ -446,7 +450,7 @@ end
 
 function apply_css():
     fg = tokens.css_color(tokens.color("fg", dark()))
-    sel = tokens.css_color(tokens.COLORS["selection"])
+    sel = tokens.css_color(tokens.COLORS["accent"])
     text = ("#luxos-launchpad-entry { background: transparent; border: none; box-shadow: none; outline: none; "
         + "padding: 0; min-height: 0; color: " + fg + "; caret-color: " + fg + "; font-family: " + tokens.FONT["fallback"]
         + "; font-size: 17px; } #luxos-launchpad-entry selection { background-color: " + sel + "; color: white; }")
@@ -454,9 +458,32 @@ function apply_css():
     return 0
 end
 
-function draw_panel(cr):
+# Pod luxwm: celou obrazovku rozmaze kompozitor (material dim), panel je material sheet se stinem urovne 4
+# (stin uvnitr povrchu, kresli se jednou pro velikost panelu)
+function draw_sheet(cr):
     g = S["geo"]
-    radius = Float(tokens.RADIUS["card"])
+    call glass()
+    radius = tokens.radius_of("sheet")
+    key = [g["w"], g["h"], dark()]
+    if S["shadow"] == None or S["shadow"][1] != key:
+        if S["shadow"] != None:
+            call cairo.surface_destroy(S["shadow"][0])
+        end
+        S["shadow"] = [material.shadow_surface(g["w"], g["h"], radius, "sheet", dark()), key]
+    end
+    reach = tokens.elevation("sheet", dark())[0]
+    call cairo.set_source_surface(cr, S["shadow"][0], Float(g["x"] - reach), Float(g["y"] - reach))
+    call cairo.paint(cr)
+    call material.paint_tint(cr, "sheet", dark(), True, g["x"], g["y"], g["w"], g["h"], True)
+    return 0
+end
+
+function draw_panel(cr):
+    if S["blur"]:
+        return draw_sheet(cr)
+    end
+    g = S["geo"]
+    radius = Float(tokens.radius_of("sheet"))
     strip = glass()
     call cairo.save(cr)
     call cairo.rounded_rectangle(cr, g["x"], g["y"], g["w"], g["h"], radius)
@@ -466,7 +493,7 @@ function draw_panel(cr):
         call cairo.paint(cr)
     else:
         # bez tapety: neprusvitny podklad (U-15: pruhledny panel byl na pestrem pozadi necitelny)
-        c = tokens.opaque(tokens.color("popup", dark()))
+        c = tokens.opaque(tokens.material("sheet", dark(), False))
         call cairo.set_source_color(cr, tokens.rgb01(c))
         call cairo.paint(cr)
     end
@@ -550,6 +577,33 @@ function draw_text(cr, value, font, x, y, width, align):
     return size
 end
 
+# Popisek dlazdice: nejvys dva radky zalomene mezi slovy, vypustka jen na konci druheho radku
+# ("Aktualizace softwaru" misto "Aktualizace s...")
+function draw_label(cr, value, font, x, y, width):
+    layout = pango.cairo_create_layout(cr)
+    call pango.layout_set_font(layout, font)
+    call pango.layout_set_text(layout, value)
+    call pango.layout_set_width(layout, width)
+    call pango.layout_set_wrap(layout, pango.WRAP_WORD_CHAR)
+    call pango.layout_set_height(layout, -2)
+    call pango.layout_set_ellipsize(layout, pango.ELLIPSIZE_END)
+    call pango.layout_set_alignment(layout, pango.ALIGN_CENTER)
+    call cairo.move_to(cr, x, y)
+    call pango.cairo_show_layout(cr, layout)
+    if TRACE and not (value in S["labels"]):
+        S["labels"].append(value)
+        widest = 0
+        for word in value.split(" "):
+            widest = max(widest, pango.text_size(cr, word, font)[0])
+        end
+        call trace("label lines=" + String(pango.layout_get_line_count(layout)) + " ellipsized="
+            + String(1 if pango.layout_is_ellipsized(layout) else 0) + " word=" + String(widest) + " width=" + String(width)
+            + " " + value)
+    end
+    call pango.layout_unref(layout)
+    return 0
+end
+
 function item_label(item):
     if item["kind"] == "app":
         return item["entry"]["name"]
@@ -573,7 +627,7 @@ function draw_calc(cr, r, item, selected):
     else:
         call cairo.set_source_color(cr, color("tile"))
     end
-    call cairo.rounded_rectangle(cr, r[0] + 3, r[1] + 3, r[2] - 6, r[3] - 6, Float(tokens.RADIUS["tile"]))
+    call cairo.rounded_rectangle(cr, r[0] + 3, r[1] + 3, r[2] - 6, r[3] - 6, Float(tokens.RADIUS["l"]))
     call cairo.fill(cr)
     big = 30
     if S["mode"] == "search":
@@ -593,7 +647,7 @@ end
 function draw_tile(cr, r, item, selected):
     if selected:
         call cairo.set_source_color(cr, color("tile_hover"))
-        call cairo.rounded_rectangle(cr, r[0] + 3, r[1] + 2, r[2] - 6, r[3] - 4, Float(tokens.RADIUS["tile"]))
+        call cairo.rounded_rectangle(cr, r[0] + 3, r[1] + 2, r[2] - 6, r[3] - 4, Float(tokens.RADIUS["l"]))
         call cairo.fill(cr)
     end
     if S["mode"] == "search":
@@ -610,9 +664,9 @@ function draw_tile(cr, r, item, selected):
         end
         return 0
     end
-    call draw_icon(cr, item_icon(item), r[0] + (r[2] - ICON) // 2, r[1] + 12, ICON)
+    call draw_icon(cr, item_icon(item), r[0] + (r[2] - ICON) // 2, r[1] + 10, ICON)
     call cairo.set_source_color(cr, color("fg"))
-    call draw_text(cr, item_label(item), tokens.FONT["family"] + " 10", r[0] + 4, r[1] + 12 + ICON + 8, r[2] - 8, pango.ALIGN_CENTER)
+    call draw_label(cr, item_label(item), tokens.FONT["family"] + " 10", r[0] + 4, r[1] + 10 + ICON + 5, r[2] - 8)
     return 0
 end
 
@@ -675,7 +729,13 @@ end
 function paint(cr):
     call cairo.save(cr)
     call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
-    call cairo.set_source_rgba(cr, SCRIM[0], SCRIM[1], SCRIM[2], SCRIM[3])
+    if S["blur"]:
+        # zatemneni nad rozmazanou obrazovkou (material dim od kompozitoru)
+        d = tokens.DIM["dark" if dark() else "light"]
+        call cairo.set_source_rgba(cr, 0.0, 0.0, 0.0, d[3])
+    else:
+        call cairo.set_source_rgba(cr, SCRIM[0], SCRIM[1], SCRIM[2], SCRIM[3])
+    end
     call cairo.paint(cr)
     call cairo.restore(cr)
     alpha = fade_alpha()
@@ -1143,7 +1203,7 @@ call load_entries()
 window = gtk.window_new("luxos-launchpad")
 call gtk.window_set_rgba(window)
 call layer.init_for_window(window)
-call layer.set_namespace(window, "luxos-launchpad")
+call layer.set_namespace(window, tokens.namespace("luxos-launchpad", "dim"))
 call layer.set_layer(window, layer.LAYER_OVERLAY)
 call layer.set_anchors(window, [layer.EDGE_TOP, layer.EDGE_BOTTOM, layer.EDGE_LEFT, layer.EDGE_RIGHT])
 # pres celou obrazovku vcetne listy a Docku

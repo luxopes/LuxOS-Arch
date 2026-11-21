@@ -17,6 +17,7 @@ load luxos_luxcomp as lc
 load luxos_tokens as tokens
 
 CASCADE = 28
+PLACE_MARGIN = 8
 DOUBLE_CLICK_US = 400000
 SYSTEM_CONFIG = "/usr/share/luxwm/luxwm.conf"
 PRIVILEGED = "/usr/share/luxwm/privileged.conf"
@@ -59,13 +60,22 @@ LOCALE = "org.freedesktop.locale1"
 IPC_TOPICS = ["window", "workspace", "keyboard", "output", "theme"]
 # informace o cizich oknech a jejich ovladani jen pro allowlist (jako wlr-foreign-toplevel)
 PRIVILEGED_TOPICS = ["window"]
-PRIVILEGED_COMMANDS = ["list_windows", "focus_window", "set_primary", "test_output"]
+PRIVILEGED_COMMANDS = ["list_windows", "focus_window", "set_primary", "test_output", "dock_zone"]
 
 deferred = {"on": False, "items": []}
 ipc = {}             # klient IPC -> {"privileged": bool, "topics": [...]}
 keyboard = {"layouts": [], "locale": {}}
 look = {"dark": False}
-last_window = [-1, "", ""]
+last_window = [-1, "", "", []]
+# Dock bez exkluzivni zony (uhyba oknum): nazev vystupu -> [klient IPC, vyska od spodniho okraje].
+# Nova okna se umistuji nad nej, jako na X11 s Plankem.
+dock_zones = {}
+# korenove okno Xwayland aplikace v sandboxu (cela X obrazovka v jednom okne) -> instance sandboxu;
+# xroot_pending: velikost a nazev od luxos-sandbox, ktere prisly pred namapovanim okna
+xroots = {}
+xroot_pending = {}
+XWAYLAND_APP_ID = "org.freedesktop.Xwayland"
+XROOT_MIN = [320, 200]   # mensi korenove okno Xwayland neumi
 # hlavni monitor (Dock, oznameni, okna z odpojenych monitoru) podle nastaveni monitoru; displays_run =
 # odlozene spusteni displays_command po pripojeni/odpojeni monitoru
 displays = {"primary": "", "timer": 0}
@@ -123,11 +133,13 @@ end
 function load_config():
     global settings
     general = {"workspaces": "4", "slide_ms": String(tokens.MOTION["workspace"]), "wrap_workspaces": "no",
-               "xwayland": "yes", "displays_command": ""}
+               "xwayland": "yes", "displays_command": "", "blur": "yes"}
     keys = {}
     if greeter:
         # prihlasovaci obrazovka bezi pod uzivatelem greetd: zadna konfigurace, zadne zkratky
-        settings = {"workspaces": "1", "slide_ms": "0", "wrap_workspaces": "no", "xwayland": "no", "keys": {}}
+        general.update({"workspaces": "1", "slide_ms": "0", "xwayland": "no"})
+        settings = general
+        settings["keys"] = {}
         return
     end
     system = glib.getenv("LUXWM_SYSTEM_CONFIG")
@@ -294,36 +306,86 @@ function dark_mode():
     return text == "dark"
 end
 
+function with_alpha(c, a):
+    return [c[0], c[1], c[2], a]
+end
+
+# Zahlavi podle tokens.TITLEBAR (stejne jako zahlavi GTK v luxos-themes). Inkoust (nazev, neaktivni semafor)
+# je pro svetle i tmave zahlavi: jadro bere barvu zahlavi z obsahu okna, tmavy terminal ma tmave zahlavi
+# i ve svetlem rezimu.
 function apply_theme(dark):
     look["dark"] = dark
+    t = tokens.TITLEBAR
     window = tokens.color("window", dark)
-    call lc.theme_set(lc.THEME_TITLE_HEIGHT, tokens.LIGHT_SIZE + 2 * tokens.SPACE["s"])
-    call lc.theme_set(lc.THEME_CORNER_RADIUS, tokens.RADIUS["window"])
-    call lc.theme_set(lc.THEME_BUTTON_SIZE, 12)
-    call lc.theme_set(lc.THEME_BUTTON_SPACING, tokens.SPACE["m"])
+    call lc.theme_set(lc.THEME_TITLE_HEIGHT, t["height"])
+    call lc.theme_set(lc.THEME_TITLE_HEIGHT_COMPACT, t["height_compact"])
+    call lc.theme_set(lc.THEME_CORNER_RADIUS, tokens.RADIUS["m"])
+    call lc.theme_set(lc.THEME_BUTTON_SIZE, t["light"])
+    call lc.theme_set(lc.THEME_BUTTON_SPACING, t["pitch"] - t["light"])
+    call lc.theme_set(lc.THEME_BUTTON_INSET, t["inset"])
+    call lc.theme_set(lc.THEME_BUTTON_INSET_COMPACT, t["inset_compact"])
     call lc.theme_set(lc.THEME_BG_ACTIVE, argb(window))
     call lc.theme_set(lc.THEME_BG_INACTIVE, argb(window))
-    call lc.theme_set(lc.THEME_TEXT_ACTIVE, argb(tokens.color("fg", dark)))
-    # neaktivni titulek fg_soft: "dim" ma na svetlem pozadi kontrast jen 4:1, fg_soft 6:1
-    call lc.theme_set(lc.THEME_TEXT_INACTIVE, argb(tokens.color("fg_soft", dark)))
+    call lc.theme_set(lc.THEME_BG_LIGHT, argb(tokens.color("window", False)))
+    call lc.theme_set(lc.THEME_BG_DARK, argb(tokens.color("window", True)))
+    for mode in [False, True]:
+        fg = tokens.color("fg", mode)
+        ink = [255, 255, 255] if mode else [0, 0, 0]
+        props = [lc.THEME_TEXT_ACTIVE, lc.THEME_TEXT_INACTIVE, lc.THEME_BUTTON_INACTIVE, lc.THEME_BUTTON_RING]
+        if mode:
+            props = [lc.THEME_DARK_TEXT_ACTIVE, lc.THEME_DARK_TEXT_INACTIVE, lc.THEME_DARK_BUTTON_INACTIVE,
+                     lc.THEME_DARK_BUTTON_RING]
+        end
+        call lc.theme_set(props[0], argb(with_alpha(fg, 1.0)))
+        call lc.theme_set(props[1], argb(with_alpha(fg, t["inactive_title_alpha"])))
+        call lc.theme_set(props[2], argb(with_alpha(ink, t["light_inactive_alpha"])))
+        call lc.theme_set(props[3], argb(with_alpha(ink, t["light_ring_alpha"])))
+    end
     call lc.theme_set(lc.THEME_CLOSE, argb(tokens.COLORS["light_close"]))
     call lc.theme_set(lc.THEME_MINIMIZE, argb(tokens.COLORS["light_min"]))
     call lc.theme_set(lc.THEME_MAXIMIZE, argb(tokens.COLORS["light_max"]))
-    call lc.theme_set(lc.THEME_BUTTON_INACTIVE, argb(tokens.color("light_inactive", dark)))
-    call lc.theme_set(lc.THEME_SEPARATOR, argb(tokens.color("border", dark)))
+    # zahlavi splyva s obsahem okna, bez cary pod nim
+    call lc.theme_set(lc.THEME_SEPARATOR, 0)
     call lc.theme_set(lc.THEME_GLYPH, argb(tokens.COLORS["light_glyph"]))
+    call lc.theme_set(lc.THEME_ACCENT, argb(tokens.COLORS["accent"]))
+    call lc.theme_set(lc.THEME_BORDER, argb(t["border_dark"] if dark else t["border_light"]))
     shadow = tokens.WINDOW_SHADOW
     call lc.theme_set(lc.THEME_SHADOW_ACTIVE, argb([0, 0, 0, shadow["active_alpha"]]))
     call lc.theme_set(lc.THEME_SHADOW_INACTIVE, argb([0, 0, 0, shadow["inactive_alpha"]]))
     call lc.theme_set(lc.THEME_SHADOW_ACTIVE_SIZE, shadow["active_size"])
     call lc.theme_set(lc.THEME_SHADOW_INACTIVE_SIZE, shadow["inactive_size"])
-    # titulek jako v xfwm4 (Inter Semi-Bold 10): velikost tela v px na body
-    call lc.theme_set_font(tokens.FONT["family"] + " Semi-Bold " + String(tokens.FONT["body"] * 3 // 4 + 1))
+    call lc.theme_set(lc.THEME_SHADOW_ACTIVE_OFFSET, shadow["active_y"])
+    call lc.theme_set(lc.THEME_SHADOW_INACTIVE_OFFSET, shadow["inactive_y"])
+    call lc.theme_set_font(tokens.FONT["family"] + " Semi-Bold " + String(t["title_px"]) + "px")
+    call apply_material(dark)
     # pod tapetou (vrstva background) stejna nahradni barva jako u skla bez tapety
     fb = tokens.GLASS["fallback"]
-    call lc.set_background(argb([Int(fb[0] * 255.0), Int(fb[1] * 255.0), Int(fb[2] * 255.0), 1.0]))
+    bg = [Int(fb[0] * 255.0), Int(fb[1] * 255.0), Int(fb[2] * 255.0), 1.0]
+    if greeter:
+        # prihlasovaci obrazovka prebira obraz od splashe (Plymouth, luxos.script bg_r/g/b): do prvniho snimku
+        # greeteru stejne temer cerne pozadi jako splash, ne svetla plocha
+        bg = [1, 2, 7, 1.0]
+    end
+    call lc.set_background(argb(bg))
     call note("theme " + ("dark" if dark else "light"))
     call broadcast("theme", theme_event())
+end
+
+# Material ploch shellu v kompozitoru (luxcomp_material_set): nahradni nepruhledna barva = tonovani,
+# stin podle vysky; dim pod Launchpadem. blur = no v luxwm.conf nechava jen nepruhlednou barvu.
+function apply_material(dark):
+    for surface in tokens.SURFACE.keys():
+        m = tokens.material(surface, dark, True)
+        e = tokens.elevation(surface, dark)
+        fallback = [m[0], m[1], m[2], 1.0]
+        if surface == "dim":
+            d = tokens.DIM["fallback"]
+            fallback = [d[0], d[1], d[2], 1.0]
+        end
+        call lc.material_set(surface, tokens.radius_of(surface), argb(fallback), argb([0, 0, 0, e[2]]), e[0], e[1])
+    end
+    call lc.blur_set(tokens.BLUR["radius"], Int(tokens.BLUR["saturation"] * 100.0 + 0.5), 1 if settings.get("blur", "yes") != "no" else 0)
+    return 0
 end
 
 # ---- rozlozeni klavesnice --------------------------------------------------------------------
@@ -440,6 +502,21 @@ end
 function usable(out):
     return [lc.output_get(out, lc.OUT_USABLE_X), lc.output_get(out, lc.OUT_USABLE_Y),
             lc.output_get(out, lc.OUT_USABLE_W), lc.output_get(out, lc.OUT_USABLE_H)]
+end
+
+# Kam se umistuji nova okna: pouzitelna plocha bez Docku (exkluzivni zona, nebo dock_zone kdyz jen uhyba)
+# a s okrajem PLACE_MARGIN, aby okno nelezelo na liste ani na Docku
+function place_area(out):
+    u = usable(out)
+    zone = dock_zones.get(lc.output_name(out))
+    if zone != None:
+        bottom = min(u[1] + u[3], lc.output_get(out, lc.OUT_Y) + lc.output_get(out, lc.OUT_H) - zone[1])
+        if bottom - u[1] >= u[3] // 2:
+            u = [u[0], u[1], u[2], bottom - u[1]]
+        end
+    end
+    m = PLACE_MARGIN
+    return [u[0] + m, u[1] + m, u[2] - 2 * m, u[3] - 2 * m]
 end
 
 # Ram okna (obsah + zahlavi kompozitoru): [x, y, w, h]
@@ -583,17 +660,39 @@ function taken(fx, fy, frames):
     return False
 end
 
-function place(v):
+# want = [w, h], ktere okno dostane (korenove okno Xwayland sandboxu), nebo [] = jeho velikost
+function place(v, want):
     out = lc.output_at(lc.cursor_x(), lc.cursor_y())
     if out == 0:
         out = output_of(v)
     end
-    u = usable(out)
+    u = place_area(out)
+    if len(want) == 0:
+        want = [vget(v, lc.VIEW_W), vget(v, lc.VIEW_H)]
+    end
+    size = fit_size(v, want[0], want[1], u)
+    return place_sized(v, size[0], size[1], u)
+end
+
+# Okno vetsi nez plocha se zmensi, aby bylo cele videt (i tlacitka dole nad Dockem), jako v X11 relaci;
+# ne pod svou minimalni velikost
+function fit_size(v, w, h, u):
     top = vget(v, lc.VIEW_DECO_TOP)
-    w = vget(v, lc.VIEW_W)
-    h = vget(v, lc.VIEW_H) + top
+    fw = min(w, max(u[2], vget(v, lc.VIEW_MIN_W)))
+    fh = min(h, max(u[3] - top, vget(v, lc.VIEW_MIN_H)))
+    if fw != vget(v, lc.VIEW_W) or fh != vget(v, lc.VIEW_H):
+        call lc.view_resize(v, fw, fh)
+        call note("shrink " + String(v) + " " + String(w) + "x" + String(h) + " -> " + String(fw) + "x" + String(fh))
+    end
+    return [fw, fh]
+end
+
+# Nove okno vodorovne uprostred, svisle v horni tretine volneho mista (jako macOS)
+function place_sized(v, w, content_h, u):
+    top = vget(v, lc.VIEW_DECO_TOP)
+    h = content_h + top
     x = u[0] + (u[2] - w) // 2
-    y = max(u[1], u[1] + (u[3] - h) // 2)
+    y = max(u[1], u[1] + (u[3] - h) // 3)
     parent = vget(v, lc.VIEW_PARENT)
     if parent != 0:
         # dialog nad stred rodice, cely v pouzitelne plose
@@ -703,6 +802,55 @@ function sandbox_window(v):
     call lc.view_set_decorated(v, 1)
     call lc.view_set_badge(v, "Sandbox" + (" · " + app if app != "" else ""))
     call note("sandbox " + String(v) + " " + app)
+end
+
+# X11 aplikace v sandboxu bezi ve vlastnim Xwayland s korenovym oknem ("Xwayland on :0"). Lista, Dock
+# a zahlavi ukazuji aplikaci ze sandboxu; velikost a nazev hlavniho okna X posila luxos-sandbox.
+function adopt_xroot(v):
+    if vget(v, lc.VIEW_SANDBOXED) != 1 or lc.view_app_id(v) != XWAYLAND_APP_ID:
+        return []
+    end
+    instance = lc.view_sandbox_instance(v)
+    app = lc.view_sandbox_app_id(v)
+    xroots[v] = instance
+    pending = xroot_pending.pop(instance, None)
+    if pending == None:
+        call lc.view_set_names(v, app, app)
+        return []
+    end
+    call lc.view_set_names(v, app, pending[2] if pending[2] != "" else app)
+    return [max(XROOT_MIN[0], pending[0]), max(XROOT_MIN[1], pending[1])]
+end
+
+function size_xroot(v, w, h, title):
+    app = lc.view_sandbox_app_id(v)
+    call lc.view_set_names(v, app, title if title != "" else app)
+    if v in maxed or v in full or v in tiled:
+        return
+    end
+    u = place_area(output_of(v))
+    size = fit_size(v, max(XROOT_MIN[0], w), max(XROOT_MIN[1], h), u)
+    # stred okna zustava (neskace do rohu), cele okno v plose
+    f = frame(v)
+    top = vget(v, lc.VIEW_DECO_TOP)
+    x = max(u[0], min(f[0] + (f[2] - size[0]) // 2, u[0] + u[2] - size[0]))
+    y = max(u[1], min(f[1] + (f[3] - size[1] - top) // 2, u[1] + u[3] - size[1] - top))
+    call lc.view_move(v, x, y + top)
+    call note("xroot " + String(v) + " " + String(size[0]) + "x" + String(size[1]))
+end
+
+# Nazev z X serveru sandboxu: jen tisknutelne znaky, kratky
+function clean_title(text):
+    out = ""
+    for ch in text:
+        if ord(ch) >= 32 and ord(ch) != 127:
+            out += ch
+        end
+        if len(out) >= 120:
+            break
+        end
+    end
+    return out.strip()
 end
 
 function on_current(v):
@@ -1110,7 +1258,8 @@ function view_mapped(v):
         space = vget(parent, lc.VIEW_WORKSPACE)
     end
     call lc.view_set_workspace(v, space)
-    spot = place(v)
+    call lc.view_set_compact(v, 1 if compact_window(v) else 0)
+    spot = place(v, adopt_xroot(v))
     call note("place " + String(v) + " " + lc.view_app_id(v) + " " + String(spot[0]) + "," + String(spot[1])
         + " " + String(vget(v, lc.VIEW_W)) + "x" + String(vget(v, lc.VIEW_H)))
     # Okno na jine plose (dialog schovane aplikace) nebo nove okno pod zamerenou celou obrazovkou
@@ -1128,6 +1277,35 @@ function view_mapped(v):
     end
 end
 
+# Nizke zahlavi: cizi aplikace a dialogy. Aplikace LuxOS maji bezne zahlavi jako jejich okna s GTK
+# headerbarem, aby obe varianty vypadaly stejne.
+function compact_window(v):
+    app = lc.view_app_id(v)
+    if vget(v, lc.VIEW_SANDBOXED) == 1:
+        app = lc.view_sandbox_app_id(v)
+    end
+    return vget(v, lc.VIEW_PARENT) != 0 or not (app.startswith("luxos") or app.startswith("luxai"))
+end
+
+# Klient sam zvetsil okno (GTK po namapovani, aplikace podle obsahu): kdyz pretece pres plochu pro okna
+# (pod Dock), zmensit a posunout zpet. Okno, ktere uzivatel odsunul mimo plochu, se nechava.
+function view_resized(v):
+    if v in maxed or v in tiled or v in full or vget(v, lc.VIEW_VISIBLE) != 1:
+        return
+    end
+    u = place_area(output_of(v))
+    f = frame(v)
+    if not inside(f, u) or (f[0] + f[2] <= u[0] + u[2] and f[1] + f[3] <= u[1] + u[3]):
+        return
+    end
+    top = vget(v, lc.VIEW_DECO_TOP)
+    size = fit_size(v, f[2], f[3] - top, u)
+    x = max(u[0], min(f[0], u[0] + u[2] - size[0]))
+    y = max(u[1], min(f[1], u[1] + u[3] - size[1] - top))
+    call lc.view_move(v, x, y + top)
+    call note("refit " + String(v) + " " + String(x) + "," + String(y))
+end
+
 function view_gone(v):
     was = v == focused() or focused() == 0
     parent = vget(v, lc.VIEW_PARENT)
@@ -1143,7 +1321,7 @@ function view_gone(v):
 end
 
 function forget(v):
-    for table in [saved, maxed, tiled, full]:
+    for table in [saved, maxed, tiled, full, xroots]:
         if v in table:
             call table.pop(v)
         end
@@ -1284,6 +1462,8 @@ function handle(event, id, a, b, c):
         call view_mapped(id)
     elif event == lc.EV_VIEW_UNMAP:
         call view_gone(id)
+    elif event == lc.EV_VIEW_SIZE:
+        call view_resized(id)
     elif event == lc.EV_VIEW_DESTROY:
         call forget(id)
     elif event == lc.EV_BUTTON:
@@ -1344,7 +1524,7 @@ end
 
 EVENT_NAMES = ["", "output-add", "output-remove", "output-usable", "view-new", "view-map", "view-unmap",
                "view-destroy", "view-title", "view-app-id", "view-request", "button", "keybind",
-               "slide-done", "mods-released", "lock", "layout", "ipc-connect", "ipc-line", "ipc-close"]
+               "slide-done", "mods-released", "lock", "layout", "ipc-connect", "ipc-line", "ipc-close", "view-size"]
 
 # Chyba politiky nesmi shodit kompozitor: zapsat a pokracovat. Nove okno se aspon zameri,
 # aby nezustalo neovladatelne.
@@ -1387,12 +1567,13 @@ function theme_event():
     return {"event": "theme", "theme": "dark" if look["dark"] else "light"}
 end
 
+# frame = ram okna se zahlavim v souradnicich rozlozeni (Dock uhyba, kdyz ho okno prekryva)
 function window_event():
     v = focused()
     if v == 0:
-        return {"event": "window", "id": 0, "app_id": "", "title": ""}
+        return {"event": "window", "id": 0, "app_id": "", "title": "", "frame": []}
     end
-    return {"event": "window", "id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v)}
+    return {"event": "window", "id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v), "frame": frame(v)}
 end
 
 function topic_event(topic):
@@ -1419,6 +1600,12 @@ function drop_client(client):
         suspended = ipc.pop(client).get("suspend", False)
         if suspended:
             call update_suspend()
+        end
+    end
+    # Dock skoncil nebo spadl: jeho misto se uz nedrzi
+    for name in List(dock_zones):
+        if dock_zones[name][0] == client:
+            call dock_zones.pop(name)
         end
     end
 end
@@ -1469,7 +1656,7 @@ function window_changed():
         return
     end
     v = focused()
-    now = [v, lc.view_app_id(v) if v != 0 else "", lc.view_title(v) if v != 0 else ""]
+    now = [v, lc.view_app_id(v) if v != 0 else "", lc.view_title(v) if v != 0 else "", frame(v) if v != 0 else []]
     if now != last_window:
         last_window = now
         call broadcast("window", window_event())
@@ -1606,6 +1793,47 @@ function ipc_command(client, request):
         call rescue_windows()
         call broadcast("output", output_event())
         return {"ok": True, "primary": output_event()["primary"]}
+    elif cmd == "dock_zone":
+        name = request.get("output", "")
+        height = request.get("height", 0)
+        if type(name) != "String" or type(height) != "Int" or height < 0 or height > 1000:
+            return {"ok": False, "error": "bad request"}
+        end
+        for key in List(dock_zones):
+            if dock_zones[key][0] == client:
+                call dock_zones.pop(key)
+            end
+        end
+        if height > 0 and name != "":
+            dock_zones[name] = [client, height]
+        end
+        call note("dock zone " + name + " " + String(height))
+        return {"ok": True}
+    elif cmd == "sandbox_window":
+        # luxos-sandbox (bezi mimo sandbox, aplikace sama na soket nedosahne): velikost a nazev hlavniho
+        # okna X11 aplikace; plati jen pro korenove okno Xwayland teto instance sandboxu
+        instance = request.get("instance", "")
+        w = request.get("width", 0)
+        h = request.get("height", 0)
+        title = request.get("title", "")
+        if type(instance) != "String" or instance == "" or type(w) != "Int" or type(h) != "Int" or type(title) != "String":
+            return {"ok": False, "error": "bad request"}
+        end
+        title = clean_title(title)
+        found = False
+        for v in List(xroots):
+            if xroots[v] == instance and vget(v, lc.VIEW_MAPPED) == 1:
+                call size_xroot(v, w, h, title)
+                found = True
+            end
+        end
+        if not found:
+            if len(xroot_pending) > 32:
+                xroot_pending.clear()
+            end
+            xroot_pending[instance] = [w, h, title]
+        end
+        return {"ok": True}
     elif cmd == "test_output":
         # testy: pripojeni/odpojeni monitoru, funguje jen na headless backendu
         size = request.get("add", "")

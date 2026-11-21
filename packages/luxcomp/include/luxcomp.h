@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 6
+#define LUXCOMP_API_VERSION 8
 
 #pragma GCC visibility push(default)
 
@@ -48,6 +48,8 @@ enum luxcomp_event {
 	LUXCOMP_EV_IPC_CONNECT,		/* id=IPC client a=pid b=1 privileged (allowlisted executable) */
 	LUXCOMP_EV_IPC_LINE,		/* id=IPC client; luxcomp_ipc_line() is the received line */
 	LUXCOMP_EV_IPC_CLOSE,		/* id=IPC client; the id is dead after this */
+	LUXCOMP_EV_VIEW_SIZE,		/* id=view a=w b=h; the client changed its size (not sent during an
+					 * interactive move/resize, the button release ends those) */
 };
 
 enum luxcomp_request {
@@ -151,12 +153,29 @@ enum luxcomp_theme_prop {
 	LUXCOMP_THEME_MINIMIZE,
 	LUXCOMP_THEME_MAXIMIZE,
 	LUXCOMP_THEME_BUTTON_INACTIVE,
-	LUXCOMP_THEME_SEPARATOR,
+	LUXCOMP_THEME_SEPARATOR,	/* line under the title bar, 0 = none */
 	LUXCOMP_THEME_GLYPH,		/* x - + on a hovered traffic light */
 	LUXCOMP_THEME_SHADOW_ACTIVE,	/* shadow colour incl. alpha, 0 = no shadow */
 	LUXCOMP_THEME_SHADOW_INACTIVE,
 	LUXCOMP_THEME_SHADOW_ACTIVE_SIZE,	/* px the shadow reaches beyond the window */
 	LUXCOMP_THEME_SHADOW_INACTIVE_SIZE,
+	LUXCOMP_THEME_TITLE_HEIGHT_COMPACT,	/* luxcomp_view_set_compact() */
+	LUXCOMP_THEME_BUTTON_INSET,		/* centre x of the first traffic light */
+	LUXCOMP_THEME_BUTTON_INSET_COMPACT,
+	LUXCOMP_THEME_BUTTON_RING,		/* 1 px ring of an inactive light */
+	/* The bar takes the client's colour (uniform neutral top row of its content); a translucent or
+	 * coloured client gets BG_LIGHT or BG_DARK, an unknown one BG_ACTIVE/BG_INACTIVE. TEXT_* and
+	 * BUTTON_INACTIVE/RING are the ink on a light bar, DARK_* the ink on a dark bar. */
+	LUXCOMP_THEME_BG_LIGHT,
+	LUXCOMP_THEME_BG_DARK,
+	LUXCOMP_THEME_DARK_TEXT_ACTIVE,
+	LUXCOMP_THEME_DARK_TEXT_INACTIVE,
+	LUXCOMP_THEME_DARK_BUTTON_INACTIVE,
+	LUXCOMP_THEME_DARK_BUTTON_RING,
+	LUXCOMP_THEME_ACCENT,			/* sandbox badge */
+	LUXCOMP_THEME_BORDER,			/* 1 px line around the window, 0 = none */
+	LUXCOMP_THEME_SHADOW_ACTIVE_OFFSET,	/* px the shadow is moved down, -1 = size / 4 */
+	LUXCOMP_THEME_SHADOW_INACTIVE_OFFSET,
 };
 
 /* Lifecycle and event loop */
@@ -196,8 +215,13 @@ void luxcomp_view_set_state(int64_t view, int64_t state, int64_t on);
 void luxcomp_view_set_layer(int64_t view, int64_t layer);
 void luxcomp_view_set_workspace(int64_t view, int64_t workspace);
 void luxcomp_view_set_decorated(int64_t view, int64_t on);
-/* Small label at the right end of the server-side title bar (sandboxed apps); NULL or "" = none */
+/* Lower title bar (LUXCOMP_THEME_TITLE_HEIGHT_COMPACT): foreign apps, utility windows */
+void luxcomp_view_set_compact(int64_t view, int64_t on);
+/* Small label after the traffic lights of the server-side title bar (sandboxed apps); NULL or "" = none */
 void luxcomp_view_set_badge(int64_t view, const char *text);
+/* app_id and title the shell sees instead of what the client sets (the rootful Xwayland of a
+ * sandbox shows "Xwayland on :0"); NULL or "" = the client's own */
+void luxcomp_view_set_names(int64_t view, const char *app_id, const char *title);
 /* wp-security-context-v1 metadata of a sandboxed view ("" when not sandboxed or not set) */
 const char *luxcomp_view_sandbox_engine(int64_t view);
 const char *luxcomp_view_sandbox_app_id(int64_t view);
@@ -253,6 +277,16 @@ int64_t luxcomp_locked(void);			/* ext-session-lock active (also after the locke
 /* Server-side decorations */
 void luxcomp_theme_set(int64_t prop, int64_t value);
 void luxcomp_theme_set_font(const char *pango_font);
+
+/* Material of layer surfaces that ask for it with a namespace suffix "name@material[:radius]"
+ * (and of their xdg popups, material "menu"): blurred backdrop under the surface plus a shadow.
+ * @fallback is the opaque colour used when blur is off or too slow, @shadow the shadow colour
+ * with alpha (0 = none), size and downward offset in px. Unknown names are added. */
+void luxcomp_material_set(const char *name, int64_t radius, int64_t fallback, int64_t shadow,
+	int64_t shadow_size, int64_t shadow_y);
+/* Blur radius (logical px), saturation in % (160 = 1.6) and mode (0 = solid colour, 1 = auto) */
+void luxcomp_blur_set(int64_t radius, int64_t saturation_pct, int64_t mode);
+int64_t luxcomp_blur_tier(void);	/* 2 = gles2 dual Kawase, 1 = pixman in C, 0 = solid colour */
 
 /* Pointer image of the compositor (desktop, title bars); also exported as XCURSOR_THEME/SIZE
  * for clients started later. NULL theme = libxcursor default. Size in logical px. */

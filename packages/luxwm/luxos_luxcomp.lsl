@@ -10,7 +10,7 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 6
+API_VERSION = 8
 
 EV_OUTPUT_ADD = 1
 EV_OUTPUT_REMOVE = 2
@@ -31,6 +31,7 @@ EV_LAYOUT = 16
 EV_IPC_CONNECT = 17
 EV_IPC_LINE = 18
 EV_IPC_CLOSE = 19
+EV_VIEW_SIZE = 20
 
 REQ_MOVE = 1
 REQ_RESIZE = 2
@@ -123,6 +124,20 @@ THEME_SHADOW_ACTIVE = 15
 THEME_SHADOW_INACTIVE = 16
 THEME_SHADOW_ACTIVE_SIZE = 17
 THEME_SHADOW_INACTIVE_SIZE = 18
+THEME_TITLE_HEIGHT_COMPACT = 19
+THEME_BUTTON_INSET = 20
+THEME_BUTTON_INSET_COMPACT = 21
+THEME_BUTTON_RING = 22
+THEME_BG_LIGHT = 23
+THEME_BG_DARK = 24
+THEME_DARK_TEXT_ACTIVE = 25
+THEME_DARK_TEXT_INACTIVE = 26
+THEME_DARK_BUTTON_INACTIVE = 27
+THEME_DARK_BUTTON_RING = 28
+THEME_ACCENT = 29
+THEME_BORDER = 30
+THEME_SHADOW_ACTIVE_OFFSET = 31
+THEME_SHADOW_INACTIVE_OFFSET = 32
 
 function ptr(value):
     unsafe:
@@ -198,6 +213,25 @@ end
 function software_rendering():
     unsafe:
         return __lsl_qbe_call0(__lsl_symbol("luxcomp_software_rendering"))
+    end
+end
+
+# Material ploch layer-shell s priponou jmenneho prostoru "nazev@material[:polomer]" (luxcomp-api.md)
+function material_set(name, radius, fallback, shadow, size, dy):
+    unsafe:
+        call __lsl_qbe_call6(__lsl_symbol("luxcomp_material_set"), cstr(name), ptr(radius), ptr(fallback), ptr(shadow), ptr(size), ptr(dy))
+    end
+end
+
+function blur_set(radius, saturation_pct, mode):
+    unsafe:
+        call __lsl_qbe_call3(__lsl_symbol("luxcomp_blur_set"), ptr(radius), ptr(saturation_pct), ptr(mode))
+    end
+end
+
+function blur_tier():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_blur_tier"))
     end
 end
 
@@ -338,9 +372,21 @@ function view_set_decorated(view, on):
     end
 end
 
+function view_set_compact(view, on):
+    unsafe:
+        call __lsl_qbe_call2(__lsl_symbol("luxcomp_view_set_compact"), ptr(view), ptr(on))
+    end
+end
+
 function view_set_badge(view, text):
     unsafe:
         call __lsl_qbe_call2(__lsl_symbol("luxcomp_view_set_badge"), ptr(view), cstr(text))
+    end
+end
+
+function view_set_names(view, app_id, title):
+    unsafe:
+        call __lsl_qbe_call3(__lsl_symbol("luxcomp_view_set_names"), ptr(view), cstr(app_id), cstr(title))
     end
 end
 

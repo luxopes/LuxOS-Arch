@@ -52,7 +52,11 @@ MENU = [["About This Computer", ["luxos-about"]], ["Settings", ["luxos-settings"
 bars = []
 ui = {"provider": 0, "app": "", "app_names": {}, "wm_classes": None, "clock": "", "clock_tip": "", "conf": {},
       "dark": False, "trace": env.get("LUXOS_BAR_TRACE", "") == "1", "menu": 0, "layout_menu": 0, "layout_items": [],
-      "layout_names": [], "thumbs": {}}
+      "layout_names": [], "thumbs": {}, "flags": {}}
+# Vlajky rozlozeni klavesnice jako panel xkb v X11 relaci (xfce4-xkb-plugin, display-type 0); bez vlajky kod
+FLAGS = env.get("LUXOS_XKB_FLAGS", "/usr/share/xfce4/xkb/flags")
+FLAG_W = 20
+FLAG_H = 15
 
 function trace(message):
     if ui["trace"]:
@@ -86,6 +90,7 @@ end
 function read_conf():
     ui["conf"] = text.parse_kv(lglib.read_text(config_dir() + "/appearance.conf"))
     ui["dark"] = lglib.read_text(config_dir() + "/appearance").strip() == "dark"
+    ui["blur"] = material.compositor_blur()
     return 0
 end
 
@@ -101,23 +106,27 @@ function bar_css():
     white = tokens.css_color(tokens.COLORS["on_glass"])
     dark = tokens.css_color(tokens.COLORS["on_glass_light"])
     plain = " background: none; background-image: none; border: none; box-shadow: none; outline: none;"
-    return (tokens.gtk3_css(ui["dark"])
+    # nazev aplikace a hodiny body_strong (hodiny s cislicemi stejne siroke), stisknuta polozka ink 0,14, najeti 0,08
+    return (tokens.gtk3_css(ui["dark"], ui["blur"])
         + "window.luxos-bar { background: transparent; }\n"
-        + ".luxos-bar label { font-size: " + String(tokens.FONT["body"]) + "px; }\n"
-        + ".luxos-bar .lb-app { font-weight: " + String(tokens.WEIGHT["bold"]) + "; }\n"
-        + ".luxos-bar .lb-clock { font-weight: " + String(tokens.WEIGHT["bold"]) + "; }\n"
+        + ".luxos-bar label { font-size: " + String(tokens.TYPE["body"][0]) + "px; }\n"
+        + ".luxos-bar .lb-app { " + tokens.type_css("body_strong") + " }\n"
+        + ".luxos-bar .lb-clock { " + tokens.type_css("body_strong") + " font-feature-settings: \"tnum\"; }\n"
         + ".luxos-bar button.lb {" + plain + " padding: 0 5px; margin: 3px 1px; min-height: 0; min-width: 0; border-radius: "
-        + String(tokens.RADIUS["menu_item"]) + "px; }\n"
-        + ".luxos-bar .lb-badge { font-size: 10px; font-weight: " + String(tokens.WEIGHT["bold"]) + "; border: 1.5px solid; border-radius: 4px;"
-        + " padding: 0 3px; }\n"
+        + String(tokens.RADIUS["xs"]) + "px; }\n"
+        # rozlozeni klavesnice: tichy stitek (18x15, jen tenky ramecek), ne nejhlasitejsi prvek listy
+        + ".luxos-bar .lb-badge { font-size: 11px; font-weight: " + String(tokens.WEIGHT["bold"]) + "; letter-spacing: 0.3px;"
+        + " border: 1px solid; border-radius: 4px; padding: 0 2px; min-width: 14px; min-height: 13px; }\n"
         + ".luxos-bar.ink-white label, .luxos-bar.ink-white image { color: " + white + "; }\n"
         + ".luxos-bar.ink-white label { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30); }\n"
         + ".luxos-bar.ink-white image { -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.30); }\n"
-        + ".luxos-bar.ink-white .lb-badge { border-color: " + white + "; }\n"
-        + ".luxos-bar.ink-white button.lb:hover, .luxos-bar.ink-white button.lb.open { background-color: rgba(255, 255, 255, 0.20); }\n"
+        + ".luxos-bar.ink-white .lb-badge { border-color: alpha(" + white + ", 0.55); }\n"
+        + ".luxos-bar.ink-white button.lb:hover { background-color: alpha(" + white + ", 0.08); }\n"
+        + ".luxos-bar.ink-white button.lb.open { background-color: alpha(" + white + ", 0.14); }\n"
         + ".luxos-bar.ink-dark label, .luxos-bar.ink-dark image { color: " + dark + "; }\n"
-        + ".luxos-bar.ink-dark .lb-badge { border-color: " + dark + "; }\n"
-        + ".luxos-bar.ink-dark button.lb:hover, .luxos-bar.ink-dark button.lb.open { background-color: rgba(0, 0, 0, 0.09); }\n")
+        + ".luxos-bar.ink-dark .lb-badge { border-color: alpha(" + dark + ", 0.55); }\n"
+        + ".luxos-bar.ink-dark button.lb:hover { background-color: alpha(" + dark + ", 0.08); }\n"
+        + ".luxos-bar.ink-dark button.lb.open { background-color: alpha(" + dark + ", 0.14); }\n")
 end
 
 function apply_css():
@@ -144,6 +153,7 @@ function on_conf_changed(path, event, other):
     for bar in bars:
         call place_clock(bar)
         call refresh_look(bar)
+        call apply_status(bar)
     end
     return 0
 end
@@ -206,6 +216,17 @@ end
 
 # Bile nebo tmave pismo a sila zavoje pro listu podle tapety jejiho vystupu
 function decide_look(bar):
+    if ui["blur"]:
+        # material listy ma kontrast 4,5:1 pro pismo rezimu nad cimkoli (tokens MATERIAL thin), bez zavoje
+        changed = bar["dark_ink"] == ui["dark"] or bar["scrim"] != 0.0
+        bar["dark_ink"] = not ui["dark"]
+        bar["scrim"] = 0.0
+        if changed or not bar["traced"]:
+            bar["traced"] = True
+            call trace("look " + bar["output"] + " ink=" + ("dark" if bar["dark_ink"] else "white") + " material")
+        end
+        return 0
+    end
     forced = conf("BAR_TEXT", "")
     path = material.wallpaper_path(bar["output"])
     th = None
@@ -273,6 +294,23 @@ end
 
 function on_bar_draw(bar, cr, widget):
     w = gtk.widget_get_allocated_width(widget)
+    if ui["blur"]:
+        # rozmazane pozadi kresli kompozitor; tonovani a vlasova cara dole (svetla lista nad svetlym oknem)
+        call cairo.save(cr)
+        call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
+        call material.set_rgba(cr, tokens.material("bar", ui["dark"], True))
+        call cairo.paint(cr)
+        call cairo.set_operator(cr, cairo.OPERATOR_OVER)
+        call material.set_rgba(cr, [255, 255, 255, 0.08] if ui["dark"] else [0, 0, 0, 0.10])
+        call cairo.rectangle(cr, 0.0, Float(HEIGHT - 1), Float(w), 1.0)
+        call cairo.fill(cr)
+        call cairo.restore(cr)
+        if not bar["drawn"]:
+            bar["drawn"] = True
+            call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT) + " material")
+        end
+        return False
+    end
     ink = 0
     if bar["dark_ink"]:
         ink = 1
@@ -283,12 +321,8 @@ function on_bar_draw(bar, cr, widget):
     if hit != None:
         call cairo.set_source_surface(cr, hit[0], 0.0, 0.0)
     else:
-        # bez tapety ton listy jako luxos-bar.c (svetly / tmavy, BAR_OPACITY)
-        t = tokens.BAR["tint_light"]
-        if not bar["dark_ink"]:
-            t = tokens.BAR["tint_dark"]
-        end
-        call cairo.set_source_rgba(cr, t[0], t[1], t[2], Float(tokens.BAR["opacity"]) / 100.0)
+        # bez tapety nepruhledny material listy podle barvy pisma
+        call material.set_rgba(cr, tokens.material("bar", not bar["dark_ink"], False))
     end
     call cairo.paint(cr)
     call cairo.restore(cr)
@@ -426,8 +460,14 @@ function build_bar(bar):
     bar["tray"] = tray
     badge = gtk.label_new("")
     call gtk.widget_add_class(badge, "lb-badge")
-    kb = bar_button(bar, badge, "", on_item_press, "keyboard")
-    bar["items"]["keyboard"] = [kb, badge, 0]
+    flag = gtk.image_new_from_pixbuf(0)
+    call luxos_gtk.widget_set_no_show_all(flag, True)
+    call luxos_gtk.widget_set_no_show_all(badge, True)
+    keys = gtk.box_new(0, 0)
+    call gtk.box_pack_start(keys, flag, False, False, 0)
+    call gtk.box_pack_start(keys, badge, False, False, 0)
+    kb = bar_button(bar, keys, "", on_item_press, "keyboard")
+    bar["items"]["keyboard"] = [kb, badge, flag]
     if ui["trace"]:
         call gtk.connect(kb, "size-allocate", on_badge_allocate)
     end
@@ -496,7 +536,7 @@ function add_bar(monitor):
            "scale": max(1, monitor_scale(monitor)), "dark_ink": False, "scrim": 0.0, "scrim_win": 0, "items": {},
            "drawn": False, "traced": False, "handlers": []}
     call layer.init_for_window(win)
-    call layer.set_namespace(win, "luxos-bar")
+    call layer.set_namespace(win, tokens.namespace("luxos-bar", "bar"))
     call layer.set_layer(win, layer.LAYER_TOP)
     call layer.set_monitor(win, monitor)
     call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
@@ -652,10 +692,20 @@ function app_name(app_id):
             end
         end
     end
-    if name == "":
-        name = app_id
-    end
     ui["app_names"][app_id] = name
+    return name
+end
+
+# Nazev do listy: Name z .desktop, bez nej titulek okna, nikdy syrovy app_id nebo nazev programu.
+# Korenove okno Xwayland v sandboxu ("Xwayland on :0") luxwm prejmenuje na aplikaci ze sandboxu.
+function window_name(app_id, title):
+    name = ""
+    if app_id != "":
+        name = app_name(app_id)
+    end
+    if name == "" and title != "" and not title.startswith("Xwayland on "):
+        name = title
+    end
     return name
 end
 
@@ -664,10 +714,7 @@ function update_app():
     if wl.available():
         for t in wl.toplevels():
             if (wl.toplevel_state(t) & wl.STATE_ACTIVATED) != 0:
-                app_id = wl.toplevel_app_id(t)
-                if app_id != "":
-                    name = app_name(app_id)
-                end
+                name = window_name(wl.toplevel_app_id(t), wl.toplevel_title(t))
                 break
             end
         end
@@ -777,10 +824,38 @@ function apply_status(bar):
     notes = s["notifications"]
     call gtk.image_set_from_icon_name(bar["items"]["notifications"][1], notes["icon"], 1)
     kb = s["keyboard"]
-    call gtk.label_set_text(bar["items"]["keyboard"][1], kb["short"])
-    call gtk.widget_set_visible(bar["items"]["keyboard"][0], kb["short"] != "")
-    call gtk.widget_set_tooltip(bar["items"]["keyboard"][0], kb["tip"])
+    item = bar["items"]["keyboard"]
+    call gtk.label_set_text(item[1], kb["short"])
+    # vlajka jako panel xkb na X11 jen na prani (BAR_KEYBOARD=flag v appearance.conf), jinak stitek
+    pixbuf = 0
+    if conf("BAR_KEYBOARD", "") == "flag":
+        pixbuf = flag_pixbuf(kb["short"].lower())
+    end
+    if pixbuf != 0:
+        call gtk.image_set_from_pixbuf(item[2], pixbuf)
+    end
+    call gtk.widget_set_visible(item[2], pixbuf != 0)
+    call gtk.widget_set_visible(item[1], pixbuf == 0)
+    call gtk.widget_set_visible(item[0], kb["short"] != "")
+    call gtk.widget_set_tooltip(item[0], kb["tip"])
     return 0
+end
+
+function flag_pixbuf(code):
+    if code == "":
+        return 0
+    end
+    if code not in ui["flags"]:
+        ui["flags"][code] = 0
+        path = FLAGS + "/" + code + ".svg"
+        if exists(path):
+            safe:
+                ui["flags"][code] = gtk.pixbuf_new_from_file_at_scale(path, FLAG_W, FLAG_H, 1)
+            end
+            call trace("flag " + code + (" " + path if ui["flags"][code] != 0 else " failed"))
+        end
+    end
+    return ui["flags"][code]
 end
 
 function on_status(kind):

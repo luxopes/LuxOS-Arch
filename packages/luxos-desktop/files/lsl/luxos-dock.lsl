@@ -7,9 +7,12 @@
 # Zvetseni (zaseknuta lupa v Planku, LuxOS 1.0.4): po odchodu mysi do 0,45 s pryc v kazdem smeru, pri navratu jde za
 # mysi; snimek drazsi nez rozpocet (4 ms) zvetseni vypne. Bez animace Dock nebezi v zadnem casovaci.
 #
-# Rezimy skryvani (HIDE): none = vyhradi misto u spodniho okraje, dodge = uhne maximalizovanemu nebo celoobrazovkovemu
-# aktivnimu oknu (foreign-toplevel nedava polohu oken, Plank uhybal kazdemu oknu pres Dock), autohide = skryty, dokud
-# mys nenajede ke spodnimu okraji.
+# Rezimy skryvani (HIDE): none a dodge vyhradi misto u spodniho okraje (exkluzivni zona: okna se neotviraji pod Dockem,
+# maximalizovane konci nad nim; design review 1.1.0), dodge navic uhne oknu, ktere na Dock uzivatel presune (ram
+# zamereneho okna posila luxwm, pod jinym kompozitorem jen celoobrazovkovemu oknu z foreign-toplevel), autohide = skryty,
+# dokud mys nenajede ke spodnimu okraji. Mimo autohide Dock hlasi luxwm i svou vysku (dock_zone) pro umisteni oken.
+# Nad oknem (autohide, presunute okno) Dock kresli nepruhledny podklad misto skla z tapety, aby byl citelny nad
+# cernym i bilym oknem.
 #
 # LUXOS_DOCK_DEBUG=1 vypisuje udalosti a cenu snimku (testy), LUXOS_DOCK_FRAME_BUDGET_US jiny rozpocet snimku.
 load env, process
@@ -18,6 +21,7 @@ load luxos_gtk, gtk as gtk
 load gio, cairo, pango
 load luxos_layer as layer
 load luxos_primary as primary
+load luxos_luxwm as wm
 load luxos_wl as wl
 load luxos_material as material
 load luxos_tokens as tokens
@@ -35,7 +39,8 @@ HIDE_DELAY_MS = 300
 DRAG_START = 6
 LABEL_H = 30
 SIDE = 8
-MARGIN = 6
+# mezera pod panelem: zadna, Dock lezi na spodnim okraji jako Plank s motivem WhiteSur
+MARGIN = 0
 BUDGET_SKIP = 4
 BUDGET_FRAMES = 24
 
@@ -58,15 +63,18 @@ app_keys = {}           # app_id -> klic polozky
 entries = {}            # id .desktop -> LauncherEntry {"count", "count-visible", "progress", ..., "sender"}
 geo = {}
 output = {"name": "", "w": 0, "h": 0, "monitor": 0}
-view = {"hovered": False, "px": 0.0, "py": 0.0, "press": None, "dragging": False, "menu_open": False,
+view = {"blur": material.compositor_blur(), "hovered": False, "px": 0.0, "py": 0.0, "press": None, "dragging": False, "menu_open": False,
     "menu_key": "", "zoom_on": True, "trash_full": False, "region": [], "drawn": [0, 0, 0, 0], "seq": 0,
-    "strip": None, "light": True}
+    "strip": None, "light": True, "over_window": False}
 anims = {"zoom": [0.0, 0.0, 0.0, 0, 1], "hide": [0.0, 0.0, 0.0, 0, 1]}
 timers = {"tick": 0, "hide": 0, "guard": 0}
 costs = []
 window = 0
 menu = {}
 tick_record = 0
+# zamerene okno od luxwm (ram v souradnicich rozlozeni) a posledni vyska poslana jako dock_zone
+focus = {"known": False, "frame": []}
+zone = {"sent": None}
 
 # Radek s casem v ms (monotonni hodiny, jako time.monotonic v testech)
 function debug(line):
@@ -202,14 +210,51 @@ function load_icon(item, size, scale):
         end
         return apps.icon_named(name, size, scale)
     end
+    icon = 0
     if item["info"] != 0:
-        return apps.icon(item["info"], size, scale)
+        icon = apps.own_icon(item["info"], size, scale)
+    elif item["app_id"] != "":
+        icon = apps.icon_named(item["app_id"].lower(), size, scale)
     end
-    icon = apps.icon_named(item["app_id"].lower(), size, scale)
     if icon == 0:
-        icon = apps.icon_named(apps.FALLBACK_ICON, size, scale)
+        icon = letter_icon(item_name(item), size, scale)
     end
     return icon
+end
+
+# Aplikace bez ikony: neutralni zaobleny ctverec s prvnim pismenem nazvu (sablona ikon 56/64, polomer 13/64),
+# ne obecne ozubene kolo, ktere vypadalo jako Nastaveni
+function letter_icon(name, size, scale):
+    surface = cairo.image_surface_create(cairo.FORMAT_ARGB32, size * scale, size * scale)
+    call material.set_device_scale(surface, scale)
+    cr = cairo.create(surface)
+    s = Float(size)
+    plate = s * 56.0 / 64.0
+    x = (s - plate) / 2.0
+    y = x - s / 64.0
+    radius = s * 13.0 / 64.0
+    shade = cairo.pattern_create_linear(0.0, y, 0.0, y + plate)
+    call cairo.pattern_add_color_stop_rgba(shade, 0.0, 0.96, 0.96, 0.97, 1.0)
+    call cairo.pattern_add_color_stop_rgba(shade, 1.0, 0.84, 0.85, 0.87, 1.0)
+    call cairo.set_source(cr, shade)
+    call cairo.rounded_rectangle(cr, x, y, plate, plate, radius)
+    call cairo.fill(cr)
+    call cairo.pattern_destroy(shade)
+    # spodni stin 2 px a jemny okraj jako u ostatnich ikon (svetlo zleva shora)
+    call cairo.set_source_rgba(cr, 0.0, 0.0, 0.0, 0.12)
+    call cairo.set_line_width(cr, 1.0)
+    call cairo.rounded_rectangle(cr, x + 0.5, y + 0.5, plate - 1.0, plate - 1.0, radius - 0.5)
+    call cairo.stroke(cr)
+    letter = name.strip()[:1].upper()
+    if letter != "":
+        font = tokens.FONT["family"] + " Semi-Bold " + String(max(6, Int(plate * 0.42)))
+        dim = pango.text_size(cr, letter, font)
+        call cairo.set_source_rgba(cr, 0.27, 0.29, 0.33, 1.0)
+        call pango.draw_text(cr, (s - Float(dim[0])) / 2.0, y + (plate - Float(dim[1])) / 2.0, letter, font)
+    end
+    call cairo.destroy(cr)
+    call cairo.surface_flush(surface)
+    return surface
 end
 
 function load_icons(item):
@@ -394,11 +439,37 @@ function update_geometry():
     if window != 0:
         call gtk.widget_set_size_request(window, geo["width"], geo["height"])
         call gtk.window_resize(window, geo["width"], geo["height"])
-        if conf["hide"] == "none":
+        if conf["hide"] != "autohide":
             call layer.set_exclusive_zone(window, MARGIN + geo["panel_h"])
         else:
             call layer.set_exclusive_zone(window, 0)
         end
+    end
+    call send_zone()
+    return 0
+end
+
+# Panel Docku na vystupu v souradnicich rozlozeni (bez zvetseni a skryti)
+function panel_area():
+    if output["monitor"] == 0 or len(geo) == 0:
+        return []
+    end
+    g = layer.monitor_geometry(output["monitor"])
+    return [g[0] + (g[2] - geo["base_w"]) // 2, g[1] + g[3] - MARGIN - geo["panel_h"], geo["base_w"], geo["panel_h"] + MARGIN]
+end
+
+function send_zone():
+    if len(geo) == 0 or output["name"] == "" or not wm.connected():
+        return 0
+    end
+    want = [output["name"], 0]
+    if conf["hide"] != "autohide":
+        want[1] = geo["panel_h"] + MARGIN
+    end
+    if want != zone["sent"]:
+        zone["sent"] = want
+        call wm.request({"cmd": "dock_zone", "output": want[0], "height": want[1]}, None)
+        call debug("zone " + want[0] + " " + String(want[1]))
     end
     return 0
 end
@@ -555,15 +626,26 @@ function want_hidden():
     if conf["hide"] == "autohide":
         return True
     end
+    if conf["hide"] == "dodge" and focus["known"]:
+        return over_window()
+    end
+    # bez luxwm: maximalizovane okno konci nad vyhrazenym mistem, uhnout jen cele obrazovce
     if conf["hide"] == "dodge":
         for handle in windows:
             state = windows[handle]["state"]
-            if (state & wl.STATE_ACTIVATED) != 0 and (state & wl.STATE_MINIMIZED) == 0 and (state & (wl.STATE_MAXIMIZED | wl.STATE_FULLSCREEN)) != 0:
+            if (state & wl.STATE_ACTIVATED) != 0 and (state & wl.STATE_MINIMIZED) == 0 and (state & wl.STATE_FULLSCREEN) != 0:
                 return True
             end
         end
     end
     return False
+end
+
+# Zamerene okno (ram od luxwm) zasahuje do panelu Docku
+function over_window():
+    a = panel_area()
+    f = focus["frame"]
+    return focus["known"] and len(a) == 4 and len(f) == 4 and f[0] < a[0] + a[2] and a[0] < f[0] + f[2] and f[1] < a[1] + a[3] and a[1] < f[1] + f[3]
 end
 
 function hide_now(unused):
@@ -615,16 +697,26 @@ function glass_strip():
 end
 
 function draw_panel(cr, x, y, w, h):
-    radius = tokens.RADIUS["popup"]
+    if view["blur"]:
+        # rozmazane pozadi kresli kompozitor pod vstupni oblasti (panel); jen tonovani a odlesk nahore, bez obrysu
+        view["light"] = not dark_mode()
+        call material.paint_tint(cr, "dock", dark_mode(), True, x, y, w, h, False)
+        return 0
+    end
+    radius = tokens.radius_of("dock")
     strip = glass_strip()
     call cairo.save(cr)
     call cairo.rounded_rectangle(cr, x, y, w, h, radius)
     call cairo.clip(cr)
-    if len(strip) > 0:
+    # nad oknem (bez rozmazani v kompozitoru) nepruhledny material, sklo z tapety by lhalo
+    if view["over_window"]:
+        call cairo.set_source_color(cr, tokens.rgb01(tokens.material("dock", not view["light"], False)))
+        call cairo.paint(cr)
+    elif len(strip) > 0:
         call cairo.set_source_surface(cr, strip[0], 0, y)
         call cairo.paint(cr)
     else:
-        call cairo.set_source_color(cr, tokens.rgb01(tokens.color("popup", not view["light"])))
+        call cairo.set_source_color(cr, tokens.rgb01(tokens.material("dock", not view["light"], False)))
         call cairo.paint(cr)
     end
     call cairo.restore(cr)
@@ -700,19 +792,30 @@ function draw_badge(cr, entry, x, y, z):
     return 0
 end
 
+# Popisek nad ikonou: footnote medium na tmave pilulce (polomer s, odsazeni 10 x 5), 8 px nad ikonou
 function draw_label(cr, name, center, icon_top):
-    font = tokens.FONT["family"] + " 10"
+    font = tokens.FONT["family"] + " Medium 9"
     size = pango.text_size(cr, name, font)
-    w = Float(size[0]) + 16.0
-    h = Float(size[1]) + 8.0
+    w = Float(size[0]) + 20.0
+    h = Float(size[1]) + 10.0
     x = max(2.0, min(Float(geo["width"]) - w - 2.0, center - w / 2.0))
-    y = max(1.0, icon_top - h - 6.0)
-    dark = not view["light"]
-    call cairo.set_source_color(cr, tokens.rgb01(tokens.color("popup", dark)))
-    call cairo.rounded_rectangle(cr, x, y, w, h, tokens.RADIUS["button"])
+    y = max(1.0, icon_top - h - 8.0)
+    call cairo.set_source_color(cr, tokens.rgb01(tokens.material("menu", True, False)))
+    call cairo.rounded_rectangle(cr, x, y, w, h, tokens.RADIUS["s"])
     call cairo.fill(cr)
-    call cairo.set_source_color(cr, tokens.rgb01(tokens.color("fg", dark)))
-    call pango.draw_text(cr, x + 8.0, y + 4.0, name, font)
+    call cairo.set_source_color(cr, tokens.rgb01(tokens.color("fg", True)))
+    call pango.draw_text(cr, x + 10.0, y + 5.0, name, font)
+    return 0
+end
+
+# Nabidka Docku (xdg_popup) dostane od kompozitoru material menu; barvy a polozky z tokenu
+function apply_menu_css():
+    text = tokens.menu_css(dark_mode(), view["blur"])
+    if view.get("menu_css", 0) == 0:
+        view["menu_css"] = gtk.css_load(text)
+    else:
+        call gtk.css_set(view["menu_css"], text)
+    end
     return 0
 end
 
@@ -1183,6 +1286,39 @@ function on_wl(kind, handle, a, b):
     return 0
 end
 
+# Zamerene okno a jeho ram od luxwm: Dock uhne, kdyz ho okno prekryva
+function on_wm_event(event):
+    if event.get("event") == "window":
+        focus["known"] = True
+        focus["frame"] = event.get("frame", [])
+        call update_hide(True)
+        call update_over_window()
+    end
+    return 0
+end
+
+function update_over_window():
+    over = over_window()
+    if over != view["over_window"]:
+        view["over_window"] = over
+        call debug("over-window " + ("1" if over else "0"))
+        call queue_redraw()
+    end
+    return 0
+end
+
+function on_wm_state(up):
+    focus["known"] = False
+    call update_over_window()
+    zone["sent"] = None
+    if up:
+        call send_zone()
+    else:
+        call update_hide(True)
+    end
+    return 0
+end
+
 # Dock je na hlavnim monitoru luxwm (Monitory, bily pruh)
 function on_primary(monitor):
     output["monitor"] = monitor
@@ -1270,6 +1406,7 @@ function on_config(file, event, other):
         end
     elif file.endswith("/appearance.conf") or file.endswith("/appearance"):
         call material.reload()
+        call apply_menu_css()
         view["strip"] = None
         call queue_redraw()
     end
@@ -1320,8 +1457,9 @@ view["trash_full"] = len(glib.list_dir(trash_dir)) > 0
 
 window = gtk.window_new("luxos-dock")
 call gtk.window_set_rgba(window)
+call apply_menu_css()
 call layer.init_for_window(window)
-call layer.set_namespace(window, "luxos-dock")
+call layer.set_namespace(window, tokens.namespace("luxos-dock", "dock"))
 call layer.set_layer(window, layer.LAYER_TOP)
 call layer.set_anchors(window, [layer.EDGE_BOTTOM])
 call layer.set_keyboard_mode(window, layer.KEYBOARD_NONE)
@@ -1329,6 +1467,9 @@ screens = layer.monitors()
 if len(screens) > 0:
     call layer.set_monitor(window, screens[0])
 end
+call wm.subscribe(["window"])
+call wm.on_state(on_wm_state)
+call primary.also(on_wm_event)
 call primary.follow(on_primary)
 call gtk.widget_add_events(window, gtk.POINTER_MOTION_MASK + gtk.BUTTON_PRESS_MASK + gtk.BUTTON_RELEASE_MASK + gtk.ENTER_NOTIFY_MASK + gtk.LEAVE_NOTIFY_MASK)
 call gtk.connect(window, "draw", on_draw)
