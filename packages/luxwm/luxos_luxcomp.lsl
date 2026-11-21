@@ -1,16 +1,16 @@
-# lsl: internal-abi
 # lsl: link libluxcomp.so.0
 # LuxOS - vazba na libluxcomp (jadro kompozitoru v C, packages/luxcomp) pro luxwm. Nazvy = funkce
 # luxcomp_ bez predpony, konstanty = enumy z luxcomp.h bez LUXCOMP_. Popis API: docs/developers/luxcomp-api.md
 #
 #   init(handler)          handler(event, id, a, b, c) pro vsechny udalosti; chyba v obsluze se jen
 #                          vypise ("LSL callback error"), kompozitor bezi dal (glib.dispatch)
-#   view_title(v), view_app_id(v), output_name(o), socket(), layout_name(i), ipc_line(k)
+#   view_title(v), view_app_id(v), view_sandbox_app_id(v), view_sandbox_instance(v), output_name(o),
+#   socket(), layout_name(i), ipc_line(k)
 #                          kopie retezce ("" kdyz neni)
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 4
+API_VERSION = 6
 
 EV_OUTPUT_ADD = 1
 EV_OUTPUT_REMOVE = 2
@@ -95,6 +95,7 @@ VIEW_MAX_W = 17
 VIEW_MAX_H = 18
 VIEW_PID = 19
 VIEW_X11 = 20
+VIEW_SANDBOXED = 21
 
 LAYER_NORMAL = 0
 LAYER_ABOVE = 1
@@ -220,6 +221,19 @@ function output_name(output):
     end
 end
 
+function test_output_add(width, height):
+    unsafe:
+        return __lsl_qbe_call2(__lsl_symbol("luxcomp_test_output_add"), ptr(width), ptr(height))
+    end
+end
+
+function test_output_remove(output):
+    unsafe:
+        call __lsl_qbe_call1(__lsl_symbol("luxcomp_test_output_remove"), ptr(output))
+    end
+    return 0
+end
+
 function output_at(x, y):
     unsafe:
         return __lsl_qbe_call2(__lsl_symbol("luxcomp_output_at"), ptr(x), ptr(y))
@@ -255,6 +269,18 @@ end
 function view_title(view):
     unsafe:
         return glib.from_c(__lsl_qbe_call1(__lsl_symbol("luxcomp_view_title"), ptr(view)))
+    end
+end
+
+function view_sandbox_app_id(view):
+    unsafe:
+        return glib.from_c(__lsl_qbe_call1(__lsl_symbol("luxcomp_view_sandbox_app_id"), ptr(view)))
+    end
+end
+
+function view_sandbox_instance(view):
+    unsafe:
+        return glib.from_c(__lsl_qbe_call1(__lsl_symbol("luxcomp_view_sandbox_instance"), ptr(view)))
     end
 end
 
@@ -309,6 +335,12 @@ end
 function view_set_decorated(view, on):
     unsafe:
         call __lsl_qbe_call2(__lsl_symbol("luxcomp_view_set_decorated"), ptr(view), ptr(on))
+    end
+end
+
+function view_set_badge(view, text):
+    unsafe:
+        call __lsl_qbe_call2(__lsl_symbol("luxcomp_view_set_badge"), ptr(view), cstr(text))
     end
 end
 

@@ -5,6 +5,8 @@
 # a klavesove zkratky z luxwm.conf. Popis: packages/luxwm/README.md
 #
 #   luxwm [-d] [PRIKAZ...]    -d = stopa rozhodnuti na stderr; prikazy se spusti po startu
+#   luxwm --greeter PRIKAZ    prihlasovaci obrazovka (greetd): jeden klient pres celou obrazovku, zadne
+#                             zkratky, XWayland ani privilegovane protokoly; konci s kodem klienta
 # Signaly: SIGTERM/SIGINT konec, SIGHUP znovu nacte luxwm.conf a vzhled, SIGUSR1 jen vzhled
 # (prepnuti svetly/tmavy), SIGUSR2 vypise stav na stderr (testy).
 # IPC pro shell (lista, Dock, nastaveni): $XDG_RUNTIME_DIR/luxwm-$WAYLAND_DISPLAY.sock, radkovy JSON,
@@ -34,6 +36,7 @@ MODS = {"primary": lc.MOD_CTRL, "control": lc.MOD_CTRL, "ctrl": lc.MOD_CTRL, "sh
         "alt": lc.MOD_ALT, "mod1": lc.MOD_ALT, "super": lc.MOD_SUPER, "mod4": lc.MOD_SUPER}
 
 trace = False
+greeter = False
 settings = {}
 binds = {}           # id zkratky -> akce
 outputs = []
@@ -56,13 +59,16 @@ LOCALE = "org.freedesktop.locale1"
 IPC_TOPICS = ["window", "workspace", "keyboard", "output", "theme"]
 # informace o cizich oknech a jejich ovladani jen pro allowlist (jako wlr-foreign-toplevel)
 PRIVILEGED_TOPICS = ["window"]
-PRIVILEGED_COMMANDS = ["list_windows", "focus_window"]
+PRIVILEGED_COMMANDS = ["list_windows", "focus_window", "set_primary", "test_output"]
 
 deferred = {"on": False, "items": []}
 ipc = {}             # klient IPC -> {"privileged": bool, "topics": [...]}
 keyboard = {"layouts": [], "locale": {}}
 look = {"dark": False}
 last_window = [-1, "", ""]
+# hlavni monitor (Dock, oznameni, okna z odpojenych monitoru) podle nastaveni monitoru; displays_run =
+# odlozene spusteni displays_command po pripojeni/odpojeni monitoru
+displays = {"primary": "", "timer": 0}
 
 function log(text):
     call glib.report("luxwm: " + text + chr(10))
@@ -117,8 +123,13 @@ end
 function load_config():
     global settings
     general = {"workspaces": "4", "slide_ms": String(tokens.MOTION["workspace"]), "wrap_workspaces": "no",
-               "xwayland": "yes"}
+               "xwayland": "yes", "displays_command": ""}
     keys = {}
+    if greeter:
+        # prihlasovaci obrazovka bezi pod uzivatelem greetd: zadna konfigurace, zadne zkratky
+        settings = {"workspaces": "1", "slide_ms": "0", "wrap_workspaces": "no", "xwayland": "no", "keys": {}}
+        return
+    end
     system = glib.getenv("LUXWM_SYSTEM_CONFIG")
     if system == None or system == "":
         system = SYSTEM_CONFIG
@@ -144,6 +155,10 @@ function load_privileged():
         path = PRIVILEGED
     end
     call lc.privileged_allow("")
+    # prihlasovaci obrazovka privilegovane protokoly nedava; LUXWM_PRIVILEGED nastavuji jen testy (harness)
+    if greeter and path == PRIVILEGED:
+        return
+    end
     count = 0
     if exists(path):
         for raw in readfile(path).split(chr(10)):
@@ -449,10 +464,79 @@ end
 
 function output_of(v):
     out = vget(v, lc.VIEW_OUTPUT)
-    if out == 0 and len(outputs) > 0:
-        out = outputs[0]
+    if out == 0:
+        out = primary_output()
     end
     return out
+end
+
+# Hlavni monitor: zvoleny v nastaveni monitoru (set_primary), kdyz je zapnuty; jinak zapnuty monitor
+# nejvic vlevo nahore. 0 = zadny zapnuty.
+function primary_output():
+    best = 0
+    for out in outputs:
+        if lc.output_get(out, lc.OUT_W) <= 0:
+            continue
+        end
+        if lc.output_name(out) == displays["primary"]:
+            return out
+        end
+        x = lc.output_get(out, lc.OUT_X)
+        y = lc.output_get(out, lc.OUT_Y)
+        if best == 0 or x < lc.output_get(best, lc.OUT_X) or (x == lc.output_get(best, lc.OUT_X) and y < lc.output_get(best, lc.OUT_Y)):
+            best = out
+        end
+    end
+    return best
+end
+
+# Okna, jejichz stred nelezi na zadnem zapnutem monitoru (odpojeny nebo vypnuty monitor), na hlavni monitor
+function rescue_windows():
+    target = primary_output()
+    if target == 0:
+        return
+    end
+    u = usable(target)
+    o = lc.view_next(0)
+    while o != 0:
+        f = frame(o)
+        if lc.output_at(f[0] + f[2] // 2, f[1] + f[3] // 2) == 0:
+            w = min(f[2], u[2])
+            h = min(f[3], u[3])
+            if w != f[2] or h != f[3]:
+                call lc.view_resize(o, w, h - vget(o, lc.VIEW_DECO_TOP))
+            end
+            call lc.view_move(o, u[0] + (u[2] - w) // 2, u[1] + (u[3] - h) // 2 + vget(o, lc.VIEW_DECO_TOP))
+            if o in full:
+                call fit_fullscreen(o)
+            elif o in maxed:
+                call fit_maximized(o)
+            elif o in tiled:
+                call fit_tiled(o)
+            end
+            call note("rescued " + String(o) + " to " + lc.output_name(target))
+        end
+        o = lc.view_next(o)
+    end
+end
+
+# Po pripojeni/odpojeni monitoru (a pri startu) jednou nastaveni monitoru pro tuto sadu (luxos-displays auto);
+# vic udalosti tesne po sobe (start, dokovaci stanice) spusti prikaz jen jednou
+function displays_changed():
+    if settings["displays_command"] == "":
+        return
+    end
+    if displays["timer"] != 0:
+        call glib.source_remove(displays["timer"])
+    end
+    displays["timer"] = glib.timeout_add(300, run_displays_command)
+end
+
+function run_displays_command():
+    displays["timer"] = 0
+    call note("displays: " + settings["displays_command"])
+    call lc.spawn(settings["displays_command"])
+    return False
 end
 
 function current_ws():
@@ -595,6 +679,31 @@ function cascade(v, start, w, h, u, frames):
 end
 
 # ---- zamereni --------------------------------------------------------------------------------
+
+# Aplikace v sandboxu (wp-security-context): identitu dava spoustec (luxos-sandbox), ne aplikace.
+# app_id okna si aplikace nastavi sama, proto "stejna aplikace" znamena i stejny sandbox.
+function sandbox_id(v):
+    if vget(v, lc.VIEW_SANDBOXED) != 1:
+        return ""
+    end
+    return "sandbox:" + lc.view_sandbox_app_id(v) + ":" + lc.view_sandbox_instance(v)
+end
+
+function same_app(a, b):
+    app = lc.view_app_id(a)
+    return app != "" and lc.view_app_id(b) == app and sandbox_id(a) == sandbox_id(b)
+end
+
+# Okno ze sandboxu ma vzdy zahlavi kompozitoru se znackou (nejde vypnout ani podvrhnout z aplikace)
+function sandbox_window(v):
+    if vget(v, lc.VIEW_SANDBOXED) != 1:
+        return
+    end
+    app = lc.view_sandbox_app_id(v)
+    call lc.view_set_decorated(v, 1)
+    call lc.view_set_badge(v, "Sandbox" + (" · " + app if app != "" else ""))
+    call note("sandbox " + String(v) + " " + app)
+end
 
 function on_current(v):
     return vget(v, lc.VIEW_MAPPED) == 1 and vget(v, lc.VIEW_WORKSPACE) == current_ws()
@@ -988,6 +1097,13 @@ end
 # ---- udalosti jadra ----------------------------------------------------------------------------
 
 function view_mapped(v):
+    if greeter:
+        call lc.view_set_workspace(v, current_ws())
+        call set_fullscreen(v, True)
+        # GTK okno pri fullscreen znovu namapuje: zamereni vzdy, i kdyz uz cela obrazovka je
+        call focus(v)
+        return
+    end
     parent = vget(v, lc.VIEW_PARENT)
     space = current_ws()
     if parent != 0:
@@ -1102,16 +1218,17 @@ function button(v, pressed, part):
 end
 
 # xdg-activation a Dock: okno jine aplikace se zameri jen s tokenem od zamerene aplikace nebo
-# od shellu (Dock, spoustec, luxwm), pak i s prepnutim plochy (xfwm4 activate_action=switch)
+# od shellu (Dock, spoustec, luxwm), pak i s prepnutim plochy (xfwm4 activate_action=switch).
+# Okno ze sandboxu tedy aktivuje jen sandbox, ktery prave ma zamereni.
 function activate(v, origin, source):
     current = focused()
     allowed = origin == lc.ORIGIN_SHELL or origin == lc.ORIGIN_TASKBAR
     if origin == lc.ORIGIN_VIEW and current != 0 and source != 0:
-        app = lc.view_app_id(current)
-        allowed = source == current or (app != "" and lc.view_app_id(source) == app)
+        allowed = source == current or same_app(source, current)
     elif origin == lc.ORIGIN_CLIENT:
         # bez tokenu jen okna aplikace, ktera ma zamereni (zadne kradeze)
-        allowed = current != 0 and lc.view_app_id(current) == lc.view_app_id(v) and on_current(v)
+        allowed = (current != 0 and on_current(v) and sandbox_id(current) == sandbox_id(v)
+                   and lc.view_app_id(current) == lc.view_app_id(v))
     end
     if not allowed:
         call note("activate refused " + String(v) + " origin " + String(origin))
@@ -1154,14 +1271,16 @@ function request(v, what, arg, origin):
     elif what == lc.REQ_ACTIVATE:
         call activate(v, arg, origin)
     elif what == lc.REQ_DECORATION:
-        call lc.view_set_decorated(v, arg)
+        call lc.view_set_decorated(v, 1 if vget(v, lc.VIEW_SANDBOXED) == 1 else arg)
     elif what == lc.REQ_CLOSE:
         call lc.view_close(v)
     end
 end
 
 function handle(event, id, a, b, c):
-    if event == lc.EV_VIEW_MAP:
+    if event == lc.EV_VIEW_NEW:
+        call sandbox_window(id)
+    elif event == lc.EV_VIEW_MAP:
         call view_mapped(id)
     elif event == lc.EV_VIEW_UNMAP:
         call view_gone(id)
@@ -1190,14 +1309,18 @@ function handle(event, id, a, b, c):
         call note("lock " + String(a) + (" (locker gone)" if b == 1 else ""))
     elif event == lc.EV_OUTPUT_USABLE:
         call usable_changed(id)
+        call rescue_windows()
         call broadcast("output", output_event())
     elif event == lc.EV_OUTPUT_ADD:
         outputs.append(id)
+        call displays_changed()
         call broadcast("output", output_event())
     elif event == lc.EV_OUTPUT_REMOVE:
         if id in outputs:
             call outputs.remove(id)
         end
+        call rescue_windows()
+        call displays_changed()
         call broadcast("output", output_event())
     elif event == lc.EV_LAYOUT:
         call note("layout " + String(a))
@@ -1250,13 +1373,14 @@ end
 
 function output_event():
     items = []
+    main = primary_output()
     for out in outputs:
         items.append({"name": lc.output_name(out), "x": lc.output_get(out, lc.OUT_X), "y": lc.output_get(out, lc.OUT_Y),
                       "width": lc.output_get(out, lc.OUT_W), "height": lc.output_get(out, lc.OUT_H),
                       "scale": lc.output_get(out, lc.OUT_SCALE_PCT), "refresh_mhz": lc.output_get(out, lc.OUT_REFRESH_MHZ),
-                      "usable": usable(out)})
+                      "usable": usable(out), "primary": out == main})
     end
-    return {"event": "output", "outputs": items}
+    return {"event": "output", "outputs": items, "primary": lc.output_name(main) if main != 0 else ""}
 end
 
 function theme_event():
@@ -1356,7 +1480,8 @@ function window_info(v):
     space = vget(v, lc.VIEW_WORKSPACE)
     return {"id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v),
             "workspace": ws.index(space) + 1 if space in ws else 0, "focused": vget(v, lc.VIEW_FOCUSED) == 1,
-            "minimized": vget(v, lc.VIEW_VISIBLE) == 0, "fullscreen": v in full, "maximized": v in maxed}
+            "minimized": vget(v, lc.VIEW_VISIBLE) == 0, "fullscreen": v in full, "maximized": v in maxed,
+            "sandbox": lc.view_sandbox_app_id(v) if vget(v, lc.VIEW_SANDBOXED) == 1 else ""}
 end
 
 function list_windows():
@@ -1472,6 +1597,37 @@ function ipc_command(client, request):
         end
         call activate(v, lc.ORIGIN_TASKBAR, 0)
         return {"ok": True}
+    elif cmd == "set_primary":
+        name = request.get("output", "")
+        if type(name) != "String":
+            return {"ok": False, "error": "bad request"}
+        end
+        displays["primary"] = name
+        call rescue_windows()
+        call broadcast("output", output_event())
+        return {"ok": True, "primary": output_event()["primary"]}
+    elif cmd == "test_output":
+        # testy: pripojeni/odpojeni monitoru, funguje jen na headless backendu
+        size = request.get("add", "")
+        name = request.get("remove", "")
+        if type(size) == "String" and size != "":
+            parts = size.split("x")
+            out = 0
+            safe:
+                out = lc.test_output_add(Int(parts[0]), Int(parts[1]))
+            end
+            if out == 0:
+                return {"ok": False, "error": "no headless backend"}
+            end
+            return {"ok": True, "output": lc.output_name(out)}
+        end
+        for out in outputs:
+            if lc.output_name(out) == name:
+                call lc.test_output_remove(out)
+                return {"ok": True}
+            end
+        end
+        return {"ok": False, "error": "no such output"}
     end
     return {"ok": False, "error": "unknown command"}
 end
@@ -1537,7 +1693,8 @@ function dump():
             + " h=" + String(vget(o, lc.VIEW_H)) + " top=" + String(vget(o, lc.VIEW_DECO_TOP))
             + " focused=" + String(vget(o, lc.VIEW_FOCUSED)) + " visible=" + String(vget(o, lc.VIEW_VISIBLE))
             + " fullscreen=" + String(vget(o, lc.VIEW_FULLSCREEN)) + " maximized=" + String(1 if o in maxed else 0)
-            + " layer=" + String(vget(o, lc.VIEW_LAYER)) + " x11=" + String(vget(o, lc.VIEW_X11)))
+            + " layer=" + String(vget(o, lc.VIEW_LAYER)) + " x11=" + String(vget(o, lc.VIEW_X11))
+            + " sandbox=" + (lc.view_sandbox_app_id(o) if vget(o, lc.VIEW_SANDBOXED) == 1 else "-"))
         o = lc.view_next(o)
     end
     call log("mru " + " ".join([String(v) for v in mru]))
@@ -1595,10 +1752,23 @@ function on_dump():
     return True
 end
 
+# Prihlasovaci obrazovka skoncila (greetd ji ukoncuje po start_session): kompozitor konci s jejim kodem
+greeter_status = 0
+
+function on_greeter_exit(pid, status):
+    global greeter_status
+    greeter_status = status
+    call log("greeter exited with status " + String(status))
+    call stop()
+    return 0
+end
+
 commands = []
 for i in range(1, len(args)):
     if args[i] == "-d":
         trace = True
+    elif args[i] == "--greeter":
+        greeter = True
     else:
         commands.append(args[i])
     end
@@ -1649,11 +1819,22 @@ call glib.unix_signal_add(2, on_term)
 call glib.unix_signal_add(1, on_reload)
 call glib.unix_signal_add(10, on_theme)
 call glib.unix_signal_add(12, on_dump)
-for startup in commands:
-    call lc.spawn(startup)
+if greeter:
+    if len(commands) != 1 or glib.spawn_watched(["/bin/sh", "-c", commands[0]], on_greeter_exit) <= 0:
+        call log("--greeter needs one command that can start")
+        call lc.destroy()
+        exit(1)
+    end
+else:
+    for startup in commands:
+        call lc.spawn(startup)
+    end
 end
 # prvni pruchod: klienti cekajici na socket a nastartovany backend
 call lc.dispatch(0)
 call glib.main()
 call lc.destroy()
 call log("stopped")
+if greeter and greeter_status != 0:
+    exit(1)
+end

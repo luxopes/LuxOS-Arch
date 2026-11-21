@@ -50,8 +50,23 @@ looks for modules next to the importing file.
   If the locker dies, the screen stays covered until a new locker unlocks it.
 - **X11 apps** run through XWayland. It starts with the first X11 client and stops 10 s after the
   last. X11 windows get the same placement, focus and title bars. `xwayland = no` turns it off.
+- **Sandboxed apps** (clients of a wp-security-context socket, `luxos-sandbox run --gui`) always get
+  the server-side title bar with a dim "Sandbox · app" label at the right end. The app comes from the
+  security context (set by the launcher), so the app can neither change nor drop it (a request for
+  client-side decorations is ignored). Their activation requests pass only while the same sandbox has
+  the focus: "same app" for activation means the same app_id and the same sandbox instance.
 - **Title bars** take their colours from `luxos_tokens`: window, fg/dim, traffic lights, inactive
   light, border, radius 16, Inter Semi-Bold 10. Light or dark follows `~/.config/luxos/appearance`.
+
+## Login screen mode
+
+`luxwm --greeter COMMAND` runs the greetd login screen (`packages/luxos-greetd`, `docs/developers/wayland-session.md`):
+- The client that COMMAND starts is fullscreen and focused.
+- There are no shortcuts, no XWayland, no privileged protocols and no user configuration.
+- luxwm exits when COMMAND exits, with status 1 if it failed.
+- `LUXWM_PRIVILEGED` is still honoured, only so that the wl-test harness can use its tools.
+
+In every mode, Ctrl+Alt+F1..F12 switch the console (libluxcomp, libseat session).
 
 ## Configuration
 
@@ -63,7 +78,13 @@ value turns a default shortcut off. Unknown actions are skipped, so the tabwin k
 `Escape`…) are never grabbed globally.
 
 Settings: `workspaces` (1–16), `slide_ms` (0 = no animation), `wrap_workspaces` (yes/no),
-`xwayland` (yes/no).
+`xwayland` (yes/no), `displays_command` (run with `sh -c` once, 300 ms after outputs are plugged in or
+out and at startup; default `luxos-displays auto`, which applies the saved display settings for the
+connected set of monitors; empty = nothing).
+
+Displays: windows whose centre is on no enabled output (unplugged or turned off) move to the main
+display. The main display is chosen in the display settings (`set_primary` over IPC); without a choice
+it is the enabled output furthest left and up.
 
 `/usr/share/luxwm/privileged.conf` lists absolute paths of programs allowed to use the screen
 capture, clipboard (data-control), foreign-toplevel management, virtual input, output management
@@ -120,6 +141,10 @@ env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY DBUS_SYSTEM_BUS_ADDRESS
   systemd-run --user --scope -p TasksMax=300 -- timeout 900 python3 -m unittest -v test_luxwm test_luxwm_protocols
 ```
 
+`packages/luxos-desktop/tests/test_luxos_displays_wl.py` covers display settings: modes, fractional
+scale, rotation, arrangement, mirroring with hidden layers, the quick switcher, hotplug through
+`test_output`, the revert timer and the allowlist.
+
 `test_luxwm_ipc.py` covers IPC, layouts, the bar badge, shortcut import and settings, and the theme.
 
 `test_luxwm_protocols.py` covers the following:
@@ -145,6 +170,5 @@ env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY DBUS_SYSTEM_BUS_ADDRESS
 
 ## Later stages (hooks)
 
-- Greeter mode (`luxwm --greeter`, WP-9).
 - Multi-monitor slide per output, snapping and resize from the keyboard, xdg_popup keyboard grab
   (GTK menus of layer-shell clients cannot be driven from the keyboard yet), `X11Model`.

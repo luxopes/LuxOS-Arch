@@ -5381,3 +5381,24 @@ Use System Layouts	Systemlayouts verwenden
 Choose a window to capture	Fenster zum Aufnehmen auswählen
 No windows	Keine Fenster
 Screen recording is not available on Wayland yet.	Die Bildschirmaufnahme ist unter Wayland noch nicht verfügbar.
+Clear All	Alle löschen
+Mark All as Read	Alle als gelesen markieren
+No Notifications	Keine Mitteilungen
+Open Calendar…	Kalender öffnen…
+Networks	Netzwerke
+No networks found	Keine Netzwerke gefunden
+Wi-Fi is off	WLAN ist aus
+Wired	Kabelgebunden
+Sound Settings…	Toneinstellungen…
+Output	Ausgang
+Input	Eingang
+Muted	Stumm
+Wrong password	Falsches Passwort
+# Monitory na Waylandu (luxos-displays-settings)
+Scale	Skalierung
+Makes text, windows and the menu bar larger on this display. 125-175 % suits sharp laptop screens.	Vergrößert Text, Fenster und die Menüleiste auf diesem Bildschirm. 125-175 % passt zu scharfen Laptop-Bildschirmen.
+No displays found. Display settings need a Wayland session with LuxOS.	Keine Bildschirme gefunden. Die Bildschirmeinstellungen brauchen eine Wayland-Sitzung mit LuxOS.
+The desktop could not start. %s is selected.	Der Desktop konnte nicht starten. %s ist ausgewählt.
+Authentication required	Authentifizierung erforderlich
+Authenticate	Authentifizieren
+Authentication is not available.	Authentifizierung ist nicht verfügbar.
