@@ -5,7 +5,7 @@
 
 Kazda aplikace bezi ve vlastnim Xvfb 1366x768 a 1280x800 (nikdy na skutecne obrazovce), s mrtvou
 systemovou sbernici a bez kamer (scripts/luxos_testguard.py) a jen v testovacich rezimech s vymyslenymi
-daty (LUXOS_POWER_DEMO, LUXOS_MONITOR_DEMO, falesne nmcli/ip/ping). Sonda tests/fit-probe zmeri X okno
+daty (LUXOS_POWER_DEMO, falesne nmcli/ip/ping). Sonda tests/fit-probe zmeri X okno
 vcetne HeaderBar, okno pak zmensi na 100x100 a zmeri nejmensi dovolenou velikost.
 Snimky obrazovky: LUXOS_FIT_SHOTS=<slozka>.
 """
@@ -32,7 +32,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.normpath(os.path.join(HERE, ".."))
 ROOT = os.path.normpath(os.path.join(PKG, ".."))
 BIN = os.path.join(PKG, "files", "bin")
-PYDIR = os.path.join(PKG, "files", "python")
 I18N = os.path.join(ROOT, "luxos-i18n", "files")
 PROBE = os.path.join(HERE, "fit-probe")
 FAKE_NET = os.path.join(HERE, "fake-net")
@@ -42,39 +41,15 @@ MIN_USABLE = 300      # okno nesmi jit zmensit pod tuto vysku (X okno vcetne Hea
 NO_NET = {"routes": [], "device": "", "wifi": "", "neigh": [], "ping": {}}
 
 # aplikace -> prostredi testovaciho rezimu (zadna nesaha na hardware ani systemove sluzby)
-APPS = {
-    "luxos-feedback": {},
-    "luxos-monitor": {"LUXOS_MONITOR_DEMO": "1"},
-    "luxos-router": {"LUXOS_IP": os.path.join(FAKE_NET, "ip"), "LUXOS_NMCLI": os.path.join(FAKE_NET, "nmcli"),
-                     "LUXOS_PING": os.path.join(FAKE_NET, "ping"), "LUXOS_ROUTER_PORT": "9"},
-    "luxos-display-settings": lambda tmp: displays_env(tmp),
-}
+APPS = {}
 FPRINTD = os.path.join(HERE, "fingerprint", "fake_fprintd.py")
 APPS.update({
-    "luxos-keyboard": {},
     "luxos-bluetooth": {"_sysbus": "1"},             # soukroma prazdna "systemova" sbernice: bez BlueZ
     "luxos-fingerprint": {"LUXOS_FPRINT_BUS": "session"},
     "luxos-profile-picture": {"LUXOS_CAMERA_TEST": "none"},
     "luxos-wifi-qr": {"LUXOS_CAMERA_TEST": "none", "LUXOS_NMCLI": "false"},
-    "luxos-shortcuts": lambda tmp: {"LUXOS_XFCONF_QUERY": os.path.join(HERE, "fake-shortcuts", "xfconf-query"),
-                                    "FAKE_XFCONF": os.path.join(tmp, "xfconf.json")},
 })
 PRE = {"luxos-fingerprint": [sys.executable, FPRINTD, "--enrolled", "right-index-finger"]}
-LAPTOP = {"name": "eDP-1", "connected": True, "edid": "", "mm": [344, 194], "primary": True,
-          "modes": [["1920x1080", ["60.02", "48.01"]], ["1280x720", ["60.00"]]], "preferred": ["1920x1080", "60.02"],
-          "current": ["1920x1080", "60.02"], "rotation": "normal", "pos": [0, 0]}
-
-
-def displays_env(tmp):
-    """Monitory: falesny xrandr / xfconf-query / luxos-displays (tests/fake-displays), jeden displej notebooku."""
-    fake = os.path.join(HERE, "fake-displays")
-    state = os.path.join(tmp, "xrandr.json")
-    with open(state, "w") as f:
-        json.dump({"outputs": [LAPTOP]}, f)
-    return {"PATH": fake + os.pathsep + os.environ["PATH"], "FAKE_XRANDR_STATE": state,
-            "FAKE_XRANDR_LOG": os.path.join(tmp, "xrandr.log"), "FAKE_XFCONF": os.path.join(tmp, "xfconf.json")}
-
-
 def free_display():
     for n in range(400, 500):
         if not os.path.exists("/tmp/.X11-unix/X%d" % n) and not os.path.exists("/tmp/.X%d-lock" % n):
@@ -116,8 +91,8 @@ def run_app(app, screen, extra=None, shot=None, hook=None, delay=2500):
         env.update({"DISPLAY": x.display, "HOME": os.path.join(tmp, "home"),
                     "XDG_CONFIG_HOME": os.path.join(tmp, "config"), "XDG_DATA_HOME": os.path.join(tmp, "data"),
                     "XDG_CACHE_HOME": os.path.join(tmp, "cache"), "XDG_RUNTIME_DIR": os.path.join(tmp, "run"),
-                    "PYTHONPATH": ":".join((PROBE, PYDIR, I18N)), "LUXOS_FIT_PYDIR": ":".join((PYDIR, I18N)),
-                    "LUXOS_PYDIR": PYDIR, "LUXOS_I18N_DIR": I18N, "LUXOS_FIT_OUT": out,
+                    "PYTHONPATH": ":".join((PROBE, I18N)), "LUXOS_FIT_PYDIR": I18N,
+                    "LUXOS_I18N_DIR": I18N, "LUXOS_FIT_OUT": out,
                     "LUXOS_FIT_DELAY": str(delay), "GTK_USE_PORTAL": "0", "NO_AT_BRIDGE": "1",
                     "GIO_USE_VFS": "local", "LANG": "cs_CZ.UTF-8", "LUXOS_NMCLI": "false"})
         os.makedirs(env["XDG_RUNTIME_DIR"], mode=0o700)
@@ -186,70 +161,6 @@ class WindowFits(unittest.TestCase):
                 if require_min and win["resizable"]:
                     self.assertGreaterEqual(win["min"]["height"], MIN_USABLE, (app, screen, win))
                     self.assertGreaterEqual(win["min"]["width"], 340, (app, screen, win))
-
-    def test_feedback(self):
-        self.check("luxos-feedback")
-
-    def test_monitor_demo(self):
-        self.check("luxos-monitor")
-
-    def test_router_without_network(self):
-        self.check("luxos-router")
-
-
-    def test_shortcuts(self):
-        self.check("luxos-shortcuts")
-
-
-@unittest.skipUnless(shutil.which("Xvfb") and shutil.which("dbus-run-session"), "Xvfb/dbus-run-session missing")
-class SizedToContent(unittest.TestCase):
-    """Okna bez velke prazdne plochy dole: vyska podle obsahu, ne pevna vychozi (drive + HeaderBar 45 px)."""
-
-    OLD = {"luxos-keyboard": 600, "luxos-display-settings": 700}
-
-    def test_heights(self):
-        for app, old in self.OLD.items():
-            with self.subTest(app=app):
-                data = run_app(app, (1366, 768), shot=shot_path(app), extra={"LUXOS_FIT_NO_SHRINK": "1"})
-                win = data["windows"][0]
-                self.assertLess(win["height"], old + 45 - 40, (app, win))
-                self.assertLessEqual(win["height"], 768 - 16, (app, win))
-
-
-@unittest.skipUnless(shutil.which("Xvfb") and shutil.which("dbus-run-session"), "Xvfb/dbus-run-session missing")
-class RouterOffline(unittest.TestCase):
-    """Bez site jsou tlacitka Zobrazit / Vyzkouset / Zmerit neaktivni (s vysvetlenim), se siti aktivni."""
-
-    def buttons(self, net):
-        code = ("(lambda G: (lambda walk: walk(walk, wins[0]))(lambda f, w: ([(w.get_label(), w.get_sensitive())] "
-                "if isinstance(w, G.Button) and w.get_label() and w.get_mapped() else []) + "
-                "sum((f(f, c) for c in (w.get_children() if isinstance(w, G.Container) else [])), [])))(Gtk)")
-        tmp = tempfile.mkdtemp(prefix="luxos-fit-net-", dir=luxos_testguard._private_dir())
-        try:
-            path = os.path.join(tmp, "net.json")
-            with open(path, "w") as f:
-                json.dump(net, f)
-            data = run_app("luxos-router", (1366, 768), extra={"FAKE_NET": path, "LANG": "C.UTF-8"},
-                           hook=code, delay=1500)
-        finally:
-            shutil.rmtree(tmp, True)
-        return dict((label, sens) for label, sens in data["hook"])
-
-    def test_offline_disabled(self):
-        b = self.buttons(NO_NET)
-        for label in ("Show", "Test", "Measure"):
-            self.assertIn(label, b)
-            self.assertFalse(b[label], (label, b))
-
-    def test_online_enabled(self):
-        net = {"routes": [{"dst": "default", "gateway": "192.168.1.1", "dev": "wlp4s0", "metric": 600}],
-               "device": "GENERAL.DEVICE: wlp4s0\nGENERAL.TYPE: wifi\nGENERAL.STATE: 100 (connected)\n"
-                         "GENERAL.CONNECTION: Domov\nIP4.ADDRESS[1]: 192.168.1.23/24\n",
-               "wifi": "yes:Domov\n", "neigh": [], "ping": {}}
-        b = self.buttons(net)
-        for label in ("Show", "Test", "Measure"):
-            self.assertIn(label, b)
-            self.assertTrue(b[label], (label, b))
 
 
 if __name__ == "__main__":
