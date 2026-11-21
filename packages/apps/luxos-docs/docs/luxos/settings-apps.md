@@ -34,7 +34,7 @@ Run `luxos-settings`, or use Control Center › Desktop & Dock…. It replaces t
 settings. Sections:
 
 - **Appearance**: Light / Dark / Auto. Auto is light from sunrise to sunset, based on the time
-  zone (`luxos-appearance`, see [desktop.md](desktop.md#light-dark-and-auto-appearance)).
+  zone (`luxos-appearance`, see [appearance.md](appearance.md#light-dark-and-auto-appearance)).
 - **Boot Screen**: Blue, Purple, Orange, Green or White. It runs `luxos-splash set` through pkexec
   and rebuilds the initramfs, and it takes effect at the next boot.
 - **Wallpaper**: thumbnails from `/usr/share/backgrounds/luxos` and `~/Pictures/Wallpapers`, plus
@@ -183,8 +183,9 @@ Control Center) and calls AccountsService `SetIconFile` on your user over D-Bus.
 copies it to `/var/lib/AccountsService/icons/<user>`, where the login screen (`luxos-greeter`) and the
 user button of the LuxOS menu (Whisker Menu) read it. Changing your own picture needs no password
 (polkit `org.freedesktop.accounts.change-own-user-data` for the active local session). If
-AccountsService fails, the picture is still saved in `~/.face` and the window says so. The Python
-helper is `/usr/lib/luxos/python/luxos_avatar.py`.
+AccountsService fails, the picture is still saved in `~/.face` and the window says so. The app is
+native (LSL, module `luxos_avatar.lsl`); LuxAI Account uses the same logic from
+`/usr/lib/luxos/python/luxos_avatar.py`.
 
 ## Screen Saver & Lock
 

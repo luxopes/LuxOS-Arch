@@ -23,8 +23,6 @@ export HOME=$tmp XDG_CONFIG_HOME=$tmp/config XDG_CACHE_HOME=$tmp/cache XDG_DATA_
 mkdir -p "$tmp/run"; chmod 700 "$tmp/run"
 export XDG_RUNTIME_DIR=$tmp/run GTK_USE_PORTAL=0 GIO_USE_VFS=local NO_AT_BRIDGE=1 GNOME_KEYRING_CONTROL= SSH_AUTH_SOCK=
 export PYTHONPATH=$PWD/scripts/titlebar-check:$PWD/packages/luxos-guard/files:$PWD/packages/luxos-i18n/files:$PWD/packages/luxos-desktop/files/python:$PWD/packages/luxos-weather/files:$PWD/packages/luxos-maps/files:$PWD/packages/luxos-account/files
-# Co je noveho: novinky ze zdroju, verze "nejnovejsi"
-export LUXOS_WHATS_NEW_DIR=$PWD/packages/luxos-branding/files/whats-new LUXOS_VERSION_FILE=$PWD/packages/luxos-branding/files/version
 export LUXOS_I18N_DIR=$PWD/packages/luxos-i18n/files
 # Pocasi a QR kod Wi-Fi bez skutecne site: nedostupne sluzby (port 9) a nmcli, ktery nic nevi
 export LUXOS_WEATHER_API=http://127.0.0.1:9/v1/forecast LUXOS_WEATHER_GEO=http://127.0.0.1:9/v1/search \
@@ -36,7 +34,7 @@ priv=${LUXOS_PRIVATE_DIR:-/nonexistent}
 export LUXOS_DOMAIN_CLI=$priv/packages/luxos-domain/tests/fake-gui/lux-domain FAKE_DOMAIN_DIR=$tmp
 apps=(
     packages/luxos-account/files/luxos-account
-    packages/luxos-desktop/files/bin/luxos-{bluetooth,calculator,camera,display-settings,feedback,fingerprint,keyboard,lock-settings,monitor,power,profile-picture,router,settings,shortcuts,tour,whats-new,wifi-qr}
+    packages/luxos-desktop/files/bin/luxos-{calculator,camera,display-settings,feedback,keyboard,monitor,router,shortcuts}
     packages/luxos-weather/files/luxos-weather
     packages/luxos-maps/files/luxos-maps
     packages/luxos-companion/files/luxos-companion
@@ -58,6 +56,9 @@ for a in "${apps[@]}"; do
     printf '%-60s %s\n' "$a" "${out#LUXOS-TITLEBAR }"
     [[ $out == *FAIL* ]] && fail=1
 done
+# Aplikace prepsane z Pythonu do LSL (luxos-bluetooth, luxos-fingerprint, luxos-profile-picture, luxos-wifi-qr):
+# horni listu se zaviracim tlacitkem overuji jejich testy (packages/luxos-desktop/tests, "close_button"
+# z luxos_testctl)
 # Firemni sit (luxos-domain-settings) je od 1.0.0-3 nativni program v LSL: horni listu se zaviracim
 # tlacitkem overuje jeho vlastni test GUI v soukromem repozitari (zastupny lux-domain, stejna Xvfb)
 dt=$priv/packages/luxos-domain/tests/gui-settings.py
