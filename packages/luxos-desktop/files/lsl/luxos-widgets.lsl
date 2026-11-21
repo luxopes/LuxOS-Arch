@@ -1735,7 +1735,7 @@ end
 function create_window(name):
     win = gtk.window_new(i18n.T("Widget"))
     call gtk.widget_add_class(win, "lw")
-    call gtk.window_set_decorated(win, False)
+    call gtk.window_set_undecorated(win)
     call gtk.window_set_resizable(win, False)
     call gtk.window_set_skip_taskbar_hint(win, True)
     call gtk.window_set_skip_pager_hint(win, True)
@@ -1992,6 +1992,7 @@ end
 
 function start():
     call gtk.init()
+    call material.grayscale_text()
     call read_conf()
     if not conf["enabled"]:
         return 0

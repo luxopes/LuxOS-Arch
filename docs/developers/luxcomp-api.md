@@ -4,10 +4,10 @@
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
 knihovnou: `luxwm` v LSL. Hlavička je `packages/luxcomp/include/luxcomp.h` (verze API
-`LUXCOMP_API_VERSION` = 8: 3 přidala stíny, kurzor a znaky semaforu, 4 IPC a rozložení klávesnice,
+`LUXCOMP_API_VERSION` = 9: 3 přidala stíny, kurzor a znaky semaforu, 4 IPC a rozložení klávesnice,
 5 sandbox oken a štítek záhlaví, 6 monitory (testovací výstupy, zrcadlení, hlavní monitor), stín
 a zaoblení oken s vlastním záhlavím a `org_kde_kwin_server_decoration`, 7 událost `VIEW_SIZE`
-a `luxcomp_view_set_names()`, 8 material (rozmazané pozadí ploch layer-shell)), balík `packages/luxcomp`.
+a `luxcomp_view_set_names()`, 8 material (rozmazané pozadí ploch layer-shell), 9 myš a touchpad přes libinput), balík `packages/luxcomp`.
 
 ```
 klienti Wayland ──► libluxcomp (C: wlroots, scéna, vstup, renderer, dekorace, animace)
@@ -175,6 +175,19 @@ jiné okno), rozhoduje politika. Viz `luxos-fullscreen-layer.patch` u xfwm4.
   aktivní rozložení je jedno pro všechny klávesnice. Přepnutí volbou XKB `grp:` na fyzické klávesnici
   pošle `LAYOUT` (`a` = index); po `set_layout`/`set_keymap` událost nepřijde.
 - `luxcomp_set_repeat(rate, delay)`.
+- Myš a touchpad (zařízení libinput; virtuální ukazatele a headless backend žádná nemají):
+  - `luxcomp_input_set(kind, prop, value)`: `kind` je `LUXCOMP_INPUT_MOUSE` nebo `LUXCOMP_INPUT_TOUCHPAD`
+    (zařízení, které umí klepnout). Hodnota platí pro všechna připojená zařízení toho druhu i pro
+    později připojená. `LUXCOMP_INPUT_DEFAULT` vrátí výchozí hodnotu zařízení. Zařízení bez volby ji
+    tiše přeskočí, odmítnutou hodnotu jádro zapíše do logu.
+  - Vlastnosti `LUXCOMP_INPUT_*`: `SPEED` (-100..100, libinput -1..1), `ACCEL_PROFILE` (0 adaptive,
+    1 flat), `NATURAL_SCROLL`, `LEFT_HANDED`, `MIDDLE_EMULATION`, `TAP`, `TAP_DRAG`,
+    `DISABLE_WHILE_TYPING` (0/1), `CLICK_METHOD` (0 žádná, 1 oblasti tlačítek, 2 clickfinger),
+    `SCROLL_METHOD` (0 žádná, 1 dvěma prsty, 2 okrajem, 3 s tlačítkem).
+  - Zpětné čtení po zařízeních (co má libinput opravdu nastavené, pro IPC a testy):
+    `luxcomp_input_next(id)` (0 začne i skončí seznam), `luxcomp_input_name(id)`,
+    `luxcomp_input_get(id, prop)`; `prop` `LUXCOMP_INPUT_KIND` vrátí druh, volba, kterou zařízení
+    nemá, vrátí `LUXCOMP_INPUT_NONE`.
 - `luxcomp_bind_key(mods, key)`:
   - `mods` je `LUXCOMP_MOD_*` (Shift 1, Ctrl 4, Alt 8, Super 64).
   - `key` je název keysym xkb (`"Tab"`, `"Left"`, `"F4"`). Hledá se v aktuálním i prvním
@@ -223,13 +236,29 @@ Pod povrch jde v jeho stromu scény:
 - **rozmazaný výřez** všeho, co je ve scéně pod plochou (tapeta, okna, nižší vrstvy), v každém
   obdélníku vstupní oblasti povrchu (`wl_surface.set_input_region`, výchozí je celý povrch) se
   zaoblenými rohy daného poloměru, saturace 1,6. Sklo je tam, kam jde kliknout: Dock si vstupní oblast
-  nastaví na panel (ne na místo pro zvětšené ikony a popisky), oznámení na bubliny. Obdélníky tenčí než
-  8 px (horká hrana skrytého Docku) material nemají, nejvýš 8 obdélníků;
+  nastaví na panel (ne na místo pro popisky), oznámení na bubliny. Obdélník, který přímo leží na širším
+  obdélníku pod sebou (zvětšené ikony Docku nad panelem), je výstupek: jde na něj kliknout, ale skla nemá,
+  takže panel se s ikonou nezvedá. Obdélníky tenčí než 8 px (horká hrana skrytého Docku) material nemají,
+  nejvýš 8 obdélníků;
 - **stín** materiálu (úroveň výšky: barva s alfou, dosah, posun dolů), kreslený vně plochy.
 
 Klient kreslí jen tónování materiálu (průhlednou barvu) a obsah. Popupy xdg takové plochy (nabídky
 GTK) dostanou material `menu` v obdélníku geometrie okna (stín GTK kolem nabídky je mimo). Material
 `popups` (`luxos-widgets@popups`) dá material jen popupům, plocha sama žádný nemá (nabídka plochy).
+
+**Material okna** (`luxcomp_view_set_material(okno, název, x, y, w, h)`, luxwm IPC `set_window_material`):
+rozmazané pozadí pod obdélníkem obsahu okna xdg nebo X11 (průsvitný panel Nastavení). Souřadnice jsou
+v geometrii okna (bez okrajů klienta pro stín CSD), obdélník se ořízne na okno. Uzel je ve stromu těla
+okna úplně dole (pod povrchem klienta i pod kopiemi zaoblených rohů), takže jde s oknem při přesunu,
+změně velikosti, přejezdu plochy i minimalizaci. Výřez končí pod oknem: vlastní stín okna ani okna nad
+ním do něj nepatří a překreslování okna samotného nic nepřepočítává. Material okna nemá vlastní stín.
+Rohy obdélníku, které leží v zaoblených rozích okna, dostanou poloměr rohu okna (dolní, když je zaobluje
+kompozitor; horní u okna s vlastním záhlavím), ostatní jsou ostré; maximalizované okno ostré všechny.
+Barva `fallback`, tiery a hlídání času snímku jsou stejné jako u ploch. Uzel vzniká až s dekorací okna
+(při namapování), požadavek před tím se jen uloží. `""` nebo `w`/`h` ≤ 0 material zruší.
+
+Část okna mimo výstup (přejezd plochy, okno na kraji obrazovky) výřez nemá; pod pixman je tam barva
+materiálu, pod gles2 protažený okraj výřezu.
 
 Výřez se počítá znovu jen tehdy, když se změnilo, co pod plochou je. Podpis tvoří uzly scény pod
 výřezem: poloha, velikost, buffer, průhlednost a pořadové číslo commitu povrchu. Při klidu se
@@ -238,11 +267,26 @@ nepočítá nic, ani když plocha sama překresluje obsah (hodiny).
 | Tier (`luxcomp_blur_tier()`) | Kdy | Jak |
 |---|---|---|
 | 2 | gles2 | výřez v plném rozlišení průchodem rendereru, dual Kawase shadery GLES2 (4 průchody dolů, 4 nahoru, efektivní poloměr 32 px), v posledním saturace a zaoblení |
-| 1 | pixman | výřez ve čtvrtinovém rozlišení, 3× box blur v C (kanály v 16bitových pruzích), zvětšení rendererem, zaoblení rohů |
-| 0 | `luxcomp_blur_set(…, 0)`, chyba shaderu nebo pomalé snímky | neprůhledná barva `fallback` materiálu se zaoblenými rohy |
+| 1 | pixman | výřez ve čtvrtinovém rozlišení, 3× box blur v C (kanály v 16bitových pruzích), saturace; plochu bez zaoblení (lišta, ztmavení Launchpadu) zvětšuje scéna při skládání snímku, jinak renderer a zaoblení rohů |
+| 0 | `luxcomp_blur_set(…, 0)` nebo chyba GLES2 | neprůhledná barva `fallback` materiálu se zaoblenými rohy |
 
-Pod pixman se hlídá čas snímku: když tři snímky s přepočtem po sobě trvají přes 8 ms, kompozitor
-přejde na tier 0 (do dalšího `luxcomp_blur_set`). Naměřeno headless 1920×1080 pixman, plocha
+Pod pixman drží kompozitor pro každý výstup rozmazanou tapetu: vrstvu pozadí (tapeta, ikony plochy) ve
+čtvrtinovém rozlišení, přepočítanou jen při její změně (nová tapeta, velikost výstupu). Plocha, pod kterou
+(i s okrajem o poloměr rozmazání) není nic než tapeta, je jen výřez z ní – lišta, Dock nad prázdnou plochou,
+Launchpad bez oken pod sebou nestojí nic. Okno pod plochou znamená skutečný výřez scény.
+
+Plocha přes celý výstup (ztmavení Launchpadu a Hledání) rozmazává jen vrstvu pozadí, na GPU i pod pixman:
+jako v macOS a v 1.0 je pod ní jen tapeta, ne okna, a pod pixman je to výřez rozmazané tapety (přepočet
+celého výstupu by stál celý snímek).
+
+Přepočet každé plochy se měří zvlášť. Když trvá tři snímky po sobě (každý do 0,5 s od předchozího, tedy
+pod plochou se něco hýbe) přes 8 ms, plocha **dočasně** přejde na výřez rozmazané tapety: sklo zůstane
+sklem, jen okna pod ním nejsou vidět. Za 2 s zkusí rozmazání znovu; při dalším neúspěchu čeká dvakrát déle
+(nejvýš 32 s), po 30 s bez neúspěchu zase od 2 s. Jednotlivý pomalý přepočet (otevření Launchpadu, nová
+tapeta, přepnutí režimu) nevadí. Dřív kompozitor po třech pomalých snímcích přešel natrvalo na tier 0 pro
+všechny plochy: na pomalém počítači (QEMU std VGA) pak byly lišta a Dock po přepnutí režimu bílé a ztmavení
+Launchpadu šedé. Přepnutí světlý/tmavý nic nepřepočítává (rozmazaný obraz na režimu nezávisí), jen klienti
+překreslí tónování. Naměřeno headless 1920×1080 pixman, plocha
 400×500 nad oknem 1600×900, které se každých 8 ms posune o 12 px: snímek průměrně 3,6 ms, nejvýš
 5,4 ms; přepočet výřezu 1,5 ms (nejvýš 2,1 ms).
 
@@ -255,9 +299,9 @@ nimi se hýbe každých 8 ms (všechny čtyři výřezy se přepočítávají v 
 |---|---|---|---|
 | AMD (gles2) | 3,8 ms, přepočet 2,6 ms | 3,6 ms, přepočet 2,3 ms | 21 % (5 %) |
 | NVIDIA (gles2) | 5,6 ms, přepočet 4,1 ms | 4,8 ms, přepočet 3,5 ms | 25 % (10–13 %) |
-| pixman (bez přechodu na tier 0) | 27,7 ms, přepočet 18,9 ms | – | 63 % |
+| pixman (bez náhradního výřezu) | 27,7 ms, přepočet 18,9 ms | – | 63 % |
 
-Pixman tu po třech snímcích přejde na tier 0, jak má. V klidu nula probuzení a 0 % CPU na všech třech;
+Pixman tu po třech snímcích přejde u pomalých ploch na výřez rozmazané tapety, jak má. V klidu nula probuzení a 0 % CPU na všech třech;
 2000 otevření a zavření plochy s materiálem bez růstu PSS, deskriptorů ani paměti GPU (fdinfo amdgpu).
 
 Proč to tak je:
@@ -276,8 +320,12 @@ Proč to tak je:
   `bar`, `dock`, `menu`, `popup`, `toast`, `sheet`, `dim`; luxwm ji přepíše z `luxos_tokens.lsl`
   (`MATERIAL`, `ELEVATION`) při startu a změně režimu.
 - `luxcomp_blur_set(poloměr, saturace_%, režim)`: režim 0 = jen neprůhledná barva, 1 = automaticky.
-- `LUXCOMP_STATS=1` vypíše každých 120 snímků s materiálem nejdelší a průměrný snímek a přepočet;
-  `LUXCOMP_BLUR_SLOW_MS` mění rozpočet 8 ms (testy přechodu na tier 0).
+- `luxcomp_view_set_material(okno, název, x, y, w, h)`: material pod obdélníkem okna (viz výše), přidáno
+  bez změny verze API (9).
+- `LUXCOMP_STATS=1` vypíše každých 120 snímků s materiálem nejdelší a průměrný snímek a přepočet a počet
+  přechodů na náhradní výřez; `LUXCOMP_BLUR_SLOW_MS` mění rozpočet 8 ms jedné plochy (testy, 0 = pomalý počítač).
+- Písmo na skle: klienti shellu volají `material.grayscale_text()` (luxos_material.lsl) – podpixelové vyhlazování
+  v průsvitném povrchu by kompozitor nad rozmazaným pozadím složil jako zelené a fialové lemy.
 
 `luxcomp_set_cursor(téma, velikost)` nastaví ukazatel kompozitoru (plocha, zahlaví) a exportuje
 `XCURSOR_THEME`/`XCURSOR_SIZE` pro později spuštěné klienty. Velikost je v logických px, obrázek
@@ -437,10 +485,14 @@ zjišťuje, že kompozitor běží, a nastavuje `--size`. Po změně velikosti p
   celoobrazovkové okno nad listou, přejezd ploch a obrácení, PSS;
 - **vnořený backend x11 v soukromém Xvfb** (`nested.sh`, `input.sh`): klik, přesun za zahlaví,
   zavření semaforem, Alt+Tab, Ctrl+šipky a psaní do zaměřeného okna přes xdotool;
+- **material okna**: `packages/luxwm/tests/test_luxwm_window_material.py` (pixman a gles2 s render node,
+  `material-probe.c`: pruhledný panel nad pruhy 4 px, cizí PID, sandbox, oříznutí, přesun, plocha, odpojení,
+  skutečný `luxos-settings`). Pixman 1280×800, tažení okna 360×260 s panelem 120×260 (přepočet každý snímek):
+  snímek průměrně 1,3 ms, nejvýš 3–7 ms; přepočet výřezu 0,5 ms (nejvýš 1,8 ms).
 - **material** (`blur.sh`, `blur_check.py`): plocha `test-popup@popup:16` nad oknem s pruhy 4 px;
   pod plochou s materiálem pruhy zmizí (směrodatná odchylka jasu v řádku < 3), bez materiálu zůstanou
   (> 20), tier 0 je jednolitý; čas snímku při pohybu okna v `demo.log`, druhý běh s
-  `LUXCOMP_BLUR_SLOW_MS=0` ověří automatický přechod na tier 0.
+  `LUXCOMP_BLUR_SLOW_MS=0` ověří dočasný přechod na výřez rozmazané tapety.
 
 Protokoly shellu se testují přes luxwm:
 - `packages/luxwm/tests/test_luxwm_protocols.py`: Dock, xdg-activation, zámek, allowlist a XWayland;
@@ -461,7 +513,7 @@ bude luxwm v LSL. Testy jsou dočasně tady, dokud nebude hotový harness WP-1 (
   Samostatný posun pro každý monitor zatím chybí.
 - Navázání rychlosti při přerušeném přejezdu. Navazuje se poloha, rychlost zatím ne.
 - `org.freedesktop.a11y.KeyboardMonitor` a režim greeteru.
-- Material pro okna (průsvitný terminál) a pro vnořené popupy (podnabídky); material jen u ploch
-  layer-shell a jejich prvních popupů.
+- Material pro vnořené popupy (podnabídky); material jen u ploch layer-shell, jejich prvních popupů
+  a obdélníku okna, o který okno požádá přes luxwm (`set_window_material`, zatím jen vlastní okna shellu).
 - Hlídání sériových čísel u `REQ_MOVE`/`REQ_RESIZE`. Teď stačí, že politika tah spustí jen pro
   okno pod kurzorem.

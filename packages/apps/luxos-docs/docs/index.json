@@ -551,7 +551,7 @@
         {
           "path": "luxos/scrolling.md",
           "title": "Scrolling, Mouse and Touchpad",
-          "summary": "Touchpad inertia (kinetic scrolling) and smooth mouse-wheel scrolling in GTK 3 apps, Terminal, Firefox and Mail; Settings › Scrolling (luxos-scrolling), scrolling.conf, the luxos-scroll GTK module, MOZ_USE_XINPUT2, touchpad driver settings and troubleshooting.",
+          "summary": "Touchpad inertia and smooth wheel scrolling in GTK 3 apps, Terminal, Firefox and Mail; Settings › Mouse & Touchpad (pointer speed, natural scrolling, tap to click), scrolling.conf, luxwm.conf mouse_/touchpad_ keys, the luxos-scroll GTK module, troubleshooting.",
           "keywords": [
             "scrolling",
             "smooth scrolling",
@@ -654,7 +654,7 @@
         },
         {
           "path": "luxos/settings-apps.md",
-          "title": "LuxOS Settings Apps",
+          "title": "LuxOS Settings",
           "summary": "Desktop & Dock, Displays (monitor arrangement per set of monitors, main display, mirroring, Super+P, 15 s confirm), Battery & Power, Bluetooth, Fingerprint (PAM), Profile Picture, Screen Saver & Lock, automatic audio output switching and Reset App Settings.",
           "keywords": [
             "settings",
@@ -1123,6 +1123,26 @@
             "sshfs",
             "port 47924",
             "připojit k počítači"
+          ]
+        },
+        {
+          "path": "luxos/remote-apps.md",
+          "title": "SSH and apps from another computer (ssh -X)",
+          "summary": "Open one app window from another computer with ssh -X/-Y on the Wayland session: waypipe when the remote has it, else X11 through XWayland; trusted X11, cache, opt-out LUXOS_SSH_WAYPIPE=0, enabling sshd, X11Forwarding, measured speed.",
+          "keywords": [
+            "ssh -X",
+            "ssh -Y",
+            "X11 forwarding",
+            "waypipe",
+            "remote app",
+            "remote window",
+            "XWayland",
+            "ForwardX11Trusted",
+            "X11Forwarding",
+            "sshd",
+            "LUXOS_SSH_WAYPIPE",
+            "xauth",
+            "aplikace z jineho pocitace"
           ]
         },
         {
