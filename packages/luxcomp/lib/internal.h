@@ -53,8 +53,10 @@ struct output {
 	bool lock_shown;		/* rendered a frame with the lock cover */
 	bool head_enabled, head_published;
 	bool mirror;			/* shows another output (same origin), own layers hidden */
+	bool held;			/* luxcomp_hold: still shows what was there before (boot splash) */
+	bool hold_wait;			/* the first frame after the hold is not on screen yet */
 	int last_x, last_y;	/* last state sent through wlr-output-management */
-	struct wl_listener frame, request_state, destroy;
+	struct wl_listener frame, request_state, destroy, present;
 };
 
 struct workspace {
@@ -98,8 +100,9 @@ struct view {
 	struct wlr_ext_foreign_toplevel_handle_v1 *ext;
 	struct wlr_output *ftl_output;
 	struct wlr_ext_image_capture_source_v1 *capture;
+	struct wlr_box icon_box;	/* Dock icon (foreign-toplevel set_rectangle), layout coordinates */
 	struct wl_listener ftl_activate, ftl_minimize, ftl_maximize, ftl_fullscreen,
-		ftl_close, capture_destroy;
+		ftl_close, ftl_rectangle, capture_destroy;
 };
 
 struct keybind {
@@ -128,6 +131,7 @@ struct comp {
 	struct wlr_scene_tree *layer_bg, *layer_bottom, *views, *above, *unmanaged,
 		*layer_top, *fullscreen, *layer_overlay, *lock_tree;
 	struct wlr_scene_tree *layer_hidden;	/* layer surfaces of mirrored outputs */
+	struct wlr_scene_tree *cover;		/* luxcomp_cover(): over everything but the lock, no input */
 	struct wlr_scene_rect *background;
 	const char *socket;
 
@@ -141,6 +145,11 @@ struct comp {
 	struct wl_listener new_kde_decoration;
 	struct wlr_output_manager_v1 *output_mgr;
 	bool software;
+	/* luxcomp_hold: lit outputs are not touched until the first client frame */
+	bool hold;
+	int hold_pending;		/* outputs whose first frame after the hold is not on screen yet */
+	bool hold_by_client;
+	struct wl_event_source *hold_timer;
 	bool virtual_input_open;	/* LUXCOMP_VIRTUAL_INPUT: virtual input for every unsandboxed client */
 	char **privileged;		/* executables allowed to bind privileged globals */
 	size_t n_privileged;
@@ -220,6 +229,7 @@ void input_finish(void);
 void seat_focus_surface(struct wlr_surface *surface);
 void seat_enter_direct(struct wlr_surface *surface);
 void cursor_rebase(void);
+void cursor_busy_update(void);
 
 /* deco.c */
 struct deco;
@@ -290,6 +300,8 @@ void idle_init(void);
 void idle_activity(void);
 void idle_update(void);
 const char *idle_shell_token(void);
+bool launch_busy(void);			/* a started program has no window yet: busy pointer */
+void launch_window_mapped(void);
 
 /* security.c */
 void security_init(void);
@@ -309,5 +321,10 @@ void ipc_finish(void);
 struct workspace *workspace_by_id(int64_t id);
 struct workspace *workspace_create(void);
 void workspaces_frame_done(int64_t frame_ns);
+
+/* anim.c */
+void anim_init(void);
+void anim_frame(void);			/* before rendering a frame */
+void anim_frame_done(int64_t render_ns);
 
 #endif
