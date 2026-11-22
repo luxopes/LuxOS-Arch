@@ -9,8 +9,9 @@
 #                             zkratky, XWayland ani privilegovane protokoly; konci s kodem klienta
 #   --hold                    obraz pred startem (splash Plymouthu) zustane, dokud klient nenakresli prvni
 #                             snimek (nejdele HOLD_MS); s --greeter pak $XDG_RUNTIME_DIR/luxos-greeter-shown
-#   --intro                   prechod po prihlaseni jako v X11 (luxos-session-cover): obrazovka zakryta, dokud
-#                             tapeta, lista a Dock nenakresli prvni snimek, pak se plocha behem 280 ms objevi
+#   --intro                   prechod po prihlaseni jako v X11 (luxos-session-cover --login): posledni snimek
+#                             greeteru s barem prubehu, dokud tapeta, lista a Dock nenakresli prvni snimek, pak se
+#                             behem 280 ms rozplyne do plochy
 # Signaly: SIGTERM/SIGINT konec, SIGHUP znovu nacte luxwm.conf a vzhled, SIGUSR1 jen vzhled
 # (prepnuti svetly/tmavy), SIGUSR2 vypise stav na stderr (testy).
 # IPC pro shell (lista, Dock, nastaveni): $XDG_RUNTIME_DIR/luxwm-$WAYLAND_DISPLAY.sock, radkovy JSON,
@@ -19,9 +20,13 @@
 load glib, gio, json
 load luxos_luxcomp as lc
 load luxos_tokens as tokens
+load luxos_glib as lglib
+load luxos_wm_config as wmconf
 
 CASCADE = 28
 PLACE_MARGIN = 8
+REACH_X = 100       # tolik px okna zustava vodorovne na monitoru (keep_reachable, presun mysi v jadre)
+REACH_TITLE = 30    # u okna s vlastnim zahlavim (CSD) vyska jeho zahlavi
 DOUBLE_CLICK_US = 400000
 SYSTEM_CONFIG = "/usr/share/luxwm/luxwm.conf"
 PRIVILEGED = "/usr/share/luxwm/privileged.conf"
@@ -50,8 +55,15 @@ ANIM_MS = {lc.ANIM_OPEN: 180, lc.ANIM_CLOSE: 140, lc.ANIM_MINIMIZE: 320, lc.ANIM
 # zaneprazdneny ukazatel po spusteni aplikace nejdele tak dlouho (mutter 15 s; xfwm4 30 s, ale aplikace bez
 # xdg-activation na Waylandu spusteni nikdy neohlasi)
 LAUNCH_FEEDBACK_MS = 15000
-# Prechod po prihlaseni (--intro): cerna jako konec greeteru, plocha se objevi az nakreslena. Bez Docku
-# (dock_zone) se po liste ceka nejvys INTRO_DOCK_MS, vzdy konec po INTRO_MAX_MS (relace bez shellu).
+# Prechod po prihlaseni (--intro): posledni snimek greeteru (LOGIN_FRAME) s barem prubehu, plocha se objevi az
+# nakreslena. Bez Docku (dock_zone) se po liste ceka nejvys INTRO_DOCK_MS, vzdy konec po INTRO_MAX_MS (relace bez
+# shellu). Bez snimku cerna jako v X11 bez snimku od greeteru.
+LOGIN_FRAME = "/run/luxos-greeter/login-frame"
+LOGIN_FRAME_MAX_AGE = 60
+# Predani obrazovky z greeteru do relace bez textove konzole: greeter po prihlaseni prepne na prazdny VT v grafickem
+# rezimu (pripravi ho libluxos-greetd-vt.so v greetd), kde zustava jeho posledni snimek, dokud relace neprevezme VT 1
+HANDOFF_VT = 12
+HANDOFF_MAX_AGE = 20
 INTRO_COLOR = 0xFF000000
 INTRO_DOCK_MS = 1500
 INTRO_SETTLE_MS = 100
@@ -153,7 +165,8 @@ end
 function load_config():
     global settings
     general = {"workspaces": "4", "slide_ms": String(tokens.MOTION["workspace"]), "wrap_workspaces": "no",
-               "xwayland": "yes", "displays_command": "", "blur": "yes"}
+               "xwayland": "yes", "displays_command": "", "blur": "yes", "vrr": "fullscreen", "tearing": "yes",
+               "night_light": "off", "night_light_temperature": "4000", "night_light_from": "21:00", "night_light_to": "07:00"}
     keys = {}
     if greeter:
         # prihlasovaci obrazovka bezi pod uzivatelem greetd: zadna konfigurace, zadne zkratky
@@ -583,6 +596,188 @@ function input_json(option, value):
     return value == 1
 end
 
+# Hry: VRR a tearing po vystupech (luxwm.conf vrr, tearing)
+VRR_MODES = {"no": lc.VRR_OFF, "fullscreen": lc.VRR_FULLSCREEN, "always": lc.VRR_ALWAYS}
+
+function apply_gaming(out):
+    vrr = settings.get("vrr", "fullscreen")
+    if vrr not in VRR_MODES:
+        call log("bad vrr = " + String(vrr))
+        vrr = "fullscreen"
+    end
+    call lc.output_set(out, lc.OUT_VRR, VRR_MODES[vrr])
+    call lc.output_set(out, lc.OUT_TEARING, 0 if settings.get("tearing", "yes") == "no" else 1)
+end
+
+# ---- nocni svetlo a softwarovy jas ----------------------------------------------------------------
+# luxwm.conf: night_light = off | on | schedule (od night_light_from do night_light_to, i pres pulnoc),
+# night_light_temperature v kelvinech. Rychle prepnuti (Ovladaci centrum) v rezimu schedule plati do pristi
+# hranice rozvrhu, v rezimech on/off se ulozi. Jas monitoru bez podsviceni: ~/.config/luxos/brightness
+# (uklada Ovladaci centrum, za behu IPC set_brightness). Vystup kresli libluxcomp (gamma tabulka nebo zavoj).
+NIGHT_MODES = ["off", "on", "schedule"]
+# override = [chteny stav, stav rozvrhu pri prepnuti]: plati, dokud se stav rozvrhu nezmeni
+night = {"override": None, "timer": 0, "brightness": 100, "on": False}
+
+function clock_minutes(text, fallback):
+    parts = String(text).strip().split(":")
+    value = -1
+    if len(parts) == 2 and len(parts[1]) == 2:
+        safe:
+            value = Int(parts[0]) * 60 + Int(parts[1])
+        end
+    end
+    if value < 0 or value >= 1440:
+        return fallback
+    end
+    return value
+end
+
+function clock_text(minutes):
+    return String(minutes // 60) + ":" + String(minutes % 60 // 10) + String(minutes % 10)
+end
+
+function night_mode():
+    mode = settings.get("night_light", "off")
+    return mode if mode in NIGHT_MODES else "off"
+end
+
+function night_kelvin():
+    value = 4000
+    safe:
+        value = Int(settings.get("night_light_temperature", "4000"))
+    end
+    return max(1000, min(6500, value))
+end
+
+function night_window():
+    return [clock_minutes(settings.get("night_light_from", ""), 21 * 60), clock_minutes(settings.get("night_light_to", ""), 7 * 60)]
+end
+
+function night_scheduled():
+    t = lglib.localtime(lglib.now())
+    now = t[3] * 60 + t[4]
+    w = night_window()
+    if w[0] <= w[1]:
+        return now >= w[0] and now < w[1]
+    end
+    return now >= w[0] or now < w[1]
+end
+
+function night_active():
+    mode = night_mode()
+    if mode != "schedule":
+        return mode == "on"
+    end
+    scheduled = night_scheduled()
+    if night["override"] != None:
+        if night["override"][1] == scheduled:
+            return night["override"][0]
+        end
+        night["override"] = None
+    end
+    return scheduled
+end
+
+function read_brightness():
+    value = 100
+    safe:
+        value = Int(readfile(glib.user_config_dir() + "/luxos/brightness").strip())
+    end
+    night["brightness"] = max(10, min(100, value))
+end
+
+function apply_night():
+    on = not greeter and night_active()
+    night["on"] = on
+    call lc.set_night_light(night_kelvin() if on else 6500, 100 if greeter else night["brightness"])
+    # rozvrh: kontrola kazdou minutu (sedi i po zmene casu a probuzeni z uspani)
+    schedule = not greeter and night_mode() == "schedule"
+    if schedule and night["timer"] == 0:
+        night["timer"] = glib.timeout_add_seconds(60, night_tick)
+    elif not schedule and night["timer"] != 0:
+        call glib.source_remove(night["timer"])
+        night["timer"] = 0
+    end
+end
+
+function night_tick():
+    if night_active() != night["on"]:
+        call apply_night()
+    end
+    return True
+end
+
+function night_state():
+    w = night_window()
+    return {"ok": True, "mode": night_mode(), "on": night["on"], "temperature": night_kelvin(),
+            "from": clock_text(w[0]), "to": clock_text(w[1]), "brightness": night["brightness"]}
+end
+
+# {"on": bool} rychle prepnuti; {"mode", "temperature", "from", "to"} z Nastaveni (ulozi se do luxwm.conf)
+function set_night_light(request):
+    save = {}
+    on = request.get("on", None)
+    if on != None:
+        if type(on) != "Bool":
+            return {"ok": False, "error": "bad request"}
+        end
+        if night_mode() == "schedule":
+            scheduled = night_scheduled()
+            night["override"] = None if on == scheduled else [on, scheduled]
+        else:
+            save["night_light"] = "on" if on else "off"
+        end
+    end
+    mode = request.get("mode", None)
+    if mode != None:
+        if mode not in NIGHT_MODES:
+            return {"ok": False, "error": "bad mode"}
+        end
+        save["night_light"] = mode
+        night["override"] = None
+    end
+    kelvin = request.get("temperature", None)
+    if kelvin != None:
+        if type(kelvin) != "Int" or kelvin < 1000 or kelvin > 6500:
+            return {"ok": False, "error": "bad temperature"}
+        end
+        save["night_light_temperature"] = String(kelvin)
+    end
+    for key in ["from", "to"]:
+        value = request.get(key, None)
+        if value != None:
+            if type(value) != "String" or clock_minutes(value, -1) < 0:
+                return {"ok": False, "error": "bad time"}
+            end
+            save["night_light_" + key] = clock_text(clock_minutes(value, 0))
+        end
+    end
+    if len(save) > 0:
+        settings.update(save)
+        if not wmconf.save(save, {}):
+            call log("cannot save night light to " + wmconf.user_path())
+        end
+    end
+    call apply_night()
+    return night_state()
+end
+
+# Hra nebo video na cele obrazovce nenecha obrazovku zhasnout ani zamknout; hry pres XWayland a
+# Proton idle-inhibit nemaji (XScreenSaverSuspend se do Waylandu nedostane), proto kazde celoobrazovkove X11 okno
+idle_held = False
+
+function update_idle_inhibit():
+    global idle_held
+    v = focused()
+    on = v != 0 and v in full and vget(v, lc.VIEW_VISIBLE) == 1
+    on = on and (vget(v, lc.VIEW_CONTENT_TYPE) >= lc.CONTENT_VIDEO or vget(v, lc.VIEW_X11) == 1)
+    if on != idle_held:
+        idle_held = on
+        call lc.idle_inhibit(1 if on else 0)
+        call note("idle inhibit " + String(on))
+    end
+end
+
 function apply_input():
     global input_config
     config = {}
@@ -716,6 +911,8 @@ function rescue_windows():
                 call fit_tiled(o)
             end
             call note("rescued " + String(o) + " to " + lc.output_name(target))
+        else:
+            call keep_reachable(o)
         end
         o = lc.view_next(o)
     end
@@ -1113,6 +1310,32 @@ function restore_geometry(v):
         g = saved.pop(v)
         call lc.view_resize(v, g[2], g[3])
         call lc.view_move(v, g[0], g[1])
+        call keep_reachable(v)
+    end
+end
+
+# Zahlavi okna musi jit chytit (pripominka 28): ram nahore ne pod listou, nahore aspon vyska zahlavi nad spodkem
+# pouzitelne plochy, vodorovne aspon REACH_X px na monitoru. Presun mysi hlida jadro (input.c keep_reachable).
+function keep_reachable(v):
+    if v in maxed or v in tiled or v in full:
+        return
+    end
+    f = frame(v)
+    out = lc.output_at(f[0] + f[2] // 2, f[1])
+    if out == 0:
+        out = output_of(v)
+    end
+    u = usable(out)
+    if u[2] <= 0 or u[3] <= 0:
+        return
+    end
+    top = vget(v, lc.VIEW_DECO_TOP)
+    title = top if top > 0 else REACH_TITLE
+    y = max(u[1], min(f[1], u[1] + u[3] - title))
+    x = max(u[0] + REACH_X - f[2], min(f[0], u[0] + u[2] - REACH_X))
+    if x != f[0] or y != f[1]:
+        call lc.view_move(v, x, y + top)
+        call note("reachable " + String(v) + " " + String(x) + "," + String(y))
     end
 end
 
@@ -1469,6 +1692,18 @@ function view_mapped(v):
     spot = place(v, adopt_xroot(v))
     call note("place " + String(v) + " " + lc.view_app_id(v) + " " + String(spot[0]) + "," + String(spot[1])
         + " " + String(vget(v, lc.VIEW_W)) + "x" + String(vget(v, lc.VIEW_H)))
+    # cela obrazovka uz od startu: xdg pozadavek pred prvnim commitem (SDL, mpv --fs) uz je ve full, X11 okno
+    # s _NET_WM_STATE_FULLSCREEN pred namapovanim (Wine/Proton) zadny pozadavek neposle
+    if v in full:
+        # klient mel od zacatku velikost obrazovky: okno po opusteni cele obrazovky na 2/3 plochy
+        u = place_area(output_of(v))
+        w = u[2] * 2 // 3
+        h = u[3] * 2 // 3
+        saved[v] = [u[0] + (u[2] - w) // 2, u[1] + (u[3] - h) // 2, w, h]
+        call fit_fullscreen(v)
+    elif vget(v, lc.VIEW_FULLSCREEN) == 1:
+        call set_fullscreen(v, True)
+    end
     # Okno na jine plose (dialog schovane aplikace) nebo nove okno pod zamerenou celou obrazovkou
     # zamereni nekrade: jen se zaradi pod aktualni okno
     current = focused()
@@ -1558,10 +1793,7 @@ function usable_changed(out):
             elif o in tiled:
                 call fit_tiled(o)
             else:
-                top = vget(o, lc.VIEW_DECO_TOP)
-                if vget(o, lc.VIEW_Y) - top < u[1]:
-                    call lc.view_move(o, vget(o, lc.VIEW_X), u[1] + top)
-                end
+                call keep_reachable(o)
             end
         end
         o = lc.view_next(o)
@@ -1676,10 +1908,15 @@ end
 # --retain-splash). Driv by zmizel framebuffer splashe, ktery CRTC jeste zobrazuje (cerna obrazovka).
 # ---- prechod po prihlaseni (--intro) -------------------------------------------------------------
 
+# Pred lc.start(): True = snimek greeteru nacten (prvni commit ho uz nese, hold bez cerneho modesetu)
 function intro_start():
     intro["on"] = True
     call lc.cover(INTRO_COLOR)
+    framed = lc.cover_frame(LOGIN_FRAME, LOGIN_FRAME_MAX_AGE) == 1
+    call lc.cover_stage(0)
     intro["timer"] = glib.timeout_add(INTRO_MAX_MS, intro_timeout)
+    call log("intro" + (" with the greeter frame" if framed else ""))
+    return framed
 end
 
 function intro_timeout():
@@ -1728,6 +1965,17 @@ function intro_check():
     intro["timer"] = glib.timeout_add(wait, intro_settled)
 end
 
+# Faze baru jako v X11: 1 spravce oken bezi, 2 tapeta, 3 lista, 4 hotovo (rozplynuti)
+function intro_stage():
+    backgrounds = len(outputs) > 0
+    for out in outputs:
+        if out not in intro["backgrounds"]:
+            backgrounds = False
+        end
+    end
+    call lc.cover_stage(1 + (1 if backgrounds else 0) + (1 if intro["bar"] else 0))
+end
+
 function intro_layer(out, layer, exclusive):
     if layer == 0 and out not in intro["backgrounds"]:
         intro["backgrounds"].append(out)
@@ -1736,6 +1984,7 @@ function intro_layer(out, layer, exclusive):
     else:
         return
     end
+    call intro_stage()
     call intro_check()
 end
 
@@ -1788,6 +2037,7 @@ function handle(event, id, a, b, c):
         call broadcast("output", output_event())
     elif event == lc.EV_OUTPUT_ADD:
         outputs.append(id)
+        call apply_gaming(id)
         call displays_changed()
         call broadcast("output", output_event())
     elif event == lc.EV_OUTPUT_REMOVE:
@@ -1799,6 +2049,8 @@ function handle(event, id, a, b, c):
         call broadcast("output", output_event())
     elif event == lc.EV_LAYOUT:
         call note("layout " + String(a))
+        call broadcast("keyboard", keyboard_event())
+    elif event == lc.EV_CAPS_LOCK:
         call broadcast("keyboard", keyboard_event())
     elif event == lc.EV_IPC_CONNECT:
         ipc[id] = {"privileged": b == 1, "topics": [], "pid": a}
@@ -1822,13 +2074,14 @@ function handle(event, id, a, b, c):
             call focus(top_on_current(0))
         end
     end
+    call update_idle_inhibit()
     call window_changed()
 end
 
 EVENT_NAMES = ["", "output-add", "output-remove", "output-usable", "view-new", "view-map", "view-unmap",
                "view-destroy", "view-title", "view-app-id", "view-request", "button", "keybind",
                "slide-done", "mods-released", "lock", "layout", "ipc-connect", "ipc-line", "ipc-close", "view-size",
-               "hold-end", "layer-map"]
+               "hold-end", "layer-map", "view-content-type"]
 
 # Chyba politiky nesmi shodit kompozitor: zapsat a pokracovat. Nove okno se aspon zameri,
 # aby nezustalo neovladatelne.
@@ -1852,7 +2105,8 @@ function workspace_event():
 end
 
 function keyboard_event():
-    return {"event": "keyboard", "current": lc.layout(), "layouts": keyboard["layouts"], "repeat": keyboard["repeat"]}
+    return {"event": "keyboard", "current": lc.layout(), "layouts": keyboard["layouts"], "repeat": keyboard["repeat"],
+            "caps": lc.caps_lock()}
 end
 
 function output_event():
@@ -2149,6 +2403,18 @@ function ipc_command(client, request):
             return {"ok": False, "error": "bad workspace"}
         end
         return {"ok": True}
+    elif cmd == "get_night_light":
+        return night_state()
+    elif cmd == "set_night_light":
+        return set_night_light(request)
+    elif cmd == "set_brightness":
+        value = request.get("value", None)
+        if type(value) != "Int" or value < 10 or value > 100:
+            return {"ok": False, "error": "bad brightness"}
+        end
+        night["brightness"] = value
+        call apply_night()
+        return {"ok": True}
     elif cmd == "get_input":
         return {"ok": True, "config": input_config, "devices": input_devices()}
     elif cmd == "reload":
@@ -2312,12 +2578,16 @@ end
 
 function dump():
     call log("workspace " + String(cur + 1) + "/" + String(len(ws)) + " locked=" + String(lc.locked())
+        + " pointer=" + String(lc.pointer_constraint()) + " idle_inhibit=" + String(1 if idle_held else 0)
         + " xwayland=" + String(lc.xwayland_running()) + " layout=" + String(lc.layout()) + "/" + String(lc.layout_count())
         + " ipc=" + String(len(ipc)) + " theme=" + ("dark" if look["dark"] else "light"))
     for out in outputs:
         u = usable(out)
         call log("output " + String(out) + " " + lc.output_name(out) + " " + String(lc.output_get(out, lc.OUT_W)) + "x"
-            + String(lc.output_get(out, lc.OUT_H)) + " usable=" + String(u[0]) + "," + String(u[1]) + "," + String(u[2]) + "x" + String(u[3]))
+            + String(lc.output_get(out, lc.OUT_H)) + " usable=" + String(u[0]) + "," + String(u[1]) + "," + String(u[2]) + "x" + String(u[3])
+            + " fullscreen=" + String(lc.output_get(out, lc.OUT_FULLSCREEN)) + " scanout=" + String(lc.output_get(out, lc.OUT_SCANOUT))
+            + " torn=" + String(lc.output_get(out, lc.OUT_TORN)) + " vrr=" + String(lc.output_get(out, lc.OUT_VRR))
+            + " vrr_active=" + String(lc.output_get(out, lc.OUT_VRR_ACTIVE)) + " tearing=" + String(lc.output_get(out, lc.OUT_TEARING)))
     end
     o = lc.view_next(0)
     while o != 0:
@@ -2328,6 +2598,7 @@ function dump():
             + " focused=" + String(vget(o, lc.VIEW_FOCUSED)) + " visible=" + String(vget(o, lc.VIEW_VISIBLE))
             + " fullscreen=" + String(vget(o, lc.VIEW_FULLSCREEN)) + " maximized=" + String(1 if o in maxed else 0)
             + " layer=" + String(vget(o, lc.VIEW_LAYER)) + " x11=" + String(vget(o, lc.VIEW_X11))
+            + " content=" + String(vget(o, lc.VIEW_CONTENT_TYPE)) + " tearing=" + String(vget(o, lc.VIEW_TEARING))
             + " sandbox=" + (lc.view_sandbox_app_id(o) if vget(o, lc.VIEW_SANDBOXED) == 1 else "-"))
         o = lc.view_next(o)
     end
@@ -2363,10 +2634,15 @@ function on_reload():
     call apply_workspaces()
     call apply_cursor()
     call apply_input()
+    for out in outputs:
+        call apply_gaming(out)
+    end
     call read_locale()
     call apply_keyboard()
     call apply_repeat()
     call apply_theme(dark_mode())
+    call read_brightness()
+    call apply_night()
     call log("configuration reloaded")
     return True
 end
@@ -2396,8 +2672,30 @@ function on_greeter_exit(pid, status):
     global greeter_status
     greeter_status = status
     call log("greeter exited with status " + String(status))
+    if status == 0:
+        call handoff()
+    end
     call stop()
     return 0
+end
+
+# Prihlaseni (greeter ulozil posledni snimek): obraz zustane na obrazovce, dokud ho neprevezme relace. Konec
+# luxwm vraci VT do textoveho rezimu (logind) a ten by vynutil textovou konzoli - na jinem nez zobrazenem VT
+# se nic nestane. Pri prepnuti na prazdny VT v grafickem rezimu jadro vrati na displej framebuffer konzole a nic
+# do nej nekresli; snimek greeteru do nej da greetd (libluxos-greetd-vt.so), jakmile VT prevezme.
+function handoff():
+    st = lglib.stat(LOGIN_FRAME)
+    if len(st) < 2 or lglib.now() - st[1] // 1000000000 > HANDOFF_MAX_AGE:
+        return
+    end
+    if lc.switch_vt(HANDOFF_VT) != 1:
+        return
+    end
+    deadline = glib.monotonic_time() + 1000000
+    while lc.session_active() == 1 and glib.monotonic_time() < deadline:
+        call lc.dispatch(50)
+    end
+    call log("handoff to VT " + String(HANDOFF_VT) + ("" if lc.session_active() == 0 else " (still active)"))
 end
 
 commands = []
@@ -2417,6 +2715,9 @@ for i in range(1, len(args)):
 end
 if glib.getenv("LUXWM_TRACE") == "1":
     trace = True
+end
+if glib.getenv("LUXOS_LOGIN_FRAME") != None and glib.getenv("LUXOS_LOGIN_FRAME") != "":
+    LOGIN_FRAME = glib.getenv("LUXOS_LOGIN_FRAME")
 end
 
 call load_config()
@@ -2442,6 +2743,8 @@ call apply_keyboard()
 call apply_repeat()
 call apply_theme(dark_mode())
 call apply_motion()
+call read_brightness()
+call apply_night()
 sock = ipc_path()
 if sock != "" and lc.ipc_listen(sock) == 0:
     call lc.setenv("LUXWM_SOCK", sock)
@@ -2452,13 +2755,16 @@ end
 if hold:
     call lc.hold(HOLD_MS)
 end
-if intro_wanted and not greeter:
-    call intro_start()
+if intro_wanted and not greeter and intro_start():
+    call lc.hold(HOLD_MS)
 end
 if lc.start() != 0:
     call log("cannot start the backend")
     call lc.destroy()
     exit(1)
+end
+if intro["on"]:
+    call lc.cover_stage(1)
 end
 call log("running on " + lc.socket() + (" (software rendering)" if lc.software_rendering() == 1 else "")
     + ", " + String(ws_count) + " workspaces, " + String(len(binds)) + " shortcuts"

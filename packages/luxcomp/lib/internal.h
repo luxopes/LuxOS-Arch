@@ -56,6 +56,13 @@ struct output {
 	bool held;			/* luxcomp_hold: still shows what was there before (boot splash) */
 	bool hold_wait;			/* the first frame after the hold is not on screen yet */
 	int last_x, last_y;	/* last state sent through wlr-output-management */
+	int vrr;			/* LUXCOMP_VRR_* */
+	int vrr_refused;		/* adaptive sync value the output refused, -1 none */
+	bool tearing;			/* fullscreen clients asking for async presentation may tear */
+	bool scanout, torn;		/* last frame: client buffer scanned out directly, async page flip */
+	/* night.c: night_overlay = no usable gamma table, rectangles instead; client_gamma = gamma-control client */
+	bool night_dirty, night_overlay, night_lut, client_gamma;
+	struct wlr_scene_rect *night_tint, *night_dim;
 	struct wl_listener frame, request_state, destroy, present;
 };
 
@@ -84,6 +91,7 @@ struct view {
 	char *badge;		/* luxcomp_view_set_badge(), drawn by deco.c */
 	char *app_id_override, *title_override;	/* luxcomp_view_set_names() */
 	int last_w, last_h;	/* size of the last VIEW_MAP/VIEW_SIZE */
+	int content_type;	/* wp-content-type-v1 of the last commit (VIEW_CONTENT_TYPE) */
 	/* luxcomp_view_set_material(): blurred backdrop under a rectangle of the content (blur.c) */
 	struct blur *material;
 	char material_name[16];		/* "" = none */
@@ -94,7 +102,7 @@ struct view {
 		request_fullscreen, request_minimize, set_title, set_app_id;
 	struct wl_listener deco_request_mode, deco_destroy;
 	/* xwayland.c */
-	struct wl_listener x_associate, x_dissociate, x_configure, x_activate, x_decorations;
+	struct wl_listener x_associate, x_dissociate, x_configure, x_activate, x_decorations, x_override;
 	/* foreign.c: handles for the Dock, they exist while the view is mapped */
 	struct wlr_foreign_toplevel_handle_v1 *ftl;
 	struct wlr_ext_foreign_toplevel_handle_v1 *ext;
@@ -132,6 +140,7 @@ struct comp {
 		*layer_top, *fullscreen, *layer_overlay, *lock_tree;
 	struct wlr_scene_tree *layer_hidden;	/* layer surfaces of mirrored outputs */
 	struct wlr_scene_tree *cover;		/* luxcomp_cover(): over everything but the lock, no input */
+	struct wlr_scene_tree *night;		/* night.c: overlay over everything, no input */
 	struct wlr_scene_rect *background;
 	const char *socket;
 
@@ -157,6 +166,7 @@ struct comp {
 	struct wlr_xdg_activation_v1 *activation;
 	struct wlr_idle_notifier_v1 *idle;
 	struct wlr_idle_inhibit_manager_v1 *inhibit;
+	bool idle_inhibit;		/* luxcomp_idle_inhibit(): the policy keeps the screen on */
 	struct wlr_foreign_toplevel_manager_v1 *ftl_mgr;
 	struct wlr_ext_foreign_toplevel_list_v1 *ext_list;
 	struct wlr_xwayland *xwayland;
@@ -240,8 +250,11 @@ void deco_redraw(struct deco *deco);		/* unconditionally (badge) */
 void deco_set_ssd(struct deco *deco, bool on);	/* server-side title bar or only shadow + corners (CSD) */
 int deco_part_at(struct deco *deco, double x, double y);
 bool deco_owns_node(struct deco *deco, struct wlr_scene_node *node);
+bool deco_corner_surface(struct deco *deco, struct wlr_scene_node *node, double x, double y,
+	struct wlr_surface **surface, double *sx, double *sy);	/* rounded corner = the window's surface */
 int deco_height(struct deco *deco);		/* title bar of this view (normal or compact) */
 void deco_hover(struct deco *deco, int part);	/* NULL = pointer is not over a title bar */
+void decos_frame(void);				/* before rendering: corners of subsurfaces changed alone */
 struct wlr_buffer *cairo_buffer_create(int width, int height, struct _cairo_surface **surface);
 
 /* shadow.c: window shadow drawn from shared pre-blurred 9-slice textures */
@@ -303,6 +316,36 @@ const char *idle_shell_token(void);
 bool launch_busy(void);			/* a started program has no window yet: busy pointer */
 void launch_window_mapped(void);
 
+/* gaming.c: games, VR and GPU clients. output_fullscreen() is the fullscreen view on top of an output;
+ * everything drawn over it (title bar, shadow, rounded corners, material, animations) has to stay off
+ * so that wlr_scene can scan its buffer out directly. */
+void gaming_init(void);
+void gaming_finish(void);
+struct view *output_fullscreen(struct output *o);
+bool node_under_fullscreen(struct wlr_scene_node *node, struct output *o);
+bool gaming_output_commit(struct output *o);
+bool gaming_offer_output(struct wlr_output *wo);	/* non-desktop (VR) output: leased, not used */
+void gaming_pointer_update(void);		/* after the pointer or keyboard focus changed */
+void gaming_pointer_motion(uint32_t time_msec, double *dx, double *dy, double udx, double udy);
+bool gaming_pointer_focus(struct wlr_surface **surface, double *sx, double *sy);
+struct xkb_state;
+bool gaming_shortcuts_inhibited(void);
+bool gaming_shortcut_escape(struct xkb_state *state, uint32_t keycode, uint32_t mods);
+int gaming_content_type(struct wlr_surface *surface);
+bool gaming_tearing_hint(struct wlr_surface *surface);
+void gaming_view_commit(struct view *v);
+
+/* night.c */
+struct wlr_gamma_control_manager_v1;
+struct wlr_output_state;
+void night_init(struct wlr_gamma_control_manager_v1 *gamma);
+void night_finish(void);
+void night_output_init(struct output *o);
+void night_output_changed(struct output *o);	/* mode set or output enabled: apply again */
+void night_output_destroy(struct output *o);
+void night_frame(struct output *o);		/* before building the frame */
+void night_apply(struct output *o, struct wlr_output_state *state);	/* after wlr_scene_output_build_state */
+
 /* security.c */
 void security_init(void);
 void security_mark(struct wl_global *global, int level);
@@ -326,5 +369,10 @@ void workspaces_frame_done(int64_t frame_ns);
 void anim_init(void);
 void anim_frame(void);			/* before rendering a frame */
 void anim_frame_done(int64_t render_ns);
+
+/* cover.c */
+void cover_init(double time_scale);
+bool cover_step(int64_t now_ns);		/* true = needs another frame */
+void cover_frame_done(int64_t render_ns);
 
 #endif

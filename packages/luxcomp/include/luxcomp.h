@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 11
+#define LUXCOMP_API_VERSION 14
 
 #pragma GCC visibility push(default)
 
@@ -54,6 +54,8 @@ enum luxcomp_event {
 					 * that frame is on every output (the old picture may go away now) */
 	LUXCOMP_EV_LAYER_MAP,		/* id=output a=layer (0 background .. 3 overlay) b=1 with an exclusive
 					 * zone; a layer-shell surface (wallpaper, bar, Dock) shows its first frame */
+	LUXCOMP_EV_VIEW_CONTENT_TYPE,	/* id=view a=LUXCOMP_CONTENT_* (wp-content-type-v1 changed) */
+	LUXCOMP_EV_CAPS_LOCK,		/* a=1 Caps Lock on, 0 off (keyboard that typed last) */
 };
 
 enum luxcomp_request {
@@ -106,6 +108,20 @@ enum luxcomp_output_prop {
 	LUXCOMP_OUT_USABLE_X, LUXCOMP_OUT_USABLE_Y, LUXCOMP_OUT_USABLE_W, LUXCOMP_OUT_USABLE_H,
 	LUXCOMP_OUT_REFRESH_MHZ,
 	LUXCOMP_OUT_SCALE_PCT,
+	LUXCOMP_OUT_VRR,		/* adaptive sync LUXCOMP_VRR_*, default FULLSCREEN; luxcomp_output_set() */
+	LUXCOMP_OUT_TEARING,		/* 1 (default) = a fullscreen client asking for async presentation
+					 * (tearing-control-v1) gets tearing page flips; luxcomp_output_set() */
+	LUXCOMP_OUT_VRR_SUPPORTED,	/* the display and driver can do adaptive sync */
+	LUXCOMP_OUT_VRR_ACTIVE,		/* adaptive sync is on now */
+	LUXCOMP_OUT_FULLSCREEN,		/* fullscreen view on top of this output or 0 */
+	LUXCOMP_OUT_SCANOUT,		/* 1 = the last frame was a client buffer scanned out directly */
+	LUXCOMP_OUT_TORN,		/* 1 = the last frame was an async (tearing) page flip */
+};
+
+enum luxcomp_vrr {
+	LUXCOMP_VRR_OFF = 0,
+	LUXCOMP_VRR_FULLSCREEN,		/* only under a fullscreen view (on the desktop VRR can flicker) */
+	LUXCOMP_VRR_ALWAYS,
 };
 
 /* Properties for luxcomp_view_get() */
@@ -128,6 +144,15 @@ enum luxcomp_view_prop {
 	LUXCOMP_VIEW_PID,
 	LUXCOMP_VIEW_X11,		/* 1 = X11 window through XWayland */
 	LUXCOMP_VIEW_SANDBOXED,		/* 1 = client of a wp-security-context socket (app sandbox) */
+	LUXCOMP_VIEW_CONTENT_TYPE,	/* LUXCOMP_CONTENT_* (wp-content-type-v1) */
+	LUXCOMP_VIEW_TEARING,		/* 1 = the client asks for async presentation (tearing-control-v1) */
+};
+
+enum luxcomp_content {
+	LUXCOMP_CONTENT_NONE = 0,
+	LUXCOMP_CONTENT_PHOTO,
+	LUXCOMP_CONTENT_VIDEO,
+	LUXCOMP_CONTENT_GAME,
 };
 
 /* View stacking layers, bottom to top: background, bottom, NORMAL, ABOVE, top (bar), FULLSCREEN, overlay */
@@ -196,12 +221,18 @@ void luxcomp_quit(void);
 void luxcomp_destroy(void);
 int64_t luxcomp_spawn(const char *command);		/* sh -c in the session with an activation token, returns pid */
 int64_t luxcomp_software_rendering(void);		/* 1 = pixman (no 3D), animations should be cheap */
+/* VT switch through the logind session (DRM backend only, else 0); luxcomp_session_active() turns 0 once the
+ * switch took the session away (1 without a session). The greeter hands the screen over through an empty
+ * graphics VT (docs/developers/wayland-session.md). */
+int64_t luxcomp_switch_vt(int64_t vt);
+int64_t luxcomp_session_active(void);
 void luxcomp_set_background(int64_t argb);		/* solid colour below the wallpaper layer */
 
 /* Outputs */
 int64_t luxcomp_output_get(int64_t output, int64_t prop);
 const char *luxcomp_output_name(int64_t output);
 int64_t luxcomp_output_at(int64_t x, int64_t y);
+void luxcomp_output_set(int64_t output, int64_t prop, int64_t value);	/* LUXCOMP_OUT_VRR, _TEARING */
 /* Tests only: plug in a headless output of this size (returns its id, 0 without the headless
  * backend) and unplug it again. Real (DRM) outputs are never touched. */
 int64_t luxcomp_test_output_add(int64_t width, int64_t height);
@@ -257,6 +288,7 @@ int64_t luxcomp_modifiers(void);			/* LUXCOMP_MOD_* currently held */
 /* Keyboard layouts of the keymap from luxcomp_set_keymap() ("us,cz" = 2 layouts) */
 void luxcomp_set_layout(int64_t index);
 int64_t luxcomp_layout(void);
+int64_t luxcomp_caps_lock(void);			/* 1 = Caps Lock on */
 int64_t luxcomp_layout_count(void);
 const char *luxcomp_layout_name(int64_t index);		/* xkb name, "English (US)"; "" = none */
 
@@ -312,6 +344,23 @@ void luxcomp_ipc_close(int64_t client);
 
 int64_t luxcomp_locked(void);			/* ext-session-lock active (also after the locker died) */
 
+/* Games. A view on top of an output in LUXCOMP_LAYER_FULLSCREEN with the fullscreen state is scanned out
+ * directly when nothing is drawn over it (no title bar, shadow, rounded corners, material). Clients get
+ * pointer-constraints + relative-pointer (only in the focused view), keyboard-shortcuts-inhibit (key
+ * bindings go to the client; Super+Escape toggles them back, Ctrl+Alt+F1..F12 always switches the VT),
+ * tearing-control, content-type, gamma-control, drm-lease (non-desktop outputs, DRM only),
+ * linux-dmabuf with scanout feedback and linux-drm-syncobj (when renderer and backend support them). */
+int64_t luxcomp_pointer_constraint(void);	/* 0 none, 1 pointer locked, 2 confined */
+void luxcomp_idle_inhibit(int64_t on);		/* policy keeps the screen on (fullscreen video or game) */
+
+/* Night light and software brightness of every output: colour temperature in kelvin (<= 0 or 6500 =
+ * neutral, 1000..6500) and brightness in % (10..100, for screens without a backlight). Uses the output's
+ * gamma table (KMS GAMMA_LUT, no rendering cost); outputs without one (VMs, headless) get a warm and a
+ * black translucent rectangle over everything instead (approximate, visible in screenshots). A gamma-control
+ * client (gammastep, wlsunset) takes precedence on its output. */
+void luxcomp_set_night_light(int64_t kelvin, int64_t brightness);
+int64_t luxcomp_night_light_mode(int64_t output);	/* 0 off, 1 gamma table, 2 overlay */
+
 /* Server-side decorations */
 void luxcomp_theme_set(int64_t prop, int64_t value);
 void luxcomp_theme_set_font(const char *pango_font);
@@ -359,10 +408,17 @@ enum luxcomp_anim {
 void luxcomp_anim_set(int64_t kind, int64_t ms);
 void luxcomp_view_animate(int64_t view, int64_t kind);	/* no-op for a hidden view or kind off */
 
-/* Login transition: a solid colour over everything but the lock screen, already in the first frame
- * when set before luxcomp_start(); it takes no input. luxcomp_cover_fade() fades it out (CSS
- * "ease") and removes it, ms <= 0 at once. argb with alpha 0 removes it too. */
+/* Login transition like luxos-session-cover --login of the X11 session: a solid colour over everything
+ * but the lock screen, already in the first frame when set before luxcomp_start() (with luxcomp_hold()
+ * the cover ends the hold: the first commit carries it, no black modeset frame); it takes no input.
+ * luxcomp_cover_frame() puts the greeter's last frame on the first output ("LUXFRAME1 <w> <h>\n" +
+ * w*h*4 bytes BGRx, at most max_age_s old; 1 = loaded). luxcomp_cover_stage(0) shows the Plymouth-like
+ * progress bar (220x6 where the password field was), stages 1..4 move it on (4 = done, it fills up).
+ * luxcomp_cover_fade() fades everything out with opacity (1 - t)^2 and removes it, ms <= 0 at once;
+ * argb with alpha 0 removes it too. */
 void luxcomp_cover(int64_t argb);
+int64_t luxcomp_cover_frame(const char *path, int64_t max_age_s);
+void luxcomp_cover_stage(int64_t stage);
 void luxcomp_cover_fade(int64_t ms);
 
 #pragma GCC visibility pop

@@ -106,6 +106,16 @@ class MaterialShell(unittest.TestCase):
         # serveru pripoji, by menil vzor cc-* podle pocitace
         (cls.bin / "pactl").write_text("#!/bin/sh\nexit 1\n")
         (cls.bin / "pactl").chmod(0o755)
+        # symbolicke ikony balicku (tmavy rezim, QR) a luxos-branding (logo, Ovladaci centrum) jako v
+        # /usr/share/icons/hicolor; tento index.theme zakryje hicolor hostitele, bez loga by lista vzala barevne luxos-logo
+        icons = cls.tmp / "data/icons/hicolor/scalable/apps"
+        icons.mkdir(parents=True)
+        branding = REPO / "packages/luxos-branding/files"
+        for f in [*(PKG / "files/icons").glob("*-symbolic.svg"), *(branding / "symbolic").glob("*-symbolic.svg"),
+                  branding / "logo/luxos-logo-symbolic.svg"]:
+            shutil.copy(f, icons)
+        (cls.tmp / "data/icons/hicolor/index.theme").write_text(
+            "[Icon Theme]\nName=Hicolor\nDirectories=scalable/apps\n\n[scalable/apps]\nSize=16\nMinSize=8\nMaxSize=512\nType=Scalable\n")
         cls.wall = cls.tmp / "stripes.png"
         png_write(cls.wall, W, H, stripes())
 
@@ -193,7 +203,7 @@ class MaterialShell(unittest.TestCase):
                         DBUS_SYSTEM_BUS_ADDRESS=addrs["system"], DBUS_SESSION_BUS_ADDRESS=addrs["session"],
                         LUXOS_HUB_PREBUILD_DELAY="1", LUXOS_HUB_NEWS_DELAY="100000", LUXOS_HUB_NO_PORTAL="1",
                         LUXOS_CALENDAR_DIR=str(self.session / "calendar"), LUXOS_POWER_SUPPLY=str(self.session / "power"),
-                        LUXOS_BACKLIGHT=str(self.session / "backlight"))
+                        LUXOS_BACKLIGHT=str(self.session / "backlight"), XDG_DATA_DIRS=f"{self.tmp}/data:/usr/share")
         if dark:
             # hub bere rezim z nazvu motivu GTK (na Waylandu z GSettings, settings.ini nestaci)
             self.env["GTK_THEME"] = "Adwaita:dark"
@@ -275,8 +285,8 @@ class MaterialShell(unittest.TestCase):
         self.start(dark)
         image = self.shot(f"desktop-{mode}")
         self.sharp(image, 500, 100, 400)
-        # lista: pruh 28 px nahore pres celou sirku, uprostred bez textu
-        self.blurred(image, f"bar-{mode}", 14, 400, 900)
+        # lista: pruh 28 px nahore pres celou sirku, mezi nazvem aplikace a hodinami uprostred bez textu
+        self.blurred(image, f"bar-{mode}", 14, 160, 520)
         self.golden(f"bar-{mode}", crop(image, 0, 0, W, BAR))
         # Dock dole uprostred (panel = vstupni oblast)
         self.blurred(image, f"dock-{mode}", H - 4, W // 2 - 30, W // 2 + 30)
@@ -301,8 +311,8 @@ class MaterialShell(unittest.TestCase):
             self.golden(f"{name}-{mode}", crop(image, W - 8 - width - 20, BAR, width + 28, 420))
             self.close()
 
-        # vyskakovaci okno listy: zvonek vlevo od hodin
-        self.input("move 1145 14", "click")
+        # vyskakovaci okno listy: zvonek vpravo (hodiny uprostred)
+        self.input("move 1262 14", "click")
         time.sleep(1.0)
         image = self.shot(f"popup-{mode}")
         self.blurred(image, f"popup-{mode}", BAR + 10, W - 330, W - 30)
@@ -317,11 +327,11 @@ class MaterialShell(unittest.TestCase):
         self.golden(f"menu-{mode}", crop(image, 290, 390, 260, 240))
         self.close()
 
-        # Launchpad: rozmazana cela obrazovka se zatemnenim a panel sheet
+        # Launchpad: karta ze skla jako nabidka listy, obrazovka kolem ostra (pripominka 30, kolo 2)
         self.spawn(str(self.bin / "luxos-launchpad"), "--show", "launchpad")
         time.sleep(2.5)
         image = self.shot(f"launchpad-{mode}")
-        self.blurred(image, f"launchpad-{mode}", 20, 20, 200)
+        self.sharp(image, 40, 20, 140)
         self.golden(f"launchpad-{mode}", self.half(image))
         self.close()
         if not BEFORE:

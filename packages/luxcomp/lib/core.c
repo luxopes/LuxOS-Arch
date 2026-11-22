@@ -9,6 +9,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <wlr/backend.h>
+#include <wlr/backend/session.h>
 #include <wlr/backend/headless.h>
 #include <wlr/backend/multi.h>
 #include <wlr/render/allocator.h>
@@ -213,17 +214,21 @@ output_frame(struct wl_listener *listener, void *data)
 	if (comp.hold) {
 		bool client = false;
 		wlr_scene_output_for_each_buffer(o->scene_output, client_buffer, &client);
-		if (client) {
+		/* zakryti po prihlaseni (snimek greeteru) je hotovy obraz jako snimek klienta */
+		if (client || comp.cover->node.enabled) {
 			hold_release(true);
 		} else if (o->held) {
 			return;	/* splash zustava; vystup zhasnuty pri startu kresli normalne */
 		}
 	}
+	/* rohy pred animaci: animace prevezme jejich novou polohu jako vychozi a zmensi ji */
+	decos_frame();
 	anim_frame();
 	struct timespec t0, t1;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
+	night_frame(o);
 	bool blurred = blur_output_frame(o);
-	bool done = o->held ? held_output_commit(o) : wlr_scene_output_commit(o->scene_output, NULL);
+	bool done = o->held ? held_output_commit(o) : gaming_output_commit(o);
 	clock_gettime(CLOCK_MONOTONIC, &t1);
 	int64_t render_ns = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
 	blur_frame_time(o, render_ns, blurred);
@@ -324,6 +329,7 @@ output_config_apply(struct wlr_output_configuration_v1 *config, bool test)
 			continue;
 		}
 		struct output *o = wo->data;
+		night_output_changed(o);
 		if (head->state.enabled) {
 			bool placed = wlr_output_layout_get(comp.layout, wo) != NULL;
 			struct wlr_output_layout_output *lo =
@@ -366,6 +372,7 @@ output_request_state(struct wl_listener *listener, void *data)
 	struct output *o = wl_container_of(listener, o, request_state);
 	const struct wlr_output_event_request_state *event = data;
 	wlr_output_commit_state(o->wlr_output, event->state);
+	night_output_changed(o);
 	layers_arrange(o);
 	output_config_update();
 }
@@ -384,6 +391,7 @@ output_destroy(struct wl_listener *listener, void *data)
 	if (o->hold_wait) {
 		hold_presented(o);
 	}
+	night_output_destroy(o);
 	free(o);
 	layers_arrange_all();
 	output_config_update();
@@ -393,7 +401,7 @@ static void
 new_output(struct wl_listener *listener, void *data)
 {
 	struct wlr_output *wo = data;
-	if (!wlr_output_init_render(wo, comp.allocator, comp.renderer)) {
+	if (gaming_offer_output(wo) || !wlr_output_init_render(wo, comp.allocator, comp.renderer)) {
 		return;
 	}
 
@@ -407,6 +415,9 @@ new_output(struct wl_listener *listener, void *data)
 	o->id = ++comp.next_id;
 	o->wlr_output = wo;
 	o->held = held;
+	o->vrr = LUXCOMP_VRR_FULLSCREEN;
+	o->vrr_refused = -1;
+	o->tearing = true;
 	wo->data = o;
 	o->frame.notify = output_frame;
 	wl_signal_add(&wo->events.frame, &o->frame);
@@ -421,6 +432,7 @@ new_output(struct wl_listener *listener, void *data)
 	struct wlr_output_layout_output *lo = wlr_output_layout_add_auto(comp.layout, wo);
 	o->scene_output = wlr_scene_output_create(comp.scene, wo);
 	wlr_scene_output_layout_add_output(comp.scene_layout, lo, o->scene_output);
+	night_output_init(o);
 	layers_arrange(o);
 	output_config_update();
 	emit(LUXCOMP_EV_OUTPUT_ADD, o->id, wo->width, wo->height, 0);
@@ -453,7 +465,7 @@ luxcomp_init(luxcomp_event_fn fn, void *user)
 	if (!comp.renderer) {
 		return -1;
 	}
-	wlr_renderer_init_wl_display(comp.renderer, comp.display);
+	wlr_renderer_init_wl_shm(comp.renderer, comp.display);	/* dmabuf: gaming_init() */
 
 	security_init();
 	comp.compositor = wlr_compositor_create(comp.display, 6, comp.renderer);
@@ -507,6 +519,7 @@ luxcomp_init(luxcomp_event_fn fn, void *user)
 	foreign_init();
 	idle_init();
 	lock_init();
+	gaming_init();
 
 	comp.socket = wl_display_add_socket_auto(comp.display);
 	if (!comp.socket) {
@@ -576,6 +589,7 @@ luxcomp_destroy(void)
 	xwayland_finish();
 	ipc_finish();
 	wl_display_destroy_clients(comp.display);
+	gaming_finish();
 	wl_list_remove(&comp.toplevel_capture.link);
 	wl_list_remove(&comp.activate.link);
 	wl_list_remove(&comp.new_token.link);
@@ -615,6 +629,19 @@ luxcomp_set_background(int64_t argb)
 	} else {
 		wlr_scene_rect_set_color(comp.background, color);
 	}
+}
+
+/* Prepnuti VT pres relaci logindu (libseat); greeter tak preda obrazovku bez textove konzole */
+int64_t
+luxcomp_switch_vt(int64_t vt)
+{
+	return comp.session && vt > 0 && wlr_session_change_vt(comp.session, vt);
+}
+
+int64_t
+luxcomp_session_active(void)
+{
+	return !comp.session || comp.session->active;
 }
 
 int64_t
@@ -684,6 +711,14 @@ luxcomp_output_get(int64_t id, int64_t prop)
 	case LUXCOMP_OUT_USABLE_H: return o->usable.height;
 	case LUXCOMP_OUT_REFRESH_MHZ: return o->wlr_output->refresh;
 	case LUXCOMP_OUT_SCALE_PCT: return (int64_t)(o->wlr_output->scale * 100 + 0.5);
+	case LUXCOMP_OUT_VRR: return o->vrr;
+	case LUXCOMP_OUT_TEARING: return o->tearing;
+	case LUXCOMP_OUT_VRR_SUPPORTED: return o->wlr_output->adaptive_sync_supported;
+	case LUXCOMP_OUT_VRR_ACTIVE:
+		return o->wlr_output->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED;
+	case LUXCOMP_OUT_FULLSCREEN: return output_fullscreen(o) ? output_fullscreen(o)->id : 0;
+	case LUXCOMP_OUT_SCANOUT: return o->scanout;
+	case LUXCOMP_OUT_TORN: return o->torn;
 	}
 	return 0;
 }

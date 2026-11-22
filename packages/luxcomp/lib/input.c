@@ -28,6 +28,7 @@
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/log.h>
 #include <xkbcommon/xkbcommon.h>
+#include <linux/input-event-codes.h>
 #include "internal.h"
 
 #define MOD_MASK (LUXCOMP_MOD_SHIFT | LUXCOMP_MOD_CTRL | LUXCOMP_MOD_ALT | LUXCOMP_MOD_SUPER)
@@ -42,6 +43,7 @@ struct keyboard {
 };
 
 static bool syncing_group;
+static bool caps_lock;
 
 /* Mysi a touchpady z libinput: nastaveni podle druhu plati pro pripojena i pozdeji pripojena zarizeni */
 #define INPUT_PROPS (LUXCOMP_INPUT_SCROLL_METHOD + 1)
@@ -225,7 +227,11 @@ keyboard_key(struct wl_listener *listener, void *data)
 	} else if (switch_vt(kb->wlr->xkb_state, keycode)) {
 		swallow(kb, keycode, true);
 		return;
-	} else if (!comp.locked) {
+	} else if (!comp.locked && gaming_shortcut_escape(kb->wlr->xkb_state, keycode,
+			wlr_keyboard_get_modifiers(kb->wlr) & MOD_MASK)) {
+		swallow(kb, keycode, true);
+		return;
+	} else if (!comp.locked && !gaming_shortcuts_inhibited()) {
 		uint32_t mods = wlr_keyboard_get_modifiers(kb->wlr) & MOD_MASK;
 		struct keybind *b;
 		wl_list_for_each(b, &comp.keybinds, link) {
@@ -299,6 +305,11 @@ keyboard_modifiers(struct wl_listener *listener, void *data)
 			sync_group();
 			emit(LUXCOMP_EV_LAYOUT, 0, group, 0, 0);
 		}
+	}
+	bool caps = xkb_state_mod_name_is_active(kb->wlr->xkb_state, XKB_MOD_NAME_CAPS, XKB_STATE_MODS_LOCKED) > 0;
+	if (caps != caps_lock) {
+		caps_lock = caps;
+		emit(LUXCOMP_EV_CAPS_LOCK, 0, caps, 0, 0);
 	}
 }
 
@@ -390,10 +401,42 @@ new_virtual_pointer(struct wl_listener *listener, void *data)
 /* ---- kurzor ---- */
 
 /* Co je pod kurzorem: okno nebo vrstva, povrch a cast okna */
+/* Buffer povrchu z posledniho hit_test (NULL = povrch odjinud, napr. roh dekorace) */
+static struct wlr_scene_buffer *hit_buffer;
+
+/* Implicitni grab jako v X11: se stisknutym tlacitkem jde ukazatel dal povrchu, kde se stisklo (vyber textu
+ * nebo posuvnik tazeny mimo okno). Souradnice jsou vuci soucasne poloze povrchu, jen plocha na vrstve BOTTOM
+ * (widgety, ktere se pri tazeni posouvaji samy) je dostava vuci poloze pri stisku jako koren v X11: udalosti
+ * na ceste ke klientovi jsou vuci poloze, o ktere klient nevi, jestli ji kompozitor uz pouzil */
+static struct {
+	struct wlr_scene_buffer *buffer;
+	struct wlr_surface *surface;
+	bool frozen;
+	int x, y;
+	struct wl_listener destroy;
+} held;
+
+static void
+held_clear(void)
+{
+	if (held.buffer) {
+		wl_list_remove(&held.destroy.link);
+		held.buffer = NULL;
+		held.surface = NULL;
+	}
+}
+
+static void
+held_destroy(struct wl_listener *listener, void *data)
+{
+	held_clear();
+}
+
 static int
 hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 		struct wlr_surface **surface, double *sx, double *sy)
 {
+	hit_buffer = NULL;
 	*view_out = NULL;
 	*layer_out = NULL;
 	*surface = NULL;
@@ -402,11 +445,11 @@ hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 	bool dragging = comp.drag_icons->node.enabled;
 	wlr_scene_node_set_enabled(&comp.drag_icons->node, false);
 	struct wlr_scene_node *node = NULL;
-	if (comp.cover->node.enabled && !comp.locked) {
-		/* zakryti po prihlaseni je jen obraz, vstup jde na plochu pod nim */
+	if (!comp.locked) {
+		/* zakryti po prihlaseni a zavoj nocniho svetla jsou jen obraz, vstup jde na plochu pod nimi */
 		struct wlr_scene_node *child;
 		wl_list_for_each_reverse(child, &comp.scene->tree.children, link) {
-			if (child != &comp.cover->node
+			if (child != &comp.cover->node && child != &comp.night->node
 					&& (node = wlr_scene_node_at(child, x, y, sx, sy))) {
 				break;
 			}
@@ -423,6 +466,7 @@ hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 			wlr_scene_surface_try_from_buffer(wlr_scene_buffer_from_node(node));
 		if (ss) {
 			*surface = ss->surface;
+			hit_buffer = ss->buffer;
 		}
 	}
 	struct wlr_scene_node *n = node;
@@ -438,6 +482,9 @@ hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 	}
 	struct view *v = n->data;
 	*view_out = v;
+	if (v->deco && deco_corner_surface(v->deco, node, x, y, surface, sx, sy)) {
+		return LUXCOMP_PART_CLIENT;
+	}
 	if (v->deco && deco_owns_node(v->deco, node)) {
 		return deco_part_at(v->deco, x - v->x, y - v->y);
 	}
@@ -471,13 +518,48 @@ cursor_busy_update(void)
 	}
 }
 
+/* Kolik okna zustava na obrazovce pri presunu mysi: vodorovne kus zahlavi, svisle cele zahlavi */
+#define REACH_X 100
+#define REACH_TITLE 30
+
+/* Zahlavi presouvaneho okna musi zustat dosazitelne: ram nahore ne pod listou (exkluzivni zony monitoru
+ * pod kurzorem), nahore aspon vyska zahlavi nad spodnim okrajem plochy a vodorovne kus okna na obrazovce.
+ * Okno zatazene pod listu uz neslo chytit ani zavrit (pripominka 28). */
+static void
+keep_reachable(struct view *v, int *x, int *y)
+{
+	struct output *o = output_at(comp.cursor->x, comp.cursor->y);
+	if (!o || wlr_box_empty(&o->usable)) {
+		return;
+	}
+	struct wlr_box u = o->usable, all;
+	int top = luxcomp_view_get(v->id, LUXCOMP_VIEW_DECO_TOP);
+	int fy = *y - top, title = top > 0 ? top : REACH_TITLE;
+	if (fy > u.y + u.height - title) {
+		fy = u.y + u.height - title;
+	}
+	if (fy < u.y) {
+		fy = u.y;
+	}
+	*y = fy + top;
+	wlr_output_layout_get_box(comp.layout, NULL, &all);
+	if (*x > all.x + all.width - REACH_X) {
+		*x = all.x + all.width - REACH_X;
+	}
+	if (*x < all.x + REACH_X - view_width(v)) {
+		*x = all.x + REACH_X - view_width(v);
+	}
+}
+
 static void
 process_grab(void)
 {
 	struct view *v = comp.grab_view;
 	double cx = comp.cursor->x, cy = comp.cursor->y;
 	if (comp.grab == GRAB_MOVE) {
-		luxcomp_view_move(v->id, cx - comp.grab_x, cy - comp.grab_y);
+		int x = lround(cx - comp.grab_x), y = lround(cy - comp.grab_y);
+		keep_reachable(v, &x, &y);
+		luxcomp_view_move(v->id, x, y);
 		return;
 	}
 	struct wlr_box b = comp.grab_box;
@@ -490,6 +572,8 @@ process_grab(void)
 	if (comp.grab_edges & LUXCOMP_EDGE_TOP) {
 		top = b.y + dy;
 		if (bottom - top < min_h) top = bottom - min_h;
+		int x = left;
+		keep_reachable(v, &x, &top);
 	} else if (comp.grab_edges & LUXCOMP_EDGE_BOTTOM) {
 		bottom = b.y + b.height + dy;
 		if (bottom - top < min_h) bottom = top + min_h;
@@ -513,11 +597,26 @@ process_motion(uint32_t time)
 		process_grab();
 		return;
 	}
+	/* seat grab (xdg_popup, tazeni dat) a omezeny ukazatel hry si fokus ridi samy */
+	if (held.buffer && comp.seat->pointer_state.button_count > 0
+			&& comp.seat->pointer_state.focused_surface == held.surface
+			&& !wlr_seat_pointer_has_grab(comp.seat) && !luxcomp_pointer_constraint()) {
+		int nx = held.x, ny = held.y;
+		if (!held.frozen) {
+			wlr_scene_node_coords(&held.buffer->node, &nx, &ny);
+		}
+		wlr_seat_pointer_notify_motion(comp.seat, time, comp.cursor->x - nx, comp.cursor->y - ny);
+		return;
+	}
 	struct view *v;
 	struct layer *l;
 	struct wlr_surface *surface;
 	double sx, sy;
 	int part = hit_test(comp.cursor->x, comp.cursor->y, &v, &l, &surface, &sx, &sy);
+	if (gaming_pointer_focus(&surface, &sx, &sy)) {
+		v = comp.focused;
+		part = LUXCOMP_PART_CLIENT;
+	}
 	deco_hover(v ? v->deco : NULL, part);
 	if (surface) {
 		wlr_seat_pointer_notify_enter(comp.seat, surface, sx, sy);
@@ -526,6 +625,7 @@ process_motion(uint32_t time)
 		wlr_cursor_set_xcursor(comp.cursor, comp.cursor_mgr, pointer_name("default"));
 		wlr_seat_pointer_clear_focus(comp.seat);
 	}
+	gaming_pointer_update();
 }
 
 void
@@ -538,7 +638,9 @@ static void
 cursor_motion(struct wl_listener *listener, void *data)
 {
 	struct wlr_pointer_motion_event *e = data;
-	wlr_cursor_move(comp.cursor, &e->pointer->base, e->delta_x, e->delta_y);
+	double dx = e->delta_x, dy = e->delta_y;
+	gaming_pointer_motion(e->time_msec, &dx, &dy, e->unaccel_dx, e->unaccel_dy);
+	wlr_cursor_move(comp.cursor, &e->pointer->base, dx, dy);
 	idle_activity();
 	process_motion(e->time_msec);
 }
@@ -547,10 +649,18 @@ static void
 cursor_motion_abs(struct wl_listener *listener, void *data)
 {
 	struct wlr_pointer_motion_absolute_event *e = data;
-	wlr_cursor_warp_absolute(comp.cursor, &e->pointer->base, e->x, e->y);
+	/* tablet, VM a virtualni ukazatel: posun od kurzoru jako relativni pohyb, at hry rozhlizeni
+	 * dostanou a zamceny ukazatel stoji */
+	double lx, ly;
+	wlr_cursor_absolute_to_layout_coords(comp.cursor, &e->pointer->base, e->x, e->y, &lx, &ly);
+	double dx = lx - comp.cursor->x, dy = ly - comp.cursor->y;
+	gaming_pointer_motion(e->time_msec, &dx, &dy, dx, dy);
+	wlr_cursor_move(comp.cursor, &e->pointer->base, dx, dy);
 	idle_activity();
 	process_motion(e->time_msec);
 }
+
+static void begin_grab(struct view *v, enum grab_mode mode, uint32_t edges);
 
 static void
 cursor_button(struct wl_listener *listener, void *data)
@@ -563,6 +673,11 @@ cursor_button(struct wl_listener *listener, void *data)
 	struct wlr_surface *surface;
 	double sx, sy;
 	int part = hit_test(comp.cursor->x, comp.cursor->y, &v, &l, &surface, &sx, &sy);
+	if (gaming_pointer_focus(&surface, &sx, &sy)) {
+		v = comp.focused;
+		l = NULL;
+		part = LUXCOMP_PART_CLIENT;
+	}
 
 	if (!pressed && comp.grab != GRAB_NONE) {
 		if (getenv("LUXCOMP_STATS") && comp.grab_frames > 0) {
@@ -577,6 +692,16 @@ cursor_button(struct wl_listener *listener, void *data)
 		emit(LUXCOMP_EV_BUTTON, v ? v->id : 0, e->button, 0, part);
 		return;
 	}
+	/* Super + leve tlacitko kdekoli v okne presouva okno (jako v Xfce s Alt), klient klik nedostane;
+	 * hra se zamcenym ukazatelem nebo s vlastnimi zkratkami (Super+Esc je vrati) dostane klik sama */
+	if (pressed && e->button == BTN_LEFT && v && v->mapped && (luxcomp_modifiers() & LUXCOMP_MOD_SUPER)
+			&& !gaming_shortcuts_inhibited() && !luxcomp_pointer_constraint()
+			&& !luxcomp_view_get(v->id, LUXCOMP_VIEW_MAXIMIZED)
+			&& !luxcomp_view_get(v->id, LUXCOMP_VIEW_FULLSCREEN)) {
+		begin_grab(v, GRAB_MOVE, 0);
+		emit(LUXCOMP_EV_BUTTON, v->id, e->button, 1, LUXCOMP_PART_CLIENT);
+		return;
+	}
 	if (pressed && l && l->surface->current.keyboard_interactive
 			== ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND) {
 		comp.layer_focus = l->surface->surface;
@@ -588,9 +713,23 @@ cursor_button(struct wl_listener *listener, void *data)
 			seat_focus_surface(view_surface(v));
 		}
 	}
+	if (pressed && !held.buffer && surface && hit_buffer
+			&& surface == comp.seat->pointer_state.focused_surface) {
+		held.buffer = hit_buffer;
+		held.surface = surface;
+		struct wlr_layer_surface_v1 *ls = wlr_layer_surface_v1_try_from_wlr_surface(surface);
+		held.frozen = ls && ls->current.layer == ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM;
+		wlr_scene_node_coords(&hit_buffer->node, &held.x, &held.y);
+		held.destroy.notify = held_destroy;
+		wl_signal_add(&hit_buffer->node.events.destroy, &held.destroy);
+	}
 	/* pusteni tlacitka mimo povrch musi tazeni ukoncit */
-	if (surface || comp.seat->drag) {
+	if (surface || comp.seat->drag || held.buffer) {
 		wlr_seat_pointer_notify_button(comp.seat, e->time_msec, e->button, e->state);
+	}
+	if (!pressed && held.buffer && comp.seat->pointer_state.button_count == 0) {
+		held_clear();
+		cursor_rebase();
 	}
 	emit(LUXCOMP_EV_BUTTON, v ? v->id : 0, e->button, pressed, part);
 }
@@ -842,6 +981,12 @@ int64_t
 luxcomp_layout(void)
 {
 	return comp.kb_group;
+}
+
+int64_t
+luxcomp_caps_lock(void)
+{
+	return caps_lock;
 }
 
 int64_t

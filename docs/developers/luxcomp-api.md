@@ -4,10 +4,10 @@
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
 knihovnou: `luxwm` v LSL. Hlavička je `packages/luxcomp/include/luxcomp.h` (verze API
-`LUXCOMP_API_VERSION` = 10: 3 přidala stíny, kurzor a znaky semaforu, 4 IPC a rozložení klávesnice,
+`LUXCOMP_API_VERSION` = 13: 3 přidala stíny, kurzor a znaky semaforu, 4 IPC a rozložení klávesnice,
 5 sandbox oken a štítek záhlaví, 6 monitory (testovací výstupy, zrcadlení, hlavní monitor), stín
 a zaoblení oken s vlastním záhlavím a `org_kde_kwin_server_decoration`, 7 událost `VIEW_SIZE`
-a `luxcomp_view_set_names()`, 8 material (rozmazané pozadí ploch layer-shell), 9 myš a touchpad přes libinput, 10 `luxcomp_hold()` a událost `HOLD_END`, 11 animace oken, `luxcomp_cover()`, ukazatel při spouštění a událost `LAYER_MAP`), balík `packages/luxcomp`.
+a `luxcomp_view_set_names()`, 8 material (rozmazané pozadí ploch layer-shell), 9 myš a touchpad přes libinput, 10 `luxcomp_hold()` a událost `HOLD_END`, 11 animace oken, `luxcomp_cover()`, ukazatel při spouštění a událost `LAYER_MAP`, 12 protokoly pro hry (`LUXCOMP_OUT_VRR` a další, událost `VIEW_CONTENT_TYPE`), 13 snímek greeteru a bar v zakrytí, `luxcomp_switch_vt()`), balík `packages/luxcomp`.
 
 ```
 klienti Wayland ──► libluxcomp (C: wlroots, scéna, vstup, renderer, dekorace, animace)
@@ -87,6 +87,7 @@ který by ho ještě zobrazoval, jádro zhasne.
 | `MODS_RELEASED` | | po zkratce se pustily všechny modifikátory (konec Alt+Tab) |
 | `SLIDE_DONE` | plocha | přejezd skončil, plocha je vidět |
 | `LOCK` | | a = 1 zamčeno, 0 odemčeno; b = 1 zamykač skončil bez odemčení (zůstává zamčeno) |
+| `VIEW_CONTENT_TYPE` | okno | `LUXCOMP_CONTENT_*` (wp-content-type-v1: 0 nic, 1 foto, 2 video, 3 hra) |
 
 Požadavky (`VIEW_REQUEST`): `MOVE` (tah za zahlaví CSD), `RESIZE` (b = okraje
 `LUXCOMP_EDGE_*`), `MAXIMIZE` a `FULLSCREEN` (b = 1/0), `MINIMIZE` (b = 1 minimalizovat,
@@ -117,6 +118,15 @@ Klik se klientovi předá vždy, když je pod kurzorem jeho povrch. Klik do zahl
 **Výstupy.** `luxcomp_output_get(id, LUXCOMP_OUT_*)` vrací X, Y, W, H, `USABLE_*` (bez
 exkluzivních zón), `REFRESH_MHZ` a `SCALE_PCT`. Další funkce: `luxcomp_output_name(id)`,
 `luxcomp_output_at(x, y)`, `luxcomp_cursor_x()` a `luxcomp_cursor_y()`.
+`luxcomp_set_night_light(kelvin, jas)` nastaví noční světlo (teplota barev 1000–6500 K, 6500 =
+vypnuto) a softwarový jas 10–100 % všech výstupů (luxwm: `night_light*` v `luxwm.conf`, jas monitoru
+bez podsvícení). Výstup s gamma tabulkou (KMS `GAMMA_LUT`, skoro každý skutečný displej) dostane
+tabulku při změně, nic se nepřekresluje a přímý scanout zůstává. Výstupy bez ní (VM s bochs/virtio,
+headless) mají nad celou scénou dva obdélníky: teplý závoj a černé ztlumení. Ztlumení je přesné,
+závoj jen přibližný (scéna barvy neumí násobit): bílá dostane odstín bílého bodu s 60 % jeho síly,
+tmavé plochy zčervenají nejvýš o pětinu. Závoj je vidět i na snímcích obrazovky, vstup prochází
+pod něj. Klient gamma-control (gammastep) má na svém výstupu přednost.
+`luxcomp_night_light_mode(id)` vrací 0 (vypnuto), 1 (gamma tabulka) nebo 2 (závoj).
 Jen pro testy: `luxcomp_test_output_add(w, h)` připojí headless výstup (vrací id, 0 bez headless
 backendu) a `luxcomp_test_output_remove(id)` ho odpojí; skutečné výstupy (DRM) to nezmění.
 
@@ -188,6 +198,8 @@ jiné okno), rozhoduje politika. Viz `luxos-fullscreen-layer.patch` u xfwm4.
 - `luxcomp_set_layout(i)`, `luxcomp_layout()`, `luxcomp_layout_count()`, `luxcomp_layout_name(i)`:
   aktivní rozložení je jedno pro všechny klávesnice. Přepnutí volbou XKB `grp:` na fyzické klávesnici
   pošle `LAYOUT` (`a` = index); po `set_layout`/`set_keymap` událost nepřijde.
+- `luxcomp_caps_lock()`: 1 = Caps Lock zapnutý na klávesnici, která psala naposledy; změna pošle `CAPS_LOCK`
+  (`a` = 1/0). Lišta podle něj podtrhne kód rozložení (API 14).
 - `luxcomp_set_repeat(rate, delay)`.
 - Myš a touchpad (zařízení libinput; virtuální ukazatele a headless backend žádná nemají):
   - `luxcomp_input_set(kind, prop, value)`: `kind` je `LUXCOMP_INPUT_MOUSE` nebo `LUXCOMP_INPUT_TOUCHPAD`
@@ -264,11 +276,23 @@ Jak to jádro kreslí:
   z cursor-shape-v1; vlastní obrázek klienta se nemění). Konec: token použit nebo zanikl, namapovalo se
   nové okno (nejstarší spuštění), nebo uplynulo `ms` (luxwm 15 s). Ukáže se až po 150 ms, takže okno,
   které se samo aktivuje čerstvým tokenem, kurzorem neblikne. Animaci kurzoru dělá wlroots podle tématu.
-- `luxcomp_cover(argb)` před `luxcomp_start()`: jednolitá barva nad vším kromě zámku, už v prvním snímku,
-  vstup jde skrz. `luxcomp_cover_fade(ms)` ji rozplyne (CSS „ease“) a odstraní. luxwm `--intro`
-  (spouští ho `luxos-wayland-session`) zakryje obrazovku černou a po `LAYER_MAP` tapety na každém
-  monitoru a lišty (vrstva s exkluzivní zónou) plus Docku (`dock_zone`, nejvýš 1,5 s) ji za 280 ms
-  rozplyne, jako `luxos-session-cover --login` na X11. Nejpozději po 10 s vždy.
+- Přechod po přihlášení jako `luxos-session-cover --login` v X11 (`cover.c`): `luxcomp_cover(argb)` před
+  `luxcomp_start()` je jednolitá barva nad vším kromě zámku, už v prvním snímku, vstup jde skrz.
+  `luxcomp_cover_frame(cesta, max_s)` nad ni dá poslední snímek greeteru (soubor „LUXFRAME1 š v\n“ + BGRx,
+  stejný formát jako `login-frame.raw` v X11) na první výstup, `luxcomp_cover_stage(0)` ukáže bar průběhu
+  jako Plymouth (220×6, na HiDPI násobek, 204·v/1080 nad spodním okrajem, dráha bílá 22 %, výplň #eef4ff 95 %,
+  prolnutí 250 ms) a fáze 1–4 ho posouvají (úrovně 4/30/55/80/100 %, v každé fázi pomalé přibližování
+  k další, 300 ms doběh, hotovo 70 ms). `luxcomp_cover_fade(ms)` vše rozplyne s průhledností (1 − t)² jako
+  14 kroků v X11. S `luxcomp_hold()` zakrytí hold ukončí: první commit rozsvíceného výstupu ho už nese
+  (bez černého snímku modesetu).
+- luxwm `--intro` (spouští ho `luxos-wayland-session`): snímek greeteru z `/run/luxos-greeter/login-frame`
+  (nejvýš 60 s starý, jinak černá), bar ve fázi 1 hned po startu, 2 tapeta na každém monitoru, 3 lišta
+  (`LAYER_MAP` s exkluzivní zónou), rozplynutí za 280 ms po Docku (`dock_zone`, nejvýš 1,5 s) a vždy do 10 s.
+  Porovnání s X11 (`test_luxwm_anim.py`, 1280×800, stejný snímek): bar na stejném místě a ve stejné velikosti,
+  pixely mimo rozdíl délky výplně nejvýš o 3, zbytek obrazovky shodný.
+- Předání obrazovky bez textové konzole: luxwm `--greeter` po přihlášení (greeter uložil snímek) přepne
+  `luxcomp_switch_vt(12)` na prázdný VT v grafickém režimu a počká, až ho logind deaktivuje
+  (`luxcomp_session_active()`). Viz `docs/developers/wayland-session.md`.
 - `LUXCOMP_STATS=1` vypíše po každé animaci počet snímků a nejpomalejší vykreslení, po rozplynutí
   zakrytí totéž a změny kurzoru (`busy pointer on/off`). `LUXCOMP_ANIM_SCALE=N` animace N× zpomalí
   (snímky mezistavů v testech `packages/luxwm/tests/test_luxwm_anim.py`).
@@ -406,6 +430,33 @@ labwc. `test_luxos_wl.py` je spouští proti oběma kompozitorům.
 | idle-inhibit-v1 | Brání nečinnosti, jen dokud je povrch vidět: okno na zobrazené ploše a ne minimalizované, nebo vrstva. Video na jiné ploše tedy uspání nebrání. |
 | wlr-output-management-v1 | Viz výše. |
 | virtual-keyboard-v1, wlr-virtual-pointer-v1 | Psaní shellu a testy. |
+
+## Hry
+
+| Protokol | V jádře |
+|---|---|
+| pointer-constraints-v1, relative-pointer-v1 | Relativní pohyb dostane klient s ukazatelem vždy (i z absolutního zařízení: tablet, VM, virtuální ukazatel). Zámek nebo omezení se aktivuje jen v zaměřeném okně, když je ukazatel v oblasti; hra v pozadí kurzor nechytí. Zamčený kurzor stojí, omezený nevyjede z oblasti a ukazatel zůstává na povrchu hry (zaoblené rohy ani oznámení ho neseberou). Po uvolnění zámku se kurzor objeví na `cursor_position_hint`. Hry pod XWayland: Xwayland zamyká sám (skrytý kurzor + grab s confine_to, Wine/Proton/SDL); zámek se aktivuje i bez commitu povrchu. |
+| keyboard-shortcuts-inhibit-v1 | Zkratky kompozitoru (`luxcomp_bind_key`) jdou zaměřenému povrchu, který o to požádá (hra, VM, vzdálená plocha, Xwayland s grabem klávesnice). **Super+Esc** je vrátí a dalším Super+Esc je dá zpět; přepnutí konzole Ctrl+Alt+F1..F12 platí vždy, zámek obrazovky taky. Nové zaměření zruší Super+Esc. |
+| tearing-control-v1 | Celoobrazovkové okno (`OUT_FULLSCREEN`), které chce `async`, dostane tearing page flip, když ho výstup dovolí (`OUT_TEARING`, výchozí 1) a ovladač ho přijme (jinak normální snímek). V okně nikdy. |
+| adaptivní synchronizace (VRR) | `OUT_VRR`: `VRR_OFF`, `VRR_FULLSCREEN` (výchozí: jen pod celoobrazovkovým oknem, na ploše může VRR blikat), `VRR_ALWAYS`. Zapíná se ve snímku; když ji monitor odmítne, další pokus až po změně nastavení. |
+| content-type-v1 | `VIEW_CONTENT_TYPE` a událost `VIEW_CONTENT_TYPE`. luxwm podle něj drží obrazovku zapnutou (`luxcomp_idle_inhibit`) pod zaměřeným celoobrazovkovým videem nebo hrou a pod každým celoobrazovkovým oknem X11 (Proton nemá idle-inhibit). |
+| linux-dmabuf-v1 (v5) | S feedbackem scény: celoobrazovkové okno dostane formáty a modifikátory pro přímý scanout. Jen s DRM zařízením rendereru (gles2), pixman dmabuf nemá. |
+| linux-drm-syncobj-v1 | Explicitní synchronizace (NVIDIA 555+, Mesa), jen když ji umí renderer i backend. Ověřeno na AMD i NVIDIA render node (headless). |
+| gamma-control-v1 | Přes scénu (`wlr_scene_set_gamma_control_manager_v1`), mimo sandbox. Gamma převáděná rendererem vypíná scanout. Klient má na svém výstupu přednost před nočním světlem (`luxcomp_set_night_light`). |
+| drm-lease-v1 | Jen na DRM backendu: výstup `non_desktop` (VR helma) se nepoužije pro plochu a nabídne se k pronájmu, pronájem se vždy povolí, mimo sandbox. |
+
+**Přímý scanout.** Okno ve vrstvě `LAYER_FULLSCREEN` se stavem fullscreen navrchu výstupu je
+`OUT_FULLSCREEN`. Když je jeho buffer neprůhledný, pokrývá výstup a nic se nekreslí nad ním (zahlaví,
+stín, obrys, zaoblené rohy i material jsou u celé obrazovky vypnuté, `deco_update` s `square`),
+wlr_scene ho pošle přímo na obrazovku (`OUT_SCANOUT` = 1 za poslední snímek; ladicí log wlroots
+„Direct scan-out enabled“). Material ploch pod celoobrazovkovým oknem (lišta, Dock, ztmavení) se nepřepočítává
+(`node_under_fullscreen`). Cokoli nového nad celoobrazovkovým oknem (animace, efekty) musí
+`output_fullscreen()` respektovat, jinak scanout skončí. Okno, které chce celou obrazovku už před
+prvním commitem (SDL, `mpv --fs`) nebo X11 okno s `_NET_WM_STATE_FULLSCREEN` před namapováním,
+dostane celou obrazovku hned (první configure v plné velikosti).
+
+HDR / color-management-v1: wlroots 0.20 ho má (`wlr_color_manager_v1`), ale výstup HDR potřebuje
+renderer Vulkan a image description výstupu; s gles2 by to byl jen protokol bez účinku. Zatím ne.
 
 ## Privilegované protokoly
 
@@ -545,6 +596,9 @@ zjišťuje, že kompozitor běží, a nastavuje `--size`. Po změně velikosti p
 
 Protokoly shellu se testují přes luxwm:
 - `packages/luxwm/tests/test_luxwm_protocols.py`: Dock, xdg-activation, zámek, allowlist a XWayland;
+- `packages/luxwm/tests/test_luxwm_gaming.py`: protokoly her, zámek a omezení ukazatele (Wayland i XWayland),
+  Super+Esc, tearing, scanout, nečinnost, celá obrazovka od startu; s `GAMING_RENDER_NODE` dmabuf/syncobj,
+  PRIME offload (klient na NVIDIA, kompozitor na AMD) a vnořený gamescope (`fetch-gamescope.sh`);
 - `packages/luxos-desktop/tests/test_luxos_wl.py`: stejná sada pro luxwm i labwc.
 
 `luxcomp-demo` (`tests/demo.c`) je nejmenší politika v C. Slouží jen k testům, skutečná politika

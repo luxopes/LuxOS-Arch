@@ -52,6 +52,9 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | `reload` | – | ne | znovu načte `luxwm.conf`, rozložení a opakování klávesnice, allowlist a vzhled (jako `SIGHUP`) |
 | `set_theme` | `theme`: `"light"` / `"dark"` | ne | překreslí záhlaví oken a pošle událost `theme` |
 | `set_cursor` | `theme`: název motivu kurzoru, `size`: 8–256 | ne | kurzor kompozitoru do konce relace (i po `reload`); trvale ho nastavuje Nastaveni > Vzhled v kanálu xsettings, odkud ho při přihlášení bere prostředí relace |
+| `get_night_light` | – | ne | noční světlo: `{"ok": true, "mode": "off"/"on"/"schedule", "on": právě zapnuto, "temperature": K, "from": "21:00", "to": "7:00", "brightness": %}` |
+| `set_night_light` | `on`: `true`/`false` (rychlé přepnutí) nebo `mode`, `temperature` (1000–6500), `from`, `to` (`"H:MM"`) | ne | v režimu `schedule` platí `on` do příští hranice rozvrhu, v `on`/`off` a ostatní položky se uloží do `~/.config/luxwm/luxwm.conf`; odpověď jako `get_night_light` |
+| `set_brightness` | `value`: 10–100 | ne | softwarový jas všech výstupů (monitor bez podsvícení) do konce relace; trvale ho drží `~/.config/luxos/brightness` (Ovládací centrum), luxwm ho čte při startu a `reload` |
 | `suspend_shortcuts` | `on`: `true` / `false` | ne | vypne globální zkratky, dokud klient neřekne `false` nebo se neodpojí (zadávání nové zkratky v nastavení) |
 | `list_windows` | – | ano | `{"ok": true, "windows": [okno, ...]}` v pořadí od naposledy zaměřeného |
 | `focus_window` | `window` (id okna) | ano | zaměří okno (i na jiné ploše, obnoví minimalizované) |
@@ -113,7 +116,7 @@ a nepřihlásí se nic.
 |---|---|---|
 | `window` | `{"event": "window", "id": 7, "app_id": "org.gnome.Calculator", "title": "Kalkulačka", "frame": [340, 120, 600, 432]}` | zaměřené okno se změní (i jeho název, app_id, poloha nebo velikost: `frame` je rám se záhlavím v souřadnicích rozložení, při tažení až po uvolnění tlačítka); bez okna `id` 0, prázdné řetězce a `frame` `[]` |
 | `workspace` | `{"event": "workspace", "current": 2, "count": 4}` | přepnutí plochy (hned, ne až po animaci) |
-| `keyboard` | `{"event": "keyboard", "current": 1, "layouts": [{"code": "us", "variant": "", "name": "English (US)"}, {"code": "cz", "variant": "", "name": "Czech"}], "repeat": {"rate": 25, "delay": 600}}` | přepnutí rozložení (zkratka `grp:…`, příkaz, klik v liště), nový seznam po `reload`; `repeat` = použité opakování klávesy (viz níže) |
+| `keyboard` | `{"event": "keyboard", "current": 1, "layouts": [{"code": "us", "variant": "", "name": "English (US)"}, {"code": "cz", "variant": "", "name": "Czech"}], "repeat": {"rate": 25, "delay": 600}, "caps": false}` | přepnutí rozložení (zkratka `grp:…`, příkaz, klik v liště), nový seznam po `reload`, zapnutí/vypnutí Caps Lock; `repeat` = použité opakování klávesy (viz níže), `caps` = Caps Lock zapnutý |
 | `output` | `{"event": "output", "primary": "HDMI-A-1", "outputs": [{"name": "HDMI-A-1", "x": 0, "y": 0, "width": 1920, "height": 1080, "scale": 100, "refresh_mhz": 60000, "usable": [0, 30, 1920, 1050], "primary": true}]}` | monitor přidán nebo odebrán, změna použitelné plochy (lišta, Dock), změna hlavního monitoru; vypnutý monitor má `width` 0 a `usable` `[0, 0, 0, 0]` |
 | `theme` | `{"event": "theme", "theme": "dark"}` | `set_theme`, `reload`, `SIGUSR1` |
 
