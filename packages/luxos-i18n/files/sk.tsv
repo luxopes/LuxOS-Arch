@@ -5584,3 +5584,196 @@ Add to Desktop	Pridať na plochu
 Choose an app to add to the desktop	Vyber aplikáciu, ktorú chceš pridať na plochu
 Could not add the app shortcut to the desktop.	Odkaz na aplikáciu sa nepodarilo pridať na plochu.
 A file with this name is already on your desktop.	Na ploche už je súbor s týmto názvom.
+
+# Sound settings page, menu bar item menus
+Wi-Fi Settings…	Nastavenia Wi-Fi…
+Battery & Power Settings…	Nastavenia batérie a napájania…
+Notification Settings…	Nastavenia oznámení…
+Windows & Workspaces Settings…	Nastavenia okien a plôch…
+Output device	Výstupné zariadenie
+Input device	Vstupné zariadenie
+Output volume	Hlasitosť výstupu
+Input volume	Hlasitosť vstupu
+Mute microphone	Stlmiť mikrofón
+Apps that play sound appear here.	Tu sa zobrazia aplikácie, ktoré prehrávajú zvuk.
+The sound server is not running.	Zvukový server nebeží.
+Sound settings need PipeWire or PulseAudio.	Nastavenia zvuku vyžadujú PipeWire alebo PulseAudio.
+Unknown app	Neznáma aplikácia
+Lux Guard: virus removed	Lux Guard: vírus odstránený
+The file was moved to quarantine.	Súbor bol presunutý do karantény.
+Antivirus: on (ClamAV, starts only when needed)	Antivírus: zapnutý (ClamAV, spúšťa sa len pri potrebe)
+Antivirus: off	Antivírus: vypnutý
+Quarantine: %d files (luxos-guard quarantine)	Karanténa: %d súborov (luxos-guard quarantine)
+VIRUS: %s	VÍRUS: %s
+Moved to quarantine.	Presunuté do karantény.
+Antivirus: no virus found	Antivírus: žiadny vírus nenájdený
+Quarantine is empty.	Karanténa je prázdna.
+Viruses found: %d	Nájdené vírusy: %d
+synchronized	synchronizované
+not synchronized yet	zatiaľ nesynchronizované
+The change was not made (cancelled or not allowed).	Zmena sa nevykonala (zrušené alebo nepovolené).
+Enter the date as YYYY-MM-DD and the time as HH:MM.	Zadajte dátum ako RRRR-MM-DD a čas ako HH:MM.
+Date & Time	Dátum a čas
+Set time automatically	Nastaviť čas automaticky
+From time servers on the internet.	Z časových serverov na internete.
+Set Manually	Nastaviť ručne
+Set	Nastaviť
+Date and time	Dátum a čas
+Turn off automatic time first.	Najprv vypnite automatický čas.
+24-hour time	24-hodinový čas
+Clock in the menu bar and on the lock screen.	Hodiny na hornej lište a na uzamknutej obrazovke.
+Log out and back in to use the new language everywhere.	Na použitie nového jazyka všade sa odhláste a znova prihláste.
+Some older programs will stay in English: the system does not have this language installed.	Niektoré staršie programy zostanú v angličtine: systém nemá tento jazyk nainštalovaný.
+The login screen and new users will use this language.	Prihlasovacia obrazovka a noví používatelia budú používať tento jazyk.
+Menus, apps and messages.	Ponuky, aplikácie a správy.
+Same as language	Rovnaké ako jazyk
+Formats	Formáty
+Dates, times, numbers, currency and units.	Dátumy, časy, čísla, mena a jednotky.
+Login Screen	Prihlasovacia obrazovka
+Use My Language	Použiť môj jazyk
+Login screen and new users	Prihlasovacia obrazovka a noví používatelia
+Needs an administrator password.	Vyžaduje heslo správcu.
+Keyboard Layouts…	Rozloženia klávesnice…
+Typing in other languages	Písanie v iných jazykoch
+Account type changed.	Typ účtu bol zmenený.
+Remove with files?	Odstrániť aj so súbormi?
+The user was removed.	Používateľ bol odstránený.
+Enter a name and a user name (small letters without accents, numbers, - and _).	Zadajte meno a používateľské meno (malé písmená bez diakritiky, číslice, - a _).
+This user name is already taken.	Toto používateľské meno už existuje.
+The passwords are empty, too short or do not match.	Heslá sú prázdne, príliš krátke alebo sa nezhodujú.
+The password could not be prepared.	Heslo sa nepodarilo pripraviť.
+The user was not added (cancelled or not allowed).	Používateľ nebol pridaný (zrušené alebo nepovolené).
+The user was added, but the password was not set.	Používateľ bol pridaný, ale heslo sa nenastavilo.
+The user was added.	Používateľ bol pridaný.
+Your password was changed.	Vaše heslo bolo zmenené.
+Your account was not found.	Váš účet sa nenašiel.
+The account service is not available.	Služba účtov nie je dostupná.
+You	Vy
+Add User	Pridať používateľa
+For signing in; small letters without accents.	Na prihlásenie; malé písmená bez diakritiky.
+Can install apps and change system settings.	Môže inštalovať aplikácie a meniť nastavenia systému.
+My Password	Moje heslo
+New password	Nové heslo
+Confirm new password	Potvrdenie nového hesla
+No viruses found in Downloads.	V Stiahnutých sa nenašli žiadne vírusy.
+Viruses found and moved to quarantine: %d	Nájdené vírusy presunuté do karantény: %d
+Downloads checked. Some files are risky programs - Lux Guard asks before they run.	Stiahnuté skontrolované. Niektoré súbory sú rizikové programy – Lux Guard sa pred ich spustením opýta.
+Checking… The first check starts the antivirus and can take up to a minute.	Kontrolujem… Prvá kontrola spúšťa antivírus a môže trvať až minútu.
+Not possible (unknown item, or a file with the same name exists).	Nedá sa (neznáma položka alebo už existuje súbor s rovnakým názvom).
+Files with a virus are moved here.	Sem sa presúvajú súbory s vírusom.
+%d snapshots, newest %s	Snímok: %d, najnovšia %s
+No snapshots yet	Zatiaľ žiadne snímky
+Virus & Threat Protection	Ochrana pred vírusmi a hrozbami
+Checks files and programs from downloads, attachments and USB drives.	Kontroluje súbory a programy zo stiahnutých súborov, príloh a USB diskov.
+Antivirus	Antivírus
+ClamAV signatures; starts only when a file needs checking.	Signatúry ClamAV; spúšťa sa len vtedy, keď je čo kontrolovať.
+Virus database updated	Databáza vírusov aktualizovaná
+Updated automatically every day.	Aktualizuje sa automaticky každý deň.
+Check Downloads Now	Skontrolovať Stiahnuté
+Check for viruses	Kontrola vírusov
+Downloads, Desktop and Documents are also checked every week.	Stiahnuté, Plocha a Dokumenty sa navyše kontrolujú každý týždeň.
+Quarantine	Karanténa
+File Recovery	Obnova súborov
+Snapshots of your files	Snímky vašich súborov
+Every hour - deleted or encrypted files can be restored.	Každú hodinu – vymazané alebo zašifrované súbory sa dajú obnoviť.
+Lux Guard window	Okno Lux Guard
+Restore files, watched programs and recent decisions.	Obnova súborov, sledované programy a posledné rozhodnutia.
+System files are read-only and checked every week.	Systémové súbory sú len na čítanie a každý týždeň sa kontrolujú.
+Firewall…	Firewall…
+Blocks connections from the network you did not allow.	Blokuje spojenia zo siete, ktoré ste nepovolili.
+Show Quarantine	Zobraziť karanténu
+Only an administrator can change this.	Toto môže zmeniť len správca.
+Not your file - tell the administrator.	Nie je to váš súbor – povedzte to správcovi.
+Antivirus: not available	Antivírus: nie je dostupný
+Antivirus: could not check (%s)	Antivírus: nedá sa skontrolovať (%s)
+Restored: %s	Obnovené: %s
+Deleted.	Vymazané.
+Usage: luxos-guard quarantine [restore|delete ID]	Použitie: luxos-guard quarantine [restore|delete ID]
+The weekly check runs as the system (root); use: luxos-guard scan FOLDER	Týždennú kontrolu spúšťa systém (root); použite: luxos-guard scan PRIEČINOK
+Antivirus is not available.	Antivírus nie je dostupný.
+check files (behaviour of programs and antivirus)	skontrolovať súbory (správanie programov a antivírus)
+files with a virus in quarantine	súbory s vírusom v karanténe
+Privacy & Security	Súkromie a zabezpečenie
+Language & Region	Jazyk a oblasť
+antivirus	antivírus
+virus	vírus
+quarantine	karanténa
+lux guard	lux guard
+malware	malvér
+ransomware	ransomvér
+snapshots	snímky
+protection	ochrana
+accounts	účty
+add user	pridať používateľa
+family	rodina
+child	dieťa
+administrator	správca
+password	heslo
+remove user	odstrániť používateľa
+clock	hodiny
+time zone	časové pásmo
+timezone	pásmo
+ntp	ntp
+24-hour	24 hodín
+12-hour	12 hodín
+calendar	kalendár
+language	jazyk
+region	oblasť
+formats	formáty
+locale	národné prostredie
+translation	preklad
+date format	formát dátumu
+currency	mena
+backup	záloha
+restore	obnoviť
+external drive	externý disk
+copy	kópia
+Replaced versions of the files were moved to %s.	Nahradené verzie súborov boli presunuté do %s.
+VPN	VPN
+Proxy	Proxy
+wireguard	wireguard
+openvpn	openvpn
+work network	firemná sieť
+tunnel	tunel
+private	súkromie
+proxy server	proxy server
+pac	pac
+socks	socks
+work	práca
+school	škola
+Manual	Ručne
+No VPN yet	Zatiaľ žiadna VPN
+Add the file you got from your VPN provider or your work.	Pridajte súbor, ktorý ste dostali od poskytovateľa VPN alebo v práci.
+Really Remove	Naozaj odstrániť
+This VPN needs a user name and password.	Táto VPN vyžaduje používateľské meno a heslo.
+Could not connect: %s	Nepodarilo sa pripojiť: %s
+Sign in to %s	Prihlásenie k %s
+Enter the user name and password.	Zadajte používateľské meno a heslo.
+The user name cannot contain a comma, = or a backslash.	Používateľské meno nesmie obsahovať čiarku, = ani spätnú lomku.
+The password cannot contain a line break.	Heslo nesmie obsahovať zalomenie riadka.
+OpenVPN support is not installed (package networkmanager-openvpn).	Podpora OpenVPN nie je nainštalovaná (balík networkmanager-openvpn).
+Choose a WireGuard (.conf) or OpenVPN (.ovpn) file.	Vyberte súbor WireGuard (.conf) alebo OpenVPN (.ovpn).
+The file could not be added: %s	Súbor sa nepodarilo pridať: %s
+VPN added. Turn it on in the list.	VPN pridaná. Zapnite ju v zozname.
+Add VPN	Pridať VPN
+VPN settings	Nastavenia VPN
+Used only for this connection, not saved.	Použije sa len pre toto pripojenie, neukladá sa.
+Add VPN…	Pridať VPN…
+WireGuard (.conf) or OpenVPN (.ovpn) file from your provider.	Súbor WireGuard (.conf) alebo OpenVPN (.ovpn) od poskytovateľa.
+From a file	Zo súboru
+Saved. Apps use it right away; programs in the terminal after you log out.	Uložené. Aplikácie to použijú hneď, programy v termináli po odhlásení.
+Web proxy (HTTP)	Webová proxy (HTTP)
+Secure web proxy (HTTPS)	Zabezpečená webová proxy (HTTPS)
+SOCKS proxy	Proxy SOCKS
+%s: enter server:port, for example proxy.example.com:8080.	%s: zadajte server:port, napríklad proxy.example.com:8080.
+Enter at least one proxy server.	Zadajte aspoň jeden proxy server.
+Exceptions: use names or addresses separated by commas.	Výnimky: zadajte názvy alebo adresy oddelené čiarkou.
+Proxy settings are not available (gsettings-desktop-schemas is missing).	Nastavenia proxy nie sú k dispozícii (chýba gsettings-desktop-schemas).
+Use a proxy server	Použiť proxy server
+Only when your work or school network requires it.	Len keď to vyžaduje sieť v práci alebo v škole.
+Setup script address	Adresa konfiguračného skriptu
+Leave empty to find it on the network automatically.	Nechajte prázdne, aby sa našiel v sieti automaticky.
+Same as HTTP	Rovnaká ako HTTP
+Optional.	Nepovinné.
+Don't use the proxy for	Nepoužívať proxy pre
+Names or addresses separated by commas, for example *.local.	Názvy alebo adresy oddelené čiarkou, napríklad *.local.

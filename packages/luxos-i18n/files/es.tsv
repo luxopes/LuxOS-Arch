@@ -5584,3 +5584,196 @@ Add to Desktop	Añadir al escritorio
 Choose an app to add to the desktop	Elige una aplicación para añadir al escritorio
 Could not add the app shortcut to the desktop.	No se pudo añadir el acceso directo al escritorio.
 A file with this name is already on your desktop.	Ya hay un archivo con este nombre en el escritorio.
+
+# Sound settings page, menu bar item menus
+Wi-Fi Settings…	Ajustes de Wi-Fi…
+Battery & Power Settings…	Ajustes de batería y energía…
+Notification Settings…	Ajustes de notificaciones…
+Windows & Workspaces Settings…	Ajustes de ventanas y espacios…
+Output device	Dispositivo de salida
+Input device	Dispositivo de entrada
+Output volume	Volumen de salida
+Input volume	Volumen de entrada
+Mute microphone	Silenciar el micrófono
+Apps that play sound appear here.	Aquí aparecen las apps que reproducen sonido.
+The sound server is not running.	El servidor de sonido no está en ejecución.
+Sound settings need PipeWire or PulseAudio.	Los ajustes de sonido necesitan PipeWire o PulseAudio.
+Unknown app	App desconocida
+Lux Guard: virus removed	Lux Guard: virus eliminado
+The file was moved to quarantine.	El archivo se ha movido a la cuarentena.
+Antivirus: on (ClamAV, starts only when needed)	Antivirus: activado (ClamAV, se inicia solo cuando hace falta)
+Antivirus: off	Antivirus: desactivado
+Quarantine: %d files (luxos-guard quarantine)	Cuarentena: %d archivos (luxos-guard quarantine)
+VIRUS: %s	VIRUS: %s
+Moved to quarantine.	Movido a la cuarentena.
+Antivirus: no virus found	Antivirus: no se encontró ningún virus
+Quarantine is empty.	La cuarentena está vacía.
+Viruses found: %d	Virus encontrados: %d
+synchronized	sincronizado
+not synchronized yet	aún no sincronizado
+The change was not made (cancelled or not allowed).	No se realizó el cambio (cancelado o no permitido).
+Enter the date as YYYY-MM-DD and the time as HH:MM.	Introduce la fecha como AAAA-MM-DD y la hora como HH:MM.
+Date & Time	Fecha y hora
+Set time automatically	Ajustar la hora automáticamente
+From time servers on the internet.	Desde servidores de hora en internet.
+Set Manually	Ajustar manualmente
+Set	Ajustar
+Date and time	Fecha y hora
+Turn off automatic time first.	Primero desactiva la hora automática.
+24-hour time	Formato de 24 horas
+Clock in the menu bar and on the lock screen.	Reloj en la barra de menús y en la pantalla de bloqueo.
+Log out and back in to use the new language everywhere.	Cierra sesión y vuelve a entrar para usar el nuevo idioma en todas partes.
+Some older programs will stay in English: the system does not have this language installed.	Algunos programas antiguos seguirán en inglés: el sistema no tiene instalado este idioma.
+The login screen and new users will use this language.	La pantalla de inicio de sesión y los nuevos usuarios usarán este idioma.
+Menus, apps and messages.	Menús, aplicaciones y mensajes.
+Same as language	Igual que el idioma
+Formats	Formatos
+Dates, times, numbers, currency and units.	Fechas, horas, números, moneda y unidades.
+Login Screen	Pantalla de inicio de sesión
+Use My Language	Usar mi idioma
+Login screen and new users	Pantalla de inicio y nuevos usuarios
+Needs an administrator password.	Requiere la contraseña de administrador.
+Keyboard Layouts…	Distribuciones de teclado…
+Typing in other languages	Escribir en otros idiomas
+Account type changed.	Tipo de cuenta cambiado.
+Remove with files?	¿Eliminar con sus archivos?
+The user was removed.	Se eliminó el usuario.
+Enter a name and a user name (small letters without accents, numbers, - and _).	Introduce un nombre y un nombre de usuario (minúsculas sin acentos, números, - y _).
+This user name is already taken.	Este nombre de usuario ya está en uso.
+The passwords are empty, too short or do not match.	Las contraseñas están vacías, son demasiado cortas o no coinciden.
+The password could not be prepared.	No se pudo preparar la contraseña.
+The user was not added (cancelled or not allowed).	No se añadió el usuario (cancelado o no permitido).
+The user was added, but the password was not set.	Se añadió el usuario, pero no se estableció la contraseña.
+The user was added.	Se añadió el usuario.
+Your password was changed.	Se cambió tu contraseña.
+Your account was not found.	No se encontró tu cuenta.
+The account service is not available.	El servicio de cuentas no está disponible.
+You	Tú
+Add User	Añadir usuario
+For signing in; small letters without accents.	Para iniciar sesión; minúsculas sin acentos.
+Can install apps and change system settings.	Puede instalar aplicaciones y cambiar la configuración del sistema.
+My Password	Mi contraseña
+New password	Contraseña nueva
+Confirm new password	Confirmar contraseña nueva
+No viruses found in Downloads.	No se encontraron virus en Descargas.
+Viruses found and moved to quarantine: %d	Virus encontrados y movidos a la cuarentena: %d
+Downloads checked. Some files are risky programs - Lux Guard asks before they run.	Descargas revisadas. Algunos archivos son programas de riesgo: Lux Guard preguntará antes de ejecutarlos.
+Checking… The first check starts the antivirus and can take up to a minute.	Comprobando… La primera comprobación inicia el antivirus y puede tardar hasta un minuto.
+Not possible (unknown item, or a file with the same name exists).	No es posible (elemento desconocido o ya existe un archivo con el mismo nombre).
+Files with a virus are moved here.	Los archivos con virus se mueven aquí.
+%d snapshots, newest %s	%d instantáneas, la más reciente %s
+No snapshots yet	Aún no hay instantáneas
+Virus & Threat Protection	Protección contra virus y amenazas
+Checks files and programs from downloads, attachments and USB drives.	Revisa archivos y programas de descargas, adjuntos y unidades USB.
+Antivirus	Antivirus
+ClamAV signatures; starts only when a file needs checking.	Firmas de ClamAV; se inicia solo cuando hay que revisar un archivo.
+Virus database updated	Base de datos de virus actualizada
+Updated automatically every day.	Se actualiza automáticamente cada día.
+Check Downloads Now	Revisar Descargas ahora
+Check for viruses	Buscar virus
+Downloads, Desktop and Documents are also checked every week.	Descargas, Escritorio y Documentos también se revisan cada semana.
+Quarantine	Cuarentena
+File Recovery	Recuperación de archivos
+Snapshots of your files	Instantáneas de tus archivos
+Every hour - deleted or encrypted files can be restored.	Cada hora: los archivos borrados o cifrados se pueden recuperar.
+Lux Guard window	Ventana de Lux Guard
+Restore files, watched programs and recent decisions.	Recuperar archivos, programas vigilados y decisiones recientes.
+System files are read-only and checked every week.	Los archivos del sistema son de solo lectura y se revisan cada semana.
+Firewall…	Cortafuegos…
+Blocks connections from the network you did not allow.	Bloquea las conexiones de la red que no has permitido.
+Show Quarantine	Mostrar cuarentena
+Only an administrator can change this.	Solo un administrador puede cambiar esto.
+Not your file - tell the administrator.	No es tu archivo: avisa al administrador.
+Antivirus: not available	Antivirus: no disponible
+Antivirus: could not check (%s)	Antivirus: no se pudo revisar (%s)
+Restored: %s	Recuperado: %s
+Deleted.	Eliminado.
+Usage: luxos-guard quarantine [restore|delete ID]	Uso: luxos-guard quarantine [restore|delete ID]
+The weekly check runs as the system (root); use: luxos-guard scan FOLDER	La revisión semanal la ejecuta el sistema (root); usa: luxos-guard scan CARPETA
+Antivirus is not available.	El antivirus no está disponible.
+check files (behaviour of programs and antivirus)	revisar archivos (comportamiento de programas y antivirus)
+files with a virus in quarantine	archivos con virus en cuarentena
+Privacy & Security	Privacidad y seguridad
+Language & Region	Idioma y región
+antivirus	antivirus
+virus	virus
+quarantine	cuarentena
+lux guard	lux guard
+malware	malware
+ransomware	ransomware
+snapshots	instantáneas
+protection	protección
+accounts	cuentas
+add user	añadir usuario
+family	familia
+child	niño
+administrator	administrador
+password	contraseña
+remove user	eliminar usuario
+clock	reloj
+time zone	zona horaria
+timezone	huso horario
+ntp	ntp
+24-hour	24 horas
+12-hour	12 horas
+calendar	calendario
+language	idioma
+region	región
+formats	formatos
+locale	configuración regional
+translation	traducción
+date format	formato de fecha
+currency	moneda
+backup	copia de seguridad
+restore	restaurar
+external drive	disco externo
+copy	copia
+Replaced versions of the files were moved to %s.	Las versiones reemplazadas de los archivos se movieron a %s.
+VPN	VPN
+Proxy	Proxy
+wireguard	wireguard
+openvpn	openvpn
+work network	red del trabajo
+tunnel	túnel
+private	privado
+proxy server	servidor proxy
+pac	pac
+socks	socks
+work	trabajo
+school	escuela
+Manual	Manual
+No VPN yet	Aún no hay VPN
+Add the file you got from your VPN provider or your work.	Añade el archivo que te dio tu proveedor de VPN o tu trabajo.
+Really Remove	Eliminar de verdad
+This VPN needs a user name and password.	Esta VPN necesita usuario y contraseña.
+Could not connect: %s	No se pudo conectar: %s
+Sign in to %s	Iniciar sesión en %s
+Enter the user name and password.	Introduce el usuario y la contraseña.
+The user name cannot contain a comma, = or a backslash.	El usuario no puede contener comas, = ni barras invertidas.
+The password cannot contain a line break.	La contraseña no puede contener saltos de línea.
+OpenVPN support is not installed (package networkmanager-openvpn).	El soporte de OpenVPN no está instalado (paquete networkmanager-openvpn).
+Choose a WireGuard (.conf) or OpenVPN (.ovpn) file.	Elige un archivo WireGuard (.conf) u OpenVPN (.ovpn).
+The file could not be added: %s	No se pudo añadir el archivo: %s
+VPN added. Turn it on in the list.	VPN añadida. Actívala en la lista.
+Add VPN	Añadir VPN
+VPN settings	Configuración de VPN
+Used only for this connection, not saved.	Solo se usa para esta conexión, no se guarda.
+Add VPN…	Añadir VPN…
+WireGuard (.conf) or OpenVPN (.ovpn) file from your provider.	Archivo WireGuard (.conf) u OpenVPN (.ovpn) de tu proveedor.
+From a file	Desde un archivo
+Saved. Apps use it right away; programs in the terminal after you log out.	Guardado. Las aplicaciones lo usan ya; los programas del terminal tras cerrar sesión.
+Web proxy (HTTP)	Proxy web (HTTP)
+Secure web proxy (HTTPS)	Proxy web seguro (HTTPS)
+SOCKS proxy	Proxy SOCKS
+%s: enter server:port, for example proxy.example.com:8080.	%s: introduce servidor:puerto, por ejemplo proxy.example.com:8080.
+Enter at least one proxy server.	Introduce al menos un servidor proxy.
+Exceptions: use names or addresses separated by commas.	Excepciones: usa nombres o direcciones separados por comas.
+Proxy settings are not available (gsettings-desktop-schemas is missing).	La configuración de proxy no está disponible (falta gsettings-desktop-schemas).
+Use a proxy server	Usar un servidor proxy
+Only when your work or school network requires it.	Solo si la red del trabajo o de la escuela lo requiere.
+Setup script address	Dirección del script de configuración
+Leave empty to find it on the network automatically.	Déjalo vacío para buscarlo en la red automáticamente.
+Same as HTTP	Igual que HTTP
+Optional.	Opcional.
+Don't use the proxy for	No usar el proxy para
+Names or addresses separated by commas, for example *.local.	Nombres o direcciones separados por comas, por ejemplo *.local.

@@ -701,6 +701,11 @@ function show_waiting():
                 break
             end
         end
+        if slot == None:
+            # vsechny karty jeste odjizdeji: oznameni pocka na konec animace (slide_step)
+            S["waiting"].insert(0, nid)
+            break
+        end
         slot["nid"] = nid
         note["slot"] = slot["index"]
         call fill(slot, note)
@@ -748,6 +753,7 @@ end
 
 function slide_step():
     now = glib.monotonic_time()
+    freed = False
     offsets = {}
     most = 0
     for slot in S["leaving"].copy():
@@ -755,6 +761,7 @@ function slide_step():
         if p >= 1.0:
             call S["leaving"].remove(slot)
             call free_slot(slot)
+            freed = True
             continue
         end
         # zrychleni na odjezdu (ease-in), cela sirka bubliny i s mezerou
@@ -766,6 +773,9 @@ function slide_step():
         call set_margin_end(slot["card"], GAP // 2 + most - offsets.get(slot["index"], 0))
     end
     call layer.set_margin(S["window"], layer.EDGE_RIGHT, GAP // 2 - most)
+    if freed and len(S["waiting"]) > 0:
+        call show_waiting()
+    end
     if len(S["leaving"]) == 0:
         S["slide_timer"] = 0
         call update_window()
@@ -896,12 +906,33 @@ function fill(slot, note):
     call set_expanded(slot, note["expanded"])
     call gtk.widget_set_class(slot["box"], "critical", note["urgency"] >= 2)
     # tlacitka akci s popisem (i "default": aplikace ho tak ukazuji, klik na bublinu ho vyvola take)
-    shown = 0
+    # hlavni akce modre a vpravo ("default", jinak prvni s popisem), ostatni sede pred ni
+    main_key = ""
     for a in note["actions"]:
+        if a[1] != "" and (main_key == "" or a[0] == "default"):
+            main_key = a[0]
+        end
+    end
+    # bez popisu se nezobrazuji; hlavni se vejde vzdy (nejvys MAX_ACTIONS tlacitek)
+    ordered = []
+    for a in note["actions"]:
+        if a[0] != main_key and a[1] != "" and len(ordered) < MAX_ACTIONS - 1:
+            ordered.append(a)
+        end
+    end
+    for a in note["actions"]:
+        if a[0] == main_key:
+            ordered.append(a)
+        end
+    end
+    shown = 0
+    for a in ordered:
         if a[1] != "" and shown < MAX_ACTIONS:
             button = slot["buttons"][shown]
             call gtk.button_set_label(button, a[1])
             slot["keys"][shown] = a[0]
+            call gtk.widget_set_class(button, "lx-accent", a[0] == main_key)
+            call gtk.widget_set_class(button, "lx-button", a[0] != main_key)
             call gtk.widget_show(button)
             shown += 1
         end
@@ -1059,7 +1090,8 @@ function new_slot(index):
 end
 
 CSS = ".lx-notification.critical { border-color: @lx_error; }\n"
-CSS = CSS + ".lx-notification button.lx-button { min-height: 26px; }\n"
+CSS = CSS + ".lx-notification button.lx-button, .lx-notification button.lx-accent { min-height: 28px; min-width: 64px; padding: 0 14px; }\n"
+CSS = CSS + ".lx-notification button.lx-accent label { font-weight: 600; }\n"
 CSS = CSS + "button.lx-close { margin: 4px; }\n"
 
 function load_css():
@@ -1096,8 +1128,10 @@ function build_window():
     call gtk.container_add(window, column)
     S["window"] = window
     S["column"] = column
+    # karty pro viditelne bubliny a stejne tolik pro odjizdejici (zavrena bublina drzi kartu do konce
+    # animace; cekajici oznameni pak hned dostane volnou kartu - drive slot None a chyba zpetneho volani)
     index = 0
-    while index < MAX_VISIBLE:
+    while index < 2 * MAX_VISIBLE:
         slot = new_slot(index)
         S["slots"].append(slot)
         call gtk.box_pack_start(column, slot["card"], False, False, 0)
