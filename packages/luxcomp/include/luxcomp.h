@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 14
+#define LUXCOMP_API_VERSION 15
 
 #pragma GCC visibility push(default)
 
@@ -56,6 +56,11 @@ enum luxcomp_event {
 					 * zone; a layer-shell surface (wallpaper, bar, Dock) shows its first frame */
 	LUXCOMP_EV_VIEW_CONTENT_TYPE,	/* id=view a=LUXCOMP_CONTENT_* (wp-content-type-v1 changed) */
 	LUXCOMP_EV_CAPS_LOCK,		/* a=1 Caps Lock on, 0 off (keyboard that typed last) */
+	LUXCOMP_EV_SUPER_ALONE,		/* Super pressed and released without any other key */
+	LUXCOMP_EV_MODIFIERS,		/* a=LUXCOMP_MOD_* held by the active keyboard */
+	LUXCOMP_EV_MOVE_EDGE,		/* id=view being moved a=-1 left, 1 right: the pointer kept pushing at the
+					 * outer edge of the layout (luxcomp_set_wrap_resistance() motion events),
+					 * like xfwm4 wrap_windows; the policy may switch workspace and warp */
 };
 
 enum luxcomp_request {
@@ -202,7 +207,7 @@ enum luxcomp_theme_prop {
 	LUXCOMP_THEME_DARK_BUTTON_INACTIVE,
 	LUXCOMP_THEME_DARK_BUTTON_RING,
 	LUXCOMP_THEME_ACCENT,			/* sandbox badge */
-	LUXCOMP_THEME_BORDER,			/* 1 px line around the window, 0 = none */
+	LUXCOMP_THEME_BORDER,			/* 1 px line for server-decorated windows, 0 = none */
 	LUXCOMP_THEME_SHADOW_ACTIVE_OFFSET,	/* px the shadow is moved down, -1 = size / 4 */
 	LUXCOMP_THEME_SHADOW_INACTIVE_OFFSET,
 };
@@ -237,6 +242,8 @@ void luxcomp_output_set(int64_t output, int64_t prop, int64_t value);	/* LUXCOMP
  * backend) and unplug it again. Real (DRM) outputs are never touched. */
 int64_t luxcomp_test_output_add(int64_t width, int64_t height);
 void luxcomp_test_output_remove(int64_t output);
+void luxcomp_set_wrap_resistance(int64_t events);	/* LUXCOMP_EV_MOVE_EDGE after so many motion events at the edge (0 = never) */
+void luxcomp_cursor_warp(int64_t x, int64_t y);		/* move the pointer; a window being moved follows it */
 int64_t luxcomp_cursor_x(void);
 int64_t luxcomp_cursor_y(void);
 
@@ -264,6 +271,8 @@ void luxcomp_view_set_names(int64_t view, const char *app_id, const char *title)
 const char *luxcomp_view_sandbox_engine(int64_t view);
 const char *luxcomp_view_sandbox_app_id(int64_t view);
 const char *luxcomp_view_sandbox_instance(int64_t view);
+/* Identifikator okna v ext-foreign-toplevel-list (grim -T, nahled v Alt+Tab); "" dokud okno neni mapovane */
+const char *luxcomp_view_capture_id(int64_t view);
 void luxcomp_view_set_visible(int64_t view, int64_t on);	/* minimize = 0 */
 void luxcomp_view_close(int64_t view);
 void luxcomp_view_begin_move(int64_t view);		/* until the button is released */
@@ -283,7 +292,10 @@ void luxcomp_set_repeat(int64_t rate, int64_t delay_ms);
 /* @key is an xkb keysym name ("Tab", "Left", "grave"), matched in the current and the first
  * layout, or "code:N" for a physical key (xkb keycode, 49 = the key under Esc). 0 = bad name. */
 int64_t luxcomp_bind_key(int64_t mods, const char *key);
+/* Stejne jako bind_key, ale drzeny klavesovy vstup opakuje az do uvolneni klavesy. */
+int64_t luxcomp_bind_key_repeat(int64_t mods, const char *key);
 void luxcomp_unbind_key(int64_t binding);
+int64_t luxcomp_input_idle_ms(void);		/* ms since the last key/button press (10^12 = none yet) */
 int64_t luxcomp_modifiers(void);			/* LUXCOMP_MOD_* currently held */
 /* Keyboard layouts of the keymap from luxcomp_set_keymap() ("us,cz" = 2 layouts) */
 void luxcomp_set_layout(int64_t index);

@@ -80,7 +80,7 @@ struct view {
 	struct wlr_xdg_toplevel *toplevel;	/* exactly one of toplevel and xsurface is set */
 	struct wlr_xwayland_surface *xsurface;
 	struct wlr_scene_tree *tree;	/* at the content top-left */
-	struct wlr_scene_tree *body;	/* content + rounded bottom corners (deco.c), what a window capture shows */
+	struct wlr_scene_tree *body;	/* content + rounded bottom corners (deco.c) */
 	struct wlr_scene_tree *surface_tree;	/* NULL for an X11 window without a wl_surface */
 	struct workspace *workspace;
 	int layer;
@@ -108,6 +108,8 @@ struct view {
 	struct wlr_ext_foreign_toplevel_handle_v1 *ext;
 	struct wlr_output *ftl_output;
 	struct wlr_ext_image_capture_source_v1 *capture;
+	struct wlr_scene *capture_scene;	/* foreign.c: jen povrchy tohoto okna pro snimek */
+	struct wlr_scene_tree *capture_tree;
 	struct wlr_box icon_box;	/* Dock icon (foreign-toplevel set_rectangle), layout coordinates */
 	struct wl_listener ftl_activate, ftl_minimize, ftl_maximize, ftl_fullscreen,
 		ftl_close, ftl_rectangle, capture_destroy;
@@ -119,6 +121,7 @@ struct keybind {
 	uint32_t mods;
 	uint32_t keysym;	/* 0 when matched by keycode */
 	uint32_t keycode;
+	bool repeat;
 };
 
 struct comp {
@@ -164,6 +167,7 @@ struct comp {
 	size_t n_privileged;
 	struct wlr_security_context_manager_v1 *security;
 	struct wlr_xdg_activation_v1 *activation;
+	int64_t last_press_ms;		/* posledni stisk klavesy/tlacitka (CLOCK_MONOTONIC), luxcomp_input_idle_ms */
 	struct wlr_idle_notifier_v1 *idle;
 	struct wlr_idle_inhibit_manager_v1 *inhibit;
 	bool idle_inhibit;		/* luxcomp_idle_inhibit(): the policy keeps the screen on */
@@ -172,6 +176,8 @@ struct comp {
 	struct wlr_xwayland *xwayland;
 	struct wlr_compositor *compositor;
 	struct wlr_session *session;	/* NULL without DRM (headless, nested) */
+	struct wl_event_source *vm_resize_idle;
+	struct wl_listener new_surface;	/* frame callbacky viditelnych oken (core.c) */	/* kontrola rezimu virtualni grafiky po hotplugu */
 	struct wl_listener activate, new_token, new_inhibitor, toplevel_capture,
 		new_lock, lock_surface, lock_unlock, lock_destroy, xwayland_surface,
 		xwayland_ready;
@@ -196,6 +202,7 @@ struct comp {
 	struct view *focused;
 	struct wlr_surface *layer_focus;	/* keyboard-interactive layer surface */
 	bool binding_mods_held;		/* report modifier release after a binding */
+	bool super_alone;		/* Super pressed, no other key yet */
 
 	enum grab_mode grab;
 	struct view *grab_view;
@@ -269,6 +276,7 @@ void shadow_update(struct shadow *shadow, struct wlr_box frame, int size, int of
 /* blur.c: material (rozmazane pozadi a stin) pod plochami layer-shell a jejich popupy */
 
 bool blur_parse_namespace(const char *ns, char material[16], int *radius);
+int blur_material_radius(const char *name);
 struct blur *blur_create(struct wlr_scene_tree *parent, const char *material, int radius);
 void blur_destroy(struct blur *blur);
 void blur_set_box(struct blur *blur, struct wlr_box box);	/* v souradnicich parent */
@@ -303,6 +311,8 @@ void foreign_init(void);
 void foreign_map(struct view *v);
 void foreign_unmap(struct view *v);
 void foreign_update(struct view *v);
+void foreign_capture_clip(struct view *v);
+void input_pressed(void);
 
 /* lock.c */
 void lock_init(void);

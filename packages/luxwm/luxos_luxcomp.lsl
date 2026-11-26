@@ -4,13 +4,13 @@
 #
 #   init(handler)          handler(event, id, a, b, c) pro vsechny udalosti; chyba v obsluze se jen
 #                          vypise ("LSL callback error"), kompozitor bezi dal (glib.dispatch)
-#   view_title(v), view_app_id(v), view_sandbox_app_id(v), view_sandbox_instance(v), output_name(o),
+#   view_title(v), view_app_id(v), view_sandbox_app_id(v), view_sandbox_instance(v), view_capture_id(v), output_name(o),
 #   socket(), layout_name(i), ipc_line(k), input_name(d)
 #                          kopie retezce ("" kdyz neni)
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 14
+API_VERSION = 15
 
 EV_OUTPUT_ADD = 1
 EV_OUTPUT_REMOVE = 2
@@ -36,6 +36,9 @@ EV_HOLD_END = 21
 EV_LAYER_MAP = 22
 EV_VIEW_CONTENT_TYPE = 23
 EV_CAPS_LOCK = 24
+EV_SUPER_ALONE = 25
+EV_MODIFIERS = 26
+EV_MOVE_EDGE = 27
 
 REQ_MOVE = 1
 REQ_RESIZE = 2
@@ -377,6 +380,12 @@ function view_sandbox_instance(view):
     end
 end
 
+function view_capture_id(view):
+    unsafe:
+        return glib.from_c(__lsl_qbe_call1(__lsl_symbol("luxcomp_view_capture_id"), ptr(view)))
+    end
+end
+
 function view_next(view):
     unsafe:
         return __lsl_qbe_call1(__lsl_symbol("luxcomp_view_next"), ptr(view))
@@ -513,9 +522,38 @@ function bind_key(mods, key):
     end
 end
 
+function bind_key_repeat(mods, key):
+    unsafe:
+        return __lsl_qbe_call2(__lsl_symbol("luxcomp_bind_key_repeat"), ptr(mods), cstr(key))
+    end
+end
+
 function unbind_key(binding):
     unsafe:
         call __lsl_qbe_call1(__lsl_symbol("luxcomp_unbind_key"), ptr(binding))
+    end
+end
+
+# Udalost EV_MOVE_EDGE po tolika pohybech ukazatele na okraji pri tazeni okna (0 = nikdy)
+function set_wrap_resistance(events):
+    unsafe:
+        call __lsl_qbe_call1(__lsl_symbol("luxcomp_set_wrap_resistance"), __lsl_unbox_int(events))
+    end
+    return 0
+end
+
+# Posun ukazatele; tazene okno jede s nim
+function cursor_warp(x, y):
+    unsafe:
+        call __lsl_qbe_call2(__lsl_symbol("luxcomp_cursor_warp"), __lsl_unbox_int(x), __lsl_unbox_int(y))
+    end
+    return 0
+end
+
+# ms od posledniho stisku klavesy nebo tlacitka mysi (pohyb se nepocita)
+function input_idle_ms():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_input_idle_ms"))
     end
 end
 

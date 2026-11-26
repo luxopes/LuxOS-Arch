@@ -233,6 +233,20 @@ class App(unittest.TestCase):
             os.makedirs(d, exist_ok=True)
             lsl_app.shot(self.x.display, os.path.join(d, name + ".png"))
 
+    def test_status_lines_take_space_only_with_text(self):
+        # prazdny stavovy radek nezabira misto, zprava (zamitnute overeni) se ukaze; skupina Metody zadavani
+        self.start(KBD_TEST_DENY="1")
+        s = self.state()
+        self.assertEqual(s["status"], "")
+        self.assertFalse(s["status_shown"])
+        texts = lsl_app.texts(self.app.dump())
+        for t in ("Input Methods", "Vietnamese", "Typing style"):
+            self.assertIn(t, texts)
+        self.app.ask("layout down 0")
+        self.app.send("click Apply to All Users and the Login Screen")
+        self.assertTrue(self.app.wait(lambda: "cancelled" in self.state()["status"]))
+        self.assertTrue(self.state()["status_shown"])
+
     def test_edit_and_apply(self):
         self.start()
         s = self.state()

@@ -56,6 +56,7 @@ load luxos_safe_hub as safe
 load luxos_timechange as timechange
 load luxos_shot as shot
 load luxos_emoji as emoji
+load luxos_hotcorners as hotcorners
 load luxos_audio_hub as audio
 load luxos_gpu_hub as gpu
 
@@ -772,7 +773,9 @@ end
 function prebuild():
     call window_cc()
     call window_cal()
-    call window_shot()
+    if not wayland():
+        call window_shot()
+    end
     return False
 end
 
@@ -806,6 +809,15 @@ function window_cal():
         call log("cal: " + String(last_error()))
     end
     return ok
+end
+
+function hotcorner_control_center():
+    try:
+        call cc.toggle()
+    else:
+        call log("cc: " + String(last_error()))
+    end
+    return 0
 end
 
 # Na Waylandu az z necinne smycky. Zdroj signalu ma vyssi prioritu nez udalosti GDK: GLib v takovem kole
@@ -927,17 +939,22 @@ function main_hub():
     call glib.set_application_name("LuxOS")
     call gtk.init()
     call material.grayscale_text()
-    # Snimek obrazovky: pozadavky klienta luxos-screenshot (okna se postavi s ostatnimi, nebo pri prvnim pozadavku)
-    try:
-        call shot.start_server(False)
-    else:
-        call log("screenshot: " + String(last_error()))
-    end
-    # Emoji a symboly: pozadavky klienta luxos-emoji (okno se postavi s ostatnimi, nebo pri prvnim pozadavku)
-    try:
-        call emoji.start_server(False)
-    else:
-        call log("emoji: " + String(last_error()))
+    # Snimek obrazovky a Emoji: na Waylandu je obsluhuji samostatne procesy luxos-screenshot-ui a luxos-emoji-ui,
+    # ktere luxwm pusti k privilegovanym protokolum (snimek obrazovky, virtualni klavesnice pro vlozeni znaku);
+    # hub mezi nimi neni, klienti bez hubu spusti -ui sami
+    if not wayland():
+        # Snimek obrazovky: pozadavky klienta luxos-screenshot (okna se postavi s ostatnimi, nebo pri prvnim pozadavku)
+        try:
+            call shot.start_server(False)
+        else:
+            call log("screenshot: " + String(last_error()))
+        end
+        # Emoji a symboly: pozadavky klienta luxos-emoji (okno se postavi s ostatnimi, nebo pri prvnim pozadavku)
+        try:
+            call emoji.start_server(False)
+        else:
+            call log("emoji: " + String(last_error()))
+        end
     end
     safe:
         hub["session"] = gio.session_bus()
@@ -1008,6 +1025,16 @@ function main_hub():
             call watch_wallpaper_x11()
         else:
             call log("wallpaper: " + String(last_error()))
+        end
+    end
+
+    # Horke rohy (Nastaveni > Plocha a Dock): vychozi jen levy horni Launchpad. Na Waylandu je hlida luxwm
+    # (klient polohu ukazatele mimo sva okna nezna), stejny soubor ~/.config/luxos/hotcorners.
+    if not wayland():
+        try:
+            call hotcorners.start(hotcorner_control_center)
+        else:
+            call log("hot corners: " + String(last_error()))
         end
     end
 

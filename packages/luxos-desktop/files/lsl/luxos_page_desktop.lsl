@@ -9,6 +9,7 @@ load gio
 load luxos_i18n as i18n
 load luxos_text as text
 load luxos_dock_model as dockmodel
+load luxos_bar_items as bar_items
 load luxos_settings_ui as ui
 
 WALL_DIRS = ["/usr/share/backgrounds/luxos", "~/Pictures/Wallpapers"]
@@ -517,12 +518,84 @@ function on_bar_cover(shade, on):
     return ui.launch(["luxos-appearance", "bar-cover", on_off(on, "clear", "wallpaper")])
 end
 
+function on_bar_item(key, visible):
+    return ui.write_kv(PREFS, key, "1" if visible else "0")
+end
+
+function build_menu_bar(host):
+    page = ui.page_box()
+    conf = ui.read_kv(PREFS)
+    items = ui.group(page, i18n.T("Menu Bar Items…"))
+    for item in bar_items.ITEMS:
+        toggle = ui.switch(bar_items.enabled(conf, item), on_bar_item, item[1])
+        call ui.row(items, i18n.T(item[2]), "", toggle)
+    end
+    call build_bar(page, read_prefs())
+    return page
+end
+
 # ---- stranka ----------------------------------------------------------------------------------------------
 
 # Odchod ze stranky: zapis Docku do dconf je asynchronni
 function leave(host):
     call ui.gs_sync()
     return 0
+end
+
+# ---- Horke rohy (X11: luxos-hub, luxos_hotcorners.lsl; Wayland: luxwm) -------------------------------
+HOT_CORNERS = [["tl", "Top left corner", "launchpad"], ["tr", "Top right corner", "none"],
+               ["bl", "Bottom left corner", "none"], ["br", "Bottom right corner", "none"]]
+HOT_ACTIONS = ["none", "launchpad", "desktop", "control-center", "lock", "screensaver"]
+
+function hot_corners_path():
+    return glib.user_config_dir() + "/luxos/hotcorners"
+end
+
+function read_hot_corners():
+    conf = {}
+    for item in HOT_CORNERS:
+        conf[item[0]] = item[2]
+    end
+    for line in glib.read_text(hot_corners_path()).split("\n"):
+        line = line.strip()
+        at = line.find("=")
+        if line.startswith("#") or at < 0:
+            continue
+        end
+        key = line[:at].strip()
+        value = line[at + 1:].strip()
+        if key in conf and value in HOT_ACTIONS:
+            conf[key] = value
+        end
+    end
+    return conf
+end
+
+function on_hot_corner(value, key):
+    conf = read_hot_corners()
+    conf[key] = value
+    out = ""
+    for item in HOT_CORNERS:
+        out = out + item[0] + "=" + conf[item[0]] + "\n"
+    end
+    call glib.mkdir_p(glib.user_config_dir() + "/luxos")
+    call glib.write_atomic(hot_corners_path(), out)
+    return 0
+end
+
+function build_hot_corners(page):
+    g = ui.group(page, i18n.T("Hot Corners"))
+    conf = read_hot_corners()
+    options = [["none", "—"], ["launchpad", i18n.T("Launchpad")], ["desktop", i18n.T("Show Desktop")],
+               ["control-center", i18n.T("Control Center")], ["lock", i18n.T("Lock Screen")],
+               ["screensaver", i18n.T("Start Screen Saver")]]
+    for item in HOT_CORNERS:
+        hint = ""
+        if item[0] == "br":
+            hint = i18n.T("Move the pointer into a corner of the screen and keep it there for a moment.")
+        end
+        call ui.row(g, i18n.T(item[1]), hint, ui.combo(options, conf[item[0]], "", on_hot_corner, item[0]))
+    end
 end
 
 function build(host):
@@ -533,8 +606,9 @@ function build(host):
     call build_wallpaper(page, prefs)
     call build_widgets(page)
     call build_dock(page, prefs)
-    call build_bar(page, prefs)
+    call build_hot_corners(page)
     if not wayland():
+        call build_bar(page, prefs)
         # Xfce: jen v relaci X11
         more = gtk.box_new(gtk.HORIZONTAL, 8)
         call gtk.widget_set_margins(more, 0, 0, 18, 0)
