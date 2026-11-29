@@ -5420,3 +5420,5 @@ Network scanners	Hálózati szkennerek
 Scanning with modern network and USB scanners without a vendor driver	Szkennelés modern hálózati és USB-s szkennerekkel gyártói illesztőprogram nélkül
 Intel laptop sound	Intel laptopok hangja
 Speakers and microphones on Intel laptops with Smart Sound	Hangszórók és mikrofonok Smart Sounddal rendelkező Intel laptopokon
+Searching Flathub…	Keresés a Flathubon…
+Apps marked Flathub run isolated from the system (Flatpak).	A Flathub jelölésű alkalmazások a rendszertől elkülönítve futnak (Flatpak).

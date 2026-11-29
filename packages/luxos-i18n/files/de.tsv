@@ -5420,3 +5420,5 @@ Network scanners	Netzwerkscanner
 Scanning with modern network and USB scanners without a vendor driver	Scannen mit modernen Netzwerk- und USB-Scannern ohne Herstellertreiber
 Intel laptop sound	Ton für Intel-Laptops
 Speakers and microphones on Intel laptops with Smart Sound	Lautsprecher und Mikrofone in Intel-Laptops mit Smart Sound
+Searching Flathub…	Flathub wird durchsucht…
+Apps marked Flathub run isolated from the system (Flatpak).	Apps mit der Markierung Flathub laufen isoliert vom System (Flatpak).
