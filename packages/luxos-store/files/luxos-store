@@ -116,8 +116,32 @@ CATEGORIES = [
     ("games", "Games", ("Game",), "applications-games"),
     ("education", "Education & Science", ("Education", "Science"), "applications-science"),
     ("utilities", "Utilities", ("Utility",), "applications-utilities"),
+    ("drivers", "Drivers", ("Drivers",), "luxos-drivers"),
     ("system", "System", ("System",), "applications-system"),
 ]
+# Kategorie Ovladace: baliky bez .desktop (AppStream je nezna, jinak by v Obchode nebyly): (balik, nazev,
+# popis, ikona). Sluzby VirtualBoxu, VMware a Hyper-V zapne luxos-store-helper (jako lux drivers).
+# Grafiku (NVIDIA: DKMS, hlavicky jadra, legacy online) a Wi-Fi Broadcom instaluje jen aplikace Ovladace.
+DRIVERS = [
+    ("spice-vdagent", "SPICE guest agent",
+     "Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines",
+     "computer"),
+    ("qemu-guest-agent", "QEMU guest agent",
+     "Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state", "computer"),
+    ("virtualbox-guest-utils", "VirtualBox Guest Additions",
+     "Shared clipboard, shared folders and automatic screen size in VirtualBox", "computer"),
+    ("open-vm-tools", "VMware Tools", "Shared clipboard, drag and drop and automatic screen size in VMware",
+     "computer"),
+    ("hyperv", "Hyper-V integration services", "Clean shutdown and time sync in Microsoft Hyper-V", "computer"),
+    ("hplip", "HP printers and scanners", "Drivers for HP printers and multifunction devices (HPLIP)", "printer"),
+    ("gutenprint", "Gutenprint printer drivers", "Drivers for many Canon, Epson and other inkjet printers",
+     "printer"),
+    ("sane-airscan", "Network scanners", "Scanning with modern network and USB scanners without a vendor driver",
+     "scanner"),
+    ("sof-firmware", "Intel laptop sound", "Speakers and microphones on Intel laptops with Smart Sound",
+     "audio-card"),
+]
+HWDETECT = "/usr/bin/luxos-hwdetect"
 DISCOVER_LUXOS = 6      # doporucene aplikace LuxOS na strance Objevovat
 POPULAR = ["firefox", "chromium", "thunderbird", "libreoffice-fresh", "gimp", "inkscape", "krita", "vlc",
            "obs-studio", "kdenlive", "audacity", "blender", "telegram-desktop", "signal-desktop", "discord",
@@ -551,6 +575,7 @@ class Catalog:
         self.loaded = False                 # uplne nacteni hotove (ne jen kopie z minuleho spusteni)
         self.sync = {}
         self.lux_index = None
+        self.hw_packages = set()            # ovladace doporucene pro tento pocitac (luxos-hwdetect)
         self.on_change = None
 
     def notify(self):
@@ -571,6 +596,7 @@ class Catalog:
             # starsi katalog se pouzije hned, novy nahradi aplikace LuxOS, az dorazi
             fetch = self.background(self.refresh_catalog, CATALOG_URL, CATALOG_CACHE)
         lux = self.background(self.fetch_lux_index)
+        hw = self.background(self.read_hw_packages)
         res = {}
         work = [self.background(lambda: res.__setitem__("sync", self.read_sync())),
                 self.background(lambda: res.__setitem__("installed", self.query_installed()))]
@@ -610,8 +636,30 @@ class Catalog:
             self.load_luxos_apps(apps, sync)
             if self.lux_index is not None:
                 self.load_lux(apps, self.lux_index)
+            self.load_drivers(apps, sync)
             self.apps = apps
             self.loaded = True
+        hw.join(5)
+
+    def read_hw_packages(self):
+        """Baliky ovladacu, ktere luxos-hwdetect doporucuje pro tento pocitac (jen sysfs, ~0,1 s)."""
+        if os.access(HWDETECT, os.X_OK):
+            self.hw_packages = set(run(HWDETECT, "--packages", timeout=10).split())
+
+    @staticmethod
+    def load_drivers(apps, sync):
+        """Kategorie Ovladace: baliky z DRIVERS, ktere jsou v repozitarich (hledani je najde i podle nazvu baliku)."""
+        for pkg, name, summary, icon in DRIVERS:
+            if pkg not in sync:
+                continue
+            app = apps.get(pkg)
+            if app is not None:
+                if "Drivers" not in app.categories:
+                    app.categories = list(app.categories) + ["Drivers"]
+                continue
+            repo, _n, ver, size, _d = sync[pkg]
+            apps[pkg] = App(pkg, _(name), _(summary), repo, ver, int(size or 0), categories=["Drivers"],
+                            icon_name=icon)
 
     @staticmethod
     def appstream_components():
@@ -970,7 +1018,8 @@ class Catalog:
 
 # ---- widgety ----------------------------------------------------------------
 # popisky tlacitka podle stavu aplikace (preklad az pri pouziti)
-ACTION_LABELS = {"open": lambda: _("Open"), "get": lambda: _("Get"), "update": lambda: _("Update")}
+ACTION_LABELS = {"open": lambda: _("Open"), "get": lambda: _("Get"), "update": lambda: _("Update"),
+                 "installed": lambda: _("Installed")}
 
 
 def desktop_installed(desktop_id):
@@ -1874,6 +1923,18 @@ class Store(Gtk.Window):
             inst = [a for a in apps.values() if a.pkg in self.catalog.installed]
             inst += [a for a in self.catalog.flatpaks if a.pkg not in apps]
             out += [("title", _("Installed")), ("grid", sorted(inst, key=lambda a: a.name.lower()))]
+        elif key == "drivers":
+            # doporucene pro tento pocitac (luxos-hwdetect) nahore, aplikace Ovladace pro grafiku a Wi-Fi
+            hw = self.catalog.hw_packages
+            found = sorted((a for a in apps.values() if "Drivers" in a.categories), key=lambda a: a.name.lower())
+            rec = [a for a in found if a.pkg in hw]
+            tool = [a for a in self.luxos_apps() if a.desktop == "luxos-drivers"]
+            out += [("title", _("Drivers")),
+                    ("dim", _("Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by "
+                                    "the Drivers app."))]
+            if rec:
+                out += [("section", _("Recommended for this computer")), ("grid", rec)]
+            out += [("section", _("All drivers")), ("grid", tool + [a for a in found if a.pkg not in hw])]
         elif key == "search":
             out += [("title", _("Results for “%s”") % arg), ("grid", self.find(arg)), ("flathub", arg)]
         else:
@@ -1972,6 +2033,8 @@ class Store(Gtk.Window):
             return "get"
         if app.pkg in self.catalog.update_info or (app.desktop and not desktop_installed(app.desktop_id())):
             return "update"
+        if "Drivers" in app.categories and not app.component and not app.desktop:
+            return "installed"          # ovladac nema okno k otevreni
         return "open"
 
     def flathub_section(self, text):

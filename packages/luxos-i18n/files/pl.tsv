@@ -5400,3 +5400,24 @@ Could not change the input method: %s	Nie udało się zmienić metody wprowadzan
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Wietnamski jest włączony. Przełączaj skrótem Ctrl+Spacja. Aplikacje, które były już otwarte, zaczną go używać po ponownym uruchomieniu.
 Vietnamese is off.	Wietnamski jest wyłączony.
 Typing style: %s	Sposób pisania: %s
+Recommended for this computer	Zalecane dla tego komputera
+All drivers	Wszystkie sterowniki
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Sterowniki zaczną działać po ponownym uruchomieniu. Sterowniki grafiki i Wi-Fi instaluje aplikacja Sterowniki.
+SPICE guest agent	Agent SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Wspólny schowek i automatyczny rozmiar ekranu w GNOME Boxes, virt-manager i innych maszynach wirtualnych SPICE
+QEMU guest agent	Agent QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Pozwala hostowi QEMU/KVM poprawnie wyłączyć tę maszynę wirtualną i odczytać jej stan
+VirtualBox Guest Additions	Dodatki gościa VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Wspólny schowek, foldery współdzielone i automatyczny rozmiar ekranu w VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Wspólny schowek, przeciąganie i upuszczanie oraz automatyczny rozmiar ekranu w VMware
+Hyper-V integration services	Usługi integracji Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Poprawne wyłączanie i synchronizacja czasu w Microsoft Hyper-V
+HP printers and scanners	Drukarki i skanery HP
+Drivers for HP printers and multifunction devices (HPLIP)	Sterowniki drukarek i urządzeń wielofunkcyjnych HP (HPLIP)
+Gutenprint printer drivers	Sterowniki drukarek Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Sterowniki wielu drukarek atramentowych Canon, Epson i innych
+Network scanners	Skanery sieciowe
+Scanning with modern network and USB scanners without a vendor driver	Skanowanie nowoczesnymi skanerami sieciowymi i USB bez sterownika producenta
+Intel laptop sound	Dźwięk w laptopach Intel
+Speakers and microphones on Intel laptops with Smart Sound	Głośniki i mikrofony w laptopach Intel ze Smart Sound

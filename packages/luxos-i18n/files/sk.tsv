@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Metódu zadávania sa nepodarilo zmeniť: 
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Vietnamčina je zapnutá. Prepínajte skratkou Ctrl+Medzerník. Aplikácie, ktoré už boli otvorené, ju začnú používať po novom spustení.
 Vietnamese is off.	Vietnamčina je vypnutá.
 Typing style: %s	Spôsob písania: %s
+Recommended for this computer	Odporúčané pre tento počítač
+All drivers	Všetky ovládače
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Ovládače začnú fungovať po reštarte. Ovládače grafiky a Wi-Fi inštaluje aplikácia Ovládače.
+SPICE guest agent	Agent SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Zdieľaná schránka a automatická veľkosť obrazovky v GNOME Boxes, virt-manageri a ďalších virtuálnych počítačoch SPICE
+QEMU guest agent	Agent QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Umožní hostiteľovi QEMU/KVM čisto vypnúť tento virtuálny počítač a zistiť jeho stav
+VirtualBox Guest Additions	Doplnky hosťa VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Zdieľaná schránka, zdieľané priečinky a automatická veľkosť obrazovky vo VirtualBoxe
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Zdieľaná schránka, presúvanie a automatická veľkosť obrazovky vo VMware
+Hyper-V integration services	Integračné služby Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Čisté vypnutie a synchronizácia času v Microsoft Hyper-V
+HP printers and scanners	Tlačiarne a skenery HP
+Drivers for HP printers and multifunction devices (HPLIP)	Ovládače pre tlačiarne a multifunkčné zariadenia HP (HPLIP)
+Gutenprint printer drivers	Ovládače tlačiarní Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Ovládače pre mnoho atramentových tlačiarní Canon, Epson a ďalších
+Network scanners	Sieťové skenery
+Scanning with modern network and USB scanners without a vendor driver	Skenovanie modernými sieťovými a USB skenermi bez ovládača výrobcu
+Intel laptop sound	Zvuk notebookov Intel
+Speakers and microphones on Intel laptops with Smart Sound	Reproduktory a mikrofóny v notebookoch Intel so Smart Sound

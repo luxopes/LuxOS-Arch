@@ -83,9 +83,15 @@ CATALOG = source_catalog.source_catalog() if HAVE_DISPLAY else {"apps": []}
 SYNC_EXTRA = [("luxos", "vte3-utils", "0.84.1-1.1", "VTE utilities"),
               ("luxos-apps", "lsl", "0.10.8-1", "Lux Simple Lang - self-hosted programming language"),
               ("luxos-apps", "luxos-docs", "1.0.0-34", "Offline LuxOS and LSL reference library"),
-              ("extra", "firefox", "140.0-1", "Fast, private and safe web browser")]
+              ("extra", "firefox", "140.0-1", "Fast, private and safe web browser"),
+              # ovladace bez .desktop a AppStream (kategorie Ovladace)
+              ("extra", "spice-vdagent", "0.23.0-1", "Spice agent for Linux guests"),
+              ("extra", "virtualbox-guest-utils", "7.2.4-1", "VirtualBox Guest userspace utilities"),
+              ("extra", "hplip", "3.25.8-1", "Drivers for HP DeskJet, OfficeJet, Photosmart, Business Inkjet")]
 NOT_INSTALLED = {"luxos-mail", "luxai", "lsl-ide", "lux-code", "luxos-safe", "luxos-sandbox", "firefox", "lsl",
-                 "luxos-docs", "vte3-utils"}
+                 "luxos-docs", "vte3-utils", "spice-vdagent", "virtualbox-guest-utils"}
+# luxos-hwdetect --packages: QEMU/KVM (qemu-guest-agent v repozitarich testu neni - v Obchode nebude)
+HW_PACKAGES = "amd-ucode\nqemu-guest-agent\nspice-vdagent\n"
 # aplikace prisla az v novejsi verzi luxos-desktop: balik je nainstalovany, jeji .desktop jeste ne
 NEW_IN_UPDATE = "luxos-whats-new"
 
@@ -116,6 +122,8 @@ def fake_run(*cmd, timeout=60):
         return "\n".join(out) + "\n"
     if cmd[0] == "curl":                # file:// z docasne slozky (zadna sit)
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    if cmd[0] == store.HWDETECT and cmd[1:] == ("--packages",):
+        return HW_PACKAGES
     if cmd[0] == "lux" and cmd[1:] == ("__index",):
         return "{}"
     return ""                           # flatpak, ostatni
@@ -272,6 +280,7 @@ class StoreGui(unittest.TestCase):
     def setUpClass(cls):
         write_fixture()
         store.run = fake_run
+        store.HWDETECT = shutil.which("true")         # spustitelny soubor; vystup dodava fake_run
         store.AppStream.Pool = FakePool
         cls.check_release = threading.Event()
         cls.checks = 0
@@ -676,6 +685,46 @@ class StoreGui(unittest.TestCase):
         self.assertEqual(len(car.thumbs), 1)
         self.assertTrue(pump(lambda: car.thumbs[0][1].get_visible_child_name() == "image", 10))
         self.assertEqual(car.thumbs[0][3], 2 * store.SCREEN_THUMB_HEIGHT)
+
+    def test_14_drivers_category(self):
+        """Kategorie Ovladace: baliky bez AppStream (spice-vdagent - hlaseni z GNOME Boxes: v Obchode nebyl),
+        doporucene pro tento pocitac nahore, nainstalovany ovladac bez tlacitka Otevrit, hledani podle baliku."""
+        self.win.show_page("drivers")
+        pump(timeout=0.3)
+        sections = self.win.page_sections("drivers", None)
+        grids = [[a.pkg for a in v] for k, v in sections if k == "grid"]
+        heads = [v for k, v in sections if k == "section"]
+        self.assertEqual(heads, ["Recommended for this computer", "All drivers"])
+        self.assertEqual(grids[0], ["spice-vdagent"])
+        self.assertEqual(grids[1][0], "luxos-drivers")          # aplikace Ovladace (grafika, Wi-Fi) prvni
+        self.assertEqual(sorted(grids[1][1:]), ["hplip", "virtualbox-guest-utils"])
+        names = [c.app.name for c in cards(self.win)]
+        for want in ("SPICE guest agent", "VirtualBox Guest Additions", "HP printers and scanners", "Drivers"):
+            self.assertIn(want, names)
+        self.assertEqual(card(self.win, "SPICE guest agent").button.get_label(), "Get")
+        self.assertEqual(card(self.win, "HP printers and scanners").button.get_label(), "Installed")
+        # v ostatnich kategoriich ovladace nejsou, hledani je najde i podle nazvu baliku
+        self.win.show_page("system")
+        pump(timeout=0.3)
+        self.assertNotIn("SPICE guest agent", [c.app.name for c in cards(self.win)])
+        self.win.show_page("search", "spice")
+        pump(timeout=0.3)
+        self.assertIn("SPICE guest agent", [c.app.name for c in cards(self.win)])
+        # Ziskat spusti instalaci balicku pres pomocny skript
+        runs = []
+        old = self.win.run_helper
+        self.win.run_helper = lambda action, pkgs, *_a: runs.append((action, pkgs))
+        try:
+            self.win.primary_action(self.win.catalog.apps["spice-vdagent"])
+        finally:
+            self.win.run_helper = old
+        self.assertEqual(runs, [("install", ["spice-vdagent"])])
+        set_theme(False)
+        self.win.show_page("drivers")
+        shot(self.win, "drivers-light")
+        set_theme(True)
+        shot(self.win, "drivers-dark")
+        set_theme(False)
 
 
 if __name__ == "__main__":

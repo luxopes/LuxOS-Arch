@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Die Eingabemethode konnte nicht geändert 
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Vietnamesisch ist eingeschaltet. Wechseln mit Strg+Leertaste. Bereits geöffnete Apps verwenden es nach einem Neustart.
 Vietnamese is off.	Vietnamesisch ist ausgeschaltet.
 Typing style: %s	Eingabeart: %s
+Recommended for this computer	Empfohlen für diesen Computer
+All drivers	Alle Treiber
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Treiber funktionieren nach einem Neustart. Grafik- und WLAN-Treiber installiert die App Treiber.
+SPICE guest agent	SPICE-Gastagent
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Gemeinsame Zwischenablage und automatische Bildschirmgröße in GNOME Boxes, virt-manager und anderen SPICE-VMs
+QEMU guest agent	QEMU-Gastagent
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Ermöglicht dem QEMU/KVM-Host, diese virtuelle Maschine sauber herunterzufahren und ihren Zustand abzufragen
+VirtualBox Guest Additions	VirtualBox-Gasterweiterungen
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Gemeinsame Zwischenablage, gemeinsame Ordner und automatische Bildschirmgröße in VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Gemeinsame Zwischenablage, Drag-and-drop und automatische Bildschirmgröße in VMware
+Hyper-V integration services	Hyper-V-Integrationsdienste
+Clean shutdown and time sync in Microsoft Hyper-V	Sauberes Herunterfahren und Zeitsynchronisation in Microsoft Hyper-V
+HP printers and scanners	HP-Drucker und -Scanner
+Drivers for HP printers and multifunction devices (HPLIP)	Treiber für HP-Drucker und Multifunktionsgeräte (HPLIP)
+Gutenprint printer drivers	Gutenprint-Druckertreiber
+Drivers for many Canon, Epson and other inkjet printers	Treiber für viele Tintenstrahldrucker von Canon, Epson und anderen
+Network scanners	Netzwerkscanner
+Scanning with modern network and USB scanners without a vendor driver	Scannen mit modernen Netzwerk- und USB-Scannern ohne Herstellertreiber
+Intel laptop sound	Ton für Intel-Laptops
+Speakers and microphones on Intel laptops with Smart Sound	Lautsprecher und Mikrofone in Intel-Laptops mit Smart Sound

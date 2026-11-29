@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Det gick inte att ändra inmatningsmetoden
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Vietnamesiska är på. Växla med Ctrl+Blanksteg. Appar som redan var öppna börjar använda det när du startar om dem.
 Vietnamese is off.	Vietnamesiska är av.
 Typing style: %s	Skrivsätt: %s
+Recommended for this computer	Rekommenderas för den här datorn
+All drivers	Alla drivrutiner
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Drivrutinerna fungerar efter en omstart. Drivrutiner för grafik och Wi-Fi installeras av appen Drivrutiner.
+SPICE guest agent	SPICE-gästagent
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Delat urklipp och automatisk skärmstorlek i GNOME Boxes, virt-manager och andra SPICE-virtuella maskiner
+QEMU guest agent	QEMU-gästagent
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Låter QEMU/KVM-värden stänga av den här virtuella maskinen korrekt och läsa dess status
+VirtualBox Guest Additions	VirtualBox gästtillägg
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Delat urklipp, delade mappar och automatisk skärmstorlek i VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Delat urklipp, dra och släpp och automatisk skärmstorlek i VMware
+Hyper-V integration services	Hyper-V-integrationstjänster
+Clean shutdown and time sync in Microsoft Hyper-V	Korrekt avstängning och tidssynkronisering i Microsoft Hyper-V
+HP printers and scanners	HP-skrivare och -skannrar
+Drivers for HP printers and multifunction devices (HPLIP)	Drivrutiner för HP-skrivare och multifunktionsenheter (HPLIP)
+Gutenprint printer drivers	Gutenprint-skrivardrivrutiner
+Drivers for many Canon, Epson and other inkjet printers	Drivrutiner för många bläckstråleskrivare från Canon, Epson och andra
+Network scanners	Nätverksskannrar
+Scanning with modern network and USB scanners without a vendor driver	Skanning med moderna nätverks- och USB-skannrar utan tillverkarens drivrutin
+Intel laptop sound	Ljud i Intel-bärbara
+Speakers and microphones on Intel laptops with Smart Sound	Högtalare och mikrofoner i bärbara Intel-datorer med Smart Sound

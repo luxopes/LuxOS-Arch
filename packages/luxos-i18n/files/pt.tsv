@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Não foi possível alterar o método de en
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	O vietnamita está ativado. Alterne com Ctrl+Espaço. Os apps que já estavam abertos passam a usá-lo depois de reiniciados.
 Vietnamese is off.	O vietnamita está desativado.
 Typing style: %s	Estilo de digitação: %s
+Recommended for this computer	Recomendados para este computador
+All drivers	Todos os drivers
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Os drivers funcionam depois de reiniciar. Os drivers de gráficos e Wi-Fi são instalados pela app Drivers.
+SPICE guest agent	Agente convidado SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Área de transferência partilhada e tamanho de ecrã automático no GNOME Boxes, virt-manager e outras máquinas virtuais SPICE
+QEMU guest agent	Agente convidado QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Permite ao anfitrião QEMU/KVM desligar corretamente esta máquina virtual e ler o seu estado
+VirtualBox Guest Additions	Guest Additions do VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Área de transferência partilhada, pastas partilhadas e tamanho de ecrã automático no VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Área de transferência partilhada, arrastar e largar e tamanho de ecrã automático no VMware
+Hyper-V integration services	Serviços de integração Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Encerramento correto e sincronização da hora no Microsoft Hyper-V
+HP printers and scanners	Impressoras e scanners HP
+Drivers for HP printers and multifunction devices (HPLIP)	Drivers para impressoras e multifunções HP (HPLIP)
+Gutenprint printer drivers	Drivers de impressora Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Drivers para muitas impressoras de jato de tinta Canon, Epson e outras
+Network scanners	Scanners de rede
+Scanning with modern network and USB scanners without a vendor driver	Digitalização com scanners modernos de rede e USB sem driver do fabricante
+Intel laptop sound	Som de portáteis Intel
+Speakers and microphones on Intel laptops with Smart Sound	Altifalantes e microfones em portáteis Intel com Smart Sound

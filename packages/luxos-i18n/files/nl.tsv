@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Kon de invoermethode niet wijzigen: %s
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Vietnamees staat aan. Wissel met Ctrl+Spatie. Apps die al open waren gebruiken het na een herstart.
 Vietnamese is off.	Vietnamees staat uit.
 Typing style: %s	Typestijl: %s
+Recommended for this computer	Aanbevolen voor deze computer
+All drivers	Alle stuurprogramma's
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Stuurprogramma's werken na een herstart. Stuurprogramma's voor grafische kaart en wifi installeert de app Stuurprogramma's.
+SPICE guest agent	SPICE-gastagent
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Gedeeld klembord en automatische schermgrootte in GNOME Boxes, virt-manager en andere SPICE-VM's
+QEMU guest agent	QEMU-gastagent
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Laat de QEMU/KVM-host deze virtuele machine netjes afsluiten en de status opvragen
+VirtualBox Guest Additions	VirtualBox Guest Additions
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Gedeeld klembord, gedeelde mappen en automatische schermgrootte in VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Gedeeld klembord, slepen en neerzetten en automatische schermgrootte in VMware
+Hyper-V integration services	Hyper-V-integratieservices
+Clean shutdown and time sync in Microsoft Hyper-V	Netjes afsluiten en tijdsynchronisatie in Microsoft Hyper-V
+HP printers and scanners	HP-printers en -scanners
+Drivers for HP printers and multifunction devices (HPLIP)	Stuurprogramma's voor HP-printers en multifunctionele apparaten (HPLIP)
+Gutenprint printer drivers	Gutenprint-printerstuurprogramma's
+Drivers for many Canon, Epson and other inkjet printers	Stuurprogramma's voor veel inkjetprinters van Canon, Epson en andere
+Network scanners	Netwerkscanners
+Scanning with modern network and USB scanners without a vendor driver	Scannen met moderne netwerk- en USB-scanners zonder stuurprogramma van de fabrikant
+Intel laptop sound	Geluid van Intel-laptops
+Speakers and microphones on Intel laptops with Smart Sound	Luidsprekers en microfoons in Intel-laptops met Smart Sound

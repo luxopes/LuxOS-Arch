@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Impossible de modifier la méthode de sais
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	Le vietnamien est activé. Basculez avec Ctrl+Espace. Les apps déjà ouvertes l’utiliseront après leur redémarrage.
 Vietnamese is off.	Le vietnamien est désactivé.
 Typing style: %s	Style de saisie : %s
+Recommended for this computer	Recommandés pour cet ordinateur
+All drivers	Tous les pilotes
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Les pilotes fonctionnent après un redémarrage. Les pilotes graphiques et Wi-Fi s’installent avec l’app Pilotes.
+SPICE guest agent	Agent invité SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Presse-papiers partagé et taille d’écran automatique dans GNOME Boxes, virt-manager et autres machines virtuelles SPICE
+QEMU guest agent	Agent invité QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Permet à l’hôte QEMU/KVM d’éteindre proprement cette machine virtuelle et de connaître son état
+VirtualBox Guest Additions	Additions invité VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Presse-papiers partagé, dossiers partagés et taille d’écran automatique dans VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Presse-papiers partagé, glisser-déposer et taille d’écran automatique dans VMware
+Hyper-V integration services	Services d’intégration Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Arrêt propre et synchronisation de l’heure dans Microsoft Hyper-V
+HP printers and scanners	Imprimantes et scanners HP
+Drivers for HP printers and multifunction devices (HPLIP)	Pilotes pour imprimantes et appareils multifonctions HP (HPLIP)
+Gutenprint printer drivers	Pilotes d’imprimante Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Pilotes pour de nombreuses imprimantes jet d’encre Canon, Epson et autres
+Network scanners	Scanners réseau
+Scanning with modern network and USB scanners without a vendor driver	Numérisation avec les scanners réseau et USB modernes sans pilote du fabricant
+Intel laptop sound	Son des portables Intel
+Speakers and microphones on Intel laptops with Smart Sound	Haut-parleurs et micros des portables Intel avec Smart Sound

@@ -5399,3 +5399,24 @@ Could not change the input method: %s	Nem sikerült módosítani a beviteli mód
 Vietnamese is on. Switch with Ctrl+Space. Apps that were already open start using it after you restart them.	A vietnami be van kapcsolva. Váltás a Ctrl+Szóköz billentyűkkel. A már megnyitott alkalmazások újraindítás után használják.
 Vietnamese is off.	A vietnami ki van kapcsolva.
 Typing style: %s	Írásmód: %s
+Recommended for this computer	Ajánlott ehhez a számítógéphez
+All drivers	Összes illesztőprogram
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Az illesztőprogramok újraindítás után kezdenek működni. A grafikus és Wi-Fi illesztőprogramokat az Illesztőprogramok alkalmazás telepíti.
+SPICE guest agent	SPICE vendégügynök
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Közös vágólap és automatikus képernyőméret a GNOME Boxes, a virt-manager és más SPICE virtuális gépekben
+QEMU guest agent	QEMU vendégügynök
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Lehetővé teszi, hogy a QEMU/KVM gazda szabályosan leállítsa ezt a virtuális gépet és lekérdezze az állapotát
+VirtualBox Guest Additions	VirtualBox vendégkiegészítések
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Közös vágólap, megosztott mappák és automatikus képernyőméret a VirtualBoxban
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Közös vágólap, húzd és ejtsd, valamint automatikus képernyőméret a VMware-ben
+Hyper-V integration services	Hyper-V integrációs szolgáltatások
+Clean shutdown and time sync in Microsoft Hyper-V	Szabályos leállítás és időszinkronizálás a Microsoft Hyper-V-ben
+HP printers and scanners	HP nyomtatók és szkennerek
+Drivers for HP printers and multifunction devices (HPLIP)	Illesztőprogramok HP nyomtatókhoz és multifunkciós eszközökhöz (HPLIP)
+Gutenprint printer drivers	Gutenprint nyomtató-illesztőprogramok
+Drivers for many Canon, Epson and other inkjet printers	Illesztőprogramok számos Canon, Epson és más tintasugaras nyomtatóhoz
+Network scanners	Hálózati szkennerek
+Scanning with modern network and USB scanners without a vendor driver	Szkennelés modern hálózati és USB-s szkennerekkel gyártói illesztőprogram nélkül
+Intel laptop sound	Intel laptopok hangja
+Speakers and microphones on Intel laptops with Smart Sound	Hangszórók és mikrofonok Smart Sounddal rendelkező Intel laptopokon
