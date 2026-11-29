@@ -1,0 +1,48 @@
+diff --git a/src/xfdesktop-backdrop-manager.c b/src/xfdesktop-backdrop-manager.c
+index daf383dd..c41437c1 100644
+--- a/src/xfdesktop-backdrop-manager.c
++++ b/src/xfdesktop-backdrop-manager.c
+@@ -638,6 +638,31 @@ invalidate_backdrops_for_monitor(XfdesktopBackdropManager *manager, Monitor *mon
+         .property_prefix_prefix = build_property_prefix_prefix(manager, monitor),
+     };
+     g_hash_table_foreach(manager->backdrops, backdrops_ht_invalidate, &bifd);
++
++    // LuxOS: a backdrop whose first render is still running (e.g. right after login, when the
++    // saved resolution is applied) has no entry in manager->backdrops yet, so the loop above
++    // missed it and the render finished at the old monitor size (image stuck in the top-left
++    // corner until the wallpaper was chosen again).  Cancel such renders and let the desktops
++    // fetch the backdrop again at the new size.
++    GPtrArray *pending = g_ptr_array_new_with_free_func(g_free);
++    GHashTableIter iter;
++    gpointer key;
++    g_hash_table_iter_init(&iter, manager->in_progress_rendering);
++    while (g_hash_table_iter_next(&iter, &key, NULL)) {
++        if (g_str_has_prefix(key, bifd.property_prefix_prefix) && !g_hash_table_contains(manager->backdrops, key)) {
++            g_ptr_array_add(pending, g_strdup(key));
++        }
++    }
++    for (guint i = 0; i < pending->len; ++i) {
++        const gchar *property_prefix = g_ptr_array_index(pending, i);
++        RenderData *rdata = g_hash_table_lookup(manager->in_progress_rendering, property_prefix);
++        if (rdata != NULL) {
++            Backdrop pending_backdrop = { .is_spanning = rdata->is_spanning };
++            emit_backdrop_changed(manager, property_prefix, &pending_backdrop);
++        }
++    }
++    g_ptr_array_free(pending, TRUE);
++
+     g_free(bifd.property_prefix_prefix);
+ }
+ 
+@@ -856,7 +881,10 @@ render_finished(cairo_surface_t *surface, gint width, gint height, GError *error
+         }
+     }
+ 
+-    if (rdata->manager != NULL) {
++    // LuxOS: only our own entry - a cancelled render must not drop the newer one that replaced it
++    if (rdata->manager != NULL
++        && g_hash_table_lookup(rdata->manager->in_progress_rendering, property_prefix) == rdata)
++    {
+         g_hash_table_remove(rdata->manager->in_progress_rendering, property_prefix);
+     }
+     render_data_free(rdata);

@@ -1,0 +1,51 @@
+# Maintainer: LuxOS Team
+# xfdesktop z Archu + oprava tapety po zmene rozliseni (luxos-backdrop-resize.patch):
+#   kdyz se rozliseni zmeni behem prvniho vykresleni tapety (hned po prihlaseni, kdy se obnovi
+#   ulozene rozliseni nebo ho nastavi spice-vdagent ve VM), rozpracovane vykresleni se nezrusilo,
+#   dobehlo ve stare velikosti a tapeta zustala v levem hornim rohu, dokud ji uzivatel znovu nevybral.
+#   Ted se zrusi a plocha si tapetu nacte znovu v nove velikosti. Upstream to resi az prepis v 4.21
+#   (xfdesktop 801ec7e1, issue #425).
+# Repozitar [luxos] je v /etc/lux/lux.conf pred [extra], takze ma tento balik prednost; pri nove
+# verzi v Archu zvysit pkgver (a sha256sums), pkgrel nechat X.1.
+# Puvodni PKGBUILD Archu (udrzovatele Evangelos Foutras, Robin Candau) je v PKGBUILD.arch.
+
+pkgname=xfdesktop
+pkgver=4.20.2
+pkgrel=1.1
+pkgdesc="Xfce's desktop manager (LuxOS: wallpaper fills the screen after a resolution change at login)"
+arch=('x86_64')
+url="https://docs.xfce.org/xfce/xfdesktop/start"
+license=('GPL-2.0-or-later')
+groups=('xfce4')
+depends=('libxfce4ui' 'libxfce4windowing' 'libyaml' 'gtk-layer-shell' 'exo' 'thunar' 'garcon' 'hicolor-icon-theme')
+makedepends=('git' 'glib2-devel' 'xfce4-dev-tools')
+source=("git+https://gitlab.xfce.org/xfce/xfdesktop.git#tag=$pkgname-$pkgver"
+        'luxos-backdrop-resize.patch')
+sha256sums=('4ff7c3e854f694754c4464688fcb432d60229453f48819bc2ffd47d306f63290'
+            '342a9c12f97ca79bf02fefb2fbae04993af6bafb413a8c12f6c365108477fbe3')
+
+prepare() {
+  cd $pkgname
+  # LuxOS: tapeta po zmene rozliseni behem prvniho vykresleni
+  patch -Np1 -i "$srcdir/luxos-backdrop-resize.patch"
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --enable-thunarx \
+    --enable-x11 \
+    --enable-wayland \
+    --enable-notifications \
+    --disable-debug \
+    --enable-maintainer-mode
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}
