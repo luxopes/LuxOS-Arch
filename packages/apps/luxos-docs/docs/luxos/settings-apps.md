@@ -99,6 +99,24 @@ On a computer without a battery the app says "This computer runs on mains power 
 battery." Demo data: `LUXOS_POWER_DEMO=1 luxos-power`. See also
 [power-and-performance.md](power-and-performance.md).
 
+## Wi-Fi
+
+**Settings › Wi-Fi** lists networks like macOS: the Wi-Fi switch (`nmcli radio wifi`), the current network
+(Details…, Disconnect), **Known Networks** (saved profiles; in range with signal and Connect) and **Other
+Networks** in range (lock for secured ones; an open one connects at once, WPA asks for the password, 802.1X for
+user name and password - the same dialogs as Saved Networks). Below is **Share This Network** (QR code).
+
+## Saved Networks
+
+**Settings › Saved Networks** (`luxos-settings connections`, page `luxos_page_connections.lsl`) replaces the GNOME
+"Network Connections" window (`nm-connection-editor`; the command and nm-applet's *Edit Connections* now open this
+page, its menu entry is hidden). It lists NetworkManager connections by Wi-Fi, Ethernet, VPN and Other with the
+last use, **Connect**/**Disconnect** and **Details…**: connect automatically, metered connection, IPv4 automatic
+(DHCP) or manual (address/prefix, gateway), own DNS servers, **Forget Network**. **Join Other Network…** adds a
+hidden network, WPA Personal or an enterprise network (802.1X PEAP/TTLS with user name and password); the menu bar
+opens it for 802.1X networks (`--join SSID`). Everything goes through `nmcli`; passwords are passed with
+`nmcli connection up … passwd-file` (private file, deleted right away), never as command arguments.
+
 ## Bluetooth
 
 Run `luxos-bluetooth`, or use the Bluetooth tile in Control Center. The app talks directly to

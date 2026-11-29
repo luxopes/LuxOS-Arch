@@ -3,7 +3,7 @@
 
 pkgname=luxos-account
 pkgver=1.0.0
-pkgrel=15
+pkgrel=18
 pkgdesc="LuxAI account for LuxOS (sign in once, used by LuxAI, Lux Code and LSL IDE)"
 arch=(any)
 url="https://lux-ai.cz"
@@ -17,6 +17,8 @@ package() {
     install -Dm644 "$f/luxai_account.py" "$pkgdir/usr/lib/luxos/python/luxai_account.py"
     # spolecny GTK panel prihlaseni / zalozeni uctu (aplikace Ucet LuxAI i instalator)
     install -Dm644 "$f/luxai_account_gtk.py" "$pkgdir/usr/lib/luxos/python/luxai_account_gtk.py"
+    # okno z matneho skla (tapeta, semafor, postranni panel s ikonami); 1.1 uz nema Pythonove moduly luxos-desktop
+    install -Dm644 "$f/luxos_glass.py" "$pkgdir/usr/lib/luxos/python/luxos_glass.py"
     python -m compileall -q --invalidation-mode checked-hash -s "$pkgdir" -p / "$pkgdir/usr/lib/luxos/python"
     install -Dm644 "$f/luxos-account.desktop" "$pkgdir/usr/share/applications/luxos-account.desktop"
     # dlouhy popis aplikace pro Obchod LuxOS (luxos_app_catalog.py -> apps.json)

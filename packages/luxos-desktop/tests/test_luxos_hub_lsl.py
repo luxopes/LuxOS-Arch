@@ -270,6 +270,7 @@ class Hub(unittest.TestCase):
                "LUXOS_CARE_DELAY": "1", "LUXOS_DRIVERS_DELAY": "1", "LUXOS_DRM_DIR": os.path.join(self.home, "drm"),
                "LUXOS_MOUNTINFO": os.path.join(self.home, "mountinfo"), "GTK_THEME": "Adwaita:dark",
                "LUXOS_HUB_NO_AUTOHIDE": "1", "LUXOS_GPU": "/nonexistent", "LUXOS_GPU_DELAY": "1",
+               "LUXOS_POWERSAVER": "/nonexistent",   # Sporic se zavrenym vikem jen v test_lid_closed_*
                "LUXOS_AUDIO_HELPER": os.path.join(self.home, "no-audio-helper"),
                "LUXOS_HUB_NEWS_DELAY": "600",   # kontrola Novinek jen v test_news_check_after_login
                # horke rohy v testech jen zapisuji akce (pohyb mysi v jinych testech nic nespusti)
@@ -1200,8 +1201,26 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: len(checks()) == 1, 5), self.calls())
         self.assertEqual(checks(), ["luxos-news --check"])
         time.sleep(1.0)
-        self.assertEqual(len(checks()), 1, "dalsi kontrola az za 6 h")
+        self.assertEqual(len(checks()), 1, "dalsi kontrola az po 15 min")
         self.assertEqual(self.hub.poll(), None)
+
+    def test_news_check_by_wall_clock(self):
+        """Dalsi kontrola Novinek podle stari stazeneho kanalu (skutecny cas, ne casovac GLib, ktery behem
+        uspani stoji): cerstvy kanal -> nic, starsi nez 15 min -> luxos-news --check."""
+        cache = os.path.join(self.home, ".cache", "luxos", "news.json")
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with open(cache, "w") as f:
+            f.write("{}")
+        self.start_hub(LUXOS_HUB_NEWS_DELAY="1", LUXOS_HUB_NEWS_TICK="1")
+
+        def checks():
+            return [c for c in self.calls() if c.startswith("luxos-news")]
+        self.assertTrue(self.wait_for(lambda: len(checks()) == 1, 5), self.calls())
+        time.sleep(2.5)
+        self.assertEqual(len(checks()), 1, "cerstvy kanal: bez dalsi kontroly")
+        old = time.time() - 3700
+        os.utime(cache, (old, old))
+        self.assertTrue(self.wait_for(lambda: len(checks()) >= 2, 4), self.calls())
 
     # ---- relace na Waylandu: bez xfconf, xfwm4 a xfce4-panel ------------------------------------------------------
     def test_wayland_session_without_xfce(self):
@@ -1326,6 +1345,66 @@ class Hub(unittest.TestCase):
                  GLib.Variant("(sa{sv}as)", ("org.freedesktop.UPower.PowerProfiles", {"PerformanceDegraded": GLib.Variant("s", "")}, [])))
         time.sleep(1)
         self.assertEqual(len(applies()), 2)
+        self.assertNotIn("LSL callback error", self.hub_err())
+
+    def test_lid_closed_on_battery_turns_on_battery_saver(self):
+        """Zavreny vik na baterii a pocitac nespi -> po LUXOS_LID_SAVER_DELAY Sporic baterie; otevreni -> vypnout
+        (jen ten zapnuty vikem). Kratke zavreni, napajeni ze site a vypnuta volba nic nezapnou."""
+        fake = os.path.join(self.home, "luxos-powersaver")
+        with open(fake, "w") as f:
+            f.write('#!/bin/sh\necho "luxos-powersaver $*" >>"$FAKE_LOG"\n')
+        os.chmod(fake, 0o755)
+        xml = """<node><interface name="org.freedesktop.UPower">
+          <property name="LidIsClosed" type="b" access="read"/><property name="OnBattery" type="b" access="read"/>
+        </interface></node>"""
+        up = self.service("org.freedesktop.UPower", [("/org/freedesktop/UPower", xml)],
+                          {"LidIsClosed": GLib.Variant("b", False), "OnBattery": GLib.Variant("b", True)})
+        mark = os.path.join(self.runtime, "luxos-powersaver-lid-on")
+
+        def set_props(**values):
+            changed = {}
+            for k, v in values.items():
+                up.properties[k] = GLib.Variant("b", v)
+                changed[k] = GLib.Variant("b", v)
+            up.emit("/org/freedesktop/UPower", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                    GLib.Variant("(sa{sv}as)", ("org.freedesktop.UPower", changed, [])))
+        saver = lambda: [c for c in self.calls() if c.startswith("luxos-powersaver")]
+        self.start_hub(LUXOS_POWERSAVER=fake, LUXOS_LID_SAVER_DELAY="2")
+        set_props(LidIsClosed=True)
+        self.assertTrue(self.wait_for(lambda: saver() == ["luxos-powersaver on"], 6), (self.calls(), self.hub_err()))
+        self.assertTrue(os.path.exists(mark))
+        set_props(LidIsClosed=False)
+        self.assertTrue(self.wait_for(lambda: saver()[-1:] == ["luxos-powersaver off"], 3), self.calls())
+        self.assertFalse(os.path.exists(mark))
+        # zavreni na chvili (do uspani / zpet otevreno) nic neprepne
+        set_props(LidIsClosed=True)
+        time.sleep(0.4)
+        set_props(LidIsClosed=False)
+        time.sleep(3)
+        self.assertEqual(len(saver()), 2)
+        # na nabijecce nic; odpojeni se zavrenym vikem -> zapnout, pripojeni -> vypnout
+        set_props(OnBattery=False, LidIsClosed=True)
+        time.sleep(3)
+        self.assertEqual(len(saver()), 2)
+        set_props(OnBattery=True)
+        self.assertTrue(self.wait_for(lambda: saver()[-1:] == ["luxos-powersaver on"], 6), self.calls())
+        set_props(OnBattery=False)
+        self.assertTrue(self.wait_for(lambda: saver()[-1:] == ["luxos-powersaver off"], 3), self.calls())
+        # Sporic zapnuty uzivatelem se nechava byt (a pak ho vik ani nevypne)
+        cfg = os.path.join(self.home, ".config", "luxos")
+        os.makedirs(cfg, exist_ok=True)
+        open(os.path.join(cfg, "powersaver"), "w").close()
+        set_props(OnBattery=True)
+        time.sleep(3)
+        set_props(LidIsClosed=False)
+        time.sleep(0.5)
+        self.assertEqual(len(saver()), 4)
+        os.unlink(os.path.join(cfg, "powersaver"))
+        # vypnuta volba (Baterie a napajeni)
+        open(os.path.join(cfg, "powersaver-lid-off"), "w").close()
+        set_props(LidIsClosed=True)
+        time.sleep(3)
+        self.assertEqual(len(saver()), 4)
         self.assertNotIn("LSL callback error", self.hub_err())
 
     def test_care_restart_notice_after_reboot(self):

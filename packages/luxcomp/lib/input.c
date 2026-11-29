@@ -786,6 +786,15 @@ cursor_button(struct wl_listener *listener, void *data)
 		part = LUXCOMP_PART_CLIENT;
 	}
 
+	/* Zastaraly fokus ukazatele: povrch pod kurzorem zmizel pri drzeni tlacitka (Hledani zavrene klikem se skryje
+	 * uz pri stisku a GTK povrch zrusi), seat pak fokus nema a dalsi klik bez pohybu mysi by nedosel nikam -
+	 * lista dostala ukazatel az po pohybu. Stisk bez drzenych tlacitek jde vzdy povrchu, ktery je pod kurzorem. */
+	if (pressed && comp.seat->pointer_state.button_count == 0 && comp.grab == GRAB_NONE && !held.buffer
+			&& surface != comp.seat->pointer_state.focused_surface
+			&& !wlr_seat_pointer_has_grab(comp.seat) && !luxcomp_pointer_constraint()) {
+		cursor_rebase();
+	}
+
 	if (!pressed && comp.grab != GRAB_NONE) {
 		if (getenv("LUXCOMP_STATS") && comp.grab_frames > 0) {
 			wlr_log(WLR_ERROR, "luxcomp: drag %d frames, slowest render %.2f ms, mean %.2f ms",

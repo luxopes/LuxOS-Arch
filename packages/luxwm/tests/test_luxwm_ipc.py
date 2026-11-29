@@ -193,7 +193,7 @@ class LuxwmIpc(unittest.TestCase):
         if r.returncode != 0:
             raise RuntimeError("libluxos-wl: " + r.stdout + r.stderr)
         cls.wl_lib = os.path.join(cls.tmp, "libluxos-wl.so.0")
-        for name in ("luxos-bar", "luxos-settings", "luxos-wm-config-probe"):
+        for name in ("luxos-bar", "luxos-settings", "luxos-wm-config-probe", "luxos-switcher"):
             lslc(src, name, os.path.join(cls.tmp, name))
         os.symlink("luxos-settings", os.path.join(cls.tmp, "luxos-keyboard-settings"))
         # druha kopie luxwm-msg: na allowlist jde jen ona, prvni zustava neprivilegovana
@@ -223,7 +223,9 @@ class LuxwmIpc(unittest.TestCase):
         st = os.stat(s.sock)
         self.assertEqual(st.st_mode & 0o777, 0o600, "soket jen pro vlastnika")
         state = s.state()
-        self.assertEqual(sorted(state), ["keyboard", "output", "theme", "workspace"], "bez window pro neprivilegovane")
+        # stav ma i dalsi temata (cycle, media, modifiers); seznam oken (window) jen pro privilegovane
+        self.assertLessEqual({"keyboard", "output", "theme", "workspace"}, set(state))
+        self.assertNotIn("window", state, "bez window pro neprivilegovane")
         self.assertEqual(state["workspace"], {"event": "workspace", "current": 1, "count": 4})
         self.assertEqual(state["output"]["outputs"][0]["width"], W)
         self.assertEqual(state["keyboard"]["layouts"][0]["code"], "us")
@@ -803,6 +805,88 @@ class LuxwmIpc(unittest.TestCase):
         open(s.path("luxos", "brightness"), "w").write("100\n")
         s.msg("reload")
         self.assertEqual(pixel(s.shot("bright-100.ppm"), *probe), plain)
+        self.assertNotIn("error in", s.log())
+
+    def test_get_cycle_follows_alt_tab(self):
+        """get_cycle (pojistka luxos-switcher proti ztracene udalosti "end"): ano jen behem vyberu Alt+Tab."""
+        s = self.session()
+        s.client("One", size="300x200")
+        s.client("Two", size="300x200")
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
+        # stisk i pusteni Alt z jedne virtualni klavesnice (kazde `wlt input` je nove zarizeni)
+        held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 1.5", "keyup alt"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.9)
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": True})
+        held.wait(30)
+        time.sleep(0.3)
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
+        # pusteni Alt se ztratilo (stisk z klavesnice, ktera pak zmizela): get_cycle vyber dokonci
+        s.input("keydown alt", "key Tab")
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
+        self.assertIn("cycle: no modifier held, ending", s.log())
+
+    def test_alt_tab_panel_hides_on_second_workspace(self):
+        """Panel Alt+Tab (luxos-switcher) po pusteni Alt zmizi i na jine nez prvni plose (na plose 2 zustaval
+        viset na obrazovce)."""
+        s = self.session()
+        exe = os.path.join(self.tmp, "luxos-switcher")
+        s.allow(exe)
+        if os.path.exists("/usr/bin/grim"):
+            s.allow("/usr/bin/grim")
+        log = os.path.join(s.dir, "switcher.log")
+        with open(log, "w") as f:
+            s.spawn(exe, env={**s.env, "LUXOS_WL_LIB": self.wl_lib, "LUXOS_SWITCHER_TRACE": "1"}, out=f)
+        time.sleep(1.0)
+        s.client("A1", size="160x100")
+        s.client("A2", size="160x100")
+        s.input("key ctrl+super+Right", wait=0.9)
+        self.assertEqual(s.state()["workspace"]["current"], 2)
+        s.client("B1", size="160x100")
+        s.client("B2", size="160x100")
+        probe = (W // 2 - 250, H // 2 + 100)
+        background = pixel(s.shot("sw-ws2-before.ppm"), *probe)
+        for attempt in range(3):
+            held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 0.8", "keyup alt"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(0.6)
+            during = pixel(s.shot(f"sw-ws2-during-{attempt}.ppm"), *probe)
+            held.wait(30)
+            time.sleep(0.8)
+            after = pixel(s.shot(f"sw-ws2-after-{attempt}.ppm"), *probe)
+            trace = open(log, errors="replace").read()
+            self.assertNotEqual(during, background, "panel se neukazal\n" + trace)
+            self.assertEqual(after, background, f"panel zustal na obrazovce (pokus {attempt})\n" + trace)
+        # rychle tuknuti (panel se teprve chysta ukazat) a rychle za sebou, i s Tab vic krat
+        for attempt, keys in enumerate([["keydown alt", "key Tab", "keyup alt"],
+                                        ["keydown alt", "key Tab", "sleep 0.1", "keyup alt"],
+                                        ["keydown alt", "key Tab", "sleep 0.13", "keyup alt"],
+                                        ["keydown alt", "key Tab", "key Tab", "sleep 0.3", "key Tab", "keyup alt"],
+                                        ["keydown alt", "key Tab", "sleep 0.2", "keyup alt", "keydown alt", "key Tab",
+                                         "keyup alt"]]):
+            subprocess.run([WLT, "input", s.dir, *keys], check=True, capture_output=True, timeout=30)
+            time.sleep(1.0)
+            after = pixel(s.shot(f"sw-ws2-quick-{attempt}.ppm"), *probe)
+            self.assertEqual(after, background, f"panel zustal po {keys}\n" + open(log, errors="replace").read()[-3000:])
+
+    def test_screen_off_and_input_turns_it_on(self):
+        """DPMS: screen_off vypne vystup (rozlozeni zustane), pohyb mysi ho zapne se stejnym obrazem."""
+        s = self.session()
+        s.client("Shown", size="500x300")
+        probe = (W // 2, H // 2)
+        before = pixel(s.shot("screen-before.ppm"), *probe)
+        outputs = s.state()["output"]["outputs"]
+        self.assertEqual(json.loads(s.msg("screen-off").stdout), {"off": True})
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_screen"}').stdout), {"off": True})
+        self.assertEqual(s.state()["output"]["outputs"], outputs, "vystup zustava v rozlozeni")
+        s.input(f"move {probe[0] + 5} {probe[1] + 5}")
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_screen"}').stdout), {"off": False})
+        self.assertEqual(pixel(s.shot("screen-after.ppm"), *probe), before)
+        # screen-on (po probuzeni) zapne bez vstupu
+        s.msg("screen-off")
+        s.msg("screen-on")
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_screen"}').stdout), {"off": False})
+        self.assertEqual(pixel(s.shot("screen-on.ppm"), *probe), before)
         self.assertNotIn("error in", s.log())
 
     def test_night_light_schedule_and_bad_input(self):

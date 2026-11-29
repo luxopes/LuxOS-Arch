@@ -4,9 +4,9 @@
     fake_logind.py ADRESA_SBERNICE
 
 Manager: GetSession, GetSessionByPID, Inhibit (vraci konec roury; zavreni = uvolneni inhibitoru),
-signal PrepareForSleep. Session /org/freedesktop/login1/session/_31: SetLockedHint, signaly Lock a Unlock.
-Prikazy na stdin (radek): sleep, resume, lock, unlock. Na stdout radky "UDALOST cas_ms" (CLOCK_MONOTONIC):
-ready, inhibit WHAT MODE, inhibitor-released, locked-hint True|False, sent PRIKAZ.
+Suspend, vlastnost BlockInhibited (Properties.Get), signal PrepareForSleep. Session /org/freedesktop/login1/session/_31: SetLockedHint, signaly Lock a Unlock.
+Prikazy na stdin (radek): sleep, resume, lock, unlock, block-idle, unblock. Na stdout radky "UDALOST cas_ms"
+(CLOCK_MONOTONIC): ready, inhibit WHAT MODE, inhibitor-released, locked-hint True|False, suspend, sent PRIKAZ.
 """
 import os
 import sys
@@ -39,6 +39,18 @@ class Session(dbus.service.Object):
 
 
 class Manager(dbus.service.Object):
+    block = ""
+
+    @dbus.service.method("org.freedesktop.login1.Manager", in_signature="b")
+    def Suspend(self, interactive):
+        say("suspend")
+
+    @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ss", out_signature="v")
+    def Get(self, interface, prop):
+        if prop == "BlockInhibited":
+            return dbus.String(self.block)
+        raise dbus.exceptions.DBusException("no property " + prop)
+
     @dbus.service.method("org.freedesktop.login1.Manager", in_signature="s", out_signature="o")
     def GetSession(self, sid):
         return SESSION
@@ -73,7 +85,9 @@ def main():
     manager = Manager(bus, "/org/freedesktop/login1")
     session = Session(bus, SESSION)
     commands = {"sleep": lambda: manager.PrepareForSleep(True), "resume": lambda: manager.PrepareForSleep(False),
-                "lock": session.Lock, "unlock": session.Unlock}
+                "lock": session.Lock, "unlock": session.Unlock,
+                "block-idle": lambda: setattr(manager, "block", "handle-lid-switch:idle"),
+                "unblock": lambda: setattr(manager, "block", "")}
 
     def command(fd, cond):
         line = sys.stdin.readline()

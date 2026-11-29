@@ -116,8 +116,32 @@ CATEGORIES = [
     ("games", "Games", ("Game",), "applications-games"),
     ("education", "Education & Science", ("Education", "Science"), "applications-science"),
     ("utilities", "Utilities", ("Utility",), "applications-utilities"),
+    ("drivers", "Drivers", ("Drivers",), "luxos-drivers"),
     ("system", "System", ("System",), "applications-system"),
 ]
+# Kategorie Ovladace: baliky bez .desktop (AppStream je nezna, jinak by v Obchode nebyly): (balik, nazev,
+# popis, ikona). Sluzby VirtualBoxu, VMware a Hyper-V zapne luxos-store-helper (jako lux drivers).
+# Grafiku (NVIDIA: DKMS, hlavicky jadra, legacy online) a Wi-Fi Broadcom instaluje jen aplikace Ovladace.
+DRIVERS = [
+    ("spice-vdagent", "SPICE guest agent",
+     "Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines",
+     "computer"),
+    ("qemu-guest-agent", "QEMU guest agent",
+     "Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state", "computer"),
+    ("virtualbox-guest-utils", "VirtualBox Guest Additions",
+     "Shared clipboard, shared folders and automatic screen size in VirtualBox", "computer"),
+    ("open-vm-tools", "VMware Tools", "Shared clipboard, drag and drop and automatic screen size in VMware",
+     "computer"),
+    ("hyperv", "Hyper-V integration services", "Clean shutdown and time sync in Microsoft Hyper-V", "computer"),
+    ("hplip", "HP printers and scanners", "Drivers for HP printers and multifunction devices (HPLIP)", "printer"),
+    ("gutenprint", "Gutenprint printer drivers", "Drivers for many Canon, Epson and other inkjet printers",
+     "printer"),
+    ("sane-airscan", "Network scanners", "Scanning with modern network and USB scanners without a vendor driver",
+     "scanner"),
+    ("sof-firmware", "Intel laptop sound", "Speakers and microphones on Intel laptops with Smart Sound",
+     "audio-card"),
+]
+HWDETECT = "/usr/bin/luxos-hwdetect"
 DISCOVER_LUXOS = 6      # doporucene aplikace LuxOS na strance Objevovat
 POPULAR = ["firefox", "chromium", "thunderbird", "libreoffice-fresh", "gimp", "inkscape", "krita", "vlc",
            "obs-studio", "kdenlive", "audacity", "blender", "telegram-desktop", "signal-desktop", "discord",
@@ -210,11 +234,18 @@ class App:
         # klic v Catalog.apps (stejna aplikace po obnoveni katalogu), .desktop aplikace AppStream
         # a partial = rychla kopie z minuleho spusteni (popis a snimky az po uplnem nacteni)
         self.key, self.launchable, self.partial = pkg, None, False
+        # tataz aplikace na Flathubu (stejny web a nazev): popis a snimky, kdyz ma AppStream Archu jen kratky
+        # popis nebo neplatne snimky (Chromium: zastupny text misto adresy). Instaluje se dal z Archu.
+        self.alt = None
 
     def description_blocks(self):
         if self.blocks is None:
             if self.component:
-                self.blocks = luxos_app_catalog.description_blocks(self.component.get_description() or "")
+                text = self.component.get_description() or ""
+                alt = self.alt.get_description() or "" if self.alt else ""
+                if len(plain_text(text)) < SHORT_DESCRIPTION and len(plain_text(alt)) > len(plain_text(text)):
+                    text = alt
+                self.blocks = luxos_app_catalog.description_blocks(text)
             else:
                 self.blocks = [{"p": t.strip()} for t in re.split(r"\n\s*\n", self.description or "") if t.strip()]
         return self.blocks
@@ -223,6 +254,8 @@ class App:
         """Snimky aplikace: z katalogu LuxOS, u aplikaci Archu z AppStream (nahled kolem 1248 px, jinak zdroj)."""
         if self.screenshots is None:
             self.screenshots = appstream_screenshots(self.component) if self.component else []
+            if not self.screenshots and self.alt:
+                self.screenshots = appstream_screenshots(self.alt)
         return self.screenshots
 
     @property
@@ -352,6 +385,10 @@ class IconLoader:
         for src in sources:
             if not isinstance(src, str):
                 return src
+            if src.endswith(".jxl"):
+                src = jxl_to_png(src)
+                if src is None:
+                    continue
             try:
                 return GdkPixbuf.Pixbuf.new_from_file_at_size(src, size, size)
             except GLib.Error:
@@ -404,6 +441,28 @@ class IconLoader:
 ICONS = IconLoader()
 
 
+def jxl_to_png(path):
+    """Ikony AppStream Archu jsou JPEG XL; gdk-pixbuf LuxOS (bez glycinu) JXL neumi, karta by mela obecnou
+    ikonu (Chromium B.S.U.). Jednou prevest pres djxl (libjxl) do mezipameti -> PNG, None = nejde."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    out = os.path.join(ICON_CACHE, "jxl", hashlib.sha256(f"{path}:{st.st_mtime_ns}:{st.st_size}".encode())
+                       .hexdigest()[:24] + ".png")
+    if os.path.exists(out) and os.path.getsize(out):
+        return out
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = f"{out}.{os.getpid()}.{threading.get_ident()}.part.png"
+    rc, _out = run_rc("djxl", "--quiet", path, tmp, timeout=10)
+    if rc == 0 and os.path.exists(tmp) and os.path.getsize(tmp):
+        os.replace(tmp, out)
+        return out
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    return None
+
+
 def run_rc(*cmd, timeout=60):
     """(navratovy kod, stdout); -1 = nespustitelne nebo vyprsel cas. Neplatne UTF-8 ve vystupu
     (skriptlet balicku, server) se nahradi - jinak by vyjimka ukoncila vlakno."""
@@ -416,6 +475,38 @@ def run_rc(*cmd, timeout=60):
 
 def run(*cmd, timeout=60):
     return run_rc(*cmd, timeout=timeout)[1]
+
+
+# Popis AppStream kratsi nez tolik znaku doplni tataz aplikace z Flathubu (App.alt), pokud ma delsi
+SHORT_DESCRIPTION = 200
+
+
+def plain_text(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or "")).strip()
+
+
+def flatpak_id(component):
+    """ID aplikace Flatpak z komponenty AppStream z Flathubu (bundle app/ID/arch/vetev), jinak None."""
+    try:
+        for b in component.get_bundles() or []:
+            if b.get_kind() == AppStream.BundleKind.FLATPAK:
+                parts = (b.get_id() or "").split("/")
+                if len(parts) >= 2 and parts[0] == "app":
+                    return parts[1]
+    except (AttributeError, GLib.Error):
+        pass
+    return None
+
+
+def homepage_key(component):
+    """(web bez schematu a koncoveho lomitka, nazev) - spolehlive priradi tutez aplikaci z Archu a Flathubu."""
+    try:
+        url = component.get_url(AppStream.UrlKind.HOMEPAGE) or ""
+    except (AttributeError, GLib.Error):
+        return None
+    url = re.sub(r"^https?://(www\.)?", "", url.strip().lower()).rstrip("/")
+    name = (component.get_name() or "").strip().casefold()
+    return (url, name) if url and name else None
 
 
 def description_text(component):
@@ -545,12 +636,14 @@ class Catalog:
         self.update_info = {}
         self.pending_icons = []             # [(klic aplikace, adresa, soubor)]
         self.flathub_apps = []
+        self.flathub_comps = {}             # ID aplikace Flatpak -> komponenta AppStream (data Flathubu v systemu)
         self.flatpaks = []                  # nainstalovane aplikace Flatpak (stranka Nainstalovane)
         self.catalog_base = CATALOG_URL.rsplit("/", 1)[0]     # adresa, vuci ktere jsou snimky v katalogu
         self.lock = threading.RLock()
         self.loaded = False                 # uplne nacteni hotove (ne jen kopie z minuleho spusteni)
         self.sync = {}
         self.lux_index = None
+        self.hw_packages = set()            # ovladace doporucene pro tento pocitac (luxos-hwdetect)
         self.on_change = None
 
     def notify(self):
@@ -571,6 +664,7 @@ class Catalog:
             # starsi katalog se pouzije hned, novy nahradi aplikace LuxOS, az dorazi
             fetch = self.background(self.refresh_catalog, CATALOG_URL, CATALOG_CACHE)
         lux = self.background(self.fetch_lux_index)
+        hw = self.background(self.read_hw_packages)
         res = {}
         work = [self.background(lambda: res.__setitem__("sync", self.read_sync())),
                 self.background(lambda: res.__setitem__("installed", self.query_installed()))]
@@ -596,6 +690,14 @@ class Catalog:
             pool.join()
         comps = res.get("comps", [])
         lux.join(LUX_INDEX_WAIT)
+        flathub, by_home = {}, {}
+        for c in comps:
+            fid = flatpak_id(c)
+            if fid and fid not in flathub:
+                flathub[fid] = c
+                key = homepage_key(c)
+                if key:
+                    by_home.setdefault(key, c)
         apps = {}
         for c in comps:
             pkg = c.get_pkgname()
@@ -604,14 +706,40 @@ class Catalog:
                 continue
             repo, _n, ver, size, _d = sync[pkg]
             apps[pkg] = App(pkg, c.get_name() or pkg, c.get_summary() or "", repo, ver, int(size or 0), c)
+            key = homepage_key(c)
+            if key:
+                apps[pkg].alt = by_home.get(key)
         with self.lock:
+            self.flathub_comps = flathub
             self.installed = res.get("installed", set())
             self.sync = sync
             self.load_luxos_apps(apps, sync)
             if self.lux_index is not None:
                 self.load_lux(apps, self.lux_index)
+            self.load_drivers(apps, sync)
             self.apps = apps
             self.loaded = True
+        hw.join(5)
+
+    def read_hw_packages(self):
+        """Baliky ovladacu, ktere luxos-hwdetect doporucuje pro tento pocitac (jen sysfs, ~0,1 s)."""
+        if os.access(HWDETECT, os.X_OK):
+            self.hw_packages = set(run(HWDETECT, "--packages", timeout=10).split())
+
+    @staticmethod
+    def load_drivers(apps, sync):
+        """Kategorie Ovladace: baliky z DRIVERS, ktere jsou v repozitarich (hledani je najde i podle nazvu baliku)."""
+        for pkg, name, summary, icon in DRIVERS:
+            if pkg not in sync:
+                continue
+            app = apps.get(pkg)
+            if app is not None:
+                if "Drivers" not in app.categories:
+                    app.categories = list(app.categories) + ["Drivers"]
+                continue
+            repo, _n, ver, size, _d = sync[pkg]
+            apps[pkg] = App(pkg, _(name), _(summary), repo, ver, int(size or 0), categories=["Drivers"],
+                            icon_name=icon)
 
     @staticmethod
     def appstream_components():
@@ -872,24 +1000,23 @@ class Catalog:
         self.installed = self.query_installed()
 
     def flathub_search(self, text):
-        """Aplikace z Flathubu pro hledany text (bez tech, ktere uz jsou v repozitarich)."""
+        """Aplikace z Flathubu pro hledany text. I ty, ktere jsou v repozitarich: obe varianty zustanou videt
+        (karta ma znacku Flathub, zdroj je v detailu). Popis, snimky a ikona z dat Flathubu v systemu."""
         out = run(LUX_COMMUNITY, "flathub-search", text, timeout=25)
-        known = {a.name.lower() for a in self.apps.values()}
         apps = []
         for line in out.splitlines():
             parts = line.split("\t")
             if len(parts) < 3 or not re.match(r"^[A-Za-z][\w-]*(\.[\w-]+){2,}$", parts[0]):
                 continue
             app_id, name, summary = parts[0], parts[1] or parts[0], parts[2]
-            if name.lower() in known:
-                continue
             icon = None
             path = os.path.join(ICON_CACHE, "flathub-" + app_id + ".png")
             if os.path.exists(path) and os.path.getsize(path):
                 icon = path
             elif len(parts) > 3 and parts[3].startswith("https://dl.flathub.org/"):
                 self.pending_icons.append((app_id, parts[3], path))
-            apps.append(App(app_id, name, summary, "flathub", icon_file=icon))
+            apps.append(App(app_id, name, summary, "flathub", icon_file=icon,
+                            component=self.flathub_comps.get(app_id)))
             if len(apps) >= FLATHUB_SEARCH_LIMIT:
                 break
         return apps
@@ -899,7 +1026,9 @@ class Catalog:
         for line in run("flatpak", "list", "--app", "--columns=application,name", timeout=20).splitlines():
             app_id, _t, name = line.partition("\t")
             if app_id:
-                apps.append(App(app_id, name or app_id, "", "flathub"))
+                comp = self.flathub_comps.get(app_id)
+                apps.append(App(app_id, name or app_id, comp.get_summary() or "" if comp else "", "flathub",
+                                component=comp))
         return apps
 
     def flathub_size(self, app_id):
@@ -970,7 +1099,8 @@ class Catalog:
 
 # ---- widgety ----------------------------------------------------------------
 # popisky tlacitka podle stavu aplikace (preklad az pri pouziti)
-ACTION_LABELS = {"open": lambda: _("Open"), "get": lambda: _("Get"), "update": lambda: _("Update")}
+ACTION_LABELS = {"open": lambda: _("Open"), "get": lambda: _("Get"), "update": lambda: _("Update"),
+                 "installed": lambda: _("Installed")}
 
 
 def desktop_installed(desktop_id):
@@ -1874,6 +2004,18 @@ class Store(Gtk.Window):
             inst = [a for a in apps.values() if a.pkg in self.catalog.installed]
             inst += [a for a in self.catalog.flatpaks if a.pkg not in apps]
             out += [("title", _("Installed")), ("grid", sorted(inst, key=lambda a: a.name.lower()))]
+        elif key == "drivers":
+            # doporucene pro tento pocitac (luxos-hwdetect) nahore, aplikace Ovladace pro grafiku a Wi-Fi
+            hw = self.catalog.hw_packages
+            found = sorted((a for a in apps.values() if "Drivers" in a.categories), key=lambda a: a.name.lower())
+            rec = [a for a in found if a.pkg in hw]
+            tool = [a for a in self.luxos_apps() if a.desktop == "luxos-drivers"]
+            out += [("title", _("Drivers")),
+                    ("dim", _("Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by "
+                                    "the Drivers app."))]
+            if rec:
+                out += [("section", _("Recommended for this computer")), ("grid", rec)]
+            out += [("section", _("All drivers")), ("grid", tool + [a for a in found if a.pkg not in hw])]
         elif key == "search":
             out += [("title", _("Results for “%s”") % arg), ("grid", self.find(arg)), ("flathub", arg)]
         else:
@@ -1920,19 +2062,19 @@ class Store(Gtk.Window):
         self.begin_page()
         self.page_sig = sig
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        last_grid = None
         for kind, value in sections:
             if kind == "hero":
                 w = self.hero()
             elif kind == "grid":
-                w = self.grid(value)
+                w = last_grid = self.grid(value)
             elif kind == "flathub":
-                if refresh and old_flathub is not None and old_flathub.text == value and old_flathub.get_parent():
-                    # vysledky Flathubu zustavaji (zadne nove hledani)
-                    w = old_flathub
-                    w.get_parent().remove(w)
-                    self.cards += [c for c in self.descendants(w) if isinstance(c, AppCard)]
+                flow = last_grid if isinstance(last_grid, Gtk.FlowBox) else None
+                if refresh and old_flathub is not None and old_flathub.text == value and old_flathub.apps is not None:
+                    # vysledky Flathubu zustavaji (zadne nove hledani), jen se vlozi do nove mrizky
+                    w = self.flathub_section(value, flow, old_flathub.apps)
                 else:
-                    w = self.flathub_section(value)
+                    w = self.flathub_section(value, flow)
                 self.flathub_box = w
             else:
                 w = getattr(self, kind)(value)
@@ -1972,17 +2114,20 @@ class Store(Gtk.Window):
             return "get"
         if app.pkg in self.catalog.update_info or (app.desktop and not desktop_installed(app.desktop_id())):
             return "update"
+        if "Drivers" in app.categories and not app.component and not app.desktop:
+            return "installed"          # ovladac nema okno k otevreni
         return "open"
 
-    def flathub_section(self, text):
-        """Vysledky z Flathubu (nacitaji se na pozadi; mezitim kolecko)."""
+    def flathub_section(self, text, flow=None, apps=None):
+        """Vysledky z Flathubu primo mezi ostatnimi vysledky hledani (karty se znackou Flathub v mrizce flow;
+        bez vysledku z repozitaru vlastni mrizka). Nacitaji se na pozadi, mezitim kolecko; apps = uz nalezene."""
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        box.text = text
+        box.text, box.apps = text, None
         if os.path.exists(DATASAVER) or not os.path.exists(LUX_COMMUNITY):
             return box
-        box.pack_start(self.section(_("From Flathub")), False, False, 0)
-        box.pack_start(self.dim(_("Apps from Flathub run isolated from the system (Flatpak).")), False, False, 0)
-        spinner = Gtk.Spinner(active=True, halign=Gtk.Align.START)
+        spinner = Gtk.Box(spacing=8)
+        spinner.pack_start(Gtk.Spinner(active=True), False, False, 0)
+        spinner.pack_start(self.dim(_("Searching Flathub…")), False, False, 0)
         box.pack_start(spinner, False, False, 0)
         hint = self.dim(_("Not found? Community packages (AUR) are installed in Terminal with lux install "
                           "and go into your sandbox."))
@@ -1990,23 +2135,35 @@ class Store(Gtk.Window):
         def show(apps):
             if self.current != ("search", text) or not box.get_parent():
                 return False
+            box.apps = apps
             self.catalog.flathub_apps = apps + [a for a in self.catalog.flathub_apps if a not in apps][:60]
             spinner.destroy()
-            if apps:
+            if apps and flow is not None and flow.get_parent():
+                for a in apps:
+                    self.add_card(flow, a).show_all()
+                flow.show_all()
+            elif apps:
                 box.pack_start(self.grid(apps), False, False, 0)
             else:
                 box.pack_start(self.dim(_("Nothing found on Flathub.")), False, False, 0)
+            if apps:
+                box.pack_start(self.dim(_("Apps marked Flathub run isolated from the system (Flatpak).")),
+                               False, False, 0)
             box.pack_start(hint, False, False, 0)
             box.show_all()
             self.start_icon_fetch()
             return False
 
+        if apps is not None:
+            GLib.idle_add(show, apps)
+            return box
+
         def work():
             time.sleep(0.4)        # psani do vyhledavani: hledat az po chvili klidu
             if self.current != ("search", text):
                 return
-            apps = self.catalog.flathub_search(text)
-            GLib.idle_add(show, apps)
+            found = self.catalog.flathub_search(text)
+            GLib.idle_add(show, found)
 
         threading.Thread(target=work, daemon=True).start()
         return box

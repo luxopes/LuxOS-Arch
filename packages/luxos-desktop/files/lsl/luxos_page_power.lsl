@@ -14,6 +14,7 @@ load gio, cairo
 load luxos_i18n as i18n
 load luxos_power_model as m
 load luxos_settings_ui as ui
+load luxos_xfconf as xfconf
 
 UP = "org.freedesktop.UPower"
 DISPLAY_DEVICE = "/org/freedesktop/UPower/devices/DisplayDevice"
@@ -29,6 +30,8 @@ config = glib.user_config_dir() + "/luxos"
 SAVER_STATE = config + "/powersaver"
 SAVER_60HZ = config + "/powersaver-60hz"
 AUTO_SAVER = config + "/powersaver-auto"
+# Sporic se zavrenym vikem na baterii (luxos-hub, luxos_lid_saver): soubor = vypnuto
+LID_SAVER_OFF = config + "/powersaver-lid-off"
 # Neuspavat pri prehravani (luxos-hub): priznak vypnute volby a puvodni hodnoty xfce4-power-manager, ktere
 # luxos-hub behem prehravani docasne prepsal - okno pak ukazuje a meni tyto puvodni hodnoty
 SLEEP_WHILE_PLAYING = config + "/sleep-while-playing"
@@ -483,19 +486,21 @@ function build_settings(page):
     app["saver"] = ui.switch(exists(SAVER_STATE), on_saver, 0)
     call ui.row(g, i18n.T("Battery Saver"), i18n.T("Longer battery life: slower processor without turbo, slightly lower brightness, idle devices sleep and background tasks pause."), app["saver"])
     call ui.row(g, i18n.T("Turn on automatically at 20 %"), i18n.T("Turns off again when the computer is charging."), ui.switch(exists(AUTO_SAVER), on_flag, AUTO_SAVER))
+    call ui.row(g, i18n.T("Turn on when the lid is closed"), i18n.T("On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger."), ui.switch(not exists(LID_SAVER_OFF), on_lid_saver, 0))
     call ui.row(g, i18n.T("Lower the screen to 60 Hz"), i18n.T("A little more battery on 90-165 Hz screens. The screen goes dark for a moment when Battery Saver turns on or off."), ui.switch(exists(SAVER_60HZ), on_flag, SAVER_60HZ))
 
     g = ui.group(page, i18n.T("Screen and sleep"))
+    # xfce4-power-manager: u necinnosti znamena 14 "nikdy" (nejmensi hodnota je 15 minut); na Waylandu stejne
+    # hodnoty cte luxos-lock-session (vypne obrazovku pres luxwm, uspi pres logind)
+    times = [[0, i18n.T("Never")], [1, i18n.T("1 minute")], [2, i18n.T("2 minutes")], [5, i18n.T("5 minutes")],
+             [10, i18n.T("10 minutes")], [15, i18n.T("15 minutes")], [30, i18n.T("30 minutes")], [60, i18n.T("1 hour")]]
+    sleep = [[14, i18n.T("Never")], [15, i18n.T("15 minutes")], [30, i18n.T("30 minutes")], [60, i18n.T("1 hour")], [120, i18n.T("2 hours")]]
+    for item in [["Turn off the screen on battery after", "dpms-on-battery-off", times],
+                 ["Turn off the screen on power adapter after", "dpms-on-ac-off", times],
+                 ["Sleep on battery after", "inactivity-on-battery", sleep], ["Sleep on power adapter after", "inactivity-on-ac", sleep]]:
+        call ui.row(g, i18n.T(item[0]), "", pm_combo_x11(item[1], item[2], [item[1]]))
+    end
     if not wayland():
-        # xfce4-power-manager: u necinnosti znamena 14 "nikdy" (nejmensi hodnota je 15 minut)
-        times = [[0, i18n.T("Never")], [1, i18n.T("1 minute")], [2, i18n.T("2 minutes")], [5, i18n.T("5 minutes")],
-                 [10, i18n.T("10 minutes")], [15, i18n.T("15 minutes")], [30, i18n.T("30 minutes")], [60, i18n.T("1 hour")]]
-        sleep = [[14, i18n.T("Never")], [15, i18n.T("15 minutes")], [30, i18n.T("30 minutes")], [60, i18n.T("1 hour")], [120, i18n.T("2 hours")]]
-        for item in [["Turn off the screen on battery after", "dpms-on-battery-off", times],
-                     ["Turn off the screen on power adapter after", "dpms-on-ac-off", times],
-                     ["Sleep on battery after", "inactivity-on-battery", sleep], ["Sleep on power adapter after", "inactivity-on-ac", sleep]]:
-            call ui.row(g, i18n.T(item[0]), "", pm_combo_x11(item[1], item[2], [item[1]]))
-        end
         lid = [[1, i18n.T("Sleep")], [3, i18n.T("Lock screen")], [0, i18n.T("Turn off the screen")], [2, i18n.T("Hibernate")]]
         call ui.row(g, i18n.T("When the lid is closed"), "", pm_combo_x11("lid-action-on-battery", lid, ["lid-action-on-battery", "lid-action-on-ac"]))
     else:
@@ -597,7 +602,17 @@ function pm_combo_x11(prop, options, props_list):
     if app["pm"] == None:
         # vsechny hodnoty jednim volanim (misto xfconf-query pro kazdou)
         app["pm"] = {}
-        for line in ui.run(["xfconf-query", "-c", PM, "-lv"]).split("\n"):
+        if wayland():
+            # xfconfd na Waylandu nemusi bezet: primo ze souboru (cte ho i luxos-lock-session, se stejnymi
+            # vychozimi hodnotami, kdyz vlastnost chybi)
+            app["pm"] = {"/" + PM + "/dpms-on-battery-off": "10", "/" + PM + "/dpms-on-ac-off": "20",
+                         "/" + PM + "/inactivity-on-battery": "14", "/" + PM + "/inactivity-on-ac": "14"}
+            conf = xfconf.channel(PM)
+            for key in conf:
+                app["pm"][key] = conf[key]
+            end
+        end
+        for line in ([] if wayland() else ui.run(["xfconf-query", "-c", PM, "-lv"]).split("\n")):
             cut = line.find(" ")
             if cut > 0:
                 app["pm"][line[0:cut]] = line[cut + 1:].strip()
@@ -614,6 +629,8 @@ function on_pm_x11(props_list, value):
     for p in props_list:
         if p in over:
             over[p] = value
+        elif wayland():
+            call xfconf.write(PM, {"/" + PM + "/" + p: ["uint", String(value)]})
         else:
             call ui.run(["xfconf-query", "-c", PM, "-p", "/" + PM + "/" + p, "-n", "-t", "uint", "-s", value])
         end
@@ -652,6 +669,13 @@ function on_flag(path, on):
         return ui.touch(path)
     end
     return ui.remove(path)
+end
+
+function on_lid_saver(unused, on):
+    if on:
+        return ui.remove(LID_SAVER_OFF)
+    end
+    return ui.touch(LID_SAVER_OFF)
 end
 
 # luxos-hub sleduje priznak (inotify) a pripadne hned vrati nastaveni uspavani

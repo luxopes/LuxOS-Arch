@@ -1,0 +1,7 @@
+#!/bin/sh
+# LuxOS: misto okna GNOME "Network Connections" stranka Nastaveni > Ulozene site (obe relace; vola ho i nm-applet
+# "Upravit pripojeni"). --create --type=802-11-wireless (pripojeni k podnikove siti) otevre Pripojit k jine siti.
+case " $* " in
+    *" --create "*) exec luxos-settings connections --join ;;
+esac
+exec luxos-settings connections

@@ -14,13 +14,29 @@ for p in "$@"; do
     [[ $p =~ ^[a-z0-9@._+][a-z0-9@._+-]*$ ]] || { echo "invalid package name: $p" >&2; exit 2; }
 done
 
+# Ovladace virtualnich pocitacu (kategorie Ovladace): sluzby jako lux drivers (luxos-hwdetect --services).
+# Jen pevny seznam - Obchod nemuze nechat zapnout libovolnou sluzbu. Sluzby maji ConditionVirtualization,
+# mimo svuj hypervizor se nespusti.
+driver_services() {
+    local p svcs=()
+    for p in "$@"; do
+        case $p in
+            virtualbox-guest-utils) svcs+=(vboxservice.service) ;;
+            open-vm-tools) svcs+=(vmtoolsd.service vmware-vmblock-fuse.service) ;;
+            hyperv) svcs+=(hv_kvp_daemon.service hv_vss_daemon.service) ;;
+        esac
+    done
+    ((${#svcs[@]})) && systemctl enable --now "${svcs[@]}" >/dev/null 2>&1
+    return 0
+}
+
 LUX_ALPM=/usr/lib/lux/lux_alpm.py
 # Bez pyalpm nastroj jadra lux (lux-engine)
 ENGINE=/usr/lib/lux/alpm/bin/lux-engine
 if [[ -x $LUX_ALPM ]] && "$LUX_ALPM" available >/dev/null 2>&1; then
     lux_alpm() { exec "$LUX_ALPM" --machine -y "$@"; }
     case $action in
-        install) (($#)) && lux_alpm install --needed -- "$@" ;;
+        install) (($#)) && { "$LUX_ALPM" --machine -y install --needed -- "$@" && driver_services "$@"; exit; } ;;
         remove)  (($#)) && lux_alpm remove -- "$@" ;;
         upgrade) lux_alpm update ;;
     esac
@@ -42,7 +58,7 @@ engine_retry() {
 }
 
 case $action in
-    install) (($#)) && { engine_retry -S --needed --noconfirm -- "$@"; exit; } ;;
+    install) (($#)) && { engine_retry -S --needed --noconfirm -- "$@" && driver_services "$@"; exit; } ;;
     remove)  (($#)) && exec "$ENGINE" -Rns --noconfirm -- "$@" ;;
     upgrade) engine_retry -Syu --noconfirm; exit ;;
     lux-install) (($#)) && exec lux __lux-install "$1" ;;

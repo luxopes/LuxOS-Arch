@@ -1069,8 +1069,10 @@ function new_slot(index):
         slot["buttons"].append(b)
         i += 1
     end
-    close_button = gtk.button_new("×")
+    # symbolicka ikona (ostra a vycentrovana ve vyplnenem rohu; znak "x" byl maly a mimo stred)
+    close_button = gtk.button_new_from_icon_name("window-close-symbolic", 1)
     call gtk.widget_add_class(close_button, "lx-close")
+    call gtk.widget_add_class(close_button, "lx-corner")
     call gtk.widget_set_can_focus(close_button, False)
     call gtk.widget_set_halign(close_button, gtk.ALIGN_START)
     call gtk.widget_set_valign(close_button, gtk.ALIGN_START)
@@ -1092,7 +1094,15 @@ end
 CSS = ".lx-notification.critical { border-color: @lx_error; }\n"
 CSS = CSS + ".lx-notification button.lx-button, .lx-notification button.lx-accent { min-height: 28px; min-width: 64px; padding: 0 14px; }\n"
 CSS = CSS + ".lx-notification button.lx-accent label { font-weight: 600; }\n"
-CSS = CSS + "button.lx-close { margin: 4px; }\n"
+# Zavrit pri najeti mysi: vyplneny levy horni roh bubliny (stejne zaobleni jako karta) s krizkem uprostred,
+# jako v macOS - drive jen samotny znak "x" na okraji
+function corner_css():
+    r = String(tokens.radius_of("toast"))
+    return ("button.lx-close.lx-corner { margin: 0; min-width: 26px; min-height: 26px; padding: 0;"
+            + " border-radius: " + r + "px 0 10px 0; background-color: alpha(@lx_fg, 0.10);"
+            + " color: alpha(@lx_fg, 0.75); -gtk-icon-shadow: none; }\n"
+            + "button.lx-close.lx-corner:hover { background-color: alpha(@lx_fg, 0.20); color: @lx_fg; }\n")
+end
 
 function load_css():
     dark = lglib.read_text(config_dir() + "/appearance").strip() == "dark"
@@ -1103,7 +1113,7 @@ function load_css():
         call gtk.css_remove(S["css"])
     end
     S["dark"] = dark
-    S["css"] = gtk.css_load(tokens.gtk3_css(dark, material.compositor_blur()) + CSS)
+    S["css"] = gtk.css_load(tokens.gtk3_css(dark, material.compositor_blur()) + CSS + corner_css())
     return 0
 end
 

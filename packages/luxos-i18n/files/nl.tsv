@@ -5777,3 +5777,99 @@ Same as HTTP	Zelfde als HTTP
 Optional.	Optioneel.
 Don't use the proxy for	Proxy niet gebruiken voor
 Names or addresses separated by commas, for example *.local.	Namen of adressen gescheiden door komma’s, bijvoorbeeld *.local.
+Turn on when the lid is closed	Inschakelen bij gesloten deksel
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	Op de accu, als de computer met gesloten deksel wakker blijft (muziek speelt, externe monitor). Schakelt weer uit als je het deksel opent of de lader aansluit.
+Other apps	Overige
+Custom Categories	Eigen categorieën
+No custom categories yet	Nog geen eigen categorieën
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Sorteer het Launchpad op categorie om apps in mappen te zien. Je eigen categorieën staan voorop.
+Add Category…	Categorie toevoegen…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	Kies onderaan in het Launchpad ‘Op categorie’: eigen categorieën zijn de eerste mappen. Een app in een eigen categorie staat niet nog eens in zijn gewone map.
+Apps: %s	Apps: %s
+Delete the category “%s”?	Categorie ‘%s’ verwijderen?
+The apps stay installed and go back to their usual folders.	De apps blijven geïnstalleerd en gaan terug naar hun gewone mappen.
+Add Category	Categorie toevoegen
+Edit Category	Categorie bewerken
+For example School, Work or Games	Bijvoorbeeld School, Werk of Games
+A category with this name already exists.	Er bestaat al een categorie met deze naam.
+%d days ago	%d dagen geleden
+%d h ago	%d u geleden
+Automatic (DHCP)	Automatisch (DHCP)
+Connect automatically	Automatisch verbinden
+Could not disconnect: %s	Verbreken mislukt: %s
+Could not forget the network: %s	Netwerk vergeten mislukt: %s
+Could not read the connection: %s	Verbinding lezen mislukt: %s
+Could not save the changes: %s	Wijzigingen opslaan mislukt: %s
+Details…	Details…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Voer een geldig IPv4-adres in, bijvoorbeeld 192.168.1.20/24.
+Enter the network name.	Voer de netwerknaam in.
+Enter your user name.	Voer je gebruikersnaam in.
+Enterprise (802.1X)	Zakelijk (802.1X)
+Forget Network	Netwerk vergeten
+Forget “%s”?	‘%s’ vergeten?
+Gateway	Gateway
+Hidden network	Verborgen netwerk
+Identity	Identiteit
+Join Other Network	Verbinden met ander netwerk
+Join Other Network…	Verbinden met ander netwerk…
+Just now	Zojuist
+Last used: %s	Laatst gebruikt: %s
+Limits background downloads and updates on this network.	Beperkt downloads en updates op de achtergrond op dit netwerk.
+Metered connection	Verbinding met datalimiet
+Method	Methode
+Network name	Netwerknaam
+NetworkManager is not available: %s	NetworkManager is niet beschikbaar: %s
+Not a valid DNS server: %s	Ongeldige DNS-server: %s
+Saved Networks	Opgeslagen netwerken
+The computer will no longer connect to this network by itself. You can join it again later.	De computer maakt niet meer zelf verbinding met dit netwerk. Je kunt later opnieuw verbinden.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Personal
+In range	Binnen bereik
+Known Networks	Bekende netwerken
+No other networks in range	Geen andere netwerken binnen bereik
+Open network	Open netwerk
+Other Networks	Andere netwerken
+Saved Networks…	Opgeslagen netwerken…
+Share This Network	Dit netwerk delen
+Wi-Fi is off.	Wifi staat uit.
+Recommended for this computer	Aanbevolen voor deze computer
+All drivers	Alle stuurprogramma's
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Stuurprogramma's werken na een herstart. Stuurprogramma's voor grafische kaart en wifi installeert de app Stuurprogramma's.
+SPICE guest agent	SPICE-gastagent
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Gedeeld klembord en automatische schermgrootte in GNOME Boxes, virt-manager en andere SPICE-VM's
+QEMU guest agent	QEMU-gastagent
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Laat de QEMU/KVM-host deze virtuele machine netjes afsluiten en de status opvragen
+VirtualBox Guest Additions	VirtualBox Guest Additions
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Gedeeld klembord, gedeelde mappen en automatische schermgrootte in VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Gedeeld klembord, slepen en neerzetten en automatische schermgrootte in VMware
+Hyper-V integration services	Hyper-V-integratieservices
+Clean shutdown and time sync in Microsoft Hyper-V	Netjes afsluiten en tijdsynchronisatie in Microsoft Hyper-V
+HP printers and scanners	HP-printers en -scanners
+Drivers for HP printers and multifunction devices (HPLIP)	Stuurprogramma's voor HP-printers en multifunctionele apparaten (HPLIP)
+Gutenprint printer drivers	Gutenprint-printerstuurprogramma's
+Drivers for many Canon, Epson and other inkjet printers	Stuurprogramma's voor veel inkjetprinters van Canon, Epson en andere
+Network scanners	Netwerkscanners
+Scanning with modern network and USB scanners without a vendor driver	Scannen met moderne netwerk- en USB-scanners zonder stuurprogramma van de fabrikant
+Intel laptop sound	Geluid van Intel-laptops
+Speakers and microphones on Intel laptops with Smart Sound	Luidsprekers en microfoons in Intel-laptops met Smart Sound
+Searching Flathub…	Zoeken op Flathub…
+Apps marked Flathub run isolated from the system (Flatpak).	Apps met het label Flathub draaien geïsoleerd van het systeem (Flatpak).
+Game Mode	Gamemodus
+Game Mode is not running.	De gamemodus draait niet.
+Off - games run like other apps.	Uit – games draaien zoals andere apps.
+On for %s	Aan voor %s
+Waiting for a game. It turns on by itself when a game starts.	Wacht op een game. Gaat vanzelf aan als een game start.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Terwijl een game draait, krijgt die bijna de hele computer: apps op de achtergrond gaan langzamer en zware systeemtaken wachten tot je stopt met spelen.
+While Playing	Tijdens het spelen
+Performance power mode	Energiemodus Prestaties
+Not while Battery Saver is on.	Niet als Batterijbesparing aan staat.
+Notifications wait until the game ends.	Meldingen wachten tot de game afgelopen is.
+Free memory for the game	Geheugen vrijmaken voor de game
+Memory of apps in the background is compressed when a game starts.	Het geheugen van apps op de achtergrond wordt gecomprimeerd als een game start.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	Games uit Steam, Wine en Proton en games gestart met gamescope worden automatisch herkend.
+Other Games	Andere games
+No other games	Geen andere games
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Voeg een game toe die de gamemodus niet zelf herkent, bijvoorbeeld een gedownloade game.
+Add Game…	Game toevoegen…
+Add Game	Game toevoegen
+Programs	Programma’s

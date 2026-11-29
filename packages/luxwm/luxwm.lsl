@@ -2876,6 +2876,15 @@ function ipc_command(client, request):
         night["brightness"] = value
         call apply_night()
         return {"ok": True}
+    elif cmd == "screen_off":
+        # luxos-lock-session po necinnosti podle nastaveni napajeni; vstup obrazovku zapne
+        call lc.screen_off()
+        return {"ok": True, "off": lc.screen_is_off()}
+    elif cmd == "screen_on":
+        call lc.screen_on()
+        return {"ok": True}
+    elif cmd == "get_screen":
+        return {"ok": True, "off": lc.screen_is_off()}
     elif cmd == "get_input":
         return {"ok": True, "config": input_config, "devices": input_devices()}
     elif cmd == "reload":
@@ -2907,6 +2916,15 @@ function ipc_command(client, request):
         return {"ok": True}
     elif cmd == "list_windows":
         return {"ok": True, "windows": list_windows()}
+    elif cmd == "get_cycle":
+        # luxos-switcher se pri zobrazenem panelu pta, jestli vyber jeste bezi (pojistka proti ztracene udalosti
+        # "end" - panel jinak zustal na obrazovce); jen ano/ne, bez seznamu oken. Vyber bez drzeneho modifikatoru
+        # (pusteni Alt se ztratilo) se dokonci jako po pusteni.
+        if cycle["on"] and lc.modifiers() == 0:
+            call note("cycle: no modifier held, ending")
+            call cycle_end(False)
+        end
+        return {"ok": True, "on": cycle["on"]}
     elif cmd == "cycle_pick":
         # klik na okno v panelu Alt+Tab (luxos-switcher): vybrat ho a prepinani ukoncit, jako klik v tabwin
         # na X11; jen okno z prave probihajiciho vyberu, takze prikaz nepotrebuje opravneni
@@ -3164,6 +3182,23 @@ function on_greeter_exit(pid, status):
     return 0
 end
 
+# Greeter po prihlaseni ulozil posledni snimek (luxos-greeter leave, 120 ms pred koncem): zakryti s nim nad vsim.
+# Bez nej by po konci klienta luxwm do predani VT nakreslil prazdnou scenu (cerny zablesk pri kazdem prihlaseni).
+# Neuplny soubor cover_frame odmitne (velikost); zakryti se zapne az se snimkem, nikdy jen cerne.
+login_covered = {"on": False}
+
+function on_login_frame(path, event, other):
+    if login_covered["on"]:
+        return 0
+    end
+    if lc.cover_frame(LOGIN_FRAME, HANDOFF_MAX_AGE) == 1:
+        login_covered["on"] = True
+        call lc.cover(INTRO_COLOR)
+        call log("login frame covers the greeter")
+    end
+    return 0
+end
+
 # Prihlaseni (greeter ulozil posledni snimek): obraz zustane na obrazovce, dokud ho neprevezme relace. Konec
 # luxwm vraci VT do textoveho rezimu (logind) a ten by vynutil textovou konzoli - na jinem nez zobrazenem VT
 # se nic nestane. Pri prepnuti na prazdny VT v grafickem rezimu jadro vrati na displej framebuffer konzole a nic
@@ -3265,6 +3300,10 @@ call glib.unix_signal_add(1, on_reload)
 call glib.unix_signal_add(10, on_theme)
 call glib.unix_signal_add(12, on_dump)
 if greeter:
+    # snimek pro prechod do relace: zakryt jim obrazovku hned, jak ho greeter ulozi
+    safe:
+        call gio.file_monitor(LOGIN_FRAME, on_login_frame)
+    end
     if len(commands) != 1 or glib.spawn_watched(["/bin/sh", "-c", commands[0]], on_greeter_exit) <= 0:
         call log("--greeter needs one command that can start")
         call lc.destroy()

@@ -122,6 +122,31 @@ class LayerFocus(unittest.TestCase):
         self.assertEqual(self.layer_keys()[-1:], ["b"], "exkluzivni vrstva (zamek, spoustec) si klavesnici drzi")
         self.assertNotIn("b", self.window_keys())
 
+    def test_click_after_layer_closed_without_motion(self):
+        # Hledani/Launchpad (celoobrazovkova vrstva overlay) se klikem skryje uz pri stisku a GTK zrusi povrch:
+        # dalsi klik bez pohybu mysi musi dostat okno pod ni (driv cekal na pohyb mysi)
+        self.s.client("Win", app="win")
+        for how in ("press", "signal", "exit"):
+            with self.subTest(how=how):
+                p = self.layer("--layer", "overlay", "--mode", "exclusive", "--hide-on-press", "1" if how == "press" else "0")
+                self.s.input(f"move {WINDOW[0]} {WINDOW[1]}", wait=0.3)
+                if how == "press":
+                    self.s.input("click", wait=0.4)
+                    self.assertIn("hidden", open(self.log).read())
+                elif how == "signal":
+                    p.send_signal(signal.SIGUSR2)
+                else:
+                    p.terminate()
+                    p.wait(5)
+                time.sleep(0.4)
+                mark = len(self.s.clients_log())
+                self.s.input("click", wait=0.4)
+                self.assertIn("button", self.s.clients_log()[mark:],
+                              "klik po zavreni vrstvy bez pohybu mysi nedosel oknu pod ni")
+                if p.poll() is None:
+                    p.terminate()
+                    p.wait(5)
+
 
 if __name__ == "__main__":
     unittest.main()

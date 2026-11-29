@@ -5777,3 +5777,99 @@ Same as HTTP	Samma som HTTP
 Optional.	Valfritt.
 Don't use the proxy for	Använd inte proxy för
 Names or addresses separated by commas, for example *.local.	Namn eller adresser åtskilda med kommatecken, till exempel *.local.
+Turn on when the lid is closed	Slå på när locket är stängt
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	På batteri, när datorn är vaken med stängt lock (musik spelas, extern skärm). Stängs av när du öppnar locket eller ansluter laddaren.
+Other apps	Övriga
+Custom Categories	Egna kategorier
+No custom categories yet	Inga egna kategorier ännu
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Sortera Launchpad efter kategori så visas apparna i mappar. Dina egna kategorier kommer först.
+Add Category…	Lägg till kategori…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	Välj Efter kategori längst ned i Launchpad: egna kategorier är de första mapparna. En app i en egen kategori visas inte igen i sin vanliga mapp.
+Apps: %s	Appar: %s
+Delete the category “%s”?	Ta bort kategorin ”%s”?
+The apps stay installed and go back to their usual folders.	Apparna förblir installerade och går tillbaka till sina vanliga mappar.
+Add Category	Lägg till kategori
+Edit Category	Redigera kategori
+For example School, Work or Games	Till exempel Skola, Arbete eller Spel
+A category with this name already exists.	Det finns redan en kategori med det namnet.
+%d days ago	för %d dagar sedan
+%d h ago	för %d h sedan
+Automatic (DHCP)	Automatisk (DHCP)
+Connect automatically	Anslut automatiskt
+Could not disconnect: %s	Det gick inte att koppla från: %s
+Could not forget the network: %s	Det gick inte att glömma nätverket: %s
+Could not read the connection: %s	Det gick inte att läsa anslutningen: %s
+Could not save the changes: %s	Det gick inte att spara ändringarna: %s
+Details…	Detaljer…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Ange en giltig IPv4-adress, till exempel 192.168.1.20/24.
+Enter the network name.	Ange nätverkets namn.
+Enter your user name.	Ange ditt användarnamn.
+Enterprise (802.1X)	Företag (802.1X)
+Forget Network	Glöm nätverk
+Forget “%s”?	Glömma ”%s”?
+Gateway	Gateway
+Hidden network	Dolt nätverk
+Identity	Identitet
+Join Other Network	Anslut till annat nätverk
+Join Other Network…	Anslut till annat nätverk…
+Just now	Just nu
+Last used: %s	Senast: %s
+Limits background downloads and updates on this network.	Begränsar nedladdningar och uppdateringar i bakgrunden i det här nätverket.
+Metered connection	Datapriserad anslutning
+Method	Metod
+Network name	Nätverksnamn
+NetworkManager is not available: %s	NetworkManager är inte tillgängligt: %s
+Not a valid DNS server: %s	Ogiltig DNS-server: %s
+Saved Networks	Sparade nätverk
+The computer will no longer connect to this network by itself. You can join it again later.	Datorn ansluter inte längre själv till det här nätverket. Du kan ansluta igen senare.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Personal
+In range	Inom räckhåll
+Known Networks	Kända nätverk
+No other networks in range	Inga andra nätverk inom räckhåll
+Open network	Öppet nätverk
+Other Networks	Andra nätverk
+Saved Networks…	Sparade nätverk…
+Share This Network	Dela det här nätverket
+Wi-Fi is off.	Wi-Fi är avstängt.
+Recommended for this computer	Rekommenderas för den här datorn
+All drivers	Alla drivrutiner
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Drivrutinerna fungerar efter en omstart. Drivrutiner för grafik och Wi-Fi installeras av appen Drivrutiner.
+SPICE guest agent	SPICE-gästagent
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Delat urklipp och automatisk skärmstorlek i GNOME Boxes, virt-manager och andra SPICE-virtuella maskiner
+QEMU guest agent	QEMU-gästagent
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Låter QEMU/KVM-värden stänga av den här virtuella maskinen korrekt och läsa dess status
+VirtualBox Guest Additions	VirtualBox gästtillägg
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Delat urklipp, delade mappar och automatisk skärmstorlek i VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Delat urklipp, dra och släpp och automatisk skärmstorlek i VMware
+Hyper-V integration services	Hyper-V-integrationstjänster
+Clean shutdown and time sync in Microsoft Hyper-V	Korrekt avstängning och tidssynkronisering i Microsoft Hyper-V
+HP printers and scanners	HP-skrivare och -skannrar
+Drivers for HP printers and multifunction devices (HPLIP)	Drivrutiner för HP-skrivare och multifunktionsenheter (HPLIP)
+Gutenprint printer drivers	Gutenprint-skrivardrivrutiner
+Drivers for many Canon, Epson and other inkjet printers	Drivrutiner för många bläckstråleskrivare från Canon, Epson och andra
+Network scanners	Nätverksskannrar
+Scanning with modern network and USB scanners without a vendor driver	Skanning med moderna nätverks- och USB-skannrar utan tillverkarens drivrutin
+Intel laptop sound	Ljud i Intel-bärbara
+Speakers and microphones on Intel laptops with Smart Sound	Högtalare och mikrofoner i bärbara Intel-datorer med Smart Sound
+Searching Flathub…	Söker på Flathub…
+Apps marked Flathub run isolated from the system (Flatpak).	Appar märkta Flathub körs isolerade från systemet (Flatpak).
+Game Mode	Spelläge
+Game Mode is not running.	Spelläget körs inte.
+Off - games run like other apps.	Av – spel körs som andra appar.
+On for %s	På för %s
+Waiting for a game. It turns on by itself when a game starts.	Väntar på ett spel. Det slås på av sig självt när ett spel startar.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Medan ett spel körs får det nästan hela datorn: appar i bakgrunden går långsammare och tunga systemuppgifter väntar tills du slutar spela.
+While Playing	Under spelandet
+Performance power mode	Energiläget Prestanda
+Not while Battery Saver is on.	Inte när Batterisparläge är på.
+Notifications wait until the game ends.	Aviseringar väntar tills spelet är slut.
+Free memory for the game	Frigör minne för spelet
+Memory of apps in the background is compressed when a game starts.	Minnet för appar i bakgrunden komprimeras när ett spel startar.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	Spel från Steam, Wine och Proton och spel som startas med gamescope känns igen automatiskt.
+Other Games	Andra spel
+No other games	Inga andra spel
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Lägg till ett spel som spelläget inte känner igen självt, till exempel ett nedladdat spel.
+Add Game…	Lägg till spel…
+Add Game	Lägg till spel
+Programs	Program

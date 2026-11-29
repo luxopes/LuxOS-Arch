@@ -13,6 +13,7 @@ load luxos_i18n as i18n
 load luxos_qr as qr
 load luxos_sys as sys
 load luxos_settings_ui as ui
+load luxos_wifi_list as wifilist
 
 QUIET = 4          # okraj QR kodu v modulech (norma: 4)
 CSS = ".wifi-page .qr-card { background-color: white; border-radius: 18px; padding: 14px;\n           box-shadow: 0 2px 10px alpha(black, 0.18); }\n.wifi-page .ssid { font-size: 20px; font-weight: 800; }\n.wifi-page .dim { opacity: 0.65; }\n.wifi-page .state-title { font-size: 18px; font-weight: 800; }\n.wifi-page .suggested-action { border-radius: 999px; padding: 6px 22px; font-weight: 700; }\n.wifi-page .pill { border-radius: 999px; padding: 4px 16px; }\n.wifi-page .icon-btn { padding: 4px; min-width: 28px; min-height: 28px; border-radius: 8px; background-image: none;\n              border: none; box-shadow: none; background-color: transparent; }\n.wifi-page .icon-btn:hover { background-color: alpha(currentColor, 0.08); }\n.wifi-page .icon-btn:active { background-color: alpha(currentColor, 0.14); }\n"
@@ -410,17 +411,26 @@ function cli(args):
     return 1
 end
 
+# Nahore seznam siti (luxos_wifi_list: prepinac, aktualni, zname a ostatni site), pod nim sdileni QR kodem
 function build(host):
     V["window"] = host["window"]
     call gtk.css_load(CSS)
     page = ui.page_box()
     call gtk.widget_add_class(page, "wifi-page")
-    call build_page(page)
+    networks = gtk.box_new(gtk.VERTICAL, 0)
+    call gtk.box_pack_start(page, networks, False, False, 0)
+    call wifilist.build(networks, host["window"])
+    share = ui.group(page, i18n.T("Share This Network"))
+    qr_box = gtk.box_new(gtk.VERTICAL, 0)
+    call gtk.widget_set_margins(qr_box, 12, 12, 8, 12)
+    call gtk.box_pack_start(share["box"], qr_box, False, False, 0)
+    call build_page(qr_box)
     return page
 end
 
-# Pri kazdem zobrazeni nacte sit znovu (mezitim se mohla zmenit)
+# Pri kazdem zobrazeni nacte site znovu (mezitim se mohly zmenit)
 function show(host):
+    call wifilist.refresh()
     call load(False)
     return 0
 end

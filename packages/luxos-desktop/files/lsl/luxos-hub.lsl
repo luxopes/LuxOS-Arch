@@ -28,13 +28,15 @@
 #   Emoji a symboly   okno vyberu emoji (luxos_emoji); klient luxos-emoji (Super+., Ctrl+Super+Mezernik)
 #                     preda pozadavek stejne jako snimek obrazovky. Okno a data (~7 MB PSS) vzniknou az pri
 #                     prvnim pouziti a pak zustanou (prvni otevreni ~0,5 s, dalsi hned)
-#   Novinky LuxOS     oznameni od vyvojaru: `luxos-news --check` 3 min po prihlaseni, pak kazdych 6 h
+#   Novinky LuxOS     oznameni od vyvojaru: `luxos-news --check` 3 min po prihlaseni, pak kdyz je kanal
+#                     starsi nez 15 min (overuje se kazdych 15 min) a po kazdem probuzeni
+#   Vik na baterii    zavreny vik, pocitac na baterii a nespi -> Sporic baterie (luxos_lid_saver)
 #
 # Stejny program bezi i jako `luxos-control-center [--panel|--background]` a `luxos-calendar [--background]`
 # (podle nazvu, pod kterym byl spusten): bezici instance (hub nebo samostatna) jen dostane signal.
 # Vsechno je rizene udalostmi (D-Bus, signaly); casovace jsou jen kontrola automatickeho vzhledu jednou
 # za 5 minut a zmeny casu dvakrat denne, bez spousteni dalsich procesu (vyjimkou je kontrola Novinek
-# kazdych 6 h v samostatnem procesu).
+# nejvys jednou za 15 min a po probuzeni v samostatnem procesu).
 load env, fd
 load luxos_glib, glib as glib
 load luxos_gio, gio as gio
@@ -59,6 +61,7 @@ load luxos_emoji as emoji
 load luxos_hotcorners as hotcorners
 load luxos_audio_hub as audio
 load luxos_gpu_hub as gpu
+load luxos_lid_saver as lidsaver
 
 SIGINT = 2
 SIGUSR1 = 10
@@ -232,9 +235,12 @@ function netcheck_plugin_x11():
     return ""
 end
 
-# Novinky LuxOS (luxos-news, oznameni od vyvojaru): kontrola 3 min po prihlaseni, pak kazdych 6 h.
-# Samostatny proces - stazeni kanalu neblokuje hub. LUXOS_HUB_NEWS_DELAY = prvni kontrola (s, testy).
-NEWS_EVERY = 21600
+# Novinky LuxOS (luxos-news, oznameni od vyvojaru): kontrola 3 min po prihlaseni, pak kdykoli je posledni
+# stazeny kanal (~/.cache/luxos/news.json) starsi nez 15 min - podle skutecneho casu, ne casovace GLib
+# (ten behem uspani stoji: notebook, ktery casto spi, dostal novinku az po dnech) - a po kazdem probuzeni.
+# Kanal ma 1-2 kB. Samostatny proces - stazeni kanalu neblokuje hub.
+# LUXOS_HUB_NEWS_DELAY = prvni kontrola, LUXOS_HUB_NEWS_TICK = interval overovani (s, testy).
+NEWS_EVERY = 900
 
 function news_check():
     path = glib.find_program_in_path("luxos-news")
@@ -244,9 +250,31 @@ function news_check():
     return True
 end
 
+function news_cache():
+    base = env.get("XDG_CACHE_HOME", "")
+    if base == None or base == "":
+        base = glib.home_dir() + "/.cache"
+    end
+    return base + "/luxos/news.json"
+end
+
+# Kanal starsi nez NEWS_EVERY (nebo jeste nestazeny) -> zkontrolovat
+function news_due():
+    st = glib.stat(news_cache())
+    if len(st) < 2 or glib.now() - st[1] // 1000000000 >= NEWS_EVERY:
+        call news_check()
+    end
+    return True
+end
+
 function news_first():
     call news_check()
-    call glib.timeout_add_seconds(NEWS_EVERY, news_check)
+    call glib.timeout_add_seconds(text.to_int(env.get("LUXOS_HUB_NEWS_TICK", ""), 900), news_due)
+    return False
+end
+
+function news_after_wake():
+    call news_check()
     return False
 end
 
@@ -719,6 +747,8 @@ function on_sleep(sender, path, interface, signal, values):
     if len(values) > 0 and values[0] == False:
         call glib.timeout_add_seconds(3, appearance_check_once)
         call glib.timeout_add_seconds(5, timechange_check_once)
+        # sit se po probuzeni teprve pripojuje
+        call glib.timeout_add_seconds(20, news_after_wake)
     end
     return 0
 end
@@ -1066,6 +1096,12 @@ function main_hub():
         call gpu.subscribe(hub["system"])
     else:
         call log("gpu: " + String(last_error()))
+    end
+    # Sporic baterie se zavrenym vikem na baterii (UPower LidIsClosed/OnBattery)
+    try:
+        call lidsaver.subscribe(hub["system"])
+    else:
+        call log("lid saver: " + String(last_error()))
     end
     call glib.timeout_add_seconds(300, appearance_check)
     # Po aktualizaci baliku (lux update) se novy luxos-hub spusti sam: luxos-session ho restartuje

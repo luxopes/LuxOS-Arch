@@ -148,7 +148,7 @@ Tour instead (`--mark-seen`). The installed version is in `/usr/lib/luxos/versio
 
 `luxos-news` shows announcements from the LuxOS team (new release, planned server maintenance,
 important change). New ones also come as notifications; a click opens the app. The session hub runs
-`luxos-news --check` 3 minutes after login and then every 6 hours; it only downloads
+`luxos-news --check` 3 minutes after login, then when the last download is over 15 min old and after waking up; it only downloads
 `https://luxos.lux-ai.cz/announcements.json` and sends nothing.
 
 - Unread announcements are on top with a dot; opening the window marks them read. Important ones

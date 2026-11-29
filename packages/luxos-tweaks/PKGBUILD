@@ -2,7 +2,7 @@
 
 pkgname=luxos-tweaks
 pkgver=1.0.0
-pkgrel=21
+pkgrel=23
 pkgdesc="LuxOS performance defaults: zram, sysctl, I/O schedulers, CPU scheduler (sched_ext scx_lavd), Game Mode, low-memory safeguard (earlyoom), Battery/Data Saver system parts, boot failure reporting, /tmp on disk"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -46,6 +46,7 @@ package() {
     install -Dm755 "$f/game/luxos-game" "$pkgdir/usr/bin/luxos-game"
     install -Dm644 "$f/game/luxos-games.sh" "$pkgdir/etc/profile.d/luxos-games.sh"
     install -Dm644 "$f/game/60-luxos-games.conf" "$pkgdir/usr/lib/environment.d/60-luxos-games.conf"
+    install -Dm644 "$f/game/50-luxos-game-mode.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-luxos-game-mode.rules"
     install -Dm755 "$f/power/luxos-powersaver-helper" "$pkgdir/usr/lib/luxos/luxos-powersaver-helper"
     install -Dm644 "$f/power/luxos-powersaver.service" "$pkgdir/usr/lib/systemd/system/luxos-powersaver.service"
     install -Dm644 "$f/power/50-luxos-powersaver.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-luxos-powersaver.rules"

@@ -470,7 +470,7 @@ function wifi_build(box):
     call lglib.connect_data(W["wifi_portal"], "clicked", 0, on_launch, ["luxos-network-login"])
     call gtk.box_pack_start(box, W["wifi_portal"], False, False, 0)
     foot = gtk.box_new(gtk.HORIZONTAL, 0)
-    call footer(foot, i18n.T("Network Settings…"), ["nm-connection-editor"])
+    call footer(foot, i18n.T("Network Settings…"), ["luxos-settings", "connections"])
     W["wifi_rescan"] = icon_button("view-refresh-symbolic", i18n.T("Refresh"), on_wifi_rescan, 0)
     call gtk.box_pack_end(foot, W["wifi_rescan"], False, False, 0)
     call gtk.box_pack_start(box, foot, False, False, 0)
@@ -820,8 +820,8 @@ function on_known_profiles(net, output, status):
         end
     end
     if net["security"].find("802.1X") >= 0:
-        # podnikova sit: prihlaseni pres pruvodce NetworkManageru (uzivatel, certifikat)
-        call lglib.spawn_app(["nm-connection-editor", "--create", "--type=802-11-wireless"])
+        # podnikova sit: Nastaveni > Ulozene site > Pripojit k jine siti (uzivatel, heslo, PEAP/TTLS)
+        call lglib.spawn_app(["luxos-settings", "connections", "--join", net["ssid"]])
         call close_all()
         return 0
     end

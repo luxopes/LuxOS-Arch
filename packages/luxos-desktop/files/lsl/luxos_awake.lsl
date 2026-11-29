@@ -3,8 +3,8 @@
 # inhibitor logind by nepomohl). Behem prehravani proto docasne nastavime jeho akci vika na "vypnout
 # obrazovku" (0) a uspani pri necinnosti na "nikdy" (14); puvodni hodnoty jsou v souboru sleep-override
 # (obnovi se i po padu, pri dalsim startu). xfce4-power-manager cte nastaveni az v okamziku udalosti.
-# Na Waylandu xfce4-power-manager nebezi a vik i necinnost resi logind sam: staci jeho inhibitor
-# handle-lid-switch:idle. Po uvolneni logind zavreny vik zkontroluje znovu a uspi podle HandleLidSwitch.
+# Na Waylandu xfce4-power-manager nebezi: vik resi logind, necinnost luxos-lock-session (uspani vynecha, kdyz je
+# idle v logind blokovane): staci inhibitor handle-lid-switch:idle. Po uvolneni logind zavreny vik zkontroluje znovu a uspi podle HandleLidSwitch.
 #   call awake.init(session_bus, system_bus)   po mpris.init
 #   call awake.shutdown()                       pri konci hubu
 load env

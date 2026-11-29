@@ -23,12 +23,16 @@ MAX_RATIO = 0.8
 STATE_CHECKED = 2048
 GRIM = "/usr/bin/grim"
 SHOW_WAIT_MS = 120
+# Pojistka: zobrazeny panel se kazdych WATCH_MS pta luxwm (get_cycle), jestli vyber jeste bezi. Panel jednou
+# zustal na obrazovce po Alt+Tab mezi Terminalem a Nastavenim, i kdyz se okno uz prepnulo (udalost "end" se
+# ztratila); prepinani skoncilo -> schovat.
+WATCH_MS = 500
 # zaobleni oken (luxcomp deco.c theme.radius)
 WINDOW_RADIUS = 12.0
 
 S = {"visible": False, "items": [], "pos": 0, "win": 0, "vbox": 0, "grid": 0, "label": 0, "buttons": [],
      "size": PREVIEW_SIZE, "preview": True, "icons": {}, "shots": {}, "busy": {}, "dir": "",
-     "wanted": [], "pending": 0, "waiting": False, "timer": 0}
+     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0}
 
 function app_icon(app_id, size, scale):
     key = app_id + "@" + String(size) + "x" + String(scale)
@@ -117,6 +121,15 @@ function on_win_draw(cr, win):
     return False
 end
 
+TRACE = env.get("LUXOS_SWITCHER_TRACE", "") != ""
+
+function trace(line):
+    if TRACE:
+        print String(glib.monotonic_time() // 1000) + " " + line
+    end
+    return 0
+end
+
 function ptr(value):
     unsafe:
         return __lsl_unbox_int(value)
@@ -147,6 +160,9 @@ function on_shot_done(state, pid, status):
     end
     call glib.unlink(path)
     if S["pending"] == 0 and S["waiting"]:
+        # nahledy driv nez pojistny casovac: casovac zrusit, jinak by panel po pusteni Alt (hide) za chvili
+        # ukazal znovu a uz by ho nikdo neschoval (panel visel na plose se dvema okny)
+        call stop_timer()
         call show_now(0)
     end
     return 0
@@ -357,9 +373,30 @@ function show_now(unused):
     S["waiting"] = False
     if not S["visible"]:
         S["visible"] = True
+        call trace("show")
         call gtk.widget_show_all(S["win"])
     end
+    if S["watch"] == 0:
+        S["watch"] = glib.timeout_add_data(WATCH_MS, watch_cycle, 0)
+    end
     return False
+end
+
+function watch_cycle(unused):
+    if not S["visible"]:
+        S["watch"] = 0
+        return False
+    end
+    call wm.request({"cmd": "get_cycle"}, on_cycle_state)
+    return True
+end
+
+function on_cycle_state(reply):
+    if type(reply) == "Dictionary" and reply.get("ok", False) and not reply.get("on", True):
+        call luxos_sys.eprint("luxos-switcher: selection already ended, hiding the panel")
+        call hide_switcher()
+    end
+    return 0
 end
 
 # Panel az s nahledy (nejdele SHOW_WAIT_MS), at neprobliknou ikony; rychle tuknuti Alt+Tab ho neukaze vubec
@@ -377,11 +414,16 @@ end
 
 function hide_switcher():
     call stop_timer()
+    if S["watch"] != 0:
+        call glib.source_remove(S["watch"])
+        S["watch"] = 0
+    end
     S["waiting"] = False
     if not S["visible"]:
         return 0
     end
     S["visible"] = False
+    call trace("hide")
     call gtk.widget_hide(S["win"])
     return 0
 end
@@ -391,6 +433,7 @@ function on_wm_event(event):
         return 0
     end
     action = event.get("action", "")
+    call trace("event " + action + " items " + String(len(event.get("items", []))) + " visible " + String(S["visible"]) + " waiting " + String(S["waiting"]))
     if action == "start" or action == "step":
         items = event.get("items", [])
         if len(items) == 0:

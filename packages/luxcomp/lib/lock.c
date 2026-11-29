@@ -143,6 +143,12 @@ new_lock(struct wl_listener *listener, void *data)
 	set_cover_color();
 	wlr_scene_node_set_enabled(&comp.lock_tree->node, true);
 	wlr_scene_node_set_enabled(&comp.lock_cover->node, true);
+	/* Otevrena nabidka (xdg_popup s grabem) si jinak klavesnici nechala: pri grabu wlroots zmenu zamereni
+	 * zahodi a klavesy sly nabidce pod zamkem - na zamcene obrazovce sla mys, heslo ne (2026-11-29).
+	 * Ukoncenim grabu se nabidka zavre (popup_done). */
+	wlr_seat_keyboard_end_grab(comp.seat);
+	wlr_seat_pointer_end_grab(comp.seat);
+	wlr_seat_touch_end_grab(comp.seat);
 	wlr_seat_keyboard_notify_clear_focus(comp.seat);
 	cursor_rebase();
 	/* locked az kryci plochu ukazal kazdy vystup (lock_frame_done) */

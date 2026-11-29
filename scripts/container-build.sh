@@ -29,9 +29,11 @@ PACKAGES=(lux-engine wlroots0.20 luxcomp luxwm gdk-pixbuf2 luxos-pixbuf-svg libf
 # instalace pro ovladace DKMS (nvidia-open-dkms, broadcom-wl-dkms) a [luxos] je v live systemu jen
 # mistni repozitar - bez nich instalace skoncila "target not found: linux-luxos-headers" (0.9.7-0.9.11).
 ISO_ONLINE_ONLY=('*nvidia-[0-9]*xx*')
-# Repozitar [luxos-apps]: aplikace s PKGBUILDem
-mapfile -t APPS < <(find "$ROOT/packages/apps" -mindepth 2 -maxdepth 2 -type f -name PKGBUILD -printf '%h\n' 2>/dev/null |
-    sed 's!.*/!!' | sort)
+# Repozitar [luxos-apps]: aplikace s PKGBUILDem a proprietarni aplikace se znackou PROPRIETARY (LuxAI, Lux Code,
+# LSL IDE: podepsany balik z repozitare LuxOS) - bez nich ISO skoncilo "target not found: luxai";
+# adresare bez obojiho (luxos-vela: zdroje balicku .lux) ne
+mapfile -t APPS < <(find "$ROOT/packages/apps" -mindepth 2 -maxdepth 2 -type f \( -name PKGBUILD -o -name PROPRIETARY \) \
+    -printf '%h\n' 2>/dev/null | sed 's!.*/!!' | sort -u)
 ARCH=x86_64
 
 msg() { printf '\n\e[1;38;2;167;123;255m==> %s\e[0m\n' "$*"; }

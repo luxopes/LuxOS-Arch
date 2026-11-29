@@ -30,7 +30,10 @@ gcc $cflags -o "$b/luxcomp-demo" "$comp/tests/demo.c" -L"$b" -lluxcomp -Wl,-rpat
 lsl=$root/packages/luxwm
 if [[ -f $lsl/luxwm.lsl ]]; then
   # luxir hleda knihovny jen v systemovych adresarich: libluxcomp podstrcit v soukromem mount namespace
-  unshare -rm sh -c "mount --bind \"$b\" /usr/local/lib && lslc --target linux-x86_64-gnu --system-bindings \"$lsl\" \
+  # (i pres nainstalovanou /usr/lib/libluxcomp, ktera ma prednost a nemusi mit nove funkce)
+  sys_lib=""
+  [[ -f /usr/lib/libluxcomp.so.0.1.0 ]] && sys_lib="mount --bind \"$b/libluxcomp.so.0\" /usr/lib/libluxcomp.so.0.1.0 && "
+  unshare -rm sh -c "$sys_lib mount --bind \"$b\" /usr/local/lib && lslc --target linux-x86_64-gnu --system-bindings \"$lsl\" \
     --system-bindings \"$root/packages/luxos-desktop/files/lsl\" \"$lsl/luxwm.lsl\" \"$b/luxwm\""
   lslc --target linux-x86_64-gnu --system-bindings "$lsl" --system-bindings "$root/packages/luxos-desktop/files/lsl" \
     "$lsl/luxwm-msg.lsl" "$b/luxwm-msg"

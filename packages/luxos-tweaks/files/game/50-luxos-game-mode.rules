@@ -1,0 +1,11 @@
+// LuxOS Herni rezim: prihlaseny mistni uzivatel smi bez hesla spustit a restartovat jen tuto jednotku
+// (Nastaveni > Herni rezim, kdyz sluzba nebezi). Co dela, urcuje root; volby hrace jsou v jeho
+// ~/.config/luxos/game-mode.conf, systemove v /etc/luxos/game-mode.conf.
+polkit.addRule(function(action, subject) {
+    if (action.id != "org.freedesktop.systemd1.manage-units" || !subject.local || !subject.active)
+        return polkit.Result.NOT_HANDLED;
+    var verb = action.lookup("verb");
+    if (action.lookup("unit") == "luxos-game-mode.service" && (verb == "start" || verb == "restart"))
+        return polkit.Result.YES;
+    return polkit.Result.NOT_HANDLED;
+});

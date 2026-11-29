@@ -127,6 +127,11 @@ závoj jen přibližný (scéna barvy neumí násobit): bílá dostane odstín b
 tmavé plochy zčervenají nejvýš o pětinu. Závoj je vidět i na snímcích obrazovky, vstup prochází
 pod něj. Klient gamma-control (gammastep) má na svém výstupu přednost.
 `luxcomp_night_light_mode(id)` vrací 0 (vypnuto), 1 (gamma tabulka) nebo 2 (závoj).
+
+`luxcomp_screen_off()` vypne všechny výstupy (DPMS, commit `enabled=false` jako ve sway); výstupy zůstanou
+v rozložení, okna se neposunou a wlr-output-management je dál hlásí zapnuté. Při idle-inhibit (video, hra)
+nedělá nic. Jakýkoli vstup nebo `luxcomp_screen_on()` (po probuzení z uspání) je zapne se stejným režimem;
+`luxcomp_screen_is_off()` vrací stav. luxwm: IPC `screen_off` / `screen_on`, volá je `luxos-lock-session`.
 Jen pro testy: `luxcomp_test_output_add(w, h)` připojí headless výstup (vrací id, 0 bez headless
 backendu) a `luxcomp_test_output_remove(id)` ho odpojí; skutečné výstupy (DRM) to nezmění.
 

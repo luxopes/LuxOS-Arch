@@ -364,6 +364,10 @@ int64_t luxcomp_locked(void);			/* ext-session-lock active (also after the locke
  * linux-dmabuf with scanout feedback and linux-drm-syncobj (when renderer and backend support them). */
 int64_t luxcomp_pointer_constraint(void);	/* 0 none, 1 pointer locked, 2 confined */
 void luxcomp_idle_inhibit(int64_t on);		/* policy keeps the screen on (fullscreen video or game) */
+void luxcomp_screen_off(void);			/* power the outputs off now (not while idle is inhibited);
+						 * any input powers them on again */
+void luxcomp_screen_on(void);			/* after resume from sleep (opening the lid is no input) */
+int64_t luxcomp_screen_is_off(void);
 
 /* Night light and software brightness of every output: colour temperature in kelvin (<= 0 or 6500 =
  * neutral, 1000..6500) and brightness in % (10..100, for screens without a backlight). Uses the output's

@@ -2,6 +2,9 @@
 # cely vystup s klavesnici jen pro sebe (bez rozmazani obrazovky), uprostred karta z matneho skla z tapety jako
 # nabidka systemu v liste (luxos_material.strip, okraj karty a stin vyskakovacich oken) s polem hledani, mrizkou
 # aplikaci 7 x 4 po radcich a razenim dole (Abecedne, Naposledy pouzite, Nejpouzivanejsi, Podle kategorie; Alt+1..4).
+# Razeni Podle kategorie ukazuje jen slozky: vlastni kategorie (Nastaveni > Launchpad), standardni kategorie
+# a Nastaveni (luxos_launchpad_categories). Slozka ma jiny vzhled nez aplikace: sklenena dlazdice se ctyrmi
+# malymi ikonami svych aplikaci.
 # Hledani (Super+Space) je uzsi panel se seznamem vysledku.
 #
 # Psani hleda v nazvu, popisu, klicovych slovech, programu i nelokalizovanych nazvech, bez diakritiky a fuzzy;
@@ -26,7 +29,9 @@ load luxos_material as material
 load luxos_tokens as tokens
 load luxos_apps as apps
 load luxos_launchpad_model as model
+load luxos_launchpad_categories as lpcat
 load luxos_calc as calc
+load luxos_wl as wl
 load luxos_i18n as i18n
 load luxos_sys
 
@@ -58,9 +63,15 @@ usage_path = glib.user_data_dir() + "/luxos/launchpad-usage.json"
 
 entries = []
 usage = {}
+custom = []
+# Bezici okna (wlr-foreign-toplevel, jako Dock): handle -> {"id": desktop id aplikace, "seq": poradi aktivace}.
+# Klik na aplikaci, ktera uz okno ma, ho zameri (luxwm prepne na jeho plochu) misto spusteni noveho procesu -
+# jednoinstancni aplikace (Nastaveni) jinak nejdriv startovaly a az pak predaly okno bezici instanci.
+windows = {}
+window_seq = {"n": 0}
 S = {"shadow": None, "open": False, "mode": "launchpad", "shortcut": False, "sort": model.DEFAULT_MODE, "items": [], "sel": 0, "top": 0, "calc": None,
     "query": "", "light": True, "strip": None, "geo": {}, "size": [0, 0], "pending": False, "drawn": False,
-    "fade": 0, "tick": 0, "animate": True, "luxai": "", "labels": [], "folder": False}
+    "fade": 0, "tick": 0, "animate": True, "luxai": "", "labels": [], "folder": ""}
 window = 0
 entry = 0
 fixed = 0
@@ -104,6 +115,17 @@ function launchpad_visible(info):
     return True
 end
 
+FOLDERS = ["settings", "tools"]
+
+function folder_of(desktop_id, info, tools):
+    if "Settings" in String(apps.categories(info)).split(";"):
+        return "settings"
+    elif desktop_id in tools:
+        return "tools"
+    end
+    return ""
+end
+
 function free_icons():
     for e in entries:
         if e["icon"] != 0:
@@ -119,8 +141,9 @@ function load_entries():
     call free_icons()
     entries = []
     seen = {}
-    # Aplikace skryte v nabidce prekrytim LuxOS (technicke, nahrazene vlastni aplikaci LuxOS) jsou ve
-    # slozce Nastroje: dostupne (i hledanim), ale nepletou se novacci mezi beznymi aplikacemi
+    # Slozky na konci mrizky (hledani najde vse): Nastaveni = vsechny aplikace s kategorii Settings
+    # (panely Nastaveni, Bluetooth, tiskarny...), Nastroje = aplikace skryte v nabidce prekrytim LuxOS
+    # (technicke, nahrazene vlastni aplikaci LuxOS). Hlavni mrizka tak ma jen bezne aplikace.
     tools = {}
     covered = apps.covered_by_luxos()
     for info in covered:
@@ -138,7 +161,8 @@ function load_entries():
             "exec": apps.base_name(apps.executable(info)), "categories": apps.categories(info)})
         e["info"] = info
         e["icon"] = 0
-        e["tool"] = desktop_id in tools
+        e["group"] = folder_of(desktop_id, info, tools)
+        e["std"] = lpcat.standard_key(apps.categories(info))
         entries.append(e)
     end
     return 0
@@ -172,6 +196,13 @@ function warm_up(unused):
     end
     call trace("icons " + String(len(entries)))
     return False
+end
+
+function load_custom():
+    global custom
+    custom = lpcat.load()
+    call trace("categories " + String(len(custom)))
+    return 0
 end
 
 function load_usage():
@@ -210,40 +241,127 @@ function app_item(e):
     return {"kind": "app", "entry": e}
 end
 
-# Mrizka bez dotazu: bezne aplikace a na konci slozka Nastroje; ve slozce jen nastroje a "Zpet"
-function grid_entries():
+# Razeni Podle kategorie: mrizka jen ze slozek (ne pri vyberu aplikace pro Dock)
+function category_mode():
+    return S["sort"] == "category" and not S["shortcut"] and S["mode"] == "launchpad"
+end
+
+# desktop id -> poradi prvni vlastni kategorie, do ktere aplikace patri
+function custom_owner():
+    found = {}
+    for i in range(len(custom)):
+        for a in custom[i]["apps"]:
+            if not (a in found):
+                found[a] = i
+            end
+        end
+    end
+    return found
+end
+
+# Aplikace slozky. Bez razeni Podle kategorie: "" = hlavni mrizka, "settings", "tools". V nem "custom:N",
+# "std:<klic>" (aplikace z vlastni kategorie tam chybi; Nastroje jsou v Ostatnich) a "settings".
+function folder_entries(group):
     out = []
+    if not category_mode() or group == "":
+        for e in entries:
+            if e["group"] == group:
+                out.append(e)
+            end
+        end
+        return out
+    end
+    owners = custom_owner()
     for e in entries:
-        if e["tool"] == S["folder"]:
-            out.append(e)
+        mine = owners.get(e["id"], -1)
+        if group.startswith("custom:"):
+            if mine >= 0 and "custom:" + String(mine) == group:
+                out.append(e)
+            end
+        elif mine >= 0:
+            continue
+        elif group == "settings":
+            if e["group"] == "settings":
+                out.append(e)
+            end
+        elif group.startswith("std:"):
+            key = group[4:]
+            if (e["group"] == "" and e["std"] == key) or (e["group"] == "tools" and key == "other"):
+                out.append(e)
+            end
         end
     end
     return out
 end
 
-function has_tools():
-    for e in entries:
-        if e["tool"]:
-            return True
+function folder_label(group):
+    if group == "settings":
+        return i18n.T("Settings")
+    elif group == "tools":
+        return i18n.T("Utilities")
+    elif group.startswith("custom:"):
+        n = len("custom:")
+        name = ""
+        safe:
+            name = custom[Int(group[n:])]["name"]
+        end
+        return name
+    end
+    return i18n.T(lpcat.standard_label(group[4:]))
+end
+
+function folder_item(group, members):
+    return {"kind": "folder", "group": group, "label": folder_label(group),
+            "apps": model.order(members, "alpha", usage)[0:4]}
+end
+
+# Slozky v mrizce: Podle kategorie vsechny neprazdne, jinak Nastaveni a Nastroje na konci
+function folder_items():
+    groups = []
+    if category_mode():
+        for i in range(len(custom)):
+            groups.append("custom:" + String(i))
+        end
+        for item in lpcat.STANDARD:
+            if item[0] != "other":
+                groups.append("std:" + item[0])
+            end
+        end
+        groups.append("settings")
+        groups.append("std:other")
+    else:
+        groups = FOLDERS
+    end
+    out = []
+    for group in groups:
+        members = folder_entries(group)
+        if len(members) > 0:
+            out.append(folder_item(group, members))
         end
     end
-    return False
+    return out
 end
 
 function refresh():
     query = S["query"].strip()
     items = []
     S["calc"] = None
-    folder_tile = False
+    folder_tiles = False
     if query == "":
         if S["mode"] == "search":
             found = model.order(entries, "recent", usage)
         else:
-            if S["folder"]:
+            if S["folder"] != "":
                 items.append({"kind": "back"})
             end
-            found = model.order(grid_entries(), S["sort"], usage)
-            folder_tile = not S["folder"] and not S["shortcut"] and has_tools()
+            if category_mode() and S["folder"] == "":
+                found = []
+            elif category_mode():
+                found = model.order(folder_entries(S["folder"]), "alpha", usage)
+            else:
+                found = model.order(folder_entries(S["folder"]), S["sort"], usage)
+            end
+            folder_tiles = S["folder"] == "" and not S["shortcut"]
         end
     else:
         if not S["shortcut"]:
@@ -258,8 +376,10 @@ function refresh():
     for e in found:
         items.append(app_item(e))
     end
-    if folder_tile:
-        items.append({"kind": "folder"})
+    if folder_tiles:
+        for item in folder_items():
+            items.append(item)
+        end
     end
     if query != "" and S["luxai"] != "" and not S["shortcut"]:
         items.append({"kind": "luxai"})
@@ -270,7 +390,7 @@ function refresh():
     if TRACE and query == "" and S["mode"] == "launchpad":
         kinds = []
         for item in items:
-            kinds.append(item["entry"]["id"] if item["kind"] == "app" else item["kind"])
+            kinds.append(item_trace(item))
         end
         call trace("grid " + " ".join(kinds))
     end
@@ -649,11 +769,20 @@ function draw_label(cr, value, font, x, y, width):
     return 0
 end
 
+function item_trace(item):
+    if item["kind"] == "app":
+        return item["entry"]["id"]
+    elif item["kind"] == "folder":
+        return "folder:" + item["group"]
+    end
+    return item["kind"]
+end
+
 function item_label(item):
     if item["kind"] == "app":
         return item["entry"]["name"]
     elif item["kind"] == "folder":
-        return i18n.T("Utilities")
+        return item["label"]
     elif item["kind"] == "back":
         return i18n.T("Back")
     end
@@ -675,7 +804,7 @@ function item_icon(item):
     if item["kind"] == "app":
         return icon_of(item["entry"])
     elif item["kind"] == "folder":
-        return named_icon("folder_icon", ["folder-utilities", "applications-utilities", "folder"])
+        return named_icon("folder_icon", ["folder", "inode-directory"])
     elif item["kind"] == "back":
         return named_icon("back_icon", ["go-previous", "go-previous-symbolic"])
     end
@@ -728,9 +857,35 @@ function draw_tile(cr, r, item, selected):
         end
         return 0
     end
-    call draw_icon(cr, item_icon(item), r[0] + (r[2] - ICON) // 2, r[1] + 10, ICON)
+    if item["kind"] == "folder":
+        call draw_folder(cr, r[0] + (r[2] - ICON) // 2, r[1] + 10, item)
+    else:
+        call draw_icon(cr, item_icon(item), r[0] + (r[2] - ICON) // 2, r[1] + 10, ICON)
+    end
     call cairo.set_source_color(cr, color("fg"))
     call draw_label(cr, item_label(item), tokens.FONT["family"] + " 10", r[0] + 4, r[1] + 10 + ICON + 5, r[2] - 8)
+    return 0
+end
+
+# Slozka (kategorie): matna dlazdice s okrajem a 2 x 2 malymi ikonami prvnich aplikaci - na prvni pohled
+# jina nez ikona aplikace (jako slozky v iOS/macOS)
+FOLDER_PAD = 7
+FOLDER_GAP = 4
+
+function draw_folder(cr, x, y, item):
+    shade = 1.0 if dark() else 0.0
+    call cairo.rounded_rectangle(cr, x + 0.5, y + 0.5, ICON - 1, ICON - 1, Float(tokens.RADIUS["l"]) + 4.0)
+    call cairo.set_source_rgba(cr, shade, shade, shade, 0.16 if dark() else 0.10)
+    call cairo.fill_preserve(cr)
+    call cairo.set_source_rgba(cr, shade, shade, shade, 0.26 if dark() else 0.16)
+    call cairo.set_line_width(cr, 1.0)
+    call cairo.stroke(cr)
+    mini = (ICON - 2 * FOLDER_PAD - FOLDER_GAP) // 2
+    for i in range(len(item["apps"])):
+        mx = x + FOLDER_PAD + (i % 2) * (mini + FOLDER_GAP)
+        my = y + FOLDER_PAD + (i // 2) * (mini + FOLDER_GAP)
+        call draw_icon(cr, icon_of(item["apps"][i]), mx, my, mini)
+    end
     return 0
 end
 
@@ -909,7 +1064,7 @@ function show(mode):
     end
     S["mode"] = mode
     S["query"] = ""
-    S["folder"] = False
+    S["folder"] = ""
     call gtk.entry_set_text(entry, "")
     call load_sort()
     call refresh()
@@ -1014,12 +1169,25 @@ function activate(i):
     elif item["kind"] == "luxai":
         call trace("luxai " + query)
         call glib.spawn_app([S["luxai"], "--agent", query])
-    elif item["kind"] == "folder" or item["kind"] == "back":
-        return open_folder(item["kind"] == "folder")
+    elif item["kind"] == "folder":
+        return open_folder(item["group"])
+    elif item["kind"] == "back":
+        return open_folder("")
     else:
         e = item["entry"]
         if S["shortcut"]:
             return add_shortcut(e["info"])
+        end
+        handle = running_window(e["id"])
+        if handle != 0:
+            call trace("activate " + e["id"])
+            call wl.activate(handle)
+            call model.record(usage, e["id"], wall_s())
+            safe:
+                call save_usage()
+            end
+            call hide()
+            return 0
         end
         call trace("launch " + e["id"])
         if apps.launch(e["info"]):
@@ -1033,9 +1201,50 @@ function activate(i):
     return 0
 end
 
-function open_folder(opened):
-    S["folder"] = opened
-    call trace("folder " + ("open" if opened else "close"))
+# Posledni aktivni okno aplikace (desktop id) nebo 0
+function running_window(desktop_id):
+    best = 0
+    seq = -1
+    for handle in windows.keys():
+        w = windows[handle]
+        if w["id"] == desktop_id and w["seq"] > seq:
+            best = handle
+            seq = w["seq"]
+        end
+    end
+    return best
+end
+
+function on_wl(kind, handle, a, b):
+    if kind == wl.TOPLEVEL_NEW or kind == wl.TOPLEVEL_CHANGED:
+        w = windows.get(handle)
+        if w == None:
+            w = {"app_id": None, "id": "", "seq": 0, "active": False}
+            windows[handle] = w
+        end
+        app_id = wl.toplevel_app_id(handle)
+        if w["app_id"] != app_id:
+            w["app_id"] = app_id
+            info = apps.match(app_id)
+            w["id"] = apps.id(info) if info != 0 else ""
+        end
+        active = (wl.toplevel_state(handle) & wl.STATE_ACTIVATED) != 0
+        if active and not w["active"]:
+            window_seq["n"] += 1
+            w["seq"] = window_seq["n"]
+        end
+        w["active"] = active
+    elif kind == wl.TOPLEVEL_CLOSED:
+        if handle in windows:
+            call windows.pop(handle)
+        end
+    end
+    return 0
+end
+
+function open_folder(group):
+    S["folder"] = group
+    call trace("folder " + (group + " open" if group != "" else "close"))
     call refresh()
     call update_geometry()
     call panel_redraw()
@@ -1064,12 +1273,7 @@ function select(i):
     call ensure_visible()
     call panel_redraw()
     if TRACE:
-        item = S["items"][S["sel"]]
-        name = item["kind"]
-        if name == "app":
-            name = item["entry"]["id"]
-        end
-        call trace("sel " + String(S["sel"]) + " " + name + " top=" + String(S["top"]))
+        call trace("sel " + String(S["sel"]) + " " + item_trace(S["items"][S["sel"]]) + " top=" + String(S["top"]))
     end
     return 0
 end
@@ -1105,6 +1309,8 @@ end
 
 function set_sort(index):
     S["sort"] = model.MODES[index]
+    # slozky kategorii existuji jen v razeni Podle kategorie
+    S["folder"] = ""
     call glib.mkdir_p(conf_dir)
     call glib.write_atomic(sort_path, S["sort"] + "\n")
     call trace("sort " + S["sort"])
@@ -1121,10 +1327,10 @@ function on_key(event, widget):
     name = gtk.event_key_name(event)
     state = gtk.event_key_state(event)
     typing = S["query"] != ""
-    if name == "Escape" and S["folder"] and S["query"] == "":
-        call open_folder(False)
-    elif (name == "BackSpace" or (name == "Left" and (state & MOD_ALT) != 0)) and S["folder"] and S["query"] == "":
-        call open_folder(False)
+    if name == "Escape" and S["folder"] != "" and S["query"] == "":
+        call open_folder("")
+    elif (name == "BackSpace" or (name == "Left" and (state & MOD_ALT) != 0)) and S["folder"] != "" and S["query"] == "":
+        call open_folder("")
     elif name == "Escape":
         call hide()
     elif name == "Return" or name == "KP_Enter":
@@ -1321,6 +1527,14 @@ function on_config(file, event, other):
     if event == 8:
         file = other
     end
+    if file.endswith("/launchpad-categories.json"):
+        call load_custom()
+        if S["open"]:
+            call refresh()
+            call update_geometry()
+            call gtk.widget_queue_draw(window)
+        end
+    end
     if file.endswith("/appearance.conf") or file.endswith("/appearance"):
         call material.reload()
         S["strip"] = None
@@ -1328,6 +1542,7 @@ function on_config(file, event, other):
         call free_icons()
         S["luxai_icon"] = 0
         S["folder_icon"] = 0
+        S["settings_icon"] = 0
         S["back_icon"] = 0
         if S["open"]:
             call gtk.widget_queue_draw(window)
@@ -1389,6 +1604,7 @@ if bus != 0:
 end
 
 S["luxai"] = glib.find_program_in_path("luxai")
+call load_custom()
 call load_usage()
 call load_sort()
 call load_entries()
@@ -1427,6 +1643,9 @@ call gtk.connect(entry, "changed", on_changed)
 call gtk.widget_realize(window)
 
 call glib.signal_connect(apps.monitor(), "changed", on_apps_changed, 0)
+if wl.on_event(on_wl):
+    call wl.attach(layer.wl_display())
+end
 call glib.mkdir_p(conf_dir)
 safe:
     call gio.file_monitor(conf_dir, on_config)

@@ -236,7 +236,7 @@ class ControlCenter:
         return f"unix:path={address}"
 
     def start(self, dark=False, backlight=True, battery=True, bluetooth=True, net="wifi", vol=40, mute=False,
-              media=False, outputs=1, night=None, luxwm_conf="", lang="C"):
+              media=False, outputs=1, night=None, luxwm_conf="", lang="C", theme=None):
         self.runs = getattr(self, "runs", 0) + 1
         self.outputs = outputs
         self.net = net
@@ -282,7 +282,7 @@ class ControlCenter:
         (conf / "luxai").mkdir()
         (conf / "luxai/account.json").write_text('{"sessionToken": "t", "user": {"displayName": "Alex Morgan"}}')
         (conf / "gtk-3.0").mkdir(parents=True, exist_ok=True)
-        theme = "Adwaita-dark" if dark else "Adwaita"
+        theme = theme or ("Adwaita-dark" if dark else "Adwaita")
         icons = "WhiteSur" if Path("/usr/share/icons/WhiteSur").exists() else "Adwaita"
         (conf / "gtk-3.0/settings.ini").write_text(f"[Settings]\ngtk-theme-name={theme}\ngtk-icon-theme-name={icons}\n"
                                                    "gtk-font-name=Inter 10\ngtk-enable-animations=false\n")
@@ -507,6 +507,23 @@ class ControlCenterLabwc(ControlCenter, unittest.TestCase):
                 finally:
                     self.tearDown()
                     self.setUp()
+
+    def test_slider_reaches_end_whitesur(self):
+        """Posuvnik na 100 % dojede az na kraj pilulky i v motivu LuxOS (WhiteSur ma zlab s vnitrnim okrajem
+        4 px - kolecko koncilo kousek pred krajem a vypadalo to, ze jde pridat)."""
+        theme = "WhiteSur-Dark"                                         # tmava draha: posun je videt
+        if not Path("/usr/share/themes", theme, "gtk-3.0").exists():
+            self.skipTest("motiv WhiteSur neni nainstalovany")
+        self.start(dark=True, vol=100, theme=theme)
+        self.open()
+        cx, cy, width = self.pos["vol"]
+        image = self.shot()
+        self.save("slider-whitesur", crop(image, cx - width // 2 - 30, cy - 30, width + 60, 60))
+        knob = bytes.fromhex(pixel(image, cx + width // 2, cy))          # stred kolecka na 100 %
+        for dx in (15, 18):                                               # pilulka konci 20 px za posuvnikem
+            v = bytes.fromhex(pixel(image, cx + width // 2 + dx, cy))
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(knob, v)), 24,
+                                 f"kolecko nekonci na kraji pilulky (+{dx}: {v.hex()}, kolecko {knob.hex()})")
 
     def test_matrix_light(self):
         self.matrix(False, self.MATRIX)

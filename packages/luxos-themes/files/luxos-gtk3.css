@@ -404,6 +404,28 @@ treeview.view:focus {
     outline-offset: -2px;
 }
 
+/* Zaobleni ramecku podle tvaru prvku: GTK 3 ho nebere z border-radius (WhiteSur ma vsude 6 px), takze kolem
+   kulatych tlacitek a tabletek byl skoro hranaty modry ramecek. Ramecek je o 1 px venku: polomer + 1. */
+button:focus {
+    -gtk-outline-radius: 7px;
+}
+button.lx-row:focus,
+button.lx-accent:focus,
+button.lx-button:focus {
+    -gtk-outline-radius: 9px;
+}
+button.circular:focus,
+button.pill:focus,
+.pill:focus,
+button.lx-icon:focus,
+button.lx-light:focus,
+button.lx-close:focus,
+button.photo:focus,
+.photo:focus,
+switch:focus {
+    -gtk-outline-radius: 9999px;
+}
+
 /* zaskrtavatko a prepinac: ramecek kolem zaskrtavatka s popiskem, ne pres sousedni prvky */
 checkbutton:focus,
 radiobutton:focus {

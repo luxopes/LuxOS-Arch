@@ -341,8 +341,22 @@ class Wayland(Base):
         d = self.run_app(["dump", "quit"]).wait_dump()
         self.assertIn("81 %", labels(d))
         self.assertIn("Stay awake while music or video is playing", labels(d))
-        self.assertNotIn("When the lid is closed", labels(d))
+        # vik pres logind (HandleLidSwitch), ne xfce4-power-manager
+        self.assertIn("When the lid is closed", labels(d))
+        # vypnuti obrazovky a uspani i na Waylandu (luxos-lock-session), hodnoty primo ze souboru kanalu
+        self.assertEqual(find(d, "GtkComboBoxText", "Turn off the screen on battery after"), ["10"])
+        self.assertIn("Sleep on battery after", labels(d))
         self.assertNotIn("GtkButton\tAdvanced Power Settings…", d)
+        self.assertFalse([c for c in self.calls() if c.startswith("xfconf-query")])
+
+    def test_wayland_timeouts_written_to_channel_file(self):
+        self.start_bus()
+        app = self.run_app(["combo Turn off the screen on battery after 5", "combo Sleep on battery after 30",
+                            "wait 300", "quit"])
+        app.wait_exit()
+        xml = (self.tmp / "config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml").read_text()
+        self.assertIn('name="dpms-on-battery-off" type="uint" value="5"', xml)
+        self.assertIn('name="inactivity-on-battery" type="uint" value="30"', xml)
         self.assertFalse([c for c in self.calls() if c.startswith("xfconf-query")])
 
 

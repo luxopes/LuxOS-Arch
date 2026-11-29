@@ -1,7 +1,9 @@
 """Testovaci plocha layer-shell (GTK 3 + gtk-layer-shell): vypisuje stisknute klavesy a zamereni.
 
-  layer-keys.py [--layer background|bottom|top] [--mode on_demand|exclusive|none]
-SIGUSR1 prepne interaktivitu klavesnice na none (luxcomp musi klavesnici vratit oknu).
+  layer-keys.py [--layer background|bottom|top|overlay] [--mode on_demand|exclusive|none] [--hide-on-press 1]
+SIGUSR1 prepne interaktivitu klavesnice na none (luxcomp musi klavesnici vratit oknu),
+SIGUSR2 plochu skryje (proces bezi dal, jako skryty Launchpad/Hledani); --hide-on-press 1 ji skryje uz pri
+stisku tlacitka mysi (Hledani zavrene klikem mimo panel).
 """
 import signal
 import sys
@@ -15,7 +17,7 @@ from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
 
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 layers = {"background": GtkLayerShell.Layer.BACKGROUND, "bottom": GtkLayerShell.Layer.BOTTOM,
-          "top": GtkLayerShell.Layer.TOP}
+          "top": GtkLayerShell.Layer.TOP, "overlay": GtkLayerShell.Layer.OVERLAY}
 modes = {"on_demand": GtkLayerShell.KeyboardMode.ON_DEMAND, "exclusive": GtkLayerShell.KeyboardMode.EXCLUSIVE,
          "none": GtkLayerShell.KeyboardMode.NONE}
 
@@ -42,6 +44,16 @@ def to_none():
     return GLib.SOURCE_REMOVE
 
 
+def hide():
+    win.hide()
+    say("hidden")
+    return GLib.SOURCE_CONTINUE
+
+
+if args.get("--hide-on-press") == "1":
+    win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+    win.connect("button-press-event", lambda *a: hide() and False)
 GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, to_none)
+GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR2, hide)
 win.show_all()
 Gtk.main()

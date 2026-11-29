@@ -35,6 +35,9 @@ load luxos_page_users as users
 load luxos_page_security as security
 load luxos_page_vpn as vpn
 load luxos_page_proxy as proxy
+load luxos_page_launchpad as launchpad_page
+load luxos_page_connections as connections
+load luxos_page_game_mode as game_mode
 
 function page(id, title, icon, color, group, keywords, aliases, module_fns):
     item = {"id": id, "title": title, "icon": icon, "color": color, "group": group, "keywords": keywords,
@@ -56,6 +59,10 @@ function all():
     out.append(page("bluetooth", "Bluetooth", "bluetooth-active-symbolic", "#3d7bff", 0, ["devices", "pair", "headphones", "mouse"],
              ["luxos-bluetooth"], {"build": bluetooth.build, "leave": bluetooth.leave, "show": bluetooth.show, "test": bluetooth.test}))
     out.append(app("network", "Network", "network-workgroup-symbolic", "#3d7bff", 0, ["router", "ip address", "dns", "ping", "speed"], ["luxos-router"]))
+    out.append(page("connections", "Saved Networks", "network-wired-symbolic", "#3d7bff", 0,
+             ["connections", "saved networks", "forget network", "hidden network", "802.1x", "eduroam", "static ip", "dns",
+              "ethernet", "metered", "nm-connection-editor"], [],
+             {"build": connections.build, "show": connections.show, "leave": connections.leave, "test": connections.test}))
     out.append(page("vpn", "VPN", "network-vpn-symbolic", "#3d7bff", 0, ["wireguard", "openvpn", "work network", "tunnel", "private"],
              [], {"build": vpn.build, "show": vpn.show, "leave": vpn.leave, "test": vpn.test}))
     out.append(page("proxy", "Proxy", "preferences-system-network-proxy-symbolic", "#3d7bff", 0, ["proxy server", "pac", "socks", "work", "school"],
@@ -83,6 +90,10 @@ function all():
              ["panel", "menu bar", "CPU", "items", "clock", "tray"], [], {"build": desktop.build_menu_bar})
     menu_bar["only"] = "wayland"
     out.append(menu_bar)
+    launchpad = page("launchpad", "Launchpad", "view-app-grid-symbolic", "#32ade6", 2,
+             ["launchpad", "categories", "folders", "apps", "custom category"], [], {"build": launchpad_page.build, "test": launchpad_page.test})
+    launchpad["only"] = "wayland"
+    out.append(launchpad)
     out.append(page("windows", "Windows & Workspaces", "view-dual-symbolic", "#5856d6", 2,
              ["workspaces", "title bar", "double-click", "animation", "focus", "window manager"], [],
              {"build": windows.build, "test": windows.test}))
@@ -95,6 +106,11 @@ function all():
     out.append(page("power", "Battery & Power", "battery-good-symbolic", "#34c759", 3,
              ["battery", "power mode", "battery saver", "sleep", "lid", "screen off"], ["luxos-power"],
              {"build": power.build, "leave": power.leave, "show": power.show, "test": power.test}))
+    games = page("game-mode", "Game Mode", "applications-games-symbolic", "#ff2d55", 3,
+             ["game mode", "games", "gaming", "steam", "performance", "fps", "boost"], [],
+             {"build": game_mode.build, "show": game_mode.show, "leave": game_mode.leave, "test": game_mode.test})
+    games["only"] = "wayland"
+    out.append(games)
     out.append(page("keyboard", "Keyboard", "input-keyboard-symbolic", "#7d7aff", 3,
              ["layout", "shortcuts", "key repeat", "language", "input source"],
              ["luxos-keyboard-settings"], {"build": keyboard.build, "cli": keyboard.cli, "show": keyboard.show, "leave": keyboard.leave, "test": keyboard.test}))

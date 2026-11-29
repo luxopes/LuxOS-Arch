@@ -7,6 +7,7 @@
 #
 #   luxos-lock            zamknout hned; konci po odemceni (kod 0)
 #   luxos-lock --notify   navic radek "ready" na stdout, az je zamceno a kazdy monitor ma nakreslenou plochu
+#   --screen-off-ms=N     po N ms necinnosti kompozitor vypne obrazovku (luxos-lock-session): zamek pak nekresli
 #                         (luxos-lock-session ceka na nej pred uspanim)
 # Kody: 0 odemceno, 1 chyba (kompozitor skoncil), 2 kompozitor zamek neumi, 3 zamek odmitnut (uz zamceno).
 #
@@ -43,11 +44,21 @@ KEY_KP_ENTER = 65421
 KEY_ESCAPE = 65307
 LOGIN1 = "org.freedesktop.login1"
 
-notify = arg_count() > 1 and arg(1) == "--notify"
+notify = False
+screen_off_ms = 0
+for i in range(1, arg_count()):
+    if arg(i) == "--notify":
+        notify = True
+    elif arg(i).startswith("--screen-off-ms="):
+        screen_off_ms = text.to_int(arg(i)[16:], 0)
+    end
+end
 trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
+STALL_FRAMES = 30
+STALL_RETRY_MS = 1000
 
 # surfaces: id plochy -> [vystup, sirka, vyska, nakresleno, klic tapety, aktivni mista]
-state = {"locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0,
+state = {"locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
          "auth": [], "auth_error": False, "locked_hint": "", "caps_at_submit": False, "fp": [], "fp_seen": False,
          "fp_off": False, "fp_ended": 0, "system": 0, "session": "", "last_input": 0, "idle_timer": 0,
          "can": {}, "power_timer": 0, "power_tries": 0}
@@ -198,6 +209,22 @@ function update_status():
     return 0
 end
 
+# Baterie a sit kazdych 5 s (jako zamek v X11): po odpojeni nabijecky zustaval blesk az do dalsi
+# cele minuty. Kresli se jen pri zmene; se zhasnutou obrazovkou se jen precte stav (draw_all nic nekresli).
+STATUS_EVERY_S = 5
+
+function status_tick():
+    before = [ui["battery"], ui["net"]]
+    call update_status()
+    if [ui["battery"], ui["net"]] != before:
+        if ui["battery"] != None:
+            call log("battery " + String(ui["battery"][0]) + (" charging" if ui["battery"][1] else " discharging"))
+        end
+        call redraw()
+    end
+    return True
+end
+
 function minute_tick():
     call update_clock()
     call update_status()
@@ -246,7 +273,12 @@ end
 
 function draw_all():
     state["redraw"] = 0
+    if state["dark"]:
+        # obrazovka je vypnuta: nic nekreslit (ani spořic), probudi az vstup
+        return False
+    end
     again = draw.step(ui)
+    held = False
     for id in state["surfaces"]:
         s = state["surfaces"][id]
         if s[1] <= 0:
@@ -256,6 +288,7 @@ function draw_all():
         if image == 0:
             # oba bufery u kompozitoru: zkusit za snimek
             again = True
+            held = True
             continue
         end
         scale = wl.surface_scale(id)
@@ -270,8 +303,13 @@ function draw_all():
         end
         s[5] = ui["hits"]
     end
+    # bufery dlouho u kompozitoru = obrazovka je vypnuta (DPMS) a nic se nezobrazuje: zkouset jen
+    # jednou za sekundu, ne kazdy snimek (spořic by jinak bezel celou dobu na plny vykon)
+    state["stalled"] = state["stalled"] + 1 if held else 0
     if state["frame_timer"] == 0:
-        if again:
+        if again and state["stalled"] > STALL_FRAMES:
+            state["frame_timer"] = glib.timeout_add(STALL_RETRY_MS, redraw_later)
+        elif again:
             state["frame_timer"] = glib.timeout_add(tokens.MOTION["frame"], redraw_later)
         elif ui["wake"] > 0:
             # blikani kurzoru: dalsi snimek az pri zmene
@@ -814,6 +852,14 @@ function event(kind, handle, a, b):
                 call state["surfaces"].pop(id)
             end
         end
+    elif kind == wl.IDLE and handle == state["dark_watch"]:
+        state["dark"] = True
+        call log("dark")
+    elif kind == wl.RESUMED and handle == state["dark_watch"]:
+        state["dark"] = False
+        call log("light")
+        call update_status()
+        call redraw()
     elif kind == wl.DISCONNECTED:
         call quit(1)
     end
@@ -849,9 +895,13 @@ function main():
     for output in wl.outputs():
         call add_surface(output)
     end
+    if screen_off_ms > 0:
+        state["dark_watch"] = wl.idle_watch_inhibited(screen_off_ms)
+    end
     call logind_start()
     call load_user()
     call glib.timeout_add((60 - lglib.localtime(lglib.now())[5]) * 1000 + 50, minute_tick)
+    call glib.timeout_add_seconds(STATUS_EVERY_S, status_tick)
     call glib.main()
     return 0
 end

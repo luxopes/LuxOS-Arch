@@ -413,6 +413,20 @@ class Notify(unittest.TestCase):
         self.wait_for(lambda: self.closed(nid), 3, "druhy klik nezavrel")
         self.assertEqual([s[2] for s in self.signals if s[1] == "ActionInvoked" and s[2][0] == nid], [(nid, "default")])
 
+    def test_close_corner_fills_on_hover(self):
+        """Najeti na bublinu: levy horni roh (zaobleni karty) se vyplni a krizek je v nem; mimo roh beze zmeny."""
+        self.notify("Roh", timeout=0)
+        self.pointer(10, H - 10)
+        before = self.shot()
+        corner, inside = (CARD_LEFT + 8, CARD_TOP + 20), (PROBE_X, CARD_TOP + 40)
+        b_corner, b_inside = before(*corner), before(*inside)
+        self.pointer(PROBE_X, CARD_TOP + 40)
+        after = self.shot()
+        if os.environ.get("LUXOS_NOTIFY_SHOTS"):
+            shutil.copy(self.home / "shot.ppm", self.tmp.parent / "luxos-notify-corner.ppm")
+        self.assertNotEqual(after(*corner), b_corner, "roh se pri najeti nevyplnil")
+        self.assertEqual(after(*inside), b_inside, "zbytek karty se nema menit")
+
     def test_close_button_and_right_click(self):
         a = self.notify("Křížek", actions=["default", "Otevřít"], timeout=0)
         self.pointer(PROBE_X, CARD_TOP + 20)

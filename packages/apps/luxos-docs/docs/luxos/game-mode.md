@@ -39,9 +39,16 @@ With Game Mode it made 126 FPS (1 % low 101).
 
 ## Settings and status
 
-- Settings: `/etc/luxos/game-mode.conf` (`ENABLED`, `RECLAIM`, `RECLAIM_TARGET`, `PERFORMANCE`,
+- **Settings › Game Mode** (no password): switch it off or on, see whether it waits for a game or runs
+  (and for which), choose Performance power mode, Do Not Disturb and freeing memory, and add games it
+  does not recognize by itself (**Add Game…**, e.g. a downloaded game). Your choices are saved in
+  `~/.config/luxos/game-mode.conf` and apply within 2 s; they override the system file. If the service
+  is not running, **Start** starts it.
+- System-wide: `/etc/luxos/game-mode.conf` (`ENABLED`, `RECLAIM`, `RECLAIM_TARGET`, `PERFORMANCE`,
   `QUIET`, `GAMES`, `FREEZE`), then `sudo systemctl reload luxos-game-mode`.
 - Status: `luxos-game status`; log: `journalctl -u luxos-game-mode`.
+- A game started from Steam while Steam was slowed gets all CPU cores back at once. Steam's own helpers
+  (`steam-runtime-launcher-service`, shader pre-compilation `fossilize_replay`) do not count as games.
 
 ## Always on for games
 

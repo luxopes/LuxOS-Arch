@@ -5777,3 +5777,99 @@ Same as HTTP	Mint a HTTP
 Optional.	Nem kötelező.
 Don't use the proxy for	Proxy mellőzése ezeknél
 Names or addresses separated by commas, for example *.local.	Vesszővel elválasztott nevek vagy címek, például *.local.
+Turn on when the lid is closed	Bekapcsolás lecsukott fedélnél
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	Akkumulátoron, ha a gép lecsukott fedéllel sem alszik el (zene szól, külső monitor). A fedél felnyitásakor vagy a töltő csatlakoztatásakor kikapcsol.
+Other apps	Egyéb
+Custom Categories	Saját kategóriák
+No custom categories yet	Még nincs saját kategória
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Rendezze a Launchpadot kategória szerint, és az alkalmazások mappákban jelennek meg. A saját kategóriái kerülnek előre.
+Add Category…	Kategória hozzáadása…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	A Launchpad alján válassza a Kategória szerint rendezést: a saját kategóriák az első mappák. A saját kategóriában lévő alkalmazás nem ismétlődik a szokásos mappájában.
+Apps: %s	Alkalmazások: %s
+Delete the category “%s”?	Törli a(z) „%s” kategóriát?
+The apps stay installed and go back to their usual folders.	Az alkalmazások telepítve maradnak, és visszakerülnek a szokásos mappájukba.
+Add Category	Kategória hozzáadása
+Edit Category	Kategória szerkesztése
+For example School, Work or Games	Például Iskola, Munka vagy Játékok
+A category with this name already exists.	Már létezik ilyen nevű kategória.
+%d days ago	%d napja
+%d h ago	%d órája
+Automatic (DHCP)	Automatikus (DHCP)
+Connect automatically	Automatikus csatlakozás
+Could not disconnect: %s	Nem sikerült bontani: %s
+Could not forget the network: %s	Nem sikerült elfelejteni a hálózatot: %s
+Could not read the connection: %s	Nem sikerült beolvasni a kapcsolatot: %s
+Could not save the changes: %s	Nem sikerült menteni a módosításokat: %s
+Details…	Részletek…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Adjon meg érvényes IPv4-címet, például 192.168.1.20/24.
+Enter the network name.	Adja meg a hálózat nevét.
+Enter your user name.	Adja meg a felhasználónevet.
+Enterprise (802.1X)	Vállalati (802.1X)
+Forget Network	Hálózat elfelejtése
+Forget “%s”?	Elfelejti: „%s”?
+Gateway	Átjáró
+Hidden network	Rejtett hálózat
+Identity	Azonosító
+Join Other Network	Csatlakozás másik hálózathoz
+Join Other Network…	Csatlakozás másik hálózathoz…
+Just now	Épp most
+Last used: %s	Utoljára: %s
+Limits background downloads and updates on this network.	Korlátozza a háttérletöltéseket és frissítéseket ezen a hálózaton.
+Metered connection	Forgalomkorlátos kapcsolat
+Method	Módszer
+Network name	Hálózat neve
+NetworkManager is not available: %s	A NetworkManager nem érhető el: %s
+Not a valid DNS server: %s	Érvénytelen DNS-kiszolgáló: %s
+Saved Networks	Mentett hálózatok
+The computer will no longer connect to this network by itself. You can join it again later.	A számítógép már nem csatlakozik magától ehhez a hálózathoz. Később újra csatlakozhat.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Personal
+In range	Hatótávon belül
+Known Networks	Ismert hálózatok
+No other networks in range	Nincs más hálózat a közelben
+Open network	Nyílt hálózat
+Other Networks	Egyéb hálózatok
+Saved Networks…	Mentett hálózatok…
+Share This Network	Hálózat megosztása
+Wi-Fi is off.	A Wi-Fi ki van kapcsolva.
+Recommended for this computer	Ajánlott ehhez a számítógéphez
+All drivers	Összes illesztőprogram
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Az illesztőprogramok újraindítás után kezdenek működni. A grafikus és Wi-Fi illesztőprogramokat az Illesztőprogramok alkalmazás telepíti.
+SPICE guest agent	SPICE vendégügynök
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Közös vágólap és automatikus képernyőméret a GNOME Boxes, a virt-manager és más SPICE virtuális gépekben
+QEMU guest agent	QEMU vendégügynök
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Lehetővé teszi, hogy a QEMU/KVM gazda szabályosan leállítsa ezt a virtuális gépet és lekérdezze az állapotát
+VirtualBox Guest Additions	VirtualBox vendégkiegészítések
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Közös vágólap, megosztott mappák és automatikus képernyőméret a VirtualBoxban
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Közös vágólap, húzd és ejtsd, valamint automatikus képernyőméret a VMware-ben
+Hyper-V integration services	Hyper-V integrációs szolgáltatások
+Clean shutdown and time sync in Microsoft Hyper-V	Szabályos leállítás és időszinkronizálás a Microsoft Hyper-V-ben
+HP printers and scanners	HP nyomtatók és szkennerek
+Drivers for HP printers and multifunction devices (HPLIP)	Illesztőprogramok HP nyomtatókhoz és multifunkciós eszközökhöz (HPLIP)
+Gutenprint printer drivers	Gutenprint nyomtató-illesztőprogramok
+Drivers for many Canon, Epson and other inkjet printers	Illesztőprogramok számos Canon, Epson és más tintasugaras nyomtatóhoz
+Network scanners	Hálózati szkennerek
+Scanning with modern network and USB scanners without a vendor driver	Szkennelés modern hálózati és USB-s szkennerekkel gyártói illesztőprogram nélkül
+Intel laptop sound	Intel laptopok hangja
+Speakers and microphones on Intel laptops with Smart Sound	Hangszórók és mikrofonok Smart Sounddal rendelkező Intel laptopokon
+Searching Flathub…	Keresés a Flathubon…
+Apps marked Flathub run isolated from the system (Flatpak).	A Flathub jelölésű alkalmazások a rendszertől elkülönítve futnak (Flatpak).
+Game Mode	Játék mód
+Game Mode is not running.	A játék mód nem fut.
+Off - games run like other apps.	Kikapcsolva – a játékok úgy futnak, mint más alkalmazások.
+On for %s	Bekapcsolva: %s
+Waiting for a game. It turns on by itself when a game starts.	Játékra vár. Magától bekapcsol, amikor egy játék elindul.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Amíg egy játék fut, szinte az egész számítógépet megkapja: a háttérben futó alkalmazások lelassulnak, a nagy rendszerfeladatok pedig megvárják, amíg befejezi a játékot.
+While Playing	Játék közben
+Performance power mode	Teljesítmény energiamód
+Not while Battery Saver is on.	Bekapcsolt akkumulátorkímélő mellett nem.
+Notifications wait until the game ends.	Az értesítések a játék végéig várnak.
+Free memory for the game	Memória felszabadítása a játéknak
+Memory of apps in the background is compressed when a game starts.	A háttérben futó alkalmazások memóriája a játék indulásakor tömörítésre kerül.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	A Steam, Wine és Proton játékait és a gamescope-pal indított játékokat a rendszer automatikusan felismeri.
+Other Games	További játékok
+No other games	Nincs további játék
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Adjon hozzá egy játékot, amelyet a játék mód magától nem ismer fel, például egy letöltött játékot.
+Add Game…	Játék hozzáadása…
+Add Game	Játék hozzáadása
+Programs	Programok

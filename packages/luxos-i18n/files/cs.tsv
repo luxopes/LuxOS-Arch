@@ -5776,3 +5776,99 @@ Same as HTTP	Stejná jako HTTP
 Optional.	Nepovinné.
 Don't use the proxy for	Nepoužívat proxy pro
 Names or addresses separated by commas, for example *.local.	Názvy nebo adresy oddělené čárkou, například *.local.
+Turn on when the lid is closed	Zapnout při zavřeném víku
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	Na baterii, když počítač se zavřeným víkem nespí (hraje hudba, připojený monitor). Vypne se po otevření víka nebo připojení nabíječky.
+Other apps	Ostatní
+Custom Categories	Vlastní kategorie
+No custom categories yet	Zatím žádné vlastní kategorie
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Seřaďte Launchpad podle kategorie a aplikace uvidíte ve složkách. Vaše vlastní kategorie jsou první.
+Add Category…	Přidat kategorii…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	V Launchpadu dole zvolte Podle kategorie: vlastní kategorie jsou první složky. Aplikace z vlastní kategorie se už neopakuje ve své obvyklé složce.
+Apps: %s	Aplikace: %s
+Delete the category “%s”?	Smazat kategorii „%s“?
+The apps stay installed and go back to their usual folders.	Aplikace zůstanou nainstalované a vrátí se do svých obvyklých složek.
+Add Category	Přidat kategorii
+Edit Category	Upravit kategorii
+For example School, Work or Games	Například Škola, Práce nebo Hry
+A category with this name already exists.	Kategorie s tímto názvem už existuje.
+%d days ago	před %d dny
+%d h ago	před %d h
+Automatic (DHCP)	Automaticky (DHCP)
+Connect automatically	Připojovat automaticky
+Could not disconnect: %s	Nepodařilo se odpojit: %s
+Could not forget the network: %s	Síť se nepodařilo zapomenout: %s
+Could not read the connection: %s	Připojení se nepodařilo načíst: %s
+Could not save the changes: %s	Změny se nepodařilo uložit: %s
+Details…	Podrobnosti…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Zadejte platnou adresu IPv4, například 192.168.1.20/24.
+Enter the network name.	Zadejte název sítě.
+Enter your user name.	Zadejte uživatelské jméno.
+Enterprise (802.1X)	Podniková (802.1X)
+Forget Network	Zapomenout síť
+Forget “%s”?	Zapomenout „%s“?
+Gateway	Brána
+Hidden network	Skrytá síť
+Identity	Identita
+Join Other Network	Připojit k jiné síti
+Join Other Network…	Připojit k jiné síti…
+Just now	Právě teď
+Last used: %s	Naposledy: %s
+Limits background downloads and updates on this network.	Omezí stahování a aktualizace na pozadí v této síti.
+Metered connection	Měřené připojení
+Method	Metoda
+Network name	Název sítě
+NetworkManager is not available: %s	NetworkManager není k dispozici: %s
+Not a valid DNS server: %s	Neplatný server DNS: %s
+Saved Networks	Uložené sítě
+The computer will no longer connect to this network by itself. You can join it again later.	Počítač se k této síti už sám nepřipojí. Později se k ní můžete připojit znovu.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Personal
+In range	V dosahu
+Known Networks	Známé sítě
+No other networks in range	Žádné další sítě v dosahu
+Open network	Otevřená síť
+Other Networks	Další sítě
+Saved Networks…	Uložené sítě…
+Share This Network	Sdílet tuto síť
+Wi-Fi is off.	Wi-Fi je vypnutá.
+Recommended for this computer	Doporučené pro tento počítač
+All drivers	Všechny ovladače
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Ovladače začnou fungovat po restartu. Ovladače grafiky a Wi-Fi instaluje aplikace Ovladače.
+SPICE guest agent	Agent SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Sdílená schránka a automatická velikost obrazovky v GNOME Boxes, virt-manageru a dalších virtuálních počítačích SPICE
+QEMU guest agent	Agent QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Umožní hostiteli QEMU/KVM čistě vypnout tento virtuální počítač a zjistit jeho stav
+VirtualBox Guest Additions	Doplňky hosta VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Sdílená schránka, sdílené složky a automatická velikost obrazovky ve VirtualBoxu
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Sdílená schránka, přetahování a automatická velikost obrazovky ve VMware
+Hyper-V integration services	Integrační služby Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Čisté vypnutí a synchronizace času v Microsoft Hyper-V
+HP printers and scanners	Tiskárny a skenery HP
+Drivers for HP printers and multifunction devices (HPLIP)	Ovladače pro tiskárny a multifunkční zařízení HP (HPLIP)
+Gutenprint printer drivers	Ovladače tiskáren Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Ovladače pro mnoho inkoustových tiskáren Canon, Epson a dalších
+Network scanners	Síťové skenery
+Scanning with modern network and USB scanners without a vendor driver	Skenování moderními síťovými a USB skenery bez ovladače výrobce
+Intel laptop sound	Zvuk notebooků Intel
+Speakers and microphones on Intel laptops with Smart Sound	Reproduktory a mikrofony v noteboocích Intel se Smart Sound
+Searching Flathub…	Hledání na Flathubu…
+Apps marked Flathub run isolated from the system (Flatpak).	Aplikace se značkou Flathub běží odděleně od systému (Flatpak).
+Game Mode	Herní režim
+Game Mode is not running.	Herní režim neběží.
+Off - games run like other apps.	Vypnuto – hry běží jako ostatní aplikace.
+On for %s	Zapnuto pro %s
+Waiting for a game. It turns on by itself when a game starts.	Čeká na hru. Zapne se sám, když se hra spustí.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Když běží hra, dostane skoro celý počítač: aplikace na pozadí zpomalí a náročné úlohy systému počkají, až dohrajete.
+While Playing	Během hraní
+Performance power mode	Režim napájení Výkon
+Not while Battery Saver is on.	Ne při zapnutém Spořiči baterie.
+Notifications wait until the game ends.	Oznámení počkají do konce hry.
+Free memory for the game	Uvolnit paměť pro hru
+Memory of apps in the background is compressed when a game starts.	Paměť aplikací na pozadí se při spuštění hry zkomprimuje.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	Hry ze Steamu, Wine a Protonu a hry spuštěné přes gamescope se poznají samy.
+Other Games	Další hry
+No other games	Žádné další hry
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Přidejte hru, kterou herní režim sám nepozná, například staženou hru.
+Add Game…	Přidat hru…
+Add Game	Přidat hru
+Programs	Programy

@@ -8,9 +8,15 @@
 #               drzi zpozdovaci inhibitor, dokud zamek nehlasi "ready" (nakreslene plochy) - obrazovka po probuzeni
 #               nikdy neukaze plochu; /lock/sleep-activation false = pred uspanim nezamykat
 #   pad zamku   kompozitor obrazovku dal zakryva; spusti se novy zamek, ktery zamek prevezme
+#   napajeni    jako xfce4-power-manager na X11 (kanal xfce4-power-manager, ten na Waylandu nebezi): po
+#               dpms-on-battery-off / dpms-on-ac-off minutach necinnosti vypne obrazovku (luxwm-msg screen-off,
+#               vstup ji zapne), po inactivity-on-battery / inactivity-on-ac (14 = nikdy) uspi pres logind,
+#               jen kdyz idle neblokuje inhibitor logind (prehravani: luxos-hub) ani kompozitoru (video, hra);
+#               zdroj napajeni kontroluje jednou za minutu
 #
 # Testy: LUXOS_LOCK_PROGRAM (jiny luxos-lock a jeho argumenty oddelene mezerou), LUXOS_LOCK_IDLE_MS (pevna
-# necinnost v ms), LUXOS_LOCK_TRACE=1 (udalosti na stdout).
+# necinnost v ms), LUXOS_SCREEN_OFF_MS a LUXOS_SUSPEND_MS (pevne casy napajeni), LUXOS_LUXWM_MSG (jiny luxwm-msg),
+# LUXOS_POWER_SUPPLY (jiny /sys/class/power_supply), LUXOS_LOCK_TRACE=1 (udalosti na stdout).
 load env, glib, gio
 load luxos_glib as lglib
 load luxos_gio as lgio
@@ -26,7 +32,10 @@ SLEEP_WAIT_MS = 4000
 
 trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
 state = {"locker": 0, "ready": False, "watch": 0, "idle_ms": 0, "system": 0, "session": "", "inhibitor": -1,
-         "sleeping": False, "sleep_lock": True, "crashes": [], "monitor": 0}
+         "sleeping": False, "sleep_lock": True, "crashes": [], "monitor": 0, "pm_monitor": 0,
+         "screen_watch": 0, "screen_ms": 0, "suspend_watch": 0, "suspend_ms": 0}
+PM = "xfce4-power-manager"
+IDLE_NEVER = 14
 
 
 function log(line):
@@ -83,14 +92,129 @@ function on_channel_changed(path, event, other):
     return 0
 end
 
+# ---- napajeni: vypnuti obrazovky a uspani pri necinnosti ----
+
+function on_battery():
+    base = env.get("LUXOS_POWER_SUPPLY", "")
+    if base == None or base == "":
+        base = "/sys/class/power_supply"
+    end
+    battery = False
+    for name in lglib.list_dir(base):
+        kind = lglib.read_text(base + "/" + name + "/type").strip()
+        if kind == "Mains" and lglib.read_text(base + "/" + name + "/online").strip() == "1":
+            return False
+        elif kind == "Battery":
+            battery = True
+        end
+    end
+    return battery
+end
+
+# Necinnost [handle, ms] podle ms (0 = zadna); stejna hodnota necha bezici sledovani
+function rewatch(key, ms):
+    if ms == state[key + "_ms"] and (ms == 0 or state[key + "_watch"] != 0):
+        return 0
+    end
+    if state[key + "_watch"] != 0:
+        call wl.idle_release(state[key + "_watch"])
+        state[key + "_watch"] = 0
+    end
+    state[key + "_ms"] = ms
+    if ms > 0:
+        state[key + "_watch"] = wl.idle_watch_inhibited(ms)
+    end
+    call log(key + " " + String(ms))
+    return 0
+end
+
+function apply_power():
+    conf = xfconf.channel(PM)
+    side = "battery" if on_battery() else "ac"
+    screen = 0
+    fixed = env.get("LUXOS_SCREEN_OFF_MS", "")
+    if fixed != "":
+        screen = Int(fixed)
+    elif conf.get("/" + PM + "/dpms-enabled", "true") != "false":
+        screen = minutes(conf.get("/" + PM + "/dpms-on-" + side + "-off", ""), 10 if side == "battery" else 20) * 60000
+    end
+    call rewatch("screen", screen)
+    sleep = minutes(conf.get("/" + PM + "/inactivity-on-" + side, ""), IDLE_NEVER)
+    fixed = env.get("LUXOS_SUSPEND_MS", "")
+    if fixed != "":
+        call rewatch("suspend", Int(fixed))
+    else:
+        call rewatch("suspend", 0 if sleep <= IDLE_NEVER else sleep * 60000)
+    end
+    return 0
+end
+
+function power_tick():
+    call apply_power()
+    return True
+end
+
+function on_power_changed(path, event, other):
+    call apply_power()
+    return 0
+end
+
+# LUXOS_LUXWM_MSG: jiny luxwm-msg (testy)
+function luxwm_msg(word):
+    program = env.get("LUXOS_LUXWM_MSG", "")
+    call lglib.spawn_quiet([program if program != "" else "luxwm-msg", word])
+    return 0
+end
+
+function screen_off():
+    call log("screen off")
+    return luxwm_msg("screen-off")
+end
+
+function on_block_inhibited(data, reply, error):
+    if reply == None or len(reply) == 0:
+        call log("no BlockInhibited " + String(error))
+        return 0
+    end
+    if "idle" in String(reply[0]).split(":"):
+        call log("suspend blocked")
+        return 0
+    end
+    call log("suspend idle")
+    call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Suspend",
+                         [False], "(b)", 5000, on_suspend, 0)
+    return 0
+end
+
+function on_suspend(data, reply, error):
+    if error != None:
+        call log("suspend failed " + String(error))
+    end
+    return 0
+end
+
+function idle_suspend():
+    if state["system"] == 0:
+        return 0
+    end
+    call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.DBus.Properties", "Get",
+                         ["org.freedesktop.login1.Manager", "BlockInhibited"], "(ss)", 5000, on_block_inhibited, 0)
+    return 0
+end
+
 # ---- zamek ----
 
 function locker_argv():
     custom = env.get("LUXOS_LOCK_PROGRAM", "")
-    if custom == "":
-        return [LOCKER, "--notify"]
+    extra = ["--notify"]
+    if state["screen_ms"] > 0:
+        # zamek prestane kreslit, az kompozitor obrazovku vypne
+        extra.append("--screen-off-ms=" + String(state["screen_ms"]))
     end
-    return custom.split(" ") + ["--notify"]
+    if custom == "":
+        return [LOCKER] + extra
+    end
+    return custom.split(" ") + extra
 end
 
 function lock_now(why):
@@ -198,6 +322,8 @@ function on_sleep(sender, path, interface, signal, values):
     else:
         state["sleeping"] = False
         call log("resume")
+        # otevreni vika neni vstup: obrazovku vypnutou pred uspanim zapnout
+        call luxwm_msg("screen-on")
         call take_inhibitor()
     end
     return 0
@@ -252,6 +378,10 @@ end
 function event(kind, handle, a, b):
     if kind == wl.IDLE and handle == state["watch"]:
         call lock_now("idle")
+    elif kind == wl.IDLE and handle == state["screen_watch"]:
+        call screen_off()
+    elif kind == wl.IDLE and handle == state["suspend_watch"]:
+        call idle_suspend()
     elif kind == wl.DISCONNECTED:
         call exit(1)
     end
@@ -273,6 +403,11 @@ function main():
     safe:
         state["monitor"] = gio.file_monitor(channel_path(), on_channel_changed)
     end
+    call apply_power()
+    safe:
+        state["pm_monitor"] = gio.file_monitor(xfconf.user_path(PM), on_power_changed)
+    end
+    call glib.timeout_add(60000, power_tick)
     call logind_start()
     call log("started")
     call glib.main()

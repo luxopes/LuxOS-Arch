@@ -25,12 +25,12 @@ from test_luxwm import BUILD, ROOT, SYSROOT, WLT, Session, children, test_conf  
 HERE = os.path.dirname(os.path.abspath(__file__))
 XWAYLAND = os.path.join(SYSROOT, "usr/bin/Xwayland")
 GAMESCOPE = os.environ.get("GAMESCOPE_ROOT", os.path.join(ROOT, "out/gamescope/root"))
-PROTOCOLS = ["stable/xdg-shell/xdg-shell.xml", "unstable/pointer-constraints/pointer-constraints-unstable-v1.xml",
+PROTOCOLS = ["stable/xdg-shell/xdg-shell.xml", "staging/ext-session-lock/ext-session-lock-v1.xml", "unstable/pointer-constraints/pointer-constraints-unstable-v1.xml",
              "unstable/relative-pointer/relative-pointer-unstable-v1.xml",
              "unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml",
              "staging/tearing-control/tearing-control-v1.xml", "staging/content-type/content-type-v1.xml",
              "staging/ext-idle-notify/ext-idle-notify-v1.xml"]
-KEY_TAB, KEY_ESC = 15, 1
+KEY_TAB, KEY_ESC, KEY_A = 15, 1, 30
 
 
 class Probe:
@@ -507,6 +507,100 @@ class Gaming(unittest.TestCase):
         game.drain()
         self.assertIn("inhibit active", game.since(mark))
         print("\n  inhibit: Alt+Tab to the game, Super+Esc releases and re-grabs", file=sys.stderr)
+
+    def test_game_killed_keyboard_returns(self):
+        """Hra na cele obrazovce se zamcenym ukazatelem a zkratkami pro sebe skonci (zavreni, pad): klavesnice
+        a zkratky se vrati dalsimu oknu (2026-11-29 po ukonceni CS2 klavesnice nefungovala az do restartu)."""
+        s = self.session()
+        other = Probe(self, s, self.probe, "--title", "other", "--size", "300x200")
+        other.wait("kbfocus 1")
+        for how in (signal.SIGTERM, signal.SIGKILL):
+            with self.subTest(signal=how):
+                game = self.game(s, "--fullscreen", "--lock", "--inhibit")
+                game.wait("inhibit active")
+                other.drain()
+                # signal samotnemu klientovi (wlt run -> env -> timeout -> klient), ne obalu
+                leaf = game.p.pid
+                while children(leaf):
+                    leaf = children(leaf)[0]
+                os.kill(leaf, how)
+                game.p.wait(5)
+                other.wait("kbfocus 1")
+                mark = len(other.lines)
+                s.input("key a")
+                other.drain(0.5)
+                self.assertIn(f"key {KEY_A} 1", other.since(mark), "klavesnice po skonceni hry nedosla oknu")
+                self.assertEqual(seat(s)["pointer"], 0, "zamceny ukazatel po skonceni hry")
+                # zkratky kompozitoru zase funguji (Alt+Tab neni u okna)
+                mark = len(other.lines)
+                s.input("key alt+Tab")
+                other.drain()
+                self.assertNotIn(f"key {KEY_TAB} 1", other.since(mark))
+
+    @unittest.skipUnless(os.path.exists(XWAYLAND) and os.path.exists("/usr/include/X11/extensions/Xfixes.h"),
+                         "Xwayland and libXfixes headers")
+    def test_xwayland_game_killed_keyboard_returns(self):
+        """Jako vyse s hrou pod Xwayland (CS2, Proton): celoobrazovkova X11 hra se zabranym ukazatelem skonci."""
+        wrapper = os.path.join(ROOT, "packages/luxcomp/xwayland-sw")
+        s = self.session(env=f"LUXCOMP_XWAYLAND_WRAPPER={wrapper}")
+        display = s.log().split("xwayland ")[1].split()[0]
+        other = Probe(self, s, self.probe, "--title", "other", "--size", "300x200")
+        other.wait("kbfocus 1")
+        for how in (signal.SIGTERM, signal.SIGKILL):
+            with self.subTest(signal=how):
+                x = Probe(self, s, "env", f"DISPLAY={display}", self.xprobe, "--title", "xgame",
+                          "--fullscreen")
+                x.wait("mapped", 20)
+                cx, cy = self.center(s, "xgame")
+                s.input(f"move {cx} {cy}", "click")
+                x.wait("grab 0")
+                for _ in range(30):
+                    if seat(s)["pointer"] == 1:
+                        break
+                    time.sleep(0.1)
+                self.assertEqual(s.focused(), ["xgame"])
+                other.drain()
+                n = len(other.lines)
+                leaf = x.p.pid
+                while children(leaf):
+                    leaf = children(leaf)[0]
+                os.kill(leaf, how)
+                x.p.wait(5)
+                time.sleep(0.5)
+                other.drain()
+                self.assertIn("kbfocus 1", other.since(n), "zamereni se po skonceni X11 hry nevratilo")
+                mark = len(other.lines)
+                s.input("key a")
+                other.drain(0.5)
+                self.assertIn(f"key {KEY_A} 1", other.since(mark), "klavesnice po skonceni X11 hry nedosla oknu")
+                self.assertEqual(seat(s)["pointer"], 0, "zamceny ukazatel po skonceni hry")
+
+    def test_lock_gets_keyboard_with_open_popup(self):
+        """Zamek obrazovky dostane klavesnici, i kdyz je v okne otevrena vyskakovaci nabidka s grabem
+        (2026-11-29: na zamcene obrazovce sla mys, klavesnice ne - nesel zadat heslo)."""
+        allow = os.path.join(self.tmp, "privileged.conf")
+        with open(allow, "w") as f:
+            # zamykac a nastroje harnessu (wlt start je pouziva: monitory, snimky, virtualni vstup)
+            wlt_out = os.environ.get("WLT_OUT") or os.path.join(ROOT, "out/wl-test")
+            tools = [os.path.join(SYSROOT, "usr/bin", t) for t in ("wlr-randr", "grim")]
+            tools += [os.path.join(wlt_out, "bin/wlt-input"), self.probe]
+            f.write("".join(os.path.realpath(t) + "\n" for t in tools))
+        s = self.session(env=f"LUXWM_PRIVILEGED={allow}")
+        app = Probe(self, s, self.probe, "--title", "app", "--size", "300x200", "--popup")
+        app.wait("kbfocus 1")
+        x, y = self.center(s, "app")
+        s.input(f"move {x} {y}", "click")
+        app.wait("popup shown")
+        lock = Probe(self, s, self.probe, "--session-lock")
+        lock.wait("locked")
+        app.wait("popup done")          # nabidka se pri zamceni zavre
+        app.drain()
+        mark = len(app.lines)
+        s.input("key a")
+        lock.wait("session unlocked")
+        self.assertIn(f"key {KEY_A} 1", lock.lines)
+        app.drain()
+        self.assertNotIn(f"key {KEY_A} 1", app.since(mark), "klavesa pod zamkem dosla nabidce aplikace")
 
     # ---- tearing, scanout, necinnost ----
 

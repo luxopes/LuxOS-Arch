@@ -84,6 +84,18 @@ and its whole window is exposed, so the screen saver draws the full screen again
 savers themselves (`luxos-screensaver`) redraw the whole screen after every expose, after a pause and
 at least every 5 s, even the ones that otherwise redraw only the clock.
 
+## Screen off and sleep on Wayland
+
+xfce4-power-manager does not run on Wayland, so `luxos-lock-session` applies its timeouts from Battery &
+Power › Screen and sleep (xfconf channel `xfce4-power-manager`: `dpms-on-battery-off` / `dpms-on-ac-off`,
+minutes, 0 = never; `inactivity-on-battery` / `inactivity-on-ac`, 14 = never; power source checked every
+minute). After the screen-off time without input the screens are powered off (`luxwm-msg screen-off`;
+any input or resume from sleep turns them on, windows stay in place), after the sleep time the computer
+suspends through logind. Neither happens while a video or game keeps the screen on (idle inhibit);
+suspend also waits while logind's idle is blocked (music playing, see
+[Power and performance](power-and-performance.md)). While the screens are off the lock screen stops
+drawing its screen saver.
+
 ## Fingerprint and account checks
 
 A fingerprint replaces only the password, not the account checks. Before the reader is asked, the

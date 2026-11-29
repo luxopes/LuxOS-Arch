@@ -5778,3 +5778,99 @@ Same as HTTP	Як HTTP
 Optional.	Необов’язково.
 Don't use the proxy for	Не використовувати проксі для
 Names or addresses separated by commas, for example *.local.	Імена або адреси через кому, наприклад *.local.
+Turn on when the lid is closed	Вмикати, коли кришку закрито
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	Від батареї, коли комп’ютер із закритою кришкою не засинає (грає музика, під’єднано монітор). Вимикається, коли відкрити кришку або під’єднати зарядку.
+Other apps	Інші
+Custom Categories	Власні категорії
+No custom categories yet	Ще немає власних категорій
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Упорядкуйте Launchpad за категоріями, і програми будуть у теках. Ваші власні категорії йдуть першими.
+Add Category…	Додати категорію…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	У Launchpad унизу виберіть «За категорією»: власні категорії — перші теки. Програма з власної категорії не повторюється у своїй звичайній теці.
+Apps: %s	Програми: %s
+Delete the category “%s”?	Видалити категорію «%s»?
+The apps stay installed and go back to their usual folders.	Програми залишаться встановленими й повернуться до своїх звичайних тек.
+Add Category	Додати категорію
+Edit Category	Змінити категорію
+For example School, Work or Games	Наприклад, Школа, Робота чи Ігри
+A category with this name already exists.	Категорія з такою назвою вже існує.
+%d days ago	%d дн. тому
+%d h ago	%d год тому
+Automatic (DHCP)	Автоматично (DHCP)
+Connect automatically	Підключатися автоматично
+Could not disconnect: %s	Не вдалося відключитися: %s
+Could not forget the network: %s	Не вдалося забути мережу: %s
+Could not read the connection: %s	Не вдалося прочитати з’єднання: %s
+Could not save the changes: %s	Не вдалося зберегти зміни: %s
+Details…	Докладно…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Введіть правильну адресу IPv4, наприклад 192.168.1.20/24.
+Enter the network name.	Введіть назву мережі.
+Enter your user name.	Введіть ім’я користувача.
+Enterprise (802.1X)	Корпоративна (802.1X)
+Forget Network	Забути мережу
+Forget “%s”?	Забути «%s»?
+Gateway	Шлюз
+Hidden network	Прихована мережа
+Identity	Ідентифікатор
+Join Other Network	Під’єднатися до іншої мережі
+Join Other Network…	Під’єднатися до іншої мережі…
+Just now	Щойно
+Last used: %s	Востаннє: %s
+Limits background downloads and updates on this network.	Обмежує фонові завантаження й оновлення в цій мережі.
+Metered connection	Лімітне з’єднання
+Method	Метод
+Network name	Назва мережі
+NetworkManager is not available: %s	NetworkManager недоступний: %s
+Not a valid DNS server: %s	Неправильний сервер DNS: %s
+Saved Networks	Збережені мережі
+The computer will no longer connect to this network by itself. You can join it again later.	Комп’ютер більше не підключатиметься до цієї мережі сам. Пізніше можна під’єднатися знову.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Personal
+In range	У зоні дії
+Known Networks	Відомі мережі
+No other networks in range	Інших мереж поблизу немає
+Open network	Відкрита мережа
+Other Networks	Інші мережі
+Saved Networks…	Збережені мережі…
+Share This Network	Поділитися цією мережею
+Wi-Fi is off.	Wi-Fi вимкнено.
+Recommended for this computer	Рекомендовано для цього комп’ютера
+All drivers	Усі драйвери
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Драйвери запрацюють після перезапуску. Драйвери графіки та Wi-Fi встановлює застосунок «Драйвери».
+SPICE guest agent	Агент SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Спільний буфер обміну й автоматичний розмір екрана в GNOME Boxes, virt-manager та інших віртуальних машинах SPICE
+QEMU guest agent	Агент QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Дає змогу хосту QEMU/KVM коректно вимкнути цю віртуальну машину й дізнатися її стан
+VirtualBox Guest Additions	Доповнення гостя VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Спільний буфер обміну, спільні теки й автоматичний розмір екрана у VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Спільний буфер обміну, перетягування й автоматичний розмір екрана у VMware
+Hyper-V integration services	Служби інтеграції Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Коректне вимкнення й синхронізація часу в Microsoft Hyper-V
+HP printers and scanners	Принтери та сканери HP
+Drivers for HP printers and multifunction devices (HPLIP)	Драйвери для принтерів і багатофункціональних пристроїв HP (HPLIP)
+Gutenprint printer drivers	Драйвери принтерів Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Драйвери для багатьох струменевих принтерів Canon, Epson та інших
+Network scanners	Мережеві сканери
+Scanning with modern network and USB scanners without a vendor driver	Сканування сучасними мережевими й USB-сканерами без драйвера виробника
+Intel laptop sound	Звук ноутбуків Intel
+Speakers and microphones on Intel laptops with Smart Sound	Динаміки й мікрофони в ноутбуках Intel зі Smart Sound
+Searching Flathub…	Пошук у Flathub…
+Apps marked Flathub run isolated from the system (Flatpak).	Застосунки з позначкою Flathub працюють ізольовано від системи (Flatpak).
+Game Mode	Ігровий режим
+Game Mode is not running.	Ігровий режим не працює.
+Off - games run like other apps.	Вимкнено – ігри працюють як інші застосунки.
+On for %s	Увімкнено для %s
+Waiting for a game. It turns on by itself when a game starts.	Очікує на гру. Вмикається сам, коли запускається гра.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Поки працює гра, вона отримує майже весь комп’ютер: застосунки у фоні сповільнюються, а важкі системні завдання чекають, доки ви не закінчите грати.
+While Playing	Під час гри
+Performance power mode	Режим живлення «Продуктивність»
+Not while Battery Saver is on.	Не з увімкненим заощадженням батареї.
+Notifications wait until the game ends.	Сповіщення чекають до кінця гри.
+Free memory for the game	Звільнити пам’ять для гри
+Memory of apps in the background is compressed when a game starts.	Пам’ять фонових застосунків стискається під час запуску гри.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	Ігри зі Steam, Wine і Proton та ігри, запущені через gamescope, розпізнаються автоматично.
+Other Games	Інші ігри
+No other games	Немає інших ігор
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Додайте гру, яку ігровий режим не розпізнає сам, наприклад завантажену гру.
+Add Game…	Додати гру…
+Add Game	Додати гру
+Programs	Програми

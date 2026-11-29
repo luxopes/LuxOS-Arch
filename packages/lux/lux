@@ -1470,10 +1470,10 @@ if ((HELP)); then
     exit 0
 fi
 
-# Konfigurace (krome napovedy, kontroly konfigurace a vnitrnich prikazu - ty spousti lux, ktery uz
-# konfiguraci overil)
+# Konfigurace (krome napovedy, kontroly konfigurace, vnitrnich prikazu - ty spousti lux, ktery uz
+# konfiguraci overil - a pack: jen zabali adresar, bezi i pri sestaveni bez /etc/lux/lux.conf)
 case $cmd in
-    config|__configs|__mirrors|__fix|__lux-file|__lux-remove|__preview|-[SRQUFDT]*) ;;   # __lux-install, __index: kanal z lux.conf
+    config|pack|__configs|__mirrors|__fix|__lux-file|__lux-remove|__preview|-[SRQUFDT]*) ;;   # __lux-install, __index: kanal z lux.conf
     *) lux_load_config ;;
 esac
 

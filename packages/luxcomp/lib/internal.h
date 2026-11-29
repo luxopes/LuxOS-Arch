@@ -64,6 +64,10 @@ struct output {
 	bool night_dirty, night_overlay, night_lut, client_gamma;
 	struct wlr_scene_rect *night_tint, *night_dim;
 	struct wl_listener frame, request_state, destroy, present;
+	/* idle.c: powered off by luxcomp_screen_off(), mode to restore */
+	bool powered_off;
+	struct wlr_output_mode *power_mode;
+	int power_w, power_h, power_refresh;
 };
 
 struct workspace {
@@ -171,6 +175,8 @@ struct comp {
 	struct wlr_idle_notifier_v1 *idle;
 	struct wlr_idle_inhibit_manager_v1 *inhibit;
 	bool idle_inhibit;		/* luxcomp_idle_inhibit(): the policy keeps the screen on */
+	bool idle_inhibited;		/* idle_update(): some inhibitor holds the screen on now */
+	bool screen_off;		/* luxcomp_screen_off(): outputs powered off until the next input */
 	struct wlr_foreign_toplevel_manager_v1 *ftl_mgr;
 	struct wlr_ext_foreign_toplevel_list_v1 *ext_list;
 	struct wlr_xwayland *xwayland;

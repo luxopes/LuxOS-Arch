@@ -511,6 +511,28 @@ class Locker(LockBase):
         print(f"\n  idle RssShmem {shmem} kB, one 1080p buffer {buffer_kb} kB")
         self.assertLess(shmem, buffer_kb * 3 // 2)
 
+    def test_screen_off_stops_drawing(self):
+        """--screen-off-ms: po necinnosti (kompozitor vypne obrazovku) zamek nekresli ani spořic; vstup ho vrati."""
+        self.start()
+        p = self.spawn([str(self.build / "luxos-lock"), "--notify", "--screen-off-ms=1500"],
+                       dict(self.env, LUXOS_LOCK_SAVER="wallpapers"))
+        self.wait_line(p, "ready")
+        self.wait_line(p, "dark", timeout=10)
+        stat = Path(f"/proc/{p.pid}/stat")
+
+        def ticks():
+            f = stat.read_text().rsplit(")", 1)[1].split()
+            return int(f[11]) + int(f[12])
+        t0 = ticks()
+        time.sleep(3.0)
+        dark_ticks = ticks() - t0
+        print(f"\n  dark: {dark_ticks * 10} ms CPU in 3 s")
+        self.assertLessEqual(dark_ticks, 3)
+        self.keys("type x")
+        self.wait_line(p, "light")
+        self.keys("key BackSpace", f"type {PASSWORD}", "key Return")
+        self.assertEqual(p.wait(10), 0)
+
     def test_idle_prompt_and_back(self):
         """Klid bez pole; klavesa i klik ukazou vyzvu (rozmazana tapeta, pole), po LUXOS_LOCK_PROMPT_MS zpet klid."""
         self.start()
@@ -566,6 +588,35 @@ class Locker(LockBase):
         wifi = self.shot("wifi.ppm")
         box = (wifi.width - 140, 8, wifi.width - 10, 40)
         self.assertGreater(sum(a != b for a, b in zip(none.region(*box), wifi.region(*box))), 40)
+        self.keys(f"type {PASSWORD}", "key Return")
+        self.assertEqual(p.wait(10), 0)
+
+    def test_battery_status_follows_unplug(self):
+        """Odpojeni nabijecky: blesk zmizi do par sekund (driv az s dalsi celou minutou)."""
+        self.start()
+        power = self.tmp / "power"
+        shutil.rmtree(power, True)
+        (power / "BAT0").mkdir(parents=True)
+        (power / "AC").mkdir()
+        (power / "BAT0/type").write_text("Battery\n")
+        (power / "BAT0/capacity").write_text("80\n")
+        (power / "BAT0/status").write_text("Charging\n")
+        (power / "AC/type").write_text("Mains\n")
+        (power / "AC/online").write_text("1\n")
+        p = self.locker()
+        self.keys("key Shift_L")
+        self.wait_line(p, "prompt")
+        time.sleep(0.6)
+        charging = self.shot("charging.ppm")
+        (power / "BAT0/status").write_text("Discharging\n")
+        (power / "AC/online").write_text("0\n")
+        t0 = time.monotonic()
+        self.wait_line(p, "battery 80 discharging", timeout=8)
+        self.assertLess(time.monotonic() - t0, 7)
+        time.sleep(0.6)
+        unplugged = self.shot("unplugged.ppm")
+        box = (unplugged.width - 140, 8, unplugged.width - 10, 40)
+        self.assertGreater(sum(a != b for a, b in zip(charging.region(*box), unplugged.region(*box))), 10)
         self.keys(f"type {PASSWORD}", "key Return")
         self.assertEqual(p.wait(10), 0)
 
@@ -877,6 +928,63 @@ class Session(LockBase):
         xml.write_text(xml.read_text().replace('<property name="delay" type="int" value="2"/>',
                                                '<property name="enabled" type="bool" value="false"/>'))
         self.wait_line(w, "idle 0")
+
+    def test_idle_screen_off_suspend_and_resume_screen_on(self):
+        self.start()
+        msg = self.tmp / "luxwm-msg"
+        log = self.tmp / "luxwm-msg.log"
+        msg.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
+        msg.chmod(0o755)
+        w = self.watcher(LUXOS_SCREEN_OFF_MS="1000", LUXOS_SUSPEND_MS="2000", LUXOS_LUXWM_MSG=str(msg))
+        self.wait_line(w, "screen 1000")
+        self.wait_line(w, "suspend 2000")
+        self.wait_line(w, "screen off", timeout=10)
+        self.wait_line(w, "suspend idle", timeout=10)
+        self.wait_line(self.logind, "suspend")
+        self.assertIn("screen-off", log.read_text())
+        # po probuzeni (otevreni vika neni vstup) obrazovku zapnout
+        self.command("resume")
+        self.wait_line(w, "resume")
+        self.drain(w, 0.5)
+        self.assertIn("screen-on", log.read_text())
+
+    def test_idle_suspend_respects_logind_idle_inhibitor(self):
+        self.start()
+        self.command("block-idle")
+        w = self.watcher(LUXOS_SUSPEND_MS="1000", LUXOS_LUXWM_MSG="/bin/true")
+        self.wait_line(w, "suspend blocked", timeout=10)
+        self.drain(self.logind, 0.5)
+        self.assertNotIn("suspend", [line.split()[0] for line in self.lines(self.logind)])
+
+    def test_power_settings_from_xfce4_power_manager(self):
+        self.start()
+        supply = self.tmp / "supply"
+        (supply / "AC").mkdir(parents=True)
+        (supply / "BAT0").mkdir()
+        (supply / "AC/type").write_text("Mains\n")
+        (supply / "AC/online").write_text("0\n")
+        (supply / "BAT0/type").write_text("Battery\n")
+        xml = self.home / ".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
+        xml.parent.mkdir(parents=True, exist_ok=True)
+        xml.write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="dpms-enabled" type="bool" value="true"/>
+    <property name="dpms-on-battery-off" type="uint" value="5"/>
+    <property name="dpms-on-ac-off" type="uint" value="0"/>
+    <property name="inactivity-on-battery" type="uint" value="30"/>
+    <property name="inactivity-on-ac" type="uint" value="14"/>
+  </property>
+</channel>
+""")
+        w = self.watcher(XDG_CONFIG_HOME=str(self.home / ".config"), LUXOS_POWER_SUPPLY=str(supply))
+        self.wait_line(w, "screen 300000")
+        self.wait_line(w, "suspend 1800000")
+        # na adapteru: obrazovka i uspani nikdy (zmena souboru plati hned)
+        (supply / "AC/online").write_text("1\n")
+        xml.write_text(xml.read_text().replace('value="5"', 'value="6"'))
+        self.wait_line(w, "screen 0")
+        self.wait_line(w, "suspend 0")
 
     def test_idle_saver_from_screensaver_theme(self):
         # klid zamku = tema xfce4-screensaver; nezname tema (jiny setric) -> vychozi stridajici se tapety (item 42)

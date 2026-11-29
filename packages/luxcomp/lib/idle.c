@@ -10,6 +10,7 @@
 #include <wlr/types/wlr_idle_inhibit_v1.h>
 #include <wlr/types/wlr_idle_notify_v1.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
+#include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
 #include <wlr/util/log.h>
@@ -18,10 +19,81 @@
 /* znacka tokenu, ktere vytvoril sam kompozitor (luxcomp_spawn) */
 static int shell_token;
 
+static void screen_power(bool on);
+
 void
 idle_activity(void)
 {
 	wlr_idle_notifier_v1_notify_activity(comp.idle, comp.seat);
+	if (comp.screen_off) {
+		screen_power(true);
+	}
+}
+
+/* ---- vypnuti obrazovky (DPMS): luxcomp_screen_off(), zapne ji jakykoli vstup ----
+ * Vystup se vypne commitem enabled=false jako ve sway; v rozlozeni zustava, okna se neposouvaji a
+ * nastaveni monitoru ho dal vidi zapnuty (output_config_update se nevola). Po zapnuti stejny rezim. */
+static void
+screen_power(bool on)
+{
+	comp.screen_off = !on;
+	struct output *o;
+	wl_list_for_each(o, &comp.outputs, link) {
+		struct wlr_output *wo = o->wlr_output;
+		struct wlr_output_state state;
+		wlr_output_state_init(&state);
+		if (!on && wo->enabled && !wo->non_desktop) {
+			o->power_mode = wo->current_mode;
+			o->power_w = wo->width;
+			o->power_h = wo->height;
+			o->power_refresh = wo->refresh;
+			wlr_output_state_set_enabled(&state, false);
+			o->powered_off = wlr_output_commit_state(wo, &state);
+		} else if (on && o->powered_off) {
+			o->powered_off = false;
+			wlr_output_state_set_enabled(&state, true);
+			if (o->power_mode) {
+				wlr_output_state_set_mode(&state, o->power_mode);
+			} else if (o->power_w > 0) {
+				wlr_output_state_set_custom_mode(&state, o->power_w, o->power_h, o->power_refresh);
+			}
+			if (!wlr_output_commit_state(wo, &state)) {
+				wlr_output_state_finish(&state);
+				wlr_output_state_init(&state);
+				wlr_output_state_set_enabled(&state, true);
+				wlr_output_commit_state(wo, &state);
+			}
+			night_output_changed(o);
+			wlr_output_schedule_frame(wo);
+		}
+		wlr_output_state_finish(&state);
+	}
+	wlr_log(WLR_INFO, "luxcomp: screen %s", on ? "on" : "off");
+}
+
+/* Politika (necinnost podle nastaveni napajeni): vypnout obrazovku hned; zapne ji dalsi vstup.
+ * Nic nedela, kdyz necinnosti brani prehravac nebo hra (idle-inhibit). */
+void
+luxcomp_screen_off(void)
+{
+	if (!comp.screen_off && !comp.idle_inhibited) {
+		screen_power(false);
+	}
+}
+
+/* Po probuzeni z uspani (otevreni vika neni vstup) */
+void
+luxcomp_screen_on(void)
+{
+	if (comp.screen_off) {
+		screen_power(true);
+	}
+}
+
+int64_t
+luxcomp_screen_is_off(void)
+{
+	return comp.screen_off;
 }
 
 static int64_t
@@ -75,6 +147,7 @@ idle_update(void)
 			break;
 		}
 	}
+	comp.idle_inhibited = inhibited;
 	wlr_idle_notifier_v1_set_inhibited(comp.idle, inhibited);
 }
 

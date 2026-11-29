@@ -107,11 +107,35 @@ def photo_path():
 
 import cairo  # noqa: E402
 
+try:   # okno jako Hodiny (luxos-desktop): zaoblene rohy, semafor; bez modulu klasicke okno s listou Xfce
+    import luxos_glass as glass  # noqa: E402
+except ImportError:
+    glass = None
+
+# "solid" = neprusvitne okno jako Nastaveni v macOS (vychozi), "glass" = matne sklo s tapetou jako Hodiny
+STYLE = "solid" if os.environ.get("LUXOS_ACCOUNT_STYLE") == "solid" else "glass"
+SOLID = glass is not None and STYLE == "solid"
+# postranni panel jako Nastaveni v macOS (semafor, ucet, stranky s barevnymi ikonami) u skla i u neprusvitneho
+# okna - driv byly dve varianty: sklo bez ikon a neprusvitne s ikonami
+SIDEBAR = glass is not None
+BACKGROUND = "/usr/share/backgrounds/luxos/luxos-light.jpg"
+
+# Stranky spravy uctu: (jmeno, titulek, symbolicka ikona, barva ctverecku v postrannim panelu)
+PAGES = (("overview", "Overview", "view-grid-symbolic", "#3d7bff"),
+         ("profile", "Profile", "avatar-default-symbolic", "#ff9f0a"),
+         ("security", "Password & Security", "channel-secure-symbolic", "#34c759"),
+         ("preferences", "Preferences", "preferences-system-symbolic", "#8e8e93"),
+         ("privacy", "Privacy & Data", "preferences-system-privacy-symbolic", "#5e5ce6"))
+
 CSS = b"""
 .hero { border-radius: 18px; padding: 22px; color: white;
         background-image: linear-gradient(120deg, #3d6bff, #7b4dff 60%, #b14dff); }
 .hero-title { font-size: 22px; font-weight: 800; }
 .photo, .photo:hover { padding: 0; border: none; background: none; box-shadow: none; border-radius: 999px; }
+/* modry ramecek fokusu (Tab) ve tvaru tlacitka: kulata fotka a tabletky, ne hranaty ramecek z tematu */
+.photo:focus, .primary:focus, .luxai-primary:focus, window.lg-window:not(.lg-solid) button:focus { -gtk-outline-radius: 9999px; }
+.lg-solid button:not(.photo):not(.primary):not(.luxai-primary):focus { -gtk-outline-radius: 9px; }
+.side-account:focus { -gtk-outline-radius: 11px; }
 .avatar { border-radius: 999px; min-width: 72px; min-height: 72px; font-size: 30px; font-weight: 800;
           color: white; background-image: linear-gradient(135deg, #3d7bff, #8b4dff); }
 .name { font-size: 20px; font-weight: 800; }
@@ -132,6 +156,130 @@ levelbar.usage trough { min-height: 8px; border-radius: 4px; }
 levelbar.usage block { min-height: 8px; border-radius: 4px; }
 levelbar.usage block.filled { background-color: #3d7bff; background-image: none; border-color: #3d7bff; }
 entry { border-radius: 10px; padding: 6px 10px; min-height: 30px; }
+"""
+
+# Plne okno (jako Nastaveni v macOS): bily obsah, sedy postranni panel s barevnymi ikonami,
+# seskupene sede bloky; tmavy rezim v tmavych odstinech
+SOLID_LIGHT = b"""
+@define-color s_fg #1d1d1f; @define-color s_dim rgba(29, 29, 31, 0.55); @define-color s_bg #ffffff;
+@define-color s_side #f2f2f5; @define-color s_line #e3e3e8; @define-color s_group #f5f5f7;
+@define-color s_field #ffffff; @define-color s_field_line #d5d5db; @define-color s_button #ececf0;
+@define-color s_button_hover #e2e2e7; @define-color s_hover rgba(0, 0, 0, 0.05); @define-color s_accent #3d7bff;
+@define-color s_link #1f5fe0;
+"""
+SOLID_DARK = b"""
+@define-color s_fg #f5f5f7; @define-color s_dim rgba(245, 245, 247, 0.55); @define-color s_bg #1e1e21;
+@define-color s_side #262629; @define-color s_line #38383c; @define-color s_group #2a2a2e;
+@define-color s_field #1e1e21; @define-color s_field_line #46464b; @define-color s_button #3a3a3e;
+@define-color s_button_hover #444449; @define-color s_hover rgba(255, 255, 255, 0.06); @define-color s_accent #3d7bff;
+@define-color s_link #7aa7ff;
+"""
+SOLID_CSS = b"""
+window.lg-solid { background: transparent; color: @s_fg; }
+.lg-solid .titlebar-title { font-size: 13px; font-weight: 700; }
+.lg-solid .content-title { font-size: 15px; font-weight: 700; }
+.lg-solid .page-title { font-size: 22px; font-weight: 800; }
+.lg-solid .dim { opacity: 1; color: @s_dim; }
+.lg-solid .side { background-color: @s_side; border-right: 1px solid @s_line;
+                  border-radius: 16px 0 0 16px; }
+.lg-solid .side-account { border-radius: 10px; padding: 6px 8px; background: none; border: none; box-shadow: none; }
+.lg-solid .side-account:hover { background-color: @s_hover; }
+.lg-solid .side-name { font-weight: 700; font-size: 13px; }
+.lg-solid .side-sub { font-size: 11px; color: @s_dim; }
+.lg-solid list.nav { background: none; }
+.lg-solid list.nav row { border-radius: 8px; padding: 5px 8px; margin: 1px 10px; color: @s_fg; outline: none; }
+.lg-solid list.nav row:hover { background-color: @s_hover; }
+.lg-solid list.nav row:selected { background-color: @s_accent; color: white; }
+.lg-solid list.nav row:selected label { color: white; }
+.lg-solid list.nav label { font-size: 13px; }
+.lg-solid .nav-icon { border-radius: 6px; min-width: 22px; min-height: 22px; color: white; }
+.lg-solid .card { background-color: @s_group; border-radius: 12px; padding: 14px 16px; border: none; box-shadow: none; }
+.lg-solid .danger-card { box-shadow: inset 0 0 0 1px alpha(#ff453a, 0.45); }
+.lg-solid .card-title { font-size: 13px; font-weight: 700; }
+.lg-solid separator { background-color: @s_line; min-width: 1px; min-height: 1px; }
+.lg-solid entry { background-color: @s_field; background-image: none; border: 1px solid @s_field_line;
+                  border-radius: 8px; box-shadow: none; color: @s_fg; }
+.lg-solid entry:focus { border-color: @s_accent; box-shadow: 0 0 0 3px alpha(@s_accent, 0.25); }
+.lg-solid entry image { color: @s_dim; }
+.lg-solid button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account) {
+    border-radius: 8px; padding: 4px 14px; min-height: 24px; background-image: none; background-color: @s_button;
+    border: none; box-shadow: none; color: @s_fg; text-shadow: none; outline: none; }
+.lg-solid button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account):hover {
+    background-color: @s_button_hover; }
+.lg-solid .primary, .lg-solid .luxai-primary { border-radius: 8px; }
+.lg-solid button:disabled { opacity: 0.45; }
+.lg-solid .luxai-seg button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account):checked {
+    background-color: @s_accent; color: white; }
+.lg-solid .luxai-seg button:checked label { color: white; }
+.lg-solid .link, .lg-solid .luxai-link { color: @s_link; }
+.lg-solid levelbar trough { background-color: alpha(@s_fg, 0.08); background-image: none; border: none; box-shadow: none; }
+.lg-solid .hero { border-radius: 14px; }
+.lg-solid scrolledwindow, .lg-solid viewport { background: transparent; }
+"""
+
+# Sklo (luxos_glass): barvy jako Hodiny, svetle sklo s tmavym textem / tmave se svetlym
+GLASS_LIGHT = b"""
+@define-color c_fg #1d1d27; @define-color c_dim rgba(29, 29, 39, 0.58);
+@define-color c_tile rgba(255, 255, 255, 0.38); @define-color c_border rgba(255, 255, 255, 0.50);
+@define-color c_border_top rgba(255, 255, 255, 0.80); @define-color c_field rgba(255, 255, 255, 0.40);
+@define-color c_hover rgba(255, 255, 255, 0.60); @define-color c_on rgba(255, 255, 255, 0.95);
+@define-color c_shadow rgba(20, 16, 40, 0.07); @define-color c_link #1f5fe0;
+"""
+GLASS_DARK = b"""
+@define-color c_fg #f4f4f8; @define-color c_dim rgba(244, 244, 248, 0.62);
+@define-color c_tile rgba(255, 255, 255, 0.08); @define-color c_border rgba(255, 255, 255, 0.14);
+@define-color c_border_top rgba(255, 255, 255, 0.26); @define-color c_field rgba(0, 0, 0, 0.24);
+@define-color c_hover rgba(255, 255, 255, 0.14); @define-color c_on rgba(255, 255, 255, 0.22);
+@define-color c_shadow rgba(0, 0, 0, 0.18); @define-color c_link #7aa7ff;
+"""
+GLASS_CSS = b"""
+window.lg-window { background: transparent; color: @c_fg; }
+.lg-window .titlebar-title { font-size: 13px; font-weight: 700; }
+.lg-window .dim { opacity: 1; color: @c_dim; }
+.lg-window .card { background-color: @c_tile; border: 1px solid @c_border; border-top-color: @c_border_top;
+                   box-shadow: 0 6px 16px @c_shadow; }
+.lg-window .danger-card { border-color: alpha(#ff453a, 0.45); }
+.lg-window .side { background: none; }
+.lg-window .side stacksidebar, .lg-window .side stacksidebar list { background: none; border: none; }
+.lg-window .side stacksidebar row { color: @c_fg; }
+.lg-window .side stacksidebar row:hover { background-color: @c_hover; }
+.lg-window .side stacksidebar row:selected { background-color: @c_on; color: @c_fg;
+                                             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.lg-window .side stacksidebar row:selected label { color: @c_fg; font-weight: 600; }
+.lg-window separator { background-color: @c_border; min-width: 1px; min-height: 1px; }
+.lg-window .side separator { background: none; min-height: 0; }
+.lg-window .link, .lg-window .luxai-link { color: @c_link; }
+.lg-window entry { background-color: @c_field; background-image: none; border: none; color: @c_fg;
+                   box-shadow: inset 0 0 0 1px @c_border; }
+.lg-window entry:focus { box-shadow: inset 0 0 0 2px alpha(#3d7bff, 0.7); }
+.lg-window entry image { color: @c_dim; }
+.lg-window button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo) {
+    border-radius: 999px; padding: 4px 16px; background-image: none; background-color: @c_field; border: none;
+    box-shadow: inset 0 0 0 1px @c_border; color: @c_fg; text-shadow: none; outline: none; }
+.lg-window button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):hover {
+    background-color: @c_hover; }
+.lg-window button:disabled { opacity: 0.5; }
+/* vybrana zalozka prihlaseni (Heslo / Kod e-mailem / Novy ucet): stejne specificke jako obecne tlacitko */
+.lg-window .luxai-seg button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):checked {
+    background-color: #3d7bff; color: white; box-shadow: none; }
+.lg-window .luxai-seg button:checked label { color: white; }
+.lg-window levelbar trough { background-color: @c_field; background-image: none; border: none; box-shadow: none; }
+.lg-window combobox button { border-radius: 10px; }
+.lg-window .content-title { font-size: 15px; font-weight: 700; }
+.lg-window .side { border-right: 1px solid @c_border; }
+.lg-window .side-account { border-radius: 10px; padding: 6px 8px; background: none; border: none; box-shadow: none; }
+.lg-window .side-account:hover { background-color: @c_hover; }
+.lg-window .side-name { font-weight: 700; font-size: 13px; }
+.lg-window .side-sub { font-size: 11px; color: @c_dim; }
+.lg-window list.nav { background: none; }
+.lg-window list.nav row { border-radius: 8px; padding: 5px 8px; margin: 1px 10px; color: @c_fg; outline: none; }
+.lg-window list.nav row:hover { background-color: @c_hover; }
+.lg-window list.nav row:selected { background-color: @c_on; color: @c_fg; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.lg-window list.nav row:selected label { color: @c_fg; font-weight: 600; }
+.lg-window list.nav label { font-size: 13px; }
+.lg-window .nav-icon { border-radius: 6px; min-width: 22px; min-height: 22px; color: white; }
+.lg-window scrolledwindow, .lg-window viewport { background: transparent; }
+.lg-window checkbutton, .lg-window radiobutton { color: @c_fg; }
 """
 
 
@@ -225,9 +373,33 @@ class AccountWindow(Gtk.Window):
         self.web = None
         self.set_default_size(520, 600)
         self.set_icon_name("luxos-app")
-        self.set_titlebar(Gtk.HeaderBar(show_close_button=True, title=_("LuxAI Account")))
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
-        self.add(self.stack)
+        if glass is not None:
+            # sklo jako Hodiny: semafor vlevo nahore, nazev uprostred, okno bez listy spravce oken
+            # pevne pozadi: vysek prvni (vychozi) tapety LuxOS, ne tapeta plochy
+            if hasattr(glass, "set_wallpaper"):
+                glass.set_wallpaper(BACKGROUND)
+            glass.setup(self, True, solid=SOLID)
+            root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            bar = self.topbar = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=4)
+            lights = glass.lights(self, lambda _b: self.close())
+            lights.set_size_request(58, -1)
+            bar.pack_start(lights, False, False, 0)
+            title = Gtk.Label(label=_("LuxAI Account"))
+            title.get_style_context().add_class("titlebar-title")
+            bar.pack_start(title, True, True, 0)
+            bar.pack_end(Gtk.Box(width_request=58), False, False, 0)
+            root.pack_start(bar, False, False, 0)
+            root.pack_start(self.stack, True, True, 0)
+            self.add(root)
+            self.theme_provider = None
+            self.apply_theme()
+            settings = self.get_settings()
+            settings.connect("notify::gtk-theme-name", lambda *_a: self.apply_theme())
+            settings.connect("notify::gtk-application-prefer-dark-theme", lambda *_a: self.apply_theme())
+        else:
+            self.set_titlebar(Gtk.HeaderBar(show_close_button=True, title=_("LuxAI Account")))
+            self.add(self.stack)
         self.connect("destroy", lambda *_a: self.web and self.web.close())
         # fotka zmenena v Profilove fotce: po navratu do okna ukazat novou
         self.photos = []
@@ -236,6 +408,20 @@ class AccountWindow(Gtk.Window):
             self.show_login(login_message, mode=start_mode)
         else:
             self.show_page()
+
+    def apply_theme(self):
+        """Sklo a barvy podle svetleho/tmaveho rezimu (zmena za behu bez restartu)."""
+        dark = glass.theme_is_dark(self)
+        glass.set_dark(dark)
+        provider = self.theme_provider
+        if provider is None:
+            provider = self.theme_provider = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_screen(self.get_screen(), provider,
+                                                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        if SOLID:
+            provider.load_from_data((SOLID_DARK if dark else SOLID_LIGHT) + SOLID_CSS)
+        else:
+            provider.load_from_data((GLASS_DARK if dark else GLASS_LIGHT) + GLASS_CSS)
 
     def page(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=24)
@@ -262,6 +448,9 @@ class AccountWindow(Gtk.Window):
 
     # ---- prihlaseni ----
     def show_login(self, message=None, mode="password"):
+        if getattr(self, "topbar", None) is not None:
+            self.topbar.set_no_show_all(False)
+            self.topbar.show_all()
         box = self.page()
         if PROFILE_PICTURE:
             me = Gtk.Box(spacing=12)
@@ -374,10 +563,14 @@ class AccountWindow(Gtk.Window):
             self.resize(780, 640)
         outer = self.outer = Gtk.Box()
         self.pages = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
-        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, width_request=210)
-        side.get_style_context().add_class("side")
-        bar = Gtk.StackSidebar(stack=self.pages, vexpand=True)
-        side.pack_start(bar, True, True, 0)
+        self.ident = []          # (jmeno, podtitulek) - aktualizuji se po zmene uzivatelskeho jmena
+        if SIDEBAR:
+            side = self.solid_sidebar()
+        else:
+            side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, width_request=210)
+            side.get_style_context().add_class("side")
+            bar = Gtk.StackSidebar(stack=self.pages, vexpand=True)
+            side.pack_start(bar, True, True, 0)
         foot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=10)
         web = Gtk.Button(label=_("Open on the Web"), tooltip_text=acc.SETTINGS_URL)
         web.connect("clicked", lambda b: accgtk.open_url(b, acc.SETTINGS_URL))
@@ -387,26 +580,103 @@ class AccountWindow(Gtk.Window):
         foot.pack_start(out, False, False, 0)
         side.pack_end(foot, False, False, 0)
         outer.pack_start(side, False, False, 0)
-        outer.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
-        outer.pack_start(self.pages, True, True, 0)
-        self.ident = []          # (jmeno, podtitulek) - aktualizuji se po zmene uzivatelskeho jmena
-        for name, title, build in (("overview", _("Overview"), self.page_overview),
-                                   ("profile", _("Profile"), self.page_profile),
-                                   ("security", _("Password & Security"), self.page_security),
-                                   ("preferences", _("Preferences"), self.page_preferences),
-                                   ("privacy", _("Privacy & Data"), self.page_privacy)):
+        if SIDEBAR:
+            # obsah: nahore nazev stranky ve vysce semaforu (jako titulek okna v macOS)
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.content_title = Gtk.Label(xalign=0, margin_start=24, margin_top=14, margin_bottom=6)
+            self.content_title.get_style_context().add_class("content-title")
+            content.pack_start(self.content_title, False, False, 0)
+            content.pack_start(self.pages, True, True, 0)
+            outer.pack_start(content, True, True, 0)
+            self.topbar.hide()
+            self.topbar.set_no_show_all(True)
+        else:
+            outer.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
+            outer.pack_start(self.pages, True, True, 0)
+        builders = {"overview": self.page_overview, "profile": self.page_profile, "security": self.page_security,
+                    "preferences": self.page_preferences, "privacy": self.page_privacy}
+        for name, title, _icon, _color in PAGES:
+            title, build = _(title), builders[name]
             sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=22)
-            heading = Gtk.Label(label=title, xalign=0)
-            heading.get_style_context().add_class("page-title")
-            box.pack_start(heading, False, False, 0)
+            if SIDEBAR:
+                box.set_margin_top(6)
+            else:
+                heading = Gtk.Label(label=title, xalign=0)
+                heading.get_style_context().add_class("page-title")
+                box.pack_start(heading, False, False, 0)
             build(box)
             sw.add(box)
             self.pages.add_titled(sw, name, title)
         self.replace(outer)
+        if SIDEBAR:
+            self.pages.connect("notify::visible-child-name", lambda *_a: self.sync_nav())
         if keep:
             self.pages.set_visible_child_name(keep)
+        if SIDEBAR:
+            self.sync_nav()
         self.update_user(self.user)
+
+    def solid_sidebar(self):
+        """Postranni panel jako Nastaveni v macOS: semafor, ucet nahore, stranky s barevnymi ikonami."""
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, width_request=232)
+        side.get_style_context().add_class("side")
+        lights = glass.lights(self, lambda _b: self.close())
+        lights.set_margin_start(16)
+        lights.set_margin_top(14)
+        lights.set_halign(Gtk.Align.START)
+        side.pack_start(lights, False, False, 4)
+        account = Gtk.Button(margin_start=10, margin_end=10, margin_top=6, margin_bottom=4, can_focus=False)
+        account.get_style_context().add_class("side-account")
+        row = Gtk.Box(spacing=10)
+        name = self.user.get("displayName") or self.user.get("username") or self.user.get("email", "")
+        if PROFILE_PICTURE:
+            row.pack_start(self.photo(36, name), False, False, 0)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        n = Gtk.Label(xalign=0, ellipsize=3)
+        n.get_style_context().add_class("side-name")
+        sub = Gtk.Label(label=_("LuxAI Account"), xalign=0, ellipsize=3)
+        sub.get_style_context().add_class("side-sub")
+        texts.pack_start(n, False, False, 0)
+        texts.pack_start(sub, False, False, 0)
+        row.pack_start(texts, True, True, 0)
+        account.add(row)
+        account.connect("clicked", lambda _b: self.pages.set_visible_child_name("profile"))
+        self.ident.append((n, Gtk.Label()))          # jmeno se aktualizuje s ostatnimi
+        side.pack_start(account, False, False, 0)
+        self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, vexpand=True, activate_on_single_click=True)
+        self.nav.get_style_context().add_class("nav")
+        for page, title, icon, color in PAGES:
+            r = Gtk.ListBoxRow(can_focus=False)
+            r.page = page
+            box = Gtk.Box(spacing=10)
+            square = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
+            square.set_pixel_size(14)
+            square.get_style_context().add_class("nav-icon")
+            prov = Gtk.CssProvider()
+            prov.load_from_data(("image { background-color: %s; }" % color).encode())
+            square.get_style_context().add_provider(prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 3)
+            box.pack_start(square, False, False, 0)
+            box.pack_start(Gtk.Label(label=_(title), xalign=0, ellipsize=3), True, True, 0)
+            r.add(box)
+            self.nav.add(r)
+        self.nav.connect("row-selected", self.nav_selected)
+        side.pack_start(self.nav, True, True, 4)
+        return side
+
+    def nav_selected(self, _list, row):
+        if row is not None and self.pages.get_visible_child_name() != row.page:
+            self.pages.set_visible_child_name(row.page)
+
+    def sync_nav(self):
+        """Postranni seznam a nazev nahore podle zobrazene stranky (i kdyz ji prepne kod)."""
+        name = self.pages.get_visible_child_name()
+        for page, title, _icon, _color in PAGES:
+            if page == name:
+                self.content_title.set_text(_(title))
+        for r in self.nav.get_children():
+            if r.page == name and self.nav.get_selected_row() is not r:
+                self.nav.select_row(r)
 
     def card(self, box, title, text=None, danger=False):
         c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)

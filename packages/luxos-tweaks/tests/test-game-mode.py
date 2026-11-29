@@ -72,7 +72,7 @@ exit 0
             f.chmod(0o755)
 
     def env(self):
-        return {"LUXOS_PROC": str(self.proc), "LUXOS_CGROUP": str(self.cg), "LUXOS_RUN": str(self.root / "run"),
+        return {"LUXOS_HOMES": str(self.root / "home"), "LUXOS_PROC": str(self.proc), "LUXOS_CGROUP": str(self.cg), "LUXOS_RUN": str(self.root / "run"),
                 "LUXOS_GAME_CONF": str(self.conf), "LUXOS_MEMINFO": str(self.meminfo),
                 "LUXOS_SYSTEMCTL": str(self.bin / "systemctl"), "LUXOS_BUSCTL": str(self.bin / "busctl"),
                 "LUXOS_POWERPROFILESCTL": str(self.bin / "powerprofilesctl")}
@@ -300,6 +300,125 @@ class GameModeTest(unittest.TestCase):
             self.assertEqual(self.io[tid], 0, tid)
             self.assertEqual(self.aff[tid], list(range(12)), tid)
         self.assertEqual(self.nice[95], 10)
+
+    def test_game_started_from_slowed_launcher_gets_cpus_back(self):
+        """CS2 ze Steamu (Flatpak): Steam uz byl zpomaleny (bezi jina hra nebo kompilace shaderu), hra od nej
+        zdedila nice +10, I/O idle a posledni jadro - herni rezim ji to musi vratit, ne nechat (trhani)."""
+        self.desktop()
+        flat = USER_APPS + "/app-flatpak-com.valvesoftware.Steam-1.scope"
+        self.w.add(61, "game", env={"LUXOS_GAME": "1"})
+        g = self.gm()
+        g.tick()
+        self.assertEqual(self.nice[30], 10)                  # Steam na pozadi zpomaleny
+        # Steam spusti reaper -> cs2 (dedi stav vlakna Steamu), cs2 vytvori dalsi vlakno
+        self.w.add(70, "reaper", ppid=30, cgroup=flat, env={"SteamAppId": "730"})
+        self.w.add(71, "cs2", ppid=70, cgroup=flat, env={"SteamAppId": "730"}, threads=2)
+        for tid in (70, 71, 72):
+            self.nice[tid], self.io[tid], self.aff[tid] = 10, 3 << 13, [10, 11]
+        g.tick()
+        for tid in (71, 72):
+            self.assertEqual(self.nice[tid], 0, tid)
+            self.assertEqual(self.io[tid], 0, tid)
+            self.assertEqual(self.aff[tid], list(range(12)), tid)
+        # vlakno hry vznikle pozdeji z jiz zdedeneho stavu taky
+        (self.w.proc / "71/task/73").mkdir()
+        self.nice[73], self.io[73], self.aff[73] = 10, 3 << 13, [10, 11]
+        g.tick()
+        self.assertEqual((self.nice[73], self.aff[73]), (0, list(range(12))))
+        # hra s vlastnim nice od uzivatele (gamemoderun, nice -5) zustane
+        self.w.add(80, "othergame", env={"LUXOS_GAME": "1"})
+        self.nice[80] = -5
+        g.tick()
+        self.assertEqual(self.nice[80], -5)
+        # po konci her Steam zpet
+        for pid in (61, 70, 71, 80):
+            self.w.remove(pid)
+        self.m.END_DELAY = 0
+        g.tick()
+        self.assertEqual(self.nice[30], 0)
+
+    def test_program_lowered_before_it_became_game_restored(self):
+        """Proces zpomaleny jako program na pozadi a az potom poznany jako hra (luxos-game run az za chodu,
+        GAMES= po HUP) dostane puvodni nice, I/O a procesory hned, ne az po konci herniho rezimu."""
+        self.desktop()
+        self.w.add(61, "game", env={"LUXOS_GAME": "1"})
+        g = self.gm()
+        g.tick()
+        self.assertEqual((self.nice[20], self.aff[20]), (10, [10, 11]))
+        g.conf["GAMES"] = "firefox"
+        g.tick()
+        self.assertEqual((self.nice[20], self.io.get(20, 0), self.aff[20]), (0, 0, list(range(12))))
+        self.assertNotIn(20, g.lowered)
+
+    def test_shader_cache_is_not_a_game(self):
+        """Predkompilace shaderu Steamu (fossilize_replay ma SteamAppId) neni hra a herni rezim nezapne."""
+        self.desktop()
+        self.w.add(75, "fossilize_replay", ppid=30, env={"SteamAppId": "730"})
+        g = self.gm()
+        g.tick()
+        self.assertFalse(g.active)
+
+    def user_conf(self, text, uid=1000):
+        d = self.w.root / "home" / str(uid) / ".config/luxos"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "game-mode.conf").write_text(text)
+        return d / "game-mode.conf"
+
+    def test_user_settings(self):
+        """Nastaveni > Herni rezim (bez hesla, ~/.config/luxos/game-mode.conf hrace): vlastni hra (Hanakage
+        z Godotu neni Steam ani Wine), vypnuti a volby se projevi pri dalsi kontrole bez restartu sluzby."""
+        self.desktop()
+        self.w.add(61, "Hanakage.x86_64", argv0="/home/u/games/build/Hanakage.x86_64")
+        g = self.gm()
+        g.tick()
+        self.assertFalse(g.active)
+        conf = self.user_conf("GAMES=Hanakage.x86_64\nQUIET=no\n")
+        g.tick()
+        self.assertTrue(g.active)
+        self.assertEqual(self.nice[20], 10)
+        self.assertFalse(any("SetDoNotDisturb" in c for c in self.w.calls()), "QUIET=no hrace")
+        # hrac herni rezim vypne: po END_DELAY vse zpet, i kdyz hra bezi
+        self.m.END_DELAY = 0
+        conf.write_text("ENABLED=no\nGAMES=Hanakage.x86_64\n")
+        __import__("os").utime(conf, ns=(1, 1))
+        g.tick()
+        self.assertFalse(g.active)
+        self.assertEqual(self.nice[20], 0)
+        # Steam hra jineho uzivatele (vlastni nastaveni nema) herni rezim zapne dal
+        self.w.add(62, "game2", uid=1001, env={"SteamAppId": "1"})
+        g.tick()
+        self.assertTrue(g.active)
+
+    def test_user_settings_file_is_checked(self):
+        """Soubor nastaveni je v cizi domovske slozce: odkaz ani velky soubor root necte."""
+        self.desktop()
+        self.w.add(61, "mygame")
+        target = self.w.root / "elsewhere.conf"
+        target.write_text("GAMES=mygame\n")
+        d = self.w.root / "home/1000/.config/luxos"
+        d.mkdir(parents=True)
+        (d / "game-mode.conf").symlink_to(target)
+        g = self.gm()
+        g.tick()
+        self.assertFalse(g.active, "odkaz se necte")
+        (d / "game-mode.conf").unlink()
+        (d / "game-mode.conf").write_text("GAMES=mygame\n" + "#" * 5000 + "\n")
+        g.tick()
+        self.assertFalse(g.active, "soubor nad 4 KiB se necte")
+        (d / "game-mode.conf").write_text("GAMES=mygame\nFREEZE=evil.service\n")
+        g.tick()
+        self.assertTrue(g.active)
+        self.assertFalse(any("evil" in c for c in self.w.calls()), "FREEZE jen ze systemoveho nastaveni")
+
+    def test_steam_runtime_launcher_is_not_a_game(self):
+        """Skutecny pripad 2026-11-29: pomocna sluzba Steamu ma v /proc zkraceny nazev (comm, 15 znaku)
+        "steam-runtime-l" a SteamAppId - herni rezim ji bral jako hru a drzel se zapnuty, dokud bezel Steam."""
+        self.desktop()
+        self.w.add(70, "steam-runtime-l", ppid=30, argv0="/home/u/.steam/steam-runtime-launcher-service",
+                   env={"SteamAppId": "730"})
+        g = self.gm()
+        g.tick()
+        self.assertFalse(g.active)
 
     def test_background_cpus(self):
         sib = lambda c: [c - c % 2, c - c % 2 + 1]           # noqa: E731

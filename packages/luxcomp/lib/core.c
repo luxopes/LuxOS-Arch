@@ -459,9 +459,12 @@ output_request_state(struct wl_listener *listener, void *data)
 }
 
 struct vm_device {
+	struct wl_list link;		/* vm_devices */
 	struct wlr_device *dev;
 	struct wl_listener change, remove;
 };
+
+static struct wl_list vm_devices = { &vm_devices, &vm_devices };
 
 /* ---- virtualni stroj: rozliseni podle velikosti okna ----
  * QEMU (virtio-gpu, QXL), VirtualBox a VMware pri zmene velikosti okna hlasi hotplug s novym doporucenym rezimem
@@ -587,7 +590,19 @@ vm_device_remove(struct wl_listener *listener, void *data)
 	}
 	wl_list_remove(&d->change.link);
 	wl_list_remove(&d->remove.link);
+	wl_list_remove(&d->link);
 	free(d);
+}
+
+/* Pred zrusenim backendu: wlr_session_close_file trva na prazdnych posluchacich zarizeni (jinak assert
+ * a pad kompozitoru pri konci - greeter ve VM po prihlaseni spadl a jadro obraz zhaslo) */
+static void
+vm_resize_finish(void)
+{
+	struct vm_device *d, *tmp;
+	wl_list_for_each_safe(d, tmp, &vm_devices, link) {
+		vm_device_remove(&d->remove, NULL);
+	}
 }
 
 static void
@@ -607,6 +622,7 @@ vm_resize_init(void)
 		wl_signal_add(&dev->events.change, &d->change);
 		d->remove.notify = vm_device_remove;
 		wl_signal_add(&dev->events.remove, &d->remove);
+		wl_list_insert(&vm_devices, &d->link);
 	}
 }
 
@@ -846,6 +862,7 @@ luxcomp_destroy(void)
 	wl_list_remove(&comp.new_input.link);
 	wl_list_remove(&comp.output_mgr_apply.link);
 	wl_list_remove(&comp.output_mgr_test.link);
+	vm_resize_finish();
 	wlr_backend_destroy(comp.backend);
 	wlr_scene_node_destroy(&comp.scene->tree.node);
 	input_finish();

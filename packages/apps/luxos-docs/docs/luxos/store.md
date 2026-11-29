@@ -86,7 +86,15 @@ by `/usr/lib/luxos/python/luxos_app_catalog.py generate REPO_ROOT`.
 ## Layout
 
 - Sidebar: **Discover**, **LuxOS Apps**, CATEGORIES (Internet, Office, Graphics, Music & Video,
-  Developer Tools, Games, Education & Science, Utilities, System), LIBRARY (**Installed**, **Updates**).
+  Developer Tools, Games, Education & Science, Utilities, Drivers, System), LIBRARY (**Installed**, **Updates**).
+- Drivers: packages without an app window, so AppStream does not list them – virtual machine guest tools
+  (SPICE agent `spice-vdagent` for GNOME Boxes/virt-manager, `qemu-guest-agent`, VirtualBox
+  `virtualbox-guest-utils`, VMware `open-vm-tools`, Hyper-V `hyperv`), HP printers (`hplip`), Gutenprint,
+  network scanners (`sane-airscan`) and Intel laptop sound (`sof-firmware`), plus the Drivers app.
+  "Recommended for this computer" lists what `luxos-hwdetect --packages` suggests. Installing VirtualBox,
+  VMware or Hyper-V tools also enables their services (`luxos-store-helper`, fixed list, like `lux drivers`).
+  Installed drivers show **Installed** instead of **Open**. Graphics (NVIDIA) and Broadcom Wi-Fi stay
+  in the Drivers app ([drivers.md](drivers.md)).
 - Discover: a welcome banner ("Welcome to the LuxOS Store"), "From LuxOS" (the first 6 featured LuxOS apps) and
   "Popular apps" (Firefox, Chromium, Thunderbird, LibreOffice, GIMP, Inkscape, Krita, VLC,
   OBS Studio, Kdenlive, Audacity, Blender, Telegram, Signal, Discord, Code - OSS, …).

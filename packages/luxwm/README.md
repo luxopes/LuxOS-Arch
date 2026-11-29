@@ -110,6 +110,11 @@ Night light (Control Center moon next to brightness, Settings > Displays): `nigh
 brightness from `~/.config/luxos/brightness` (IPC `set_brightness`). libluxcomp uses the output's gamma table,
 or a warm and a black overlay where there is none (VMs).
 
+Screen off (DPMS): IPC `screen_off` / `screen_on`, `luxwm-msg screen-off`. libluxcomp powers the outputs off
+(they stay in the layout, windows do not move) unless an idle inhibitor holds the screen on (video, game);
+any input or `screen_on` (after resume) powers them on again. `luxos-lock-session` sends `screen_off` after
+the idle time from the power settings (`dpms-on-battery-off` / `dpms-on-ac-off` of xfce4-power-manager).
+
 Mouse and touchpad (Settings > Mouse & Touchpad writes them): `mouse_OPTION` and `touchpad_OPTION`, applied
 by libluxcomp to every libinput device of that kind, also to devices plugged in later (a touchpad is a
 device that can tap). Options: `speed` (-100 slow .. 100 fast, libinput accel speed -1..1), `accel`

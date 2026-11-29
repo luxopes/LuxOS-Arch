@@ -83,9 +83,16 @@ CATALOG = source_catalog.source_catalog() if HAVE_DISPLAY else {"apps": []}
 SYNC_EXTRA = [("luxos", "vte3-utils", "0.84.1-1.1", "VTE utilities"),
               ("luxos-apps", "lsl", "0.10.8-1", "Lux Simple Lang - self-hosted programming language"),
               ("luxos-apps", "luxos-docs", "1.0.0-34", "Offline LuxOS and LSL reference library"),
-              ("extra", "firefox", "140.0-1", "Fast, private and safe web browser")]
-NOT_INSTALLED = {"luxos-mail", "luxai", "lsl-ide", "lux-code", "luxos-safe", "luxos-sandbox", "firefox", "lsl",
-                 "luxos-docs", "vte3-utils"}
+              ("extra", "firefox", "140.0-1", "Fast, private and safe web browser"),
+              ("extra", "chromium", "143.0-1", "A web browser built for speed, simplicity, and security"),
+              # ovladace bez .desktop a AppStream (kategorie Ovladace)
+              ("extra", "spice-vdagent", "0.23.0-1", "Spice agent for Linux guests"),
+              ("extra", "virtualbox-guest-utils", "7.2.4-1", "VirtualBox Guest userspace utilities"),
+              ("extra", "hplip", "3.25.8-1", "Drivers for HP DeskJet, OfficeJet, Photosmart, Business Inkjet")]
+NOT_INSTALLED = {"luxos-mail", "luxai", "lsl-ide", "lux-code", "luxos-safe", "luxos-sandbox", "firefox", "chromium", "lsl",
+                 "luxos-docs", "vte3-utils", "spice-vdagent", "virtualbox-guest-utils"}
+# luxos-hwdetect --packages: QEMU/KVM (qemu-guest-agent v repozitarich testu neni - v Obchode nebude)
+HW_PACKAGES = "amd-ucode\nqemu-guest-agent\nspice-vdagent\n"
 # aplikace prisla az v novejsi verzi luxos-desktop: balik je nainstalovany, jeji .desktop jeste ne
 NEW_IN_UPDATE = "luxos-whats-new"
 
@@ -116,19 +123,89 @@ def fake_run(*cmd, timeout=60):
         return "\n".join(out) + "\n"
     if cmd[0] == "curl":                # file:// z docasne slozky (zadna sit)
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    if cmd[0] == store.HWDETECT and cmd[1:] == ("--packages",):
+        return HW_PACKAGES
     if cmd[0] == "lux" and cmd[1:] == ("__index",):
         return "{}"
+    if cmd[0] == store.LUX_COMMUNITY and cmd[1] == "flathub-search":
+        return ("org.chromium.Chromium\tChromium Web Browser\tThe web browser from Chromium project\t\n"
+                "org.example.Sketch\tSketch Pad\tDraw quick sketches\t\n")
     return ""                           # flatpak, ostatni
 
 
+# Ikony AppStream Archu jsou JPEG XL (gdk-pixbuf LuxOS je neumi): ikona Chromia jako .jxl (cjxl z libjxl)
+JXL_ICON = os.path.join(TMP, "swcatalog", "64x64", "chromium_chromium.jxl")
+CHROMIUM_FLATHUB_TEXT = ("Chromium is an open-source browser project that aims to build a safer, faster, and more "
+                         "stable way for all users to experience the web. This is the full description from Flathub, "
+                         "much longer than the single sentence that Arch Linux ships.")
+
+
+def flathub_component(app_id, name, summary, homepage, description="", shot=None):
+    c = AppStream.Component()
+    c.set_kind(AppStream.ComponentKind.DESKTOP_APP)
+    c.set_id(app_id)
+    c.set_name(name, "C")
+    c.set_summary(summary, "C")
+    c.set_origin("flathub")
+    c.add_url(AppStream.UrlKind.HOMEPAGE, homepage)
+    b = AppStream.Bundle()
+    b.set_kind(AppStream.BundleKind.FLATPAK)
+    b.set_id(f"app/{app_id}/x86_64/stable")
+    c.add_bundle(b)
+    if description:
+        c.set_description(description, "C")
+    if shot:
+        sc = AppStream.Screenshot()
+        im = AppStream.Image()
+        im.set_kind(AppStream.ImageKind.SOURCE)
+        im.set_url(shot)
+        sc.add_image(im)
+        c.add_screenshot(sc)
+    return c
+
+
 class FakePool:
-    """AppStream: firefox z Archu a knihovna vte3 (balik z repozitare LuxOS) - ta se nesmi zobrazit."""
+    """AppStream: firefox a chromium z Archu, knihovna vte3 (balik z repozitare LuxOS) - ta se nesmi zobrazit -
+    a data Flathubu (Chromium, Sketch Pad, Firefox Nightly se stejnym webem jako Firefox, ale jinym nazvem)."""
 
     def load(self):
         pass
 
     def get_components_by_kind(self, _kind):
         comps = []
+        # Chromium z Archu: jedna veta popisu, nevyplneny zastupny text misto adresy snimku, ikona JPEG XL
+        c = AppStream.Component()
+        c.set_kind(AppStream.ComponentKind.DESKTOP_APP)
+        c.set_pkgnames(["chromium"])
+        c.set_id("chromium.desktop")
+        c.set_name("Chromium Web Browser", "C")
+        c.set_summary("The web browser from Chromium project", "C")
+        c.add_category("Network")
+        c.add_url(AppStream.UrlKind.HOMEPAGE, "https://www.chromium.org/Home")
+        c.set_description("<p>Chromium is a browser.</p>", "C")
+        sc = AppStream.Screenshot()
+        im = AppStream.Image()
+        im.set_kind(AppStream.ImageKind.SOURCE)
+        im.set_url("${}appstream_screenshot_url")
+        sc.add_image(im)
+        c.add_screenshot(sc)
+        ic = AppStream.Icon()
+        ic.set_kind(AppStream.IconKind.CACHED)
+        ic.set_name("chromium_chromium.jxl")
+        ic.set_filename(JXL_ICON)
+        ic.set_width(64)
+        ic.set_height(64)
+        c.add_icon(ic)
+        comps.append(c)
+        comps.append(flathub_component("org.chromium.Chromium", "Chromium Web Browser",
+                                       "The web browser from Chromium project", "https://chromium.org/Home/",
+                                       f"<p>{CHROMIUM_FLATHUB_TEXT}</p>",
+                                       "file://" + os.path.join(REPO, "appstream-firefox.png")))
+        comps.append(flathub_component("org.example.Sketch", "Sketch Pad", "Draw quick sketches",
+                                       "https://sketch.example.org", "<p>Sketch Pad draws.</p>"))
+        comps.append(flathub_component("org.mozilla.FirefoxNightly", "Firefox Nightly", "Nightly builds",
+                                       "https://www.mozilla.org/firefox", "<p>" + "Nightly. " * 60 + "</p>",
+                                       "file://" + os.path.join(REPO, "appstream-firefox.png")))
         for pkg, name, summary in (("firefox", "Firefox", "Browse the web"),
                                    ("vte3-utils", "VTE Terminal for GTK3", "Test application for the VTE widget")):
             c = AppStream.Component()
@@ -139,6 +216,7 @@ class FakePool:
             c.set_summary(summary, "C")
             c.add_category("Utility")
             if pkg == "firefox":
+                c.add_url(AppStream.UrlKind.HOMEPAGE, "https://www.mozilla.org/firefox/")
                 c.set_description("<p>Firefox is a <em>fast</em> browser.</p><ul><li>Private browsing</li>"
                                   "<li>Extensions</li></ul>", "C")
                 # snimek AppStream bez rozmeru (jako v archlinux-appstream-data)
@@ -181,6 +259,11 @@ def write_screens():
         if "dark" not in name:
             refs.append({"url": f"app-screens/luxos-weather/{name}", "width": w, "height": h})
     refs[0]["dark"] = "app-screens/luxos-weather/1-dark.webp"
+    os.makedirs(os.path.dirname(JXL_ICON), exist_ok=True)
+    icon = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 64, 64)
+    icon.fill(0x4285F4FF)
+    icon.savev(JXL_ICON + ".png", "png", [], [])
+    subprocess.run(["cjxl", "--quiet", JXL_ICON + ".png", JXL_ICON], check=True, capture_output=True)
     pix = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 800, 400)      # 2:1
     pix.fill(0xE66000FF)
     pix.savev(os.path.join(REPO, "appstream-firefox.png"), "png", [], [])
@@ -272,6 +355,7 @@ class StoreGui(unittest.TestCase):
     def setUpClass(cls):
         write_fixture()
         store.run = fake_run
+        store.HWDETECT = shutil.which("true")         # spustitelny soubor; vystup dodava fake_run
         store.AppStream.Pool = FakePool
         cls.check_release = threading.Event()
         cls.checks = 0
@@ -676,6 +760,88 @@ class StoreGui(unittest.TestCase):
         self.assertEqual(len(car.thumbs), 1)
         self.assertTrue(pump(lambda: car.thumbs[0][1].get_visible_child_name() == "image", 10))
         self.assertEqual(car.thumbs[0][3], 2 * store.SCREEN_THUMB_HEIGHT)
+
+    def test_15_flathub_metadata_jxl_icon_and_merged_search(self):
+        """Hlaseni 2026-11-29 (Store bez popisu a snimku): ikona JPEG XL z AppStream Archu se zobrazi (driv obecna
+        ikona), Chromium z Archu s jednou vetou a neplatnym snimkem dostane popis a snimek tehoz Chromia z Flathubu
+        (instaluje se dal z Archu), vysledky Flathubu jsou mezi ostatnimi a maji popis z dat Flathubu."""
+        cat = self.win.catalog
+        chromium = cat.apps["chromium"]
+        pix = store.ICONS._decode([chromium.appstream_icon(64)[1]], 64)
+        self.assertIsNotNone(pix, "ikona .jxl se nenacetla")
+        self.assertLessEqual(max(abs(a - b) for a, b in zip(pix.get_pixels()[:3], (0x42, 0x85, 0xF4))), 8)
+        self.assertEqual(chromium.repo, "extra")
+        self.assertIsNotNone(chromium.alt)
+        self.assertIn(CHROMIUM_FLATHUB_TEXT, [b.get("p") for b in chromium.description_blocks()])
+        self.assertEqual([x["url"] for x in chromium.screenshot_list()],
+                         ["file://" + os.path.join(REPO, "appstream-firefox.png")])
+        # stejny web, jiny nazev (Firefox Nightly): neni tataz aplikace; Firefox ma i vlastni snimek
+        firefox = cat.apps["firefox"]
+        self.assertIsNone(firefox.alt)
+        self.assertIn("Firefox is a fast browser.", [b.get("p") for b in firefox.description_blocks()])
+        # hledani: Chromium z Archu i z Flathubu v jedne mrizce, Flathub se znackou a popisem z dat Flathubu
+        old = store.LUX_COMMUNITY
+        store.LUX_COMMUNITY = shutil.which("true")
+        try:
+            self.win.show_page("search", "chromium")
+            self.assertTrue(pump(lambda: len([c for c in cards(self.win) if c.app.name == "Chromium Web Browser"]) == 2,
+                                 10), [c.app.name for c in cards(self.win)])
+            both = [c for c in cards(self.win) if c.app.name == "Chromium Web Browser"]
+            self.assertEqual({c.app.repo for c in both}, {"extra", "flathub"})
+            self.assertIs(both[0].get_parent().get_parent(), both[1].get_parent().get_parent(), "ruzne mrizky")
+            flat = [c for c in both if c.app.is_flatpak][0]
+            self.assertIn("Flathub", self.labels(flat))
+            self.assertNotIn("From Flathub", self.labels(self.win.scroll))
+            self.assertIsNotNone(flat.app.component)
+            self.assertIn(CHROMIUM_FLATHUB_TEXT, [b.get("p") for b in flat.app.description_blocks()])
+            self.win.show_detail(flat.app)
+            pump(timeout=0.3)
+            self.assertIn(CHROMIUM_FLATHUB_TEXT, self.labels(self.win.scroll))
+            # jen na Flathubu: vlastni karta v teze mrizce
+            self.win.show_page("search", "sketch")
+            self.assertTrue(pump(lambda: any(c.app.name == "Sketch Pad" for c in cards(self.win)), 10))
+        finally:
+            store.LUX_COMMUNITY = old
+
+    def test_14_drivers_category(self):
+        """Kategorie Ovladace: baliky bez AppStream (spice-vdagent - hlaseni z GNOME Boxes: v Obchode nebyl),
+        doporucene pro tento pocitac nahore, nainstalovany ovladac bez tlacitka Otevrit, hledani podle baliku."""
+        self.win.show_page("drivers")
+        pump(timeout=0.3)
+        sections = self.win.page_sections("drivers", None)
+        grids = [[a.pkg for a in v] for k, v in sections if k == "grid"]
+        heads = [v for k, v in sections if k == "section"]
+        self.assertEqual(heads, ["Recommended for this computer", "All drivers"])
+        self.assertEqual(grids[0], ["spice-vdagent"])
+        self.assertEqual(grids[1][0], "luxos-drivers")          # aplikace Ovladace (grafika, Wi-Fi) prvni
+        self.assertEqual(sorted(grids[1][1:]), ["hplip", "virtualbox-guest-utils"])
+        names = [c.app.name for c in cards(self.win)]
+        for want in ("SPICE guest agent", "VirtualBox Guest Additions", "HP printers and scanners", "Drivers"):
+            self.assertIn(want, names)
+        self.assertEqual(card(self.win, "SPICE guest agent").button.get_label(), "Get")
+        self.assertEqual(card(self.win, "HP printers and scanners").button.get_label(), "Installed")
+        # v ostatnich kategoriich ovladace nejsou, hledani je najde i podle nazvu baliku
+        self.win.show_page("system")
+        pump(timeout=0.3)
+        self.assertNotIn("SPICE guest agent", [c.app.name for c in cards(self.win)])
+        self.win.show_page("search", "spice")
+        pump(timeout=0.3)
+        self.assertIn("SPICE guest agent", [c.app.name for c in cards(self.win)])
+        # Ziskat spusti instalaci balicku pres pomocny skript
+        runs = []
+        old = self.win.run_helper
+        self.win.run_helper = lambda action, pkgs, *_a: runs.append((action, pkgs))
+        try:
+            self.win.primary_action(self.win.catalog.apps["spice-vdagent"])
+        finally:
+            self.win.run_helper = old
+        self.assertEqual(runs, [("install", ["spice-vdagent"])])
+        set_theme(False)
+        self.win.show_page("drivers")
+        shot(self.win, "drivers-light")
+        set_theme(True)
+        shot(self.win, "drivers-dark")
+        set_theme(False)
 
 
 if __name__ == "__main__":

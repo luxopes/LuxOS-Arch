@@ -714,6 +714,27 @@ function idle_inhibit(on):
     return 0
 end
 
+# Vypnout obrazovku hned (ne pri idle-inhibit); zapne ji vstup nebo screen_on()
+function screen_off():
+    unsafe:
+        call __lsl_qbe_call0(__lsl_symbol("luxcomp_screen_off"))
+    end
+    return 0
+end
+
+function screen_on():
+    unsafe:
+        call __lsl_qbe_call0(__lsl_symbol("luxcomp_screen_on"))
+    end
+    return 0
+end
+
+function screen_is_off():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_screen_is_off")) != 0
+    end
+end
+
 # ---- dekorace -------------------------------------------------------------------------------
 
 function theme_set(prop, value):

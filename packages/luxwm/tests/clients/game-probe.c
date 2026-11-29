@@ -9,6 +9,9 @@
  *   game-probe --inject DX DY N   N relativnich pohybu pres zwlr_virtual_pointer_v1 (allowlist)
  *   game-probe --idle MS          ext-idle-notify s casovacem MS: "idled" / "resumed"
  *   game-probe --globals          "global JMENO VERZE" za kazdy nabizeny global
+ *   --popup: klik do okna otevre vyskakovaci nabidku s grabem (xdg_popup_grab): "popup shown" / "popup done"
+ *   game-probe --session-lock     zamkne relaci (ext-session-lock, allowlist): "locked", klavesy ("kbfocus 1",
+ *                                 "key CODE 1"); prvni stisk odemkne: "session unlocked"
  */
 #define _GNU_SOURCE
 #include <stdarg.h>
@@ -27,6 +30,7 @@
 #include "content-type-v1-client-protocol.h"
 #include "ext-idle-notify-v1-client-protocol.h"
 #include "wlr-virtual-pointer-unstable-v1-client-protocol.h"
+#include "ext-session-lock-v1-client-protocol.h"
 
 static struct wl_compositor *compositor;
 static struct wl_shm *shm;
@@ -39,8 +43,13 @@ static struct wp_tearing_control_manager_v1 *tearing_mgr;
 static struct wp_content_type_manager_v1 *content_mgr;
 static struct ext_idle_notifier_v1 *idle_notifier;
 static struct zwlr_virtual_pointer_manager_v1 *vpointer_mgr;
+static struct ext_session_lock_manager_v1 *lock_mgr;
+static struct wl_output *output;
+static struct ext_session_lock_v1 *session_lock;
+static int want_popup, popup_open, session_unlock_pending;
 
 static struct wl_surface *surface;
+static struct xdg_surface *data_xdg_surface;
 static struct wl_pointer *pointer;
 static int width = 400, height = 300, configured_w, configured_h;
 static int want_lock, want_confine;
@@ -85,6 +94,10 @@ global(void *data, struct wl_registry *r, uint32_t name, const char *iface, uint
 		idle_notifier = wl_registry_bind(r, name, &ext_idle_notifier_v1_interface, 1);
 	} else if (!strcmp(iface, zwlr_virtual_pointer_manager_v1_interface.name)) {
 		vpointer_mgr = wl_registry_bind(r, name, &zwlr_virtual_pointer_manager_v1_interface, 1);
+	} else if (!strcmp(iface, ext_session_lock_manager_v1_interface.name)) {
+		lock_mgr = wl_registry_bind(r, name, &ext_session_lock_manager_v1_interface, 1);
+	} else if (!strcmp(iface, wl_output_interface.name) && !output) {
+		output = wl_registry_bind(r, name, &wl_output_interface, 1);
 	}
 }
 
@@ -104,6 +117,29 @@ buffer_release(void *data, struct wl_buffer *b)
 }
 
 static const struct wl_buffer_listener buffer_listener = { buffer_release };
+
+static void
+fill(struct wl_surface *target, int w, int h, uint32_t color)
+{
+	int stride = w * 4, size = stride * h;
+	int fd = memfd_create("game-probe", MFD_CLOEXEC);
+	if (fd < 0 || ftruncate(fd, size) < 0) {
+		exit(1);
+	}
+	uint32_t *px = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	for (int i = 0; i < w * h; i++) {
+		px[i] = color;
+	}
+	munmap(px, size);
+	struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, size);
+	struct wl_buffer *b = wl_shm_pool_create_buffer(pool, 0, w, h, stride, WL_SHM_FORMAT_XRGB8888);
+	wl_buffer_add_listener(b, &buffer_listener, NULL);
+	wl_shm_pool_destroy(pool);
+	close(fd);
+	wl_surface_attach(target, b, 0, 0);
+	wl_surface_damage_buffer(target, 0, 0, w, h);
+	wl_surface_commit(target);
+}
 
 static void
 draw(void)
@@ -209,9 +245,62 @@ p_motion(void *data, struct wl_pointer *p, uint32_t time, wl_fixed_t x, wl_fixed
 	out("motion %d %d", wl_fixed_to_int(x), wl_fixed_to_int(y));
 }
 
+/* ---- vyskakovaci nabidka s grabem ---- */
+
+static struct wl_surface *popup_surface;
+
+static void
+popup_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)
+{
+	xdg_surface_ack_configure(s, serial);
+	fill(popup_surface, 120, 80, 0x002080c0);
+}
+
+static const struct xdg_surface_listener popup_surface_listener = { popup_surface_configure };
+
+static void
+popup_configure(void *data, struct xdg_popup *p, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+	if (!popup_open) {
+		popup_open = 1;
+		out("popup shown");
+	}
+}
+
+static void
+popup_done(void *data, struct xdg_popup *p)
+{
+	popup_open = 0;
+	out("popup done");
+}
+
+static void popup_reposition(void *data, struct xdg_popup *p, uint32_t token) {}
+
+static const struct xdg_popup_listener popup_listener = { popup_configure, popup_done, popup_reposition };
+
+static void
+open_popup(uint32_t serial)
+{
+	struct xdg_surface *parent = data_xdg_surface;
+	popup_surface = wl_compositor_create_surface(compositor);
+	struct xdg_surface *xs = xdg_wm_base_get_xdg_surface(wm_base, popup_surface);
+	xdg_surface_add_listener(xs, &popup_surface_listener, NULL);
+	struct xdg_positioner *pos = xdg_wm_base_create_positioner(wm_base);
+	xdg_positioner_set_size(pos, 120, 80);
+	xdg_positioner_set_anchor_rect(pos, 10, 10, 1, 1);
+	struct xdg_popup *popup = xdg_surface_get_popup(xs, parent, pos);
+	xdg_popup_add_listener(popup, &popup_listener, NULL);
+	xdg_popup_grab(popup, seat, serial);
+	xdg_positioner_destroy(pos);
+	wl_surface_commit(popup_surface);
+}
+
 static void
 p_button(void *data, struct wl_pointer *p, uint32_t serial, uint32_t time, uint32_t button, uint32_t state)
 {
+	if (want_popup && state == WL_POINTER_BUTTON_STATE_PRESSED && !popup_open) {
+		open_popup(serial);
+	}
 }
 
 static void
@@ -266,6 +355,9 @@ static void
 k_key(void *data, struct wl_keyboard *k, uint32_t serial, uint32_t time, uint32_t key, uint32_t state)
 {
 	out("key %u %u", key, state);
+	if (session_lock && state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+		session_unlock_pending = 1;
+	}
 }
 
 static void k_mods(void *d, struct wl_keyboard *k, uint32_t s, uint32_t a, uint32_t b, uint32_t c, uint32_t g) {}
@@ -323,6 +415,48 @@ inject(struct wl_display *dpy, double dx, double dy, int n)
 	return 0;
 }
 
+/* ---- zamceni relace ---- */
+
+static struct wl_surface *lock_surface;
+
+static void
+lock_surface_configure(void *data, struct ext_session_lock_surface_v1 *ls, uint32_t serial, uint32_t w, uint32_t h)
+{
+	ext_session_lock_surface_v1_ack_configure(ls, serial);
+	fill(lock_surface, w, h, 0x00303030);
+}
+
+static const struct ext_session_lock_surface_v1_listener lock_surface_listener = { lock_surface_configure };
+
+static void lock_locked(void *d, struct ext_session_lock_v1 *l) { out("locked"); }
+static void lock_finished(void *d, struct ext_session_lock_v1 *l) { out("lock finished"); exit(1); }
+static const struct ext_session_lock_v1_listener lock_listener = { lock_locked, lock_finished };
+
+static int
+lock_session(struct wl_display *dpy)
+{
+	if (!lock_mgr || !output) {
+		out("no session lock");
+		return 1;
+	}
+	session_lock = ext_session_lock_manager_v1_lock(lock_mgr);
+	ext_session_lock_v1_add_listener(session_lock, &lock_listener, NULL);
+	lock_surface = wl_compositor_create_surface(compositor);
+	struct ext_session_lock_surface_v1 *ls = ext_session_lock_v1_get_lock_surface(session_lock, lock_surface, output);
+	ext_session_lock_surface_v1_add_listener(ls, &lock_surface_listener, NULL);
+	struct wl_keyboard *kb = wl_seat_get_keyboard(seat);
+	wl_keyboard_add_listener(kb, &keyboard_listener, NULL);
+	while (wl_display_dispatch(dpy) >= 0) {
+		if (session_unlock_pending) {
+			ext_session_lock_v1_unlock_and_destroy(session_lock);
+			wl_display_roundtrip(dpy);
+			out("session unlocked");
+			return 0;
+		}
+	}
+	return 1;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -333,6 +467,11 @@ main(int argc, char **argv)
 		if (!strcmp(argv[i], "--inject") && i + 3 < argc) {
 			dpy = connect();
 			return inject(dpy, atof(argv[i + 1]), atof(argv[i + 2]), atoi(argv[i + 3]));
+		} else if (!strcmp(argv[i], "--session-lock")) {
+			dpy = connect();
+			return lock_session(dpy);
+		} else if (!strcmp(argv[i], "--popup")) {
+			want_popup = 1;
 		} else if (!strcmp(argv[i], "--globals")) {
 			print_globals = 1;
 			connect();
@@ -378,6 +517,7 @@ main(int argc, char **argv)
 	xdg_wm_base_add_listener(wm_base, &wm_listener, NULL);
 	surface = wl_compositor_create_surface(compositor);
 	struct xdg_surface *xs = xdg_wm_base_get_xdg_surface(wm_base, surface);
+	data_xdg_surface = xs;
 	xdg_surface_add_listener(xs, &surface_listener, NULL);
 	struct xdg_toplevel *top = xdg_surface_get_toplevel(xs);
 	xdg_toplevel_add_listener(top, &toplevel_listener, NULL);

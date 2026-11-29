@@ -43,7 +43,9 @@ CSS = ("window.cc { background: transparent; }\n"
     + ".section { background-color: @cc_tile; border-radius: 14px; padding: 10px 12px; }\n"
     + ".section .title { font-weight: 600; font-size: 12px; }\n"
     + ".section .sub { font-size: 11px; color: @cc_dim; }\n"
-    + ".cc-box scale trough { min-height: 22px; border-radius: 11px; background-color: @cc_trough; border: none; }\n"
+    # padding/margin zlabu 0: WhiteSur ma scale.horizontal trough { padding: 0 4px; margin: 0 -4px }, kolecko pak
+    # na 100 % (a 0 %) nedojelo 4 px ke kraji a vypadalo to, ze jde pridat
+    + ".cc-box scale trough { padding: 0; margin: 0; min-height: 22px; border-radius: 11px; background-color: @cc_trough; border: none; }\n"
     + ".cc-box scale highlight { border-radius: 11px; background-color: @cc_fill; border: none; min-height: 22px; }\n"
     + ".cc-box scale slider { min-width: 22px; min-height: 22px; margin: 0; border-radius: 11px; background-color: white; border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }\n"
     + ".footer { background: none; border: none; box-shadow: none; color: @cc_fg; padding: 4px 6px; font-size: 12px; font-weight: 500; border-radius: 8px; }\n"
@@ -103,7 +105,7 @@ ONEUI_CSS = (".oneui .cc-box { border-radius: " + String(ONEUI_RADIUS) + "px; pa
     + ".oneui .level { min-height: 40px; padding: 0 20px; border-radius: 20px; background-color: @cc1_pill_slider; "
     + "background-image: linear-gradient(to right, @cc1_fill 20px, transparent 20px); box-shadow: inset 0 0 0 1px @cc1_edge; }\n"
     + ".oneui scale { padding: 0; margin: 0; }\n"
-    + ".oneui scale trough { min-height: 40px; border-radius: 0; background: none; border: none; box-shadow: none; }\n"
+    + ".oneui scale trough { padding: 0; margin: 0; min-height: 40px; border-radius: 0; background: none; border: none; box-shadow: none; }\n"
     + ".oneui scale highlight { min-height: 40px; border-radius: 0; background-color: @cc1_fill; border: none; }\n"
     + ".oneui scale slider { min-width: 40px; min-height: 40px; margin: 0; border-radius: 20px; background-color: @cc1_fill; background-image: none; border: none; box-shadow: none; }\n"
     # krouzek kolem kolecka jen kdyz GTK ukazuje fokus (focus-visible okna, jako obrys tlacitek), ne po kliknuti

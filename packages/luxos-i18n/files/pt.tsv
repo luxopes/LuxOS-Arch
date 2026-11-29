@@ -5777,3 +5777,99 @@ Same as HTTP	Igual a HTTP
 Optional.	Opcional.
 Don't use the proxy for	Não usar o proxy para
 Names or addresses separated by commas, for example *.local.	Nomes ou endereços separados por vírgulas, por exemplo *.local.
+Turn on when the lid is closed	Ativar com a tampa fechada
+On battery, when the computer stays awake with the lid closed (music playing, external monitor). Turns off again when you open the lid or connect the charger.	Na bateria, quando o computador continua ativo com a tampa fechada (música a tocar, monitor externo). Desativa-se ao abrir a tampa ou ligar o carregador.
+Other apps	Outras
+Custom Categories	Categorias próprias
+No custom categories yet	Ainda sem categorias próprias
+Sort Launchpad by category to see apps in folders. Your own categories come first.	Ordene o Launchpad por categoria para ver as apps em pastas. As suas categorias aparecem primeiro.
+Add Category…	Adicionar categoria…
+In Launchpad, choose Category at the bottom: custom categories are the first folders. An app in a custom category is not repeated in its usual folder.	No Launchpad, escolha Por categoria em baixo: as suas categorias são as primeiras pastas. Uma app numa categoria própria já não se repete na pasta habitual.
+Apps: %s	Apps: %s
+Delete the category “%s”?	Eliminar a categoria «%s»?
+The apps stay installed and go back to their usual folders.	As apps continuam instaladas e voltam às pastas habituais.
+Add Category	Adicionar categoria
+Edit Category	Editar categoria
+For example School, Work or Games	Por exemplo Escola, Trabalho ou Jogos
+A category with this name already exists.	Já existe uma categoria com este nome.
+%d days ago	há %d dias
+%d h ago	há %d h
+Automatic (DHCP)	Automático (DHCP)
+Connect automatically	Ligar automaticamente
+Could not disconnect: %s	Não foi possível desligar: %s
+Could not forget the network: %s	Não foi possível esquecer a rede: %s
+Could not read the connection: %s	Não foi possível ler a ligação: %s
+Could not save the changes: %s	Não foi possível guardar as alterações: %s
+Details…	Detalhes…
+Enter a valid IPv4 address, for example 192.168.1.20/24.	Introduza um endereço IPv4 válido, por exemplo 192.168.1.20/24.
+Enter the network name.	Introduza o nome da rede.
+Enter your user name.	Introduza o nome de utilizador.
+Enterprise (802.1X)	Empresarial (802.1X)
+Forget Network	Esquecer rede
+Forget “%s”?	Esquecer «%s»?
+Gateway	Gateway
+Hidden network	Rede oculta
+Identity	Identidade
+Join Other Network	Ligar a outra rede
+Join Other Network…	Ligar a outra rede…
+Just now	Agora mesmo
+Last used: %s	Última utilização: %s
+Limits background downloads and updates on this network.	Limita transferências e atualizações em segundo plano nesta rede.
+Metered connection	Ligação limitada
+Method	Método
+Network name	Nome da rede
+NetworkManager is not available: %s	O NetworkManager não está disponível: %s
+Not a valid DNS server: %s	Servidor DNS inválido: %s
+Saved Networks	Redes guardadas
+The computer will no longer connect to this network by itself. You can join it again later.	O computador deixará de se ligar sozinho a esta rede. Pode voltar a ligar-se mais tarde.
+WPA/WPA2/WPA3 Personal	WPA/WPA2/WPA3 Pessoal
+In range	Ao alcance
+Known Networks	Redes conhecidas
+No other networks in range	Sem outras redes ao alcance
+Open network	Rede aberta
+Other Networks	Outras redes
+Saved Networks…	Redes guardadas…
+Share This Network	Partilhar esta rede
+Wi-Fi is off.	O Wi-Fi está desligado.
+Recommended for this computer	Recomendados para este computador
+All drivers	Todos os drivers
+Drivers start working after a restart. Graphics and Wi-Fi drivers are installed by the Drivers app.	Os drivers funcionam depois de reiniciar. Os drivers de gráficos e Wi-Fi são instalados pela app Drivers.
+SPICE guest agent	Agente convidado SPICE
+Shared clipboard and automatic screen size in GNOME Boxes, virt-manager and other SPICE virtual machines	Área de transferência partilhada e tamanho de ecrã automático no GNOME Boxes, virt-manager e outras máquinas virtuais SPICE
+QEMU guest agent	Agente convidado QEMU
+Lets a QEMU/KVM host shut down this virtual machine cleanly and read its state	Permite ao anfitrião QEMU/KVM desligar corretamente esta máquina virtual e ler o seu estado
+VirtualBox Guest Additions	Guest Additions do VirtualBox
+Shared clipboard, shared folders and automatic screen size in VirtualBox	Área de transferência partilhada, pastas partilhadas e tamanho de ecrã automático no VirtualBox
+VMware Tools	VMware Tools
+Shared clipboard, drag and drop and automatic screen size in VMware	Área de transferência partilhada, arrastar e largar e tamanho de ecrã automático no VMware
+Hyper-V integration services	Serviços de integração Hyper-V
+Clean shutdown and time sync in Microsoft Hyper-V	Encerramento correto e sincronização da hora no Microsoft Hyper-V
+HP printers and scanners	Impressoras e scanners HP
+Drivers for HP printers and multifunction devices (HPLIP)	Drivers para impressoras e multifunções HP (HPLIP)
+Gutenprint printer drivers	Drivers de impressora Gutenprint
+Drivers for many Canon, Epson and other inkjet printers	Drivers para muitas impressoras de jato de tinta Canon, Epson e outras
+Network scanners	Scanners de rede
+Scanning with modern network and USB scanners without a vendor driver	Digitalização com scanners modernos de rede e USB sem driver do fabricante
+Intel laptop sound	Som de portáteis Intel
+Speakers and microphones on Intel laptops with Smart Sound	Altifalantes e microfones em portáteis Intel com Smart Sound
+Searching Flathub…	A pesquisar no Flathub…
+Apps marked Flathub run isolated from the system (Flatpak).	As aplicações marcadas como Flathub correm isoladas do sistema (Flatpak).
+Game Mode	Modo de jogo
+Game Mode is not running.	O modo de jogo não está em execução.
+Off - games run like other apps.	Desligado – os jogos funcionam como as outras aplicações.
+On for %s	Ligado para %s
+Waiting for a game. It turns on by itself when a game starts.	À espera de um jogo. Liga-se sozinho quando um jogo começa.
+While a game runs, it gets almost the whole computer: apps in the background slow down and heavy system tasks wait until you stop playing.	Enquanto um jogo corre, fica com quase todo o computador: as aplicações em segundo plano abrandam e as tarefas pesadas do sistema esperam até deixar de jogar.
+While Playing	Durante o jogo
+Performance power mode	Modo de energia Desempenho
+Not while Battery Saver is on.	Não com a Poupança de bateria ligada.
+Notifications wait until the game ends.	As notificações esperam até o jogo terminar.
+Free memory for the game	Libertar memória para o jogo
+Memory of apps in the background is compressed when a game starts.	A memória das aplicações em segundo plano é comprimida quando um jogo começa.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically.	Os jogos do Steam, Wine e Proton e os iniciados com gamescope são reconhecidos automaticamente.
+Other Games	Outros jogos
+No other games	Nenhum outro jogo
+Add a game that Game Mode does not recognize by itself, for example a game you downloaded.	Adicione um jogo que o modo de jogo não reconheça sozinho, por exemplo um jogo transferido.
+Add Game…	Adicionar jogo…
+Add Game	Adicionar jogo
+Programs	Programas

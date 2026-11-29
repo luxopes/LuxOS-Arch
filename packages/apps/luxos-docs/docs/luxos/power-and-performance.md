@@ -48,8 +48,7 @@ luxos-powersaver on|off|toggle|status
     change blanks the screen for a moment): built-in display (eDP/LVDS/DSI) above 60 Hz is switched
     to ~60 Hz (also after monitor changes);
   - backlight dimmed by 20 % (not below 40 %, only when above 40 %);
-  - GTK animations and Dock magnification stay on (spinners would stop; no real saving). Older
-    versions turned them off; the original value is restored once (update or login).
+  - GTK animations and Dock magnification stay on (spinners would stop; no real saving).
 - System part `luxos-powersaver.service` (root, started without a password by polkit rule
   `50-luxos-powersaver.rules`, helper `/usr/lib/luxos/luxos-powersaver-helper`, originals in
   `/run/luxos/powersaver.saved`):
@@ -63,20 +62,21 @@ luxos-powersaver on|off|toggle|status
 - Off: everything restored (previous power profile, refresh rate, brightness if you did not change
   it meanwhile; the service's stop restores the system values).
 - After reboot `/run` is empty; `luxos-session` runs `luxos-powersaver reapply` at login.
-- Deliberately not changed: Wi-Fi power save (already on by default in the kernel), PCIe ASPM
-  (`powersave` can disable L1 substates and use more power, `powersupersave` is unstable on some
-  hardware), SATA link power (already the kernel default on laptops), NMI watchdog (already off),
-  NVIDIA dGPU (runtime PM from `luxos-drivers` already powers it off when idle), freezing apps.
+- Deliberately not changed: Wi-Fi power save (kernel default), PCIe ASPM (`powersave` can use more
+  power, `powersupersave` is unstable on some hardware), SATA link power (kernel default on laptops),
+  NMI watchdog (already off), NVIDIA dGPU (runtime PM from `luxos-drivers`), freezing apps.
 - Battery Saver sets the Power Saver profile, so games are back on the integrated GPU (see Performance
   mode below).
 
-### Automatic Battery Saver at 20 %
+### Automatic Battery Saver
 
-In **Battery & Power › Battery Saver** the switch *Turn on automatically at 20 %* creates
-`~/.config/luxos/powersaver-auto`. The top-bar battery indicator (`luxos-battery`) then turns Battery
-Saver on when the battery is discharging at ≤ 20 % (notification "Battery Saver is on – Battery is at
-N %. Connect the charger.") and turns it off again when charging – but only if it was turned on
-automatically (marker `$XDG_RUNTIME_DIR/luxos-powersaver-auto-on`).
+**Battery & Power › Battery Saver**:
+- *Turn on automatically at 20 %* (`~/.config/luxos/powersaver-auto`): the top-bar battery
+  (`luxos-battery`) turns it on when discharging at ≤ 20 % (notification "Battery Saver is on") and off
+  when charging, only if it turned it on (`$XDG_RUNTIME_DIR/luxos-powersaver-auto-on`).
+- *Turn on when the lid is closed* (default on; off = `~/.config/luxos/powersaver-lid-off`): lid
+  closed on battery and still awake after 20 s (music, external monitor) → on; lid opened or charger
+  plugged → off if it turned it on (`luxos-powersaver-lid-on`). luxos-hub, UPower `LidIsClosed`.
 
 ### Stay awake while music or video is playing
 
