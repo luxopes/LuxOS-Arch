@@ -9,7 +9,7 @@ zvonkem v liště). Klik na oznámení otevře aplikaci. Uživatel může upozor
 ```
 site/announcements.json  --scripts/publish-site.sh-->  https://luxos.lux-ai.cz/announcements.json
                                                                   |
-luxos-hub (3 min po přihlášení, pak každých 6 h)  -->  luxos-news --check  -->  oznámení
+luxos-hub (3 min po přihlášení, pak když je kanál starší než 15 min a po probuzení)  -->  luxos-news --check  -->  oznámení
 ```
 
 - Kontrola stahuje jen tento jeden soubor přes HTTPS. Nic se neodesílá.

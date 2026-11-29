@@ -1175,8 +1175,26 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: len(checks()) == 1, 5), self.calls())
         self.assertEqual(checks(), ["luxos-news --check"])
         time.sleep(1.0)
-        self.assertEqual(len(checks()), 1, "dalsi kontrola az za 6 h")
+        self.assertEqual(len(checks()), 1, "dalsi kontrola az po 15 min")
         self.assertEqual(self.hub.poll(), None)
+
+    def test_news_check_by_wall_clock(self):
+        """Dalsi kontrola Novinek podle stari stazeneho kanalu (skutecny cas, ne casovac GLib, ktery behem
+        uspani stoji): cerstvy kanal -> nic, starsi nez 15 min -> luxos-news --check."""
+        cache = os.path.join(self.home, ".cache", "luxos", "news.json")
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with open(cache, "w") as f:
+            f.write("{}")
+        self.start_hub(LUXOS_HUB_NEWS_DELAY="1", LUXOS_HUB_NEWS_TICK="1")
+
+        def checks():
+            return [c for c in self.calls() if c.startswith("luxos-news")]
+        self.assertTrue(self.wait_for(lambda: len(checks()) == 1, 5), self.calls())
+        time.sleep(2.5)
+        self.assertEqual(len(checks()), 1, "cerstvy kanal: bez dalsi kontroly")
+        old = time.time() - 3700
+        os.utime(cache, (old, old))
+        self.assertTrue(self.wait_for(lambda: len(checks()) >= 2, 4), self.calls())
 
     # ---- tapeta prihlasovaci obrazovky ---------------------------------------------------------------------------
     def test_wallpaper_change_syncs_login_screen(self):
