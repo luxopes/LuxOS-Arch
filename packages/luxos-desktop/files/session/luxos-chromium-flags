@@ -1,0 +1,56 @@
+#!/bin/bash
+# LuxOS - volby Chromia pro WebGPU podle typu relace (spousti luxos-session a luxos-wayland-session)
+#
+#   luxos-chromium-flags x11|wayland
+#
+# WebGPU v Chromiu na Linuxu funguje jen s --enable-features=Vulkan. Na X11 je to v poradku, ale na Waylandu
+# Chromium Vulkan nepodporuje ("'--ozone-platform=wayland' is not compatible with Vulkan"): Skia pak kresli
+# pres Vulkan a obcas se stranka pri animaci rozpadne na ctverecky (prezentace pri zvetsovani celeho slidu).
+# Proto na Waylandu tyto dva radky ~/.config/chromium-flags.conf zakomentuje se znackou a na X11 je vrati.
+# Ostatni radky (i uzivatelovy) zustavaji beze zmeny; soubor se vytvori jen pri prvnim prihlaseni, a jen
+# kdyz ho uzivatel jeste nema (jako drive).
+set -u
+mode=${1-}
+[[ $mode == x11 || $mode == wayland ]] || { echo "pouziti: ${0##*/} x11|wayland" >&2; exit 2; }
+
+conf=${XDG_CONFIG_HOME:-$HOME/.config}
+cfg=$conf/luxos
+f=$conf/chromium-flags.conf
+mark='# LuxOS: na Waylandu vypnuto, Chromium tam Vulkan nepodporuje: '
+managed=(--enable-features=Vulkan --enable-unsafe-webgpu)
+
+mkdir -p "$cfg"
+if [[ ! -e $cfg/chromium-webgpu ]]; then
+    [[ -e $f || -L $f ]] || printf '%s\n' '# LuxOS: WebGPU (Vulkan) - smazanim radku ho vypnete' "${managed[@]}" >"$f"
+    : >"$cfg/chromium-webgpu"
+fi
+
+# Odkaz nebo necitelny soubor nechat byt (zapis pres docasny soubor by odkaz nahradil)
+[[ -f $f && ! -L $f && -r $f && -w $f ]] || exit 0
+
+is_managed() {
+    local m
+    for m in "${managed[@]}"; do [[ $1 == "$m" ]] && return 0; done
+    return 1
+}
+
+out=() changed=0
+while IFS= read -r line || [[ -n $line ]]; do
+    # radek bez mezer na okrajich (launcher Chromia je stejne ignoruje)
+    t=${line#"${line%%[![:space:]]*}"}; t=${t%"${t##*[![:space:]]}"}
+    if [[ $mode == wayland ]] && is_managed "$t"; then
+        out+=("$mark$t"); changed=1
+    elif [[ $mode == x11 && $line == "$mark"* ]] && is_managed "${line#"$mark"}"; then
+        out+=("${line#"$mark"}"); changed=1
+    else
+        out+=("$line")
+    fi
+done <"$f"
+((changed)) || exit 0
+
+tmp=$(mktemp "$f.XXXXXX") || exit 1
+if printf '%s\n' "${out[@]}" >"$tmp" && chmod --reference="$f" "$tmp" 2>/dev/null; then
+    mv -f "$tmp" "$f"
+else
+    rm -f "$tmp"; exit 1
+fi

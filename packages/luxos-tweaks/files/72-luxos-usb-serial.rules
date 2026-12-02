@@ -1,0 +1,3 @@
+# USB seriove prevodniky a vyvojove desky: logind povoli port aktivnimu uzivateli u daneho seat.
+# Znacka musi byt nastavena pred 73-seat-late.rules, kde systemd vola builtin uaccess.
+SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", SUBSYSTEMS=="usb", TAG+="uaccess"

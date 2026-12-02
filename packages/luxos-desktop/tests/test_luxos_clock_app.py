@@ -314,6 +314,105 @@ class ClockApp(unittest.TestCase):
         subprocess.run(["xdotool", "mousemove", str(x + w // 2 + 44), str(y + h - 62), "click", "1"])
         self.assertTrue(self.wait_for(lambda: self.sound_loops() == 0), "Vypnout zastavi zvuk")
 
+    def ring_window(self):
+        win = self.windows("--name", "^Clock$")
+        self.assertTrue(win, "okno zvoneni")
+        out = subprocess.run(["xdotool", "getwindowgeometry", "--shell", win[-1]], capture_output=True, text=True).stdout
+        g = dict(line.split("=", 1) for line in out.split() if "=" in line)
+        return tuple(int(g[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+
+    def test_snooze_rings_again_also_after_restart(self):
+        # Odlozit: zvuk utichne, oznameni rekne do kdy, budik je v seznamu a zazvoni znovu
+        # (v aplikaci za 10 minut, tady za 6 s) - i kdyz se aplikace mezitim restartuje
+        nxt = datetime.datetime.now() + datetime.timedelta(minutes=1)
+        self.write([{"h": nxt.hour, "m": nxt.minute, "label": "Snooze me", "days": [], "on": True}])
+        self.env["LUXOS_CLOCK_SNOOZE_SECONDS"] = "6"
+        p = self.start("--background")
+        self.assertTrue(self.wait_for(lambda: self.sound_loops() == 1, timeout=75), "zvoni")
+        time.sleep(0.5)
+        x, y, w, h = self.ring_window()
+        # Odlozit je leve tlacitko dole
+        subprocess.run(["xdotool", "mousemove", str(x + w // 2 - 44), str(y + h - 62), "click", "1"])
+        self.assertTrue(self.wait_for(lambda: self.sound_loops() == 0), "Odlozit zastavi zvuk")
+        self.assertTrue(self.wait_for(lambda: "Snoozed until" in self.read(self.log)), "oznameni o odlozeni")
+        later = self.stored()["snoozed"]
+        self.assertEqual(len(later), 1, "odlozeny budik je ulozeny")
+        self.assertEqual(later[0]["label"], "Snooze me")
+        self.assertFalse(self.stored()["alarms"][0]["on"], "jednorazovy budik je vypnuty, odlozeni zvlast")
+        # restart aplikace (odhlaseni, aktualizace): odlozeny budik nezmizi
+        os.killpg(p.pid, signal.SIGTERM)
+        p.wait(timeout=10)
+        p = self.start("--background")
+        self.assertTrue(self.wait_for(lambda: self.sound_loops() == 1, timeout=15), "odlozeny budik zazvoni znovu")
+        # oznameni: zvoneni a znovu po odlozeni (s popiskem budiku)
+        self.assertTrue(self.wait_for(lambda: self.read(self.log).count("Snooze me") == 2), self.read(self.log))
+        self.assertTrue(self.wait_for(lambda: self.stored()["snoozed"] == []), "po zazvoneni uz neni odlozeny")
+
+    def test_old_snooze_is_dropped(self):
+        # odlozeni zmeskane o vic nez 10 minut (pocitac byl vypnuty) uz nezazvoni; proces bez budiku skonci
+        self.write([])
+        with open(os.path.join(self.data, "luxos", "clock", "clock.json"), "w") as f:
+            json.dump({"alarms": [], "cities": [], "snoozed": [{"at": int(time.time()) - 3600, "sound": "classic", "label": "Old"}]}, f)
+        self.assertEqual(self.start("--background").wait(timeout=20), 0)
+        self.assertEqual(self.sound_loops(), 0)
+
+    def test_edit_alarm(self):
+        # klik na budik otevre formular s jeho hodnotami; Ulozit ho upravi na miste (a zapne)
+        self.write([{"h": 7, "m": 5, "label": "Work", "days": [0, 1, 2, 3, 4], "on": False, "sound": "chimes"},
+                    {"h": 9, "m": 0, "label": "Second", "days": [], "on": True}])
+        self.start()
+        self.assertTrue(self.wait_for(lambda: self.windows("--class", "luxos-clock-app")), "okno")
+        x, y, w, h = self.geometry(self.windows("--class", "luxos-clock-app")[0])
+        self.click(x + 80, y + 160)                           # prvni budik (07:05)
+        self.click(x + 403, y + 272)                          # Ulozit beze zmen
+        self.assertTrue(self.wait_for(lambda: self.stored()["alarms"][0]["on"]), "upraveny budik je zapnuty")
+        self.assertEqual(self.stored()["alarms"],
+                         [{"h": 7, "m": 5, "label": "Work", "days": [0, 1, 2, 3, 4], "on": True, "sound": "chimes"},
+                          {"h": 9, "m": 0, "label": "Second", "days": [], "on": True, "sound": "classic"}],
+                         "formular mel hodnoty budiku, zadny novy budik")
+
+    def test_timer_own_sound(self):
+        # minutka: vlastni znelka (ulozi se hned) a zazvoni s ni
+        self.write([])
+        self.start()
+        self.assertTrue(self.wait_for(lambda: self.windows("--class", "luxos-clock-app")), "okno")
+        x, y, w, h = self.geometry(self.windows("--class", "luxos-clock-app")[0])
+        self.click(x + 355, y + 32)                           # karta Minutka
+        self.click(x + 237, y + 287)                          # seznam znelek: Classic -> Sunrise -> Chimes
+        for key in ("Down", "Down", "Return"):
+            subprocess.run(["xdotool", "key", key])
+            time.sleep(0.3)
+        self.assertTrue(self.wait_for(lambda: self.stored().get("timer_sound") == "chimes"), "znelka minutky ulozena")
+        self.click(x + 190, y + 197)                          # minuty: 5 -> 0
+        subprocess.run(["xdotool", "key", "ctrl+a", "0", "Tab"])
+        self.click(x + 325, y + 197)                          # sekundy: 2
+        subprocess.run(["xdotool", "key", "ctrl+a", "2", "Tab"])
+        time.sleep(0.3)
+        self.click(x + 300, y + 359)                          # Start
+        chimes = "paplay " + os.path.join(SOUNDS, "chimes.oga")
+        self.assertTrue(self.wait_for(lambda: self.sound_loops() == 1, timeout=10), "minutka zvoni")
+        self.assertTrue(self.wait_for(lambda: chimes in self.read(self.log)), self.read(self.log))
+
+    @unittest.skipUnless(shutil.which("xfwm4"), "needs xfwm4 (maximize needs a window manager)")
+    def test_fast_clicks_on_button_do_not_maximize(self):
+        # dvojklik na prazdne misto skla okno maximalizuje, rychle klikani na tlacitko (+) ne
+        wm = subprocess.Popen(["xfwm4", "--compositor=off"], env=dict(self.env, XDG_CONFIG_HOME=os.path.join(self.t, "cfg")),
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.procs.append(wm)
+        time.sleep(2)
+        self.write([])
+        self.start()
+        self.assertTrue(self.wait_for(lambda: self.windows("--class", "luxos-clock-app")), "okno")
+        win = self.windows("--class", "luxos-clock-app")[0]
+        x, y, w, h = self.geometry(win)
+        maximized = lambda: "MAXIMIZED" in subprocess.run(["xprop", "-id", win, "_NET_WM_STATE"], capture_output=True, text=True).stdout
+        subprocess.run(["xdotool", "mousemove", str(x + w - 38), str(y + 90), "click", "--repeat", "2", "--delay", "120", "1"])
+        time.sleep(1.5)
+        self.assertFalse(maximized(), "dvojklik na + okno nemaximalizuje")
+        self.assertEqual(self.geometry(win)[2:], [w, h])
+        subprocess.run(["xdotool", "mousemove", str(x + w // 2), str(y + h - 100), "click", "--repeat", "2", "--delay", "120", "1"])
+        self.assertTrue(self.wait_for(maximized), "dvojklik na prazdne misto maximalizuje")
+
     def test_ringing_stops_when_app_crashes(self):
         # Zvoneni nesmi hrat navzdy po padu aplikace (SIGKILL: zadny uklid v aplikaci)
         nxt = datetime.datetime.now() + datetime.timedelta(minutes=1)

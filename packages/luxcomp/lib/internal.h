@@ -48,6 +48,8 @@ struct output {
 	struct wl_list link;
 	int64_t id;
 	struct wlr_output *wlr_output;
+	uint32_t cover_seq;
+	bool cover_committed, cover_presented;
 	struct wlr_scene_output *scene_output;
 	struct wlr_box usable;
 	bool lock_shown;		/* rendered a frame with the lock cover */
@@ -390,5 +392,6 @@ void anim_frame_done(int64_t render_ns);
 void cover_init(double time_scale);
 bool cover_step(int64_t now_ns);		/* true = needs another frame */
 void cover_frame_done(int64_t render_ns);
+bool cover_has_frame(void);
 
 #endif

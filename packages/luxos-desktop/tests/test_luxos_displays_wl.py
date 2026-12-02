@@ -357,6 +357,18 @@ class DisplaysWayland(unittest.TestCase):
                 self.assertEqual(outs["HEADLESS-1"]["usable"], [0, 0, 0, 0])
                 self.assertEqual(outs["HEADLESS-2"]["x"], 0)
 
+    def test_rate_cap_on_wayland(self):
+        """Sporic baterie: rate-cap/-restore jdou na Waylandu pres spravu vystupu (driv xrandr proti Xwaylandu,
+        nic se nestalo). Headless vystup 60 Hz bez seznamu rezimu: nic nemeni, nic nevypise, neselze."""
+        s = self.session("dsp-rate", internal="HEADLESS-1")
+        before, _ = s.outputs()
+        r = s.helper("rate-cap")
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, ""), r.stderr)
+        r = s.helper("rate-restore", "HEADLESS-1", "800x600", "144000")       # jina velikost: nechat
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(s.outputs()[0], before)
+        self.assertEqual(s.helper("rate-restore", "HEADLESS-1").returncode, 2)
+
     def test_menu_osd_by_keyboard(self):
         s = self.session("dsp-menu", internal="HEADLESS-1")
         # hlavni monitor HEADLESS-1 vpravo, kurzor vlevo na HEADLESS-2: karta je na hlavnim

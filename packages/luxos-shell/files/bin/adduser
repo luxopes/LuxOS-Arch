@@ -126,8 +126,20 @@ primary_of() {
 
 # ---- adduser ----------------------------------------------------------------
 
+print_useradd_output() {
+    local output=$1
+    [[ -n $output ]] || return 0
+    if [[ -f /etc/sssd/sssd.conf || -f /var/lib/sss/db/config.ldb ]] || compgen -G '/etc/sssd/conf.d/*.conf' >/dev/null; then
+        printf '%s\n' "$output" >&2
+    else
+        # shadow vola sss_cache i bez nakonfigurovane domeny. Po uspechu vynechat jen jeho zpravu o chybejici DB.
+        sed -e '/^\[sss_cache\] \[sss_tool_confdb_init\].*Can.t access .\/var\/lib\/sss\/db\/config\.ldb., probably SSSD isn.t configured$/d' \
+            -e '/^Can.t find configuration db, was SSSD configured and run?$/d' <<<"$output" >&2
+    fi
+}
+
 create_user() {
-    local name=$1 args=() groups=() g pw_ok=0 made_home=0
+    local name=$1 args=() groups=() g pw_ok=0 made_home=0 output
 
     check_name user "$name"
     pw_get "$name" >/dev/null && die "$(T "The user %s already exists." "$name")"
@@ -168,7 +180,11 @@ create_user() {
     [[ -n $shell ]] && args+=(-s "$shell")
     [[ -n $uid ]] && args+=(-u "$uid")
 
-    useradd "${args[@]}" -- "$name" || die "$(T "Could not create the user %s." "$name")"
+    if ! output=$(useradd "${args[@]}" -- "$name" 2>&1); then
+        [[ -z $output ]] || printf '%s\n' "$output" >&2
+        die "$(T "Could not create the user %s." "$name")"
+    fi
+    print_useradd_output "$output"
     home=$(pw_field "$name" 6)
 
     if ((system || disabled_password || disabled_login)); then

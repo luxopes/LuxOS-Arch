@@ -316,6 +316,25 @@ class PowersaverScript(unittest.TestCase):
         self.ps("off")
         self.assertEqual(self.rate(), ["2560x1600", "165.00"])
 
+    def test_60hz_toggled_while_saver_on(self):
+        """Volba 60 Hz zapnuta az za behu Sporice (Nastaveni vola "rates"): hned 60 Hz, vypnuti volby vrati
+        puvodni frekvenci a vypnuti Sporice ji uz nemeni (2026-11-30: prepinac "nic neudelal")."""
+        self.ps("on")
+        self.assertEqual(self.rate(), ["2560x1600", "165.00"])
+        write(f"{self.cfg}/luxos/powersaver-60hz", "")
+        self.ps("rates")
+        self.assertEqual(self.rate(), ["2560x1600", "60.00"])
+        os.unlink(f"{self.cfg}/luxos/powersaver-60hz")
+        self.ps("rates")
+        self.assertEqual(self.rate(), ["2560x1600", "165.00"])
+        self.assertNotIn("rate-", read(f"{self.cfg}/luxos/powersaver.saved"))
+        self.ps("off")
+        self.assertEqual(self.rate(), ["2560x1600", "165.00"])
+        # bez zapnuteho Sporice "rates" nic nedela
+        write(f"{self.cfg}/luxos/powersaver-60hz", "")
+        self.ps("rates")
+        self.assertEqual(self.rate(), ["2560x1600", "165.00"])
+
     def test_user_brightness_change_kept(self):
         self.ps("on")
         write(f"{self.bl}/bl/brightness", "300")       # uzivatel si jas zmenil sam

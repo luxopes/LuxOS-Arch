@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=cz.luxos.SessionSwitch
+Exec=/usr/lib/luxos/luxos-session-switch
+User=root
+SystemdService=luxos-session-switch.service

@@ -162,6 +162,31 @@ class LuxwmHeadless(unittest.TestCase):
         self.assertNotIn("error in", self.s.log())
         self.assertNotIn("LSL callback error", self.s.log())
 
+    def test_auto_tile_new_windows_is_opt_in(self):
+        s = self.s
+        s.bar()
+        s.client("Original")
+        original = frame(s.state()["views"]["Original"])
+        self.assertEqual(original[2], 400)
+        config = os.path.join(s.dir, "config", "luxwm")
+        os.makedirs(config, exist_ok=True)
+        with open(os.path.join(config, "luxwm.conf"), "w") as f:
+            f.write("auto_tile_windows = yes\n")
+        os.kill(s.pid, signal.SIGHUP)
+        time.sleep(0.3)
+        for title in ("Left", "Right", "Overflow"):
+            s.client(title)
+        views = s.state()["views"]
+        self.assertEqual(frame(views["Left"]), (0, BAR, W // 2, H - BAR))
+        self.assertEqual(frame(views["Right"]), (W // 2, BAR, W // 2, H - BAR))
+        self.assertEqual(views["Overflow"]["w"], 400)
+        self.assertEqual(frame(views["Original"]), original)
+        s.input("key ctrl+super+Right")
+        s.client("Next workspace")
+        self.assertEqual(frame(s.state()["views"]["Next_workspace"]), (0, BAR, W // 2, H - BAR))
+        s.input("key super+Left")
+        self.assertEqual(s.state()["views"]["Next_workspace"]["w"], 400)
+
     def test_placement_below_bar_and_cascade(self):
         s = self.s
         s.bar()
@@ -298,6 +323,37 @@ class LuxwmHeadless(unittest.TestCase):
         self.assertEqual(s.focused(), ["T2"])
         s.input("key alt+Tab")
         self.assertEqual(s.focused(), ["T1"])
+
+    def test_alt_tab_apps_mode(self):
+        """alt_tab = apps (Nastaveni > Okna a plochy): Alt+Tab po aplikacich jako v macOS, Alt+` po oknech aplikace"""
+        s = self.s
+        config = os.path.join(s.dir, "config", "luxwm")
+        os.makedirs(config, exist_ok=True)
+        with open(os.path.join(config, "luxwm.conf"), "w") as f:
+            f.write("alt_tab = apps\n")
+        os.kill(s.pid, signal.SIGHUP)
+        time.sleep(0.3)
+        s.client("T1", app="term")
+        s.client("Web", app="web")
+        s.client("T2", app="term")
+        self.assertEqual(s.state()["mru"], ["T2", "Web", "T1"])
+        # jedna polozka za aplikaci: z Terminalu na Web, dalsi Tab preskoci druhe okno Terminalu
+        s.input("key alt+Tab")
+        self.assertEqual(s.focused(), ["Web"])
+        s.input("keydown alt", "key Tab", "key Tab", "keyup alt")
+        self.assertEqual(s.focused(), ["Web"], "two apps: second Tab wraps to the first app, not to T1")
+        s.input("key alt+Tab")
+        self.assertEqual(s.focused(), ["T2"], "app = its most recently used window")
+        # okna aplikace dal Alt+`
+        s.input("key alt+grave")
+        self.assertEqual(s.focused(), ["T1"])
+        # zpet na vychozi rezim: Alt+Tab zase po oknech
+        with open(os.path.join(config, "luxwm.conf"), "w") as f:
+            f.write("alt_tab = windows\n")
+        os.kill(s.pid, signal.SIGHUP)
+        time.sleep(0.3)
+        s.input("keydown alt", "key Tab", "key Tab", "keyup alt")
+        self.assertEqual(s.focused(), ["Web"], "windows mode: T1 -> T2 -> Web")
 
     def test_workspaces(self):
         s = self.s

@@ -5050,6 +5050,8 @@ Put all widgets back under each other in the corner	Alle Widgets wieder unterein
 Show widgets	Widgets anzeigen
 Snooze	Schlummern
 Snoozed alarm	Geschlummerter Wecker
+Snoozed until %s	Schlummern bis %s
+Edit Alarm	Wecker bearbeiten
 Stopwatch	Stoppuhr
 System health with CPU, memory and storage usage.	Systemzustand mit Prozessor-, Speicher- und Datenträgerauslastung.
 This month with today highlighted.	Dieser Monat mit hervorgehobenem Heute.
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Spiel hinzufügen…
 Add Game	Spiel hinzufügen
 Programs	Programme
+Automatically tile new windows	Neue Fenster automatisch anordnen
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Neue Fenster belegen eine freie Bildschirmhälfte. Sind beide Hälften belegt, öffnen sie sich normal.
+Alt+Tab shows	Alt+Tab zeigt
+Windows with previews	Fenster mit Vorschau
+Apps only	Nur Apps
+With apps only, Alt+` switches between the windows of the current app.	Im Modus „Nur Apps“ wechselt Alt+` zwischen den Fenstern der aktuellen App.

@@ -440,6 +440,39 @@ class Notify(unittest.TestCase):
         self.assertEqual(self.wait_closed(b, 3)[2], (b, 2))
         self.assertEqual([s for s in self.signals if s[1] == "ActionInvoked" and s[2][0] == b], [])
 
+    def test_lower_card_slides_up_after_close(self):
+        """Zavrena bublina odjede doprava a mezera po ni se plynule zavre: spodni karta jede nahoru
+        (driv po odjezdu skocila o celou vysku najednou)."""
+        older = self.notify("Spodní", timeout=0)
+        newer = self.notify("Horní", timeout=0)
+        self.pump(0.3)
+        pixel = self.shot()
+        x = CARD_LEFT + 20          # levy okraj: odjizdejici karta ho opusti hned na zacatku
+        start = self.card_bottom(pixel, x=x) + 1
+        while start < H and pixel(x, start) == (0, 0, 0):
+            start += 1
+        self.assertGreater(start, CARD_TOP + 40, "spodni karta je pod horni")
+        frames = self.home / "frames"
+        cap = subprocess.Popen([str(WLT), "capture", self.session, str(frames), "30", "1.2"], env=self.outer,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.15)
+        self.click(PROBE_X, CARD_TOP + 30, "right")
+        self.wait_closed(newer, 3)
+        cap.wait(timeout=60)
+        tops = []
+        for f in sorted(frames.iterdir()):
+            data = f.read_bytes()
+            magic, size, depth, pixels = data.split(b"\n", 3)
+            width = int(size.split()[0])
+            y = CARD_TOP
+            while y < H and pixels[(y * width + x) * 3:(y * width + x) * 3 + 3] == b"\x00\x00\x00":
+                y += 1
+            tops.append(y)
+        self.assertEqual(tops[-1], CARD_TOP, ("spodni karta skonci nahore", tops))
+        between = [t for t in tops if CARD_TOP + 4 < t < start - 4]
+        self.assertGreaterEqual(len(between), 2, ("karta jede plynule, ne skokem", start, tops))
+        self.assertFalse(self.closed(older), "spodni oznameni zustava")
+
     # ---- Nerusit ----
 
     def test_do_not_disturb(self):

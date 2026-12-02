@@ -575,6 +575,67 @@ pointer_name(const char *name)
 	return name;
 }
 
+static uint32_t
+frame_resize_edges(struct view *v, struct wlr_surface *surface, double x, double y)
+{
+	/* Okna s vlastni dekoraci hlasi zmenu velikosti sama pres xdg-shell. */
+	if (!v || !v->decorated || !v->mapped || comp.locked || held.buffer
+			|| wlr_seat_pointer_has_grab(comp.seat) || luxcomp_pointer_constraint()
+			|| luxcomp_view_get(v->id, LUXCOMP_VIEW_MAXIMIZED)
+			|| luxcomp_view_get(v->id, LUXCOMP_VIEW_FULLSCREEN)) {
+		return 0;
+	}
+	/* Vyskakovaci okno muze prekryvat ram, ale nepatri mu. */
+	if (surface && wlr_surface_get_root_surface(surface) != view_surface(v)) {
+		return 0;
+	}
+	int vx, vy;
+	if (!wlr_scene_node_coords(&v->tree->node, &vx, &vy)) {
+		return 0;
+	}
+	double left = x - vx, right = view_width(v) - left;
+	double top = y - vy + luxcomp_view_get(v->id, LUXCOMP_VIEW_DECO_TOP);
+	double bottom = view_height(v) - (y - vy);
+	if (left < 0 || top < 0 || right <= 0 || bottom <= 0) {
+		return 0;
+	}
+	const int edge = 5, corner = 12;
+	uint32_t edges = 0;
+	int max_w = luxcomp_view_get(v->id, LUXCOMP_VIEW_MAX_W);
+	int max_h = luxcomp_view_get(v->id, LUXCOMP_VIEW_MAX_H);
+	if (!max_w || max_w > luxcomp_view_get(v->id, LUXCOMP_VIEW_MIN_W)) {
+		if (left < edge || (left < corner && (top < edge || bottom <= edge))) {
+			edges |= LUXCOMP_EDGE_LEFT;
+		} else if (right <= edge || (right <= corner && (top < edge || bottom <= edge))) {
+			edges |= LUXCOMP_EDGE_RIGHT;
+		}
+	}
+	if (!max_h || max_h > luxcomp_view_get(v->id, LUXCOMP_VIEW_MIN_H)) {
+		if (top < edge || (top < corner && (left < edge || right <= edge))) {
+			edges |= LUXCOMP_EDGE_TOP;
+		} else if (bottom <= edge || (bottom <= corner && (left < edge || right <= edge))) {
+			edges |= LUXCOMP_EDGE_BOTTOM;
+		}
+	}
+	return edges;
+}
+
+static void
+set_resize_cursor(uint32_t edges)
+{
+	const char *name;
+	if (edges & LUXCOMP_EDGE_TOP) {
+		name = edges & LUXCOMP_EDGE_LEFT ? "nw-resize" :
+			edges & LUXCOMP_EDGE_RIGHT ? "ne-resize" : "n-resize";
+	} else if (edges & LUXCOMP_EDGE_BOTTOM) {
+		name = edges & LUXCOMP_EDGE_LEFT ? "sw-resize" :
+			edges & LUXCOMP_EDGE_RIGHT ? "se-resize" : "s-resize";
+	} else {
+		name = edges & LUXCOMP_EDGE_LEFT ? "w-resize" : "e-resize";
+	}
+	set_theme_cursor(comp.cursor_mgr, name);
+}
+
 void
 cursor_busy_update(void)
 {
@@ -669,23 +730,29 @@ process_grab(void)
 	int left = b.x, right = b.x + b.width, top = b.y, bottom = b.y + b.height;
 	int min_w = luxcomp_view_get(v->id, LUXCOMP_VIEW_MIN_W);
 	int min_h = luxcomp_view_get(v->id, LUXCOMP_VIEW_MIN_H);
+	int max_w = luxcomp_view_get(v->id, LUXCOMP_VIEW_MAX_W);
+	int max_h = luxcomp_view_get(v->id, LUXCOMP_VIEW_MAX_H);
 	min_w = min_w > 0 ? min_w : 1;
 	min_h = min_h > 0 ? min_h : 1;
-	double dx = cx - comp.grab_x, dy = cy - comp.grab_y;
+	int dx = lround(cx - comp.grab_x), dy = lround(cy - comp.grab_y);
 	if (comp.grab_edges & LUXCOMP_EDGE_TOP) {
 		top = b.y + dy;
+		if (max_h > 0 && bottom - top > max_h) top = bottom - max_h;
 		if (bottom - top < min_h) top = bottom - min_h;
 		int x = left;
 		keep_reachable(v, &x, &top);
 	} else if (comp.grab_edges & LUXCOMP_EDGE_BOTTOM) {
 		bottom = b.y + b.height + dy;
+		if (max_h > 0 && bottom - top > max_h) bottom = top + max_h;
 		if (bottom - top < min_h) bottom = top + min_h;
 	}
 	if (comp.grab_edges & LUXCOMP_EDGE_LEFT) {
 		left = b.x + dx;
+		if (max_w > 0 && right - left > max_w) left = right - max_w;
 		if (right - left < min_w) left = right - min_w;
 	} else if (comp.grab_edges & LUXCOMP_EDGE_RIGHT) {
 		right = b.x + b.width + dx;
+		if (max_w > 0 && right - left > max_w) right = left + max_w;
 		if (right - left < min_w) right = left + min_w;
 	}
 	luxcomp_view_move(v->id, left, top);
@@ -717,12 +784,18 @@ process_motion(uint32_t time)
 	struct wlr_surface *surface;
 	double sx, sy;
 	int part = hit_test(comp.cursor->x, comp.cursor->y, &v, &l, &surface, &sx, &sy);
+	uint32_t edges = 0;
 	if (gaming_pointer_focus(&surface, &sx, &sy)) {
 		v = comp.focused;
 		part = LUXCOMP_PART_CLIENT;
+	} else {
+		edges = frame_resize_edges(v, surface, comp.cursor->x, comp.cursor->y);
 	}
-	deco_hover(v ? v->deco : NULL, part);
-	if (surface) {
+	deco_hover(v ? v->deco : NULL, edges ? LUXCOMP_PART_NONE : part);
+	if (edges) {
+		wlr_seat_pointer_clear_focus(comp.seat);
+		set_resize_cursor(edges);
+	} else if (surface) {
 		wlr_seat_pointer_notify_enter(comp.seat, surface, sx, sy);
 		wlr_seat_pointer_notify_motion(comp.seat, time, sx, sy);
 	} else {
@@ -780,10 +853,13 @@ cursor_button(struct wl_listener *listener, void *data)
 	struct wlr_surface *surface;
 	double sx, sy;
 	int part = hit_test(comp.cursor->x, comp.cursor->y, &v, &l, &surface, &sx, &sy);
+	uint32_t edges = 0;
 	if (gaming_pointer_focus(&surface, &sx, &sy)) {
 		v = comp.focused;
 		l = NULL;
 		part = LUXCOMP_PART_CLIENT;
+	} else {
+		edges = frame_resize_edges(v, surface, comp.cursor->x, comp.cursor->y);
 	}
 
 	/* Zastaraly fokus ukazatele: povrch pod kurzorem zmizel pri drzeni tlacitka (Hledani zavrene klikem se skryje
@@ -816,6 +892,13 @@ cursor_button(struct wl_listener *listener, void *data)
 			&& !luxcomp_view_get(v->id, LUXCOMP_VIEW_FULLSCREEN)) {
 		begin_grab(v, GRAB_MOVE, 0);
 		emit(LUXCOMP_EV_BUTTON, v->id, e->button, 1, LUXCOMP_PART_CLIENT);
+		return;
+	}
+	if (edges && pressed && e->button == BTN_LEFT && comp.grab == GRAB_NONE
+			&& comp.seat->pointer_state.button_count == 0) {
+		begin_grab(v, GRAB_RESIZE, edges);
+		set_resize_cursor(edges);
+		emit(LUXCOMP_EV_BUTTON, v->id, e->button, 1, LUXCOMP_PART_NONE);
 		return;
 	}
 	if (pressed && l && l->surface->current.keyboard_interactive

@@ -56,6 +56,8 @@ class FakeGreetd:
         self.server.listen(4)
         self.user = None
         self.steps = []
+        self.auth_gate = None
+        self.reject_start = False
         threading.Thread(target=self.serve, daemon=True).start()
 
     def serve(self):
@@ -102,6 +104,8 @@ class FakeGreetd:
                         time.sleep(0.3)
                     self.send(conn, self.question())
                     continue
+                if self.auth_gate:
+                    self.auth_gate.wait(5)
                 time.sleep(0.2)   # pam_unix zdrzi i spravne heslo
                 if PASSWORDS.get(self.user) == req["response"]:
                     self.send(conn, {"type": "success"})
@@ -110,7 +114,11 @@ class FakeGreetd:
             elif t == "start_session":
                 with self.lock:
                     self.sessions.append(req)
-                self.send(conn, {"type": "success"})
+                if self.reject_start:
+                    self.reject_start = False
+                    self.send(conn, {"type": "error", "error_type": "error", "description": "Start rejected"})
+                else:
+                    self.send(conn, {"type": "success"})
             elif t == "cancel_session":
                 self.user = None
                 self.send(conn, {"type": "success"})
@@ -497,6 +505,54 @@ class GreeterTest(unittest.TestCase):
         g.input("type luxos", "key Return")
         g.wait_for("leaving")
         self.assertEqual(g.greetd.requests[0]["username"], "luxos")
+
+    def test_account_row_animates_when_selection_changes(self):
+        self.g = g = Greeter("account-animation")
+        g.input("key Shift_L")
+        g.wait_for("hit user0 ")
+        time.sleep(0.45)
+        before = g.trace()
+        first_x = int(re.findall(r"^hit user0 (\d+) ", before, re.M)[-1])
+        g.input("key Right")
+        g.wait_for("user eva", after=len(before))
+        time.sleep(0.25)
+        positions = [int(x) for x in re.findall(r"^hit user0 (\d+) ", g.trace()[len(before):], re.M)]
+        self.assertGreaterEqual(len(set(positions)), 3)
+        self.assertLess(positions[-1], first_x)
+        self.assertEqual(positions, sorted(positions, reverse=True))
+
+    def test_switch_while_password_reply_is_pending(self):
+        self.g = g = Greeter("switch-during-auth", env={"LUXOS_GREETER_FPRINT": "1"},
+                            state="last-user=eva\n")
+        g.greetd.auth_gate = threading.Event()
+        try:
+            g.input("type heslo", "key Return")
+            g.wait_for("send post_auth_message_response")
+            g.input("key Left")
+            g.wait_for("user luxos session")
+            g.input("type luxos", "key Return")
+            # Do teto chvile jeste neprislo potvrzeni predchoziho (spravneho) hesla.
+            self.assertEqual([r["username"] for r in g.greetd.requests if r["type"] == "create_session"], ["eva"])
+            self.assertNotIn("send cancel_session", g.trace())
+        finally:
+            g.greetd.auth_gate.set()
+        g.wait_for("leaving")
+        self.assertEqual(g.greetd.kinds(), ["create_session", "post_auth_message_response", "cancel_session",
+                                          "create_session", "post_auth_message_response", "start_session"])
+        self.assertEqual(g.greetd.user, "luxos")
+        self.assertNotIn("Could not start the session", g.trace())
+
+    def test_rejected_start_does_not_mark_wayland_as_failed(self):
+        self.g = g = Greeter("rejected-start", state="last-user=eva\n")
+        g.greetd.reject_start = True
+        g.input("type heslo", "key Return")
+        g.wait_for("hint error Could not start the session.")
+        with open(os.path.join(g.base, "state", "state")) as f:
+            self.assertNotIn("wayland-start", f.read())
+        g.input("type heslo", "key Return")
+        g.wait_for("leaving")
+        self.assertEqual(len(g.greetd.sessions), 2)
+        self.assertEqual(g.greetd.sessions[-1]["cmd"], ["luxos-wayland-session"])
 
     def test_legacy_nvidia_defaults_to_x11(self):
         base = os.path.join(ROOT, "out", "greeter-test", "nvidia-sys")

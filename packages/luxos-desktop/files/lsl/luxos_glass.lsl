@@ -540,6 +540,10 @@ function on_press(event, win):
     end
     if gtk.event_is_double_click(event):
         state["press"] = []
+        # rychle klikani na tlacitko (napr. + v Hodinach) neni dvojklik na okno
+        if lgtk.event_on_control(event):
+            return False
+        end
         if resizable(win):
             call toggle_maximize(win)
         end

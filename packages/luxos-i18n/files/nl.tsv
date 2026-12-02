@@ -5167,6 +5167,8 @@ Once	Eenmalig
 Pause	Pauzeren
 Snooze	Snooze
 Snoozed alarm	Uitgestelde wekker
+Snoozed until %s	Uitgesteld tot %s
+Edit Alarm	Wekker bewerken
 Stopwatch	Stopwatch
 Time is up	De tijd is om
 Tomorrow	Morgen
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Game toevoegen…
 Add Game	Game toevoegen
 Programs	Programma’s
+Automatically tile new windows	Nieuwe vensters automatisch schikken
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Nieuwe vensters nemen een vrije helft van het scherm in. Als beide helften bezet zijn, openen ze normaal.
+Alt+Tab shows	Alt+Tab toont
+Windows with previews	Vensters met voorbeelden
+Apps only	Alleen apps
+With apps only, Alt+` switches between the windows of the current app.	Met alleen apps wisselt Alt+` tussen de vensters van de huidige app.

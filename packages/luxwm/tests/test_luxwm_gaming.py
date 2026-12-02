@@ -676,6 +676,15 @@ class Gaming(unittest.TestCase):
         print("\n  scanout: windowed 0, fullscreen 1 (wlroots: Direct scan-out enabled), overlay 0, back 1",
               file=sys.stderr)
 
+    def test_screen_on_resumes_idle_notifier_without_input(self):
+        s = self.session()
+        watch = Probe(self, s, self.probe, "--idle", "700")
+        watch.wait("idled")
+        msg = os.path.join(BUILD, "luxwm-msg")
+        subprocess.run([WLT, "run", s.dir, msg, "screen-off"], check=True, capture_output=True, timeout=10)
+        subprocess.run([WLT, "run", s.dir, msg, "screen-on"], check=True, capture_output=True, timeout=10)
+        watch.wait("resumed")
+
     def test_idle_inhibit_fullscreen_game(self):
         s = self.session()
         watch = Probe(self, s, self.probe, "--idle", "700")

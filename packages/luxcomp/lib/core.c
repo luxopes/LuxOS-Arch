@@ -255,6 +255,9 @@ output_present(struct wl_listener *listener, void *data)
 {
 	struct output *o = wl_container_of(listener, o, present);
 	const struct wlr_output_event_present *event = data;
+	if (o->cover_committed && event->commit_seq == o->cover_seq && event->presented) {
+		o->cover_presented = true;
+	}
 	if (o->hold_wait && event->presented) {
 		hold_presented(o);
 	}
@@ -308,7 +311,12 @@ output_frame(struct wl_listener *listener, void *data)
 	clock_gettime(CLOCK_MONOTONIC, &t0);
 	night_frame(o);
 	bool blurred = blur_output_frame(o);
+	uint32_t seq = o->wlr_output->commit_seq;
 	bool done = o->held ? held_output_commit(o) : gaming_output_commit(o);
+	if (done && cover_has_frame() && o->wlr_output->commit_seq != seq) {
+		o->cover_seq = o->wlr_output->commit_seq;
+		o->cover_committed = true;
+	}
 	clock_gettime(CLOCK_MONOTONIC, &t1);
 	int64_t render_ns = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
 	blur_frame_time(o, render_ns, blurred);
@@ -895,6 +903,45 @@ int64_t
 luxcomp_switch_vt(int64_t vt)
 {
 	return comp.session && vt > 0 && wlr_session_change_vt(comp.session, vt);
+}
+
+/* CLOSEFB leaves a currently scanned-out framebuffer attached. RMFB (including implicit RMFB on
+ * close) disables the plane. Only retain a frame after we've presented the opaque login cover. */
+int64_t
+luxcomp_preserve_cover(void)
+{
+	if (!comp.session || !comp.session->active || !cover_has_frame()) {
+		return 0;
+	}
+	struct output *o;
+	wl_list_for_each(o, &comp.outputs, link) {
+		if (o->wlr_output->enabled && wlr_output_is_drm(o->wlr_output) && !o->cover_presented) {
+			return 0;
+		}
+	}
+	int retained = 0;
+	struct wlr_device *dev;
+	wl_list_for_each(dev, &comp.session->devices, link) {
+		if (drmGetNodeTypeFromFd(dev->fd) != DRM_NODE_PRIMARY) {
+			continue;
+		}
+		drmModeRes *res = drmModeGetResources(dev->fd);
+		if (!res) {
+			continue;
+		}
+		for (int i = 0; i < res->count_crtcs; i++) {
+			drmModeCrtc *crtc = drmModeGetCrtc(dev->fd, res->crtcs[i]);
+			if (crtc && crtc->buffer_id) {
+				struct drm_mode_closefb req = { .fb_id = crtc->buffer_id };
+				if (drmIoctl(dev->fd, DRM_IOCTL_MODE_CLOSEFB, &req) == 0) {
+					retained++;
+				}
+			}
+			drmModeFreeCrtc(crtc);
+		}
+		drmModeFreeResources(res);
+	}
+	return retained;
 }
 
 int64_t

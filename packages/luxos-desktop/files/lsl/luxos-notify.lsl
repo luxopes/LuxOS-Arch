@@ -40,6 +40,9 @@ ICON = 36
 MAX_ACTIONS = 3
 # Zavrena bublina odjede doprava za okraj obrazovky (jako xfce4-notifyd na X11, slideout); ostatni stoji
 SLIDE_MS = 260
+# ... a pak se po ni mezera plynule zavre: bubliny pod ni se posunou nahoru (driv skocily)
+COLLAPSE_MS = 220
+REVEAL_SLIDE_UP = 4      # GTK_REVEALER_TRANSITION_TYPE_SLIDE_UP
 MAX_SUMMARY = 200
 MAX_BODY = 2000
 
@@ -709,7 +712,11 @@ function show_waiting():
         slot["nid"] = nid
         note["slot"] = slot["index"]
         call fill(slot, note)
-        call gtk.box_reorder_child(S["column"], slot["card"], 0)
+        call gtk.box_reorder_child(S["column"], slot["rev"], 0)
+        call gtk.revealer_set_transition_duration(slot["rev"], 0)
+        call gtk.revealer_set_reveal_child(slot["rev"], True)
+        call gtk.revealer_set_transition_duration(slot["rev"], COLLAPSE_MS)
+        slot["collapsing"] = False
         call gtk.widget_show(slot["card"])
         S["shown"].insert(0, nid)
         call start_countdown(note)
@@ -757,13 +764,24 @@ function slide_step():
     offsets = {}
     most = 0
     for slot in S["leaving"].copy():
-        p = min(1.0, Float(now - slot["leave_start"]) / (SLIDE_MS * 1000.0))
-        if p >= 1.0:
+        elapsed = Float(now - slot["leave_start"]) / 1000.0
+        if elapsed >= SLIDE_MS + COLLAPSE_MS:
             call S["leaving"].remove(slot)
             call free_slot(slot)
             freed = True
             continue
         end
+        if elapsed >= SLIDE_MS:
+            # bublina je za okrajem: mezera po ni se zavre (revealer, i s "omezit pohyb" v GTK)
+            if not slot.get("collapsing", False):
+                slot["collapsing"] = True
+                call gtk.revealer_set_reveal_child(slot["rev"], False)
+            end
+            offsets[slot["index"]] = WIDTH + GAP
+            most = max(most, WIDTH + GAP)
+            continue
+        end
+        p = elapsed / Float(SLIDE_MS)
         # zrychleni na odjezdu (ease-in), cela sirka bubliny i s mezerou
         d = Int(p * p * Float(WIDTH + GAP))
         offsets[slot["index"]] = d
@@ -786,6 +804,7 @@ end
 
 function free_slot(slot):
     slot["nid"] = 0
+    slot["collapsing"] = False
     call gtk.widget_hide(slot["card"])
     call gtk.widget_hide(slot["close"])
     call gtk.image_clear(slot["icon"])
@@ -814,11 +833,23 @@ function update_window():
     end
     if len(S["shown"]) == 0 or S["hidden"]:
         call gtk.widget_hide(S["window"])
+        # skryta vrstva prijde o svuj povrch; novy povrch vstupni oblast nema (viz update_input)
+        S["input"] = None
         return 0
     end
     # sloupec se po zavreni bubliny zmensi (vrstva ma velikost obsahu)
     call gtk.window_resize(S["window"], 1, 1)
-    call gtk.widget_show(S["window"])
+    if not gtk.widget_get_visible(S["window"]):
+        call gtk.widget_show(S["window"])
+        # Po znovuzobrazeni vstupni oblast poslat vzdy: drive se nezmenene obdelniky neposlaly, novy povrch
+        # vrstvy byl cely vstupni a kompozitor pod prvni bublinou kreslil material pres cele okno (sedy ramecek
+        # 4 px kolem karty, okraj karty GAP // 2)
+        S["input"] = None
+        if not S.get("input_pending", False):
+            S["input_pending"] = True
+            call lglib.idle_add_data(update_input, 0)
+        end
+    end
     return 0
 end
 
@@ -1083,6 +1114,14 @@ function new_slot(index):
     call lglib.connect_data(card, "leave-notify-event", 1, on_leave, slot)
     call lglib.connect_data(card, "button-press-event", 1, on_press, slot)
     slot["card"] = card
+    # revealer kolem karty: po odjezdu zavre mezeru animaci (vlastni GdkWindow, viz update_input)
+    rev = gtk.revealer_new()
+    call gtk.revealer_set_transition_type(rev, REVEAL_SLIDE_UP)
+    call gtk.revealer_set_transition_duration(rev, COLLAPSE_MS)
+    call gtk.revealer_set_reveal_child(rev, True)
+    call gtk.container_add(rev, card)
+    call gtk.widget_show(rev)
+    slot["rev"] = rev
     slot["box"] = box
     slot["close"] = close_button
     call gtk.widget_show_all(card)
@@ -1144,7 +1183,7 @@ function build_window():
     while index < 2 * MAX_VISIBLE:
         slot = new_slot(index)
         S["slots"].append(slot)
-        call gtk.box_pack_start(column, slot["card"], False, False, 0)
+        call gtk.box_pack_start(column, slot["rev"], False, False, 0)
         index += 1
     end
     call gtk.widget_show(column)
@@ -1175,7 +1214,12 @@ function update_input(unused):
     rects = []
     for slot in S["slots"]:
         if gtk.widget_get_visible(slot["card"]):
-            rects.append(gtk.widget_get_allocation(slot["card"]))
+            # alokace karty je v GdkWindow revealeru, revealeru v okne; behem zavirani jen viditelna cast
+            r = gtk.widget_get_allocation(slot["rev"])
+            c = gtk.widget_get_allocation(slot["card"])
+            if r[3] > 0:
+                rects.append([r[0] + c[0], r[1] + max(0, c[1]), c[2], min(c[3], r[3])])
+            end
         end
     end
     if len(rects) > 0 and rects != S.get("input", None):

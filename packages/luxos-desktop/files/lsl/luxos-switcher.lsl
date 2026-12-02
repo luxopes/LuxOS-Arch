@@ -32,7 +32,7 @@ WINDOW_RADIUS = 12.0
 
 S = {"visible": False, "items": [], "pos": 0, "win": 0, "vbox": 0, "grid": 0, "label": 0, "buttons": [],
      "size": PREVIEW_SIZE, "preview": True, "icons": {}, "shots": {}, "busy": {}, "dir": "",
-     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0}
+     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0, "mode": "windows"}
 
 function app_icon(app_id, size, scale):
     key = app_id + "@" + String(size) + "x" + String(scale)
@@ -236,6 +236,11 @@ function compute_layout(count):
     label_h = label_height()
     size = PREVIEW_SIZE
     preview = True
+    if S["mode"] == "apps":
+        # Alt+Tab jako v macOS: jen ikony aplikaci
+        size = ICON_SIZE
+        preview = False
+    end
     request = size + label_h + 2 * ICON_BORDER
     cols = max(1, Int(Float(mon[2]) * MAX_RATIO / Float(request)))
     rows = (count + cols - 1) // cols
@@ -278,8 +283,16 @@ function title_of(pos):
     if pos < 0 or pos >= len(S["items"]):
         return ""
     end
+    app_id = S["items"][pos].get("app_id", "")
+    if S["mode"] == "apps":
+        # nazev aplikace (z .desktop), ne nazev okna
+        info = apps.match(app_id)
+        if info != 0 and apps.name(info) != "":
+            return apps.name(info)
+        end
+    end
     title = S["items"][pos].get("title", "")
-    return title if title != "" else S["items"][pos].get("app_id", "")
+    return title if title != "" else app_id
 end
 
 function on_button_enter(index, event, button):
@@ -439,7 +452,9 @@ function on_wm_event(event):
         if len(items) == 0:
             return 0
         end
-        changed = action == "start" or S["grid"] == 0 or not same_windows(items)
+        mode = event.get("mode", "windows")
+        changed = action == "start" or S["grid"] == 0 or not same_windows(items) or mode != S["mode"]
+        S["mode"] = mode
         S["items"] = items
         S["pos"] = event.get("pos", 0)
         if changed:

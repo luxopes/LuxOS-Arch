@@ -7,6 +7,14 @@ export XCURSOR_THEME=WhiteSur-cursors XCURSOR_SIZE=24 GDK_BACKEND=wayland,x11
 # bez gvfsd a portalu: greeter soubory neotevira (o ~10 MB mene v uzivateli greeter)
 export GIO_USE_VFS=local GTK_USE_PORTAL=0
 
+if [[ ${LUXOS_SWITCH_GREETER:-} == 1 ]]; then
+    # Sdileny snimek a VT 12 patri prvnimu prihlaseni. Vedlejsi greeter ma vlastni sockety.
+    export LUXOS_LOGIN_FRAME="/run/luxos-greeter/no-handoff-${XDG_VTNR}"
+    export XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR/luxos-greeter-$XDG_VTNR"
+    install -d -m 700 -- "$XDG_RUNTIME_DIR" || exit 1
+    rm -f -- "$XDG_RUNTIME_DIR/luxos-greeter-shown"
+fi
+
 # Vystup do systemoveho zurnalu, ne na obrazovku: greetd napojil stdout/stderr na tty1 a pri prihlaseni a odhlaseni
 # by se tam na okamzik objevil text konzole (hlasky luxwm, luxcomp, systemctl), nez se obrazovka prepne do grafiky.
 # Uzivatel z Windows by si myslel, ze se pocitac rozbil. (journalctl -t luxos-greeter)
@@ -23,10 +31,12 @@ legacy_gpu() {
 
 if legacy_gpu; then
     export GDK_BACKEND=x11
-    exec xinit /usr/lib/luxos/luxos-greeter -- /usr/bin/Xorg :0 "vt${XDG_VTNR:-1}" -keeptty -nolisten tcp -background none
+    display=0
+    [[ ${LUXOS_SWITCH_GREETER:-} == 1 ]] && display=$XDG_VTNR
+    exec xinit /usr/lib/luxos/luxos-greeter -- /usr/bin/Xorg ":$display" "vt${XDG_VTNR:-1}" -keeptty -nolisten tcp -background none
 fi
 # bezi splash (prvni start): luxwm prevezme jeho posledni snimek a necha ho na obrazovce az do prvniho snimku
 # greeteru (bez cerneho modesetu); plymouth quit pak az po HOLD_END (luxos-greetd-splash)
 hold=()
-[[ -e /run/plymouth/pid ]] && hold=(--hold)
+[[ ${LUXOS_SWITCH_GREETER:-} != 1 && -e /run/plymouth/pid ]] && hold=(--hold)
 exec /usr/bin/luxwm --greeter "${hold[@]}" /usr/lib/luxos/luxos-greeter

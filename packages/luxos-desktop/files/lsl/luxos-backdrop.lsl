@@ -34,6 +34,7 @@ load luxos_material as material
 load luxos_tokens as tokens
 load luxos_desk as desk
 load luxos_apps as apps
+load luxos_luxwm as wm
 load luxos_xfconf as xfconf
 load luxos_text as text
 
@@ -515,6 +516,21 @@ function show_menu(b):
     return 0
 end
 
+function focus_settings(reply):
+    if reply != None and reply.get("ok", False):
+        for w in reply.get("windows", []):
+            if w["app_id"] == "luxos-settings" and w.get("sandbox", "") == "":
+                call trace("focus settings " + String(w["id"]))
+                call wm.request({"cmd": "focus_window", "window": w["id"]}, None)
+                return 0
+            end
+        end
+    elif reply != None:
+        call trace("focus settings failed: " + reply.get("error", "unknown error"))
+    end
+    return 0
+end
+
 function on_menu_item(action, item):
     if action == "new-folder":
         call new_folder()
@@ -522,6 +538,12 @@ function on_menu_item(action, item):
     end
     call trace("run " + " ".join(action))
     call lglib.spawn_app(action)
+    if action[0] in ["luxos-settings", "luxos-display-settings"]:
+        # Stejne jako Dock: uzivatel vybral aplikaci v shellu, ukazat i okno na jine plose.
+        if not wm.request({"cmd": "list_windows"}, focus_settings):
+            call trace("focus settings: luxwm not connected")
+        end
+    end
     return 0
 end
 
@@ -1411,6 +1433,7 @@ if not gtk_ready() or not layer.is_wayland() or not layer.is_supported():
     call exit(2)
 end
 call material.grayscale_text()
+call wm.connect(None)
 # Jen vystupy: bez zwlr_output_manager_v1 (wlroots 0.20.2 pada na assert pri zapnuti vystupu, kdyz ho
 # nekdo drzi) a bez spravy oken, schranky a dalsich protokolu, ktere plocha nepotrebuje
 if wl.on_event(on_wl):

@@ -43,6 +43,8 @@ KEY_RETURN = 65293
 KEY_KP_ENTER = 65421
 KEY_ESCAPE = 65307
 LOGIN1 = "org.freedesktop.login1"
+SWITCH = "cz.luxos.SessionSwitch"
+SWITCH_PATH = "/cz/luxos/SessionSwitch"
 
 notify = False
 screen_off_ms = 0
@@ -61,7 +63,7 @@ STALL_RETRY_MS = 1000
 state = {"locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
          "auth": [], "auth_error": False, "locked_hint": "", "caps_at_submit": False, "fp": [], "fp_seen": False,
          "fp_off": False, "fp_ended": 0, "system": 0, "session": "", "last_input": 0, "idle_timer": 0,
-         "can": {}, "power_timer": 0, "power_tries": 0}
+         "can": {}, "power_timer": 0, "power_tries": 0, "switching": False, "auth_generation": 0}
 # napajeni: klic kresby, dotaz a metoda logind, popisek (jako luxos-lock-ui.c)
 POWER = [["suspend", "CanSuspend", "Suspend", "Sleep"], ["reboot", "CanReboot", "Reboot", "Restart"],
          ["poweroff", "CanPowerOff", "PowerOff", "Shut Down"]]
@@ -337,6 +339,7 @@ function check_ready():
     end
     call wl.roundtrip()
     state["ready"] = True
+    call set_locked_hint(True)
     if notify:
         call luxos_sys.out("ready\n")
     else:
@@ -431,10 +434,10 @@ function auth_program():
 end
 
 function submit():
-    if len(state["auth"]) > 0 or wl.lock_secret_length() == 0:
+    if state["switching"] or len(state["auth"]) > 0 or wl.lock_secret_length() == 0:
         return 0
     end
-    child = sys.spawn_lines([auth_program(), "password"], auth_env(), on_auth_line, "password")
+    child = sys.spawn_lines([auth_program(), "password"], auth_env(), on_auth_line, ["password", state["auth_generation"]])
     if len(child) == 0:
         call wl.lock_secret_clear()
         call set_hint(i18n.T("Incorrect password. Try again."), True)
@@ -510,7 +513,11 @@ function pam_message(kind, message, fingerprint):
     return 0
 end
 
-function on_auth_line(kind, line, status):
+function on_auth_line(attempt, line, status):
+    if attempt[1] != state["auth_generation"]:
+        return 0
+    end
+    kind = attempt[0]
     fingerprint = kind == "fingerprint"
     call log(kind + ": " + line.split(" ")[0])
     if line == "":
@@ -553,14 +560,14 @@ function fingerprint_start():
     if module == "":
         module = FPRINT_MODULE
     end
-    if state["fp_off"] or len(state["fp"]) > 0 or not exists(module):
+    if state["switching"] or state["fp_off"] or len(state["fp"]) > 0 or not exists(module):
         return 0
     end
     # po skonceni (vyprseni, max-tries) az za 2 s, at ctecku netrapime smyckou
     if state["fp_ended"] != 0 and glib.monotonic_time() - state["fp_ended"] < 2000000:
         return 0
     end
-    child = sys.spawn_lines([auth_program(), "fingerprint"], auth_env(), on_auth_line, "fingerprint")
+    child = sys.spawn_lines([auth_program(), "fingerprint"], auth_env(), on_auth_line, ["fingerprint", state["auth_generation"]])
     if len(child) > 0:
         call lglib.close_fd(child[1])
         state["fp"] = child
@@ -600,10 +607,13 @@ function on_session(data, reply, error):
     if reply == None or len(reply) == 0:
         return 0
     end
-    state["session"] = String(reply[0])
-    # odesilatele hlida sbernice: signal muze poslat jen vlastnik jmena org.freedesktop.login1
-    call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Session", "Unlock", state["session"], on_unlock_signal)
-    if state["locked"]:
+    path = String(reply[0])
+    if path != state["session"]:
+        state["session"] = path
+        # odesilatele hlida sbernice: signal muze poslat jen vlastnik jmena org.freedesktop.login1
+        call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Session", "Unlock", path, on_unlock_signal)
+    end
+    if state["ready"]:
         call set_locked_hint(True)
     end
     return 0
@@ -625,11 +635,7 @@ function system_bus():
     return bus
 end
 
-function logind_start():
-    state["system"] = system_bus()
-    if state["system"] == 0:
-        return 0
-    end
+function query_session():
     # spousti ho uzivatelska sluzba mimo relaci: "auto" = graficka relace uzivatele (jako luxos-lock-session)
     id = env.get("XDG_SESSION_ID", "")
     if id == "":
@@ -637,6 +643,23 @@ function logind_start():
     end
     call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "GetSession",
                          [id], "(s)", 2000, on_session, 0)
+    return 0
+end
+
+function on_logind_owner(data, sender, path, interface, signal, values):
+    if len(values) > 2 and String(values[2]) != "":
+        call query_session()
+    end
+    return 0
+end
+
+function logind_start():
+    state["system"] = system_bus()
+    if state["system"] != 0:
+        call lgio.subscribe_data(state["system"], "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
+                                 "/org/freedesktop/DBus", LOGIN1, 0, on_logind_owner, 0)
+        call query_session()
+    end
     return 0
 end
 
@@ -655,6 +678,9 @@ end
 
 function sync_power():
     ui["power"] = [[p[0], i18n.T(p[3])] for p in POWER if state["can"].get(p[0], False)]
+    if state["system"] != 0 and exists("/usr/share/dbus-1/system-services/cz.luxos.SessionSwitch.service"):
+        ui["power"] = [["switch", i18n.T("Switch User")]] + ui["power"]
+    end
     call redraw()
     return 0
 end
@@ -695,7 +721,7 @@ end
 
 function power_retry():
     state["power_tries"] = state["power_tries"] - 1
-    if len(ui["power"]) == len(POWER) or state["power_tries"] < 0:
+    if len([p for p in POWER if state["can"].get(p[0], False)]) == len(POWER) or state["power_tries"] < 0:
         state["power_timer"] = 0
         return False
     end
@@ -725,6 +751,40 @@ function power(key):
                                  [False], "(b)", 25000, on_power_done, key)
         end
     end
+    return 0
+end
+
+function on_switch_done(data, reply, error):
+    state["switching"] = False
+    ui["busy"] = False
+    if reply == None:
+        call log("switch failed " + error)
+        call set_hint(i18n.T("This action is not available right now."), True)
+    else:
+        call draw.prompt(ui, False)
+    end
+    call redraw()
+    return 0
+end
+
+function switch_user():
+    if state["switching"] or not state["locked"] or not state["ready"]:
+        return 0
+    end
+    state["switching"] = True
+    state["auth_generation"] = state["auth_generation"] + 1
+    for kind in ["auth", "fp"]:
+        child = state[kind]
+        if len(child) > 0:
+            call luxos_sys.kill(child[0], 15)
+            state[kind] = []
+        end
+    end
+    call wl.lock_secret_clear()
+    ui["length"] = 0
+    ui["busy"] = True
+    call set_hint("", False)
+    call lgio.call_async(state["system"], SWITCH, SWITCH_PATH, SWITCH, "Switch", [], "", 10000, on_switch_done, 0)
     return 0
 end
 
@@ -759,6 +819,8 @@ function click(id, x, y):
         call wl.lock_layout_next()
     elif action[0] == "go":
         call submit()
+    elif action[0] == "switch":
+        call switch_user()
     elif action[0] != "field" and action[0] != "user":
         call power(action[0])
     end
@@ -790,6 +852,10 @@ end
 
 function key(sym, length):
     call log("key " + String(sym) + " " + String(length))
+    if state["switching"]:
+        call wl.lock_secret_clear()
+        return 0
+    end
     ui["length"] = length
     call draw.typed(ui)
     if sym == KEY_ESCAPE and length == 0 and not ui["busy"]:
@@ -834,7 +900,6 @@ function event(kind, handle, a, b):
     elif kind == wl.LOCKED:
         state["locked"] = True
         call log("locked")
-        call set_locked_hint(True)
         call fingerprint_start()
         call check_ready()
     elif kind == wl.LOCK_FINISHED:

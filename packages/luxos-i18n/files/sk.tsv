@@ -5050,6 +5050,8 @@ Put all widgets back under each other in the corner	Vrátiť všetky widgety pod
 Show widgets	Zobraziť widgety
 Snooze	Odložiť
 Snoozed alarm	Odložený budík
+Snoozed until %s	Odložené do %s
+Edit Alarm	Upraviť budík
 Stopwatch	Stopky
 System health with CPU, memory and storage usage.	Stav systému s vyťažením procesora, pamäte a úložiska.
 This month with today highlighted.	Tento mesiac so zvýrazneným dneškom.
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Pridať hru…
 Add Game	Pridať hru
 Programs	Programy
+Automatically tile new windows	Automaticky skladať nové okná
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Nové okná zaberú voľnú polovicu obrazovky. Ak sú obe polovice obsadené, otvoria sa bežným spôsobom.
+Alt+Tab shows	Alt+Tab zobrazí
+Windows with previews	Okná s náhľadmi
+Apps only	Len aplikácie
+With apps only, Alt+` switches between the windows of the current app.	V režime len aplikácií prepína Alt+` medzi oknami aktuálnej aplikácie.

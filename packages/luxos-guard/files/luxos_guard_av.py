@@ -1,8 +1,8 @@
 """Lux Guard - antivirus: kontrola souboru zvenku databazi signatur ClamAV a karantena.
 
 ClamAV bezi jen na vyzadani (cil jsou i stare pocitace): clamd s databazi zabere ~1 GB pameti, proto ho
-sluzba spusti (luxos-guard-clamd.service) az pro prvni soubor ke kontrole a po IDLE_STOP s bez prace ho
-zase zastavi. Databazi aktualizuje luxos-guard-freshclam.timer (jednou denne).
+sluzba spusti (luxos-guard-clamd.service) az pro prvni soubor ke kontrole. Necinny skener zastavi driv na
+pocitacich s mensi RAM a pri nedostatku pameti. Databazi aktualizuje luxos-guard-freshclam.timer (jednou denne).
 
 Kontroluje se:
 - kazdy soubor zvenku po zapisu (Stazene, prilohy, vymenna media, soubor s user.xdg.origin.url), nejen
@@ -36,7 +36,10 @@ CLAMD_UNIT = "luxos-guard-clamd.service"
 QUARANTINE = core.STATE_DIR + "/quarantine"
 DB_DIRS = ("/var/lib/clamav",)
 MAX_SIZE = 200 * 1024 * 1024    # vetsi soubory clamd stejne nekontroluje cele (StreamMaxLength, MaxFileSize)
-IDLE_STOP = 300                 # s bez kontroly -> clamd se zastavi (uvolni ~1 GB)
+IDLE_STOP = 120                 # s bez kontroly -> clamd se zastavi (uvolni ~1 GB)
+SMALL_RAM_IDLE_STOP = 45        # s na strojich s nejvyse 8 GiB RAM
+PRESSURE_IDLE_STOP = 15         # s kdyz je malo pameti pro dalsi aplikace
+MIB_KIB = 1024
 START_TIMEOUT = 180             # s - nacteni databaze na starem pocitaci
 SCAN_TIMEOUT = 120              # s na jeden soubor
 RETRY_AFTER = 600               # s - clamd nenabehl (napr. jeste neni databaze): dalsi pokus az potom
@@ -99,11 +102,33 @@ def systemctl(action, unit=CLAMD_UNIT):
         return False
 
 
+def clamd_idle_timeout(path="/proc/meminfo"):
+    """Doba nečinnosti v sekundách podle dostupné paměti včetně uvolnitelné cache."""
+    memory = {}
+    try:
+        with open(path, encoding="ascii") as f:
+            for line in f:
+                key, _, value = line.partition(":")
+                if key in ("MemTotal", "MemAvailable"):
+                    memory[key] = int(value.split()[0])
+                if len(memory) == 2:
+                    break
+    except (OSError, ValueError, IndexError):
+        return IDLE_STOP
+    total = memory.get("MemTotal", 0)
+    available = memory.get("MemAvailable")
+    if available is not None and available <= max(768 * MIB_KIB, total * 15 // 100):
+        return PRESSURE_IDLE_STOP
+    if 0 < total <= 8192 * MIB_KIB:
+        return SMALL_RAM_IDLE_STOP
+    return IDLE_STOP
+
+
 class Clamd:
     """Spojeni s clamd na vyzadani. Vlaknove bezpecne: kontroly jdou postupne (clamd sam pracuje paralelne,
     ale stary pocitac by vic soubeznych kontrol zpomalilo)."""
 
-    def __init__(self, sock_path=CLAMD_SOCKET, start=None, stop=None, clock=time.monotonic, idle=IDLE_STOP,
+    def __init__(self, sock_path=CLAMD_SOCKET, start=None, stop=None, clock=time.monotonic, idle=None,
                  start_timeout=START_TIMEOUT):
         self.sock_path = sock_path
         self.start = start or (lambda: systemctl("start"))
@@ -197,18 +222,25 @@ class Clamd:
             os.close(fd)
 
     def tick(self):
-        """Volat obcas (sluzba kazdou sekundu): clamd bez prace se po IDLE_STOP s zastavi."""
+        """Volat obcas: necinny clamd uvolni pamet, prave bezici kontrola ma zamek."""
         with self.lock:
             if not self.adopted:
-                # bezi z doby pred restartem sluzby: zastavit ho po IDLE_STOP s jako vlastni
+                # Skener z doby pred restartem sluzby: pouzit stejnou politiku jako na novy.
                 self.adopted = True
                 if self.last_use is None and self.ping():
                     self.last_use = self.clock()
-            if self.last_use is not None and self.clock() - self.last_use >= self.idle:
-                self.last_use = None
-                self.stop()
-                return True
-        return False
+            if self.last_use is None:
+                return False
+            elapsed = self.clock() - self.last_use
+            limit = self.idle
+            if limit is None:
+                if elapsed < PRESSURE_IDLE_STOP:
+                    return False
+                limit = clamd_idle_timeout()
+            if elapsed < limit or not self.stop():
+                return False
+            self.last_use = None
+            return True
 
 
 def should_scan(st):

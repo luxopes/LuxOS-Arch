@@ -5067,6 +5067,8 @@ Once	Uma vez
 Pause	Pausar
 Snooze	Soneca
 Snoozed alarm	Alarme adiado
+Snoozed until %s	Adiado até %s
+Edit Alarm	Editar alarme
 Stopwatch	Cronômetro
 No snapshots yet. One is taken before every update.	Ainda não há instantâneos. Um é criado antes de cada atualização.
 running now	em execução
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Adicionar jogo…
 Add Game	Adicionar jogo
 Programs	Programas
+Automatically tile new windows	Organizar automaticamente novas janelas
+New windows use a free half of the screen. If both halves are occupied, they open normally.	As novas janelas ocupam uma metade livre do ecrã. Se ambas as metades estiverem ocupadas, abrem normalmente.
+Alt+Tab shows	Alt+Tab mostra
+Windows with previews	Janelas com pré-visualizações
+Apps only	Apenas aplicações
+With apps only, Alt+` switches between the windows of the current app.	Com apenas aplicações, Alt+` alterna entre as janelas da aplicação atual.

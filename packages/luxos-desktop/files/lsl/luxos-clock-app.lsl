@@ -54,6 +54,9 @@ CSS = ("window.lca { background: transparent; }\n"
     + ".lca-row { background-color: @c_tile; border-radius: 16px; padding: 12px 16px;"
     + " border: 1px solid @c_border; border-top-color: @c_border_top; box-shadow: 0 6px 16px rgba(20, 16, 40, 0.07); }\n"
     + ".lca-row.off label { color: @c_dim; }\n"
+    + "button.lca-edit { border-radius: 10px; padding: 0; margin: 0; min-height: 0; background: none; border: none; box-shadow: none; outline: none; }\n"
+    + "button.lca-edit:hover { background-color: @c_hover; }\n"
+    + ".lca-row.lca-snoozed { border-color: alpha(@c_accent, 0.55); }\n"
     + ".lca-title { font-size: 13px; font-weight: 600; }\n"
     + ".lca-small { font-size: 12px; }\n"
     + "button.lca-round { border-radius: 999px; min-width: 64px; min-height: 64px; padding: 0 12px; font-weight: 600;"
@@ -106,16 +109,17 @@ LIGHT = ("@define-color c_fg #1d1d27; @define-color c_dim rgba(29, 29, 39, 0.58)
     + "@define-color c_field rgba(255, 255, 255, 0.40); @define-color c_hover rgba(255, 255, 255, 0.60); @define-color c_on rgba(255, 255, 255, 0.95);\n"
     + "@define-color c_accent #f26a1b; @define-color c_accent_hi #ff8f47;\n")
 
-data = {"alarms": [], "cities": []}
+data = {"alarms": [], "cities": [], "timer_sound": "classic"}
 ui = {"win": 0, "views": {}, "seg": {}, "tab": "alarms", "visible": False}
 live = {"opening": False, "waiting": False, "timeout": 0, "material": "widget"}
-alarm_ui = {"list": 0, "form": 0}
+alarm_ui = {"list": 0, "form": 0, "editing": -1}
 world_ui = {"list": 0, "results": 0, "entry": 0, "local": 0, "rows": []}
 stopwatch = {"running": False, "start": 0.0, "elapsed": 0.0, "laps": [], "label": 0, "laps_box": 0, "go": 0, "lap": 0, "timer": 0}
-timer = {"running": False, "end": 0.0, "left": 0.0, "total": 0.0, "label": 0, "go": 0, "spins": [], "timer": 0}
+timer = {"running": False, "end": 0.0, "left": 0.0, "total": 0.0, "label": 0, "go": 0, "spins": [], "timer": 0, "sound": 0}
 ringing = {"win": 0, "sound": 0, "what": "", "timer": 0, "tone": "classic"}
 preview = {"pid": 0}
-snoozed = []      # [unix cas, znelka] odlozenych budiku
+sound_combos = {}  # vyber znelky -> {"ids": [...], "last": index} (formular budiku, minutka)
+snoozed = []      # [unix cas, znelka, popisek] odlozenych budiku (uklada se, prezije restart)
 last_minute = {"key": ""}
 zones = []        # [[mesto, identifikator]]
 
@@ -129,6 +133,8 @@ function load_data():
     raw = glib.read_text(data_path())
     data["alarms"] = []
     data["cities"] = DEFAULT_CITIES
+    data["timer_sound"] = "classic"
+    snoozed.clear()
     if raw == "":
         return 0
     end
@@ -166,12 +172,29 @@ function load_data():
         end
         data["cities"] = cities
     end
+    if type(parsed.get("timer_sound")) == "String":
+        data["timer_sound"] = sound_id(parsed["timer_sound"])
+    end
+    # odlozene budiky: zmeskane o vic nez 10 minut (pocitac byl vypnuty) uz nezazvoni
+    if type(parsed.get("snoozed")) == "List":
+        oldest = glib.now() - SNOOZE_MIN * 60
+        for z in parsed["snoozed"]:
+            if type(z) == "Dictionary" and type(z.get("at")) == "Int" and z["at"] >= oldest:
+                snoozed.append([z["at"], sound_id(z.get("sound")), String(z.get("label", ""))])
+            end
+        end
+    end
     return 0
 end
 
 function save_data():
     call sys.mkdir_p(glib.user_data_dir() + "/luxos/clock")
-    call glib.write_atomic(data_path(), json.encode({"alarms": data["alarms"], "cities": data["cities"]}))
+    later = []
+    for z in snoozed:
+        later.append({"at": z[0], "sound": z[1], "label": z[2]})
+    end
+    call glib.write_atomic(data_path(), json.encode({"alarms": data["alarms"], "cities": data["cities"],
+                                                     "timer_sound": data["timer_sound"], "snoozed": later}))
     return 0
 end
 
@@ -301,7 +324,7 @@ function on_sound_preview(combo, button):
         return 0
     end
     index = max(0, gtk.combo_box_get_active(combo))
-    ids = preview.get("ids", [])
+    ids = sound_combos[combo]["ids"]
     if index >= len(ids) or ids[index] == "choose":
         return 0
     end
@@ -315,13 +338,14 @@ end
 # Posledni polozka "Vybrat soubor…": vyber zvuku, kopie mezi vlastni znelky a jeji vyber
 function on_sound_changed(combo):
     call stop_preview()
-    ids = preview.get("ids", [])
+    ids = sound_combos[combo]["ids"]
     index = gtk.combo_box_get_active(combo)
     if index < 0 or index >= len(ids):
         return 0
     end
     if ids[index] != "choose":
-        preview["last"] = index
+        sound_combos[combo]["last"] = index
+        call sound_chosen(combo)
         return 0
     end
     dlg = gtk.file_chooser_new(i18n.T("Choose File…"), gtk.FILE_CHOOSER_OPEN)
@@ -347,7 +371,7 @@ function on_sound_file(combo, response, dlg):
     end
     call gtk.widget_destroy(dlg)
     if path == "" or path == None or not exists(path):
-        call gtk.combo_box_set_active(combo, preview.get("last", 0))
+        call gtk.combo_box_set_active(combo, sound_combos[combo]["last"])
         return 0
     end
     # kopie (puvodni soubor muze zmizet, napr. ze Stazenych); stejne jmeno = nove cislo
@@ -367,14 +391,54 @@ function on_sound_file(combo, response, dlg):
         n += 1
     end
     if glib.spawn_sync_quiet(["cp", "--", path, target]) != 0:
-        call gtk.combo_box_set_active(combo, preview.get("last", 0))
+        call gtk.combo_box_set_active(combo, sound_combos[combo]["last"])
         return 0
     end
-    ids = preview["ids"]
+    ids = sound_combos[combo]["ids"]
     position = len(ids) - 1
     ids.insert(position, "file:" + name)
     call gtk.combo_box_text_insert(combo, position, "file:" + name, stem)
     call gtk.combo_box_set_active(combo, position)
+    return 0
+end
+
+# Radek "Znelka" (vyber s vlastnim souborem a nahledem); vraci [radek, vyber]
+function sound_picker(selected):
+    tones = gtk.box_new(gtk.HORIZONTAL, 8)
+    call gtk.box_pack_start(tones, label(i18n.T("Sound"), ["lca-small"]), False, False, 0)
+    combo = gtk.combo_box_text_new()
+    ids = []
+    active = 0
+    for snd in all_sounds():
+        if snd[0] == selected:
+            active = len(ids)
+        end
+        call gtk.combo_box_text_append(combo, snd[0], snd[1])
+        ids.append(snd[0])
+    end
+    call gtk.combo_box_text_append(combo, "choose", i18n.T("Choose File…"))
+    ids.append("choose")
+    sound_combos[combo] = {"ids": ids, "last": active}
+    call gtk.combo_box_set_active(combo, active)
+    call gtk.connect(combo, "changed", on_sound_changed)
+    call gtk.box_pack_start(tones, combo, True, True, 0)
+    play = gtk.button_new_from_icon_name("media-playback-start-symbolic", 2)
+    call gtk.widget_add_class(play, "lca-icon")
+    call gtk.widget_add_class(play, "lca-play")
+    call gtk.widget_set_can_focus(play, False)
+    call gtk.widget_set_valign(play, gtk.ALIGN_CENTER)
+    call gtk.widget_set_tooltip(play, i18n.T("Preview"))
+    call gtk.connect_data(play, "clicked", 0, on_sound_preview, combo)
+    call gtk.box_pack_start(tones, play, False, False, 0)
+    return [tones, combo]
+end
+
+# Zmena znelky: minutka si ji hned ulozi (formular budiku az tlacitkem Ulozit)
+function sound_chosen(combo):
+    if combo == timer.get("sound", 0):
+        data["timer_sound"] = chosen_sound(combo)
+        call save_data()
+    end
     return 0
 end
 
@@ -480,8 +544,32 @@ end
 
 function alarms_refresh():
     box = alarm_ui["list"]
+    if box == 0:          # na pozadi bez okna
+        return 0
+    end
     call clear(box)
-    if len(data["alarms"]) == 0:
+    # odlozene budiky nahore: kdy zazvoni, jde je zrusit
+    for z in snoozed:
+        row = gtk.box_new(gtk.HORIZONTAL, 12)
+        call gtk.widget_add_class(row, "lca-row")
+        call gtk.widget_add_class(row, "lca-snoozed")
+        col = gtk.box_new(gtk.VERTICAL, 0)
+        call gtk.box_pack_start(col, label(glib.format_unix(z[0], "%H:%M"), ["lca-mid"]), False, False, 0)
+        sub = i18n.T("Snoozed until %s").replace("%s", glib.format_unix(z[0], "%H:%M"))
+        if z[2] != "":
+            sub = z[2].replace("\n", ", ") + " · " + sub
+        end
+        call gtk.box_pack_start(col, label(sub, ["dim", "lca-small"]), False, False, 0)
+        call gtk.box_pack_start(row, col, True, True, 0)
+        rm = gtk.button_new_from_icon_name("window-close-symbolic", 2)
+        call gtk.widget_add_class(rm, "lca-icon")
+        call gtk.widget_set_valign(rm, gtk.ALIGN_CENTER)
+        call gtk.widget_set_tooltip(rm, i18n.T("Cancel"))
+        call gtk.connect_data(rm, "clicked", 0, on_snooze_cancel, z[0])
+        call gtk.box_pack_start(row, rm, False, False, 0)
+        call gtk.box_pack_start(box, row, False, False, 0)
+    end
+    if len(data["alarms"]) == 0 and len(snoozed) == 0:
         call gtk.box_pack_start(box, label(i18n.T("No alarms. Add one with +."), ["dim", "lca-small"]), False, False, 8)
     end
     # podle casu (klic = minuta dne * 1000 + index)
@@ -508,7 +596,14 @@ function alarms_refresh():
             sub = sub + " · " + sound_name(a["sound"])
         end
         call gtk.box_pack_start(col, label(sub, ["dim", "lca-small"]), False, False, 0)
-        call gtk.box_pack_start(row, col, True, True, 0)
+        # cas a popis jsou tlacitko: klik otevre upravu budiku
+        edit = gtk.button_new_empty()
+        call gtk.button_set_relief(edit, gtk.RELIEF_NONE)
+        call gtk.widget_add_class(edit, "lca-edit")
+        call gtk.widget_set_tooltip(edit, i18n.T("Edit Alarm"))
+        call gtk.container_add(edit, col)
+        call gtk.connect_data(edit, "clicked", 0, on_alarm_edit, i)
+        call gtk.box_pack_start(row, edit, True, True, 0)
         sw = gtk.switch_new()
         call gtk.switch_set_active(sw, a["on"])
         call gtk.widget_set_valign(sw, gtk.ALIGN_CENTER)
@@ -542,6 +637,9 @@ end
 
 function on_alarm_delete(index, button):
     if index < len(data["alarms"]):
+        if alarm_ui["editing"] >= 0:
+            call alarm_form_close()
+        end
         call data["alarms"].pop(index)
         call save_data()
         call glib.idle_add(alarms_refresh_once)
@@ -549,27 +647,54 @@ function on_alarm_delete(index, button):
     return 0
 end
 
-# Formular noveho budiku: hodiny, minuty, popisek, dny
+# + otevre formular noveho budiku, dalsi klik ho zavre
 function on_alarm_add(button):
-    form = alarm_ui["form"]
-    if len(gtk.container_get_children(form)) > 0:
-        call forget_preview()
-        call clear(form)
+    if len(gtk.container_get_children(alarm_ui["form"])) > 0 and alarm_ui["editing"] < 0:
+        call alarm_form_close()
         return 0
+    end
+    call alarm_form(-1)
+    return 0
+end
+
+# Klik na budik v seznamu: uprava ve stejnem formulari
+function on_alarm_edit(index, button):
+    if index < len(data["alarms"]):
+        call alarm_form(index)
+    end
+    return 0
+end
+
+function alarm_form_close():
+    call forget_preview()
+    call clear(alarm_ui["form"])
+    alarm_ui["editing"] = -1
+    return 0
+end
+
+# Formular budiku: hodiny, minuty, popisek, dny, znelka; index -1 = novy budik
+function alarm_form(index):
+    call alarm_form_close()
+    alarm_ui["editing"] = index
+    form = alarm_ui["form"]
+    d = glib.local_date()
+    current = {"h": d[3], "m": d[4], "label": "", "days": [], "sound": "classic"}
+    if index >= 0:
+        current = data["alarms"][index]
     end
     box = gtk.box_new(gtk.VERTICAL, 10)
     call gtk.widget_add_class(box, "lca-row")
     times = gtk.box_new(gtk.HORIZONTAL, 6)
-    d = glib.local_date()
     hs = gtk.spin_button_new_with_range(0, 23, 1)
     ms = gtk.spin_button_new_with_range(0, 59, 1)
-    call gtk.spin_button_set_value(hs, d[3])
-    call gtk.spin_button_set_value(ms, d[4])
+    call gtk.spin_button_set_value(hs, current["h"])
+    call gtk.spin_button_set_value(ms, current["m"])
     call gtk.box_pack_start(times, hs, False, False, 0)
     call gtk.box_pack_start(times, label(":", ["lca-mid"]), False, False, 0)
     call gtk.box_pack_start(times, ms, False, False, 0)
     entry = gtk.entry_new()
     call gtk.entry_set_placeholder_text(entry, i18n.T("Label"))
+    call gtk.entry_set_text(entry, current["label"])
     call gtk.entry_set_width_chars(entry, 6)     # formular se vejde do okna (jinak se okno rozsiri)
     call gtk.box_pack_start(times, entry, True, True, 8)
     call gtk.box_pack_start(box, times, False, False, 0)
@@ -578,34 +703,13 @@ function on_alarm_add(button):
     for i in range(7):
         chip = gtk.toggle_button_new(day_short(i))
         call gtk.widget_add_class(chip, "lca-chip")
+        call gtk.toggle_button_set_active(chip, i in current["days"])
         call gtk.box_pack_start(days, chip, True, True, 0)
         chips.append(chip)
     end
     call gtk.box_pack_start(box, days, False, False, 0)
-    tones = gtk.box_new(gtk.HORIZONTAL, 8)
-    call gtk.box_pack_start(tones, label(i18n.T("Sound"), ["lca-small"]), False, False, 0)
-    combo = gtk.combo_box_text_new()
-    ids = []
-    for snd in all_sounds():
-        call gtk.combo_box_text_append(combo, snd[0], snd[1])
-        ids.append(snd[0])
-    end
-    call gtk.combo_box_text_append(combo, "choose", i18n.T("Choose File…"))
-    ids.append("choose")
-    preview["ids"] = ids
-    preview["last"] = 0
-    call gtk.combo_box_set_active(combo, 0)
-    call gtk.connect(combo, "changed", on_sound_changed)
-    call gtk.box_pack_start(tones, combo, True, True, 0)
-    play = gtk.button_new_from_icon_name("media-playback-start-symbolic", 2)
-    call gtk.widget_add_class(play, "lca-icon")
-    call gtk.widget_add_class(play, "lca-play")
-    call gtk.widget_set_can_focus(play, False)
-    call gtk.widget_set_valign(play, gtk.ALIGN_CENTER)
-    call gtk.widget_set_tooltip(play, i18n.T("Preview"))
-    call gtk.connect_data(play, "clicked", 0, on_sound_preview, combo)
-    call gtk.box_pack_start(tones, play, False, False, 0)
-    call gtk.box_pack_start(box, tones, False, False, 0)
+    picker = sound_picker(current.get("sound", "classic"))
+    call gtk.box_pack_start(box, picker[0], False, False, 0)
     buttons = gtk.box_new(gtk.HORIZONTAL, 8)
     save = gtk.button_new(i18n.T("Save"))
     cancel = gtk.button_new(i18n.T("Cancel"))
@@ -613,7 +717,7 @@ function on_alarm_add(button):
     call gtk.box_pack_end(buttons, save, False, False, 0)
     call gtk.box_pack_end(buttons, cancel, False, False, 0)
     call gtk.box_pack_start(box, buttons, False, False, 0)
-    state = {"h": hs, "m": ms, "label": entry, "chips": chips, "sound": combo}
+    state = {"h": hs, "m": ms, "label": entry, "chips": chips, "sound": picker[1], "index": index}
     call gtk.connect_data(save, "clicked", 0, on_alarm_save, state)
     call gtk.connect(cancel, "clicked", on_alarm_cancel)
     call gtk.box_pack_start(form, box, False, False, 0)
@@ -622,7 +726,7 @@ function on_alarm_add(button):
 end
 
 function chosen_sound(combo):
-    ids = preview.get("ids", [])
+    ids = sound_combos[combo]["ids"]
     index = gtk.combo_box_get_active(combo)
     if index < 0 or index >= len(ids) or ids[index] == "choose":
         return "classic"
@@ -637,19 +741,23 @@ function on_alarm_save(state, button):
             days.append(i)
         end
     end
-    data["alarms"].append({"h": Int(gtk.spin_button_get_value(state["h"])), "m": Int(gtk.spin_button_get_value(state["m"])),
-                           "label": gtk.entry_get_text(state["label"]).strip(), "days": days, "on": True,
-                           "sound": chosen_sound(state["sound"])})
-    call forget_preview()
+    alarm = {"h": Int(gtk.spin_button_get_value(state["h"])), "m": Int(gtk.spin_button_get_value(state["m"])),
+             "label": gtk.entry_get_text(state["label"]).strip(), "days": days, "on": True,
+             "sound": chosen_sound(state["sound"])}
+    # upraveny budik zustava na svem miste (a po ulozeni je zapnuty)
+    if state["index"] >= 0 and state["index"] < len(data["alarms"]):
+        data["alarms"][state["index"]] = alarm
+    else:
+        data["alarms"].append(alarm)
+    end
     call save_data()
-    call clear(alarm_ui["form"])
+    call alarm_form_close()
     call alarms_refresh()
     return 0
 end
 
 function on_alarm_cancel(button):
-    call forget_preview()
-    call clear(alarm_ui["form"])
+    call alarm_form_close()
     return 0
 end
 
@@ -690,16 +798,26 @@ function check_alarms():
     end
     now = glib.now()
     keep = []
+    due = []
     for t in snoozed:
         if t[0] <= now:
-            call ring(i18n.T("Snoozed alarm"), glib.date_time_format("%H:%M"), t[1])
+            due.append(t)
         else:
             keep.append(t)
         end
     end
-    snoozed.clear()
-    for t in keep:
-        snoozed.append(t)
+    if len(due) > 0:
+        snoozed.clear()
+        for t in keep:
+            snoozed.append(t)
+        end
+        title = due[0][2]
+        if title == "":
+            title = i18n.T("Snoozed alarm")
+        end
+        call ring(title, glib.date_time_format("%H:%M"), due[0][1])
+        call save_data()
+        call alarms_refresh()
     end
     return True
 end
@@ -788,8 +906,35 @@ function stop_ringing():
 end
 
 function on_snooze(button):
-    snoozed.append([glib.now() + SNOOZE_MIN * 60, ringing["tone"]])
+    delay = SNOOZE_MIN * 60
+    if env.get("LUXOS_CLOCK_SNOOZE_SECONDS", "") != "":       # jen pro testy
+        delay = Int(env.get("LUXOS_CLOCK_SNOOZE_SECONDS", ""))
+    end
+    at = glib.now() + delay
+    snoozed.append([at, ringing["tone"], ringing["what"]])
     call stop_ringing()
+    call save_data()
+    call alarms_refresh()
+    # potvrzeni: okno zvoneni zmizi, uzivatel musi videt, ze budik neni vypnuty
+    call glib.spawn_quiet(["notify-send", "-a", i18n.T("Clock"), "-i", app_icon(), "--", i18n.T("Snoozed alarm"),
+                           i18n.T("Snoozed until %s").replace("%s", glib.format_unix(at, "%H:%M"))])
+    return 0
+end
+
+function on_snooze_cancel(at, button):
+    keep = []
+    for z in snoozed:
+        if z[0] != at:
+            keep.append(z)
+        end
+    end
+    snoozed.clear()
+    for z in keep:
+        snoozed.append(z)
+    end
+    call save_data()
+    call glib.idle_add(alarms_refresh_once)
+    call maybe_quit()
     return 0
 end
 
@@ -912,7 +1057,7 @@ function world_tick():
     if world_ui["local"] == 0:
         return 0
     end
-    call gtk.label_set_text(world_ui["local"], glib.date_time_format("%H:%M"))
+    call gtk.label_set_text(world_ui["local"], glib.date_time_format("%H:%M:%S"))
     # datum v jazyce aplikace (driv pevny cesky tvar "%A %-d. %B" i v jinych jazycich)
     call gtk.label_set_text(world_ui["date"], i18n.format_tm(glib.localtime(glib.now()), "long"))
     for r in world_ui["rows"]:
@@ -1121,6 +1266,11 @@ function build_timer():
         call gtk.box_pack_start(presets, b, False, False, 0)
     end
     call gtk.box_pack_start(view, presets, False, False, 0)
+    # znelka minutky (ulozi se hned po vyberu)
+    picker = sound_picker(data["timer_sound"])
+    timer["sound"] = picker[1]
+    call gtk.widget_set_halign(picker[0], gtk.ALIGN_CENTER)
+    call gtk.box_pack_start(view, picker[0], False, False, 0)
     buttons = gtk.box_new(gtk.HORIZONTAL, 40)
     call gtk.widget_set_halign(buttons, gtk.ALIGN_CENTER)
     reset = gtk.button_new(reset_text())
@@ -1209,7 +1359,7 @@ function timer_tick():
         timer["timer"] = 0
         call gtk.button_set_label(timer["go"], i18n.T("Start"))
         call timer_from_spins()
-        call ring(i18n.T("Timer"), i18n.T("Time is up"), "classic")
+        call ring(i18n.T("Timer"), i18n.T("Time is up"), data["timer_sound"])
         return False
     end
     return True
@@ -1285,8 +1435,12 @@ function second_tick():
     call check_alarms()
     if ui["visible"] and ui["tab"] == "world":
         d = glib.local_date()
-        if d[5] == 0:
+        if d[4] != world_ui.get("minute", -1):      # nova minuta (i kdyz tik sekundu 0 vynecha)
+            world_ui["minute"] = d[4]
             call world_tick()
+        else:
+            # mistni cas se sekundami; mesta (prepinani casoveho pasma) staci jednou za minutu
+            call gtk.label_set_text(world_ui["local"], glib.date_time_format("%H:%M:%S"))
         end
     end
     return True
@@ -1402,8 +1556,7 @@ function on_key(event, window):
         return on_close(event, window)
     end
     if key == KEY_ESCAPE and ui["tab"] == "alarms" and len(gtk.container_get_children(alarm_ui["form"])) > 0:
-        call forget_preview()
-        call clear(alarm_ui["form"])
+        call alarm_form_close()
         return True
     end
     return False

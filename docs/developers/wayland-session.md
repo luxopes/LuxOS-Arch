@@ -59,10 +59,10 @@ systemd --user
     greetd process acknowledges the switches). fbcon draws nothing on a graphics VT, but the switch puts the
     console framebuffer back on screen, so the preload copies the frame into `/dev/fb0` as soon as VT 12 is
     entered. logind's text mode then only changes VT 1 in memory.
-  - Measured in the QEMU preview (std VGA, pixman, `scripts/wl-preview/login-frames.py`): black frames between
-    the greeter and the desktop went from about 2.8 s to 0-5 frames (0-150 ms) at the VT switch: the kernel
-    shows the console framebuffer before the preload's copy lands. Writing it before the switch does not help
-    (fbdev emulation does not take writes while a compositor is DRM master).
+  - Before switching to VT 12, luxwm waits for the opaque wallpaper cover to reach the display. `DRM_IOCTL_MODE_CLOSEFB`
+    keeps that buffer on the display while the greeter exits. This avoids disabling the display plane before
+    the next compositor takes over. The console framebuffer copy remains the fallback when the buffer cannot
+    be retained. Use `scripts/wl-preview/login-frames.py` to check the transition after a cold boot in QEMU.
   - Before the session greetd sets VT 1 to KD_TEXT and switches back to it; while the frame is fresh (20 s)
     the preload makes that KD_GRAPHICS, so the switch draws nothing either. `luxwm --intro` with the frame uses
     `luxcomp_hold()`: its first commit on the still lit output already carries the same picture with the bar.
@@ -123,11 +123,15 @@ Python greeter keep working as in 1.0.x (X11 only).
   that client. The compositor and the other clients keep running.
 - **Logout** is `loginctl terminate-session auto` (bar menu). On SIGTERM the launcher forwards the signal to luxwm
   and cleans up.
+- **Switch User** on the Wayland lock screen keeps the current session locked. The system D-Bus service
+  `cz.luxos.SessionSwitch` activates a greeter or starts another greetd instance on a spare VT. Selecting an
+  account with a running session opens its lock screen, where its owner authenticates as usual.
 - **Exported variables:**
   - `WAYLAND_DISPLAY`, `DISPLAY` (lazy XWayland) and `XDG_SESSION_ID` (polkit agent, lock).
   - `XDG_CURRENT_DESKTOP=LuxOS`, so the portals use `luxos-portals.conf`.
-  - The toolkit variables (`GDK_BACKEND`, `QT_QPA_PLATFORM`, `MOZ_ENABLE_WAYLAND`, `SDL_VIDEODRIVER`,
-    `ELECTRON_OZONE_PLATFORM_HINT`) and the cursor theme.
+  - The toolkit variables (`GDK_BACKEND`, `QT_QPA_PLATFORM`, `MOZ_ENABLE_WAYLAND`, `SDL_VIDEODRIVER`)
+    and the cursor theme. Electron uses the application's backend selection because some Flatpaks
+    expose only the X11 socket.
 - **Portals:** Screenshot and ScreenCast go through `xdg-desktop-portal-wlr`, which is on the luxwm privileged
   allowlist. Everything else goes through `xdg-desktop-portal-gtk` (file chooser, settings), and Secret through
   gnome-keyring.

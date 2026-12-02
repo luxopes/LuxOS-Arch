@@ -5139,6 +5139,8 @@ Put all widgets back under each other in the corner	Vrátit všechny widgety pod
 Show widgets	Zobrazit widgety
 Snooze	Odložit
 Snoozed alarm	Odložený budík
+Snoozed until %s	Odloženo do %s
+Edit Alarm	Upravit budík
 Stopwatch	Stopky
 System health with CPU, memory and storage usage.	Stav systému s vytížením procesoru, paměti a úložiště.
 This month with today highlighted.	Tento měsíc se zvýrazněným dneškem.
@@ -5476,6 +5478,8 @@ Double-click a title bar to	Dvojklik na záhlaví okna
 Snap windows to screen edges	Přichytávat okna k okrajům obrazovky
 Snap windows to other windows	Přichytávat okna k jiným oknům
 Tile windows dragged to a screen edge	Okno přetažené k okraji obrazovky zabere polovinu
+Automatically tile new windows	Automaticky skládat nová okna
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Nová okna zaberou volnou polovinu obrazovky. Pokud jsou obě poloviny obsazené, otevřou se běžným způsobem.
 Focus follows the pointer	Aktivní okno sleduje ukazatel
 A window is focused when the pointer moves over it, without a click.	Okno se aktivuje, když na něj najedete ukazatelem, bez kliknutí.
 Interface font	Písmo rozhraní
@@ -5872,3 +5876,7 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Přidat hru…
 Add Game	Přidat hru
 Programs	Programy
+Alt+Tab shows	Alt+Tab zobrazí
+Windows with previews	Okna s náhledy
+Apps only	Jen aplikace
+With apps only, Alt+` switches between the windows of the current app.	V režimu jen aplikací přepíná Alt+` mezi okny aktuální aplikace.

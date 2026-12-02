@@ -138,6 +138,52 @@ def test_started_on_demand_and_stopped_when_idle(tmp_path, sock):
     holder["fake"].close()
 
 
+@pytest.mark.parametrize("total_mib, available_mib, timeout", [
+    (16384, 4096, av.IDLE_STOP),
+    (8192, 4096, av.SMALL_RAM_IDLE_STOP),
+    (16384, 2000, av.PRESSURE_IDLE_STOP),
+    (4096, 700, av.PRESSURE_IDLE_STOP),
+])
+def test_idle_timeout_uses_available_memory(tmp_path, total_mib, available_mib, timeout):
+    meminfo = tmp_path / "meminfo"
+    meminfo.write_text(f"MemTotal: {total_mib * 1024} kB\nMemFree: 0 kB\nMemAvailable: {available_mib * 1024} kB\n")
+    assert av.clamd_idle_timeout(meminfo) == timeout
+
+
+def test_memory_pressure_releases_idle_engine_and_retries_failed_stop(tmp_path, sock, monkeypatch):
+    fake = FakeClamd(sock)
+    now = [0.0]
+    stop_calls = []
+    meminfo = tmp_path / "meminfo"
+    meminfo.write_text("MemTotal: 16777216 kB\nMemAvailable: 6000000 kB\n")
+    read_timeout = av.clamd_idle_timeout
+    monkeypatch.setattr(av, "clamd_idle_timeout", lambda: read_timeout(meminfo))
+
+    def stop():
+        stop_calls.append(now[0])
+        return len(stop_calls) > 1
+
+    c = av.Clamd(sock, stop=stop, clock=lambda: now[0])
+    f = tmp_path / "report.txt"
+    f.write_bytes(b"first report")
+    try:
+        assert c.scan_path(str(f)) == (av.CLEAN, "")
+        now[0] = 45
+        assert not c.tick() and not stop_calls
+
+        meminfo.write_text("MemTotal: 16777216 kB\nMemAvailable: 1000000 kB\n")
+        # I pri tlaku se novy soubor zkontroluje a cas necinnosti se pocita az od kontroly.
+        assert c.scan_path(str(f)) == (av.CLEAN, "")
+        now[0] = 59
+        assert not c.tick() and not stop_calls
+        now[0] = 60
+        assert not c.tick() and stop_calls == [60]
+        now[0] = 65
+        assert c.tick() and stop_calls == [60, 65]
+    finally:
+        fake.close()
+
+
 def test_unavailable_clamd_is_an_error_not_clean(tmp_path, sock):
     c = av.Clamd(sock, start=lambda: False, stop=lambda: None)
     f = tmp_path / "a.exe"
@@ -266,7 +312,7 @@ def test_clamd_left_from_previous_service_is_stopped(sock):
     fake = FakeClamd(sock)
     now = [0.0]
     stops = []
-    c = av.Clamd(sock, start=lambda: True, stop=lambda: stops.append(1), clock=lambda: now[0], idle=300)
+    c = av.Clamd(sock, start=lambda: True, stop=lambda: stops.append(1) or True, clock=lambda: now[0], idle=300)
     assert not c.tick()
     now[0] += 301
     assert c.tick() and stops == [1]

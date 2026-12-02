@@ -22,12 +22,13 @@ for name in Xorg xfce4-panel wrapper-2.0 xfwm4 pipewire pipewire-pulse wireplumb
             xfce4-notifyd xfconfd xfce4-power-man xfce4-screensav light-locker gnome-keyring-d \
             dconf-service xdg-desktop-por xdg-document-po xdg-permission- flatpak-portal \
             flatpak-session gvfsd gvfsd-metadata gvfsd-trash gvfs-udisks2-vo gvfs-mtp-volume bamfdaemon \
-            luxos-hub luxos-menubar; do
+            luxos-hub luxos-menubar greetd luxwm luxos-bar luxos-dock luxos-backdrop luxos-lock luxos-lock-sess \
+            luxos-notify luxos-polkit luxos-switcher; do
     DESC="avoid: $name"; ok matches "$AVOID" "$name"
 done
 
 echo "## nechranene (velke aplikace, hry, nase okna - i luxos-bluetooth s unikem pameti)"
-for name in godot Hanakage.x86_64 cs2 python3 luxos-bluetooth firefox Thunar luxai steam \
+for name in godot Hanakage.x86_64 cs2 python3 luxos-bluetooth luxos-settings luxos-store firefox Thunar luxai steam \
             xfce4-notifyd-c gvfs; do
     DESC="not avoid: $name"; ok bash -c '! printf "%s\n" "$2" | grep -Eq -- "$1"' _ "$AVOID" "$name"
 done

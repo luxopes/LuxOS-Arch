@@ -40,6 +40,7 @@ UPDATE = os.environ.get("LUXOS_LAUNCHPAD_UPDATE_GOLDENS") == "1"
 SYSROOT = Path(os.environ.get("WLT_SYSROOT") or Path(os.environ.get("WLT_OUT") or REPO / "out/wl-test") / "sysroot")
 HAVE_LABWC = (SYSROOT / "usr/bin/labwc").exists() or shutil.which("labwc")
 HAVE_TOOLS = all(shutil.which(t) for t in ("dbus-daemon", "gdbus", "make", "gcc"))
+LUXWM_BUILD = Path(os.environ.get("LUXWM_BUILD") or REPO / "out/luxwm-test/build")
 IDLE_SECONDS = int(os.environ.get("LUXOS_LAUNCHPAD_IDLE_SECONDS", "60"))
 W, H = 1280, 800
 
@@ -256,7 +257,7 @@ class WaylandLaunchpad(unittest.TestCase):
             self.fail(f"wlt {args[0]}: " + r.stdout + r.stderr)
         return r.stdout
 
-    def start(self, dark=False, wallpaper="light", sort="alpha"):
+    def start(self, dark=False, wallpaper="light", sort="alpha", luxwm=False):
         name = f"lp{os.getpid()}-{sorted(n for n in dir(self) if n.startswith('test_')).index(self._testMethodName)}"
         bus = self.tmp / f"{name}.bus"
         # bez adresaru sluzeb: nainstalovany LuxOS ma cz.luxos.Launchpad.service a sbernice by misto
@@ -265,8 +266,16 @@ class WaylandLaunchpad(unittest.TestCase):
                               "--nofork", "--nopidfile"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.procs.append(p)
-        self.session = Path(self.wlt("start", "--mode", "headless", "--size", f"{W}x{H}", "--timeout", "900",
-                                     "--name", name, "--config", str(self.tmp / "labwc")).strip())
+        args = ["start", "--mode", "headless", "--size", f"{W}x{H}", "--timeout", "900", "--name", name]
+        if luxwm:
+            config = self.tmp / "luxwm.conf"
+            config.write_text("xwayland = no\ndisplays_command =\n")
+            env = dict(os.environ, WLT_COMPOSITOR_ENV=f"LUXWM_SYSTEM_CONFIG={config} "
+                       f"LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib")
+            self.session = Path(subprocess.run([str(WLT), *args, "--", str(LUXWM_BUILD / "luxwm")],
+                                              check=True, capture_output=True, text=True, timeout=120).stdout.strip())
+        else:
+            self.session = Path(self.wlt(*args, "--config", str(self.tmp / "labwc")).strip())
         env = {}
         for line in self.wlt("env", str(self.session)).splitlines():
             k, _, v = line.removeprefix("export ").partition("=")
@@ -502,6 +511,22 @@ class WaylandLaunchpad(unittest.TestCase):
         self.input.send("key alt+3", "key Right", "key Left")
         lp.wait(r" sort most$", start=mark)
         lp.wait(r" sel 0 org.example.TestApp.desktop", start=mark)
+
+    @unittest.skipUnless((LUXWM_BUILD / "luxwm").exists(), "requires luxwm build")
+    def test_arrow_keys_in_filtered_launchpad_grid(self):
+        self.start(luxwm=True)
+        lp = self.resident("--show", "launchpad")
+        lp.wait(r"shown mode=launchpad")
+        found = self.type_query(lp, "te")
+        self.assertGreaterEqual(len(found), 2)
+        mark = lp.mark()
+        self.input.send("key Right")
+        lp.wait(rf" sel 1 {re.escape(found[1])} ", start=mark)
+        mark = lp.mark()
+        self.input.send("key Left")
+        lp.wait(rf" sel 0 {re.escape(found[0])} ", start=mark)
+        self.input.send("key Return")
+        self.assertEqual(self.marker(), ["org.example.Terminal"])
 
     def test_search_ranking(self):
         self.start()

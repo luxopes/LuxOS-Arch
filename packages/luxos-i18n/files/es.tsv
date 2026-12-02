@@ -5167,6 +5167,8 @@ Once	Una vez
 Pause	Pausar
 Snooze	Posponer
 Snoozed alarm	Alarma pospuesta
+Snoozed until %s	Pospuesta hasta las %s
+Edit Alarm	Editar alarma
 Stopwatch	Cronómetro
 Time is up	Se acabó el tiempo
 Tomorrow	Mañana
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Añadir juego…
 Add Game	Añadir juego
 Programs	Programas
+Automatically tile new windows	Organizar automáticamente las ventanas nuevas
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Las ventanas nuevas ocupan una mitad libre de la pantalla. Si ambas mitades están ocupadas, se abren de forma normal.
+Alt+Tab shows	Alt+Tab muestra
+Windows with previews	Ventanas con vistas previas
+Apps only	Solo aplicaciones
+With apps only, Alt+` switches between the windows of the current app.	Con solo aplicaciones, Alt+` cambia entre las ventanas de la aplicación actual.

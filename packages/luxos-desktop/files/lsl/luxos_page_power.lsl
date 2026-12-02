@@ -666,9 +666,15 @@ end
 
 function on_flag(path, on):
     if on:
-        return ui.touch(path)
+        call ui.touch(path)
+    else:
+        call ui.remove(path)
     end
-    return ui.remove(path)
+    # 60 Hz za behu Sporice: hned (driv az pri dalsim zapnuti Sporice - prepinac "nic neudelal")
+    if path == SAVER_60HZ and exists(SAVER_STATE):
+        call ui.launch(["luxos-powersaver", "rates"])
+    end
+    return 0
 end
 
 function on_lid_saver(unused, on):

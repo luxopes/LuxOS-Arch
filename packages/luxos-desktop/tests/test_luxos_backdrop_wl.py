@@ -17,6 +17,7 @@ Pretazeni ze spravce souboru napodobuje tests/backdrop/drag_source.py (GTK 3).
 Snimky: tests/wl-backdrop-goldens/*.png (tapety bez pisma, ikony s pismem a motivem ikon systemu). Novy vzor:
 LUXOS_BACKDROP_UPDATE_GOLDENS=1. Necinnost: LUXOS_BACKDROP_IDLE_SECONDS (vychozi 60).
 """
+import json
 import os
 from pathlib import Path
 import shutil
@@ -26,10 +27,12 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 import re
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_luxos_bar_wl import png_write, png_read, ppm_read, crop, pixel  # noqa: E402
+import lsl_app  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
@@ -218,7 +221,7 @@ class WaylandBackdrop(unittest.TestCase):
             conf_path = Path(tempfile.mkdtemp(prefix="luxwm-conf-", dir=self.tmp)) / "luxwm.conf"
             conf_path.write_text("xwayland = no\n" + (REPO / "packages/luxwm/luxwm.conf").read_text())
             comp_args = ["--", str(LUXWM_BUILD / "luxwm")]
-            comp_env = {"WLT_COMPOSITOR_ENV": f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_SYSTEM_CONFIG={conf_path} "
+            comp_env = {"WLT_COMPOSITOR_ENV": f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_TRACE=1 LUXWM_SYSTEM_CONFIG={conf_path} "
                                               f"LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib"}
         r = subprocess.run([str(WLT), "start", "--mode", "headless", "--outputs", str(outputs), *size_args,
                             "--timeout", "900", "--name", name, *comp_args], capture_output=True, text=True, timeout=120,
@@ -537,6 +540,39 @@ class WaylandBackdrop(unittest.TestCase):
         d.wait(r"^run luxos-widgets settings$", start=mark)
         time.sleep(0.3)
         self.assertEqual(self.ran.read_text().splitlines(), ["luxos-settings desktop", "luxos-widgets settings"])
+
+    @unittest.skipUnless(USE_LUXWM, "workspace activation requires luxwm")
+    def test_wallpaper_menu_activates_existing_settings_on_another_workspace(self):
+        msg_path = str(LUXWM_BUILD / "luxwm-msg")
+        with patch.dict(os.environ, WLT_PRIVILEGED=f"{self.tmp / 'luxos-backdrop'} {msg_path}"):
+            self.start(size="1280x800")
+        bus = lsl_app.Bus()
+        self.addCleanup(bus.stop)
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = bus.address
+        settings = lsl_app.build("luxos-settings", str(self.tmp))
+        fake_settings = self.session / "fakebin/luxos-settings"
+        fake_settings.unlink()
+        fake_settings.symlink_to(settings)
+        d = self.backdrop()
+        app = lsl_app.App([settings, "appearance"], self.env)
+        self.addCleanup(app.stop)
+        self.assertTrue(app.wait(lambda: app.ask("state", "state")))
+
+        def wm_state():
+            msg = subprocess.run([msg_path, "get-state"], env=self.env, check=True, capture_output=True, timeout=5)
+            return json.loads(msg.stdout)["state"]
+
+        self.assertTrue(app.wait(lambda: wm_state()["window"]["app_id"] == "luxos-settings"))
+        self.assertEqual(wm_state()["workspace"]["current"], 1)
+        self.input("key ctrl+super+Right")
+        self.assertTrue(app.wait(lambda: wm_state()["workspace"]["current"] == 2))
+        time.sleep(0.6)  # dokonceni animace prepnuti plochy pred kliknutim na tapetu
+        self.open_menu(d, 200, 150)
+        self.keys("Down", "Down", "Down", "Return")
+        d.wait(r"^run luxos-settings desktop$")
+        self.assertTrue(app.wait(lambda: json.loads(app.ask("state", "state"))["page"] == "desktop"))
+        self.assertTrue(app.wait(lambda: wm_state()["workspace"]["current"] == 1))
+        self.assertEqual(wm_state()["window"]["app_id"], "luxos-settings")
 
     def test_menu_add_app_shortcut(self):
         d, mark = self.menu_action(2)

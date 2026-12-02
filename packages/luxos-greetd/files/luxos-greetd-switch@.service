@@ -1,0 +1,13 @@
+[Unit]
+Description=LuxOS login screen on VT %i
+After=systemd-user-sessions.service getty@tty%i.service
+Conflicts=getty@tty%i.service
+
+[Service]
+RuntimeDirectory=luxos-greetd-switch-%i
+RuntimeDirectoryMode=0700
+ExecStartPre=/bin/sh -ec 'sed "s/@VT@/$1/g" /usr/share/greetd/luxos-switch.toml.in > "$RUNTIME_DIRECTORY/greetd.toml"' sh %i
+ExecStart=/usr/bin/greetd --config /run/luxos-greetd-switch-%i/greetd.toml
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared

@@ -94,7 +94,7 @@ TITLE_ZONE = 64             # px od horniho okraje okna, kde dvojklik bere jako 
 TITLE_REQUEST_US = 300000   # zadost o maximalizaci do 0,3 s po dvojkliku je z nej
 
 # Alt+Tab: seznam, poloha, puvodni okno, docasne ukazana minimalizovana okna, zkratka Esc
-cycle = {"on": False, "list": [], "pos": 0, "from": 0, "shown": [], "cancel": 0}
+cycle = {"on": False, "list": [], "pos": 0, "from": 0, "shown": [], "cancel": 0, "mode": "windows"}
 
 LOCALE = "org.freedesktop.locale1"
 IPC_TOPICS = ["window", "workspace", "keyboard", "modifiers", "output", "theme", "cycle", "media"]
@@ -1572,6 +1572,37 @@ function set_tiled(v, side):
     call fit_tiled(v)
 end
 
+function auto_tile(v):
+    if (settings.get("auto_tile_windows", "no") != "yes" or v in full or v in maxed or v in tiled
+        or vget(v, lc.VIEW_PARENT) != 0 or fixed_size(v) or lc.view_app_id(v) in AT_POINTER):
+        return
+    end
+    out = output_of(v)
+    u = usable(out)
+    w = u[2] // 2
+    h = u[3] - vget(v, lc.VIEW_DECO_TOP)
+    if w <= 0 or h <= 0 or vget(v, lc.VIEW_MIN_W) > w or vget(v, lc.VIEW_MIN_H) > h:
+        return
+    end
+    max_w = vget(v, lc.VIEW_MAX_W)
+    max_h = vget(v, lc.VIEW_MAX_H)
+    if (max_w > 0 and max_w < w) or (max_h > 0 and max_h < h):
+        return
+    end
+    used = []
+    for window in tiled:
+        if on_current(window) and output_of(window) == out:
+            used.append(tiled[window])
+        end
+    end
+    for side in ["left", "right"]:
+        if side not in used:
+            call set_tiled(v, side)
+            return
+        end
+    end
+end
+
 function set_fullscreen(v, on):
     if on == (v in full):
         call lc.view_set_state(v, lc.STATE_FULLSCREEN, 1 if on else 0)
@@ -1882,19 +1913,46 @@ end
 
 # ---- Alt+Tab ---------------------------------------------------------------------------------
 
-function cycle_start(app_only):
+# mode: "windows" = vsechna okna (Alt+Tab), "app" = okna aktualni aplikace (Alt+`), "apps" = jedna polozka
+# za aplikaci, jen ikony (Alt+Tab jako v macOS, Nastaveni > Okna a plochy, alt_tab = apps)
+function cycle_start(mode):
     current = focused()
     app = lc.view_app_id(current) if current != 0 else ""
     items = []
-    for v in mru:
-        if on_current(v) and (not app_only or (app != "" and lc.view_app_id(v) == app)):
-            items.append(v)
+    if mode == "apps":
+        # za aplikaci jeji naposledy pouzite viditelne okno; jen minimalizovana = naposledy pouzite z nich
+        keys = []
+        pick = {}
+        for v in mru:
+            if not on_current(v):
+                continue
+            end
+            key = lc.view_app_id(v)
+            if key == "":
+                key = "#" + String(v)
+            end
+            if key not in pick:
+                keys.append(key)
+                pick[key] = v
+            elif vget(pick[key], lc.VIEW_VISIBLE) == 0 and vget(v, lc.VIEW_VISIBLE) != 0:
+                pick[key] = v
+            end
+        end
+        for key in keys:
+            items.append(pick[key])
+        end
+    else:
+        for v in mru:
+            if on_current(v) and (mode != "app" or (app != "" and lc.view_app_id(v) == app)):
+                items.append(v)
+            end
         end
     end
     if len(items) == 0:
         return False
     end
     cycle["on"] = True
+    cycle["mode"] = mode
     cycle["list"] = items
     cycle["pos"] = 0
     cycle["from"] = current
@@ -1905,8 +1963,8 @@ function cycle_start(app_only):
     return True
 end
 
-function cycle_step(delta, app_only):
-    if not cycle["on"] and not cycle_start(app_only):
+function cycle_step(delta, mode):
+    if not cycle["on"] and not cycle_start(mode):
         return
     end
     items = cycle["list"]
@@ -1941,7 +1999,7 @@ function cycle_drop(v):
         cycle["pos"] -= 1
     end
     cycle["pos"] = cycle["pos"] % len(items)
-    call cycle_step(0, False)
+    call cycle_step(0, cycle["mode"])
 end
 
 function cycle_end(cancel):
@@ -1965,6 +2023,11 @@ function cycle_end(cancel):
     end
 end
 
+# Alt+Tab: okna s nahledy (vychozi) nebo jen aplikace (alt_tab = apps)
+function alt_tab_mode():
+    return "apps" if settings.get("alt_tab", "windows") == "apps" else "windows"
+end
+
 # ---- akce zkratek ----------------------------------------------------------------------------
 
 function run_action(action):
@@ -1973,13 +2036,13 @@ function run_action(action):
         call lc.spawn(action[5:])
         call lc.launch_start()
     elif action == "cycle_windows_key":
-        call cycle_step(1, False)
+        call cycle_step(1, alt_tab_mode())
     elif action == "cycle_reverse_windows_key":
-        call cycle_step(-1, False)
+        call cycle_step(-1, alt_tab_mode())
     elif action == "cycle_app_windows_key" or action == "switch_window_key":
-        call cycle_step(1, True)
+        call cycle_step(1, "app")
     elif action == "cycle_reverse_app_windows_key":
-        call cycle_step(-1, True)
+        call cycle_step(-1, "app")
     elif action == "left_workspace_key":
         call switch_to(step_index(-1), -1)
     elif action == "right_workspace_key":
@@ -2055,6 +2118,8 @@ function view_mapped(v):
         call fit_fullscreen(v)
     elif vget(v, lc.VIEW_FULLSCREEN) == 1:
         call set_fullscreen(v, True)
+    elif vget(v, lc.VIEW_MAXIMIZED) == 0:
+        call auto_tile(v)
     end
     # Dialog na jine plose zustava na sve plose. Na aktualni plose ma nove okno fokus i nad fullscreenem:
     # caste jsou spusteni Terminalu nebo nove okno prohlizece bez xdg-activation.
@@ -2585,7 +2650,7 @@ function cycle_event(action):
                           "w": vget(v, lc.VIEW_W), "h": vget(v, lc.VIEW_H)})
         end
     end
-    return {"event": "cycle", "action": action, "items": items, "pos": cycle["pos"]}
+    return {"event": "cycle", "action": action, "items": items, "pos": cycle["pos"], "mode": cycle["mode"]}
 end
 
 function topic_event(topic):
@@ -3182,20 +3247,28 @@ function on_greeter_exit(pid, status):
     return 0
 end
 
-# Greeter po prihlaseni ulozil posledni snimek (luxos-greeter leave, 120 ms pred koncem): zakryti s nim nad vsim.
-# Bez nej by po konci klienta luxwm do predani VT nakreslil prazdnou scenu (cerny zablesk pri kazdem prihlaseni).
-# Neuplny soubor cover_frame odmitne (velikost); zakryti se zapne az se snimkem, nikdy jen cerne.
-login_covered = {"on": False}
+# Greeter po prihlaseni ulozi snimek tapety. Pri dalsim spusteni muze jeste existovat snimek z minule relace.
+login_covered = {"on": False, "before": 0}
 
-function on_login_frame(path, event, other):
-    if login_covered["on"]:
-        return 0
+function new_login_frame():
+    st = lglib.stat(LOGIN_FRAME)
+    return len(st) >= 2 and st[1] != login_covered["before"] and lglib.now() - st[1] // 1000000000 <= HANDOFF_MAX_AGE
+end
+
+function show_login_cover():
+    if login_covered["on"] or not new_login_frame():
+        return False
     end
     if lc.cover_frame(LOGIN_FRAME, HANDOFF_MAX_AGE) == 1:
         login_covered["on"] = True
         call lc.cover(INTRO_COLOR)
         call log("login frame covers the greeter")
     end
+    return login_covered["on"]
+end
+
+function on_login_frame(path, event, other):
+    call show_login_cover()
     return 0
 end
 
@@ -3204,9 +3277,20 @@ end
 # se nic nestane. Pri prepnuti na prazdny VT v grafickem rezimu jadro vrati na displej framebuffer konzole a nic
 # do nej nekresli; snimek greeteru do nej da greetd (libluxos-greetd-vt.so), jakmile VT prevezme.
 function handoff():
-    st = lglib.stat(LOGIN_FRAME)
-    if len(st) < 2 or lglib.now() - st[1] // 1000000000 > HANDOFF_MAX_AGE:
+    if not new_login_frame():
         return
+    end
+    call show_login_cover()
+    retained = 0
+    if login_covered["on"]:
+        deadline = glib.monotonic_time() + 120000
+        while glib.monotonic_time() < deadline:
+            retained = lc.preserve_cover()
+            if retained > 0:
+                break
+            end
+            call lc.dispatch(16)
+        end
     end
     if lc.switch_vt(HANDOFF_VT) != 1:
         return
@@ -3216,6 +3300,11 @@ function handoff():
         call lc.dispatch(50)
     end
     call log("handoff to VT " + String(HANDOFF_VT) + ("" if lc.session_active() == 0 else " (still active)"))
+    if retained > 0 and lc.session_active() == 0:
+        # Destrukce vystupu wlroots by poslala explicitni vypnuti CRTC i po CLOSEFB.
+        call log("handoff retained " + String(retained) + " scanout buffers")
+        exit(0)
+    end
 end
 
 commands = []
@@ -3301,6 +3390,10 @@ call glib.unix_signal_add(10, on_theme)
 call glib.unix_signal_add(12, on_dump)
 if greeter:
     # snimek pro prechod do relace: zakryt jim obrazovku hned, jak ho greeter ulozi
+    old_frame = lglib.stat(LOGIN_FRAME)
+    if len(old_frame) >= 2:
+        login_covered["before"] = old_frame[1]
+    end
     safe:
         call gio.file_monitor(LOGIN_FRAME, on_login_frame)
     end

@@ -714,6 +714,18 @@ class WaylandBar(unittest.TestCase):
         tray_x = self.find_tray_icon(image)
         self.input(f"move {tray_x} 16", "click")
         services.wait(r"^activate 0 0$")
+        # ikona jen jako velka pixmapa (Teams posila 96 px): v liste ma velikost ostatnich ikon (driv obri)
+        mark = bar.mark()
+        send("pixmap 96")
+        bar.wait(r"^tray \S+  Active$", start=mark)
+        time.sleep(0.5)
+        image = self.shot()
+        red = [(x, y) for x in range(700, 1280) for y in range(0, 140)
+               if (lambda v: v[0] > 200 and v[1] < 80 and v[2] < 80)(bytes.fromhex(pixel(image, x, y)))]
+        self.assertTrue(red, "pixmapa v liste neni")
+        xs, ys = [p[0] for p in red], [p[1] for p in red]
+        self.assertLessEqual(max(xs) - min(xs) + 1, 18, "ikona z pixmapy sirsi nez ikona listy")
+        self.assertLessEqual(max(ys) + 1, BAR, "ikona z pixmapy presahuje listu")
         self.assertNotIn("LSL callback error", "\n".join(bar.lines))
 
     def find_tray_icon(self, image):

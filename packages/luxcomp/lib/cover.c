@@ -243,6 +243,11 @@ schedule_frames(void)
 void
 luxcomp_cover(int64_t argb)
 {
+	struct output *o;
+	wl_list_for_each(o, &comp.outputs, link) {
+		o->cover_committed = false;
+		o->cover_presented = false;
+	}
 	cover.color[3] = (argb >> 24 & 0xff) / 255.0f;
 	cover.color[0] = (argb >> 16 & 0xff) / 255.0f * cover.color[3];
 	cover.color[1] = (argb >> 8 & 0xff) / 255.0f * cover.color[3];
@@ -256,6 +261,12 @@ luxcomp_cover(int64_t argb)
 	wlr_scene_node_set_enabled(&cover.rect->node, true);
 	wlr_scene_node_set_enabled(&comp.cover->node, true);
 	schedule_frames();
+}
+
+bool
+cover_has_frame(void)
+{
+	return comp.cover->node.enabled && cover.frame && !cover.fade_ns && cover.color[3] == 1;
 }
 
 /* "LUXFRAME1 <w> <h>\n" + w*h*4 bajtu BGRx (cairo RGB24 na little-endian), jako login-frame.raw v X11.

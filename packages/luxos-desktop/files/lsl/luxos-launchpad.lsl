@@ -1343,7 +1343,8 @@ function on_key(event, widget):
         call move_rows(1)
     elif name == "Up":
         call move_rows(-1)
-    elif (name == "Left" or name == "Right") and not typing:
+    elif (name == "Left" or name == "Right") and (not typing
+        or (S["mode"] == "launchpad" and len(S["items"]) > 1 and (state & (MOD_SHIFT | MOD_CTRL | MOD_ALT)) == 0)):
         if name == "Left":
             call select(S["sel"] - 1)
         else:

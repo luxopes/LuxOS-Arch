@@ -6,7 +6,8 @@
 #               v minutach, jen kdyz jsou zapnute (zmena souboru plati hned)
 #   logind      signal Lock relace (loginctl lock-session, polozka Zamknout v liste) a PrepareForSleep: pred uspanim
 #               drzi zpozdovaci inhibitor, dokud zamek nehlasi "ready" (nakreslene plochy) - obrazovka po probuzeni
-#               nikdy neukaze plochu; /lock/sleep-activation false = pred uspanim nezamykat
+#               nikdy neukaze plochu; /lock/sleep-activation false = pred uspanim nezamykat. Otevreni vika
+#               po akci "zamknout" zapne displej i bez uspani.
 #   pad zamku   kompozitor obrazovku dal zakryva; spusti se novy zamek, ktery zamek prevezme
 #   napajeni    jako xfce4-power-manager na X11 (kanal xfce4-power-manager, ten na Waylandu nebezi): po
 #               dpms-on-battery-off / dpms-on-ac-off minutach necinnosti vypne obrazovku (luxwm-msg screen-off,
@@ -28,6 +29,8 @@ load luxos_xfconf as xfconf
 
 LOCKER = "/usr/bin/luxos-lock"
 LOGIN1 = "org.freedesktop.login1"
+LOGIN1_PATH = "/org/freedesktop/login1"
+LOGIN1_MANAGER = "org.freedesktop.login1.Manager"
 SLEEP_WAIT_MS = 4000
 
 trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
@@ -181,7 +184,7 @@ function on_block_inhibited(data, reply, error):
         return 0
     end
     call log("suspend idle")
-    call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Suspend",
+    call lgio.call_async(state["system"], LOGIN1, LOGIN1_PATH, LOGIN1_MANAGER, "Suspend",
                          [False], "(b)", 5000, on_suspend, 0)
     return 0
 end
@@ -197,8 +200,8 @@ function idle_suspend():
     if state["system"] == 0:
         return 0
     end
-    call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.DBus.Properties", "Get",
-                         ["org.freedesktop.login1.Manager", "BlockInhibited"], "(ss)", 5000, on_block_inhibited, 0)
+    call lgio.call_async(state["system"], LOGIN1, LOGIN1_PATH, "org.freedesktop.DBus.Properties", "Get",
+                         [LOGIN1_MANAGER, "BlockInhibited"], "(ss)", 5000, on_block_inhibited, 0)
     return 0
 end
 
@@ -333,6 +336,16 @@ function on_lock_signal(sender, path, interface, signal, values):
     return lock_now("logind")
 end
 
+function on_lid_change(sender, path, interface, signal, values):
+    if len(values) >= 2 and values[0] == LOGIN1_MANAGER and type(values[1]) == "Dictionary":
+        if values[1].get("LidClosed", True) == False:
+            call log("lid open")
+            call luxwm_msg("screen-on")
+        end
+    end
+    return 0
+end
+
 function on_session(data, reply, error):
     if reply == None or len(reply) == 0:
         call log("no session " + String(error))
@@ -360,14 +373,15 @@ function logind_start():
     if state["system"] == 0:
         return 0
     end
-    call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Manager", "PrepareForSleep", "/org/freedesktop/login1", on_sleep)
+    call gio.subscribe_values(state["system"], LOGIN1, LOGIN1_MANAGER, "PrepareForSleep", LOGIN1_PATH, on_sleep)
+    call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.DBus.Properties", "PropertiesChanged", LOGIN1_PATH, on_lid_change)
     # uzivatelska sluzba (luxos-lock.service) neni v zadne relaci a XDG_SESSION_ID nema: "auto" = relace
     # volajiciho, jinak graficka relace uzivatele (GetSessionByPID tu konci chybou a Lock nikdy neprisel)
     id = env.get("XDG_SESSION_ID", "")
     if id == "":
         id = "auto"
     end
-    call lgio.call_async(state["system"], LOGIN1, "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "GetSession",
+    call lgio.call_async(state["system"], LOGIN1, LOGIN1_PATH, LOGIN1_MANAGER, "GetSession",
                          [id], "(s)", 5000, on_session, 0)
     call take_inhibitor()
     return 0

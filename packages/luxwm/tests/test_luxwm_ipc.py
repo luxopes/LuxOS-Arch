@@ -869,6 +869,28 @@ class LuxwmIpc(unittest.TestCase):
             after = pixel(s.shot(f"sw-ws2-quick-{attempt}.ppm"), *probe)
             self.assertEqual(after, background, f"panel zustal po {keys}\n" + open(log, errors="replace").read()[-3000:])
 
+    def test_alt_tab_apps_panel_icons_only(self):
+        """alt_tab = apps: panel Alt+Tab ma jednu polozku za aplikaci (jen ikony, jako v macOS)."""
+        s = self.session(user_conf="alt_tab = apps\n")
+        exe = os.path.join(self.tmp, "luxos-switcher")
+        s.allow(exe)
+        log = os.path.join(s.dir, "switcher.log")
+        with open(log, "w") as f:
+            s.spawn(exe, env={**s.env, "LUXOS_WL_LIB": self.wl_lib, "LUXOS_SWITCHER_TRACE": "1"}, out=f)
+        time.sleep(1.0)
+        s.client("T1", app="term", size="160x100")
+        s.client("Web", app="web", size="160x100")
+        s.client("T2", app="term", size="160x100")
+        held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 1.0", "keyup alt"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.7)
+        s.shot("sw-apps-during.ppm")
+        held.wait(30)
+        time.sleep(0.5)
+        trace = open(log, errors="replace").read()
+        self.assertIn("event start items 2", trace, "dve aplikace = dve polozky\n" + trace)
+        self.assertIn("show", trace, trace)
+
     def test_screen_off_and_input_turns_it_on(self):
         """DPMS: screen_off vypne vystup (rozlozeni zustane), pohyb mysi ho zapne se stejnym obrazem."""
         s = self.session()

@@ -66,6 +66,12 @@ autostart() {
 }
 
 if [[ ${1-} == --started ]]; then
+    # Stara relace mohla v aktivacnim prostredi nechat auto i po padu. Electron ve Flatpaku
+    # s pouhym X11 socketem by podle nej zvolil nepristupny Wayland.
+    if [[ ! -v ELECTRON_OZONE_PLATFORM_HINT ]]; then
+        dbus-update-activation-environment ELECTRON_OZONE_PLATFORM_HINT= 2>/dev/null
+        systemctl --user unset-environment ELECTRON_OZONE_PLATFORM_HINT 2>/dev/null
+    fi
     dbus-update-activation-environment --systemd "${VARS[@]}" "${PROFILE_VARS[@]}" 2>/dev/null \
         || systemctl --user import-environment "${VARS[@]}" "${PROFILE_VARS[@]}"
     # vzhled GTK na Waylandu (xsettings -> gsettings) pred klienty shellu
@@ -102,7 +108,7 @@ fi
 set -u
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=LuxOS XDG_SESSION_DESKTOP=luxos
 export GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM='wayland;xcb' MOZ_ENABLE_WAYLAND=1 SDL_VIDEODRIVER=wayland,x11
-export ELECTRON_OZONE_PLATFORM_HINT=auto _JAVA_AWT_WM_NONREPARENTING=1
+export _JAVA_AWT_WM_NONREPARENTING=1
 # psani vietnamsky (fcitx5): stejne promenne jako na X11 (luxwm nema text-input-v3, GTK a Qt jdou pres D-Bus fcitx5);
 # fcitx5 samotny spusti xdg autostart (luxos-input-method autostart)
 im_env=/etc/X11/xinit/xinitrc.d/55-luxos-input-method.sh
@@ -160,13 +166,8 @@ if ! grep -q '^WALLPAPER=' "$cfg/appearance.conf" 2>/dev/null; then
     /usr/bin/luxos-appearance wallpaper "/usr/share/backgrounds/luxos/luxos-$mode.jpg" >/dev/null 2>&1
 fi
 
-# Chromium: WebGPU na Linuxu jen s Vulkanem - jednou a jen bez vlastniho souboru s volbami (jako v X11)
-if [[ ! -e $cfg/chromium-webgpu ]]; then
-    f=${XDG_CONFIG_HOME:-$HOME/.config}/chromium-flags.conf
-    [[ -e $f ]] || printf '%s\n' '# LuxOS: WebGPU (Vulkan) - smazanim radku ho vypnete' \
-        '--enable-features=Vulkan' '--enable-unsafe-webgpu' >"$f"
-    : >"$cfg/chromium-webgpu"
-fi
+# Chromium: na Waylandu bez Vulkanu (WebGPU jen na X11), vysvetleni v luxos-chromium-flags
+/usr/lib/luxos/luxos-chromium-flags wayland
 
 # Spravovany blok v ~/.config/gtk-3.0/gtk.css po aktualizaci LuxOS (barvy, vzhled)
 /usr/bin/luxos-appearance panel-css >/dev/null 2>&1

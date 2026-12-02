@@ -1,0 +1,11 @@
+[terminal]
+vt = @VT@
+switch = true
+
+[general]
+service = "greetd"
+runfile = "/run/luxos-greetd-switch-@VT@/started"
+
+[default_session]
+command = "/usr/bin/env LUXOS_SWITCH_GREETER=1 /usr/lib/luxos/luxos-greeter-session"
+user = "greeter"

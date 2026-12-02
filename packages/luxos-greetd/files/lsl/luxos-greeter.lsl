@@ -28,6 +28,9 @@ load luxos_greeter_sys as gsys
 
 CONF = "/etc/lightdm/luxos-greeter.conf"
 LOGIN1 = "org.freedesktop.login1"
+SWITCH = "cz.luxos.SessionSwitch"
+SWITCH_PATH = "/cz/luxos/SessionSwitch"
+SWITCH_GREETER = env.get("LUXOS_SWITCH_GREETER", "") == "1"
 X11_WRAPPER = "/usr/lib/luxos/luxos-x11-session"
 FPRINT_SKIP = "/run/luxos-fingerprint/password-only"
 # posledni snimek pro prechod do relace (luxos-greetd.tmpfiles; LUXOS_LOGIN_FRAME pro testy)
@@ -44,11 +47,13 @@ ui = draw.new_ui("greeter")
 # input: znaky v poli (seznam, at jde heslo smazat); visible = pole ukazuje text (jmeno, viditelna vyzva PAM)
 state = {"hits": [], "users": [], "sel": 0, "sessions": [], "session": 0, "input": [], "visible": False, "login": "",
          "fd": -1, "inflight": False, "phase": "idle", "pending": None, "auth_error": False, "locked_hint": "",
+         "cancel_after_reply": False, "restart_auth": False,
          "caps_at_submit": False, "fprint": False, "fp_wait": False, "domain": None, "domain_note": "",
          "power": [], "redraw": 0, "frame_timer": 0, "soft_timer": 0, "motion": None,
          "bg_path": "", "layouts": [], "conf": {}, "idle": 0, "last_input": 0, "leaving": False, "notice": "",
          "system": 0, "legacy_gpu": False, "prompt": "",
-         "prompted": False, "shown": False, "pending_click": None}
+         "prompted": False, "shown": False, "pending_click": None,
+         "running_users": [], "resuming": False}
 
 
 function log(line):
@@ -225,6 +230,43 @@ function current_name():
     return u["name"]
 end
 
+function can_resume():
+    return current_name() in state["running_users"]
+end
+
+function on_running_users(data, reply, error):
+    if reply == None or state["leaving"] or state["phase"] == "start":
+        return 0
+    end
+    was_running = can_resume()
+    state["running_users"] = reply[0]
+    if can_resume() != was_running:
+        call reset_field()
+        if can_resume() and state["phase"] != "idle":
+            state["pending"] = None
+            state["restart_auth"] = False
+            call cancel_session()
+        elif not can_resume() and state["fprint"] and not current()["other"]:
+            call start_auth()
+        end
+    end
+    return 0
+end
+
+function refresh_running_users():
+    if state["system"] != 0 and exists("/usr/share/dbus-1/system-services/cz.luxos.SessionSwitch.service"):
+        call lgio.call_async(state["system"], SWITCH, SWITCH_PATH, SWITCH, "Users", [], "", 3000, on_running_users, 0)
+    end
+    return 0
+end
+
+function on_seat_change(sender, path, interface, signal, values):
+    if len(values) >= 2 and "ActiveSession" in values[1]:
+        call refresh_running_users()
+    end
+    return 0
+end
+
 function on_accounts_list(data, reply, error):
     if reply == None or len(reply) == 0:
         return 0
@@ -396,6 +438,9 @@ end
 
 function session_env(s):
     out = ["XDG_SESSION_TYPE=" + s["type"], "XDG_SESSION_DESKTOP=" + s["desktop"]]
+    if SWITCH_GREETER:
+        out.append("LUXOS_LOGIN_FRAME=" + FRAME)
+    end
     if s["desktops"] != "":
         out.append("XDG_CURRENT_DESKTOP=" + s["desktops"])
     end
@@ -616,7 +661,8 @@ end
 function sync_ui():
     ui["users"] = state["users"]
     ui["sel"] = state["sel"]
-    ui["sessions"] = [x["name"] for x in state["sessions"]]
+    ui["sessions"] = [] if can_resume() else [x["name"] for x in state["sessions"]]
+    ui["resume"] = can_resume()
     ui["session_sel"] = state["session"]
     ui["power"] = [[k, i18n.T(POWER_LABELS[k])] for k in ["suspend", "reboot", "poweroff"] if k in state["power"]]
     line = domain_line()
@@ -677,10 +723,13 @@ end
 # Pod luxwm znacku zaklada luxwm --hold, az je snimek opravdu na obrazovce; tady jen pod Xorg (NVIDIA 470).
 function mark_shown():
     dir = env.get("XDG_RUNTIME_DIR", "")
-    if dir != "" and env.get("WAYLAND_DISPLAY", "") == "":
+    if dir != "" and (SWITCH_GREETER or env.get("WAYLAND_DISPLAY", "") == ""):
         safe:
             call lglib.write_atomic(dir + "/luxos-greeter-shown", "")
         end
+    end
+    if SWITCH_GREETER:
+        call show_prompt()
     end
     call log("shown")
     return False
@@ -690,6 +739,7 @@ end
 function show_prompt():
     state["last_input"] = glib.monotonic_time()
     if draw.prompt(ui, True):
+        call refresh_running_users()
         call prepare_soft()
         call log("prompt")
     end
@@ -759,7 +809,9 @@ function reset_field():
     call clear_input()
     state["login"] = ""
     state["domain_note"] = ""
-    if current()["other"]:
+    if can_resume():
+        call set_prompt(i18n.T("Continue"), False)
+    elif current()["other"]:
         call set_prompt(name_placeholder(), True)
     else:
         call set_prompt(i18n.T("Enter Password"), False)
@@ -773,8 +825,8 @@ function send(message):
     if state["fd"] < 0:
         state["fd"] = greetd.connect(env.get("GREETD_SOCK", ""))
         if state["fd"] < 0:
-            call set_hint(i18n.T("Could not start the session."), True)
             call log("no greetd")
+            call on_reply(None)
             return False
         end
         call greetd.watch(state["fd"], on_reply)
@@ -806,6 +858,14 @@ function respond(answer):
 end
 
 function cancel_session():
+    if state["phase"] == "cancel":
+        return True
+    end
+    # greetd odpovida v poradi. Nezahajovat overeni jineho uzivatele pred potvrzenim zruseni.
+    if state["inflight"]:
+        state["cancel_after_reply"] = True
+        return True
+    end
     state["phase"] = "cancel"
     return send({"type": "cancel_session"})
 end
@@ -916,6 +976,9 @@ end
 
 function on_reply(reply):
     state["inflight"] = False
+    if state["leaving"]:
+        return 0
+    end
     if reply == None or type(reply) != "Dictionary":
         call log("greetd gone")
         if state["fd"] >= 0:
@@ -923,19 +986,34 @@ function on_reply(reply):
         end
         state["fd"] = -1
         state["phase"] = "idle"
+        state["cancel_after_reply"] = False
+        state["restart_auth"] = False
+        state["pending"] = None
+        call clear_input()
+        call reset_field()
         ui["busy"] = False
         call set_hint(i18n.T("Could not start the session."), True)
         return 0
     end
     kind = String(reply.get("type", ""))
     call log("reply " + kind + " phase=" + state["phase"])
+    if state["cancel_after_reply"]:
+        state["cancel_after_reply"] = False
+        call cancel_session()
+        return 0
+    end
     if state["phase"] == "cancel":
         state["phase"] = "idle"
         ui["busy"] = False
-        call redraw()
-        if state["pending"] != None and len(state["pending"]) > 0:
+        restart = state["restart_auth"] or state["pending"] != None
+        state["restart_auth"] = False
+        if kind != "success":
+            state["pending"] = None
+            call set_hint(i18n.T("Could not start the session."), True)
+        elif restart:
             call start_auth()
         end
+        call redraw()
         return 0
     end
     if kind == "success":
@@ -989,7 +1067,11 @@ end
 
 function start_auth():
     name = current_name()
-    if name == "":
+    if name == "" or can_resume():
+        return 0
+    end
+    if state["phase"] != "idle":
+        state["restart_auth"] = True
         return 0
     end
     state["prompted"] = False
@@ -1001,11 +1083,6 @@ end
 function start_session():
     s = state["sessions"][state["session"]]
     state["phase"] = "start"
-    extra = {}
-    if s["type"] == "wayland":
-        extra["wayland-start"] = String(gsys.epoch())
-    end
-    call save_state(extra)
     call log("start " + s["id"] + " " + " ".join(session_command(s)))
     call send({"type": "start_session", "cmd": session_command(s), "env": session_env(s)})
     return 0
@@ -1014,7 +1091,15 @@ end
 # greetd relaci spusti, az greeter skonci: posledni snimek je tapeta bez formulare (luxwm --greeter pak skonci s nim)
 function leave():
     state["leaving"] = True
-    call save_frame()
+    s = state["sessions"][state["session"]]
+    extra = {}
+    if s["type"] == "wayland" and not SWITCH_GREETER:
+        extra["wayland-start"] = String(gsys.epoch())
+    end
+    call save_state(extra)
+    if not SWITCH_GREETER:
+        call save_frame()
+    end
     call gtk.widget_queue_draw(window)
     call log("leaving")
     call glib.timeout_add(120, quit_now)
@@ -1043,10 +1128,35 @@ function quit_now():
     return False
 end
 
+function on_resume(data, reply, error):
+    state["resuming"] = False
+    ui["busy"] = False
+    if reply != None and reply[0]:
+        call draw.prompt(ui, False)
+    else:
+        call set_hint(i18n.T("This action is not available right now."), True)
+        call refresh_running_users()
+    end
+    call redraw()
+    return 0
+end
+
+function resume_session():
+    state["resuming"] = True
+    ui["busy"] = True
+    call clear_input()
+    call lgio.call_async(state["system"], SWITCH, SWITCH_PATH, SWITCH, "Resume", [current_name()], "(s)", 5000, on_resume, 0)
+    call redraw()
+    return 0
+end
+
 # Odeslani pole (Enter, sipka): jmeno Jineho uzivatele, nebo heslo / odpoved na vyzvu PAM
 function submit():
-    if state["leaving"]:
+    if state["leaving"] or state["phase"] == "start" or state["resuming"]:
         return 0
+    end
+    if can_resume():
+        return resume_session()
     end
     typed = "".join(state["input"])
     if current()["other"] and state["login"] == "":
@@ -1054,6 +1164,10 @@ function submit():
             return 0
         end
         state["login"] = typed.strip()
+        if can_resume():
+            call set_prompt(i18n.T("Continue"), False)
+            return resume_session()
+        end
         call clear_input()
         call set_prompt(i18n.T("Enter Password"), False)
         call start_auth()
@@ -1066,7 +1180,7 @@ function submit():
     call clear_input()
     call set_hint("", False)
     ui["busy"] = True
-    if state["phase"] == "auth" and not state["inflight"]:
+    if state["phase"] == "auth" and not state["inflight"] and not state["cancel_after_reply"]:
         call respond(typed)
     elif state["phase"] == "idle":
         state["pending"] = typed
@@ -1080,11 +1194,17 @@ function submit():
 end
 
 function select_user(index):
-    if index < 0 or index >= len(state["users"]) or index == state["sel"]:
+    if state["leaving"] or state["phase"] == "start" or state["resuming"] or index < 0 or index >= len(state["users"]) or index == state["sel"]:
         return 0
+    end
+    call draw.select_account(ui, state["sel"])
+    if state["frame_timer"] != 0:
+        call glib.source_remove(state["frame_timer"])
+        state["frame_timer"] = 0
     end
     state["sel"] = index
     state["pending"] = None
+    state["restart_auth"] = state["fprint"] and not current()["other"] and not can_resume()
     call refresh_user()
     call pick_session()
     call set_hint("", False)
@@ -1092,15 +1212,15 @@ function select_user(index):
     call log("user " + current()["name"] + " session " + state["sessions"][state["session"]]["id"])
     if state["phase"] != "idle":
         call cancel_session()
-    end
-    if state["fprint"] and not current()["other"]:
+    elif state["restart_auth"]:
+        state["restart_auth"] = False
         call start_auth()
     end
     return 0
 end
 
 function choose_session(index):
-    if index >= 0 and index < len(state["sessions"]) and index != state["session"]:
+    if not state["leaving"] and state["phase"] != "start" and index >= 0 and index < len(state["sessions"]) and index != state["session"]:
         state["session"] = index
         state["notice"] = ""
         call log("session " + state["sessions"][state["session"]]["id"])
@@ -1209,6 +1329,8 @@ function on_key(event, widget):
         call clear_input()
         call set_hint("", False)
         if current()["other"]:
+            state["pending"] = None
+            state["restart_auth"] = False
             if state["phase"] != "idle":
                 call cancel_session()
             end
@@ -1218,7 +1340,7 @@ function on_key(event, widget):
         call select_user(state["sel"] + (1 if name == "Right" else -1))
     elif (mods & MOD_CTRL) != 0 and name == "u":
         call clear_input()
-    elif (mods & (MOD_CTRL | MOD_ALT)) == 0:
+    elif not can_resume() and (mods & (MOD_CTRL | MOD_ALT)) == 0:
         ch = gtk.event_key_text(event)
         if ch != "" and ord(ch) >= 32 and len(state["input"]) < 512:
             state["input"].append(ch)
@@ -1349,6 +1471,9 @@ end
 
 # Posledni relace na Waylandu skoncila hned po startu (kompozitor nenabehl): nabidnout X11
 function check_failed_start():
+    if SWITCH_GREETER:
+        return 0
+    end
     saved = load_saved()
     started = text.to_int(saved.get("wayland-start", ""), 0)
     if started > 0:
@@ -1396,6 +1521,8 @@ call load_power()
 if state["system"] != 0:
     call lgio.call_async(state["system"], "org.freedesktop.Accounts", "/org/freedesktop/Accounts",
                          "org.freedesktop.Accounts", "ListCachedUsers", [], "", 3000, on_accounts_list, 0)
+    call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                              "/org/freedesktop/login1/seat/seat0", on_seat_change)
 end
 
 settings = gtk.settings_get_default()
@@ -1424,6 +1551,7 @@ end
 call gtk.window_fullscreen(window)
 call gtk.widget_show_all(window)
 call update_caps()
+call refresh_running_users()
 if state["fprint"] and not current()["other"]:
     call start_auth()
 end

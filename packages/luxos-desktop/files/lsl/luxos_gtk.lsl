@@ -374,6 +374,27 @@ function widget_is_button(widget):
     end
 end
 
+# Udalost mysi prisla z ovladaciho prvku (tlacitko, prepinac, pole, nabidka, posuvnik) uvnitr okna,
+# ne z prazdneho mista. Tlacitka GTK druhy klik dvojkliku nespolknou a ten dojde az k oknu.
+function event_on_control(event):
+    unsafe:
+        widget = __lsl_qbe_call1(__lsl_symbol("gtk_get_event_widget"), ptr(event))
+        while widget != 0:
+            # typy primo ve volani (GType ulozeny v Listu se do C nepreda spravne)
+            if (__lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_button_get_type")))) != 0
+                    or __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_switch_get_type")))) != 0
+                    or __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_entry_get_type")))) != 0
+                    or __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_combo_box_get_type")))) != 0
+                    or __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_range_get_type")))) != 0
+                    or __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("g_type_check_instance_is_a"), widget, __lsl_qbe_call0(__lsl_symbol("gtk_text_view_get_type")))) != 0):
+                return True
+            end
+            widget = __lsl_qbe_call1(__lsl_symbol("gtk_widget_get_parent"), widget)
+        end
+        return False
+    end
+end
+
 # ---- karty -------------------------------------------------------------------------------------------------
 
 function notebook_new():

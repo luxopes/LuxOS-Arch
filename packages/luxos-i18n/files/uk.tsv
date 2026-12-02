@@ -5068,6 +5068,8 @@ Once	Один раз
 Pause	Пауза
 Snooze	Відкласти
 Snoozed alarm	Відкладений будильник
+Snoozed until %s	Відкладено до %s
+Edit Alarm	Змінити будильник
 Stopwatch	Секундомір
 Time is up	Час вийшов
 Tomorrow	Завтра
@@ -5874,3 +5876,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Додати гру…
 Add Game	Додати гру
 Programs	Програми
+Automatically tile new windows	Автоматично впорядковувати нові вікна
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Нові вікна займають вільну половину екрана. Якщо обидві половини зайняті, вони відкриваються звичайно.
+Alt+Tab shows	Alt+Tab показує
+Windows with previews	Вікна з мініатюрами
+Apps only	Лише застосунки
+With apps only, Alt+` switches between the windows of the current app.	У режимі лише застосунків Alt+` перемикає між вікнами поточного застосунку.

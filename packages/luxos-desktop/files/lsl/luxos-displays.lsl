@@ -14,6 +14,9 @@
 #                                 (ulozit, "kept"), SIGUSR2/SIGTERM nebo N s (vychozi 15) = vratit puvodni
 #                                 ("reverted"); i kdyz okno nastaveni mezitim spadne
 #   luxos-displays menu           rychla volba rezimu (luxos-displays-settings --menu)
+#   luxos-displays rate-cap       Sporic baterie: vestaveny displej nejvys 60 Hz; vypise "VYSTUP SIRKAxVYSKA PUVODNI_mHz"
+#   luxos-displays rate-restore VYSTUP SIRKAxVYSKA mHz   navrat frekvence (jen kdyz ma displej porad tu velikost)
+#                                 Obe jen docasne (neukladaji se do nastaveni monitoru); na X11 pres xrandr.
 # Konec: 0 ok, 1 kompozitor zmenu odmitl, 2 spatne argumenty nebo bez Waylandu/prava, 3 vraceno.
 load luxos_glib, glib as glib
 load json, env
@@ -294,6 +297,72 @@ function revert_done():
     call finish(3)
 end
 
+# ---- Sporic baterie: 60 Hz ----------------------------------------------------------------------------
+
+# Nejvyssi frekvence do 60 Hz (+ tolerance 59,94/60,01) pro stejnou velikost, 0 = neni
+function rate_60(o):
+    best = 0
+    for r in dw.refreshes(o, o["width"], o["height"]):
+        if r <= 61000 and r > best:
+            best = r
+        end
+    end
+    return best
+end
+
+function cmd_rate_cap():
+    config = dw.current_config(job["outs"])
+    lines = []
+    for o in job["outs"]:
+        if o["internal"] and o["enabled"] and o["width"] > 0 and o["refresh"] > 61000:
+            r = rate_60(o)
+            if r > 0:
+                config[o["name"]]["refresh"] = r
+                lines.append(o["name"] + " " + String(o["width"]) + "x" + String(o["height"]) + " " + String(o["refresh"]))
+            end
+        end
+    end
+    if len(lines) == 0:
+        call finish(0)
+    end
+    job["rate_lines"] = lines
+    call dw.apply(job["outs"], config, rate_applied)
+end
+
+function rate_applied(result):
+    if result != 1:
+        call fail("the compositor refused the refresh rate", 1)
+    end
+    for line in job.get("rate_lines", []):
+        call say(line)
+    end
+    call finish(0)
+end
+
+function cmd_rate_restore(name, mode, rate):
+    o = dw.find(job["outs"], name)
+    size = mode.split("x")
+    if o == None or not o["enabled"] or len(size) != 2:
+        call finish(0)
+    end
+    width = 0
+    height = 0
+    refresh = 0
+    safe:
+        width = Int(size[0])
+        height = Int(size[1])
+        refresh = Int(rate)
+    end
+    # mezitim jina velikost (uzivatel zmenil rozliseni) nebo frekvence uz neni: nechat
+    if o["width"] != width or o["height"] != height or o["refresh"] == refresh or not dw.has_mode(o, width, height, refresh):
+        call finish(0)
+    end
+    config = dw.current_config(job["outs"])
+    config[name]["refresh"] = refresh
+    job["rate_lines"] = []
+    call dw.apply(job["outs"], config, rate_applied)
+end
+
 # ---- start ------------------------------------------------------------------------------------------
 
 function start(hint):
@@ -311,6 +380,10 @@ function start(hint):
         call cmd_set(job["arg"])
     elif cmd == "try":
         call cmd_try(job["arg"], job["seconds"])
+    elif cmd == "rate-cap":
+        call cmd_rate_cap()
+    elif cmd == "rate-restore":
+        call cmd_rate_restore(args[2], args[3], args[4])
     end
 end
 
@@ -329,7 +402,10 @@ end
 job["arg"] = ""
 job["seconds"] = 15
 wayland = env.get("WAYLAND_DISPLAY", "")
-if job["cmd"] in X11_COMMANDS or ((wayland == None or wayland == "") and job["cmd"] in ["get", "try"]):
+# rate-cap/-restore na Waylandu pres spravu vystupu (driv vzdy xrandr proti Xwaylandu - nic se nestalo)
+on_wayland = wayland != None and wayland != ""
+wl_rate = on_wayland and job["cmd"] in ["rate-cap", "rate-restore"]
+if (job["cmd"] in X11_COMMANDS and not wl_rate) or (not on_wayland and job["cmd"] in ["get", "try"]):
     call x11.main(args[1:])
 end
 if job["cmd"] == "menu":
@@ -352,7 +428,9 @@ if job["cmd"] == "set" or job["cmd"] == "try":
         call usage()
     end
     job["arg"] = rest[0]
-elif job["cmd"] not in ["auto", "mode", "get"] and job["cmd"] not in dw.MODES:
+elif job["cmd"] == "rate-restore" and len(args) != 5:
+    call usage()
+elif job["cmd"] not in ["auto", "mode", "get", "rate-cap", "rate-restore"] and job["cmd"] not in dw.MODES:
     call usage()
 end
 call glib.unbuffered()

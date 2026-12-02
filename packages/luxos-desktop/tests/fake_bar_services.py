@@ -126,10 +126,10 @@ def main():
     def activate(x, y):
         say(f"activate {x} {y}")
         return None
-    Object(session, "/StatusNotifierItem", "org.kde.StatusNotifierItem", {
+    item = Object(session, "/StatusNotifierItem", "org.kde.StatusNotifierItem", {
         "Id": GLib.Variant("s", "fake"), "Title": GLib.Variant("s", "Fake tray"), "Status": GLib.Variant("s", "Active"),
         "IconName": GLib.Variant("s", "audio-volume-high-symbolic"), "ItemIsMenu": GLib.Variant("b", False),
-        "Menu": GLib.Variant("o", "/")},
+        "Menu": GLib.Variant("o", "/"), "IconPixmap": GLib.Variant("a(iiay)", [])},
         "<method name='Activate'><arg type='i'/><arg type='i'/></method>", {"Activate": activate})
 
     def register(*args):
@@ -150,6 +150,12 @@ def main():
             ap.set(Strength=GLib.Variant("y", int(f[1])))
         elif f[0] == "connectivity":
             nm.set(Connectivity=GLib.Variant("u", int(f[1])))
+        elif f[0] == "pixmap":
+            # ikona jen jako pixmapa (Teams, Electron): pixmap N = cervene pole N x N, NewIcon
+            n = int(f[1])
+            item.props["IconName"] = GLib.Variant("s", "")
+            item.props["IconPixmap"] = GLib.Variant("a(iiay)", [(n, n, bytes([255, 230, 30, 40]) * (n * n))])
+            session.emit_signal(None, "/StatusNotifierItem", "org.kde.StatusNotifierItem", "NewIcon", None)
         say("done " + f[0])
         return True
     GLib.io_add_watch(GLib.IOChannel.unix_new(0), GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, command)

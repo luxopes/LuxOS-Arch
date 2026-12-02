@@ -409,8 +409,15 @@ function on_appearance(file, event, other):
     return 0
 end
 
-# Obdelnik panelu v souradnicich okna bez stinu CSD (od leveho horniho rohu HeaderBar)
+# Obdelnik panelu v souradnicich okna bez stinu CSD.
 function sidebar_region():
+    w = gtk.widget_get_allocated_width(S["sidebar"])
+    h = gtk.widget_get_allocated_height(S["sidebar"])
+    # Na cele obrazovce je zahlavi skryte a GTK mu muze nechat starou pozici.
+    # Obsah je bez stinu i zahlavi, panel zacina primo v rohu okna.
+    if gtk.window_is_fullscreen(S["window"]):
+        return [0, 0, w, h]
+    end
     unsafe:
         xy = __lsl_byte_zeros(16)
         hb = __lsl_byte_zeros(16)
@@ -421,7 +428,7 @@ function sidebar_region():
         x = __lsl_qbe_s32(__lsl_qbe_load32(gtk.data(xy))) - __lsl_qbe_s32(__lsl_qbe_load32(gtk.data(hb)))
         y = __lsl_qbe_s32(__lsl_qbe_load32(gtk.data(xy) + 4)) - __lsl_qbe_s32(__lsl_qbe_load32(gtk.data(hb) + 4))
     end
-    return [x, y, gtk.widget_get_allocated_width(S["sidebar"]), gtk.widget_get_allocated_height(S["sidebar"])]
+    return [x, y, w, h]
 end
 
 function send_region():
@@ -456,6 +463,13 @@ end
 function on_sidebar_allocate(allocation, widget):
     call glib.idle_add(send_region)
     return 0
+end
+
+function on_window_state(event, widget):
+    if (gtk.event_window_state(event)[0] & gtk.WINDOW_STATE_FULLSCREEN) != 0:
+        call glib.idle_add(send_region)
+    end
+    return False
 end
 
 function on_wm_state(up):
@@ -512,6 +526,7 @@ function build_window():
     call gtk.box_pack_start(body, S["stack"], True, True, 0)
     call gtk.container_add(w, body)
     call gtk.connect(w, "destroy", on_destroy)
+    call gtk.connect(w, "window-state-event", on_window_state)
     call gtk.connect(S["sidebar"], "size-allocate", on_sidebar_allocate)
     call ui.attach_test(w)
     return w

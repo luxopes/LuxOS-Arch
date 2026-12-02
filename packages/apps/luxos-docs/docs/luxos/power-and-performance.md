@@ -164,7 +164,8 @@ earlyoom -m 4,2 -s 8,4 -r 0 -n --avoid "<protected>" --prefer "<preferred>"
 - When free RAM < 4 % **and** free swap (zram) < 8 %, the process with the highest `oom_score` gets
   `SIGTERM`; below 2 % / 4 % it gets `SIGKILL`. `--avoid` subtracts 300 from the score, `--prefer`
   adds 300 (names are `/proc/PID/comm`, at most 15 characters).
-- Protected (`--avoid`): Xorg/Xwayland, lightdm, systemd*, xfce4-session, xfwm4, xfce4-panel and its
+- Protected (`--avoid`): Xorg/Xwayland, lightdm, greetd, LuxWM, the Wayland bar, Dock, wallpaper, lock screen,
+  notifications, polkit and window switcher, systemd*, xfce4-session, xfwm4, xfce4-panel and its
   plugins (`wrapper-2.0`), xfdesktop, xfsettingsd, plank, luxos-hub, luxos-menubar, luxos-greeter,
   PipeWire, WirePlumber, NetworkManager, wpa_supplicant, D-Bus, the accessibility bus (at-spi: when it
   is killed and later restarts, every running GTK app and the top bar crash), polkitd, udisksd, sshd,

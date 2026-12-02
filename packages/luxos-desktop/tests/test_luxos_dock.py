@@ -577,12 +577,15 @@ class Dock(DockBase):
         self.start_dock()
         a, c = self.centers[0], self.centers[2]
         n = len(self.dock.lines)
-        self.input(f"move {a} {H - 30}", "sleep 0.4", f"drag {a} {H - 30} {c + 10} {H - 30} 900", "sleep 0.3",
-                   f"move {W // 2} 200")
+        self.input(f"move {a} {H - 30}", "sleep 0.4", "down",
+                   *self.glide_cmds([(a, H - 30), (c + 10, H - 30)]))
         self.wait_line(self.dock, r" drag .*test-alpha", start=n)
-        _, m = self.wait_line(self.dock, r" order (.*)$", start=n)
+        self.wait_line(self.dock, r" move-end ", start=n)
+        self.input("up", "sleep 0.3", f"move {W // 2} 200")
+        i, m = self.wait_line(self.dock, r" order (.*)$", start=n)
         order = m.group(1).split()
         self.assertEqual(order[:3], ["test-beta.desktop", "test-gamma.desktop", "test-alpha.desktop"])
+        self.wait_line(self.dock, r" move-end ", start=i)
         text = (self.cfg / "luxos/dock.conf").read_text()
         self.assertIn('ITEMS="' + " ".join(order) + '"', text)
         self.stop_dock()

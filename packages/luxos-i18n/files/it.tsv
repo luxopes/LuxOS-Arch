@@ -5167,6 +5167,8 @@ Once	Una volta
 Pause	Pausa
 Snooze	Posticipa
 Snoozed alarm	Sveglia posticipata
+Snoozed until %s	Posticipata alle %s
+Edit Alarm	Modifica sveglia
 Stopwatch	Cronometro
 Large time and date with the weather of your place. Click the time for Clock.	Ora e data in grande con il meteo della tua posizione. Fai clic sull’ora per aprire Orologio.
 Music and videos appear here	Qui compaiono musica e video
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Aggiungi gioco…
 Add Game	Aggiungi gioco
 Programs	Programmi
+Automatically tile new windows	Affianca automaticamente le nuove finestre
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Le nuove finestre occupano una metà libera dello schermo. Se entrambe le metà sono occupate, si aprono normalmente.
+Alt+Tab shows	Alt+Tab mostra
+Windows with previews	Finestre con anteprime
+Apps only	Solo app
+With apps only, Alt+` switches between the windows of the current app.	Con solo app, Alt+` passa tra le finestre dell’app corrente.

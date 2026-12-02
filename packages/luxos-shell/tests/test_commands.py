@@ -7,6 +7,7 @@ Bez roota a bez zasahu do systemu: useradd, userdel, groupadd, groupdel, gpasswd
 sudo, pgrep, systemctl a grub-mkconfig jsou atrapy (PATH), ktere jen zapisuji do docasnych souboru
 passwd/group a do logu. Skutecny terminal je pseudoterminal (pty).
 """
+import glob
 import os
 import pty
 import re
@@ -49,6 +50,7 @@ exit 1
 ''',
     "useradd": r'''#!/bin/bash
 echo "useradd $*" >> "$FAKE/log"
+if [[ -f $FAKE/useradd-stderr ]]; then cat "$FAKE/useradd-stderr" >&2; fi
 home="" shell=/usr/bin/lsh comment="" g="" G="" U=0 uid=""
 while (($#)); do
     case $1 in
@@ -236,6 +238,28 @@ class Base(unittest.TestCase):
 
 
 class AddUser(Base):
+    def test_create_filters_only_unconfigured_sssd_notice(self):
+        if (os.path.exists("/etc/sssd/sssd.conf") or os.path.exists("/var/lib/sss/db/config.ldb")
+                or glob.glob("/etc/sssd/conf.d/*.conf")):
+            self.skipTest("the host configures SSSD")
+        self.write(os.path.join(self.fake, "useradd-stderr"),
+                   "[sss_cache] [sss_tool_confdb_init] (0x0010): Can't access '/var/lib/sss/db/config.ldb', "
+                   "probably SSSD isn't configured\nCan't find configuration db, was SSSD configured and run?\n"
+                   "useradd: warning: home directory already exists.\n")
+        rc, out = self.run_cmd(["adduser", "jana"])
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("sss_cache", out)
+        self.assertNotIn("Can't find configuration db", out)
+        self.assertIn("home directory already exists", out)
+        self.assertIn("User jana created.", out)
+
+    def test_create_failure_keeps_diagnostics(self):
+        self.write(os.path.join(self.fake, "useradd-stderr"), "useradd: Read-only file system\n")
+        rc, out = self.run_cmd(["adduser", "jana"], env={"MOCK_USERADD_RC": "1"})
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("Read-only file system", out)
+        self.assertNotIn("User jana created.", out)
+
     def test_create_noninteractive(self):
         rc, out = self.run_cmd(["adduser", "--comment", "Jana Nova", "jana"])
         self.assertEqual(rc, 0, out)

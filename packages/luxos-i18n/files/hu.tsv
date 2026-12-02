@@ -5067,6 +5067,8 @@ Once	Egyszer
 Pause	Szünet
 Snooze	Szundi
 Snoozed alarm	Elhalasztott ébresztő
+Snoozed until %s	Elhalasztva eddig: %s
+Edit Alarm	Ébresztő szerkesztése
 Stopwatch	Stopper
 Time is up	Lejárt az idő
 Tomorrow	Holnap
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Játék hozzáadása…
 Add Game	Játék hozzáadása
 Programs	Programok
+Automatically tile new windows	Új ablakok automatikus elrendezése
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Az új ablakok a képernyő szabad felét foglalják el. Ha mindkét fél foglalt, a szokásos módon nyílnak meg.
+Alt+Tab shows	Az Alt+Tab megjeleníti
+Windows with previews	Ablakok előnézettel
+Apps only	Csak alkalmazások
+With apps only, Alt+` switches between the windows of the current app.	Csak alkalmazások módban az Alt+` az aktuális alkalmazás ablakai között vált.

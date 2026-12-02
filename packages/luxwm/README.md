@@ -44,6 +44,8 @@ looks for modules next to the importing file.
   fullscreen window is above the bar (`LAYER_FULLSCREEN`). When it loses focus it goes back into its
   workspace tree, so it leaves with its workspace.
 - **Maximise** fills the usable area and keeps the title bar. **Tile left/right** fills half of it.
+  Enable `auto_tile_windows = yes` in Windows & Workspaces to put new resizable windows into free
+  halves on their monitor and workspace. When both halves are taken, new windows open normally.
   **Minimise** hides the window. Minimised windows come back through Alt+Tab or the Dock
   (foreign-toplevel restore = activation). The Dock can also maximise, make fullscreen and close.
   **Show desktop** toggles.
@@ -112,8 +114,9 @@ or a warm and a black overlay where there is none (VMs).
 
 Screen off (DPMS): IPC `screen_off` / `screen_on`, `luxwm-msg screen-off`. libluxcomp powers the outputs off
 (they stay in the layout, windows do not move) unless an idle inhibitor holds the screen on (video, game);
-any input or `screen_on` (after resume) powers them on again. `luxos-lock-session` sends `screen_off` after
-the idle time from the power settings (`dpms-on-battery-off` / `dpms-on-ac-off` of xfce4-power-manager).
+any input or `screen_on` powers them on again and resumes the lock screen drawing. `luxos-lock-session` sends
+`screen_on` when the lid opens or the system resumes, and `screen_off` after the idle time from the power
+settings (`dpms-on-battery-off` / `dpms-on-ac-off` of xfce4-power-manager).
 
 Mouse and touchpad (Settings > Mouse & Touchpad writes them): `mouse_OPTION` and `touchpad_OPTION`, applied
 by libluxcomp to every libinput device of that kind, also to devices plugged in later (a touchpad is a

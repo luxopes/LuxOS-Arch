@@ -5168,6 +5168,8 @@ Once	Jednorazowo
 Pause	Wstrzymaj
 Snooze	Drzemka
 Snoozed alarm	Odłożony budzik
+Snoozed until %s	Odłożono do %s
+Edit Alarm	Edytuj budzik
 Stopwatch	Stoper
 Large time and date with the weather of your place. Click the time for Clock.	Duża godzina i data z pogodą w Twojej okolicy. Kliknij godzinę, aby otworzyć Zegar.
 Music and videos appear here	Tutaj pojawią się muzyka i wideo
@@ -5874,3 +5876,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Dodaj grę…
 Add Game	Dodaj grę
 Programs	Programy
+Automatically tile new windows	Automatycznie układaj nowe okna
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Nowe okna zajmują wolną połowę ekranu. Jeśli obie połowy są zajęte, otwierają się normalnie.
+Alt+Tab shows	Alt+Tab pokazuje
+Windows with previews	Okna z podglądami
+Apps only	Tylko aplikacje
+With apps only, Alt+` switches between the windows of the current app.	W trybie tylko aplikacji Alt+` przełącza między oknami bieżącej aplikacji.

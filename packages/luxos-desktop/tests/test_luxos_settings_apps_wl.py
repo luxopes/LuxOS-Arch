@@ -118,6 +118,55 @@ class SettingsAppsWayland(unittest.TestCase):
         colors = int(stat.split("colors=")[1].split()[0]) if "colors=" in stat else 0
         self.assertGreater(colors, 50, stat)
 
+    def test_auto_tiling_toggle_saves_preference(self):
+        self.open("luxos-settings", "windows", LANGUAGE="en", LANG="C.UTF-8")
+        key = "Automatically tile new windows"
+        conf = Path(self.env["XDG_CONFIG_HOME"]) / "luxwm/luxwm.conf"
+        for ui_value, wm_value in (("on", "yes"), ("off", "no")):
+            self.app.ask(f"switch {key} = {ui_value}")
+            self.assertIn(f"auto_tile_windows = {wm_value}", conf.read_text())
+
+    def test_alt_tab_mode_saves_preference(self):
+        # Alt+Tab jako v macOS (jen aplikace) je volitelny rezim, vychozi zustavaji okna s nahledy
+        self.open("luxos-settings", "windows", LANGUAGE="en", LANG="C.UTF-8")
+        conf = Path(self.env["XDG_CONFIG_HOME"]) / "luxwm/luxwm.conf"
+        for value in ("apps", "windows"):
+            self.app.ask(f"combo Alt+Tab shows = {value}")
+            self.assertTrue(self.app.wait(lambda: conf.exists() and f"alt_tab = {value}" in conf.read_text()),
+                            conf.read_text() if conf.exists() else "no luxwm.conf")
+
+    def test_expanded_settings_sidebar_glass(self):
+        subprocess.run([str(WLT), "run", str(self.session), "--bg", "wlt-bar", "--layer", "background",
+                        "--height", "400", "--color", "ff6030"], check=True, timeout=15)
+        self.open("luxos-settings", "appearance")
+
+        def state():
+            return json.loads(self.app.ask("state", "state"))
+
+        self.assertTrue(self.app.wait(lambda: state()["glass"]))
+        normal = state()["region"]
+        width = normal[2]
+        for key in ("super+Up", "F11"):
+            subprocess.run([str(WLT), "input", str(self.session), f"key {key}"], check=True, timeout=15)
+            expected = [0, 0, width, 800] if key == "F11" else [0, normal[1], width, 800 - normal[1]]
+            self.assertTrue(self.app.wait(lambda: state()["region"] == expected), state())
+            self.assertTrue(state()["glass"], key)
+            label = "settings-sidebar-" + key
+            self.shot(label)
+            _, size, _, pixels = (self.session / (label + ".ppm")).read_bytes().split(b"\n", 3)
+            stride = int(size.split()[0]) * 3
+
+            def pixel(x, y):
+                offset = y * stride + x * 3
+                return pixels[offset:offset + 3]
+
+            # Pozadi je na kazdem radku stejne, sklo musi sahat az k pravemu okraji panelu.
+            for y in (200, 600):
+                self.assertLessEqual(max(abs(a - b) for a, b in zip(pixel(5, y), pixel(width - 5, y))), 3)
+            self.assertNotEqual(pixel(5, 200), pixel(5, 600), "pozadí má být vidět přes sklo")
+            subprocess.run([str(WLT), "input", str(self.session), f"key {key}"], check=True, timeout=15)
+            self.assertTrue(self.app.wait(lambda: state()["region"] == normal and state()["glass"]), state())
+
     def test_bluetooth(self):
         log = self.session / "bluez.jsonl"
         self.fake([sys.executable, str(HERE / "bluetooth/fake_bluez.py")], FAKE_BLUEZ_ADDR=self.bus.address,

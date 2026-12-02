@@ -37,7 +37,7 @@ ZOOM_OUT_MS = 200
 # pojistka: kdyby kompozitor prestal posilat snimky, zvetseni doskoci nejpozdeji tady (MOTION dock_zoom_leave = 450)
 ZOOM_GUARD_MS = 380
 HIDE_MS = 250
-# pridani a odebrani ikony: sousedi se posunou, nova ikona naroste, odebrana zmizi (Plank ItemMoveTime)
+# pridani, odebrani a prerazeni ikony: sousedi se posunou (Plank ItemMoveTime)
 MOVE_MS = 200
 # poskakovani ikony po spusteni aplikace jako Plank s motivem WhiteSur (LaunchBounceTime 600, LaunchBounceHeight 0,7
 # velikosti ikony): |sin| s periodou 600 ms = dva poskoky
@@ -956,11 +956,21 @@ function on_draw(cr, widget):
         end
     end
     drawn = {}
-    for i in range(len(items)):
+    dragged = -1
+    order = range(len(items))
+    if view["dragging"] and view["press"] != None:
+        dragged = item_index(view["press"][0])
+        if dragged >= 0:
+            order = [i for i in order if i != dragged] + [dragged]
+        end
+    end
+    for i in order:
         item = items[i]
         z = lay[1][i]
         x = lay[0][i]
-        if moving:
+        if i == dragged:
+            x = max(panel[0], min(panel[0] + panel[1] - z, view["px"] - view["press"][3] - z / 2.0))
+        elif moving:
             old = move["from"].get(item["key"])
             if old == None:
                 # nova ikona naroste ze stredu sveho mista
@@ -1095,6 +1105,7 @@ function drag_to(x):
     if target < 0 or target == source or items[target]["pinned"] != items[source]["pinned"]:
         return 0
     end
+    call start_move([item["key"] for item in items])
     item = items.pop(source)
     items.insert(target, item)
     return 0
@@ -1121,7 +1132,8 @@ end
 
 function on_press(event, widget):
     call pointer(event)
-    index = model.item_at(current_layout(), geo["gap"], view["px"])
+    lay = current_layout()
+    index = model.item_at(lay, geo["gap"], view["px"])
     if index < 0:
         return True
     end
@@ -1129,7 +1141,8 @@ function on_press(event, widget):
     if button == 1:
         modifiers = gtk.event_button_state(event) | view["modifiers"]
         call debug("press modifiers " + String(modifiers))
-        view["press"] = [items[index]["key"], view["px"], (modifiers & gtk.CONTROL_MASK) != 0]
+        offset = view["px"] - (lay[0][index] + lay[1][index] / 2.0)
+        view["press"] = [items[index]["key"], view["px"], (modifiers & gtk.CONTROL_MASK) != 0, offset]
     elif button == 3:
         call open_menu(items[index])
     end
@@ -1138,6 +1151,7 @@ end
 
 function finish_drag():
     view["dragging"] = False
+    call start_move([item["key"] for item in items])
     order = [item for item in items if item["pinned"]]
     pinned = []
     for item in order:

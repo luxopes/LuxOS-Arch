@@ -110,6 +110,46 @@ no_3d_reason(int drm_fd)
 	return driver_no_3d(drm_fd);
 }
 
+/* EGL jen od Mesy, kdyz obraz nebezi na NVIDIA: wlroots pri vytvareni rendereru vola eglQueryDevicesEXT a libglvnd
+ * pritom nacte i EGL NVIDIA, ktery otevre /dev/nvidia0 a nvidiactl - dedikovana grafika notebooku (hybridni AMD/Intel
+ * + NVIDIA) se pak nikdy neuspi (runtime PM "active", Acer s GTX 1650 2026-11-30: ~15 W na baterii i se Sporicem).
+ * Promenna jen pro kompozitor: po vytvoreni rendereru se vrati, at ji nededi Xwayland ani spoustene aplikace a hry. */
+#define MESA_EGL_VENDOR "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+
+static bool
+egl_mesa_only_begin(int drm_fd)
+{
+	if (getenv("__EGL_VENDOR_LIBRARY_FILENAMES") || getenv("__EGL_VENDOR_LIBRARY_DIRS")
+			|| access(MESA_EGL_VENDOR, R_OK) != 0) {
+		return false;
+	}
+	int fd = drm_fd >= 0 ? drm_fd : open_render_node();
+	if (fd < 0) {
+		return false;
+	}
+	drmVersion *version = drmGetVersion(fd);
+	bool nvidia = version && !strncmp(version->name, "nvidia", 6);
+	if (version) {
+		drmFreeVersion(version);
+	}
+	if (fd != drm_fd) {
+		close(fd);
+	}
+	if (nvidia) {
+		return false;
+	}
+	setenv("__EGL_VENDOR_LIBRARY_FILENAMES", MESA_EGL_VENDOR, 1);
+	return true;
+}
+
+static void
+egl_mesa_only_end(bool set)
+{
+	if (set) {
+		unsetenv("__EGL_VENDOR_LIBRARY_FILENAMES");
+	}
+}
+
 static char gl_name[128];
 
 /* Mesa bez ovladace pro dane GPU spadne na softwarovy rasterizer (llvmpipe, softpipe, kms_swrast).
@@ -168,8 +208,11 @@ renderer_create(struct wlr_backend *backend, struct wlr_allocator **allocator,
 	const char *reason = NULL;
 	const char *forced = getenv("WLR_RENDERER");
 
+	bool mesa_only = egl_mesa_only_begin(wlr_backend_get_drm_fd(backend));
 	if (forced && *forced) {
 		renderer = wlr_renderer_autocreate(backend);
+		egl_mesa_only_end(mesa_only);
+		mesa_only = false;
 		if (renderer && create_allocator(backend, renderer, allocator)) {
 			if (wlr_renderer_is_gles2(renderer)) {
 				gles2_is_software(renderer);
@@ -187,6 +230,8 @@ renderer_create(struct wlr_backend *backend, struct wlr_allocator **allocator,
 			setenv("WLR_RENDERER", "gles2", 1);
 			renderer = wlr_renderer_autocreate(backend);
 			unsetenv("WLR_RENDERER");
+			egl_mesa_only_end(mesa_only);
+			mesa_only = false;
 			if (renderer && gles2_is_software(renderer)) {
 				wlr_renderer_destroy(renderer);
 				renderer = NULL;
@@ -199,6 +244,7 @@ renderer_create(struct wlr_backend *backend, struct wlr_allocator **allocator,
 		}
 	}
 
+	egl_mesa_only_end(mesa_only);
 	renderer = wlr_pixman_renderer_create();
 	if (!renderer || !create_allocator(backend, renderer, allocator)) {
 		return NULL;

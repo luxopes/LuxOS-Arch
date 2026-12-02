@@ -4,8 +4,9 @@
     fake_logind.py ADRESA_SBERNICE
 
 Manager: GetSession, GetSessionByPID, Inhibit (vraci konec roury; zavreni = uvolneni inhibitoru),
-Suspend, vlastnost BlockInhibited (Properties.Get), signal PrepareForSleep. Session /org/freedesktop/login1/session/_31: SetLockedHint, signaly Lock a Unlock.
-Prikazy na stdin (radek): sleep, resume, lock, unlock, block-idle, unblock. Na stdout radky "UDALOST cas_ms"
+Suspend, vlastnost BlockInhibited (Properties.Get), signaly PrepareForSleep a PropertiesChanged pro LidClosed.
+Session /org/freedesktop/login1/session/_31: SetLockedHint, signaly Lock a Unlock.
+Prikazy na stdin (radek): sleep, resume, lock, unlock, lid-close, lid-open, block-idle, unblock. Na stdout radky "UDALOST cas_ms"
 (CLOCK_MONOTONIC): ready, inhibit WHAT MODE, inhibitor-released, locked-hint True|False, suspend, sent PRIKAZ.
 """
 import os
@@ -77,6 +78,13 @@ class Manager(dbus.service.Object):
     def PrepareForSleep(self, start):
         pass
 
+    @dbus.service.signal("org.freedesktop.DBus.Properties", signature="sa{sv}as")
+    def PropertiesChanged(self, interface, changed, invalidated):
+        pass
+
+    def set_lid(self, closed):
+        self.PropertiesChanged("org.freedesktop.login1.Manager", {"LidClosed": dbus.Boolean(closed)}, [])
+
 
 def main():
     DBusGMainLoop(set_as_default=True)
@@ -86,6 +94,7 @@ def main():
     session = Session(bus, SESSION)
     commands = {"sleep": lambda: manager.PrepareForSleep(True), "resume": lambda: manager.PrepareForSleep(False),
                 "lock": session.Lock, "unlock": session.Unlock,
+                "lid-close": lambda: manager.set_lid(True), "lid-open": lambda: manager.set_lid(False),
                 "block-idle": lambda: setattr(manager, "block", "handle-lid-switch:idle"),
                 "unblock": lambda: setattr(manager, "block", "")}
 

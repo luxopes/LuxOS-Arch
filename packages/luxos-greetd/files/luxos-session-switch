@@ -1,0 +1,173 @@
+#!/usr/bin/python
+"""Start a greetd instance on a spare VT or activate an existing locked session."""
+
+import pwd
+import time
+from pathlib import Path
+
+import dbus
+import dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+
+
+NAME = "cz.luxos.SessionSwitch"
+PATH = "/cz/luxos/SessionSwitch"
+LOGIN = "org.freedesktop.login1"
+SYSTEMD = "org.freedesktop.systemd1"
+SEAT = "seat0"
+VTS = (8, 9, 10, 11, 13, 14, 15, 16)  # tty12 is used by the primary greeter's framebuffer handoff.
+
+
+class SwitchError(dbus.DBusException):
+    _dbus_error_name = NAME + ".Unavailable"
+
+
+class SessionSwitch(dbus.service.Object):
+    def __init__(self, bus, loop):
+        self.bus = bus
+        self.loop = loop
+        self.pending = False
+        self.timeout = GLib.timeout_add_seconds(60, self.expire)
+        login = bus.get_object(LOGIN, "/org/freedesktop/login1", introspect=False)
+        self.login = dbus.Interface(login, LOGIN + ".Manager")
+        manager = bus.get_object(SYSTEMD, "/org/freedesktop/systemd1", introspect=False)
+        self.manager = dbus.Interface(manager, SYSTEMD + ".Manager")
+        self.greeter_uid = pwd.getpwnam("greeter").pw_uid
+        super().__init__(dbus.service.BusName(NAME, bus=bus, do_not_queue=True), PATH)
+
+    def expire(self):
+        self.loop.quit()
+        return False
+
+    def properties(self, name, path, interface):
+        obj = self.bus.get_object(name, path, introspect=False)
+        return obj.GetAll(interface, dbus_interface="org.freedesktop.DBus.Properties")
+
+    def active_session(self):
+        seat = self.properties(LOGIN, self.login.GetSeat(SEAT), LOGIN + ".Seat")
+        path = seat["ActiveSession"][1]
+        return self.session(path) if path != "/" else {}
+
+    def caller(self, sender):
+        GLib.source_remove(self.timeout)
+        self.timeout = GLib.timeout_add_seconds(60, self.expire)
+        active = self.active_session()
+        if not active or active["User"][0] != self.bus.get_unix_user(sender):
+            raise SwitchError("The caller does not own the active session")
+        return active
+
+    def session(self, path):
+        try:
+            return self.properties(LOGIN, path, LOGIN + ".Session")
+        except dbus.DBusException as error:
+            if error.get_dbus_name() not in (
+                "org.freedesktop.DBus.Error.UnknownObject", LOGIN + ".NoSuchSession"
+            ):
+                raise
+            return {}
+
+    def sessions(self):
+        return [self.session(path) for _, _, _, seat, path in self.login.ListSessions()
+                if seat == SEAT]
+
+    def graphical(self, session):
+        return session.get("Class") in ("user", "user-early") and session.get("Type") in ("wayland", "x11")
+
+    def greeter(self, session):
+        return (session.get("Class") == "greeter" and session["User"][0] == self.greeter_uid
+                and session["State"] != "closing")
+
+    def unit_active(self, unit):
+        try:
+            path = self.manager.GetUnit(unit)
+        except dbus.DBusException as error:
+            if error.get_dbus_name() != SYSTEMD + ".NoSuchUnit":
+                raise
+            return False
+        props = self.properties(SYSTEMD, path, SYSTEMD + ".Unit")
+        return props["ActiveState"] not in ("inactive", "failed")
+
+    def activate(self, session_id):
+        self.login.ActivateSessionOnSeat(str(session_id), SEAT, signature="ss")
+
+    def await_greeter(self, unit, vt, origin, deadline, done, failed):
+        try:
+            active = self.active_session()
+            shown = Path(f"/run/user/{self.greeter_uid}/luxos-greeter-{vt}/luxos-greeter-shown")
+            if self.greeter(active) and active["VTNr"] == vt and shown.is_file():
+                self.pending = False
+                done()
+                return False
+            if time.monotonic() < deadline and self.unit_active(unit):
+                return True
+            if self.unit_active(unit):
+                self.manager.StopUnit(unit, "replace")
+            if not active or active["VTNr"] == vt:
+                self.activate(origin)
+            raise SwitchError("The login screen did not start")
+        except dbus.DBusException as error:
+            self.pending = False
+            failed(error)
+            return False
+
+    @dbus.service.method(NAME, in_signature="", out_signature="", sender_keyword="sender",
+                         async_callbacks=("done", "failed"))
+    def Switch(self, sender, done, failed):
+        caller = self.caller(sender)
+        if not self.graphical(caller) or not caller["LockedHint"] or not self.unit_active("luxos-greetd.service"):
+            raise SwitchError("Switching requires an active, locked graphical session managed by greetd")
+        if self.pending:
+            raise SwitchError("The login screen is already starting")
+        sessions = self.sessions()
+        for session in sessions:
+            if self.greeter(session):
+                self.activate(session["Id"])
+                done()
+                return
+        occupied = {session.get("VTNr") for session in sessions}
+        for vt in VTS:
+            unit = f"luxos-greetd-switch@{vt}.service"
+            if vt not in occupied and not any(self.unit_active(name) for name in (
+                unit, f"getty@tty{vt}.service", f"autovt@tty{vt}.service"
+            )):
+                self.manager.StartUnit(unit, "fail")
+                self.pending = True
+                GLib.timeout_add(200, self.await_greeter, unit, vt, caller["Id"], time.monotonic() + 8, done, failed)
+                return
+        raise SwitchError("All graphical session slots are in use")
+
+    def require_greeter(self, sender):
+        caller = self.caller(sender)
+        if not self.greeter(caller):
+            raise SwitchError("Only the active greeter can access graphical sessions")
+
+    @dbus.service.method(NAME, in_signature="", out_signature="as", sender_keyword="sender")
+    def Users(self, sender):
+        self.require_greeter(sender)
+        return sorted({session["Name"] for session in self.sessions()
+                       if self.graphical(session) and session["State"] != "closing"})
+
+    @dbus.service.method(NAME, in_signature="s", out_signature="b", sender_keyword="sender")
+    def Resume(self, username, sender):
+        self.require_greeter(sender)
+        for session in self.sessions():
+            if not self.graphical(session) or session["State"] == "closing" or session["Name"] != username:
+                continue
+            if not session["LockedHint"]:
+                raise SwitchError("The requested session does not have a lock screen")
+            self.activate(session["Id"])
+            return True
+        return False
+
+
+def main():
+    DBusGMainLoop(set_as_default=True)
+    loop = GLib.MainLoop()
+    service = SessionSwitch(dbus.SystemBus(), loop)
+    loop.run()
+    service.remove_from_connection()
+
+
+if __name__ == "__main__":
+    main()

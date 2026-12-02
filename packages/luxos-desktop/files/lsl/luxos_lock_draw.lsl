@@ -46,9 +46,10 @@ function new_ui(mode):
             "layout": "US", "layouts": 1, "name": "", "face": None, "length": 0, "text": "", "visible_text": False,
             "placeholder": "", "hint": "", "error": False, "caps": False, "caps_text": "", "busy": False, "lockout": False,
             "power": [], "users": [], "sel": 0, "session": "", "sessions": [], "session_sel": 0, "notice": "",
-            "hover": "", "leaving": False, "focus": True, "hits": [], "initial": "",
+            "hover": "", "leaving": False, "focus": True, "resume": False, "hits": [], "initial": "",
             "reveal": 0.0, "rev_from": 0.0, "rev_to": 0.0, "rev_start": 0, "shake": 0, "shake_start": 0,
-            "input_at": 0, "caret": True, "wake": 0, "lang": "en", "saver": "desktop"}
+            "input_at": 0, "caret": True, "wake": 0, "lang": "en", "saver": "desktop",
+            "account_start": 0, "account_from": {}, "account_mix": {}}
 end
 
 # ---- cisla jako v C / GTK ------------------------------------------------------------------------
@@ -313,6 +314,21 @@ function icon_session(cr, cx, cy, s):
         end
     end
     call cairo.fill(cr)
+    return 0
+end
+
+function icon_users(cr, cx, cy, s):
+    call cairo.set_line_width(cr, max(1.4, s * 0.075))
+    call cairo.set_line_cap(cr, cairo.LINE_CAP_ROUND)
+    for dx in [-0.20, 0.20]:
+        x = cx + s * dx
+        call cairo.new_path(cr)
+        call cairo.arc(cr, x, cy - s * 0.18, s * 0.112, 0.0, 2.0 * PI)
+        call cairo.stroke(cr)
+        call cairo.new_path(cr)
+        call cairo.arc(cr, x, cy + s * 0.26, s * 0.18, PI, 2.0 * PI)
+        call cairo.stroke(cr)
+    end
     return 0
 end
 
@@ -887,7 +903,7 @@ function draw_field(cr, ui, bd, sz, x, y):
         call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, 1.0 if sens else 0.5)
         call sys.show_layout(cr, e["layout"])
     end
-    if ui["focus"] and sens and ui["caret"]:
+    if ui["focus"] and sens and ui["caret"] and not ui["resume"]:
         c = sys.cursor_x(e["layout"], byte_len(shown))
         hgt = ppix(c[3])
         stem = Int(Float(hgt) * 0.04 + 1.0)
@@ -901,14 +917,14 @@ function draw_field(cr, ui, bd, sz, x, y):
     d = Float(ph - max(8, cround(Float(ph) * 0.26)))
     cx = Float(gx) + Float(ph) / 2.0 - 2.0
     cy = Float(y) + Float(ph) / 2.0
-    has = shown != ""
+    has = shown != "" or (ui["resume"] and sens)
     hover = ui["hover"] == "go"
     call circle(cr, cx, cy, d / 2.0)
     call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, (0.30 if has else 0.12) + (0.1 if hover else 0.0))
     call cairo.fill(cr)
     call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, 0.95 if has else 0.55)
     call icon_arrow(cr, cx, cy, d * 0.62)
-    ui["hits"].append([x, y, ew, ph, ["field", 0]])
+    ui["hits"].append([x, y, ew, ph, ["go" if ui["resume"] else "field", 0]])
     ui["hits"].append([gx, y, ph, ph, ["go", 0]])
     return 0
 end
@@ -978,6 +994,8 @@ function draw_power(cr, ui, bd, w, h, sz):
             call icon_restart(cr, ax, ay, d * 0.46)
         elif key == "session":
             call icon_session(cr, ax, ay, d * 0.46)
+        elif key == "switch":
+            call icon_users(cr, ax, ay, d * 0.68)
         else:
             call icon_power(cr, ax, ay, d * 0.46)
         end
@@ -1014,9 +1032,7 @@ function draw_users(cr, ui, bd, w, sz, y, boxes, row_w, row_h):
         x = 0
         centre = 0.0
         for i in range(len(boxes)):
-            if i == ui["sel"]:
-                centre = Float(x) + Float(boxes[i][0]) / 2.0
-            end
+            centre = centre + (Float(x) + Float(boxes[i][0]) / 2.0) * account_weight(ui, i)
             x = x + boxes[i][0] + sp
         end
         room = max(0.0, Float(w - (x - sp)) / 2.0)
@@ -1027,11 +1043,9 @@ function draw_users(cr, ui, bd, w, sz, y, boxes, row_w, row_h):
     x = ms + cdiv(w - ms - me - row_w, 2)
     for i in range(len(boxes)):
         b = boxes[i]
-        sel = i == ui["sel"] or not multi
+        weight = account_weight(ui, i) if multi else 1.0
         d = Float(sz["avatar"])
-        if not sel:
-            d = Float(pyround(d * 0.8))
-        end
+        d = d * weight + Float(pyround(d * 0.8)) * (1.0 - weight)
         hover = ui["hover"] == "user" + String(i)
         # zamek: avatar halign center (auth-face-image), prihlaseni: pres celou sirku tlacitka
         cx = Float(x + cdiv(b[0] - aw, 2)) + Float(aw) / 2.0
@@ -1042,7 +1056,16 @@ function draw_users(cr, ui, bd, w, sz, y, boxes, row_w, row_h):
         u = b[3]
         border = 0.55 if (hover and multi) else 0.22
         a = [cx, cy, d, u["face"], u["real"], u["other"], border, 1.5 if hover else 1.0, Float(sz["avatar"]), x, y + aw + gap, b]
-        if multi and not sel:
+        if ui["account_start"] != 0:
+            # Pri pohybu je kazdy snimek jiny. Skupiny omezit na obdelnik prvku a neukladat do cache.
+            r = Int(d / 2.0) + 4
+            g = begin_opacity(cr, 0.75 + 0.25 * weight, Int(cx) - r, Int(cy) - r, 2 * r, 2 * r + 2)
+            call user_part(cr, ui, bd, "avatar", a)
+            call end_opacity(cr, g, 0.75 + 0.25 * weight)
+            g = begin_opacity(cr, 0.7 + 0.3 * weight, x - 8, y + aw + gap - 8, b[0] + 16, b[2]["h"] + 16)
+            call user_part(cr, ui, bd, "name", a)
+            call end_opacity(cr, g, 0.7 + 0.3 * weight)
+        elif weight < 1.0:
             # nevybrany uzivatel s pruhlednosti (avatar 0.75, jmeno 0.7 jako luxos-greeter): hotovy obrazek skupiny
             r = Int(d / 2.0) + 4
             call cached_group(cr, ui, bd, "avatar", a, Int(cx) - r, Int(cy) - r, 2 * r, 2 * r + 2, opacity8(0.75))
@@ -1347,6 +1370,22 @@ end
 
 # ---- animace (casy z luxos-lock-ui.c / luxos-greeter) ------------------------------------------------
 
+function account_weight(ui, index):
+    if ui["account_start"] != 0:
+        return ui["account_mix"].get(index, 0.0)
+    end
+    return 1.0 if index == ui["sel"] else 0.0
+end
+
+function select_account(ui, previous):
+    if ui["account_start"] == 0:
+        ui["account_mix"] = {previous: 1.0}
+    end
+    ui["account_from"] = ui["account_mix"]
+    ui["account_start"] = glib.monotonic_time()
+    return 0
+end
+
 function prompt(ui, on):
     target = 1.0 if on else 0.0
     if ui["rev_to"] == target:
@@ -1375,6 +1414,20 @@ end
 function step(ui):
     now = glib.monotonic_time()
     more = False
+    if ui["account_start"] != 0:
+        p = min(1.0, Float(now - ui["account_start"]) / 220000.0)
+        if p >= 1.0:
+            ui["account_start"] = 0
+            ui["account_mix"] = {}
+            ui["account_from"] = {}
+        else:
+            a = ease(p)
+            mix = {i: w * (1.0 - a) for i, w in ui["account_from"].items()}
+            mix[ui["sel"]] = mix.get(ui["sel"], 0.0) + a
+            ui["account_mix"] = mix
+            more = True
+        end
+    end
     if ui["reveal"] != ui["rev_to"]:
         span = Float(tokens.MOTION["lock_enter"]) * 1000.0
         if ui["rev_to"] < ui["rev_from"]:
@@ -1383,7 +1436,7 @@ function step(ui):
         end
         p = min(1.0, Float(now - ui["rev_start"]) / span)
         ui["reveal"] = ui["rev_from"] + (ui["rev_to"] - ui["rev_from"]) * p
-        more = p < 1.0
+        more = more or p < 1.0
     end
     ui["shake"] = 0
     if ui["shake_start"] != 0:

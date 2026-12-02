@@ -50,25 +50,32 @@ screen_power(bool on)
 			wlr_output_state_set_enabled(&state, false);
 			o->powered_off = wlr_output_commit_state(wo, &state);
 		} else if (on && o->powered_off) {
-			o->powered_off = false;
 			wlr_output_state_set_enabled(&state, true);
 			if (o->power_mode) {
 				wlr_output_state_set_mode(&state, o->power_mode);
 			} else if (o->power_w > 0) {
 				wlr_output_state_set_custom_mode(&state, o->power_w, o->power_h, o->power_refresh);
 			}
-			if (!wlr_output_commit_state(wo, &state)) {
+			bool enabled = wlr_output_commit_state(wo, &state);
+			if (!enabled) {
 				wlr_output_state_finish(&state);
 				wlr_output_state_init(&state);
 				wlr_output_state_set_enabled(&state, true);
-				wlr_output_commit_state(wo, &state);
+				enabled = wlr_output_commit_state(wo, &state);
 			}
-			night_output_changed(o);
-			wlr_output_schedule_frame(wo);
+			/* Otevreni vika muze prijit driv, nez je vystup pripraveny. Dalsi vstup to zkusi znovu. */
+			o->powered_off = !enabled;
+			if (enabled) {
+				night_output_changed(o);
+				wlr_output_schedule_frame(wo);
+			} else {
+				comp.screen_off = true;
+				wlr_log(WLR_ERROR, "luxcomp: failed to wake output %s", wo->name);
+			}
 		}
 		wlr_output_state_finish(&state);
 	}
-	wlr_log(WLR_INFO, "luxcomp: screen %s", on ? "on" : "off");
+	wlr_log(WLR_INFO, "luxcomp: screen %s", comp.screen_off ? "off" : "on");
 }
 
 /* Politika (necinnost podle nastaveni napajeni): vypnout obrazovku hned; zapne ji dalsi vstup.
@@ -81,13 +88,11 @@ luxcomp_screen_off(void)
 	}
 }
 
-/* Po probuzeni z uspani (otevreni vika neni vstup) */
+/* Otevreni vika nebo probuzeni: obnovit vystup i kresleni zamykaci obrazovky. */
 void
 luxcomp_screen_on(void)
 {
-	if (comp.screen_off) {
-		screen_power(true);
-	}
+	idle_activity();
 }
 
 int64_t

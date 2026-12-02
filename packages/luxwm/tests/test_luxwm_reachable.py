@@ -35,6 +35,20 @@ class Reachable(unittest.TestCase):
         self.s.input(f"drag {x} {y} {to_x} {to_y} 400", wait=0.5)
         return self.view(title)
 
+    def test_drag_window_frame(self):
+        s = self.s
+        s.client("A")
+        a = self.view("A")
+        x, y = a["x"] + a["w"] - 2, a["y"] + a["h"] - 2
+        s.input(f"drag {x} {y} {x + 80} {y + 60} 350")
+        b = self.view("A")
+        self.assertEqual(frame(b), (a["x"], a["y"] - TITLE, a["w"] + 80, a["h"] + 60 + TITLE))
+        x, y = b["x"] + 2, b["y"] - TITLE + 2
+        s.input(f"drag {x} {y} {x + 70} {y + 40} 350")
+        c = self.view("A")
+        self.assertEqual((c["x"], c["y"], c["w"], c["h"]),
+                         (b["x"] + 70, b["y"] + 40, b["w"] - 70, b["h"] - 40))
+
     def test_drag_under_bar_and_off_screen(self):
         s = self.s
         s.bar()

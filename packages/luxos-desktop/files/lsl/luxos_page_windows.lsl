@@ -1,6 +1,6 @@
 # LuxOS - Nastaveni > Okna a plochy: pocet ploch, prechod za posledni plochu, animace prepnuti a dvojklik na
 # zahlavi. Nahrazuje xfwm4-settings, xfwm4-tweaks-settings a xfwm4-workspace-settings.
-# Wayland: ~/.config/luxwm/luxwm.conf (workspaces, wrap_workspaces, slide_ms, double_click_action), luxwm ho
+# Wayland: ~/.config/luxwm/luxwm.conf (workspaces, wrap_workspaces, slide_ms, double_click_action, auto_tile_windows, alt_tab), luxwm ho
 # hned nacte. X11: kanal xfwm4 (xfconf-query, xfwm4 zmenu hned pouzije), navic prichytavani a zamereni oken,
 # ktere luxwm nema. Rozlozeni tlacitek zahlavi LuxOS nenabizi (semafor vlevo jako v macOS).
 load luxos_glib, glib as glib
@@ -74,6 +74,14 @@ function build_wayland(page):
     g = ui.group(page, i18n.T("Windows"))
     call ui.row(g, i18n.T("Double-click a title bar to"), "",
                 ui.combo(click_options(False), conf.get("double_click_action", "maximize"), "", on_wm, "double_click_action"))
+    call ui.row(g, i18n.T("Automatically tile new windows"),
+                i18n.T("New windows use a free half of the screen. If both halves are occupied, they open normally."),
+                ui.switch(conf.get("auto_tile_windows", "no") == "yes", on_wm_switch, "auto_tile_windows"))
+    # Alt+Tab jako v macOS: jen aplikace (okna jedne aplikace Alt+`); X11 (xfwm4 tabwin) tento rezim nema
+    alt_tab = [["windows", i18n.T("Windows with previews")], ["apps", i18n.T("Apps only")]]
+    call ui.row(g, i18n.T("Alt+Tab shows"),
+                i18n.T("With apps only, Alt+` switches between the windows of the current app."),
+                ui.combo(alt_tab, conf.get("alt_tab", "windows"), "", on_wm, "alt_tab"))
     return 0
 end
 

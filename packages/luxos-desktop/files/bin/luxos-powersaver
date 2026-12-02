@@ -1,5 +1,6 @@
 #!/bin/bash
-# LuxOS - Spořič baterie: luxos-powersaver [on|off|toggle|status|reapply]
+# LuxOS - Spořič baterie: luxos-powersaver [on|off|toggle|status|reapply|rates]
+#   rates: volba 60 Hz zmenena za behu sporice - hned pouzit nebo vratit puvodni frekvenci
 #
 # Zapnuty sporic (jako Rezim nizke spotreby v macOS; vse se pri vypnuti vrati):
 #   - profil power-saver (power-profiles-daemon: EPP "power", platform_profile low-power)
@@ -95,7 +96,7 @@ restore_zoom() {
 # 60 Hz - zmena frekvence obrazovku na okamzik zcerna. Puvodni frekvence se ulozi pro vypnuti sporice.
 cap_rate() {
     local name mode rate
-    [[ -e $cap60 && -n ${DISPLAY:-} && -x $displays ]] || return 0
+    [[ -e $cap60 && -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} && -x $displays ]] || return 0
     while read -r name mode rate; do
         [[ -n $rate ]] && put "rate-$name" "$mode $rate"
     done < <("$displays" rate-cap 2>/dev/null)
@@ -122,18 +123,12 @@ apply_on() {  # apply_on [first] - "first" = prvni zapnuti (ulozit puvodni hodno
 }
 
 apply_off() {
-    local v line name
+    local v
     v=$(get profile); set_profile "${v:-balanced}"
     system_part stop
     restore_zoom
     restore_animations
-    if [[ -n ${DISPLAY:-} && -x $displays && -f $saved ]]; then
-        while IFS= read -r line; do
-            name=${line%%=*}; name=${name#rate-}
-            read -r mode v <<<"${line#*=}"
-            "$displays" rate-restore "$name" "$mode" "$v" 2>/dev/null
-        done < <(grep '^rate-' "$saved")
-    fi
+    restore_rates
     # Jas vratit jen kdyz ho uzivatel mezitim nezmenil
     v=$(get bright-set)
     if [[ -n $v && $(bright_pct) == "$v" ]]; then
@@ -142,12 +137,30 @@ apply_off() {
     rm -f "$saved" "$cfg/dock-zoom"
 }
 
+# Puvodni frekvence displeju (ulozene cap_rate) zpet a ze zaznamu pryc
+restore_rates() {
+    local line name mode v
+    [[ -f $saved ]] || return 0
+    if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} && -x $displays ]]; then
+        while IFS= read -r line; do
+            name=${line%%=*}; name=${name#rate-}
+            read -r mode v <<<"${line#*=}"
+            "$displays" rate-restore "$name" "$mode" "$v" 2>/dev/null
+        done < <(grep '^rate-' "$saved")
+    fi
+    sed -i '/^rate-/d' "$saved"
+}
+
 case ${1:-status} in
     on)
         mkdir -p "$cfg"
         if [[ -e $state ]]; then apply_on; else apply_on first; : >"$state"; fi
         T "Battery Saver is on\n" ;;
     off)    rm -f "$state"; apply_off; T "Battery Saver is off\n" ;;
+    rates)
+        # Nastaveni prepnulo volbu 60 Hz za behu sporice: hned pouzit (zapnuta) nebo vratit (vypnuta)
+        [[ -e $state ]] || exit 0
+        if [[ -e $cap60 ]]; then cap_rate; else restore_rates; fi ;;
     toggle) if [[ -e $state ]]; then "$0" off; else "$0" on; fi ;;
     status) if [[ -e $state ]]; then echo on; else echo off; fi ;;
     reapply)

@@ -813,6 +813,12 @@ function switch_vt(vt):
     end
 end
 
+function preserve_cover():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_preserve_cover"))
+    end
+end
+
 function session_active():
     unsafe:
         return __lsl_qbe_call0(__lsl_symbol("luxcomp_session_active"))

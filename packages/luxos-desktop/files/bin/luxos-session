@@ -27,14 +27,9 @@ if [[ ! -e $cfg/initialized ]]; then
 fi
 /usr/lib/luxos/luxos-user-dirs-repair
 
-# Chromium: WebGPU na Linuxu jen s Vulkanem (bez techto voleb stranky hlasi chybejici grafiku) - jednou,
-# a jen kdyz uzivatel vlastni soubor s volbami nema (jeho volby se nikdy nemeni)
-if [[ ! -e $cfg/chromium-webgpu ]]; then
-    f="${XDG_CONFIG_HOME:-$HOME/.config}/chromium-flags.conf"
-    [[ -e $f ]] || printf '%s\n' '# LuxOS: WebGPU (Vulkan) - smazanim radku ho vypnete' \
-        '--enable-features=Vulkan' '--enable-unsafe-webgpu' >"$f"
-    : >"$cfg/chromium-webgpu"
-fi
+# Chromium: WebGPU na Linuxu jen s Vulkanem (bez nej stranky hlasi chybejici grafiku); na X11 ho
+# luxos-chromium-flags zapne, pokud ho predtim vypnula relace na Waylandu
+/usr/lib/luxos/luxos-chromium-flags x11
 
 # Plynule posouvani (modul GTK luxos-scroll) pri kazdem prihlaseni: Gtk/Modules v xsettings ho musi obsahovat
 # i v profilech, kde Gtk/Modules nastavilo neco jineho (napr. zvuky udalosti Xfce: canberra-gtk-module).

@@ -1,0 +1,15 @@
+[Unit]
+Description=LuxOS graphical user switching
+After=systemd-logind.service
+
+[Service]
+Type=dbus
+BusName=cz.luxos.SessionSwitch
+ExecStart=/usr/lib/luxos/luxos-session-switch
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=/home /root
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX

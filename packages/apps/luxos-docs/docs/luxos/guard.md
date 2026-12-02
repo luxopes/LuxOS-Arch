@@ -16,7 +16,9 @@ is moved to quarantine. Normal programs and your own files cost nothing.
 - **On demand, light on old computers:** the ClamAV engine (`clamd`, about 1 GB of memory with the
   database) is not running all the time. `luxos-guard.service` starts `luxos-guard-clamd.service`
   for the first file to check (the first check takes 10–30 s while the database loads) and stops it
-  after 5 minutes without work. Files are passed to the engine as open file descriptors; it never
+  after 2 minutes without work, or after 45 seconds on computers with up to 8 GiB of RAM. When available
+  memory drops below 15% of RAM or 768 MiB, the idle timeout is 15 seconds. Active scans can finish.
+  Files are passed to the engine as open file descriptors; it never
   reads paths or folders by itself.
 - **Database:** `luxos-guard-freshclam.timer` updates the signatures once a day
   (`/var/lib/clamav`, about 110 MB); the first download starts right after installation.

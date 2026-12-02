@@ -948,6 +948,31 @@ class Session(LockBase):
         self.drain(w, 0.5)
         self.assertIn("screen-on", log.read_text())
 
+    def test_open_lid_wakes_locked_screen_without_resume(self):
+        self.start()
+        msg = self.tmp / "lid-luxwm-msg"
+        log = self.tmp / "lid-luxwm-msg.log"
+        msg.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
+        msg.chmod(0o755)
+        w = self.watcher(LUXOS_LOCK_IDLE_MS="0", LUXOS_SCREEN_OFF_MS="1000",
+                         LUXOS_SUSPEND_MS="0", LUXOS_LUXWM_MSG=str(msg))
+        self.wait_line(w, "session ")
+        self.command("lid-close")
+        self.command("lock")
+        self.wait_line(w, "locker ready")
+        self.wait_line(self.logind, "locked-hint True")
+        self.wait_line(w, "screen off")
+        self.drain(w, 0.3)
+        self.assertEqual(log.read_text().splitlines(), ["screen-off"], self.lines(w))
+
+        self.command("lid-open")
+        self.wait_line(w, "lid open")
+        self.drain(w, 0.3)
+        self.assertEqual(log.read_text().splitlines(), ["screen-off", "screen-on"])
+        self.assertFalse(any(line.startswith("locked-hint False") for line in self.lines(self.logind)))
+        self.command("unlock")
+        self.wait_line(w, "locker exit 0")
+
     def test_idle_suspend_respects_logind_idle_inhibitor(self):
         self.start()
         self.command("block-idle")

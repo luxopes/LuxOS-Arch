@@ -5,14 +5,14 @@
 
 pkgname=luxos-greetd
 pkgver=1.1.0
-pkgrel=10
+pkgrel=12
 pkgdesc="LuxOS login screen on Wayland (greetd + LSL greeter under luxwm)"
 arch=(x86_64)
 url="https://github.com/luxopes/LuxOS-Arch"
 license=(GPL-3.0-or-later)
 # !strip: programy v LSL po strip nejdou spustit
 options=(!debug !strip)
-depends=(greetd 'luxwm>=0.1.0-19' 'luxos-desktop>=1.1.0-98' gtk3 cairo pango luxos-i18n accountsservice)
+depends=(greetd 'luxwm>=0.1.0-19' 'luxos-desktop>=1.1.0-98' gtk3 cairo pango luxos-i18n accountsservice python-dbus python-gobject)
 optdepends=('xorg-xinit: login screen on NVIDIA 470 and older (Xorg instead of Wayland)')
 makedepends=('lsl>=0.11.0')
 backup=(etc/greetd/luxos.toml)
@@ -34,4 +34,10 @@ package() {
     install -Dm644 "$f/luxos.toml" "$pkgdir/etc/greetd/luxos.toml"
     install -Dm644 "$f/luxos-greetd.service" "$pkgdir/usr/lib/systemd/system/luxos-greetd.service"
     install -Dm644 "$f/luxos-greetd.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/luxos-greetd.conf"
+    install -Dm644 "$f/luxos-switch.toml.in" "$pkgdir/usr/share/greetd/luxos-switch.toml.in"
+    install -Dm644 "$f/luxos-greetd-switch@.service" "$pkgdir/usr/lib/systemd/system/luxos-greetd-switch@.service"
+    install -Dm644 "$f/luxos-session-switch.service" "$pkgdir/usr/lib/systemd/system/luxos-session-switch.service"
+    install -Dm755 "$f/luxos-session-switch" "$pkgdir/usr/lib/luxos/luxos-session-switch"
+    install -Dm644 "$f/cz.luxos.SessionSwitch.conf" "$pkgdir/usr/share/dbus-1/system.d/cz.luxos.SessionSwitch.conf"
+    install -Dm644 "$f/cz.luxos.SessionSwitch.service" "$pkgdir/usr/share/dbus-1/system-services/cz.luxos.SessionSwitch.service"
 }

@@ -219,14 +219,17 @@ function on_item_props(key, values, error):
     return 0
 end
 
-# Nejmensi pixmapa aspon SIZE px (jinak nejvetsi) jako cairo surface; ARGB32 v sitovem poradi bajtu
-function pixmap_surface(pixmaps):
+# Nejmensi pixmapa aspon SIZE px (jinak nejvetsi) jako cairo surface SIZE x SIZE bodu (scale = meritko vystupu);
+# ARGB32 v sitovem poradi bajtu. Pixmapa se zmensi: aplikace Electronu (Teams) posilaji 64-256 px a ikona byla
+# v liste obri (gtk_image_set_from_surface velikost ikony nebere)
+function pixmap_surface(pixmaps, scale):
+    want = SIZE * max(1, scale)
     best = None
     for p in pixmaps:
         if len(p) < 3 or p[0] <= 0 or p[1] <= 0 or len(p[2]) < p[0] * p[1] * 4:
             continue
         end
-        if best == None or (best[0] < SIZE and p[0] > best[0]) or (p[0] >= SIZE and p[0] < best[0]):
+        if best == None or (best[0] < want and p[0] > best[0]) or (p[0] >= want and p[0] < best[0]):
             best = p
         end
     end
@@ -241,7 +244,27 @@ function pixmap_surface(pixmaps):
         o = i * 4
         pixels.append((data[o] << 24) | (data[o + 1] << 16) | (data[o + 2] << 8) | data[o + 3])
     end
-    return cairo.intarray_to_surface(pixels, w, h)
+    source = cairo.intarray_to_surface(pixels, w, h)
+    out = cairo.image_surface_create(cairo.FORMAT_ARGB32, want, want)
+    cr = cairo.create(out)
+    # pomer stran zachovat, vycentrovat
+    k = Float(want) / Float(max(w, h))
+    call cairo.translate(cr, (want - w * k) / 2.0, (want - h * k) / 2.0)
+    call cairo.scale(cr, k, k)
+    call cairo.set_source_surface(cr, source, 0, 0)
+    call cairo.paint(cr)
+    call cairo.destroy(cr)
+    call cairo.surface_destroy(source)
+    unsafe:
+        call __lsl_qbe_call3(__lsl_symbol("cairo_surface_set_device_scale"), ptr(out), Float(max(1, scale)), Float(max(1, scale)))
+    end
+    return out
+end
+
+function widget_scale(widget):
+    unsafe:
+        return __lsl_qbe_icall1(__lsl_symbol("gtk_widget_get_scale_factor"), ptr(widget))
+    end
 end
 
 function render(item, box):
@@ -275,7 +298,7 @@ function render(item, box):
     end
     surface = 0
     if icon == "":
-        surface = pixmap_surface(p.get("IconPixmap", []))
+        surface = pixmap_surface(p.get("IconPixmap", []), widget_scale(button))
     end
     if surface != 0:
         unsafe:

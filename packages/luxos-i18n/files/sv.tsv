@@ -5167,6 +5167,8 @@ Once	En gång
 Pause	Pausa
 Snooze	Snooza
 Snoozed alarm	Snoozat alarm
+Snoozed until %s	Snoozad till %s
+Edit Alarm	Redigera alarm
 Stopwatch	Tidtagarur
 Large time and date with the weather of your place. Click the time for Clock.	Stor tid och datum med vädret där du är. Klicka på tiden för att öppna Klocka.
 Music and videos appear here	Musik och videor visas här
@@ -5873,3 +5875,9 @@ Add a game that Game Mode does not recognize by itself, for example a game you d
 Add Game…	Lägg till spel…
 Add Game	Lägg till spel
 Programs	Program
+Automatically tile new windows	Ordna nya fönster automatiskt
+New windows use a free half of the screen. If both halves are occupied, they open normally.	Nya fönster tar en ledig halva av skärmen. Om båda halvorna är upptagna öppnas de som vanligt.
+Alt+Tab shows	Alt+Tab visar
+Windows with previews	Fönster med förhandsvisning
+Apps only	Endast appar
+With apps only, Alt+` switches between the windows of the current app.	Med endast appar växlar Alt+` mellan fönstren i den aktuella appen.

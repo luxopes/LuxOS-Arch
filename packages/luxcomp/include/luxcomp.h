@@ -230,6 +230,8 @@ int64_t luxcomp_software_rendering(void);		/* 1 = pixman (no 3D), animations sho
  * switch took the session away (1 without a session). The greeter hands the screen over through an empty
  * graphics VT (docs/developers/wayland-session.md). */
 int64_t luxcomp_switch_vt(int64_t vt);
+/* Preserve the presented login cover while the greeter releases its DRM file descriptors. */
+int64_t luxcomp_preserve_cover(void);
 int64_t luxcomp_session_active(void);
 void luxcomp_set_background(int64_t argb);		/* solid colour below the wallpaper layer */
 
@@ -366,7 +368,7 @@ int64_t luxcomp_pointer_constraint(void);	/* 0 none, 1 pointer locked, 2 confine
 void luxcomp_idle_inhibit(int64_t on);		/* policy keeps the screen on (fullscreen video or game) */
 void luxcomp_screen_off(void);			/* power the outputs off now (not while idle is inhibited);
 						 * any input powers them on again */
-void luxcomp_screen_on(void);			/* after resume from sleep (opening the lid is no input) */
+void luxcomp_screen_on(void);			/* wake the outputs and timers after opening the lid or resuming */
 int64_t luxcomp_screen_is_off(void);
 
 /* Night light and software brightness of every output: colour temperature in kelvin (<= 0 or 6500 =

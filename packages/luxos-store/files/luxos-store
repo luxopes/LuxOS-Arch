@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 from html import unescape
+from typing import NamedTuple
 
 sys.path.insert(0, "/usr/lib/luxos/python")
 from luxos_i18n import LANG, _  # noqa: E402
@@ -87,6 +88,7 @@ ICON_CACHE = os.path.join(CACHE_DIR, "icons")
 CATALOG_CACHE = os.path.join(CACHE_DIR, "apps.json")
 SCREEN_CACHE = os.path.join(CACHE_DIR, "screens")
 SCREEN_THUMB_HEIGHT = 230        # vyska nahledu snimku na strance aplikace
+SCREEN_SLIDE_MS = 240
 METAINFO_DIR = "/usr/share/metainfo/"
 CATALOG_MAX_AGE = 6 * 3600      # starsi katalog se pouzije hned a obnovi na pozadi
 # Kopie seznamu aplikaci z minuleho spusteni: seznam je na obrazovce hned, uplne nacteni (databaze
@@ -151,6 +153,8 @@ CSS = b"""
 .sidebar-list { background: transparent; }
 .sidebar-list row { border-radius: 8px; padding: 6px 10px; margin: 1px 8px; }
 .sidebar-list row:selected { background-color: #3d7bff; color: white; }
+.sidebar-list row:focus { -gtk-outline-radius: 6px; }
+.sidebar-list row:selected:focus { outline-color: alpha(white, 0.85); }
 .sidebar-title { font-size: 11px; font-weight: 700; opacity: 0.55; margin: 12px 18px 4px; }
 .card { border-radius: 14px; padding: 12px; background-color: alpha(currentColor, 0.05); }
 .card:hover { background-color: alpha(currentColor, 0.09); }
@@ -162,6 +166,7 @@ CSS = b"""
        background-color: alpha(#3d7bff, 0.14); color: #3d7bff; border: none; box-shadow: none; }
 .get:hover { background-color: alpha(#3d7bff, 0.24); }
 .get.primary { background-color: #3d7bff; color: white; }
+.get:focus, .shot-nav:focus { -gtk-outline-radius: 999px; }
 .page-title { font-size: 24px; font-weight: 800; }
 .section-title { font-size: 16px; font-weight: 700; margin-top: 10px; }
 .hero { border-radius: 18px; padding: 22px; color: white;
@@ -199,7 +204,7 @@ CSS = b"""
 .shot-thumb { padding: 0; border-radius: 12px; border: 1px solid alpha(currentColor, 0.12);
               background-image: none; background-color: alpha(currentColor, 0.05); box-shadow: none; }
 .shot-thumb:hover { border-color: alpha(#3d7bff, 0.55); }
-.shot-thumb:focus { border-color: #3d7bff; box-shadow: 0 0 0 2px alpha(#3d7bff, 0.45); }
+.shot-thumb:focus { -gtk-outline-radius: 10px; outline-offset: -2px; }
 .shot-nav { border-radius: 999px; min-width: 34px; min-height: 34px; padding: 0; margin: 0 6px;
             background-image: none; background-color: alpha(@theme_bg_color, 0.92);
             border: 1px solid alpha(currentColor, 0.15); box-shadow: 0 1px 4px alpha(black, 0.18); }
@@ -1459,13 +1464,16 @@ class ScreenshotCarousel(Gtk.Box):
         self.shots = [dict(s, show=(s.get("dark") if dark and s.get("dark") else s["url"])) for s in shots]
         self.paths = [None] * len(self.shots)
         self.thumbs = []
+        self.scroll_tick = 0
+        self.scroll_target = 0
         overlay = Gtk.Overlay()
         self.scroller = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.NEVER,
                                            hscrollbar_policy=Gtk.PolicyType.EXTERNAL)
         self.scroller.set_size_request(-1, SCREEN_THUMB_HEIGHT + 4)
         self.row = Gtk.Box(spacing=12)
-        # fokus klavesnici (Tab, sipky) posune pas na vybrany nahled
-        self.row.set_focus_hadjustment(self.scroller.get_hadjustment())
+        self.row.connect("set-focus-child", self.reveal_focused)
+        self.scroller.connect("scroll-event", self.cancel_scroll)
+        self.scroller.connect("unmap", self.cancel_scroll)
         for i, s in enumerate(self.shots):
             w = max(80, round(SCREEN_THUMB_HEIGHT * s["width"] / s["height"])) if s["height"] else 360
             btn = Gtk.Button()
@@ -1490,6 +1498,8 @@ class ScreenshotCarousel(Gtk.Box):
             self.thumbs.append((btn, stack, img, w))
             self.row.pack_start(btn, False, False, 0)
         self.scroller.add(self.row)
+        # GtkViewport by fokus posunul skokem jeste pred prvnim snimkem animace.
+        self.scroller.get_child().set_focus_hadjustment(Gtk.Adjustment())
         overlay.add(self.scroller)
         self.prev = self.nav_button("go-previous-symbolic", _("Previous screenshot"), Gtk.Align.START, -1)
         self.next = self.nav_button("go-next-symbolic", _("Next screenshot"), Gtk.Align.END, 1)
@@ -1536,8 +1546,52 @@ class ScreenshotCarousel(Gtk.Box):
 
     def scroll_by(self, step):
         adj = self.scroller.get_hadjustment()
-        target = adj.get_value() + step * adj.get_page_size() * 0.8
-        adj.set_value(max(adj.get_lower(), min(target, adj.get_upper() - adj.get_page_size())))
+        origin = self.scroll_target if self.scroll_tick else adj.get_value()
+        self.scroll_to(origin + step * adj.get_page_size() * 0.8)
+
+    def reveal_focused(self, _row, button):
+        if button is None or not button.get_mapped():
+            return
+        x, _y = button.translate_coordinates(self.row, 0, 0)
+        adj = self.scroller.get_hadjustment()
+        start, page = adj.get_value(), adj.get_page_size()
+        # Siroky nahled se zarovna na zacatek, uzsi jen odsuneme zpod sipky.
+        inset = 46
+        width = button.get_allocated_width()
+        if x < start + inset or width > page - 2 * inset:
+            self.scroll_to(x - inset)
+        elif x + width > start + page - inset:
+            self.scroll_to(x + width + inset - page)
+
+    def cancel_scroll(self, *_args):
+        if self.scroll_tick:
+            self.scroller.remove_tick_callback(self.scroll_tick)
+            self.scroll_tick = 0
+        return False
+
+    def scroll_to(self, target):
+        adj = self.scroller.get_hadjustment()
+        target = max(adj.get_lower(), min(target, adj.get_upper() - adj.get_page_size()))
+        if self.scroll_tick and target == self.scroll_target:
+            return
+        self.cancel_scroll()
+        self.scroll_target = target
+        origin = adj.get_value()
+        if not self.scroller.get_mapped() or not self.get_settings().get_property("gtk-enable-animations"):
+            adj.set_value(target)
+        elif abs(target - origin) >= 1:
+            started = self.scroller.get_frame_clock().get_frame_time()
+
+            def tick(_scroller, clock):
+                t = min(1.0, (clock.get_frame_time() - started) / (SCREEN_SLIDE_MS * 1000))
+                adj.set_value(origin + (target - origin) * (1 - (1 - t) ** 3))
+                if t >= 1.0:
+                    self.scroll_tick = 0
+                return t < 1.0
+
+            self.scroll_tick = self.scroller.add_tick_callback(tick)
+        else:
+            adj.set_value(target)
 
     def on_key(self, _w, ev):
         """Sipky vlevo/vpravo mezi nahledy (fokus), Enter/mezernik otevre."""
@@ -1621,6 +1675,36 @@ class ScreenshotCarousel(Gtk.Box):
         ScreenshotViewer(self.store, self.app.name, self.paths, n).show_all()
 
 
+class ScreenshotSlide(Gtk.DrawingArea):
+    def __init__(self, path):
+        super().__init__()
+        try:
+            self.pix = GdkPixbuf.Pixbuf.new_from_file(path)
+        except GLib.Error:
+            self.pix = None
+        self.surface = None
+        self.surface_size = None
+        self.connect("draw", self.draw_image)
+
+    def draw_image(self, area, cr):
+        if not self.pix:
+            return False
+        sf = area.get_scale_factor()
+        aw, ah = area.get_allocated_width() - 40, area.get_allocated_height() - 40
+        pw, ph = self.pix.get_width(), self.pix.get_height()
+        scale = min(aw * sf / pw, ah * sf / ph, 1.0 * sf)       # nezvetsovat nad puvodni velikost
+        w, h = max(1, int(pw * scale)), max(1, int(ph * scale))
+        if self.surface_size != (w, h, sf):
+            scaled = self.pix.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+            self.surface = Gdk.cairo_surface_create_from_pixbuf(scaled, sf, None)
+            self.surface_size = (w, h, sf)
+        x = (area.get_allocated_width() - w / sf) / 2
+        y = (area.get_allocated_height() - h / sf) / 2
+        cr.set_source_surface(self.surface, x, y)
+        cr.paint()
+        return False
+
+
 class ScreenshotViewer(Gtk.Window):
     """Zvetseny snimek: sipky/klavesy vlevo a vpravo, Esc zavre; obrazek se vejde do okna."""
 
@@ -1629,7 +1713,6 @@ class ScreenshotViewer(Gtk.Window):
                          destroy_with_parent=True, window_position=Gtk.WindowPosition.CENTER_ON_PARENT)
         self.paths = [p for p in paths if p]
         self.index = self.paths.index(paths[index]) if paths[index] in self.paths else 0
-        self.pix, self.scaled = None, None
         self.get_style_context().add_class("shot-viewer")
         geo = parent.get_screen().get_display().get_monitor_at_window(parent.get_window()).get_workarea() \
             if parent.get_window() else None
@@ -1643,9 +1726,9 @@ class ScreenshotViewer(Gtk.Window):
         header.pack_start(self.count)
         self.set_titlebar(header)
         overlay = Gtk.Overlay()
-        self.area = Gtk.DrawingArea()
-        self.area.connect("draw", self.on_draw)
-        overlay.add(self.area)
+        self.stack = Gtk.Stack(transition_duration=SCREEN_SLIDE_MS)
+        self.stack.connect("notify::transition-running", self.clear_hidden_slides)
+        overlay.add(self.stack)
         self.prev = self.nav("go-previous-symbolic", _("Previous screenshot"), Gtk.Align.START, -1)
         self.next = self.nav("go-next-symbolic", _("Next screenshot"), Gtk.Align.END, 1)
         overlay.add_overlay(self.prev)
@@ -1666,25 +1749,35 @@ class ScreenshotViewer(Gtk.Window):
         b.connect("clicked", lambda _b: self.go(step))
         return b
 
-    def show_index(self):
-        try:
-            self.pix = GdkPixbuf.Pixbuf.new_from_file(self.paths[self.index])
-        except GLib.Error:
-            self.pix = None
-        self.scaled = None
+    def show_index(self, transition=Gtk.StackTransitionType.NONE):
+        key = str(self.index)
+        slide = self.stack.get_child_by_name(key)
+        if slide is None:
+            slide = ScreenshotSlide(self.paths[self.index])
+            self.stack.add_named(slide, key)
+            slide.show()
+        self.stack.set_visible_child_full(key, transition)
+        self.clear_hidden_slides(self.stack)
         self.count.set_text(f"{self.index + 1} / {len(self.paths)}")
         self.prev.set_sensitive(self.index > 0)
         self.next.set_sensitive(self.index < len(self.paths) - 1)
         for b in (self.prev, self.next):
             b.set_visible(len(self.paths) > 1)
             b.set_no_show_all(len(self.paths) <= 1)
-        self.area.queue_draw()
+
+    def clear_hidden_slides(self, stack, _prop=None):
+        if not stack.get_transition_running():
+            visible = stack.get_visible_child()
+            for child in stack.get_children():
+                if child is not visible:
+                    child.destroy()
 
     def go(self, step):
         n = self.index + step
-        if 0 <= n < len(self.paths):
+        if step and 0 <= n < len(self.paths):
             self.index = n
-            self.show_index()
+            transition = Gtk.StackTransitionType.SLIDE_LEFT if step > 0 else Gtk.StackTransitionType.SLIDE_RIGHT
+            self.show_index(transition)
 
     def on_key(self, _w, ev):
         k = ev.keyval
@@ -1702,22 +1795,15 @@ class ScreenshotViewer(Gtk.Window):
             return False
         return True
 
-    def on_draw(self, area, cr):
-        if not self.pix:
-            return False
-        sf = area.get_scale_factor()
-        aw, ah = area.get_allocated_width() - 40, area.get_allocated_height() - 40
-        pw, ph = self.pix.get_width(), self.pix.get_height()
-        scale = min(aw * sf / pw, ah * sf / ph, 1.0 * sf)       # nezvetsovat nad puvodni velikost
-        w, h = max(1, int(pw * scale)), max(1, int(ph * scale))
-        if not self.scaled or self.scaled.get_width() != w or self.scaled.get_height() != h:
-            self.scaled = self.pix.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
-        surface = Gdk.cairo_surface_create_from_pixbuf(self.scaled, sf, None)
-        x = (area.get_allocated_width() - w / sf) / 2
-        y = (area.get_allocated_height() - h / sf) / 2
-        cr.set_source_surface(surface, x, y)
-        cr.paint()
-        return False
+
+class SavedPage(NamedTuple):
+    location: tuple
+    viewport: Gtk.Widget
+    cards: list
+    app_map: dict
+    signature: tuple
+    flathub: Gtk.Widget
+    scroll: float
 
 
 class Store(Gtk.Window):
@@ -1803,7 +1889,6 @@ class Store(Gtk.Window):
         self.history = []
         self.current = ("discover", None)
 
-        self.page_gen = 0               # cislo vykreslene stranky (davky karet patri jen k ni)
         self.page_sig = None            # obsah vykreslene stranky (obnoveni katalogu: prekreslit jen pri zmene)
         self.page_map = {}              # klic -> aplikace pro karty, ktere se jeste dostavuji po davkach
         self.flathub_box = None
@@ -1885,9 +1970,10 @@ class Store(Gtk.Window):
         """Stazene ikony: jen dotcene karty a ikona na strance aplikace (driv se prekreslila cela stranka
         - posun nahoru a prazdna stranka aplikace)."""
         self.icon_fetch = False
-        for c in self.cards:
-            if c.app.key in keys or c.app.pkg in keys:
-                c.load_icon()
+        for cards in (self.cards, *(page.cards for page in self.history)):
+            for c in cards:
+                if c.app.key in keys or c.app.pkg in keys:
+                    c.load_icon()
         if self.current[0] == "detail" and getattr(self, "detail_image", None) and \
                 (self.current[1].key in keys or self.current[1].pkg in keys):
             pix = self.current[1].icon_pixbuf(112)
@@ -1959,30 +2045,53 @@ class Store(Gtk.Window):
 
     def go_back(self):
         if self.history:
-            key, arg = self.history.pop()
-            self.show_page(key, arg)
+            page = self.history.pop()
+            self.current = page.location
+            self.cards, self.page_map = page.cards, page.app_map
+            self.page_sig, self.flathub_box = page.signature, page.flathub
+            self.detail_image = self.carousel = None
+            self.show_viewport(page.viewport, page.scroll)
+
+            def refresh_restored():
+                if self.scroll.get_child() is page.viewport:
+                    self.refresh_page()
+                return False
+            GLib.idle_add(refresh_restored, priority=GLib.PRIORITY_HIGH_IDLE + 16)
+
+    def page_alive(self, cards):
+        return cards is self.cards or any(cards is page.cards for page in self.history)
 
     def begin_page(self):
         """Nova stranka: karty a davky predchozi stranky uz neplati (driv set_content mazal seznam karet
         az po jejich vytvoreni - po instalaci se tlacitka v seznamu neaktualizovala)."""
-        self.page_gen += 1
         self.cards = []
         self.page_map = {}
+        self.flathub_box = None
         self.detail_image = None
+        self.carousel = None
 
     def set_content(self, widget, keep_scroll=False):
         adj = self.scroll.get_vadjustment()
         pos = adj.get_value()
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=24)
+        page.pack_start(widget, False, False, 0)
+        viewport = Gtk.Viewport()
+        viewport.add(page)
+        self.show_viewport(viewport, pos if keep_scroll else 0)
+
+    def show_viewport(self, viewport, pos):
         child = self.scroll.get_child()
         if child:
             self.scroll.remove(child)
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=24)
-        page.pack_start(widget, False, False, 0)
-        self.scroll.add(page)
+        self.scroll.add(viewport)
+        adj = self.scroll.get_vadjustment()
         adj.set_value(0)
-        if keep_scroll and pos:
-            # doplneny seznam: stejne misto (az po rozmisteni noveho obsahu, pred vykreslenim)
-            GLib.idle_add(lambda: adj.set_value(min(pos, adj.get_upper() - adj.get_page_size())) or False,
+        if pos:
+            def restore_scroll():
+                if self.scroll.get_child() is viewport:
+                    adj.set_value(pos)
+                return False
+            GLib.idle_add(restore_scroll,
                           priority=GLib.PRIORITY_HIGH_IDLE + 15)
         self.back.set_visible(bool(self.history))
         self.scroll.show_all()
@@ -2034,6 +2143,8 @@ class Store(Gtk.Window):
     def show_page(self, key, arg=None, refresh=False):
         """Stranka seznamu. refresh = doplneni po zmene katalogu: beze zmeny obsahu jen stav tlacitek
         a ikony, jinak nove vykresleni na stejnem miste."""
+        if not refresh:
+            self.history.clear()
         if key == "updates":
             self.current = (key, arg)
             self.begin_page()
@@ -2049,7 +2160,8 @@ class Store(Gtk.Window):
         skeleton = not self.catalog.loaded and any(kind == "grid" and not value for kind, value in sections)
         sig = (key, arg, skeleton, self.sections_sig(sections))
         if refresh and sig == self.page_sig:
-            self.page_map = {a.key: a for kind, value in sections if kind == "grid" for a in value}
+            self.page_map.clear()
+            self.page_map.update((a.key, a) for kind, value in sections if kind == "grid" for a in value)
             for c in self.cards:
                 new = self.page_map.get(c.app.key)
                 if new is not None and new is not c.app:
@@ -2123,6 +2235,7 @@ class Store(Gtk.Window):
         bez vysledku z repozitaru vlastni mrizka). Nacitaji se na pozadi, mezitim kolecko; apps = uz nalezene."""
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         box.text, box.apps = text, None
+        cards = self.cards
         if os.path.exists(DATASAVER) or not os.path.exists(LUX_COMMUNITY):
             return box
         spinner = Gtk.Box(spacing=8)
@@ -2133,17 +2246,17 @@ class Store(Gtk.Window):
                           "and go into your sandbox."))
 
         def show(apps):
-            if self.current != ("search", text) or not box.get_parent():
+            if not self.page_alive(cards) or not box.get_parent():
                 return False
             box.apps = apps
             self.catalog.flathub_apps = apps + [a for a in self.catalog.flathub_apps if a not in apps][:60]
             spinner.destroy()
             if apps and flow is not None and flow.get_parent():
                 for a in apps:
-                    self.add_card(flow, a).show_all()
+                    self.add_card(flow, a, cards).show_all()
                 flow.show_all()
             elif apps:
-                box.pack_start(self.grid(apps), False, False, 0)
+                box.pack_start(self.grid(apps, cards), False, False, 0)
             else:
                 box.pack_start(self.dim(_("Nothing found on Flathub.")), False, False, 0)
             if apps:
@@ -2160,7 +2273,7 @@ class Store(Gtk.Window):
 
         def work():
             time.sleep(0.4)        # psani do vyhledavani: hledat az po chvili klidu
-            if self.current != ("search", text):
+            if not self.page_alive(cards):
                 return
             found = self.catalog.flathub_search(text)
             GLib.idle_add(show, found)
@@ -2214,22 +2327,24 @@ class Store(Gtk.Window):
                                      % len(self.catalog.apps), xalign=0), False, False, 0)
         return box
 
-    def grid(self, apps):
+    def grid(self, apps, cards=None):
+        if cards is None:
+            cards = self.cards
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=12, row_spacing=12,
                            homogeneous=True, min_children_per_line=1, max_children_per_line=3)
         if not apps:
             # katalog se teprve nacita (prvni spusteni): zastupne karty, ne "Zatim tu nic neni"
             return self.skeleton_grid(6) if not self.catalog.loaded else self.dim(_("Nothing here yet."))
         for a in apps[:GRID_FIRST]:
-            self.add_card(flow, a)
-        rest, gen = apps[GRID_FIRST:], self.page_gen
+            self.add_card(flow, a, cards)
+        rest, app_map = apps[GRID_FIRST:], self.page_map if cards is self.cards else {}
 
         def more():
             # dalsi karty po davkach: prvni obrazovka je hned, okno mezitim reaguje
-            if gen != self.page_gen or not rest:
+            if not self.page_alive(cards) or not rest:
                 return False
             for a in rest[:GRID_BATCH]:
-                card = self.add_card(flow, self.page_map.get(a.key, a))
+                card = self.add_card(flow, app_map.get(a.key, a), cards)
                 card.show_all()
                 card.get_parent().show()
             del rest[:GRID_BATCH]
@@ -2238,9 +2353,9 @@ class Store(Gtk.Window):
             GLib.idle_add(more)
         return flow
 
-    def add_card(self, flow, app):
+    def add_card(self, flow, app, cards):
         card = AppCard(self, app)
-        self.cards.append(card)
+        cards.append(card)
         flow.add(card)
         return card
 
@@ -2305,7 +2420,9 @@ class Store(Gtk.Window):
     def show_detail(self, app, push=True):
         """Stranka aplikace; push=False = jen znovu vykreslit (po instalaci, doplneni z kopie)."""
         if push:
-            self.history.append(self.current)
+            self.history.append(SavedPage(self.current, self.scroll.get_child(), self.cards,
+                                         self.page_map, self.page_sig, self.flathub_box,
+                                         self.scroll.get_vadjustment().get_value()))
         self.current = ("detail", app)
         self.begin_page()
         self.page_sig = None

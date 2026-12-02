@@ -638,8 +638,11 @@ class StoreGui(unittest.TestCase):
             v.on_key(v, ev)
             self.assertEqual(v.index, want)
         self.assertFalse(v.next.get_sensitive())
-        self.assertEqual((v.pix.get_width(), v.pix.get_height()), DEMO_SHOTS[2][1:3])
-        pump(timeout=0.5)
+        pix = v.stack.get_visible_child().pix
+        self.assertEqual((pix.get_width(), pix.get_height()), DEMO_SHOTS[2][1:3])
+        self.assertTrue(v.stack.get_transition_running())
+        self.assertTrue(pump(lambda: not v.stack.get_transition_running(), 2))
+        self.assertEqual(len(v.stack.get_children()), 1)
         if SHOTS:
             gw = v.get_window()
             pix = Gdk.pixbuf_get_from_window(gw, 0, 0, gw.get_width(), gw.get_height())
@@ -650,6 +653,33 @@ class StoreGui(unittest.TestCase):
         pump(timeout=0.3)
         self.assertFalse([w for w in Gtk.Window.list_toplevels() if isinstance(w, store.ScreenshotViewer)
                           and w.get_visible()])
+
+    def test_carousel_animates_arrows_and_keyboard_focus(self):
+        self.open_detail("Weather")
+        car = self.win.carousel
+        self.assertTrue(pump(lambda: all(car.paths), 10))
+        adj = car.scroller.get_hadjustment()
+        last = adj.get_upper() - adj.get_page_size()
+        self.assertGreater(last, 0)
+        car.next.clicked()
+        self.assertEqual(adj.get_value(), 0)
+        self.assertTrue(pump(lambda: 0 < adj.get_value() < last, 2))
+        self.assertTrue(pump(lambda: abs(adj.get_value() - last) < 1, 2))
+        self.assertTrue(pump(lambda: not car.next.get_visible(), 2))
+
+        car.thumbs[0][0].grab_focus()
+        self.assertGreater(adj.get_value(), 0)
+        self.assertTrue(pump(lambda: 0 < adj.get_value() < last, 2))
+        self.assertTrue(pump(lambda: adj.get_value() == 0, 2))
+
+        settings = Gtk.Settings.get_default()
+        animations = settings.get_property("gtk-enable-animations")
+        settings.set_property("gtk-enable-animations", False)
+        try:
+            car.next.clicked()
+            self.assertEqual(adj.get_value(), last)
+        finally:
+            settings.set_property("gtk-enable-animations", animations)
 
     def test_10b_window_shortcuts(self):
         # Ctrl+F hleda; Ctrl+W zavre okno jako krizek (delete-event, zablokovany - okno zustane testum)
@@ -802,6 +832,50 @@ class StoreGui(unittest.TestCase):
             self.assertTrue(pump(lambda: any(c.app.name == "Sketch Pad" for c in cards(self.win)), 10))
         finally:
             store.LUX_COMMUNITY = old
+
+    def test_16_back_keeps_search_and_inflight_flathub(self):
+        started, release = threading.Event(), threading.Event()
+        calls = []
+
+        def search(query):
+            calls.append(query)
+            started.set()
+            release.wait(5)
+            return [store.App("org.example.Sketch", "Sketch Pad", "", "flathub")]
+
+        old_command, store.LUX_COMMUNITY = store.LUX_COMMUNITY, shutil.which("true")
+        cat = self.win.catalog
+        cat.flathub_search = search
+        try:
+            self.win.show_page("search", "chromium")
+            page = self.win.scroll.get_child()
+            chromium = card(self.win, "Chromium Web Browser")
+            self.assertTrue(pump(started.is_set, 3))
+            self.win.show_detail(chromium.app)
+            release.set()
+            self.assertTrue(pump(lambda: any(a.name == "Sketch Pad" for a in cat.flathub_apps), 5))
+            self.win.go_back()
+            self.assertIs(self.win.scroll.get_child(), page)
+            self.assertIs(card(self.win, "Chromium Web Browser"), chromium)
+            sketch = card(self.win, "Sketch Pad")
+            self.win.show_detail(sketch.app)
+            self.win.go_back()
+            self.assertIs(card(self.win, "Sketch Pad"), sketch)
+            self.assertEqual(calls, ["chromium"])
+        finally:
+            release.set()
+            del cat.flathub_search
+            store.LUX_COMMUNITY = old_command
+
+    def test_17_back_restores_list_scroll(self):
+        self.win.show_page("luxos")
+        adj = self.win.scroll.get_vadjustment()
+        self.assertTrue(pump(lambda: adj.get_upper() - adj.get_page_size() >= 100, 5))
+        adj.set_value(100)
+        self.win.show_detail(self.win.cards[0].app)
+        self.assertTrue(pump(lambda: adj.get_value() == 0, 3))
+        self.win.go_back()
+        self.assertTrue(pump(lambda: adj.get_value() == 100, 3))
 
     def test_14_drivers_category(self):
         """Kategorie Ovladace: baliky bez AppStream (spice-vdagent - hlaseni z GNOME Boxes: v Obchode nebyl),
