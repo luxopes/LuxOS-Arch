@@ -2,7 +2,7 @@
 
 pkgname=luxos-installer
 pkgver=1.1.0
-pkgrel=50
+pkgrel=51
 pkgdesc="LuxOS installer"
 arch=(any)
 makedepends=(python)

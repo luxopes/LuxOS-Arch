@@ -26,6 +26,14 @@
 # a docasny klic se z LUKS odebere. V kazdem okamziku funguje bud klic v initramfs, nebo overene heslo
 # zakaznika (viz luks_customer_key, luks_finalize).
 set -Eeuo pipefail
+# shadow (useradd, chpasswd, gpasswd) vola sss_cache i bez nastavene domeny: SSSD je v systemu kvuli Firemni siti, ale
+# jeste nebezi -> dva matouci radky "Can't access config.ldb ... was SSSD configured and run?" (2026-12-03 je hlaseni
+# z instalace na MacBooku povazovalo za pricinu padu). Pryc jen tyto dva radky, zbytek vystupu beze zmeny (sed -u: prubeh
+# instalace se cte prubezne).
+sss_quiet() {
+    sed -u -e '/^\[sss_cache\] \[sss_tool_confdb_init\].*probably SSSD isn.t configured$/d' \
+        -e '/^Can.t find configuration db, was SSSD configured and run?$/d'
+}
 
 R=${OEM_ROOT:-}                     # koren souboru (testy); prikazy se v testech nahrazuji funkcemi
 CONF=$R/etc/luxos/oem.conf
@@ -344,11 +352,11 @@ apply_user() {
         for g in video audio input lp storage scanner network rfkill sys; do
             getent group "$g" >/dev/null 2>&1 && groups+=",$g"
         done
-        useradd -m -G "$groups" -s /usr/bin/lsh -c "${V[FULLNAME]-}" "$u" || die "$(T "Could not create the account.")"
+        useradd -m -G "$groups" -s /usr/bin/lsh -c "${V[FULLNAME]-}" "$u" 2> >(sss_quiet >&2) || die "$(T "Could not create the account.")"
     else
         usermod -c "${V[FULLNAME]-}" "$u" >/dev/null 2>&1 || true
     fi
-    printf '%s:%s\n' "$u" "${V[PASSWORD]}" | chpasswd || die "$(T "Could not set the password.")"
+    printf '%s:%s\n' "$u" "${V[PASSWORD]}" | chpasswd 2> >(sss_quiet >&2) || die "$(T "Could not set the password.")"
     home=$(getent passwd "$u" | cut -d: -f6)
     [[ -n $home ]] || home=/home/$u
     home=$R$home
