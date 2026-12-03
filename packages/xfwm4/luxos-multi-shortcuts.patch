@@ -1,0 +1,230 @@
+diff -ruN ../a/src/cycle.c src/cycle.c
+--- a/src/cycle.c
++++ b/src/cycle.c
+@@ -373,6 +373,21 @@
+     return clientCycleReplaceList (passdata, groups, select);
+ }
+ 
++/* LuxOS: modifikatory vsech zkratek akce (Alt+Tab i Super+Tab): cyklus konci az po pusteni vsech */
++static int
++clientCycleKeyModifiers (ScreenInfo *screen_info, int key)
++{
++    GSList *extra;
++    int modifiers;
++
++    modifiers = screen_info->params->keys[key].modifier;
++    for (extra = screen_info->params->extra_keys[key]; extra != NULL; extra = extra->next)
++    {
++        modifiers |= ((MyKey *) extra->data)->modifier;
++    }
++    return modifiers;
++}
++
+ static eventFilterStatus
+ clientCycleEventFilter (XfwmEvent *event, gpointer data)
+ {
+@@ -403,10 +418,10 @@
+     right = screen_info->params->keys[KEY_RIGHT].keycode;
+     up = screen_info->params->keys[KEY_UP].keycode;
+     down = screen_info->params->keys[KEY_DOWN].keycode;
+-    modifiers = (screen_info->params->keys[KEY_CYCLE_WINDOWS].modifier |
+-                 screen_info->params->keys[KEY_CYCLE_REVERSE_WINDOWS].modifier |
+-                 screen_info->params->keys[KEY_CYCLE_APP_WINDOWS].modifier |
+-                 screen_info->params->keys[KEY_CYCLE_REVERSE_APP_WINDOWS].modifier);
++    modifiers = (clientCycleKeyModifiers (screen_info, KEY_CYCLE_WINDOWS) |
++                 clientCycleKeyModifiers (screen_info, KEY_CYCLE_REVERSE_WINDOWS) |
++                 clientCycleKeyModifiers (screen_info, KEY_CYCLE_APP_WINDOWS) |
++                 clientCycleKeyModifiers (screen_info, KEY_CYCLE_REVERSE_APP_WINDOWS));
+     status = EVENT_FILTER_CONTINUE;
+     removed = NULL;
+     cycling = TRUE;
+@@ -694,11 +709,11 @@
+     }
+     if (key >= 0 && key < KEY_COUNT)
+     {
+-        modifier = screen_info->params->keys[key].modifier;
++        modifier = clientCycleKeyModifiers (screen_info, key);
+     }
+     else
+     {
+-        modifier = screen_info->params->keys[KEY_CYCLE_WINDOWS].modifier;
++        modifier = clientCycleKeyModifiers (screen_info, KEY_CYCLE_WINDOWS);
+     }
+     if (!selected)
+     {
+diff -ruN ../a/src/screen.c src/screen.c
+--- a/src/screen.c
++++ b/src/screen.c
+@@ -568,8 +568,15 @@
+ 
+     for (i = FIRST_KEY; i < KEY_COUNT; i++)
+     {
++        GSList *extra;
++
+         grabKey (screen_info->display_info->devices, dpy,
+                  &screen_info->params->keys[i], screen_info->xroot);
++        /* LuxOS: i dalsi zkratky akce */
++        for (extra = screen_info->params->extra_keys[i]; extra != NULL; extra = extra->next)
++        {
++            grabKey (screen_info->display_info->devices, dpy, extra->data, screen_info->xroot);
++        }
+     }
+ }
+ 
+@@ -593,11 +600,23 @@
+     state = event->state & MODIFIER_MASK;
+     for (key = 0; key < KEY_COUNT; key++)
+     {
++        GSList *extra;
++
+         if ((screen_info->params->keys[key].keycode == event->keycode)
+             && (screen_info->params->keys[key].modifier == state))
+         {
+             break;
+         }
++        /* LuxOS: dalsi zkratky teze akce */
++        for (extra = screen_info->params->extra_keys[key]; extra != NULL; extra = extra->next)
++        {
++            MyKey *k = extra->data;
++
++            if (k->keycode == event->keycode && k->modifier == state)
++            {
++                return key;
++            }
++        }
+     }
+ 
+     return key;
+diff -ruN ../a/src/settings.c src/settings.c
+--- a/src/settings.c
++++ b/src/settings.c
+@@ -1020,6 +1020,9 @@
+     for (i = 0; i < KEY_COUNT; ++i)
+     {
+         g_free (screen_info->params->keys[i].internal_name);
++        screen_info->params->keys[i].internal_name = NULL;
++        g_slist_free_full (screen_info->params->extra_keys[i], g_free);
++        screen_info->params->extra_keys[i] = NULL;
+     }
+ }
+ 
+@@ -1545,71 +1548,26 @@
+                                          screen_info, NULL);
+ }
+ 
++/* LuxOS: zmena zkratky xfwm4 (Nastaveni > Klavesnice) - jedna akce muze mit vic zkratek, takze se
++ * znovu nactou a zaberou vsechny (puvodne se prepsala jen jedna polozka a druha zkratka akce zmizela) */
+ static void
+ cb_shortcut_added (XfceShortcutsProvider *provider, const gchar *shortcut,
+                    ScreenInfo *screen_info)
+ {
+-    XfceShortcut *sc;
+-    Display *dpy;
+-    int i;
+-
+     g_return_if_fail (XFCE_IS_SHORTCUTS_PROVIDER (provider));
+-    g_return_if_fail (shortcut);
+     g_return_if_fail (screen_info);
+ 
+-    sc = xfce_shortcuts_provider_get_shortcut (provider, shortcut);
+-
+-    if (sc == NULL)
+-    {
+-        return;
+-    }
+-
+-    dpy = myScreenGetXDisplay (screen_info);
+-
+-    for (i = 0; i < KEY_COUNT; ++i)
+-    {
+-        if (g_str_equal (screen_info->params->keys[i].internal_name, sc->command))
+-        {
+-            parseKeyString (dpy, &screen_info->params->keys[i], shortcut);
+-
+-            myScreenUngrabKeys (screen_info);
+-            myScreenGrabKeys (screen_info);
+-            break;
+-        }
+-    }
+-
+-    xfce_shortcut_free (sc);
++    cb_keys_changed (NULL, screen_info);
+ }
+ 
+ static void
+ cb_shortcut_removed (XfceShortcutsProvider *provider, const gchar *shortcut,
+                      ScreenInfo *screen_info)
+ {
+-    MyKey key;
+-    Display *dpy;
+-    int i;
+-
+     g_return_if_fail (XFCE_IS_SHORTCUTS_PROVIDER (provider));
+     g_return_if_fail (screen_info);
+-    g_return_if_fail (shortcut);
+ 
+-    dpy = myScreenGetXDisplay (screen_info);
+-
+-    parseKeyString (dpy, &key, shortcut);
+-
+-    for (i = 0; i < KEY_COUNT; ++i)
+-    {
+-        if (screen_info->params->keys[i].keycode == key.keycode &&
+-            screen_info->params->keys[i].modifier == key.modifier)
+-        {
+-            screen_info->params->keys[i].keycode = 0;
+-            screen_info->params->keys[i].modifier = 0;
+-
+-            myScreenUngrabKeys (screen_info);
+-            myScreenGrabKeys (screen_info);
+-            break;
+-        }
+-    }
++    cb_keys_changed (NULL, screen_info);
+ }
+ 
+ static void
+@@ -1627,6 +1585,32 @@
+     parseKeyString (dpy, &screen_info->params->keys[id], shortcut);
+ 
+     screen_info->params->keys[id].internal_name = g_strdup (name);
++
++    /* LuxOS: puvodne jen prvni zkratka akce, ostatni (Alt+Tab vedle Super+Tab, Alt+F4 vedle Super+Q,
++     * F11 vedle Ctrl+Super+F) se vubec nezabraly a nefungovaly */
++    if (shortcut != NULL)
++    {
++        GList *iter;
++
++        for (iter = shortcuts; iter != NULL; iter = g_list_next (iter))
++        {
++            XfceShortcut *sc = iter->data;
++            MyKey *extra;
++
++            if (!g_str_equal (sc->command, name) || sc->shortcut == shortcut)
++            {
++                continue;
++            }
++            extra = g_new0 (MyKey, 1);
++            parseKeyString (dpy, extra, sc->shortcut);
++            if (extra->keycode == 0)
++            {
++                g_free (extra);
++                continue;
++            }
++            screen_info->params->extra_keys[id] = g_slist_append (screen_info->params->extra_keys[id], extra);
++        }
++    }
+ }
+ 
+ static const gchar *
+diff -ruN ../a/src/settings.h src/settings.h
+--- a/src/settings.h
++++ b/src/settings.h
+@@ -182,6 +182,7 @@
+ struct _XfwmParams
+ {
+     MyKey keys[KEY_COUNT];
++    GSList *extra_keys[KEY_COUNT];  /* LuxOS: dalsi zkratky teze akce (MyKey *), napr. Alt+Tab i Super+Tab */
+     gchar button_layout[BUTTON_STRING_COUNT + 1];
+     int xfwm_margins[4];
+     int activate_action;

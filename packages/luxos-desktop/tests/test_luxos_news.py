@@ -350,6 +350,18 @@ class Check(unittest.TestCase):
         self.check()
         self.assertEqual(len(self.notes()), 2 + 5, "zbytek pri pristi kontrole")
 
+    def test_live_iso_checks_nothing(self):
+        """Zive ISO: zadna oznameni ani stahovani (2026-12-03 na live chodily Novinky a jen obtezovaly)"""
+        self.serve(feed())
+        r = subprocess.run([NEWS, "--check"], env=dict(self.env, LUXOS_NEWS_LIVE="1"), capture_output=True,
+                           text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.notes(), [])
+        self.assertFalse(os.path.exists(os.path.join(self.t, ".cache", "luxos", "news.json")), "nic nestazeno")
+        # nainstalovany system ohlasi normalne
+        self.check()
+        self.assertEqual(len(self.notes()), 2)
+
     def test_unpublished_feed_is_no_news(self):
         self.server.body = None
         r = subprocess.run([NEWS, "--fetch"], env=self.env, capture_output=True, text=True, timeout=20)

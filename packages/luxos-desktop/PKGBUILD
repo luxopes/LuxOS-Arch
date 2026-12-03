@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=111
+pkgrel=112
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -225,6 +225,8 @@ package() {
     # programu LuxOS z ~/.local (pri prihlaseni: xinitrc.d a luxos-session)
     install -Dm755 -t "$pkgdir/usr/lib/luxos" "$f/session/luxos-xauth-wildcard" "$f/session/luxos-shadow-guard"
     install -Dm755 "$f/xinit/10-luxos-xauth.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/10-luxos-xauth.sh"
+    # Zive ISO s NVIDIA RTX 20xx+ na nouveau: aplikace kresli procesorem (nouveau tam zamrzne)
+    install -Dm755 "$f/xinit/56-luxos-live-gpu.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/56-luxos-live-gpu.sh"
     # Sledovani aktivniho okna (bash, xprop -spy) pro "luxos-appname watch"
     install -Dm755 "$f/luxos-appname-watch" "$pkgdir/usr/lib/luxos/luxos-appname-watch"
     install -Dm644 -t "$pkgdir/usr/lib/luxos/python" "$f"/python/*.py

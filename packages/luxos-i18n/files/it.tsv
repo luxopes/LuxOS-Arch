@@ -5422,3 +5422,4 @@ Intel laptop sound	Audio dei portatili Intel
 Speakers and microphones on Intel laptops with Smart Sound	Altoparlanti e microfoni dei portatili Intel con Smart Sound
 Searching Flathub…	Ricerca su Flathub…
 Apps marked Flathub run isolated from the system (Flatpak).	Le app contrassegnate Flathub vengono eseguite isolate dal sistema (Flatpak).
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	La tua scheda grafica NVIDIA funziona senza accelerazione nella sessione live, quindi giochi e 3D sono lenti. Dopo aver installato LuxOS, l’app Driver installa il driver NVIDIA.

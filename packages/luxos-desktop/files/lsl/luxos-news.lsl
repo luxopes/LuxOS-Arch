@@ -629,7 +629,16 @@ function on_wait_over():
     return False
 end
 
+# Zive ISO (/run/archiso): novinky jsou pro nainstalovany system, na zivem jen obtezuji (zadne stahovani ani
+# oznameni). LUXOS_NEWS_LIVE=1 jen pro testy.
+function live_session():
+    return exists("/run/archiso") or env.get("LUXOS_NEWS_LIVE", "") == "1"
+end
+
 function check_cmd():
+    if live_session():
+        return 0
+    end
     sent = news.check()
     if len(sent) == 0:
         return 0
