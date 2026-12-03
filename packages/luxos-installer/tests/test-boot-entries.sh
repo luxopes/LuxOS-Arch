@@ -160,6 +160,34 @@ stage_case yes yes 01 00
 expect "SECUREBOOT_ENROLL=yes: vzdy" grep -q 'luxos-secureboot enroll' "$OUT/yes.cmds"
 stage_case noshim auto 00 00 noshim
 expect "bez shim na ESP (nepodepsany systemd-boot): nic" test ! -s "$OUT/noshim.cmds"
+# EFI bez promennych Secure Boot (MacBook Pro 5,5 s EFI 1.1, 2026-12-03): instalator bezi se set -Eeuo pipefail
+# a "sb=$(od ... | tr)" na chybejicim souboru ho ukoncil kodem 1 - instalace skoncila bez zavadece a bez zbytku
+noefi_stage() {  # noefi_stage NAZEV SECUREBOOT_ENROLL -> $OUT/NAZEV.cmds, navratovy kod
+    local name=$1 mode=$2 tg=$OUT/$1.target vars=$OUT/$1.vars
+    mkdir -p "$tg/usr/bin" "$tg/boot/EFI/LuxOS" "$tg/var/lib/luxos-secureboot" "$vars"
+    printf '#!/bin/sh\n' >"$tg/usr/bin/luxos-secureboot"; chmod +x "$tg/usr/bin/luxos-secureboot"
+    touch "$tg/boot/EFI/LuxOS/shimx64.efi"
+    : >"$OUT/$name.cmds"
+    SB_SCRIPT=$OUT/sbstage.sh SB_TG=$tg SB_MODE=$mode SB_VARS=$vars SB_CMDS=$OUT/$name.cmds bash -c '
+        set -Eeuo pipefail
+        . "$SB_SCRIPT"
+        TARGET=$SB_TG BOOTMODE=uefi BOOTLOADER=auto SECUREBOOT_ENROLL=$SB_MODE LOG=/dev/null LUXOS_EFIVARS=$SB_VARS
+        esp_mount=/boot
+        arch-chroot() { echo "arch-chroot $*" >>"$SB_CMDS"; echo 12345678 >"$SB_TG/var/lib/luxos-secureboot/enroll-pin"; }
+        info() { echo "info $*" >>"$SB_CMDS"; }
+        progress() { echo "progress $*" >>"$SB_CMDS"; }
+        T() { local f=$1; shift; printf -- "$f" "$@"; }
+        secureboot_stage
+        echo "after secureboot_stage" >>"$SB_CMDS"
+    '
+}
+noefi_stage noefivars auto
+expect "EFI bez promennych SecureBoot/SetupMode (Mac EFI 1.1): instalace pokracuje" grep -qx "after secureboot_stage" "$OUT/noefivars.cmds"
+expect "... a nic se nezapisuje (firmware Secure Boot neumi)" test "$(grep -vc '^after' "$OUT/noefivars.cmds")" = 0
+noefi_stage noefivarsyes yes
+expect "SECUREBOOT_ENROLL=yes bez promennych: zapis pripraven a instalace pokracuje" \
+    grep -qx "after secureboot_stage" "$OUT/noefivarsyes.cmds"
+expect "... luxos-secureboot enroll zavolany" grep -q 'luxos-secureboot enroll' "$OUT/noefivarsyes.cmds"
 
 echo
 echo "Vysledek: $NPASS ok, $NFAIL FAIL"

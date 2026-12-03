@@ -2267,8 +2267,9 @@ secureboot_stage() {
     local vars=${LUXOS_EFIVARS:-/sys/firmware/efi/efivars} g=8be4df61-93ca-11d2-aa0d-00e098032b8c sb setup pin
     [[ ${SECUREBOOT_ENROLL:-auto} != no && ${BOOTMODE-} == uefi && ${BOOTLOADER:-auto} != none ]] || return 0
     [[ -x $TARGET/usr/bin/luxos-secureboot && -f $TARGET${esp_mount:-/boot}/EFI/LuxOS/shimx64.efi ]] || return 0
-    sb=$(od -An -tu1 -j4 -N1 "$vars/SecureBoot-$g" 2>/dev/null | tr -d ' ')
-    setup=$(od -An -tu1 -j4 -N1 "$vars/SetupMode-$g" 2>/dev/null | tr -d ' ')
+    # EFI bez promennych Secure Boot (Mac s EFI 1.1): od selze a se set -e/pipefail by ukoncil celou instalaci
+    sb=$(od -An -tu1 -j4 -N1 "$vars/SecureBoot-$g" 2>/dev/null | tr -d ' ' || true)
+    setup=$(od -An -tu1 -j4 -N1 "$vars/SetupMode-$g" 2>/dev/null | tr -d ' ' || true)
     # auto: jen kdyz firmware Secure Boot umi (klice zapsane, ne Setup Mode) a je vypnuty
     if [[ ${SECUREBOOT_ENROLL:-auto} == auto ]] && [[ $sb != 0 || $setup != 0 ]]; then return 0; fi
     arch-chroot "$TARGET" luxos-secureboot enroll >>"$LOG" 2>&1 || { info "$(T "Secure Boot key enrollment could not be prepared (LuxOS starts normally).")"; return 0; }
