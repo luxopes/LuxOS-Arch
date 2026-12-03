@@ -200,7 +200,8 @@ function css(dark):
     out = out + ".row-sep { border-top: 1px solid " + ink + "; }\n"
     out = out + ".hint { " + tokens.type_css("footnote") + " color: " + c("fg_soft", dark) + "; }\n"
     out = out + ".content button, .content combobox button, .content entry { min-height: 26px; }\n"
-    out = out + ".content switch:checked { background-color: " + accent + "; border-color: " + accent + "; }\n"
+    # bez animace a prechodu motivu WhiteSur: ty kresli pres zvyraznovaci barvu chvili jeho modrou
+    out = out + ".content switch:checked { background-color: " + accent + "; border-color: " + accent + "; background-image: none; animation: none; }\n"
     out = out + ".content button.suggested-action { background: " + accent + "; color: #ffffff; }\n"
     out = out + ".thumb, .mode { border-radius: 10px; padding: 3px; border: 2px solid transparent; background: none; box-shadow: none; }\n"
     out = out + ".thumb.current, .mode.current { border-color: " + accent + "; }\n"

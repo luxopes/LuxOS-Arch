@@ -423,6 +423,43 @@ function launch(info):
     return launch_command(scope + ["gio", "launch", file])
 end
 
+# ---- nove okno -----------------------------------------------------------------------------------------
+# Akce .desktop, ktera otevre nove okno (Firefox, Chromium, terminal, textovy editor, VS Code: new-window /
+# new-empty-window, LibreOffice: NewDocument); aplikace bez ni se pri dalsim spusteni jen ukaze.
+NEW_WINDOW_ACTIONS = ["new-window", "new-empty-window", "NewWindow", "NewDocument"]
+# Aplikace, ktere pri dalsim spusteni otevrou nove okno samy (bez akce v .desktop)
+RELAUNCH_OPENS_WINDOW = ["thunar.desktop", "Thunar.desktop", "org.xfce.Thunar.desktop"]
+
+function new_window_action(info):
+    for action in string(info, "Actions").split(";"):
+        if action.strip() in NEW_WINDOW_ACTIONS:
+            return action.strip()
+        end
+    end
+    return ""
+end
+
+# Umi aplikace otevrit dalsi okno? (Launchpad a Dock: spustena aplikace -> nove okno, jinak jen prepnout)
+function can_open_window(info):
+    return info != 0 and (new_window_action(info) != "" or id(info) in RELAUNCH_OPENS_WINDOW)
+end
+
+# Nove okno bezici aplikace: akce .desktop (bezici instance ji obslouzi sama), jinak nove spusteni
+function open_new_window(info):
+    action = new_window_action(info)
+    if action == "":
+        return launch(info)
+    end
+    context = launch_context()
+    unsafe:
+        call __lsl_qbe_call3(__lsl_symbol("g_desktop_app_info_launch_action"), ptr(info), cstr(action), ptr(context))
+    end
+    if context != 0:
+        call unref(context)
+    end
+    return True
+end
+
 # Zkopiruje spoustec do Plochy. Docasna slozka skryje rozpracovany soubor pred spravcem plochy.
 # Bez prepisu: opakovane pridani ani soubezny zapis neprepise uzivateluv soubor.
 function add_desktop_shortcut(info):

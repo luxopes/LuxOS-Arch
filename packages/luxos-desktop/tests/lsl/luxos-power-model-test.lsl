@@ -1,4 +1,5 @@
 # Test luxos_power_model.lsl bez displeje a sbernice (test_luxos_power_app.py): radky "ok NAZEV" / "FAIL NAZEV ..."
+load glib
 load luxos_power_model as m
 
 failures = 0
@@ -67,6 +68,33 @@ pts = m.clean_history([[0, 5.0, 2]], "rate", {"EnergyRate": 7.5, "Percentage": 5
 call expect("rate-now", pts[len(pts) - 1], [100, 7.5, 2])
 
 # upower vraci surove zaznamy jen pri points vetsim nez jejich pocet (0 = nic)
+# Razeni historie (by_time): UPower vraci tydny zaznam od nejnovejsiho, razeni vkladanim bylo kvadraticke
+# (5 400 zaznamu = 2 s, stranka Baterie se otevirala pomalu). Sestupne, vzestupne i promichane, 6 000 zaznamu.
+down = []
+for i in range(6000):
+    down.append([600000 - i * 100, Float(i % 100), 2])
+end
+mixed = []
+for i in range(6000):
+    mixed.append([((i * 7919) % 6000) * 100, Float(i % 100), 2])
+end
+t0 = glib.monotonic_time()
+a = m.by_time(down)
+b = m.by_time(a)
+c = m.by_time(mixed)
+ms = (glib.monotonic_time() - t0) // 1000
+call expect("by-time-desc", [a[0][0], a[5999][0]], [600000 - 5999 * 100, 600000])
+call expect("by-time-asc-same", b == a, True)
+ok = True
+for i in range(1, 6000):
+    if c[i][0] < c[i - 1][0]:
+        ok = False
+    end
+end
+call expect("by-time-mixed-sorted", [ok, len(c), c[0][0], c[5999][0]], [True, 6000, 0, 599900])
+call expect("by-time-ties-by-value", m.by_time([[5, 3.0, 2], [5, 1.0, 2], [4, 9.0, 2]]), [[4, 9.0, 2], [5, 1.0, 2], [5, 3.0, 2]])
+call expect("by-time-fast", ms < 1000, True)
+
 call expect("history-points", m.HISTORY_POINTS > 10000 and m.HISTORY_LOOKBACK >= 2 * 86400, True)
 
 call expect("duration", [m.fmt_duration(0), m.fmt_duration(59), m.fmt_duration(600), m.fmt_duration(7260)], ["", "0 min", "10 min", "2 h 1 min"])

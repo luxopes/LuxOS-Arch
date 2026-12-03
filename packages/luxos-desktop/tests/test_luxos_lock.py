@@ -533,6 +533,26 @@ class Locker(LockBase):
         self.keys("key BackSpace", f"type {PASSWORD}", "key Return")
         self.assertEqual(p.wait(10), 0)
 
+    def test_prompt_animation_paced_by_display(self):
+        """Animace vyzvy (prolnuti, posun uctu) kresli snimky v tempu displeje (wl_surface.frame), ne pevnym
+        casovacem 16 ms: na 144 Hz displeji byla trhana. Vypise pocet snimku a dobu kresleni jednoho."""
+        self.start(size="1920x1080")
+        p = self.locker()
+        self.field(p)
+        warm = self.wait_line(p, "warm up")
+        self.keys("type x")
+        self.wait_line(p, "prompt")
+        line = self.wait_line(p, "anim ", timeout=5)
+        frames = int(line.split()[1])
+        avg = int(line.split("avg ")[1].split()[0])
+        print(f"\n  prompt animation: {line} ({warm} after locking)")
+        self.assertGreaterEqual(frames, 8, line)
+        self.assertLess(avg, 50000, "snimek animace se kresli prilis dlouho: " + line)
+        worst = int(line.split("max ")[1].split()[0])
+        self.assertLess(worst, 4 * avg + 8000, "jeden snimek mnohem delsi nez ostatni (cuknuti): " + line)
+        self.keys("key BackSpace", f"type {PASSWORD}", "key Return")
+        self.assertEqual(p.wait(10), 0)
+
     def test_idle_prompt_and_back(self):
         """Klid bez pole; klavesa i klik ukazou vyzvu (rozmazana tapeta, pole), po LUXOS_LOCK_PROMPT_MS zpet klid."""
         self.start()
@@ -868,6 +888,23 @@ class Session(LockBase):
         self.wait_line(w, "locker exit 0")
         self.wait_line(self.logind, "locked-hint False")
         self.assertEqual(self.shot().pixel(512, 320), desk)
+
+    def test_clock_current_after_resume(self):
+        """Po probuzeni hned aktualni cas: minutovy casovac GLib bezi na monotonnim case, ktery ve spanku stoji,
+        a zamek ukazoval cas usnuti (6:27 v 7:52) az do konce zbyvajici minuty."""
+        now = self.tmp / "now"
+        now.write_text("6:27")
+        self.start()
+        w = self.watcher(LUXOS_LOCK_NOW="@" + str(now), LUXOS_LOCK_TRACE="1")
+        self.wait_line(w, "session /org/freedesktop/login1/session/_31")
+        self.wait_line(self.logind, "inhibit sleep delay")
+        self.command("sleep")
+        self.wait_line(w, "locker ready")
+        now.write_text("7:52")
+        self.command("resume")
+        self.wait_line(w, "locker: resume clock 7:52")
+        self.keys(f"type {PASSWORD}", "key Return")
+        self.wait_line(w, "locker exit 0")
 
     def test_logind_lock_and_unlock(self):
         self.start()

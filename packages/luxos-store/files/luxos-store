@@ -558,21 +558,32 @@ def screen_cache_path(url):
     return os.path.join(SCREEN_CACHE, hashlib.sha256(url.encode()).hexdigest()[:24] + ext)
 
 
-def fetch_screenshot(url):
-    """Snimek do mezipameti (~/.cache/luxos-store/screens) -> cesta, None = nedostupny (offline)."""
+# kody curl pro nedostupnou sit (nazev, spojeni, proxy, cas, TLS, prerusene spojeni); jine selhani
+# (HTTP 404 - projekt snimek presunul, poskozeny soubor) neni "offline"
+CURL_NETWORK_ERRORS = {5, 6, 7, 18, 28, 35, 52, 55, 56}
+
+
+def fetch_screenshot_status(url):
+    """Snimek do mezipameti (~/.cache/luxos-store/screens) -> (cesta, offline); cesta None = nedostupny,
+    offline True jen pri chybe site (jinak snimek na serveru neni, napr. 404)."""
     path = screen_cache_path(url)
     if os.path.exists(path) and os.path.getsize(path):
-        return path
+        return path, False
     os.makedirs(SCREEN_CACHE, exist_ok=True)
     tmp = path + ".part"
     # jen uplne stazeny soubor (curl 0): useknuty po --max-time by v mezipameti zustal navzdy
     rc, _out = run_rc("curl", "-fsSL", "--max-time", "15", "--max-filesize", "8000000", "-o", tmp, url, timeout=18)
     if rc == 0 and os.path.exists(tmp) and os.path.getsize(tmp):
         os.replace(tmp, path)
-        return path
+        return path, False
     if os.path.exists(tmp):
         os.unlink(tmp)
-    return None
+    return None, rc in CURL_NETWORK_ERRORS or rc < 0
+
+
+def fetch_screenshot(url):
+    """Snimek do mezipameti -> cesta, None = nedostupny."""
+    return fetch_screenshot_status(url)[0]
 
 
 def follow(proc, on_line, error):
@@ -1608,17 +1619,18 @@ class ScreenshotCarousel(Gtk.Box):
         return False
 
     def load(self):
+        self.offline = False
         for _b, stack, _i, _w in self.thumbs:
             stack.set_visible_child_name("wait")
         urls = [s["show"] for s in self.shots]
 
         def work():
             for i, url in enumerate(urls):
-                path = fetch_screenshot(url)
-                GLib.idle_add(self.loaded, i, path)
+                path, offline = fetch_screenshot_status(url)
+                GLib.idle_add(self.loaded, i, path, offline)
         threading.Thread(target=work, daemon=True).start()
 
-    def loaded(self, i, path):
+    def loaded(self, i, path, offline=True):
         if not self.get_parent():
             return False            # stranka uz je pryc
         btn, stack, img, w = self.thumbs[i]
@@ -1642,13 +1654,17 @@ class ScreenshotCarousel(Gtk.Box):
             stack.set_visible_child_name("image")
         else:
             stack.set_visible_child_name("missing")
+        if not path and offline:
+            self.offline = True
         if i == len(self.thumbs) - 1 and not any(self.paths):
-            # nic se nestahlo (offline): misto prazdnych nahledu jen poznamka
+            # nic se nestahlo: misto prazdnych nahledu jen poznamka. "Offline" jen pri chybe site - snimky,
+            # ktere projekt na serveru presunul (FreeCAD: 404 z GitHubu, 2026-12-03), offline nejsou.
             for b, _s, _im, _w in self.thumbs:
                 b.hide()
             self.prev.hide()
             self.next.hide()
-            self.note.set_text(_("Screenshots are not available offline."))
+            self.note.set_text(_("Screenshots are not available offline.") if getattr(self, "offline", False)
+                               else _("Screenshots are not available."))
             self.note.show()
         return False
 
@@ -2523,6 +2539,10 @@ class Store(Gtk.Window):
 
     # ---- akce ----
     def primary_action(self, app):
+        if app.pkg in self.busy:
+            # instalace nebo odebrani uz bezi: na Waylandu prijde okno pro heslo (polkit) se zpozdenim a druhe
+            # kliknuti na Ziskat spustilo instalaci znovu - ta pak skoncila "Failed: konflikt souboru" (2026-12-03)
+            return
         if self.app_state(app) == "update":
             self.open_updates()
             return
@@ -2546,6 +2566,8 @@ class Store(Gtk.Window):
             self.run_helper("install", [app.pkg], _("Installing %s…") % app.name, app)
 
     def confirm_remove(self, app):
+        if app.pkg in self.busy:
+            return
         dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                 buttons=Gtk.ButtonsType.OK_CANCEL, text=_("Remove %s?") % app.name)
         dlg.format_secondary_text(_("The app will be removed from this computer. Your files stay untouched."))

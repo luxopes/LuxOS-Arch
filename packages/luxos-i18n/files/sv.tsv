@@ -5881,3 +5881,53 @@ Alt+Tab shows	Alt+Tab visar
 Windows with previews	Fönster med förhandsvisning
 Apps only	Endast appar
 With apps only, Alt+` switches between the windows of the current app.	Med endast appar växlar Alt+` mellan fönstren i den aktuella appen.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Några frågor, sedan sköter LuxOS resten. Det tar ungefär 10 minuter.
+Checking the internet connection…	Kontrollerar internetanslutningen…
+Not connected to the internet. You can connect in the next step.	Ingen internetanslutning. Du kan ansluta i nästa steg.
+Disk for LuxOS: %s	Disk för LuxOS: %s
+No disk with at least %s was found.	Ingen disk på minst %s hittades.
+Memory: %s. LuxOS will work, but more slowly.	Minne: %s. LuxOS fungerar, men långsammare.
+Memory: %s	Minne: %s
+Try LuxOS First	Prova LuxOS först
+Close the installer and look around. You can start it again from the desktop.	Stänger installationsprogrammet så att du kan titta runt. Du startar det igen från skrivbordet.
+Nothing is written to your disk until you confirm it at the end.	Inget skrivs till disken förrän du bekräftar det i slutet.
+Advanced options	Avancerade alternativ
+Join a company or school network (Active Directory)	Gå med i ett företags- eller skolnätverk (Active Directory)
+Keyboard and time	Tangentbord och tid
+Set from your language and location. Change them only if something is not right.	Inställt efter ditt språk och din plats. Ändra bara det som inte stämmer.
+The first layout is the default. Add more to switch between them.	Den första layouten är standard. Lägg till fler för att växla mellan dem.
+Keyboard & Time	Tangentbord och tid
+Coming from Windows?	Kommer du från Windows?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Starta appar från Dock eller appöversikten, som från Start-menyn. Dina dokument och bilder finns i Filer.
+Apps from the Store	Appar från Store
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Installera nya appar från LuxOS Store med ett klick – utan att leta efter installationsprogram på webben.
+Still installing	Installerar fortfarande
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	Det tar längre tid än vanligt, men installationen pågår fortfarande. Tack för ditt tålamod.
+%s MB of memory freed for the game	%s MB minne frigjort för spelet
+Ready. It turns on by itself when a game starts.	Redo. Slås på av sig självt när ett spel startar.
+My Games	Mina spel
+No games yet. Add the games you play and choose how Game Mode starts for each.	Inga spel än. Lägg till spelen du spelar och välj för varje hur Spelläge startar.
+Game Mode turns on whenever the game starts.	Spelläge slås på varje gång spelet startar.
+Game Mode turns on only when you start the game with Play.	Spelläge slås bara på när du startar spelet med Spela.
+Automatically	Automatiskt
+Only with Play	Bara med Spela
+Play	Spela
+Choose Program…	Välj program…
+Other Apps	Andra appar
+Maximum performance	Maximal prestanda
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Energiprofilen Prestanda, och appar i bakgrunden körs på en processorkärna. Inte med Batterisparläge på.
+As much memory as possible	Så mycket minne som möjligt
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Komprimerar bakgrundsappar ännu mer så att spelet får så mycket minne som möjligt. Att växla tillbaka tar då lite längre tid.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	Spel från Steam, Wine och Proton och spel som startas med gamescope känns igen automatiskt, även om de inte finns i listan.
+Add your games and give them the whole computer	Lägg till dina spel och ge dem hela datorn
+Show Seconds	Visa sekunder
+24-Hour Time	24-timmarsformat
+Show Date	Visa datum
+Date & Time Settings…	Inställningar för datum och tid…
+Open Clock	Öppna Klocka
+Show seconds	Visa sekunder
+Show date	Visa datum
+Clock in the menu bar.	Klockan i menyraden.
+Game	Spel
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Ditt NVIDIA-grafikkort körs utan acceleration i livesessionen, så spel och 3D är långsamma. När du har installerat LuxOS installerar appen Drivrutiner NVIDIA-drivrutinen.
+Screenshots are not available.	Skärmbilder är inte tillgängliga.

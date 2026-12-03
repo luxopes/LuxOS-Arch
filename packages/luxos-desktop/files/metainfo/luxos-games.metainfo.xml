@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LuxOS Store: popis aplikace (luxos_app_catalog.py -> apps.json) -->
+<component type="desktop-application">
+  <id>luxos-games</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Game Mode</name>
+  <summary>Add your games and give them the whole computer</summary>
+  <launchable type="desktop-id">luxos-games.desktop</launchable>
+  <description>
+    <p>A list of your games and Game Mode, which gives them almost the whole computer: maximum performance, more free memory and no notifications. For each game you choose whether Game Mode turns on automatically or only when you start it with Play.</p>
+    <p xml:lang="cs">Seznam vašich her a Herní režim, který jim dá skoro celý počítač: maximální výkon, víc volné paměti a klid od oznámení. U každé hry si vyberete, jestli se Herní režim zapne automaticky, nebo jen při spuštění tlačítkem Hrát.</p>
+    <p xml:lang="sk">Zoznam vašich hier a Herný režim, ktorý im dá takmer celý počítač: maximálny výkon, viac voľnej pamäte a pokoj od upozornení. Pri každej hre si vyberiete, či sa Herný režim zapne automaticky, alebo len pri spustení tlačidlom Hrať.</p>
+    <p xml:lang="pl">Lista Twoich gier i Tryb gry, który oddaje im prawie cały komputer: maksymalną wydajność, więcej wolnej pamięci i spokój od powiadomień. Dla każdej gry wybierzesz, czy Tryb gry włącza się automatycznie, czy tylko po uruchomieniu przyciskiem Graj.</p>
+    <p xml:lang="uk">Список ваших ігор та Ігровий режим, який віддає їм майже весь комп'ютер: максимальну продуктивність, більше вільної пам'яті та спокій від сповіщень. Для кожної гри можна вибрати, чи вмикати Ігровий режим автоматично, чи лише під час запуску кнопкою «Грати».</p>
+    <p xml:lang="hu">A játékaid listája és a Játék mód, amely szinte az egész számítógépet nekik adja: maximális teljesítményt, több szabad memóriát és nyugalmat az értesítésektől. Minden játéknál eldöntheted, hogy a Játék mód automatikusan bekapcsoljon-e, vagy csak a Játék gombbal indítva.</p>
+    <p xml:lang="de">Eine Liste Ihrer Spiele und der Spielmodus, der ihnen fast den ganzen Computer gibt: maximale Leistung, mehr freien Arbeitsspeicher und Ruhe vor Benachrichtigungen. Für jedes Spiel wählen Sie, ob der Spielmodus automatisch startet oder nur beim Start mit „Spielen“.</p>
+    <p xml:lang="fr">La liste de vos jeux et le Mode jeu, qui leur donne presque tout l'ordinateur : performances maximales, plus de mémoire libre et pas de notifications. Pour chaque jeu, choisissez si le Mode jeu s'active automatiquement ou seulement au lancement avec Jouer.</p>
+    <p xml:lang="es">La lista de tus juegos y el Modo juego, que les da casi todo el ordenador: máximo rendimiento, más memoria libre y tranquilidad sin notificaciones. Para cada juego eliges si el Modo juego se activa automáticamente o solo al iniciarlo con Jugar.</p>
+    <p xml:lang="it">L'elenco dei tuoi giochi e la Modalità gioco, che dà loro quasi tutto il computer: massime prestazioni, più memoria libera e niente notifiche. Per ogni gioco scegli se la Modalità gioco si attiva automaticamente o solo avviandolo con Gioca.</p>
+    <p xml:lang="pt">A lista dos seus jogos e o Modo de jogo, que dá a eles quase todo o computador: desempenho máximo, mais memória livre e sossego das notificações. Para cada jogo, você escolhe se o Modo de jogo liga automaticamente ou só ao iniciar com Jogar.</p>
+    <p xml:lang="nl">Een lijst van je games en de Gamemodus, die ze bijna de hele computer geeft: maximale prestaties, meer vrij geheugen en rust van meldingen. Per game kies je of de Gamemodus automatisch aangaat of alleen bij starten met Spelen.</p>
+    <p xml:lang="sv">En lista över dina spel och Spelläge, som ger dem nästan hela datorn: maximal prestanda, mer ledigt minne och lugn från aviseringar. För varje spel väljer du om Spelläge startar automatiskt eller bara när du startar med Spela.</p>
+  </description>
+  <url type="homepage">https://luxos.lux-ai.cz/</url>
+  <developer id="cz.lux-ai.luxos">
+    <name>LuxOS</name>
+  </developer>
+</component>

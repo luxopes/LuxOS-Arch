@@ -1,0 +1,20 @@
+# LuxOS - komprese neaktivnich aplikaci (luxos-memory, LSL): pri nedostatku pameti zkomprimuje do zram nejdriv
+# aplikace, ktere jste nejdeleji nepouzili, nikdy aplikaci v popredi (jako komprimovana pamet v macOS).
+# Spousti ho luxos-session.target (jen Wayland: aktivni okno zna z luxwm).
+[Unit]
+Description=LuxOS memory compression of inactive apps
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/luxos/luxos-memory
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=2
+MemoryHigh=24M
+Slice=session.slice
+Nice=10

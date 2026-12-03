@@ -406,3 +406,129 @@ class HelperVerifiedDriver(HelperAurDriver):
         self.assertEqual(self.notes(), ["aurdriver\tSamsung M2020 Series\tsamsung-unified-driver-printer"])
         self.assertNotIn("samsung-unified-driver-printer", self.installed_pkgs)
 
+
+
+ZONE_TAB = "# kod\tsouradnice\tpasmo\nCZ\t+5005+01426\tEurope/Prague\nUS\t+404251-0740023\tAmerica/New_York\n" \
+           "PH\t+1435+12100\tAsia/Manila\nBR\t-2332-04637\tAmerica/Sao_Paulo\n"
+MF4100 = "PageSize/Page Size: *Letter Legal Executive A5 B5 A4 Postcard\nMediaType/Media Type: *Auto PlainPaper\n"
+
+
+class RegionPaper(unittest.TestCase):
+    """Vychozi papir podle oblasti (casove pasmo), ne podle jazyka prostredi."""
+
+    def test_region(self):
+        self.assertEqual(lp.region_paper("", "Europe/Prague", ZONE_TAB), "a4")
+        self.assertEqual(lp.region_paper("", "America/New_York", ZONE_TAB), "letter")
+        self.assertEqual(lp.region_paper("", "Asia/Manila", ZONE_TAB), "letter")
+        self.assertEqual(lp.region_paper("", "America/Sao_Paulo", ZONE_TAB), "a4")
+        self.assertEqual(lp.region_paper("", "", ""), "a4")                      # nezname pasmo
+        self.assertEqual(lp.region_paper("", "UTC", ZONE_TAB), "a4")
+
+    def test_papersize_file_wins(self):
+        # vychozi /etc/papersize v Archu je jen komentar -> rozhoduje pasmo
+        comment = '# Simply write the paper name. See man 1 paper\n'
+        self.assertEqual(lp.region_paper(comment, "America/New_York", ZONE_TAB), "letter")
+        self.assertEqual(lp.region_paper(comment + "a4\n", "America/New_York", ZONE_TAB), "a4")
+        self.assertEqual(lp.region_paper("Letter\n", "Europe/Prague", ZONE_TAB), "letter")
+        self.assertEqual(lp.region_paper("legal\n", "Europe/Prague", ZONE_TAB), "a4")   # jiny papir -> pasmo
+
+    def test_page_size_choice(self):
+        self.assertEqual(lp.page_size_choice(MF4100, "a4"), ("A4", False))
+        self.assertEqual(lp.page_size_choice(MF4100, "letter"), ("Letter", True))
+        self.assertEqual(lp.page_size_choice("PageSize/Media Size: *A4 A5 Letter Custom.WIDTHxHEIGHT\n", "a4"),
+                         ("A4", True))
+        self.assertEqual(lp.page_size_choice("PageSize/Page Size: *Letter Legal\n", "a4"), (None, False))
+        self.assertEqual(lp.page_size_choice("", "a4"), (None, False))
+        self.assertEqual(lp.page_size_choice("PageRegion/Page Region: *Letter A4\n", "a4"), (None, False))
+
+
+class HelperRegionPaper(HelperVerifiedDriver):
+    """Nova USB fronta s ovladacem, ktery ma vychozi Letter: v Evrope dostane A4."""
+    test_sync_notifies_aur_driver_once = None
+    test_add_reports_package = None
+    test_not_available_falls_back_to_aur_notice = None
+
+    def setUp(self):
+        super().setUp()
+        self.options = MF4100
+
+        def run(cmd, timeout=60):
+            self.cmds.append(cmd)
+            return (0, self.options, "") if cmd[:1] == ["lpoptions"] else (0, "", "")
+        self.h.run = run
+
+    def page_cmds(self):
+        return [c for c in self.cmds if c[:1] == ["lpadmin"] and any(a.startswith("PageSize=") for a in c)]
+
+    def test_europe_gets_a4(self):
+        self.h.system_paper = lambda: "a4"
+        self.assertEqual(len(self.h.cmd_sync(self.h.load_state())), 1)
+        self.assertEqual(self.page_cmds(), [["lpadmin", "-p", "Samsung_M2020_Series", "-o", "PageSize=A4"]])
+
+    def test_us_keeps_letter(self):
+        self.h.system_paper = lambda: "letter"
+        self.h.cmd_sync(self.h.load_state())
+        self.assertEqual(self.page_cmds(), [])
+
+    def test_already_a4_untouched(self):
+        self.h.system_paper = lambda: "a4"
+        self.options = "PageSize/Media Size: *A4 Letter\n"
+        self.h.cmd_sync(self.h.load_state())
+        self.assertEqual(self.page_cmds(), [])
+
+
+class HelperPaperMigration(HelperAurDriver):
+    """Po aktualizaci: fronty LuxOS s papirem Letter z ovladace dostanou jednou A4; cizi a jine papiry ne."""
+    test_sync_notifies_aur_driver_once = None
+    test_add_reports_package = None
+
+    OPTIONS = {"Own_Letter": MF4100,
+               "Own_A4": "PageSize/Media Size: *A4 Letter\n",
+               "Own_Legal": "PageSize/Page Size: Letter *Legal A4\n",
+               "Foreign_Letter": MF4100}
+
+    def setUp(self):
+        super().setUp()
+        h = self.h
+        h.cups_queues = lambda: {n: "usb://x/" + n for n in self.OPTIONS}
+        h.system_paper = lambda: "a4"
+        self.fail_read = set()
+
+        def run(cmd, timeout=60):
+            self.cmds.append(cmd)
+            if cmd[:1] == ["lpoptions"]:
+                return (1, "", "x") if cmd[2] in self.fail_read else (0, self.OPTIONS[cmd[2]], "")
+            return 0, "", ""
+        h.run = run
+        st = h.load_state()
+        for n in ("Own_Letter", "Own_A4", "Own_Legal"):
+            st["queues"][n] = {"key": n, "uri": "usb://x/" + n, "usb": True, "added": 1, "seen": 1}
+        h.save_state(st)
+
+    def page_cmds(self):
+        return [c for c in self.cmds if c[:1] == ["lpadmin"]]
+
+    def test_once_only_own_letter(self):
+        st = self.h.load_state()
+        self.h.migrate_paper(st)
+        self.assertEqual(self.page_cmds(), [["lpadmin", "-p", "Own_Letter", "-o", "PageSize=A4"]])
+        self.assertEqual(st["paper_version"], self.h.PAPER_VERSION)
+        self.cmds.clear()
+        self.h.migrate_paper(st)
+        self.assertEqual(self.cmds, [])
+
+    def test_retry_when_options_unreadable(self):
+        self.fail_read.add("Own_A4")
+        st = self.h.load_state()
+        self.h.migrate_paper(st)
+        self.assertNotIn("paper_version", st)
+        self.fail_read.clear()
+        self.h.migrate_paper(st)
+        self.assertEqual(st["paper_version"], self.h.PAPER_VERSION)
+
+    def test_cups_down(self):
+        self.h.cups_queues = lambda: None
+        st = self.h.load_state()
+        self.h.migrate_paper(st)
+        self.assertNotIn("paper_version", st)
+        self.assertEqual(self.cmds, [])

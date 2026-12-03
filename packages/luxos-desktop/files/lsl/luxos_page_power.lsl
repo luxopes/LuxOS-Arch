@@ -777,6 +777,11 @@ function refresh():
     return True
 end
 
+function history_once():
+    call refresh_history()
+    return False
+end
+
 function refresh_history():
     for kind in ["charge", "rate"]:
         app["points"][kind] = history(kind)
@@ -803,7 +808,8 @@ end
 
 function show(host):
     call refresh()
-    call refresh_history()
+    # historie (grafy) az po zobrazeni okna: stav baterie je videt hned
+    call glib.idle_add(history_once)
     if len(app["timers"]) == 0:
         app["timers"] = [glib.timeout_add_seconds(5, refresh), glib.timeout_add_seconds(120, refresh_history)]
     end

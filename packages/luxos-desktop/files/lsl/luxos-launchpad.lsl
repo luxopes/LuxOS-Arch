@@ -1179,6 +1179,18 @@ function activate(i):
             return add_shortcut(e["info"])
         end
         handle = running_window(e["id"])
+        if handle != 0 and apps.can_open_window(e["info"]):
+            # bezici aplikace, ktera umi dalsi okno (prohlizec, terminal, soubory): nove okno
+            call trace("new window " + e["id"])
+            if apps.open_new_window(e["info"]):
+                call model.record(usage, e["id"], wall_s())
+                safe:
+                    call save_usage()
+                end
+            end
+            call hide()
+            return 0
+        end
         if handle != 0:
             call trace("activate " + e["id"])
             call wl.activate(handle)

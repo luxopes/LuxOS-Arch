@@ -57,7 +57,9 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+import cairo  # noqa: E402
 
 try:
     import luxai_account_gtk as accgtk  # noqa: E402 - spolecny panel prihlaseni / registrace LuxAI
@@ -74,6 +76,9 @@ TEMPLATE_DIR = next((d for d in ("/usr/share/luxos/installer/templates",
                                  os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates"))
                      if os.path.isdir(d)), "")
 ACCENT = "#3d7bff"
+# Uvitaci obrazovka: tapeta LuxOS (luxos-themes) pod ztmavenim; bez ni jen tmavy prechod
+WELCOME_BG = os.environ.get("LUXOS_INSTALL_WELCOME_BG", "/usr/share/backgrounds/luxos/luxos-flow-dark.jpg")
+MIN_RAM = 2 * 1024 ** 3     # mene pameti: LuxOS pobezi, ale pomaleji (upozorneni na uvitaci obrazovce)
 
 LANGS = [
     ("English (US)", "en_US.UTF-8"), ("Čeština", "cs_CZ.UTF-8"), ("Slovenčina", "sk_SK.UTF-8"),
@@ -152,7 +157,16 @@ SLIDES = [
      "Graphics, Wi-Fi and other drivers are picked automatically for your hardware."),
     ("security-high-symbolic", "Safe by default",
      "Signed updates, a locked root account and optional full disk encryption."),
+    ("view-app-grid-symbolic", "Coming from Windows?",
+     "Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files."),
+    ("system-software-install-symbolic", "Apps from the Store",
+     "Install new apps from the LuxOS Store with one click - no searching for installers on websites."),
 ]
+# Po LONG_WAIT s misto prezentace jedna uklidnujici zprava (a uz se neprepina): ve 20. minute uz neni otazka
+# "co umi LuxOS", ale "nezaseklo se to?"
+LONG_WAIT = 20 * 60
+LONG_SLIDE = ("content-loading-symbolic", "Still installing",
+              "This is taking longer than usual, but the installation is still running. Thank you for your patience.")
 
 CSS = """
 .sidebar { background-color: alpha(currentColor, 0.045); border-right: 1px solid alpha(currentColor, 0.09); }
@@ -220,6 +234,99 @@ CSS = """
 progressbar trough { min-height: 8px; border-radius: 4px; }
 progressbar progress { min-height: 8px; border-radius: 4px; background-image: none; background-color: ACCENT; border: none; }
 entry { border-radius: 8px; padding: 6px 10px; min-height: 30px; }
+/* vyrez tapety bez jejiho loga uprostred (logo je nad textem zvlast) */
+.hero { background: none; }
+headerbar.inst-header { background-image: none; background-color: #060b1a; border: none; box-shadow: none; }
+headerbar.inst-header .title { color: alpha(white, 0.80); }
+.inst-steps .brand { color: white; }
+.inst-step { padding: 7px 0; }
+.inst-step label { color: alpha(white, 0.55); font-size: 14px; }
+.inst-step.done label { color: alpha(white, 0.85); }
+.inst-step.current label { color: white; font-weight: 700; }
+.step-badge { min-width: 26px; min-height: 26px; border-radius: 99px; border: 1.5px solid alpha(white, 0.30);
+              font-size: 12px; font-weight: 700; }
+.inst-step.current .step-badge { background-color: ACCENT; border-color: ACCENT; color: white; }
+.inst-step.done .step-badge { background-color: alpha(white, 0.16); border-color: transparent; color: #6ee39a; }
+.sheet { background-color: @theme_base_color; border-radius: 18px; box-shadow: 0 16px 48px alpha(black, 0.45); }
+.sheet scrolledwindow, .sheet viewport { background: transparent; }
+.sheet .navbar { background: transparent; }
+.hero label { color: white; }
+.hero-title { font-size: 38px; font-weight: 800; }
+.hero-sub { font-size: 17px; color: alpha(white, 0.86); }
+.hero-card { background-color: alpha(white, 0.08); border: 1px solid alpha(white, 0.14); border-radius: 14px;
+             padding: 14px 18px; }
+.hero-card label { font-size: 14px; }
+.hero-ok { color: #6ee39a; }
+.hero-warn { color: #ffcc66; }
+.hero-bad { color: #ff7a70; }
+.hero-wait { color: alpha(white, 0.6); }
+.hero-go { font-size: 15px; font-weight: 700; padding: 6px 26px; border-radius: 10px; border: none;
+           background-image: none; background-color: ACCENT; color: white; box-shadow: none; }
+.hero-go:hover { background-color: shade(ACCENT, 1.12); }
+.hero-go label { color: white; }
+.hero-try { font-size: 14px; padding: 6px 18px; border-radius: 10px; background-image: none;
+            background-color: alpha(white, 0.10); border: 1px solid alpha(white, 0.18); box-shadow: none; }
+.hero-try:hover { background-color: alpha(white, 0.16); }
+.hero-safe { font-size: 14px; color: alpha(white, 0.80); }
+.hero-small { font-size: 13px; color: alpha(white, 0.70); }
+.hero combobox button { background-image: none; background-color: alpha(white, 0.10); border: 1px solid alpha(white, 0.18);
+                        box-shadow: none; }
+/* jen samotne tlacitko: rozbaleny seznam (menu) ma barvy motivu, jinak by byl bily text na bilem */
+.hero combobox button.combo label, .hero combobox button.combo arrow, .hero combobox button.combo cellview {
+    color: white; }
+.hero-adv { background: none; border: none; box-shadow: none; padding: 4px 10px; }
+.hero-adv label, .hero-adv image { color: alpha(white, 0.75); }
+.hero-adv:hover label, .hero-adv:hover image { color: white; }
+.hero checkbutton label { color: white; }
+.section-title { font-size: 18px; font-weight: 800; }
+.value { font-size: 16px; font-weight: 600; }
+/* --- Jednotny vzhled ovladacich prvku pruvodce. Motiv (WhiteSur + luxos.css) kresli ramecek zamereni
+   se zaoblenim 7 px; prvky tady maji jine zaobleni, takze ramecek u kazdeho prvku dostava polomer podle
+   jeho tvaru (+1 px, ramecek je 1 px venku). Bez toho ramecek "nesedel" na okraje. --- */
+.sheet button, .hero button { border-radius: 10px; }
+.sheet button:focus, .hero button:focus { -gtk-outline-radius: 11px; outline-offset: 1px; }
+.sheet entry { border-radius: 10px; min-height: 40px; }
+.sheet combobox button { border-radius: 10px; min-height: 40px; }
+.sheet checkbutton:focus, .hero checkbutton:focus, .sheet switch:focus { -gtk-outline-radius: 8px; }
+.sheet list row:focus { -gtk-outline-radius: 8px; }
+.sheet .page-title { font-size: 26px; }
+.step-count { font-size: 13px; opacity: 0.6; }
+.step-name { font-size: 13px; font-weight: 700; }
+.progress-seg { min-height: 4px; border-radius: 2px; background-color: alpha(currentColor, 0.10); }
+.progress-seg.done { background-color: alpha(ACCENT, 0.55); }
+.progress-seg.current { background-color: ACCENT; }
+.sheet .page-subtitle { font-size: 15px; }
+.sheet .navbar button.navbtn { min-height: 34px; min-width: 100px; border-radius: 10px; font-size: 14px;
+                               font-weight: 600; padding: 0 16px; }
+.sheet .navbar button.navbtn:focus { -gtk-outline-radius: 11px; }
+.sheet button.nav-back { background-image: none; background-color: alpha(currentColor, 0.07); border: none;
+                         box-shadow: none; }
+.sheet button.nav-back:hover { background-color: alpha(currentColor, 0.11); }
+.sheet button.soft-btn { border-radius: 10px; padding: 0 12px; min-height: 32px; background-image: none;
+                         background-color: @theme_base_color; border: 1px solid alpha(currentColor, 0.16);
+                         box-shadow: 0 1px 2px alpha(black, 0.06); }
+.sheet button.soft-btn:hover { background-color: mix(@theme_base_color, @theme_fg_color, 0.04); }
+.sheet button.soft-btn:focus { -gtk-outline-radius: 11px; }
+.sheet .chip { border: none; padding: 4px 6px 4px 16px; min-height: 32px; background-color: alpha(currentColor, 0.07); }
+.sheet .chip label { font-size: 14px; font-weight: 600; }
+.sheet .chip.default { background-color: alpha(ACCENT, 0.16); }
+.sheet .chip.default label { color: shade(ACCENT, 0.75); }
+.sheet .chip button { min-height: 26px; min-width: 26px; padding: 0; border-radius: 99px; background-image: none;
+                      background-color: transparent; border: none; box-shadow: none; }
+.sheet .chip button:hover { background-color: alpha(currentColor, 0.10); }
+.sheet .chip button:focus { -gtk-outline-radius: 99px; }
+.sheet button.chip-add { border-radius: 99px; min-height: 32px; padding: 0 14px; background-image: none;
+                         background-color: alpha(currentColor, 0.07); border: none; box-shadow: none; }
+.sheet button.chip-add:hover { background-color: alpha(currentColor, 0.11); }
+.sheet button.chip-add:focus { -gtk-outline-radius: 99px; }
+.sheet button.soft-btn image, .sheet button.chip-add image { margin-right: 6px; }
+.sheet .navbar button.navbtn image { margin-left: 6px; }
+.section-icon { min-width: 36px; min-height: 36px; border-radius: 10px; background-color: alpha(currentColor, 0.05);
+                border: 1px solid alpha(currentColor, 0.10); }
+.inst-step { padding: 9px 12px; border-radius: 12px; }
+.inst-step.current { background-color: alpha(ACCENT, 0.30); }
+.hero button.hero-go, .hero button.hero-try { border-radius: 10px; min-height: 38px; }
+.hero button.hero-go:focus, .hero button.hero-try:focus { -gtk-outline-radius: 11px; outline-color: alpha(white, 0.7); }
 """.replace("ACCENT", ACCENT).encode()
 
 
@@ -640,6 +747,51 @@ lay.display_size = size_text
 
 
 # ---- okno ------------------------------------------------------------------------
+class Backdrop(Gtk.DrawingArea):
+    """Tapeta pod celym oknem: vyrez tapety LuxOS bez jejiho loga (240 % sirky, levy dolni roh) pod ztmavenim.
+
+    Pripravi se jednou pro velikost okna (cairo surface) a pak se jen kopiruje: GTK 3 kresli procesorem
+    a zmensovani velke JPEG pres CSS pri kazdem snimku animace delalo prechody trhane."""
+
+    def __init__(self):
+        super().__init__()
+        self.cache = None       # (sirka, vyska, surface)
+        self.connect("draw", self.on_draw)
+
+    def build(self, w, h):
+        surf = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+        cr = cairo.Context(surf)
+        cr.set_source_rgb(0.027, 0.051, 0.122)
+        cr.paint()
+        try:
+            src = GdkPixbuf.Pixbuf.new_from_file(WELCOME_BG)
+            sw = int(w * 2.4)
+            sh = max(1, int(src.get_height() * sw / src.get_width()))
+            if sh < h:      # vysoke okno: vyska nesmi chybet
+                sh, sw = h, int(src.get_width() * h / src.get_height())
+            pb = src.scale_simple(sw, sh, GdkPixbuf.InterpType.BILINEAR)
+            Gdk.cairo_set_source_pixbuf(cr, pb, 0, h - sh)
+            cr.paint()
+            grad = cairo.LinearGradient(0, 0, 0, h)
+            grad.add_color_stop_rgba(0, 0.02, 0.04, 0.094, 0.62)
+            grad.add_color_stop_rgba(1, 0.02, 0.04, 0.094, 0.80)
+        except GLib.Error:
+            grad = cairo.LinearGradient(0, 0, w, h)
+            grad.add_color_stop_rgb(0, 0.05, 0.12, 0.29)
+            grad.add_color_stop_rgb(1, 0.02, 0.04, 0.094)
+        cr.set_source(grad)
+        cr.paint()
+        return surf
+
+    def on_draw(self, _w, cr):
+        w, h = self.get_allocated_width(), self.get_allocated_height()
+        if not self.cache or self.cache[:2] != (w, h):
+            self.cache = (w, h, self.build(w, h))
+        cr.set_source_surface(self.cache[2], 0, 0)
+        cr.paint()
+        return False
+
+
 class Installer(Gtk.Window):
     def __init__(self):
         super().__init__(title=_("Install LuxOS"))
@@ -679,6 +831,8 @@ class Installer(Gtk.Window):
             "oem": False, "oem_prepare": False, "oem_pw1": "", "oem_pw2": "",
             # Firemni sit (domena Active Directory): heslo spravce domeny jen pro backend (stdin)
             "org": False, "domain": "", "domain_user": "", "domain_pw": "", "domain_ou": "",
+            # krok Firemni sit jen na vyzadani (uvitaci obrazovka > Pokrocile moznosti)
+            "org_wanted": False,
         }
         self.notices = []         # nezavazna upozorneni backendu (@@NOTICE), ukazou se na konci
         self.luxai_panel = None   # panel prihlaseni LuxAI (drzi stav mezi prekreslenim)
@@ -697,17 +851,38 @@ class Installer(Gtk.Window):
         self.valid = lambda: True
         self.templates = load_templates()
 
+        # Cele okno na tapete LuxOS (.backdrop): uvitaci obrazovka ("hero") a pruvodce ("wizard") se prolnou;
+        # pruvodce = bile cislovane kroky vlevo a svetla karta (.sheet) se strankou a tlacitky vpravo
+        self.header.get_style_context().add_class("inst-header")
+        backdrop = Gtk.Overlay()
+        self.add(backdrop)
+        backdrop.add(Backdrop())
+        self.root_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=400)
+        backdrop.add_overlay(self.root_stack)
+        self.hero_box = Gtk.Box()
+        self.root_stack.add_named(self.hero_box, "hero")
+        # Pruvodce: jedna karta pres skoro cele okno (okraj tapety kolem), nahore "Krok 2 z 8 · Disk" a tenky
+        # pruh z dilku po krocich (self.sidebar = tahle hlavicka), pod nim stranka a tlacitka
         outer = Gtk.Box()
-        self.add(outer)
-        self.sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=220)
-        self.sidebar.get_style_context().add_class("sidebar")
-        outer.pack_start(self.sidebar, False, False, 0)
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.root_stack.add_named(outer, "wizard")
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin=14)
+        right.get_style_context().add_class("sheet")
+        self.sheet = right
         outer.pack_start(right, True, True, 0)
-        self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-        right.pack_start(self.scroll, True, True, 0)
+        self.sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=18, margin_start=28,
+                               margin_end=28, margin_bottom=0)
+        self.sidebar.get_style_context().add_class("inst-progress")
+        right.pack_start(self.sidebar, False, False, 0)
+        # stranky kroku: posun doleva (dal) / doprava (zpet); stare stranky pryc po dobehnuti animace
+        self.pages = Gtk.Stack(transition_duration=260)
+        self.pages.connect("notify::transition-running", self.drop_old_pages)
+        right.pack_start(self.pages, True, True, 0)
+        self.scroll = None          # ScrolledWindow aktualni stranky
+        self.page_serial = 0
+        self.shown_idx = None
         nav = Gtk.Box(spacing=8, margin=14, margin_start=28, margin_end=20)
         navwrap = Gtk.Box()
+        self.navwrap = navwrap
         navwrap.get_style_context().add_class("navbar")
         navwrap.pack_start(nav, True, True, 0)
         right.pack_end(navwrap, False, False, 0)
@@ -717,9 +892,13 @@ class Installer(Gtk.Window):
         self.btn_next = Gtk.Button()
         self.btn_next.get_style_context().add_class("primary")
         self.btn_next.get_style_context().add_class("navbtn")
+        self.btn_next.set_image(Gtk.Image.new_from_icon_name("go-next-symbolic", Gtk.IconSize.BUTTON))
+        self.btn_next.set_image_position(Gtk.PositionType.RIGHT)
+        self.btn_next.set_always_show_image(True)
         self.btn_next.connect("clicked", lambda _b: self.go_next())
         self.btn_back = Gtk.Button()
         self.btn_back.get_style_context().add_class("navbtn")
+        self.btn_back.get_style_context().add_class("nav-back")
         self.btn_back.connect("clicked", lambda _b: self.go_back())
         self.btn_extra = Gtk.Button()
         self.btn_extra.get_style_context().add_class("navbtn")
@@ -729,7 +908,9 @@ class Installer(Gtk.Window):
         nav.pack_end(self.btn_back, False, False, 0)
         nav.pack_end(self.btn_extra, False, False, 0)
 
-        self.steps = ["welcome", "keyboard", "timezone", "disk", "account", "organization", "care", "software",
+        # Uvitaci obrazovka bez postranniho panelu; klavesnice a casove pasmo na jedne strance (region);
+        # Firemni sit (organization) jen z Pokrocilych moznosti na uvitaci obrazovce
+        self.steps = ["welcome", "region", "disk", "account", "care", "software",
                       "luxai", "summary", "install", "done"]
         if not self.templates:
             self.steps.remove("software")
@@ -737,6 +918,9 @@ class Installer(Gtk.Window):
         if FAKE and os.environ.get("LUXOS_INSTALL_FAKE_STEP"):
             # test/snimky: rovnou na zvoleny krok (partitions = rucni rozdeleni)
             want = os.environ["LUXOS_INSTALL_FAKE_STEP"]
+            want = "region" if want in ("keyboard", "timezone") else want
+            if want == "organization":
+                self.set_org_wanted(True)
             if want == "partitions" or os.environ.get("LUXOS_INSTALL_FAKE_PRESET"):
                 self.s["mode"] = "manual"
                 self.steps.insert(self.steps.index("disk") + 1, "partitions")
@@ -754,6 +938,16 @@ class Installer(Gtk.Window):
     def background_checks(self):
         run_async(lambda: (have_internet(), sudo_ok()), self.checked)
         run_async(self.detect_timezone, self.tz_detected)
+        # seznam pasem predem (timedatectl), at ho stranka Klavesnice a cas necha nacitat az pri otevreni
+        run_async(self.list_zones, lambda z, _e: setattr(self, "zones", z or None) if self.zones is None else None)
+        # rozlozeni klavesnice (evdev.lst) pri necinnosti na uvitaci obrazovce
+        GLib.idle_add(lambda: self.load_layouts() and False)
+
+    def list_zones(self):
+        if self.zones is None:
+            out = cmd_out("timedatectl", "list-timezones")
+            return [z for z in out.split() if "/" in z or z == "UTC"] or ["UTC", "Europe/Prague"]
+        return self.zones
 
     def checked(self, res, _err):
         self.online, self.root = res if res else (False, False)
@@ -763,6 +957,8 @@ class Installer(Gtk.Window):
                 self.idx += 1
         self.render_sidebar()
         self.load_disks()
+        if self.current() == "welcome":
+            self.render()
 
     def load_disks(self):
         def work():
@@ -775,7 +971,7 @@ class Installer(Gtk.Window):
             self.disks = disks or []
             if self.s["disk"] is None and self.disks:
                 self.s["disk"] = self.disks[0]["path"]
-            if self.current() in ("disk", "summary"):
+            if self.current() in ("welcome", "disk", "summary"):
                 self.render()
         run_async(work, done)
 
@@ -796,7 +992,7 @@ class Installer(Gtk.Window):
     def tz_detected(self, tz, _err):
         if tz and self.s["timezone"] == "UTC":
             self.s["timezone"] = self.s["tz_detected"] = tz
-            if self.current() == "timezone":
+            if self.current() in ("timezone", "region"):
                 self.render()
 
     # ---- navigace ----
@@ -804,46 +1000,87 @@ class Installer(Gtk.Window):
         return self.steps[self.idx]
 
     STEP_NAMES = {"welcome": "Introduction", "network": "Network", "keyboard": "Keyboard", "timezone": "Time Zone",
+                  "region": "Keyboard & Time",
                   "disk": "Target Disk", "partitions": "Partitions", "account": "Account",
                   "organization": "Organization", "care": "Updates & Maintenance", "software": "Software", "luxai": "LuxAI", "summary": "Summary",
                   "install": "Installation", "done": "Finish"}
 
     def render_sidebar(self):
+        """Hlavicka karty: "Krok 2 z 8 · Disk" a pruh z dilku (hotove, aktualni, dalsi)."""
         for c in self.sidebar.get_children():
             self.sidebar.remove(c)
-        brand = Gtk.Box(spacing=10, margin=20, margin_bottom=18)
-        brand.pack_start(logo_image(40), False, False, 0)
-        name = Gtk.Label(label="LuxOS", xalign=0)
-        name.get_style_context().add_class("brand")
-        brand.pack_start(name, False, False, 0)
-        self.sidebar.pack_start(brand, False, False, 0)
-        for i, key in enumerate(self.steps):
-            row = Gtk.Box(spacing=10, margin_start=12, margin_end=12)
-            ctx = row.get_style_context()
-            ctx.add_class("step")
-            ctx.add_class("current" if i == self.idx else "done" if i < self.idx else "todo")
-            dot = Gtk.Box(valign=Gtk.Align.CENTER)
-            dot.get_style_context().add_class("step-dot")
-            row.pack_start(dot, False, False, 0)
-            row.pack_start(Gtk.Label(label=_(self.STEP_NAMES[key]), xalign=0), True, True, 0)
-            self.sidebar.pack_start(row, False, False, 0)
+        steps = [k for k in self.steps if k != "welcome"]
+        cur = self.current()
+        n = steps.index(cur) + 1 if cur in steps else 0
+        top = Gtk.Box(spacing=8)
+        top.pack_start(logo_image(22), False, False, 0)
+        count = Gtk.Label(label=_("Step %d of %d") % (n, len(steps)) if n else "", xalign=0)
+        count.get_style_context().add_class("step-count")
+        top.pack_start(count, False, False, 0)
+        name = Gtk.Label(label=_(self.STEP_NAMES[cur]) if cur in self.STEP_NAMES and n else "", xalign=0)
+        name.get_style_context().add_class("step-name")
+        top.pack_start(name, False, False, 0)
+        self.sidebar.pack_start(top, False, False, 0)
+        bar = Gtk.Box(spacing=4, homogeneous=True)
+        for i, key in enumerate(steps):
+            seg = Gtk.Box(height_request=4)
+            ctx = seg.get_style_context()
+            ctx.add_class("progress-seg")
+            ctx.add_class("current" if i + 1 == n else "done" if i + 1 < n else "todo")
+            seg.set_tooltip_text(_(self.STEP_NAMES[key]))
+            bar.pack_start(seg, True, True, 0)
+        self.sidebar.pack_start(bar, False, False, 0)
         self.sidebar.show_all()
 
     def render(self):
         self.header.set_title(_("Install LuxOS"))
         self.render_sidebar()
-        child = self.scroll.get_child()
-        if child:
-            self.scroll.remove(child)
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=28, margin_top=22)
+        hero = self.current() == "welcome"
         self.valid = lambda: True
         self.why = lambda: ""
         self.extra_action = None
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=0 if hero else 30,
+                       margin_top=0 if hero else 26)
         getattr(self, "page_" + self.current())(page)
-        self.scroll.add(page)
-        self.scroll.get_vadjustment().set_value(0)
-        self.scroll.show_all()
+        sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        sw.add(page)
+        self.scroll = sw
+        from_hero = self.root_stack.get_visible_child_name() == "hero"
+        if hero:
+            for c in self.hero_box.get_children():
+                self.hero_box.remove(c)
+            self.hero_box.pack_start(sw, True, True, 0)
+            sw.show_all()
+            self.root_stack.set_visible_child_name("hero")
+        else:
+            self.page_serial += 1
+            name = "p%d" % self.page_serial
+            self.pages.add_named(sw, name)
+            sw.show_all()
+            moved = self.shown_idx is not None and self.shown_idx != self.idx and not from_hero
+            if moved and self.get_mapped():
+                trans = (Gtk.StackTransitionType.SLIDE_LEFT if self.idx > self.shown_idx
+                         else Gtk.StackTransitionType.SLIDE_RIGHT)
+            else:
+                trans = Gtk.StackTransitionType.NONE
+            self.pages.set_visible_child_full(name, trans)
+            if trans == Gtk.StackTransitionType.NONE:
+                self.drop_old_pages()
+            if from_hero:
+                self.root_stack.set_visible_child_name("wizard")
+        self.shown_idx = self.idx
         self.update_nav()
+        # nova stranka: ramecky zamereni az po stisku klavesy (mysi je nepotrebuje)
+        self.set_focus_visible(False)
+
+    def drop_old_pages(self, *_a):
+        """Po animaci prechodu odebrat stranky, ktere uz nejsou videt (kazdy render stavi novou)."""
+        if self.pages.get_transition_running():
+            return
+        cur = self.pages.get_visible_child()
+        for c in self.pages.get_children():
+            if c is not cur:
+                self.pages.remove(c)
 
     def update_nav(self):
         key = self.current()
@@ -1032,27 +1269,151 @@ class Installer(Gtk.Window):
 
     # ---- 1. uvod a jazyk ----
     def page_welcome(self, page):
-        top = Gtk.Box(spacing=18)
-        top.pack_start(logo_image(72), False, False, 0)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
-        t = Gtk.Label(label=_("Welcome to LuxOS"), xalign=0)
-        t.get_style_context().add_class("big-title")
-        texts.pack_start(t, False, False, 0)
-        s = Gtk.Label(label=_("This assistant installs LuxOS on your computer. It takes about 10 minutes."),
-                      xalign=0, wrap=True)
-        s.get_style_context().add_class("page-subtitle")
-        texts.pack_start(s, False, False, 0)
-        top.pack_start(texts, True, True, 0)
-        page.pack_start(top, False, False, 6)
-        page.pack_start(self.hint(_("Choose your language")), False, False, 0)
-        items = [(loc, label, label + " " + loc) for label, loc in LANGS]
-        self.search_list(page, items, self.s["locale"], self.choose_lang, height=250)
+        """Uvitaci obrazovka pres cele okno: co se stane, kontrola pocitace, jazyk a jedno hlavni tlacitko.
+
+        Nic dalsiho se tu nerozhoduje (pokrocile volby jsou schovane), a hned je videt, ze se disk
+        zatim nemeni - lide z Windows se instalace boji hlavne kvuli datum."""
+        page.get_style_context().add_class("hero")
+        page.set_vexpand(True)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, halign=Gtk.Align.CENTER,
+                      valign=Gtk.Align.CENTER, vexpand=True, margin=32, width_request=540)
+        page.pack_start(col, True, True, 0)
+        logo = logo_image(96)
+        logo.set_margin_bottom(18)
+        col.pack_start(logo, False, False, 0)
+        t = Gtk.Label(label=_("Welcome to LuxOS"), justify=Gtk.Justification.CENTER, wrap=True)
+        t.get_style_context().add_class("hero-title")
+        col.pack_start(t, False, False, 0)
+        sub = Gtk.Label(label=_("A few questions, then LuxOS takes care of the rest. It takes about 10 minutes."),
+                        justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=52, margin_top=8)
+        sub.get_style_context().add_class("hero-sub")
+        col.pack_start(sub, False, False, 0)
+
+        # Kontrola pocitace: data, ktera instalator stejne zjistuje (internet, disky, pamet)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=26)
+        card.get_style_context().add_class("hero-card")
+        for icon, text, kind in self.readiness():
+            row = Gtk.Box(spacing=10)
+            img = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON)
+            img.get_style_context().add_class("hero-" + kind)
+            row.pack_start(img, False, False, 0)
+            lab = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=56)
+            if kind != "ok":
+                lab.get_style_context().add_class("hero-" + kind)
+            row.pack_start(lab, True, True, 0)
+            card.pack_start(row, False, False, 0)
+        col.pack_start(card, False, False, 0)
+
+        # Jazyk: kratky vyber (ne dlouhy seznam), vychozi podle jazyka live systemu
+        lang_row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=22)
+        lang_row.pack_start(Gtk.Label(label=_("Language")), False, False, 0)
+        combo = Gtk.ComboBoxText()
+        for label, loc in LANGS:
+            combo.append(loc, label)
+        combo.set_active_id(self.s["locale"])
+        combo.connect("changed", lambda c: c.get_active_id() and self.choose_lang(c.get_active_id()))
+        lang_row.pack_start(combo, False, False, 0)
+        col.pack_start(lang_row, False, False, 0)
+
+        buttons = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=24)
+        go = Gtk.Button(label=_("Install LuxOS"))
+        go.get_style_context().add_class("hero-go")
+        go.connect("clicked", lambda _b: self.go_next())
+        try_btn = Gtk.Button(label=_("Try LuxOS First"))
+        try_btn.get_style_context().add_class("hero-try")
+        try_btn.set_tooltip_text(_("Close the installer and look around. You can start it again from the desktop."))
+        try_btn.connect("clicked", lambda _b: self.on_delete() or None)
+        buttons.pack_start(try_btn, False, False, 0)
+        buttons.pack_start(go, False, False, 0)
+        col.pack_start(buttons, False, False, 0)
+        # Enter = Nainstalovat; rameček zaměření jen při ovládání klávesnicí (focus-visible)
+        GLib.idle_add(lambda: (go.grab_focus(), self.set_focus_visible(False)) and False)
+
+        safe = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=18)
+        lock = Gtk.Image.new_from_icon_name("channel-secure-symbolic", Gtk.IconSize.BUTTON)
+        lock.get_style_context().add_class("hero-ok")
+        safe.pack_start(lock, False, False, 0)
+        sl = Gtk.Label(label=_("Nothing is written to your disk until you confirm it at the end."), wrap=True)
+        sl.get_style_context().add_class("hero-safe")
+        safe.pack_start(sl, False, False, 0)
+        col.pack_start(safe, False, False, 0)
+
+        # Pokrocile moznosti: pro obchody, IT a firmy - bezny clovek je nepotrebuje videt
+        # (plynule vysunuti dolu; GtkExpander se otevira skokem)
+        if not hasattr(self, "adv_open"):
+            self.adv_open = self.s["oem"] or self.s["org_wanted"]
+        adv_btn = Gtk.Button(halign=Gtk.Align.CENTER, margin_top=14, relief=Gtk.ReliefStyle.NONE)
+        adv_btn.get_style_context().add_class("hero-adv")
+        adv_row = Gtk.Box(spacing=6)
+        adv_arrow = Gtk.Image.new_from_icon_name("pan-down-symbolic" if self.adv_open else "pan-end-symbolic",
+                                                 Gtk.IconSize.MENU)
+        adv_row.pack_start(adv_arrow, False, False, 0)
+        adv_row.pack_start(Gtk.Label(label=_("Advanced options")), False, False, 0)
+        adv_btn.add(adv_row)
+        adv = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=0,
+                           reveal_child=self.adv_open, halign=Gtk.Align.CENTER)
+        adv.set_transition_duration(250)    # znovu postavena stranka (OEM) se neanimuje, kliknuti ano
+
+        def toggle_adv(_b):
+            self.adv_open = not adv.get_reveal_child()
+            adv.set_reveal_child(self.adv_open)
+            adv_arrow.set_from_icon_name("pan-down-symbolic" if self.adv_open else "pan-end-symbolic",
+                                         Gtk.IconSize.MENU)
+        adv_btn.connect("clicked", toggle_adv)
+        self.adv_ui = {"button": adv_btn, "revealer": adv}
+        advbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8)
         oem = Gtk.CheckButton(label=_("Prepare for another person (OEM)"), active=self.s["oem"])
         oem.connect("toggled", lambda b: self.set_oem(b.get_active()))
-        page.pack_start(oem, False, False, 0)
-        page.pack_start(self.hint(_("For shops and IT: LuxOS is installed without a personal account. At the first "
-                                    "start the owner chooses language, Wi-Fi and creates their account.")),
-                        False, False, 0)
+        advbox.pack_start(oem, False, False, 0)
+        h = Gtk.Label(label=_("For shops and IT: LuxOS is installed without a personal account. At the first "
+                              "start the owner chooses language, Wi-Fi and creates their account."),
+                      xalign=0, wrap=True, max_width_chars=60, margin_start=24)
+        h.get_style_context().add_class("hero-small")
+        advbox.pack_start(h, False, False, 0)
+        org = Gtk.CheckButton(label=_("Join a company or school network (Active Directory)"),
+                              active=self.s["org_wanted"], sensitive=not self.s["oem"], margin_top=6)
+        org.connect("toggled", lambda b: self.set_org_wanted(b.get_active()))
+        advbox.pack_start(org, False, False, 0)
+        adv.add(advbox)
+        col.pack_start(adv_btn, False, False, 0)
+        col.pack_start(adv, False, False, 0)
+
+    def readiness(self):
+        """[(ikona, text, druh ok|warn|bad|wait)] pro uvitaci obrazovku; pred dokoncenim kontrol "wait"."""
+        rows = []
+        if self.online is None:
+            rows.append(("content-loading-symbolic", _("Checking the internet connection…"), "wait"))
+        elif self.online:
+            rows.append(("emblem-ok-symbolic", _("Connected to the internet"), "ok"))
+        else:
+            rows.append(("dialog-warning-symbolic", _("Not connected to the internet. You can connect in the next step."),
+                         "warn"))
+        if self.disks is None:
+            rows.append(("content-loading-symbolic", _("Looking for disks…"), "wait"))
+        elif self.disks:
+            d = max(self.disks, key=lambda x: int(x.get("size") or 0))
+            rows.append(("emblem-ok-symbolic", _("Disk for LuxOS: %s") % disk_title(d), "ok"))
+        else:
+            rows.append(("dialog-error-symbolic", _("No disk with at least %s was found.") % size_text(MIN_DISK), "bad"))
+        ram = ram_bytes()
+        if ram and ram < MIN_RAM:
+            rows.append(("dialog-warning-symbolic", _("Memory: %s. LuxOS will work, but more slowly.") % size_text(ram),
+                         "warn"))
+        elif ram:
+            rows.append(("emblem-ok-symbolic", _("Memory: %s") % size_text(ram), "ok"))
+        return rows
+
+    def set_org_wanted(self, on):
+        """Krok Firemni sit za Uctem jen na vyzadani (a ne u OEM - domenu nastavi majitel)."""
+        self.s["org_wanted"] = on
+        want = on and not self.s["oem"]
+        if want and "organization" not in self.steps:
+            self.steps.insert(self.steps.index("account") + 1, "organization")
+            self.s["org"] = True
+        elif not want and "organization" in self.steps:
+            self.steps.remove("organization")
+            self.s["org"] = False
+        self.render_sidebar()
 
     def set_oem(self, on):
         """OEM: bez kroku LuxAI (prihlasi se majitel), heslo disku zvoli majitel."""
@@ -1062,12 +1423,11 @@ class Installer(Gtk.Window):
         elif not on and "luxai" not in self.steps:
             self.steps.insert(self.steps.index("summary"), "luxai")
         # OEM: firemni sit nastavi majitel v Pruvodci nastavenim
-        if on and "organization" in self.steps:
-            self.steps.remove("organization")
-            self.s["org"] = False
-        elif not on and "organization" not in self.steps:
-            self.steps.insert(self.steps.index("account") + 1, "organization")
-        self.render_sidebar()
+        self.set_org_wanted(self.s["org_wanted"])
+        if self.current() == "welcome":
+            GLib.idle_add(lambda: self.render() and False)
+        else:
+            self.render_sidebar()
 
     def choose_lang(self, locale):
         if locale == self.s["locale"]:
@@ -1250,12 +1610,75 @@ class Installer(Gtk.Window):
         except OSError:
             pass
 
-    def page_keyboard(self, page):
-        self.heading(page, _("Keyboard"), _("Choose your keyboard layout. Add more layouts with + to switch "
-                                            "between them; the first one is the default."))
-        chips = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
-                            max_children_per_line=MAX_XKB)
-        page.pack_start(chips, False, False, 0)
+    def section(self, page, title, subtitle="", icon=None):
+        """Cast stranky: ikona v rameckem, nadpis a napoveda; vraci odsazeny box pro obsah casti."""
+        head = Gtk.Box(spacing=12, margin_top=6)
+        if icon:
+            frame = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, hexpand=False)
+            frame.get_style_context().add_class("section-icon")
+            frame.set_center_widget(section_icon(icon, getattr(self, "sheet", None) or self))
+            head.pack_start(frame, False, False, 0)
+        t = Gtk.Label(label=title, xalign=0)
+        t.get_style_context().add_class("section-title")
+        head.pack_start(t, False, False, 0)
+        page.pack_start(head, False, False, 0)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=48 if icon else 0)
+        if subtitle:
+            body.pack_start(self.hint(subtitle), False, False, 0)
+        page.pack_start(body, False, False, 0)
+        return body
+
+    def changer(self, page, build, open_=False, label=None, icon="document-edit-symbolic", btn_box=None,
+                cls="soft-btn"):
+        """Tlacitko Zmenit… a pod nim skryta cast; build(box) ji postavi az pri prvnim otevreni.
+
+        Seznamy rozlozeni a casovych pasem maji stovky radku: postavene predem (i skryte) zdrzely
+        prechod z uvitaci obrazovky asi o sekundu. btn_box: kam dat tlacitko (jinak nad seznam)."""
+        label = label or _("Change…")
+        btn = Gtk.Button(label=label, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        btn.get_style_context().add_class(cls)
+        btn.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON))
+        btn.set_always_show_image(True)
+        rev = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=180)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        rev.add(inner)
+        built = []
+
+        def show(on):
+            if on and not built:
+                built.append(True)
+                build(inner)
+                inner.show_all()
+            rev.set_reveal_child(on)
+            btn.set_label(_("Done") if on else label)
+        btn.connect("clicked", lambda _b: show(not rev.get_reveal_child()))
+        (btn_box or page).pack_start(btn, False, False, 0)
+        page.pack_start(rev, False, False, 0)
+        if open_:
+            show(True)
+        return inner
+
+    # ---- 2+3. klavesnice a casove pasmo na jedne strance ----
+    def page_region(self, page):
+        self.heading(page, _("Keyboard and time"),
+                     _("Set from your language and location. Change them only if something is not right."))
+        self.page_keyboard(page, compact=True)
+        sep = Gtk.Separator(margin_top=8, margin_bottom=2)
+        page.pack_start(sep, False, False, 0)
+        self.page_timezone(page, compact=True)
+
+    def page_keyboard(self, page, compact=False):
+        if compact:
+            page = self.section(page, _("Keyboard"), _("The first layout is the default. Add more to switch "
+                                                       "between them."), icon="input-keyboard-symbolic")
+        else:
+            self.heading(page, _("Keyboard"), _("Choose your keyboard layout. Add more layouts with + to switch "
+                                                "between them; the first one is the default."))
+        # stitky v jednom radku (nejvys MAX_XKB), kazdy jen tak siroky jako jeho text
+        chips = Gtk.Box(spacing=8, halign=Gtk.Align.START)
+        chip_row = Gtk.Box(spacing=8)
+        chip_row.pack_start(chips, False, False, 0)
+        page.pack_start(chip_row, False, False, 0)
         switch_row = Gtk.Box(spacing=10)
         switch_row.pack_start(Gtk.Label(label=_("Switch layouts with"), xalign=0), False, False, 0)
         switch = Gtk.ComboBoxText()
@@ -1328,7 +1751,14 @@ class Installer(Gtk.Window):
             b.connect("clicked", lambda _b: add(key))
             add_buttons[key] = b
             return b
-        self.search_list(page, self.load_layouts(), self.s["xkb"][0], choose, height=210, extra=plus)
+        def build_list(box):
+            self.search_list(box, self.load_layouts(), self.s["xkb"][0], choose, height=210, extra=plus)
+            changed()       # tlacitka + u rozlozeni, ktera uz jsou vybrana, neaktivni
+        if compact:
+            self.changer(page, build_list, label=_("Add Layout"), icon="list-add-symbolic", btn_box=chip_row,
+                         cls="chip-add")
+        else:
+            build_list(page)
         page.pack_start(switch_row, False, False, 0)
         switch_row.set_no_show_all(True)
         for w in switch_row.get_children():
@@ -1340,26 +1770,38 @@ class Installer(Gtk.Window):
         changed()
 
     # ---- 4. casove pasmo ----
-    def page_timezone(self, page):
+    def page_timezone(self, page, compact=False):
         det = self.s["tz_detected"]
-        self.heading(page, _("Time Zone"),
-                     _("Detected time zone: %s") % det if det else _("Choose the time zone of your location."))
-        if self.zones is None:
-            out = cmd_out("timedatectl", "list-timezones")
-            self.zones = [z for z in out.split() if "/" in z or z == "UTC"] or ["UTC", "Europe/Prague"]
-        items = [(z, z.replace("_", " ").replace("/", " / "), z.replace("_", " ")) for z in self.zones]
+        if compact:
+            page = self.section(page, _("Time Zone"), icon="preferences-system-time-symbolic")
+        else:
+            self.heading(page, _("Time Zone"),
+                         _("Detected time zone: %s") % det if det else _("Choose the time zone of your location."))
         clock = self.hint("")
+        value = Gtk.Label(xalign=0, wrap=True)
+        value.get_style_context().add_class("value")
 
         def choose(z):
             self.s["timezone"] = z
+            value.set_text(z.replace("_", " ").replace("/", " / "))
             try:
                 now = GLib.DateTime.new_now(GLib.TimeZone.new(z))
                 say(clock, _("Local time: %s") % ui_time(now.get_hour(), now.get_minute()))
             except (TypeError, GLib.Error):
                 say(clock, "")
+        if compact:
+            page.pack_start(value, False, False, 0)
         page.pack_start(clock, False, False, 0)
-        self.search_list(page, items, self.s["timezone"], choose, height=240)
+        def build_list(box):
+            zones = self.zones = self.zones or self.list_zones()
+            items = [(z, z.replace("_", " ").replace("/", " / "), z.replace("_", " ")) for z in zones]
+            self.search_list(box, items, self.s["timezone"], choose, height=240)
         choose(self.s["timezone"])
+        if compact:
+            # nezjistene pasmo (UTC bez internetu): seznam rovnou otevreny
+            self.changer(page, build_list, open_=not det and self.s["timezone"] == "UTC")
+        else:
+            build_list(page)
 
     # ---- 5. disk ----
     def selected_disk(self):
@@ -3143,7 +3585,7 @@ class Installer(Gtk.Window):
         page.pack_start(self.wipe_box, False, False, 0)
         self.slide_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT, transition_duration=450,
                                      margin_top=10)
-        for i, (icon, title, text) in enumerate(SLIDES):
+        for i, (icon, title, text) in enumerate(SLIDES + [LONG_SLIDE]):
             s = Gtk.Box(spacing=18)
             s.get_style_context().add_class("slide")
             img = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.DIALOG)
@@ -3155,7 +3597,7 @@ class Installer(Gtk.Window):
             col.pack_start(t, False, False, 0)
             col.pack_start(Gtk.Label(label=_(text), xalign=0, wrap=True, max_width_chars=48), False, False, 0)
             s.pack_start(col, True, True, 0)
-            self.slide_stack.add_named(s, str(i))
+            self.slide_stack.add_named(s, str(i) if i < len(SLIDES) else "long")
         page.pack_start(self.slide_stack, False, False, 0)
         exp = Gtk.Expander(label=_("Details"))
         self.log_view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.CHAR,
@@ -3332,6 +3774,7 @@ class Installer(Gtk.Window):
         # vaha kroku mazani v pruhu: podle odhadu (baliky ~ 70 pri ~10 min)
         self.wipe_weight = min(max(est / 600 * 70, 4), 300) if self.s["wipe"] else 0
         self.inhibit_idle(True)
+        self.install_t0 = time.monotonic()
         self.lines, self.buf = [], b""
         self.step_n, self.step_total, self.shown, self.target = 0, 1, 0.0, (0.0, 0.0)
         self.real, self.goal = 0.0, 0.0   # skutecny prubeh a cil animace pruhu
@@ -3515,6 +3958,9 @@ class Installer(Gtk.Window):
     def next_slide(self):
         if not self.installing:
             return False
+        if time.monotonic() - getattr(self, "install_t0", time.monotonic()) >= LONG_WAIT:
+            self.slide_stack.set_visible_child_name("long")
+            return False
         cur = int(self.slide_stack.get_visible_child_name() or 0)
         self.slide_stack.set_visible_child_name(str((cur + 1) % len(SLIDES)))
         return True
@@ -3620,6 +4066,25 @@ def display_line(line):
     for rx, rep in _DISPLAY_SUB:
         line = rx.sub(rep, line)
     return line
+
+
+_ADWAITA = []
+
+
+def section_icon(name, widget, size=20):
+    """Ikona casti stranky z motivu Adwaita (WhiteSur ma misto klavesnice znak ⌘), v barve textu motivu."""
+    if not _ADWAITA:
+        th = Gtk.IconTheme()
+        th.set_custom_theme("Adwaita")
+        _ADWAITA.append(th)
+    info = _ADWAITA[0].lookup_icon(name, size, 0)
+    if info is not None:
+        try:
+            fg = widget.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+            return Gtk.Image.new_from_pixbuf(info.load_symbolic(fg, None, None, None)[0])
+        except GLib.Error:
+            pass
+    return Gtk.Image.new_from_icon_name(name, Gtk.IconSize.LARGE_TOOLBAR)
 
 
 def logo_image(size):

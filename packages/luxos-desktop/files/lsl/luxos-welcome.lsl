@@ -9,7 +9,7 @@ load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_settings_ui as ui
 
-CSS = ".welcome-title { font-size: 24px; font-weight: 700; }\n.welcome-dim { opacity: 0.7; }\n"
+CSS = ".welcome-title { font-size: 24px; font-weight: 700; }\n.welcome-dim { opacity: 0.7; }\n.welcome-warn { color: #c2410c; }\n"
 COLUMNS = 4
 
 cfg = glib.user_config_dir() + "/luxos"
@@ -128,6 +128,14 @@ function welcome():
     call gtk.label_set_markup(keys, shortcut_lines())
     call gtk.label_set_line_wrap(keys, False)
     call gtk.box_pack_start(texts, keys, False, False, 4)
+    # zive ISO s NVIDIA RTX 20xx+ na nouveau: aplikace kresli procesorem (/etc/X11/xinit/xinitrc.d/56-luxos-live-gpu.sh)
+    if live() and env.get("LUXOS_SOFTWARE_GL", "") == "1":
+        warn = ui.label(i18n.T("Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver."), "welcome-warn")
+        call gtk.label_set_line_wrap(warn, True)
+        call gtk.label_set_max_width_chars(warn, 52)
+        call gtk.label_set_xalign(warn, 0.0)
+        call gtk.box_pack_start(texts, warn, False, False, 4)
+    end
     call gtk.box_pack_start(head, texts, True, True, 0)
     call gtk.box_pack_start(page, head, False, False, 0)
 

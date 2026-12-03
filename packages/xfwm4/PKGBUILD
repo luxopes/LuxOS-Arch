@@ -26,13 +26,17 @@
 #   Hudba widgetu LuxOS pri prehravani videa, Dock), a to zamereni pak neprevzalo - video zustalo
 #   zamerene, ale lista pres nej, a klik nepomohl. Ted jen pro okno, ktere zamereni urcite prevezme
 #   (input hint, modalni); klik do zamereneho celoobrazovkoveho okna ho do vrstvy vzdy vrati.
+# luxos-multi-shortcuts.patch: akce muze mit vic zkratek. Puvodni xfwm4 bere jen prvni zkratku akce
+#   ze seznamu, takze z dvojic Super+Tab / Alt+Tab, Super+Q / Alt+F4, Super+H / Super+M a
+#   Ctrl+Super+F / F11 fungovala vzdy jen jedna (2026-12-03 na LuxOS 1.0.5 nesel Alt+Tab ani Alt+F4).
+#   Zabiraji a rozpoznavaji se vsechny; zmena zkratky v Nastaveni znovu nacte vsechny.
 # Repozitar [luxos] je v /etc/lux/lux.conf pred [extra], takze ma tento balik prednost; pri nove
 # verzi v Archu zvysit pkgver (a sha256sums), pkgrel nechat X.1.
 # Puvodni PKGBUILD Archu (udrzovatele Evangelos Foutras, Robin Candau) je v PKGBUILD.arch.
 
 pkgname=xfwm4
 pkgver=4.20.0
-pkgrel=2.4
+pkgrel=2.5
 pkgdesc='Xfce window manager (LuxOS: free-space/cascade placement, Alt+` switches windows of the app, workspace slide, fullscreen above the bar)'
 arch=('x86_64')
 url="https://docs.xfce.org/xfce/xfwm4/start"
@@ -44,11 +48,13 @@ makedepends=('git' 'xfce4-dev-tools')
 source=("git+https://gitlab.xfce.org/xfce/xfwm4.git#tag=$pkgname-$pkgver"
         'luxos-windows.patch'
         'luxos-workspace-slide.patch'
-        'luxos-fullscreen-layer.patch')
+        'luxos-fullscreen-layer.patch'
+        'luxos-multi-shortcuts.patch')
 sha256sums=('68691593f06659f1ba1a0363be161b2cd50a84016612394c909bce1485a75cff'
             '41e6f423905badac58c5bfce380195deb69a5c4557e2a66232216b5525f6e75c'
             '1aeace15cdd2d73adac769bd34cc94afc854f21032e1c7b2226c0af38c9bd999'
-            '66055009259cf9ef1a084e889bd3d64e528c7d63ab1c3ec5b9ef31cd78d0ebf3')
+            '66055009259cf9ef1a084e889bd3d64e528c7d63ab1c3ec5b9ef31cd78d0ebf3'
+            '9542fd297f33b4364bd503944467c00c2c8578cfeacaeddf0de3a626cecb35e9')
 
 prepare() {
   cd $pkgname
@@ -58,6 +64,8 @@ prepare() {
   patch -Np1 -i "$srcdir/luxos-workspace-slide.patch"
   # LuxOS: celoobrazovkove okno nad listou a Dockem i po aktivaci okna bez zamereni
   patch -Np1 -i "$srcdir/luxos-fullscreen-layer.patch"
+  # LuxOS: vic zkratek pro jednu akci (Alt+Tab i Super+Tab, Alt+F4 i Super+Q, F11 i Ctrl+Super+F)
+  patch -Np1 -i "$srcdir/luxos-multi-shortcuts.patch"
   NOCONFIGURE=1 ./autogen.sh
 }
 

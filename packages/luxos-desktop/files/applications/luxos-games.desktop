@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Game Mode
+Comment=Add your games and give them the whole computer
+Exec=luxos-games
+Icon=applications-games
+Terminal=false
+Categories=Game;Settings;GTK;
+Keywords=game;games;gaming;steam;performance;ram;memory;hry;herni;rezim;vykon;
+StartupWMClass=luxos-games

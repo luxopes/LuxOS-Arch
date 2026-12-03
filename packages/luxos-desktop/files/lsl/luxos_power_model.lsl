@@ -158,17 +158,48 @@ function before(a, b):
 end
 
 function by_time(raw):
-    out = []
-    for rec in raw:
-        i = len(out)
-        out.append(rec)
-        while i > 0 and before(rec, out[i - 1]):
-            out[i] = out[i - 1]
+    # UPower vraci historii od nejnovejsiho: otocit (linearne). Razeni vkladanim na sestupnych datech bylo
+    # kvadraticke - 5 400 zaznamu za tyden trvalo 2 s a stranka Baterie se tolik otevirala.
+    n = len(raw)
+    ascending = True
+    descending = True
+    for i in range(1, n):
+        if before(raw[i], raw[i - 1]):
+            ascending = False
+        elif before(raw[i - 1], raw[i]):
+            descending = False
+        end
+    end
+    if ascending:
+        return [rec for rec in raw]
+    end
+    if descending:
+        out = []
+        i = n - 1
+        while i >= 0:
+            out.append(raw[i])
             i -= 1
         end
-        out[i] = rec
+        return out
+    end
+    # jinak razeni textovych klicu "cas|hodnota|poradi" (sorted v LSL radi jen cisla a texty), n log n
+    keys = []
+    for i in range(n):
+        keys.append(pad(Int(raw[i][0]), 12) + "|" + pad(max(0, Int(Float(raw[i][1]) * 1000.0)), 15) + "|" + pad(i, 9))
+    end
+    out = []
+    for key in sorted(keys):
+        out.append(raw[Int(key.split("|")[2])])
     end
     return out
+end
+
+function pad(value, width):
+    text = String(value)
+    while len(text) < width:
+        text = "0" + text
+    end
+    return text
 end
 
 # Jen body od start; hodnota platna na zacatku okna (posledni starsi zaznam) zacina na start

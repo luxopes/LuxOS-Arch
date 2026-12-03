@@ -246,6 +246,8 @@ function on_locker(data, line, status):
         return 0
     end
     if line != "":
+        # ladici radky zamku (LUXOS_LOCK_TRACE=1) do vlastniho zaznamu; bez TRACE zamek pise jen "ready"
+        call log("locker: " + line)
         return 0
     end
     state["locker"] = 0

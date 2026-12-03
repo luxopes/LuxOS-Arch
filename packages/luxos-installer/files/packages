@@ -21,6 +21,8 @@ nano
 man-db
 man-pages
 networkmanager
+# iPhone jako modem pres USB (Osobni hotspot): spusti se sam pri pripojeni (udev)
+usbmuxd
 # explicitne kvuli volbe poskytovatelu (jinak by jadro vybralo jack2)
 pipewire-jack
 noto-fonts

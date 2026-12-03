@@ -416,6 +416,9 @@ class Wayland(Base):
         self.assertEqual(state["current"], 2)
         s.ask("combo Number of workspaces = 3")
         self.assertTrue(wait_for(lambda: s.workspaces() == 3))
+        # prechod za posledni plochu je ve vychozim luxwm.conf zapnuty: vypnuti se zapise, zapnuti taky
+        s.ask("switch Go from the last workspace to the first = off")
+        self.assertEqual(luxwm_conf(self.tmp).get("wrap_workspaces"), "no")
         for cmd in ("switch Go from the last workspace to the first = on", "switch Animate switching workspaces = off",
                     "combo Double-click a title bar to = hide"):
             s.ask(cmd)

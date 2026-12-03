@@ -5881,3 +5881,53 @@ Alt+Tab shows	Alt+Tab toont
 Windows with previews	Vensters met voorbeelden
 Apps only	Alleen apps
 With apps only, Alt+` switches between the windows of the current app.	Met alleen apps wisselt Alt+` tussen de vensters van de huidige app.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Een paar vragen, de rest regelt LuxOS. Het duurt ongeveer 10 minuten.
+Checking the internet connection…	Internetverbinding controleren…
+Not connected to the internet. You can connect in the next step.	Geen internetverbinding. U kunt in de volgende stap verbinding maken.
+Disk for LuxOS: %s	Schijf voor LuxOS: %s
+No disk with at least %s was found.	Geen schijf van minstens %s gevonden.
+Memory: %s. LuxOS will work, but more slowly.	Geheugen: %s. LuxOS werkt, maar langzamer.
+Memory: %s	Geheugen: %s
+Try LuxOS First	Eerst LuxOS proberen
+Close the installer and look around. You can start it again from the desktop.	Sluit het installatieprogramma zodat u kunt rondkijken. U start het opnieuw vanaf het bureaublad.
+Nothing is written to your disk until you confirm it at the end.	Er wordt niets naar uw schijf geschreven totdat u het aan het eind bevestigt.
+Advanced options	Geavanceerde opties
+Join a company or school network (Active Directory)	Lid worden van een bedrijfs- of schoolnetwerk (Active Directory)
+Keyboard and time	Toetsenbord en tijd
+Set from your language and location. Change them only if something is not right.	Ingesteld op basis van uw taal en locatie. Wijzig alleen wat niet klopt.
+The first layout is the default. Add more to switch between them.	De eerste indeling is de standaard. Voeg er meer toe om ertussen te wisselen.
+Keyboard & Time	Toetsenbord en tijd
+Coming from Windows?	Komt u van Windows?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Start apps vanuit het Dock of het appraster, zoals vanuit het Startmenu. Uw documenten en afbeeldingen staan in Bestanden.
+Apps from the Store	Apps uit de Store
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Installeer nieuwe apps met één klik uit de LuxOS Store, zonder op websites naar installatieprogramma's te zoeken.
+Still installing	Nog bezig met installeren
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	Het duurt langer dan normaal, maar de installatie loopt nog. Bedankt voor uw geduld.
+%s MB of memory freed for the game	%s MB geheugen vrijgemaakt voor de game
+Ready. It turns on by itself when a game starts.	Klaar. Gaat vanzelf aan als een game start.
+My Games	Mijn games
+No games yet. Add the games you play and choose how Game Mode starts for each.	Nog geen games. Voeg je games toe en kies per game hoe de Gamemodus start.
+Game Mode turns on whenever the game starts.	De Gamemodus gaat aan zodra de game start.
+Game Mode turns on only when you start the game with Play.	De Gamemodus gaat alleen aan als je de game met Spelen start.
+Automatically	Automatisch
+Only with Play	Alleen met Spelen
+Play	Spelen
+Choose Program…	Programma kiezen…
+Other Apps	Andere apps
+Maximum performance	Maximale prestaties
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Energieprofiel Prestaties, en apps op de achtergrond draaien op één processorkern. Niet met Batterijbesparing aan.
+As much memory as possible	Zoveel mogelijk geheugen
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Comprimeert apps op de achtergrond nog sterker, zodat de game zoveel mogelijk geheugen krijgt. Terugschakelen duurt dan iets langer.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	Games uit Steam, Wine en Proton en games gestart met gamescope worden automatisch herkend, ook als ze niet in de lijst staan.
+Add your games and give them the whole computer	Voeg je games toe en geef ze de hele computer
+Show Seconds	Seconden tonen
+24-Hour Time	24-uursnotatie
+Show Date	Datum tonen
+Date & Time Settings…	Datum- en tijdinstellingen…
+Open Clock	Klok openen
+Show seconds	Seconden tonen
+Show date	Datum tonen
+Clock in the menu bar.	Klok in de menubalk.
+Game	Game
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Je NVIDIA-videokaart draait in de live-sessie zonder versnelling, dus games en 3D zijn traag. Na het installeren van LuxOS installeert de app Stuurprogramma's het NVIDIA-stuurprogramma.
+Screenshots are not available.	Schermafbeeldingen zijn niet beschikbaar.

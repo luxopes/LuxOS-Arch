@@ -90,6 +90,26 @@ class X11(Base):
         self.assertIn("luxos-install-gui", self.calls())
         self.assertTrue(self.done.exists())
 
+    def test_live_nvidia_software_warning(self):
+        """Zive ISO s NVIDIA RTX 20xx+ na nouveau (56-luxos-live-gpu.sh nastavi LUXOS_SOFTWARE_GL=1): varovani,
+        ze bez akcelerace jsou hry a 3D pomale; jinde ne"""
+        warn = "Your NVIDIA graphics card runs without acceleration in the live session"
+        self.env["LUXOS_WELCOME_LIVE"] = "1"
+        self.env["LUXOS_SOFTWARE_GL"] = "1"
+        app = self.run_app(["dump"])
+        dump = app.wait_dump()
+        self.assertTrue(any(warn in line for line in dump), dump)
+        win = app.window("Welcome to LuxOS")
+        self.assertLessEqual(win["width"], 820, win)
+        app.shot(shots() / "welcome-live-nvidia-x11.png")
+
+    def test_installed_system_no_software_warning(self):
+        self.env["LUXOS_SOFTWARE_GL"] = "1"
+        app = self.run_app(["dump"])
+        dump = app.wait_dump()
+        self.assertIn("GtkLabel\tWelcome to LuxOS", dump)
+        self.assertFalse(any("without acceleration" in line for line in dump), "jen na zivem ISO")
+
     def test_czech_width(self):
         self.env["LANG"] = "cs_CZ.UTF-8"
         app = self.run_app(["dump"])

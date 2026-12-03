@@ -22,6 +22,7 @@ import importlib.machinery
 import importlib.util
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,9 @@ FULL = b"\x89PNG" + b"x" * 50000
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/missing"):
+            self.send_error(404)                    # snimek, ktery projekt presunul (FreeCAD na GitHubu)
+            return
         self.send_response(200)
         self.send_header("Content-Type", "image/png")
         self.send_header("Content-Length", str(len(FULL)))
@@ -142,6 +146,19 @@ class Downloads(unittest.TestCase):
         with open(path, "rb") as f:
             self.assertEqual(f.read(), FULL)
         self.assertEqual([n for n in os.listdir(store.SCREEN_CACHE) if n.endswith(".part")], [])
+
+    def test_screenshot_status_offline_only_on_network_errors(self):
+        """"Offline" jen pri chybe site; 404 (FreeCAD: snimky presunute na GitHubu, 2026-12-03) offline neni"""
+        with Server() as base:
+            self.assertEqual(store.fetch_screenshot_status(base + "/missing/shot.png"), (None, False))
+            path, offline = store.fetch_screenshot_status(base + "/ok/other.png")
+            self.assertTrue(path and not offline)
+            self.assertEqual(store.fetch_screenshot_status(base + "/cut/x.png"), (None, True), "prerusene spojeni")
+        # zavreny port: spojeni odmitnuto (curl 7) = bez site
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        self.assertEqual(store.fetch_screenshot_status(f"http://127.0.0.1:{port}/shot.png"), (None, True))
 
     def test_truncated_icon_not_cached(self):
         cat = store.Catalog()

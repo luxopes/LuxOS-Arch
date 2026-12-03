@@ -22,7 +22,11 @@ ICON_BORDER = 5
 MAX_RATIO = 0.8
 STATE_CHECKED = 2048
 GRIM = "/usr/bin/grim"
-SHOW_WAIT_MS = 120
+SHOW_WAIT_MS = 250
+# Nahledy oken se pamatuji i mezi plochami (nejvys tolik); po prepnuti plochy se nove viditelna okna
+# nasnimaji predem (PREFETCH_MS, az se vykresli), takze Alt+Tab hned ukaze nahledy, ne ikony
+SHOT_CACHE = 32
+PREFETCH_MS = 350
 # Pojistka: zobrazeny panel se kazdych WATCH_MS pta luxwm (get_cycle), jestli vyber jeste bezi. Panel jednou
 # zustal na obrazovce po Alt+Tab mezi Terminalem a Nastavenim, i kdyz se okno uz prepnulo (udalost "end" se
 # ztratila); prepinani skoncilo -> schovat.
@@ -32,7 +36,8 @@ WINDOW_RADIUS = 12.0
 
 S = {"visible": False, "items": [], "pos": 0, "win": 0, "vbox": 0, "grid": 0, "label": 0, "buttons": [],
      "size": PREVIEW_SIZE, "preview": True, "icons": {}, "shots": {}, "busy": {}, "dir": "",
-     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0, "mode": "windows"}
+     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0, "mode": "windows", "prefetch": 0,
+     "sizes": {}}
 
 function app_icon(app_id, size, scale):
     key = app_id + "@" + String(size) + "x" + String(scale)
@@ -143,7 +148,7 @@ function on_shot_done(state, pid, status):
     path = state[1]
     S["busy"][capture] = False
     S["pending"] = max(0, S["pending"] - 1)
-    if status == 0 and capture in S["wanted"]:
+    if status == 0:
         scale = gtk.widget_scale_factor(S["win"])
         box = S["size"] * scale
         shot = gtk.pixbuf_new_from_file_at_scale(path, box, box, True)
@@ -159,7 +164,7 @@ function on_shot_done(state, pid, status):
         end
     end
     call glib.unlink(path)
-    if S["pending"] == 0 and S["waiting"]:
+    if S["waiting"] and (S["pending"] == 0 or all_shots()):
         # nahledy driv nez pojistny casovac: casovac zrusit, jinak by panel po pusteni Alt (hide) za chvili
         # ukazal znovu a uz by ho nikdo neschoval (panel visel na plose se dvema okny)
         call stop_timer()
@@ -169,11 +174,6 @@ function on_shot_done(state, pid, status):
 end
 
 function request_shots():
-    if S["dir"] == "":
-        S["dir"] = glib.user_runtime_dir() + "/luxos-switcher"
-        call glib.mkdir_p(S["dir"])
-    end
-    scale = gtk.widget_scale_factor(S["win"])
     wanted = []
     for item in S["items"]:
         capture = item.get("capture", "")
@@ -182,10 +182,32 @@ function request_shots():
         end
     end
     S["wanted"] = wanted
-    # nahledy oken, ktera uz v seznamu nejsou, pryc
+    call trim_cache(wanted)
+    if not S["preview"]:
+        return 0
+    end
+    call capture_items(S["items"])
+    return 0
+end
+
+# vsechna okna v panelu uz maji nahled (i starsi: obnovi se na pozadi)
+function all_shots():
+    for capture in S["wanted"]:
+        if S["shots"].get(capture, 0) == 0:
+            return False
+        end
+    end
+    return True
+end
+
+# nahledy navic (okna z jinych ploch, zavrena okna) pryc, az jich je vic nez SHOT_CACHE
+function trim_cache(keep):
+    if len(S["shots"]) <= SHOT_CACHE:
+        return 0
+    end
     stale = []
     for capture in S["shots"].keys():
-        if capture not in wanted:
+        if capture not in keep:
             stale.append(capture)
         end
     end
@@ -193,10 +215,16 @@ function request_shots():
         call glib.object_unref(S["shots"][capture])
         call S["shots"].pop(capture)
     end
-    if not S["preview"]:
-        return 0
+    return 0
+end
+
+function capture_items(items):
+    if S["dir"] == "":
+        S["dir"] = glib.user_runtime_dir() + "/luxos-switcher"
+        call glib.mkdir_p(S["dir"])
     end
-    for item in S["items"]:
+    scale = gtk.widget_scale_factor(S["win"])
+    for item in items:
         capture = item.get("capture", "")
         if capture == "" or S["busy"].get(capture, False):
             continue
@@ -216,6 +244,41 @@ function request_shots():
             S["pending"] += 1
         end
     end
+    return 0
+end
+
+# ---- nahledy predem po prepnuti plochy ----
+
+function prefetch_now(unused):
+    S["prefetch"] = 0
+    # rezim "jen aplikace" ukazuje ikony, nahledy nepotrebuje
+    if S["visible"] or S["waiting"] or S["mode"] == "apps":
+        return False
+    end
+    call wm.request({"cmd": "list_windows"}, on_prefetch_list)
+    return False
+end
+
+function on_prefetch_list(reply):
+    if type(reply) != "Dictionary" or not reply.get("ok", False):
+        return 0
+    end
+    items = []
+    for win in reply.get("windows", []):
+        if win.get("capture", "") != "":
+            items.append(win)
+        end
+    end
+    call trace("prefetch " + String(len(items)))
+    call capture_items(items)
+    return 0
+end
+
+function schedule_prefetch():
+    if S["prefetch"] != 0:
+        call glib.source_remove(S["prefetch"])
+    end
+    S["prefetch"] = glib.timeout_add_data(PREFETCH_MS, prefetch_now, 0)
     return 0
 end
 
@@ -386,7 +449,13 @@ function show_now(unused):
     S["waiting"] = False
     if not S["visible"]:
         S["visible"] = True
-        call trace("show")
+        have = 0
+        for capture in S["wanted"]:
+            if S["shots"].get(capture, 0) != 0:
+                have += 1
+            end
+        end
+        call trace("show shots " + String(have) + "/" + String(len(S["wanted"])))
         call gtk.widget_show_all(S["win"])
     end
     if S["watch"] == 0:
@@ -417,7 +486,7 @@ function show_switcher():
     if S["visible"] or S["waiting"]:
         return 0
     end
-    if S["pending"] == 0:
+    if S["pending"] == 0 or all_shots():
         return show_now(0)
     end
     S["waiting"] = True
@@ -442,6 +511,9 @@ function hide_switcher():
 end
 
 function on_wm_event(event):
+    if event.get("event", "") == "workspace":
+        return schedule_prefetch()
+    end
     if event.get("event", "") != "cycle":
         return 0
     end
@@ -505,5 +577,5 @@ S["win"] = win
 S["vbox"] = vbox
 S["label"] = label
 call wm.connect(on_wm_event)
-call wm.subscribe(["cycle"])
+call wm.subscribe(["cycle", "workspace"])
 call gtk.main()

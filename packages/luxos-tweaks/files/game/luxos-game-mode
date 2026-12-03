@@ -65,6 +65,8 @@ STEAM_CLIENT = {"steam", "steamwebhelper", "steam-runtime-launcher-service", "sr
 # Jadro zkracuje nazev procesu (comm) na 15 znaku: "steam-runtime-launcher-service" je "steam-runtime-l" - s plnym
 # nazvem se neshodoval a pomocna sluzba Steamu (bezi s nim celou dobu, ma SteamAppId) zapinala herni rezim
 STEAM_CLIENT_COMM = {n[:15] for n in STEAM_CLIENT}
+# Steam z Flatpaku: vsechny jeho procesy (i klient) maji FLATPAK_ID; hry v nem pozna SteamAppId, Steam sam hra neni
+STEAM_FLATPAK = {"com.valvesoftware.steam"}
 # Nezpomalovat: zvuk, kompozitor a jeho pomocnici, D-Bus, portaly, vstup
 PROTECTED = {"pipewire", "pipewire-pulse", "wireplumber", "pulseaudio", "jackd", "luxwm", "Xwayland",
              "dbus-daemon", "dbus-broker", "xdg-desktop-portal", "xdg-desktop-por", "fcitx5", "ibus-daemon",
@@ -127,7 +129,7 @@ def load_conf():
     return conf
 
 
-USER_KEYS = ("ENABLED", "PERFORMANCE", "QUIET", "RECLAIM", "GAMES")
+USER_KEYS = ("ENABLED", "PERFORMANCE", "QUIET", "RECLAIM", "RECLAIM_TARGET", "GAMES")
 USER_CONF = ".config/luxos/game-mode.conf"
 _user_cache = {}            # uid -> (klic souboru, nastaveni)
 
@@ -234,7 +236,7 @@ def environ(p):
         for item in read(os.path.join(PROC, str(p.pid), "environ")).split("\0"):
             if "=" in item:
                 k, v = item.split("=", 1)
-                if k in ("SteamGameId", "SteamAppId", "LUXOS_GAME"):
+                if k in ("SteamGameId", "SteamAppId", "LUXOS_GAME", "FLATPAK_ID"):
                     p.env[k] = v
     return p.env
 
@@ -273,6 +275,10 @@ def is_game(p, extra):
     if name.endswith(".exe") and name not in WINE_HELPERS:
         return True
     if p.comm in ("gamescope", "gamescope-wl"):
+        return True
+    # hra z Flatpaku: v GAMES jeji id (aplikace Herni rezim), proces v sandboxu ma FLATPAK_ID
+    flatpak = env.get("FLATPAK_ID", "").lower()
+    if flatpak and flatpak in extra and flatpak not in STEAM_FLATPAK:
         return True
     return p.comm in extra or name in extra
 
@@ -564,11 +570,13 @@ class GameMode:
                 info[parts[0].rstrip(":")] = int(parts[1]) * 1024
         return info
 
-    def reclaim(self, games, procs):
+    def reclaim(self, games, procs, target_pct=None):
+        """target_pct: RECLAIM_TARGET hrace (aplikace Herni rezim: "co nejvic pameti" = 70), jinak systemovy."""
         info = self.meminfo()
         total, avail = info.get("MemTotal", 0), info.get("MemAvailable", 0)
         try:
-            target = total * max(0, min(90, int(self.conf.get("RECLAIM_TARGET", "50")))) // 100
+            pct = target_pct if target_pct is not None else self.conf.get("RECLAIM_TARGET", "50")
+            target = total * max(0, min(90, int(pct))) // 100
         except ValueError:
             target = total // 2
         need = target - avail
@@ -601,9 +609,9 @@ class GameMode:
             write(os.path.join(PROC, "sys/vm/compact_memory"), "1")
         return done
 
-    def reclaim_async(self, games, procs):
+    def reclaim_async(self, games, procs, target_pct=None):
         def work():
-            freed = self.reclaim(games, procs)
+            freed = self.reclaim(games, procs, target_pct)
             with self.lock:
                 self.reclaimed = freed
                 if self.active:
@@ -655,7 +663,7 @@ class GameMode:
         if yes(conf.get("QUIET", "yes")):
             self.quiet(procs[roots[0]].uid)
         if yes(conf.get("RECLAIM", "yes")):
-            self.reclaim_async(games, procs)
+            self.reclaim_async(games, procs, conf.get("RECLAIM_TARGET"))
 
     def restore(self):
         self.restore_priorities()

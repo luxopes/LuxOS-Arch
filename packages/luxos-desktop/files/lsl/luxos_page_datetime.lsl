@@ -185,6 +185,11 @@ function on_h24(unused, on):
     return 0
 end
 
+# Sekundy a datum v hodinach listy (appearance.conf, lista ho sleduje); totez nabizi prave tlacitko na hodinach
+function on_bar_option(key, on):
+    return ui.write_kv(appearance_conf(), key, "yes" if on else "no")
+end
+
 # ---- stranka ----------------------------------------------------------------------------------------------
 
 function build(host):
@@ -228,6 +233,11 @@ function build(host):
     g3 = ui.group(page, i18n.T("Clock"))
     app["h24"] = ui.switch(clock_24h(), on_h24, 0)
     call ui.row(g3, i18n.T("24-hour time"), i18n.T("Clock in the menu bar and on the lock screen."), app["h24"])
+    conf = ui.read_kv(appearance_conf())
+    call ui.row(g3, i18n.T("Show seconds"), i18n.T("Clock in the menu bar."),
+                ui.switch(conf.get("BAR_SECONDS", "").strip() == "yes", on_bar_option, "BAR_SECONDS"))
+    call ui.row(g3, i18n.T("Show date"), i18n.T("Clock in the menu bar."),
+                ui.switch(conf.get("BAR_DATE", "").strip() != "no", on_bar_option, "BAR_DATE"))
     call read_state()
     call apply()
     return page

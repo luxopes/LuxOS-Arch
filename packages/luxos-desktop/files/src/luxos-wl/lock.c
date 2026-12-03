@@ -46,6 +46,7 @@ struct surface {
 	struct wp_viewport *viewport;
 	struct buffer buffers[2];
 	struct buffer *drawing, *current;
+	struct wl_callback *frame;      /* cekani na zobrazeni posledniho commitu */
 };
 
 static struct ext_session_lock_v1 *lock;
@@ -205,6 +206,8 @@ void lwl_lock_output_changed(int output)
 
 static void surface_destroy(struct surface *s)
 {
+	if (s->frame)
+		wl_callback_destroy(s->frame);
 	if (focus == s)
 		focus = NULL;
 	if (pointer_focus == s)
@@ -1039,6 +1042,16 @@ LWL_EXPORT void *lwl_surface_begin(int id)
 	return NULL;
 }
 
+static void frame_done(void *data, struct wl_callback *cb, uint32_t time)
+{
+	struct surface *s = data;
+	wl_callback_destroy(cb);
+	s->frame = NULL;
+	lwl_emit(LWL_SURFACE_FRAME, s->id, (int)(time & 0x7fffffff), 0);
+}
+
+static const struct wl_callback_listener frame_listener = {.done = frame_done};
+
 LWL_EXPORT int lwl_surface_commit(int id)
 {
 	struct surface *s = find(id);
@@ -1057,6 +1070,10 @@ LWL_EXPORT int lwl_surface_commit(int id)
 	}
 	wl_surface_attach(s->wl, b->wl, 0, 0);
 	wl_surface_damage_buffer(s->wl, 0, 0, b->width, b->height);
+	if (!s->frame) {
+		s->frame = wl_surface_frame(s->wl);
+		wl_callback_add_listener(s->frame, &frame_listener, s);
+	}
 	wl_surface_commit(s->wl);
 	wl_display_flush(lwl.display);
 	return 1;

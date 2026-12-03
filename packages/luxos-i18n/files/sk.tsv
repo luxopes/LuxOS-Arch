@@ -5881,3 +5881,53 @@ Alt+Tab shows	Alt+Tab zobrazí
 Windows with previews	Okná s náhľadmi
 Apps only	Len aplikácie
 With apps only, Alt+` switches between the windows of the current app.	V režime len aplikácií prepína Alt+` medzi oknami aktuálnej aplikácie.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Pár otázok a o zvyšok sa postará LuxOS. Celé to trvá asi 10 minút.
+Checking the internet connection…	Kontrolujem pripojenie na internet…
+Not connected to the internet. You can connect in the next step.	Bez pripojenia na internet. Pripojiť sa môžete v ďalšom kroku.
+Disk for LuxOS: %s	Disk pre LuxOS: %s
+No disk with at least %s was found.	Nenašiel sa žiadny disk s aspoň %s.
+Memory: %s. LuxOS will work, but more slowly.	Pamäť: %s. LuxOS pobeží, ale pomalšie.
+Memory: %s	Pamäť: %s
+Try LuxOS First	Najprv vyskúšať
+Close the installer and look around. You can start it again from the desktop.	Zatvorí inštalátor, môžete sa poobzerať. Znova ho spustíte z plochy.
+Nothing is written to your disk until you confirm it at the end.	Na disk sa nič nezapíše, kým to na konci nepotvrdíte.
+Advanced options	Pokročilé možnosti
+Join a company or school network (Active Directory)	Pripojiť k sieti firmy alebo školy (Active Directory)
+Keyboard and time	Klávesnica a čas
+Set from your language and location. Change them only if something is not right.	Nastavené podľa jazyka a polohy. Zmeňte len to, čo nesedí.
+The first layout is the default. Add more to switch between them.	Prvé rozloženie je predvolené. Pridajte ďalšie, ak medzi nimi chcete prepínať.
+Keyboard & Time	Klávesnica a čas
+Coming from Windows?	Prechádzate z Windows?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Aplikácie spúšťate z Docku alebo z prehľadu aplikácií, podobne ako z ponuky Štart. Dokumenty a obrázky nájdete v Súboroch.
+Apps from the Store	Aplikácie z Obchodu
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Nové aplikácie nainštalujete z Obchodu LuxOS jedným kliknutím – bez hľadania inštalátorov na webe.
+Still installing	Inštalácia stále beží
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	Trvá to dlhšie ako zvyčajne, ale inštalácia stále beží. Ďakujeme za trpezlivosť.
+%s MB of memory freed for the game	%s MB pamäte uvoľnených pre hru
+Ready. It turns on by itself when a game starts.	Pripravené. Zapne sa samo, keď spustíte hru.
+My Games	Moje hry
+No games yet. Add the games you play and choose how Game Mode starts for each.	Zatiaľ žiadne hry. Pridajte hry, ktoré hráte, a pri každej zvoľte, ako sa má Herný režim zapnúť.
+Game Mode turns on whenever the game starts.	Herný režim sa zapne vždy, keď hru spustíte.
+Game Mode turns on only when you start the game with Play.	Herný režim sa zapne, len keď hru spustíte tlačidlom Hrať.
+Automatically	Automaticky
+Only with Play	Len tlačidlom Hrať
+Play	Hrať
+Choose Program…	Vybrať program…
+Other Apps	Ostatné aplikácie
+Maximum performance	Maximálny výkon
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Profil napájania Výkon a aplikácie na pozadí pobežia na jednom jadre procesora. Nie pri zapnutom Šetriči batérie.
+As much memory as possible	Čo najviac pamäte
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Komprimuje aplikácie na pozadí ešte viac, aby hra dostala čo najviac pamäte. Návrat k nim potom chvíľu trvá.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	Hry zo Steamu, Wine a Protonu a hry spustené cez gamescope sa rozpoznajú samy, aj keď v zozname nie sú.
+Add your games and give them the whole computer	Pridajte svoje hry a dajte im celý počítač
+Show Seconds	Zobraziť sekundy
+24-Hour Time	24-hodinový formát
+Show Date	Zobraziť dátum
+Date & Time Settings…	Nastavenia dátumu a času…
+Open Clock	Otvoriť Hodiny
+Show seconds	Zobraziť sekundy
+Show date	Zobraziť dátum
+Clock in the menu bar.	Hodiny na hornej lište.
+Game	Hra
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Grafická karta NVIDIA v živom systéme beží bez akcelerácie, preto sú hry a 3D pomalé. Po inštalácii LuxOS nainštaluje ovládač NVIDIA aplikácia Ovládače.
+Screenshots are not available.	Snímky obrazovky nie sú k dispozícii.

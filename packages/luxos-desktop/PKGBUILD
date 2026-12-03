@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=178
+pkgrel=188
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -212,6 +212,7 @@ build() {
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-launchpad.lsl" luxos-launchpad-wayland
     # Alt+Tab prepinac oken na Waylandu (overlay s ikonami aplikaci)
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-switcher.lsl" luxos-switcher
+    lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-memory.lsl" luxos-memory
     # Tapeta a nabidka plochy relace na Waylandu (vrstva BACKGROUND na kazdem monitoru); X11 relace dal xfdesktop
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-backdrop.lsl" luxos-backdrop
     # Monitory: pomocnik (na Waylandu jediny s pravem na wlr-output-management, allowlist luxwm; na X11 xrandr
@@ -225,7 +226,7 @@ build() {
         lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/$p.lsl" "$p"
     done
     # Aplikace drive v Pythonu (WP-15): Kalkulacka, Monitor systemu, Zpetna vazba, kontrola portalu site, Sprava site, Kamera
-    for p in luxos-calculator luxos-monitor luxos-feedback luxos-portal-check luxos-router luxos-camera; do
+    for p in luxos-calculator luxos-monitor luxos-feedback luxos-portal-check luxos-router luxos-camera luxos-games; do
         lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/$p.lsl" "$p"
     done
     # Automaticke prepnuti zvukoveho vystupu po pripojeni monitoru/sluchatek (spousti luxos-hub)
@@ -279,7 +280,7 @@ package() {
         luxos-clock luxos-battery luxos-netcheck luxos-cc-toggle luxos-calendar-toggle luxos-appname luxos-hub \
         luxos-screenshot luxos-gpu luxos-widgets luxos-clock-app luxos-about luxos-welcome luxos-news \
         luxos-settings luxos-whats-new luxos-tour \
-        luxos-calculator luxos-monitor luxos-feedback luxos-portal-check luxos-router luxos-camera
+        luxos-calculator luxos-monitor luxos-feedback luxos-portal-check luxos-router luxos-camera luxos-games
     install -Dm755 luxos-screenshot-ui "$pkgdir/usr/lib/luxos/luxos-screenshot-ui"
     install -Dm755 luxos-sun "$pkgdir/usr/lib/luxos/luxos-sun"
     install -Dm755 luxos-audio-switch "$pkgdir/usr/lib/luxos/luxos-audio-switch"
@@ -301,6 +302,8 @@ package() {
     install -Dm644 "$f/dbus-services/cz.luxos.Launchpad.service" "$pkgdir/usr/share/dbus-1/services/cz.luxos.Launchpad.service"
     install -Dm755 luxos-switcher "$pkgdir/usr/lib/luxos/luxos-switcher"
     install -Dm644 "$f/systemd-user/luxos-switcher.service" "$pkgdir/usr/lib/systemd/user/luxos-switcher.service"
+    install -Dm755 luxos-memory "$pkgdir/usr/lib/luxos/luxos-memory"
+    install -Dm644 "$f/systemd-user/luxos-memory.service" "$pkgdir/usr/lib/systemd/user/luxos-memory.service"
     install -Dm755 luxos-backdrop "$pkgdir/usr/bin/luxos-backdrop"
     # Stare programy nastaveni = stranky okna Nastaveni (luxos-settings vybere stranku podle jmena)
     local alias
@@ -350,6 +353,8 @@ package() {
     # Relace na Waylandu: vzhled aplikaci (xsettings -> gsettings) misto xfsettingsd
     install -Dm755 -t "$pkgdir/usr/lib/luxos" "$f/session/luxos-wayland-settings"
     install -Dm755 "$f/xinit/10-luxos-xauth.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/10-luxos-xauth.sh"
+    # Zive ISO s NVIDIA RTX 20xx+ na nouveau: aplikace kresli procesorem (nouveau tam zamrzne)
+    install -Dm755 "$f/xinit/56-luxos-live-gpu.sh" "$pkgdir/etc/X11/xinit/xinitrc.d/56-luxos-live-gpu.sh"
     # Sledovani aktivniho okna (bash, xprop -spy) pro "luxos-appname watch"
     install -Dm755 "$f/luxos-appname-watch" "$pkgdir/usr/lib/luxos/luxos-appname-watch"
     # Setric obrazovky: xfce4-screensaver spousti jen programy ze sve slozky

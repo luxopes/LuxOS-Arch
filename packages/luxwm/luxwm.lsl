@@ -1604,6 +1604,16 @@ function auto_tile(v):
 end
 
 function set_fullscreen(v, on):
+    if v in legacy_full:
+        call legacy_full.pop(v)
+        if not on:
+            call full.pop(v)
+            call lc.view_set_layer(v, lc.LAYER_NORMAL)
+            call note("legacy fullscreen " + String(v) + " False")
+            return
+        end
+        call full.pop(v)
+    end
     if on == (v in full):
         call lc.view_set_state(v, lc.STATE_FULLSCREEN, 1 if on else 0)
         return
@@ -1627,6 +1637,41 @@ function set_fullscreen(v, on):
         end
     end
     call note("fullscreen " + String(v) + " " + String(on))
+end
+
+# Starsi zpusob cele obrazovky pod X11 (CS2 a dalsi hry pres SDL s SDL_VIDEO_DRIVER=x11, Wine bez
+# _NET_WM_STATE): okno bez rodice a bez ramecku velke jako cely monitor. Mutter a KWin ho berou jako
+# celoobrazovkove; jinak zustane pod listou nahore. Klientovi se _NET_WM_STATE_FULLSCREEN neposila (SDL by
+# to bral jako prepnuti uzivatelem); kdyz se zmensi nebo dostane ramecek, z cele obrazovky vypadne.
+legacy_full = {}
+
+function covers_output(v):
+    if vget(v, lc.VIEW_X11) != 1 or vget(v, lc.VIEW_PARENT) != 0 or vget(v, lc.VIEW_DECO_TOP) != 0:
+        return False
+    end
+    out = output_of(v)
+    return vget(v, lc.VIEW_W) >= lc.output_get(out, lc.OUT_W) and vget(v, lc.VIEW_H) >= lc.output_get(out, lc.OUT_H)
+end
+
+function set_legacy_fullscreen(v, on):
+    if on == (v in legacy_full):
+        return
+    end
+    if on:
+        legacy_full[v] = True
+        full[v] = 0
+        call fit_fullscreen(v)
+        if vget(v, lc.VIEW_FOCUSED) == 1:
+            call update_layers(v)
+        end
+    else:
+        call legacy_full.pop(v)
+        if v in full:
+            call full.pop(v)
+        end
+        call lc.view_set_layer(v, lc.LAYER_NORMAL)
+    end
+    call note("legacy fullscreen " + String(v) + " " + String(on))
 end
 
 function minimize(v):
@@ -2118,13 +2163,17 @@ function view_mapped(v):
         call fit_fullscreen(v)
     elif vget(v, lc.VIEW_FULLSCREEN) == 1:
         call set_fullscreen(v, True)
+    elif covers_output(v):
+        call set_legacy_fullscreen(v, True)
     elif vget(v, lc.VIEW_MAXIMIZED) == 0:
         call auto_tile(v)
     end
     # Dialog na jine plose zustava na sve plose. Na aktualni plose ma nove okno fokus i nad fullscreenem:
-    # caste jsou spusteni Terminalu nebo nove okno prohlizece bez xdg-activation.
+    # caste jsou spusteni Terminalu nebo nove okno prohlizece bez xdg-activation. Ne ale behem hry (okno pres
+    # celou obrazovku se zamcenym kurzorem nebo ohlasene jako hra): cizi okno by hre vzalo mys a klavesnici
+    # uprostred mireni; vlastni dialog hry fokus dostane.
     current = focused()
-    if space != current_ws() or cycle["on"]:
+    if space != current_ws() or cycle["on"] or (playing(current) and parent != current):
         mru.insert(1 if len(mru) > 0 else 0, v)
         if current != 0:
             call lc.view_raise(current)
@@ -2136,6 +2185,15 @@ function view_mapped(v):
     if v not in full and space == current_ws():
         call animate(v, lc.ANIM_OPEN)
     end
+end
+
+# Zamerene okno je hra, kterou se prave hraje: pres celou obrazovku a s uzamcenym/omezenym kurzorem
+# (strilecky, i v prohlizeci), obsah "game" (wp-content-type) nebo pozadavek na tearing
+function playing(v):
+    if v == 0 or v not in full:
+        return False
+    end
+    return lc.pointer_constraint() != 0 or vget(v, lc.VIEW_CONTENT_TYPE) == lc.CONTENT_GAME or vget(v, lc.VIEW_TEARING) == 1
 end
 
 # Nizke zahlavi: cizi aplikace a dialogy. Aplikace LuxOS maji bezne zahlavi jako jejich okna s GTK
@@ -2151,6 +2209,16 @@ end
 # Klient sam zvetsil okno (GTK po namapovani, aplikace podle obsahu): kdyz pretece pres plochu pro okna
 # (pod Dock), zmensit a posunout zpet. Okno, ktere uzivatel odsunul mimo plochu, se nechava.
 function view_resized(v):
+    if v in legacy_full:
+        if not covers_output(v):
+            call set_legacy_fullscreen(v, False)
+        end
+        return
+    end
+    if v not in full and covers_output(v):
+        call set_legacy_fullscreen(v, True)
+        return
+    end
     if v in maxed or v in tiled or v in full or vget(v, lc.VIEW_VISIBLE) != 1:
         return
     end
@@ -2184,7 +2252,7 @@ function view_gone(v):
 end
 
 function forget(v):
-    for table in [saved, maxed, tiled, full, xroots, has_xdg_deco]:
+    for table in [saved, maxed, tiled, full, legacy_full, xroots, has_xdg_deco]:
         if v in table:
             call table.pop(v)
         end
@@ -2634,9 +2702,11 @@ end
 function window_event():
     v = focused()
     if v == 0:
-        return {"event": "window", "id": 0, "app_id": "", "title": "", "frame": []}
+        return {"event": "window", "id": 0, "app_id": "", "title": "", "frame": [], "pid": 0}
     end
-    return {"event": "window", "id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v), "frame": frame(v)}
+    # pid: luxos-memory podle nej pozna aplikaci (cgroup) v popredi
+    return {"event": "window", "id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v), "frame": frame(v),
+            "pid": vget(v, lc.VIEW_PID)}
 end
 
 function cycle_event(action):
@@ -2755,7 +2825,10 @@ function window_info(v):
             "frame": frame(v) if on_current(v) and vget(v, lc.VIEW_VISIBLE) == 1 else [],
             "workspace": ws.index(space) + 1 if space in ws else 0, "focused": vget(v, lc.VIEW_FOCUSED) == 1,
             "minimized": vget(v, lc.VIEW_VISIBLE) == 0, "fullscreen": v in full, "maximized": v in maxed,
-            "sandbox": lc.view_sandbox_app_id(v) if vget(v, lc.VIEW_SANDBOXED) == 1 else ""}
+            "sandbox": lc.view_sandbox_app_id(v) if vget(v, lc.VIEW_SANDBOXED) == 1 else "",
+            # nahled (grim -T) jen u oken, ktera jsou videt: luxos-switcher si je predem nacte po prepnuti plochy
+            "capture": lc.view_capture_id(v) if on_current(v) and vget(v, lc.VIEW_VISIBLE) == 1 else "",
+            "w": vget(v, lc.VIEW_W), "h": vget(v, lc.VIEW_H)}
 end
 
 function list_windows():

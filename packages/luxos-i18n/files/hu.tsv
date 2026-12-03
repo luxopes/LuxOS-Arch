@@ -5881,3 +5881,53 @@ Alt+Tab shows	Az Alt+Tab megjeleníti
 Windows with previews	Ablakok előnézettel
 Apps only	Csak alkalmazások
 With apps only, Alt+` switches between the windows of the current app.	Csak alkalmazások módban az Alt+` az aktuális alkalmazás ablakai között vált.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Néhány kérdés, a többit a LuxOS elintézi. Körülbelül 10 percig tart.
+Checking the internet connection…	Internetkapcsolat ellenőrzése…
+Not connected to the internet. You can connect in the next step.	Nincs internetkapcsolat. A következő lépésben csatlakozhat.
+Disk for LuxOS: %s	Lemez a LuxOS számára: %s
+No disk with at least %s was found.	Nem található legalább %s méretű lemez.
+Memory: %s. LuxOS will work, but more slowly.	Memória: %s. A LuxOS működni fog, de lassabban.
+Memory: %s	Memória: %s
+Try LuxOS First	Előbb kipróbálom
+Close the installer and look around. You can start it again from the desktop.	Bezárja a telepítőt, hogy körülnézhessen. Az asztalról újra elindíthatja.
+Nothing is written to your disk until you confirm it at the end.	A lemezre semmi nem kerül, amíg a végén meg nem erősíti.
+Advanced options	Speciális beállítások
+Join a company or school network (Active Directory)	Csatlakozás céges vagy iskolai hálózathoz (Active Directory)
+Keyboard and time	Billentyűzet és idő
+Set from your language and location. Change them only if something is not right.	A nyelv és a hely alapján beállítva. Csak azt módosítsa, ami nem stimmel.
+The first layout is the default. Add more to switch between them.	Az első kiosztás az alapértelmezett. Adjon hozzá többet, ha váltani szeretne köztük.
+Keyboard & Time	Billentyűzet és idő
+Coming from Windows?	Windowsról érkezik?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Az alkalmazásokat a Dockból vagy az alkalmazásrácsból indítja, mint a Start menüből. A dokumentumok és képek a Fájlokban vannak.
+Apps from the Store	Alkalmazások az Áruházból
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Új alkalmazásokat egy kattintással telepíthet a LuxOS Áruházból, telepítők keresgélése nélkül.
+Still installing	A telepítés még tart
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	A szokásosnál tovább tart, de a telepítés még fut. Köszönjük a türelmét.
+%s MB of memory freed for the game	%s MB memória felszabadítva a játéknak
+Ready. It turns on by itself when a game starts.	Kész. Magától bekapcsol, amikor elindul egy játék.
+My Games	Játékaim
+No games yet. Add the games you play and choose how Game Mode starts for each.	Még nincs játék. Add hozzá a játékaidat, és mindegyiknél válaszd ki, hogyan kapcsoljon be a Játék mód.
+Game Mode turns on whenever the game starts.	A Játék mód mindig bekapcsol, amikor a játék elindul.
+Game Mode turns on only when you start the game with Play.	A Játék mód csak akkor kapcsol be, ha a Játék gombbal indítod.
+Automatically	Automatikusan
+Only with Play	Csak a Játék gombbal
+Play	Játék
+Choose Program…	Program kiválasztása…
+Other Apps	Egyéb alkalmazások
+Maximum performance	Maximális teljesítmény
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Teljesítmény energiaprofil, a háttérben futó alkalmazások pedig egy processzormagon futnak. Nem bekapcsolt Akkukímélővel.
+As much memory as possible	A lehető legtöbb memória
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Még jobban tömöríti a háttérben futó alkalmazásokat, hogy a játék a lehető legtöbb memóriát kapja. Visszaváltáskor kicsit tovább tart.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	A Steam, Wine és Proton játékait és a gamescope-pal indított játékokat magától felismeri, akkor is, ha nincsenek a listában.
+Add your games and give them the whole computer	Add hozzá a játékaidat, és add nekik az egész gépet
+Show Seconds	Másodpercek megjelenítése
+24-Hour Time	24 órás formátum
+Show Date	Dátum megjelenítése
+Date & Time Settings…	Dátum és idő beállításai…
+Open Clock	Óra megnyitása
+Show seconds	Másodpercek megjelenítése
+Show date	Dátum megjelenítése
+Clock in the menu bar.	Óra a menüsoron.
+Game	Játék
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Az NVIDIA videokártya az élő rendszerben gyorsítás nélkül fut, ezért a játékok és a 3D lassúak. A LuxOS telepítése után az Illesztőprogramok alkalmazás telepíti az NVIDIA illesztőprogramot.
+Screenshots are not available.	A képernyőképek nem érhetők el.

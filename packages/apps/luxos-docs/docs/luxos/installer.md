@@ -13,8 +13,11 @@ The installer is the package `luxos-installer`: a bash backend `luxos-install` (
 
 ## Steps
 
-Graphical wizard: Introduction (language) → Network (only when offline) → Keyboard → Time Zone →
-Destination (disk) → Account → Maintenance → Software → LuxAI account → Summary → installation.
+Graphical wizard: a full-window welcome screen (computer check: internet, disk, memory; language;
+**Install LuxOS** or **Try LuxOS First**; Advanced options: OEM, company network) → Network (only when
+offline) → Keyboard and time (pre-filled, **Change…** opens the lists) → Destination (disk) → Account →
+Organization (only when chosen in Advanced options) → Maintenance → Software → LuxAI account → Summary →
+installation. Nothing is written to a disk before **Install** on the Summary page.
 
 Text UI (`sudo luxos-install`): language, internet check, keyboard, time zone (auto-detected from the
 IP address via ip-api.com - plain HTTP, so only a known time zone is accepted - and confirmed), disk,
@@ -87,7 +90,7 @@ Template: `/usr/share/luxos/installer/install.conf.example`. Keys (bash variable
 
 | Key | Meaning / default |
 |---|---|
-| `LOCALE` | e.g. `cs_CZ.UTF-8` (default `en_US.UTF-8`) |
+| `LOCALE` | e.g. `cs_CZ.UTF-8` (default `en_US.UTF-8`; outside the US it also sets British date, paper (A4) and units: `LC_TIME`, `LC_PAPER`, `LC_MEASUREMENT` = `en_GB.UTF-8`) |
 | `XKB_LAYOUT`, `XKB_VARIANT` | comma-separated, first is default, max 4 (e.g. `cz,us` and `qwerty,`) |
 | `XKB_OPTIONS` | switching, e.g. `grp:shifts_toggle` (both Shift keys, the default); empty = only by clicking the flag in the top bar. Without it a single non-`us` layout gets `us` added (both Shift keys) |
 | `TIMEZONE` | e.g. `Europe/Prague` (default `UTC`) |

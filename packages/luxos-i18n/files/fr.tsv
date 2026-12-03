@@ -5881,3 +5881,53 @@ Alt+Tab shows	Alt+Tab affiche
 Windows with previews	Fenêtres avec aperçus
 Apps only	Applications seulement
 With apps only, Alt+` switches between the windows of the current app.	En mode applications seulement, Alt+` passe d’une fenêtre à l’autre de l’application actuelle.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Quelques questions, et LuxOS s'occupe du reste. Cela prend environ 10 minutes.
+Checking the internet connection…	Vérification de la connexion Internet…
+Not connected to the internet. You can connect in the next step.	Pas de connexion Internet. Vous pourrez vous connecter à l'étape suivante.
+Disk for LuxOS: %s	Disque pour LuxOS : %s
+No disk with at least %s was found.	Aucun disque d'au moins %s n'a été trouvé.
+Memory: %s. LuxOS will work, but more slowly.	Mémoire : %s. LuxOS fonctionnera, mais plus lentement.
+Memory: %s	Mémoire : %s
+Try LuxOS First	Essayer d'abord LuxOS
+Close the installer and look around. You can start it again from the desktop.	Ferme l'installateur pour que vous puissiez découvrir LuxOS. Vous pourrez le relancer depuis le bureau.
+Nothing is written to your disk until you confirm it at the end.	Rien n'est écrit sur votre disque avant votre confirmation à la fin.
+Advanced options	Options avancées
+Join a company or school network (Active Directory)	Rejoindre le réseau d'une entreprise ou d'une école (Active Directory)
+Keyboard and time	Clavier et heure
+Set from your language and location. Change them only if something is not right.	Réglés selon votre langue et votre position. Ne changez que ce qui ne convient pas.
+The first layout is the default. Add more to switch between them.	La première disposition est celle par défaut. Ajoutez-en d'autres pour passer de l'une à l'autre.
+Keyboard & Time	Clavier et heure
+Coming from Windows?	Vous venez de Windows ?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Lancez les applications depuis le Dock ou la grille d'applications, comme depuis le menu Démarrer. Vos documents et images sont dans Fichiers.
+Apps from the Store	Des applications depuis le Store
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Installez de nouvelles applications depuis le LuxOS Store en un clic, sans chercher d'installateurs sur le web.
+Still installing	Installation toujours en cours
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	Cela prend plus de temps que d'habitude, mais l'installation continue. Merci de votre patience.
+%s MB of memory freed for the game	%s Mo de mémoire libérés pour le jeu
+Ready. It turns on by itself when a game starts.	Prêt. Il s'active tout seul au lancement d'un jeu.
+My Games	Mes jeux
+No games yet. Add the games you play and choose how Game Mode starts for each.	Pas encore de jeux. Ajoutez vos jeux et choisissez pour chacun comment le Mode jeu démarre.
+Game Mode turns on whenever the game starts.	Le Mode jeu s'active chaque fois que le jeu démarre.
+Game Mode turns on only when you start the game with Play.	Le Mode jeu s'active seulement si vous lancez le jeu avec Jouer.
+Automatically	Automatiquement
+Only with Play	Seulement avec Jouer
+Play	Jouer
+Choose Program…	Choisir un programme…
+Other Apps	Autres applications
+Maximum performance	Performances maximales
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Profil d'énergie Performances, et les applications en arrière-plan tournent sur un seul cœur. Pas avec l'Économiseur de batterie.
+As much memory as possible	Le plus de mémoire possible
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Compresse encore plus les applications en arrière-plan pour donner au jeu le plus de mémoire possible. Y revenir prend alors un peu plus de temps.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	Les jeux Steam, Wine et Proton et ceux lancés avec gamescope sont reconnus automatiquement, même s'ils ne sont pas dans la liste.
+Add your games and give them the whole computer	Ajoutez vos jeux et donnez-leur tout l'ordinateur
+Show Seconds	Afficher les secondes
+24-Hour Time	Format 24 heures
+Show Date	Afficher la date
+Date & Time Settings…	Réglages de date et heure…
+Open Clock	Ouvrir l'Horloge
+Show seconds	Afficher les secondes
+Show date	Afficher la date
+Clock in the menu bar.	Horloge de la barre des menus.
+Game	Jeu
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Votre carte graphique NVIDIA fonctionne sans accélération dans la session live : les jeux et la 3D sont lents. Une fois LuxOS installé, l’application Pilotes installe le pilote NVIDIA.
+Screenshots are not available.	Les captures d’écran ne sont pas disponibles.

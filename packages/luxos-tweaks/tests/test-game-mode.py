@@ -364,6 +364,50 @@ class GameModeTest(unittest.TestCase):
         (d / "game-mode.conf").write_text(text)
         return d / "game-mode.conf"
 
+    def test_flatpak_game_by_id(self):
+        """Aplikace Herni rezim uklada u her z Flatpaku jejich id: proces v sandboxu ho ma v FLATPAK_ID."""
+        w = self.w
+        w.add(90, "java", env={"FLATPAK_ID": "org.prismlauncher.PrismLauncher"})
+        w.add(91, "java", env={"FLATPAK_ID": "org.other.App"})
+        roots, _ = self.m.find_games(self.m.all_procs(), {"org.prismlauncher.prismlauncher"})
+        self.assertEqual(roots, [90])
+        roots, _ = self.m.find_games(self.m.all_procs(), set())
+        self.assertEqual(roots, [])
+        # Steam z Flatpaku v GAMES: klient neni hra (Herni rezim by bezel cely cas, co je Steam otevreny)
+        w.add(92, "steam", env={"FLATPAK_ID": "com.valvesoftware.Steam"})
+        w.add(93, "steamwebhelper", env={"FLATPAK_ID": "com.valvesoftware.Steam"})
+        w.add(94, "cs2", env={"FLATPAK_ID": "com.valvesoftware.Steam", "SteamAppId": "730"})
+        roots, _ = self.m.find_games(self.m.all_procs(), {"com.valvesoftware.steam"})
+        self.assertEqual(roots, [94], "jen hra (SteamAppId), ne klient Steamu")
+
+    def test_user_reclaim_target(self):
+        """"Co nejvic pameti" v aplikaci Herni rezim = RECLAIM_TARGET=70 hrace, jinak systemovych 50 %."""
+        self.desktop()
+        self.w.add(63, "mygame", env={"LUXOS_GAME": "1"})
+        g = self.gm()
+        targets = []
+        g.reclaim_async = lambda games, procs, target_pct=None: targets.append(target_pct)
+        self.user_conf("RECLAIM_TARGET=70\n")
+        g.tick()
+        self.assertTrue(g.active)
+        self.assertEqual(targets, ["70"])
+        mem = self.w.meminfo
+        mem.write_text("MemTotal: 1000000 kB\nMemAvailable: 600000 kB\n")
+        procs = self.m.all_procs()
+        firefox = self.w.cg / USER_APPS.lstrip("/") / "app-luxos-firefox.scope" / "memory.reclaim"
+        g.reclaim({63}, procs, "50")
+        self.assertFalse(firefox.exists(), "60 % volno, cil 50 %: nic")
+        g.reclaim({63}, procs, "70")
+        self.assertTrue(firefox.exists() and int(firefox.read_text()) > 0, "cil 70 %: komprimuje aplikace na pozadi")
+
+    def test_unit_has_no_boot_ordering_cycle(self):
+        """power-profiles-daemon (>= 0.30) ma After=multi-user.target; Herni rezim je WantedBy=multi-user.target,
+        takze After=power-profiles-daemon.service tvorilo cyklus a systemd jeho start pri bootu zahodil."""
+        unit = (Path(__file__).resolve().parents[1] / "files/game/luxos-game-mode.service").read_text()
+        after = " ".join(line.split("=", 1)[1] for line in unit.splitlines() if line.startswith("After="))
+        self.assertNotIn("power-profiles-daemon", after)
+        self.assertIn("WantedBy=multi-user.target", unit)
+
     def test_user_settings(self):
         """Nastaveni > Herni rezim (bez hesla, ~/.config/luxos/game-mode.conf hrace): vlastni hra (Hanakage
         z Godotu neni Steam ani Wine), vypnuti a volby se projevi pri dalsi kontrole bez restartu sluzby."""

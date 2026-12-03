@@ -1358,7 +1358,10 @@ end
 
 function on_menu_new(widget):
     item = menu_item(view["menu_key"])
-    if item != None:
+    if item != None and item["info"] != 0 and len(item["windows"]) > 0 and apps.can_open_window(item["info"]):
+        # Nove okno: akce .desktop (new-window), bezici prohlizec ho otevre sam
+        call apps.open_new_window(item["info"])
+    elif item != None:
         call launch(item)
     end
     return 0

@@ -53,6 +53,8 @@ enum lwl_event {
 	LWL_KEYBOARD,               /* zamek: handle = plocha s fokusem, a = Caps Lock, b = skupina (rozlozeni) */
 	LWL_POINTER,                /* zamek: klik nebo dotek na plose handle, a = x, b = y (logicke) */
 	LWL_POINTER_MOTION,         /* zamek: ukazatel nad plochou handle na a, b (logicke); -1, -1 = opustil ji */
+	LWL_SURFACE_FRAME,          /* zamek: posledni commit plochy handle je na obrazovce (wl_surface.frame),
+	                               a = cas v ms; animace kresli dalsi snimek az pak (tempo displeje) */
 };
 
 /* bity stavu okna */

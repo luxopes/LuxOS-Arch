@@ -185,8 +185,12 @@ class WaylandLaunchpad(unittest.TestCase):
         share = cls.tmp / "share"
         (share / "applications").mkdir(parents=True)
         for k, body in APPS.items():
+            extra = ""
+            if k == "org.example.Browser":
+                # prohlizec umi nove okno (akce new-window jako Firefox a Chromium)
+                extra = f"Actions=new-window;\n\n[Desktop Action new-window]\nName=New Window\nExec={marker} browser-new-window\n"
             (share / "applications" / f"{k}.desktop").write_text(
-                f"[Desktop Entry]\nType=Application\n{body}Exec={marker} {k}\n")
+                f"[Desktop Entry]\nType=Application\n{body}Exec={marker} {k}\n{extra}")
         for d in ("icons", "glib-2.0", "mime"):
             if Path("/usr/share", d).exists():
                 (share / d).symlink_to(Path("/usr/share", d))
@@ -511,6 +515,32 @@ class WaylandLaunchpad(unittest.TestCase):
         self.input.send("key alt+3", "key Right", "key Left")
         lp.wait(r" sort most$", start=mark)
         lp.wait(r" sel 0 org.example.TestApp.desktop", start=mark)
+
+    def test_running_app_opens_new_window_when_it_can(self):
+        """Spustena aplikace: kdyz umi dalsi okno (akce new-window v .desktop), Launchpad ho otevre; jinak jen
+        prepne na jeji okno (jako driv)."""
+        self.start(sort="alpha")
+        lp = self.resident()
+        clients = []
+        for app_id in ("org.example.Browser", "org.example.Terminal"):
+            clients.append(subprocess.Popen(["wlt-client", "--size", "300x200", "--app-id", app_id], env=self.env,
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            self.procs.append(clients[-1])
+        time.sleep(1.0)
+        self.open_by_key(lp)
+        self.type_query(lp, "prohlizec")
+        mark = lp.mark()
+        self.input.send("key Return")
+        lp.wait(r" new window org.example.Browser.desktop$", start=mark)
+        self.assertEqual(self.marker(), ["browser-new-window"], "akce new-window, ne obycejne spusteni")
+        (self.session / "marker").unlink()
+        self.open_by_key(lp)
+        self.type_query(lp, "terminal")
+        mark = lp.mark()
+        self.input.send("key Return")
+        lp.wait(r" activate org.example.Terminal.desktop$", start=mark)
+        time.sleep(0.5)
+        self.assertEqual(self.marker(timeout=0.5), [], "terminal bez akce nove okno: jen prepnuti")
 
     @unittest.skipUnless((LUXWM_BUILD / "luxwm").exists(), "requires luxwm build")
     def test_arrow_keys_in_filtered_launchpad_grid(self):

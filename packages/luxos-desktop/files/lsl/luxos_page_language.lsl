@@ -39,6 +39,10 @@ function current():
         lang = ui.read_kv("/etc/locale.conf").get("LANG", "en_US.UTF-8")
     end
     fmt = conf.get("LC_TIME", "")
+    if conf.get("LANG", "") == "":
+        # bez vlastniho nastaveni plati formaty systemu (instalator: anglictina mimo USA -> en_GB)
+        fmt = ui.read_kv("/etc/locale.conf").get("LC_TIME", "")
+    end
     return {"lang": base(lang), "formats": base(fmt) if fmt != "" else ""}
 end
 

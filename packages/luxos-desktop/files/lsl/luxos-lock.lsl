@@ -58,9 +58,16 @@ end
 trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
 STALL_FRAMES = 30
 STALL_RETRY_MS = 1000
+# Animace v tempu displeje: dalsi snimek az po zobrazeni predchoziho (SURFACE_FRAME = wl_surface.frame), ne
+# pevnym casovacem 16 ms (na 144 Hz displeji nesladeny s obnovovanim = trhana animace). Pojistka, kdyby
+# kompozitor snimek nepotvrdil (vypnuta obrazovka): FRAME_FALLBACK_MS.
+FRAME_FALLBACK_MS = 100
+# Chvili po zamceni se vyzva jednou nakresli mimo obrazovku (pisma, avatar, sklo poprve): prvni snimek
+# animace vyzvy jinak trval ~40 ms misto ~5 ms a animace na zacatku cukla
+WARM_UP_MS = 300
 
 # surfaces: id plochy -> [vystup, sirka, vyska, nakresleno, klic tapety, aktivni mista]
-state = {"locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
+state = {"frame_wait": False, "paint_us": [], "locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
          "auth": [], "auth_error": False, "locked_hint": "", "caps_at_submit": False, "fp": [], "fp_seen": False,
          "fp_off": False, "fp_ended": 0, "system": 0, "session": "", "last_input": 0, "idle_timer": 0,
          "can": {}, "power_timer": 0, "power_tries": 0, "switching": False, "auth_generation": 0}
@@ -181,6 +188,10 @@ end
 
 function update_clock():
     fixed = env.get("LUXOS_LOCK_NOW", "")
+    if fixed.startswith("@"):
+        # testy: cas ze souboru, at se muze behem zamceni zmenit
+        fixed = lglib.read_text(fixed[1:]).strip()
+    end
     if fixed != "":
         ui["clock"] = fixed
     else:
@@ -217,11 +228,17 @@ STATUS_EVERY_S = 5
 
 function status_tick():
     before = [ui["battery"], ui["net"]]
+    shown = [ui["clock"], ui["date"]]
     call update_status()
+    # hodiny i tady: casovace GLib bezi na monotonnim case, ktery ve spanku stoji, takze minute_tick
+    # by po probuzeni ukazoval cas usnuti az do konce sve zbyvajici minuty
+    call update_clock()
     if [ui["battery"], ui["net"]] != before:
         if ui["battery"] != None:
             call log("battery " + String(ui["battery"][0]) + (" charging" if ui["battery"][1] else " discharging"))
         end
+        call redraw()
+    elif [ui["clock"], ui["date"]] != shown:
         call redraw()
     end
     return True
@@ -233,6 +250,17 @@ function minute_tick():
     call redraw()
     call glib.timeout_add((60 - lglib.localtime(lglib.now())[5]) * 1000 + 50, minute_tick)
     return False
+end
+
+# Probuzeni ze spanku (logind PrepareForSleep false): cas, baterie a sit hned, ne az s dalsim tikem
+function on_sleep_signal(sender, path, interface, signal, values):
+    if len(values) > 0 and values[0] == False:
+        call update_clock()
+        call log("resume clock " + ui["clock"])
+        call update_status()
+        call redraw()
+    end
+    return 0
 end
 
 # ---- kresleni ----
@@ -281,6 +309,7 @@ function draw_all():
     end
     again = draw.step(ui)
     held = False
+    t0 = glib.monotonic_time()
     for id in state["surfaces"]:
         s = state["surfaces"][id]
         if s[1] <= 0:
@@ -308,9 +337,31 @@ function draw_all():
     # bufery dlouho u kompozitoru = obrazovka je vypnuta (DPMS) a nic se nezobrazuje: zkouset jen
     # jednou za sekundu, ne kazdy snimek (spořic by jinak bezel celou dobu na plny vykon)
     state["stalled"] = state["stalled"] + 1 if held else 0
+    if trace and again:
+        # doba kresleni snimku animace (LUXOS_LOCK_TRACE): po animaci jeden radek "anim N frames, avg/max us"
+        state["paint_us"].append(glib.monotonic_time() - t0)
+    elif trace and len(state["paint_us"]) > 0:
+        total = 0
+        worst = 0
+        for us in state["paint_us"]:
+            total += us
+            worst = max(worst, us)
+        end
+        call log("anim " + String(len(state["paint_us"])) + " frames, avg " + String(total // len(state["paint_us"])) + " us, max " + String(worst) + " us")
+        state["paint_us"] = []
+    end
+    if held and state["stalled"] <= STALL_FRAMES and state["frame_timer"] != 0 and not state["frame_wait"]:
+        # bufer jeste drzi kompozitor (hned po zobrazeni snimku muze uvolneni predchoziho prijit pozdeji):
+        # zkusit za snimek, ne az s dlouhym casovacem blikani kurzoru (zmena Caps Lock, baterie se ukazala pozde)
+        call glib.source_remove(state["frame_timer"])
+        state["frame_timer"] = 0
+    end
     if state["frame_timer"] == 0:
         if again and state["stalled"] > STALL_FRAMES:
             state["frame_timer"] = glib.timeout_add(STALL_RETRY_MS, redraw_later)
+        elif again and not held:
+            state["frame_wait"] = True
+            state["frame_timer"] = glib.timeout_add(FRAME_FALLBACK_MS, redraw_later)
         elif again:
             state["frame_timer"] = glib.timeout_add(tokens.MOTION["frame"], redraw_later)
         elif ui["wake"] > 0:
@@ -324,8 +375,22 @@ end
 
 function redraw_later():
     state["frame_timer"] = 0
+    state["frame_wait"] = False
     call redraw()
     return False
+end
+
+# predchozi snimek je na obrazovce: dalsi snimek animace hned (misto pojistneho casovace)
+function frame_shown():
+    if not state["frame_wait"]:
+        return 0
+    end
+    state["frame_wait"] = False
+    if state["frame_timer"] != 0:
+        call glib.source_remove(state["frame_timer"])
+        state["frame_timer"] = 0
+    end
+    return redraw()
 end
 
 function check_ready():
@@ -340,12 +405,39 @@ function check_ready():
     call wl.roundtrip()
     state["ready"] = True
     call set_locked_hint(True)
+    call glib.timeout_add(WARM_UP_MS, warm_up)
     if notify:
         call luxos_sys.out("ready\n")
     else:
         call log("ready")
     end
     return 0
+end
+
+function warm_up():
+    for id in state["surfaces"]:
+        s = state["surfaces"][id]
+        if s[1] <= 0:
+            continue
+        end
+        scale = wl.surface_scale(id)
+        t0 = glib.monotonic_time()
+        image = cairo.image_surface_create(cairo.FORMAT_ARGB32, Int(Float(s[1]) * scale), Int(Float(s[2]) * scale))
+        saved = [ui["reveal"], ui["hits"], ui["scale"]]
+        ui["scale"] = scale
+        # rozpulena vyzva (pruhledne vrstvy jako uprostred animace) a cela vyzva
+        for reveal in [0.5, 1.0]:
+            ui["reveal"] = reveal
+            call draw.paint(image, s[1], s[2], ui, backdrop_for(s, scale))
+        end
+        ui["reveal"] = saved[0]
+        ui["hits"] = saved[1]
+        ui["scale"] = saved[2]
+        call cairo.surface_destroy(image)
+        call log("warm up " + String((glib.monotonic_time() - t0) // 1000) + " ms")
+        break
+    end
+    return False
 end
 
 # ---- hlasky, zatreseni, klid a vyzva ----
@@ -659,6 +751,8 @@ function logind_start():
         call lgio.subscribe_data(state["system"], "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
                                  "/org/freedesktop/DBus", LOGIN1, 0, on_logind_owner, 0)
         call query_session()
+        call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Manager", "PrepareForSleep",
+                                  "/org/freedesktop/login1", on_sleep_signal)
     end
     return 0
 end
@@ -895,6 +989,8 @@ function event(kind, handle, a, b):
         call keyboard_changed(a, b)
     elif kind == wl.POINTER:
         call click(handle, a, b)
+    elif kind == wl.SURFACE_FRAME:
+        call frame_shown()
     elif kind == wl.POINTER_MOTION:
         call motion(handle, a, b)
     elif kind == wl.LOCKED:

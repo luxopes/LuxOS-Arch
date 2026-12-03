@@ -5882,3 +5882,53 @@ Alt+Tab shows	Alt+Tab показує
 Windows with previews	Вікна з мініатюрами
 Apps only	Лише застосунки
 With apps only, Alt+` switches between the windows of the current app.	У режимі лише застосунків Alt+` перемикає між вікнами поточного застосунку.
+A few questions, then LuxOS takes care of the rest. It takes about 10 minutes.	Кілька запитань, а решту LuxOS зробить сама. Це триває близько 10 хвилин.
+Checking the internet connection…	Перевірка підключення до інтернету…
+Not connected to the internet. You can connect in the next step.	Немає підключення до інтернету. Підключитися можна на наступному кроці.
+Disk for LuxOS: %s	Диск для LuxOS: %s
+No disk with at least %s was found.	Не знайдено жодного диска обсягом щонайменше %s.
+Memory: %s. LuxOS will work, but more slowly.	Пам'ять: %s. LuxOS працюватиме, але повільніше.
+Memory: %s	Пам'ять: %s
+Try LuxOS First	Спершу спробувати
+Close the installer and look around. You can start it again from the desktop.	Закриває інсталятор, щоб ви могли роздивитися. Запустити його знову можна з робочого столу.
+Nothing is written to your disk until you confirm it at the end.	На диск нічого не записується, доки ви не підтвердите це наприкінці.
+Advanced options	Додаткові параметри
+Join a company or school network (Active Directory)	Приєднатися до мережі компанії чи школи (Active Directory)
+Keyboard and time	Клавіатура і час
+Set from your language and location. Change them only if something is not right.	Налаштовано за мовою та місцем. Змініть лише те, що не так.
+The first layout is the default. Add more to switch between them.	Перша розкладка — типова. Додайте інші, щоб перемикатися між ними.
+Keyboard & Time	Клавіатура і час
+Coming from Windows?	Переходите з Windows?
+Start apps from the Dock or the app grid, like from the Start menu. Your documents and pictures are in Files.	Запускайте застосунки з Dock або сітки застосунків, як із меню «Пуск». Документи й зображення — у «Файлах».
+Apps from the Store	Застосунки з Store
+Install new apps from the LuxOS Store with one click - no searching for installers on websites.	Встановлюйте нові застосунки з LuxOS Store одним клацанням — без пошуку інсталяторів в інтернеті.
+Still installing	Встановлення триває
+This is taking longer than usual, but the installation is still running. Thank you for your patience.	Це триває довше, ніж зазвичай, але встановлення ще йде. Дякуємо за терпіння.
+%s MB of memory freed for the game	%s МБ пам'яті звільнено для гри
+Ready. It turns on by itself when a game starts.	Готово. Вмикається сам, коли запускається гра.
+My Games	Мої ігри
+No games yet. Add the games you play and choose how Game Mode starts for each.	Поки що немає ігор. Додайте ігри, у які граєте, і для кожної виберіть, як вмикати Ігровий режим.
+Game Mode turns on whenever the game starts.	Ігровий режим вмикається щоразу, коли запускається гра.
+Game Mode turns on only when you start the game with Play.	Ігровий режим вмикається лише тоді, коли гру запущено кнопкою «Грати».
+Automatically	Автоматично
+Only with Play	Лише кнопкою «Грати»
+Play	Грати
+Choose Program…	Вибрати програму…
+Other Apps	Інші застосунки
+Maximum performance	Максимальна продуктивність
+Performance power mode, and apps in the background run on one CPU core. Not while Battery Saver is on.	Профіль живлення «Продуктивність», а фонові застосунки працюють на одному ядрі. Не з увімкненою Економією батареї.
+As much memory as possible	Якомога більше пам'яті
+Compresses background apps even more, so the game gets as much memory as possible. Switching back to them then takes a moment longer.	Ще сильніше стискає фонові застосунки, щоб гра отримала якомога більше пам'яті. Повернення до них тоді триває трохи довше.
+Games from Steam, Wine and Proton and games started with gamescope are recognized automatically, even when they are not in the list.	Ігри зі Steam, Wine і Proton та ігри, запущені через gamescope, розпізнаються автоматично, навіть якщо їх немає у списку.
+Add your games and give them the whole computer	Додайте свої ігри та віддайте їм увесь комп'ютер
+Show Seconds	Показувати секунди
+24-Hour Time	24-годинний формат
+Show Date	Показувати дату
+Date & Time Settings…	Налаштування дати й часу…
+Open Clock	Відкрити Годинник
+Show seconds	Показувати секунди
+Show date	Показувати дату
+Clock in the menu bar.	Годинник на панелі меню.
+Game	Гра
+Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Відеокарта NVIDIA в живому сеансі працює без прискорення, тому ігри та 3D повільні. Після встановлення LuxOS застосунок «Драйвери» встановить драйвер NVIDIA.
+Screenshots are not available.	Знімки екрана недоступні.

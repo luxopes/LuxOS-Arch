@@ -109,7 +109,7 @@ def main():
     win.choose_lang("cs_CZ.UTF-8")
     pump()
 
-    win.idx = win.steps.index("keyboard")
+    win.idx = win.steps.index("region")
     win.render()
     pump()
     ui = win.kbd_ui
@@ -118,6 +118,19 @@ def main():
     check("prepinani viditelne pro 2 rozlozeni", ui["switch_row"].get_visible())
     check("setxkbmap v live systemu s obema rozlozenimi",
           last_call() == "-layout us,cz -variant , -option  -option grp:shifts_toggle", last_call())
+    check("seznam rozlozeni se stavi az po Zmenit… (rychly prechod z uvitani)", ui["add"] == {})
+    change = []
+
+    def find(w):
+        if isinstance(w, Gtk.Button) and w.get_label() == gui._("Add Layout"):
+            change.append(w)
+        if isinstance(w, Gtk.Container):
+            for c in w.get_children():
+                find(c)
+    find(win.scroll)
+    change[0].clicked()
+    pump()
+    check("Pridat rozlozeni: seznam rozlozeni", len(ui["add"]) > 10, str(len(ui["add"])))
     check("tlacitko + u pouziteho rozlozeni neaktivni", not ui["add"][("cz", "")].get_sensitive())
     check("tlacitko + u noveho rozlozeni aktivni", ui["add"][("de", "")].get_sensitive())
 
@@ -172,7 +185,7 @@ def main():
     check("souhrn: obe rozlozeni a prepinani", row.startswith(", ".join(names)), str(texts))
 
     # Jedno rozlozeni: bez prepinani, backend nic nepridava
-    win.idx = win.steps.index("keyboard")
+    win.idx = win.steps.index("region")
     win.render()
     pump()
     win.kbd_ui["remove"](("sk", "qwerty"))

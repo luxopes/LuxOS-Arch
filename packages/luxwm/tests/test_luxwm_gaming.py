@@ -319,6 +319,35 @@ class Gaming(unittest.TestCase):
         self.assertEqual(seat(s)["pointer"], 0)
         print(f"\n  lock: 5 rel events {rel[0]} each, 0 motion while locked", file=sys.stderr)
 
+    def test_new_window_does_not_steal_focus_from_fullscreen_game(self):
+        """Strilecka na cele obrazovce se zamcenym kurzorem: okno jine aplikace (oznameni aplikace, updater)
+        se otevre na pozadi a hre nevezme mys ani klavesnici uprostred mireni (2026-12-03). Video na cele
+        obrazovce bez zamku fokus novemu oknu preda jako dosud (Terminal pres prehravac)."""
+        s = self.session()
+        game = self.game(s, "--fullscreen", "--lock")
+        x, y = self.center(s, "game")
+        s.input(f"move {x} {y}")
+        game.wait("locked")
+        Probe(self, s, self.probe, "--title", "popup", "--size", "300x200").wait("ready")
+        time.sleep(0.8)
+        self.assertEqual(s.focused(), ["game"])
+        self.assertEqual(seat(s)["pointer"], 1, "zamek kurzoru hry zustava")
+        self.assertNotIn("unlocked", game.lines)
+        mark = len(game.lines)
+        s.input("key a")
+        game.drain()
+        self.assertIn(f"key {KEY_A} 1", game.since(mark), "klavesnice zustava hre")
+        self.assertEqual(output0(s)["fullscreen"], self.view(s, "game")["id"])
+        # vlastni Alt+Tab uzivatele na okno porad funguje
+        s.input("key alt+Tab", wait=0.8)
+        self.assertEqual(s.focused(), ["popup"])
+
+    def test_new_window_takes_focus_over_fullscreen_video(self):
+        s = self.session()
+        self.game(s, "--fullscreen", title="video")
+        Probe(self, s, self.probe, "--title", "term", "--size", "300x200").wait("kbfocus 1")
+        self.assertEqual(s.focused(), ["term"])
+
     def test_pointer_lock_needs_focus(self):
         s = self.session()
         game = self.game(s, "--lock", "--size", "300x200")
@@ -469,6 +498,36 @@ class Gaming(unittest.TestCase):
             time.sleep(0.5)
             r, g, b = s.pixel(640, 10)
             self.assertFalse(g > 200 and r < 60 and b < 60, (mode, "still on screen after exit"))
+
+    @unittest.skipUnless(os.path.exists(XWAYLAND) and os.path.exists("/usr/include/X11/extensions/Xfixes.h"),
+                         "Xwayland in the sysroot and libXfixes headers")
+    def test_xwayland_borderless_fullscreen_over_bar(self):
+        """CS2 (SDL3 s SDL_VIDEO_DRIVER=x11): spravovane okno bez ramecku velke jako obrazovka, bez
+        _NET_WM_STATE_FULLSCREEN. Patri nad listu jako u Mutteru/KWinu (2026-12-03 zustavala lista nad hrou);
+        po prepnuti hry do okna je zase pod ni."""
+        wrapper = os.path.join(ROOT, "packages/luxcomp/xwayland-sw")
+        s = self.session(env=f"LUXCOMP_XWAYLAND_WRAPPER={wrapper}")
+        s.bar()
+        r, g, b = s.pixel(640, 10)
+        self.assertFalse(g > 200 and r < 60 and b < 60, "bar pixel already green")
+        display = s.log().split("xwayland ")[1].split()[0]
+        x = Probe(self, s, "env", f"DISPLAY={display}", self.xprobe, "--borderless", "--windowed-after", "2500")
+        x.wait("mapped", 20)
+        time.sleep(0.6)
+        v = self.view(s, "xgame")
+        self.assertEqual((v["x"], v["y"], v["w"], v["h"]), (0, 0, 1280, 800))
+        self.assertEqual(v["fullscreen"], 0, "klient stav cele obrazovky nedostava (SDL by to bralo jako prepnuti)")
+        self.assertIn(f"legacy fullscreen {v['id']} True", s.log())
+        for px, py in ((640, 10), (5, 5), (640, 400), (1275, 795)):
+            r, g, b = s.pixel(px, py)
+            self.assertTrue(g > 200 and r < 60 and b < 60, ((px, py), (r, g, b)))
+        x.wait("windowed", 10)
+        time.sleep(0.6)
+        v = self.view(s, "xgame")
+        self.assertEqual((v["w"], v["h"]), (400, 300))
+        self.assertIn(f"legacy fullscreen {v['id']} False", s.log())
+        r, g, b = s.pixel(640, 10)
+        self.assertFalse(g > 200 and r < 60 and b < 60, ("bar covered after windowed", (r, g, b)))
 
     # ---- klavesnice ----
 

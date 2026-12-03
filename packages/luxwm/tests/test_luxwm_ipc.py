@@ -302,8 +302,9 @@ class LuxwmIpc(unittest.TestCase):
         time.sleep(0.5)
         events = [json.loads(line) for line in open(out) if line.strip()]
         self.assertEqual(events[0]["title"], "Beta", "aktualni stav po odberu")
-        self.assertEqual({k: v for k, v in events[-1].items() if k != "frame"},
+        self.assertEqual({k: v for k, v in events[-1].items() if k not in ("frame", "pid")},
                          {"event": "window", "id": windows[1]["id"], "app_id": "alpha", "title": "Alpha"})
+        self.assertGreater(events[-1]["pid"], 0, "pid procesu okna (luxos-memory pozna aplikaci v popredi)")
         self.assertEqual(len(events[-1]["frame"]), 4, "ram zamereneho okna pro Dock")
         # neprivilegovany porad nic: allowlist je podle programu, ne podle relace
         self.assertEqual(s.msg("list-windows", check=False).returncode, 1)
@@ -329,7 +330,7 @@ class LuxwmIpc(unittest.TestCase):
         c = Raw(s.sock)
         c.send('{"id": 1, "cmd": "subscribe", "events": ["window"]}')
         self.assertEqual(c.line(), {"id": 1, "ok": True})
-        self.assertEqual(c.line(), {"event": "window", "id": 0, "app_id": "", "title": "", "frame": []})
+        self.assertEqual(c.line(), {"event": "window", "id": 0, "app_id": "", "title": "", "frame": [], "pid": 0})
         c.send(json.dumps({"id": 2, "cmd": "dock_zone", "output": "HEADLESS-1", "height": zone}))
         self.assertEqual(c.line(), {"id": 2, "ok": True})
         c.send('{"id": 3, "cmd": "dock_zone", "output": "HEADLESS-1", "height": -5}')
@@ -868,6 +869,33 @@ class LuxwmIpc(unittest.TestCase):
             time.sleep(1.0)
             after = pixel(s.shot(f"sw-ws2-quick-{attempt}.ppm"), *probe)
             self.assertEqual(after, background, f"panel zustal po {keys}\n" + open(log, errors="replace").read()[-3000:])
+
+    @unittest.skipUnless(os.path.exists("/usr/bin/grim"), "grim")
+    def test_alt_tab_previews_ready_after_workspace_switch(self):
+        """Po prepnuti plochy ma Alt+Tab hned nahledy oken (luxos-switcher je nasnima predem), ne nejdriv
+        ikony, ktere se po chvili vymeni za nahledy."""
+        s = self.session()
+        exe = os.path.join(self.tmp, "luxos-switcher")
+        s.allow(exe)
+        s.allow("/usr/bin/grim")
+        log = os.path.join(s.dir, "switcher.log")
+        with open(log, "w") as f:
+            s.spawn(exe, env={**s.env, "LUXOS_WL_LIB": self.wl_lib, "LUXOS_SWITCHER_TRACE": "1"}, out=f)
+        time.sleep(1.0)
+        s.client("A1", size="160x100")
+        s.input("key ctrl+super+Right", wait=0.9)
+        s.client("B1", size="160x100")
+        s.client("B2", size="160x100")
+        s.input("key ctrl+super+Left", wait=0.9)
+        s.input("key ctrl+super+Right", wait=1.2)
+        trace = open(log, errors="replace").read()
+        self.assertIn("prefetch 2", trace, "po prepnuti na plochu 2 nahledy jejich dvou oken predem\n" + trace)
+        held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 0.8", "keyup alt"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        held.wait(30)
+        time.sleep(0.5)
+        trace = open(log, errors="replace").read()
+        self.assertIn("show shots 2/2", trace, "panel hned s nahledy obou oken\n" + trace)
 
     def test_alt_tab_apps_panel_icons_only(self):
         """alt_tab = apps: panel Alt+Tab ma jednu polozku za aplikaci (jen ikony, jako v macOS)."""

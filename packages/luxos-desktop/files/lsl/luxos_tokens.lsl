@@ -510,7 +510,7 @@ function css_rules():
         + " background-color: @lx_field; box-shadow: inset 0 0 0 1px @lx_border; color: @lx_fg; }\n"
         + ".lx-popup entry:focus { box-shadow: " + SHADOW["focus"] + "; }\n"
         + ".lx-popup switch { border-radius: " + pill + "; border: none; background-image: none; background-color: @lx_bubble; box-shadow: none; min-height: 24px; min-width: 40px; }\n"
-        + ".lx-popup switch:checked { background-color: @lx_accent; }\n"
+        + ".lx-popup switch:checked { background-color: @lx_accent; background-image: none; animation: none; }\n"
         + ".lx-popup switch slider { border-radius: " + pill + "; min-width: 22px; min-height: 22px; margin: 1px; border: none;"
         + " background-image: none; background-color: @lx_white; box-shadow: " + SHADOW["knob"] + "; }\n"
         + ".lx-popup scale trough { min-height: " + px(h) + "; border-radius: " + px(h // 2) + "; background-color: @lx_trough; border: none; }\n"

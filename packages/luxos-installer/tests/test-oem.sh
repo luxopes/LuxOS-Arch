@@ -367,6 +367,7 @@ check "klavesnice vcetne konzole (localectl)" grep -q "localectl set-x11-keymap 
 check "casove pasmo" grep -q "timedatectl set-timezone Europe/Prague" "$TMP/cmds"
 check "nazev pocitace podle uzivatele" grep -q "hostnamectl set-hostname jana-luxos" "$TMP/cmds"
 check "/etc/hosts" grep -q "127.0.1.1   jana-luxos.localdomain jana-luxos" "$R/etc/hosts"
+check "cestina: bez britskych formatu" grep -qx "localectl set-locale LANG=cs_CZ.UTF-8" "$TMP/cmds"
 check "ucet se skupinou wheel" grep -q "useradd -m -G wheel,video,audio -s /usr/bin/lsh -c Jana Nováková jana" "$TMP/cmds"
 check "heslo uctu" grep -qx "jana:ucet heslo" "$TMP/passwords"
 check "udrzba classic" grep -qx "MODE=classic" "$R/etc/luxos/care.conf"
@@ -560,6 +561,27 @@ for at in $(seq 1 14); do
     check "vypadek $at: initramfs bez klice" test ! -e "$TMP/initramfs.key"
 done
 check "vypadek proudu vyzkousen v aspon 6 bodech" test "$crash_points" -ge 6
+
+echo "## luxos-oem: anglictina mimo USA -> britske formaty"
+setup_root 0 ""
+printf 'CZ\t+5005+01426\tEurope/Prague\nUS\t+404251-0740023\tAmerica/New_York\n' >"$R/usr/share/zoneinfo/zone.tab"
+printf '#cs_CZ.UTF-8 UTF-8\n#en_GB.UTF-8 UTF-8\n' >"$R/etc/locale.gen"
+: >"$TMP/cmds"
+(load_oem; V=([LOCALE]=en_US.UTF-8 [TIMEZONE]=Europe/Prague [HOSTNAME]=jana-luxos [XKB_LAYOUT]=us); apply_system) >/dev/null 2>&1
+check "anglictina v Cesku: britske datum, papir a jednotky" grep -qx \
+    "localectl set-locale LANG=en_US.UTF-8 LC_TIME=en_GB.UTF-8 LC_PAPER=en_GB.UTF-8 LC_MEASUREMENT=en_GB.UTF-8" "$TMP/cmds"
+check "  ... en_GB vygenerovano" grep -qx "en_GB.UTF-8 UTF-8" "$R/etc/locale.gen"
+check "  ... locale-gen" grep -qx "locale-gen" "$TMP/cmds"
+: >"$TMP/cmds"
+(load_oem; V=([LOCALE]=en_US.UTF-8 [TIMEZONE]=America/New_York [HOSTNAME]=jana-luxos [XKB_LAYOUT]=us); apply_system) >/dev/null 2>&1
+check "anglictina v USA: americke formaty" grep -qx "localectl set-locale LANG=en_US.UTF-8" "$TMP/cmds"
+: >"$TMP/cmds"
+(load_oem; localectl() { return 1; }
+ V=([LOCALE]=en_US.UTF-8 [TIMEZONE]=Europe/Prague [HOSTNAME]=jana-luxos [XKB_LAYOUT]=us); apply_system) >/dev/null 2>&1
+check "bez localed: formaty do /etc/locale.conf" diff <(printf 'LANG=en_US.UTF-8\nLC_TIME=en_GB.UTF-8\nLC_PAPER=en_GB.UTF-8\nLC_MEASUREMENT=en_GB.UTF-8\n') "$R/etc/locale.conf"
+(load_oem; localectl() { return 1; }
+ V=([LOCALE]=cs_CZ.UTF-8 [TIMEZONE]=Europe/Prague [HOSTNAME]=jana-luxos [XKB_LAYOUT]=us); apply_system) >/dev/null 2>&1
+check "bez localed, cestina: jen LANG" diff <(printf 'LANG=cs_CZ.UTF-8\n') "$R/etc/locale.conf"
 
 echo
 if ((FAILS)); then echo "FAILED: $FAILS"; exit 1; fi

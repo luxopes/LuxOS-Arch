@@ -11,7 +11,7 @@
   luxos-printing-helper autoresume      fronty pozastavene kvuli odpojene tiskarne povolit, kdyz je
                                         tiskarna zase pripojena; upozornit na ulohy cekajici na tiskarnu
                                         (spousti luxos-printing-watch pravidelne, sync po kazde udalosti)
-  luxos-printing-helper migrate         jednorazove nastavit politiku chyb starsim frontam (po aktualizaci)
+  luxos-printing-helper migrate         jednorazove upravit starsi fronty: politika chyb, papir podle oblasti (po aktualizaci)
 
 Sitove tiskarny (IPP Everywhere / AirPrint / Mopria) a USB tiskarny pres ipp-usb dostanou frontu
 bez ovladace (lpadmin -m everywhere). Klasicke USB tiskarny dostanou nejlepsi nainstalovany ovladac;
@@ -44,6 +44,7 @@ STALE_DAYS = 60      # automaticky pridana fronta, ktera tak dlouho nebyla videt
 PRINTERS_CONF = os.environ.get("LUXOS_PRINTING_CUPS_CONF", "/etc/cups/printers.conf")
 SYSFS_USB = os.environ.get("LUXOS_PRINTING_SYSFS", "/sys/bus/usb/devices")
 POLICY_VERSION = 1   # verze politiky chyb front (printer-error-policy); vyssi = jednorazova migrace
+PAPER_VERSION = 1    # vychozi papir front LuxOS podle oblasti (A4/Letter); vyssi = jednorazova migrace
 WAIT_LONG = 300      # uloha ceka na nepripojenou tiskarnu dele nez 5 min -> trvale upozorneni (zvonek)
 BROWSE_EVERY = 300   # pravidelna kontrola: avahi-browse (sitove a ipp-usb tiskarny) nejvys jednou za 5 min
 # Nastroje jadra lux (lux-engine) jsou mimo PATH; potrebuji je hooky a skriptlety instalace ovladacu
@@ -322,10 +323,48 @@ def create_queue(dev, queues):
     # lpadmin -E u starsich CUPS frontu nepovoli vzdy - pro jistotu
     run(["cupsenable", name], 20)
     run(["cupsaccept", name], 20)
+    set_region_paper(name)
     log(f"added {name} ({dev['uri']}, {model[1]})")
     queues[name] = dev["uri"]
     return name, None
 
+
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def system_paper():
+    try:
+        zone = os.readlink("/etc/localtime").split("zoneinfo/", 1)[-1]
+    except OSError:
+        zone = ""
+    return lp.region_paper(read_text("/etc/papersize"), zone, read_text("/usr/share/zoneinfo/zone.tab"))
+
+
+def set_region_paper(name, paper=None, swap_only=False):
+    """Vychozi papir fronty podle oblasti. Ovladace (Canon UFR II, Gutenprint, obecny IPP Everywhere)
+    maji casto vychozi Letter, takze v Evrope by se tisklo na Letter. swap_only: zmenit jen Letter <-> A4
+    (jiny papir si nekdo zvolil sam). Vraci False, kdyz se volby fronty nepodarilo precist nebo zmenit."""
+    paper = paper or system_paper()
+    rc, out, _err = run(["lpoptions", "-p", name, "-l"], 20)
+    if rc:
+        return False
+    choice, is_default = lp.page_size_choice(out, paper)
+    if not choice or is_default:
+        return True
+    if swap_only and not lp.page_size_choice(out, "letter" if paper == "a4" else "a4")[1]:
+        return True
+    rc, _o, err = run(["lpadmin", "-p", name, "-o", "PageSize=" + choice], 30)
+    if rc:
+        log(f"lpadmin {name} PageSize: {err}")
+        return False
+    log(f"{name}: PageSize={choice}")
+    return True
 
 # ---- upozorneni ----
 
@@ -582,6 +621,28 @@ class Presence:
 
 
 def migrate(st):
+    migrate_policy(st)
+    migrate_paper(st)
+
+
+def migrate_paper(st):
+    """Jednou (po aktualizaci): fronty zalozene LuxOS pred 1.0.0-23 dostaly papir z ovladace (casto Letter).
+    Prepne jen Letter <-> A4 podle oblasti; cizi fronty a jiny zvoleny papir nemeni."""
+    if st.get("paper_version", 0) >= PAPER_VERSION:
+        return
+    queues = cups_queues()
+    if queues is None:
+        return                          # CUPS nedostupny (chroot instalatoru) - priste
+    paper = system_paper()
+    ok = True
+    for name in queues:
+        if name in st["queues"] and not set_region_paper(name, paper, swap_only=True):
+            ok = False
+    if ok:
+        st["paper_version"] = PAPER_VERSION
+
+
+def migrate_policy(st):
     """Jednou (po aktualizaci): fronty USB tiskaren dostanou printer-error-policy=retry-current-job.
 
     Fronty LuxOS (drive retry-job) a fronty USB s vychozi politikou CUPS stop-printer, ktere zalozil

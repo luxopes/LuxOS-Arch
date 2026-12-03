@@ -34,3 +34,17 @@ case ":$PATH:" in
     *) export PATH="/usr/lib/luxos/override-bin:$PATH" ;;
 esac
 # Prikazy aplikaci ze sandboxu LuxOS (luxos-sandbox) pridava na KONEC PATH az /etc/profile.d/zz-luxos-sandbox.sh
+
+# Systemove formaty z /etc/locale.conf (instalator: anglictina mimo USA -> LC_TIME/LC_PAPER/LC_MEASUREMENT
+# en_GB). greetd je relaci preda, LightDM jen LANG. Uzivatel s vlastnim ~/.config/locale.conf (Nastaveni >
+# Jazyk a oblast) nebo jinym jazykem nez system je nedostane; nastavene promenne se neprepisuji.
+if [ -r /etc/locale.conf ] && [ ! -r "${XDG_CONFIG_HOME:-$HOME/.config}/locale.conf" ] &&
+   [ "${LANG:-}" = "$(sed -n 's/^LANG=//p' /etc/locale.conf | tr -d '"' | head -n1)" ]; then
+    for luxos_v in LC_TIME LC_NUMERIC LC_MONETARY LC_PAPER LC_MEASUREMENT; do
+        eval "luxos_cur=\${$luxos_v:-}"
+        [ -n "$luxos_cur" ] && continue
+        luxos_val=$(sed -n "s/^$luxos_v=//p" /etc/locale.conf | tr -d '"' | head -n1)
+        [ -n "$luxos_val" ] && export "$luxos_v=$luxos_val"
+    done
+    unset luxos_v luxos_cur luxos_val
+fi

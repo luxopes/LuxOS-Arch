@@ -106,6 +106,14 @@ step()  {
 }
 fail()  { progress "ERROR $*"; printf '✗ %s\n' "$*" >>"$LOG" 2>/dev/null || true; gum style --foreground 203 --bold "✗ $*" >&2; exit 1; }
 run()   { printf '+ %s\n' "$*" >>"$LOG"; "$@" >>"$LOG" 2>&1; }
+# shadow (useradd, chpasswd, gpasswd) vola sss_cache i bez nastavene domeny: SSSD je v systemu kvuli Firemni siti, ale
+# jeste nebezi -> dva matouci radky "Can't access config.ldb ... was SSSD configured and run?" (2026-12-03 je hlaseni
+# z instalace na MacBooku povazovalo za pricinu padu). Pryc jen tyto dva radky, zbytek vystupu beze zmeny (sed -u: prubeh
+# instalace se cte prubezne).
+sss_quiet() {
+    sed -u -e '/^\[sss_cache\] \[sss_tool_confdb_init\].*probably SSSD isn.t configured$/d' \
+        -e '/^Can.t find configuration db, was SSSD configured and run?$/d'
+}
 if ((PROGRESS)); then
     # Vystup cte GUI (roura, ne terminal): bez gum a barev
     title() { printf '\n✦ %s\n' "$*"; }
@@ -354,7 +362,8 @@ iso_disk() {  # disk s instalacnim mediem; zdroj muze byt oddil, cely disk (dd) 
 }
 
 lsblk_field() {  # lsblk_field RADEK_lsblk_-P KLIC -> hodnota (bez eval; lsblk -P escapuje zvlastni znaky)
-    [[ $1 =~ (^|[[:space:]])$2=\"([^\"]*)\" ]] && printf '%s' "${BASH_REMATCH[2]}"
+    # vzdy 0: vola se jako x=$(lsblk_field ...) a chybejici pole by se set -e ukoncilo instalator
+    if [[ $1 =~ (^|[[:space:]])$2=\"([^\"]*)\" ]]; then printf '%s' "${BASH_REMATCH[2]}"; fi
 }
 
 list_disks() {
@@ -2216,9 +2225,9 @@ ENV
         install -Dm644 /dev/stdin "$TARGET/etc/luxos/care.conf"
     install -m700 "$SHARE/setup-chroot.sh" "$TARGET/root/luxos-setup.sh"
     ((${OEM:-0})) && oem_prepare_target
-    arch-chroot "$TARGET" /root/luxos-setup.sh 2>&1 | tee -a "$LOG"
+    arch-chroot "$TARGET" /root/luxos-setup.sh 2>&1 | sss_quiet | tee -a "$LOG"
     # OEM zapeceteny hned: zadny ucet (zalozi ho majitel v Pruvodci nastavenim)
-    [[ -n ${USERNAME-} ]] && printf '%s:%s\n' "$USERNAME" "$PASSWORD" | arch-chroot "$TARGET" chpasswd
+    [[ -n ${USERNAME-} ]] && printf '%s:%s\n' "$USERNAME" "$PASSWORD" | arch-chroot "$TARGET" chpasswd 2> >(sss_quiet >&2)
     # Ucet LuxAI do ~/.config/luxai/account.json noveho uzivatele (0700/0600)
     if [[ -n $LUXAI_ACCOUNT && -n ${USERNAME-} ]]; then
         local home="$TARGET/home/$USERNAME"
@@ -2267,8 +2276,9 @@ secureboot_stage() {
     local vars=${LUXOS_EFIVARS:-/sys/firmware/efi/efivars} g=8be4df61-93ca-11d2-aa0d-00e098032b8c sb setup pin
     [[ ${SECUREBOOT_ENROLL:-auto} != no && ${BOOTMODE-} == uefi && ${BOOTLOADER:-auto} != none ]] || return 0
     [[ -x $TARGET/usr/bin/luxos-secureboot && -f $TARGET${esp_mount:-/boot}/EFI/LuxOS/shimx64.efi ]] || return 0
-    sb=$(od -An -tu1 -j4 -N1 "$vars/SecureBoot-$g" 2>/dev/null | tr -d ' ')
-    setup=$(od -An -tu1 -j4 -N1 "$vars/SetupMode-$g" 2>/dev/null | tr -d ' ')
+    # EFI bez promennych Secure Boot (Mac s EFI 1.1): od selze a se set -e/pipefail by ukoncil celou instalaci
+    sb=$(od -An -tu1 -j4 -N1 "$vars/SecureBoot-$g" 2>/dev/null | tr -d ' ' || true)
+    setup=$(od -An -tu1 -j4 -N1 "$vars/SetupMode-$g" 2>/dev/null | tr -d ' ' || true)
     # auto: jen kdyz firmware Secure Boot umi (klice zapsane, ne Setup Mode) a je vypnuty
     if [[ ${SECUREBOOT_ENROLL:-auto} == auto ]] && [[ $sb != 0 || $setup != 0 ]]; then return 0; fi
     arch-chroot "$TARGET" luxos-secureboot enroll >>"$LOG" 2>&1 || { info "$(T "Secure Boot key enrollment could not be prepared (LuxOS starts normally).")"; return 0; }

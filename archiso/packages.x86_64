@@ -38,6 +38,9 @@ lvm2
 xfsprogs
 f2fs-tools
 smartmontools
+# --- Pripojeni ---
+# iPhone jako modem pres USB (Osobni hotspot): usbmuxd se spusti sam pri pripojeni (udev), sit ipheth v jadre
+usbmuxd
 # --- Virtualizace (sluzby se spusti jen ve VM) ---
 virtualbox-guest-utils
 open-vm-tools

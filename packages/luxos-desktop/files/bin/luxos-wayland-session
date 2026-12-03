@@ -117,6 +117,13 @@ if [[ -r $im_env ]]; then
     . "$im_env"
     set -u
 fi
+# zive ISO s NVIDIA RTX 20xx+ na nouveau: aplikace kresli procesorem (jako na X11)
+gpu_env=/etc/X11/xinit/xinitrc.d/56-luxos-live-gpu.sh
+if [[ -r $gpu_env ]]; then
+    set +u
+    . "$gpu_env"
+    set -u
+fi
 # proxy pro programy v terminalu (Nastaveni > Proxy zapisuje ~/.config/luxos/proxy.env; aplikace GTK, Firefox
 # a Chromium ctou org.gnome.system.proxy samy); bez souboru se promenne z minule relace odstrani
 PROXY_VARS=(http_proxy https_proxy ftp_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY NO_PROXY)

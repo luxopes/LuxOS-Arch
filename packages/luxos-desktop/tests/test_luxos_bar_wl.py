@@ -506,6 +506,32 @@ class WaylandBar(unittest.TestCase):
         self.assertNotEqual(pixel(image, 0, BAR - 1), "000000")
         self.assertNotEqual(pixel(image, 1279, BAR - 1), "000000")
 
+    def test_clock_seconds_and_date_options(self):
+        # prave tlacitko na hodinach / Nastaveni > Datum a cas: BAR_SECONDS=yes prida sekundy, BAR_DATE=no skryje
+        # datum; lista je prekresli bez restartu (appearance.conf sleduje)
+        self.start()
+        bar = self.bar()
+        bar.wait(r"^drawn ")
+        time.sleep(0.4)
+        conf = self.session / "config/luxos/appearance.conf"
+        base = conf.read_text()
+
+        def width(extra):
+            tmp = conf.with_suffix(".new")
+            tmp.write_text(base + extra)
+            tmp.rename(conf)
+            time.sleep(0.9)
+            image = self.shot()
+            cols = [x for x in range(380, 900) if any(int(pixel(image, x, y)[:2], 16) < 110 for y in range(8, 20))]
+            return (max(cols) - min(cols)) if cols else 0
+
+        full = width("")
+        no_date = width("BAR_DATE=no\n")
+        seconds = width("BAR_DATE=no\nBAR_SECONDS=yes\n")
+        self.assertGreater(full, 0)
+        self.assertLess(no_date, full * 0.6, (full, no_date))
+        self.assertGreater(seconds, no_date + 10, (no_date, seconds))
+
     def test_clear_cover_sharp_wallpaper_and_shade(self):
         # lista bez pozadi (BAR_COVER=clear, verze 1.1.1): ostra tapeta pod listou misto skla, bile pismo, ztmaveni
         # shora podle BAR_SHADE; prepnuti zpet na sklo bez restartu

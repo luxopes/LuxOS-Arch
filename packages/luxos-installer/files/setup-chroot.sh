@@ -54,14 +54,28 @@ secureboot_loader() {  # secureboot_loader ESP
     luxos-secureboot sync --esp "$1" --no-nvram || echo "   (Secure Boot loader not installed - LuxOS starts with Secure Boot off)"
 }
 
+# Anglictina (en_US) mimo USA: datum, cas, papir a jednotky britske (en_GB: 24 h, den/mesic, A4, metry).
+# Mena a cisla zustavaji podle jazyka. Zeme podle casoveho pasma; nezname pasmo (UTC) = beze zmeny.
+US_FORMAT_COUNTRIES=" US PR GU VI AS MP UM CA MX PH CL CO VE CR GT PA SV DO NI BZ "
+region_formats() {  # region_formats LOCALE TIMEZONE [ZONE_TAB] -> "LC_TIME=en_GB.UTF-8 ..." nebo nic
+    local cc
+    [[ $1 == en_US.UTF-8 ]] || return 0
+    cc=$(awk -v tz="$2" '$1 !~ /^#/ && $3 == tz {print $1; exit}' "${3:-/usr/share/zoneinfo/zone.tab}" 2>/dev/null || true)
+    [[ -n $cc && $US_FORMAT_COUNTRIES != *" $cc "* ]] || return 0
+    printf 'LC_TIME=en_GB.UTF-8 LC_PAPER=en_GB.UTF-8 LC_MEASUREMENT=en_GB.UTF-8'
+}
+
 echo "--> Locale ($LOCALE)"
+formats=$(region_formats "$LOCALE" "$TIMEZONE")
 sed -i -E "s/^#\s*(${LOCALE//./\\.}\s)/\1/; s/^#\s*(en_US\.UTF-8\s)/\1/" /etc/locale.gen
+[[ -z $formats ]] || sed -i -E "s/^#\s*(en_GB\.UTF-8\s)/\1/" /etc/locale.gen
 # OEM: vsechny jazyky LuxOS predem - majitel si jazyk vybere v Pruvodci nastavenim bez cekani
 for l in ${OEM_LOCALES-}; do
     sed -i -E "s/^#\s*(${l//./\\.}\s)/\1/" /etc/locale.gen
 done
 locale-gen
-echo "LANG=$LOCALE" > /etc/locale.conf
+# shellcheck disable=SC2086  # formats = slova KLIC=hodnota
+{ echo "LANG=$LOCALE"; [[ -z $formats ]] || printf '%s\n' $formats; } > /etc/locale.conf
 
 echo "--> Keyboard ($XKB_LAYOUT ${XKB_VARIANT})"
 # Rozlozeni pro cely system ve formatu systemd-localed (localectl): XKB_LAYOUT/XKB_VARIANT jsou seznamy

@@ -364,6 +364,44 @@ def generic_ppd(device_id):
     return None
 
 
+# Zeme, kde se tiskne na Letter (jinde A4). Podle casoveho pasma, ne jazyka: en_US prostredi
+# v Cesku je bezne a libpaper/ovladace by jinak daly Letter.
+LETTER_COUNTRIES = {"US", "CA", "MX", "PH", "CL", "CO", "VE", "CR", "GT", "PA", "SV", "DO", "PR", "NI", "BZ"}
+
+
+def timezone_country(zone, zone_tab):
+    """Kod zeme pro casove pasmo ("Europe/Prague" -> "CZ") ze zone.tab; nezname -> ""."""
+    for line in zone_tab.splitlines():
+        cols = line.split("\t")
+        if len(cols) >= 3 and not line.startswith("#") and cols[2].strip() == zone:
+            return cols[0].strip().upper()
+    return ""
+
+
+def region_paper(papersize_conf, zone, zone_tab):
+    """"a4" nebo "letter" pro nove fronty: /etc/papersize (spravce ho nastavil), jinak zeme pasma."""
+    for line in papersize_conf.splitlines():
+        word = line.split("#")[0].strip().lower()
+        if word in ("a4", "letter"):
+            return word
+        if word:
+            break
+    return "letter" if timezone_country(zone, zone_tab) in LETTER_COUNTRIES else "a4"
+
+
+def page_size_choice(lpoptions_l, paper):
+    """Z `lpoptions -p FRONTA -l`: (volba PageSize pro paper, je uz vychozi?); fronta ho nema -> (None, False)."""
+    for line in lpoptions_l.splitlines():
+        key, _sep, values = line.partition(":")
+        if key.split("/")[0].strip() != "PageSize":
+            continue
+        for v in values.split():
+            name = v.lstrip("*")
+            if name.lower() == paper:
+                return name, v.startswith("*")
+    return None, False
+
+
 def is_camera(dev, typ=""):
     """Kamera notebooku (SANE backend v4l) neni skener - v seznamech skeneru se neukazuje."""
     return (dev or "").lower().startswith(("v4l:", "v4l2:")) or \

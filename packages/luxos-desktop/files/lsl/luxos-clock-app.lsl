@@ -54,7 +54,7 @@ CSS = ("window.lca { background: transparent; }\n"
     + ".lca-row { background-color: @c_tile; border-radius: 16px; padding: 12px 16px;"
     + " border: 1px solid @c_border; border-top-color: @c_border_top; box-shadow: 0 6px 16px rgba(20, 16, 40, 0.07); }\n"
     + ".lca-row.off label { color: @c_dim; }\n"
-    + "button.lca-edit { border-radius: 10px; padding: 0; margin: 0; min-height: 0; background: none; border: none; box-shadow: none; outline: none; }\n"
+    + "button.lca-edit { border-radius: 10px; padding: 4px 14px 4px 10px; margin: -4px 0 -4px -10px; min-height: 0; background: none; border: none; box-shadow: none; outline: none; }\n"
     + "button.lca-edit:hover { background-color: @c_hover; }\n"
     + ".lca-row.lca-snoozed { border-color: alpha(@c_accent, 0.55); }\n"
     + ".lca-title { font-size: 13px; font-weight: 600; }\n"
@@ -96,7 +96,8 @@ CSS = ("window.lca { background: transparent; }\n"
     + "button.lca-icon.lca-play:hover { background-color: @c_hover; }\n"
     # vypinac budiku v barve akcentu
     + ".lca switch { border-radius: 999px; border: none; background-image: none; background-color: @c_field; box-shadow: inset 0 0 0 1px @c_border; min-height: 24px; }\n"
-    + ".lca switch:checked { background-color: @c_accent; box-shadow: none; }\n"
+    + ".lca switch { animation: none; transition: background-color 150ms ease; }\n"
+    + ".lca switch:checked { background-color: @c_accent; background-image: none; box-shadow: none; animation: none; }\n"
     + ".lca switch slider { border-radius: 999px; min-width: 22px; min-height: 22px; margin: 1px; border: none; background-image: none; background-color: white; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }\n"
     + "window.lca-ring { background: transparent; }\n")
 

@@ -195,9 +195,10 @@ function on_conf_changed(path, event, other):
         call refresh_look(bar)
         call apply_status(bar)
     end
-    # format hodin (CLOCK_24H) se mohl zmenit
+    # format hodin (CLOCK_24H, BAR_SECONDS, BAR_DATE) se mohl zmenit; se sekundami tik kazdou sekundu
     ui["clock"] = ""
     call update_clock()
+    call schedule_clock()
     return 0
 end
 
@@ -1010,7 +1011,57 @@ function item_settings(kind):
 end
 
 # Nabidka pro polozku listy: jeji nastaveni nahore, pod nim obecne polozky listy; vznikne jednou pro kazdy druh
+# Hodiny: zobrazeni primo v nabidce (zaskrtavaci polozky), stav se meni, proto se nabidka stavi pokazde znovu
+function clock_menu():
+    if "calendar" in ctx_menu:
+        call gtk.widget_destroy(ctx_menu["calendar"])
+    end
+    menu = luxos_gtk.menu_new()
+    call gtk.widget_add_class(menu, "lx-popup")
+    for entry in [[i18n.T("Show Seconds"), "BAR_SECONDS", clock_seconds()], [i18n.T("24-Hour Time"), "CLOCK_24H", clock_24h()],
+                  [i18n.T("Show Date"), "BAR_DATE", clock_date()]]:
+        item = luxos_gtk.check_menu_item_new(entry[0])
+        call luxos_gtk.check_menu_item_set_active(item, entry[2])
+        call lglib.connect_data(item, "toggled", 0, on_clock_option, entry[1])
+        call luxos_gtk.menu_append(menu, item)
+    end
+    call luxos_gtk.menu_append(menu, luxos_gtk.separator_menu_item_new())
+    for entry in [[i18n.T("Date & Time Settings…"), ["luxos-settings", "datetime"]], [i18n.T("Open Clock"), ["luxos-clock-app"]]]:
+        item = luxos_gtk.menu_item_new(entry[0])
+        call lglib.connect_data(item, "activate", 0, on_ctx_activate, entry[1])
+        call luxos_gtk.menu_append(menu, item)
+    end
+    call gtk.widget_show_all(menu)
+    ctx_menu["calendar"] = menu
+    return menu
+end
+
+# Zapis do appearance.conf (Nastaveni > Datum a cas cte totez); lista ho sleduje a hodiny prekresli sama
+function on_clock_option(key, item):
+    on = luxos_gtk.check_menu_item_get_active(item)
+    path = config_dir() + "/appearance.conf"
+    lines = []
+    found = False
+    for line in lglib.read_text(path).split("\n"):
+        if line.split("=")[0].strip() == key:
+            lines.append(key + "=" + ("yes" if on else "no"))
+            found = True
+        elif line != "":
+            lines.append(line)
+        end
+    end
+    if not found:
+        lines.append(key + "=" + ("yes" if on else "no"))
+    end
+    call lglib.mkdir_p(config_dir())
+    call lglib.write_atomic(path, "\n".join(lines) + "\n")
+    return 0
+end
+
 function ctx_menu_get(kind):
+    if kind == "calendar":
+        return clock_menu()
+    end
     if kind in ctx_menu:
         return ctx_menu[kind]
     end
@@ -1325,7 +1376,7 @@ function clock_parts():
         day = Int(d[2])
         return [y, m, day, glib.weekday(y, m, day) - 1, fixed.split(" ")[1]]
     end
-    p = luxos_sys.strftime_local("%Y %-m %-d %u %H:%M").split(" ")
+    p = luxos_sys.strftime_local("%Y %-m %-d %u %H:%M:%S").split(" ")
     return [Int(p[0]), Int(p[1]), Int(p[2]), Int(p[3]) - 1, p[4]]
 end
 
@@ -1347,22 +1398,40 @@ function clock_24h():
     return True
 end
 
-function clock_time(hhmm):
-    if clock_24h():
-        return hhmm
+# Sekundy (BAR_SECONDS=yes) a datum (BAR_DATE=no ho skryje) v appearance.conf: prave tlacitko na hodinach
+function clock_seconds():
+    return ui["conf"].get("BAR_SECONDS", "").strip() == "yes"
+end
+
+function clock_date():
+    return ui["conf"].get("BAR_DATE", "").strip() != "no"
+end
+
+# "HH:MM" nebo "HH:MM:SS" (LUXOS_BAR_NOW v testech bez sekund)
+function clock_time(hms):
+    parts = hms.split(":")
+    tail = ":" + parts[1]
+    if clock_seconds():
+        tail = tail + ":" + (parts[2] if len(parts) > 2 else "00")
     end
-    hour = Int(hhmm.split(":")[0])
+    if clock_24h():
+        return parts[0] + tail
+    end
+    hour = Int(parts[0])
     suffix = "AM" if hour < 12 else "PM"
     hour = hour % 12
     if hour == 0:
         hour = 12
     end
-    return String(hour) + ":" + hhmm.split(":")[1] + " " + suffix
+    return String(hour) + tail + " " + suffix
 end
 
 function update_clock():
     p = clock_parts()
-    now = i18n.weekday_short(p[3]) + " " + i18n.format_date(p[0], p[1], p[2], p[3], "short") + "  " + clock_time(p[4])
+    now = clock_time(p[4])
+    if clock_date():
+        now = i18n.weekday_short(p[3]) + " " + i18n.format_date(p[0], p[1], p[2], p[3], "short") + "  " + now
+    end
     tip = i18n.format_date(p[0], p[1], p[2], p[3], "year")
     if now == ui["clock"]:
         return 0
@@ -1382,6 +1451,9 @@ function schedule_clock():
         call glib.source_remove(ui["clock_timer"])
     end
     left = 60000 - (real_time_us() // 1000) % 60000 + 20
+    if clock_seconds():
+        left = 1000 - (real_time_us() // 1000) % 1000 + 20
+    end
     ui["clock_timer"] = lglib.timeout_add_data(left, on_clock_tick, 0)
     return 0
 end

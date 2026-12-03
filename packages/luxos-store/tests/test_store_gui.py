@@ -704,12 +704,24 @@ class StoreGui(unittest.TestCase):
         self.assertFalse(self.win.on_window_key(self.win, ev))   # samotne "w" se pise do hledani
 
     def test_11_offline_screenshots_and_no_screenshots(self):
-        # Mapy: snimky v katalogu, soubory nedostupne (offline) -> poznamka misto prazdnych nahledu
+        # Mapy: snimky v katalogu, soubor na serveru neni (404, chybejici soubor) -> poznamka misto prazdnych
+        # nahledu, ale ne "offline" (FreeCAD: snimky presunute na GitHubu se hlasily jako offline, 2026-12-03)
         self.open_detail("Maps")
         car = self.win.carousel
         self.assertTrue(pump(lambda: car.note.get_visible(), 10))
-        self.assertEqual(car.note.get_text(), "Screenshots are not available offline.")
+        self.assertEqual(car.note.get_text(), "Screenshots are not available.")
         self.assertFalse(any(t[0].get_visible() for t in car.thumbs))
+        # bez site (chyba spojeni) -> "offline"
+        old = store.fetch_screenshot_status
+        store.fetch_screenshot_status = lambda url: (None, True)
+        try:
+            self.win.carousel = None
+            self.open_detail("Maps")
+            car = self.win.carousel
+            self.assertTrue(pump(lambda: car.note.get_visible(), 10))
+            self.assertEqual(car.note.get_text(), "Screenshots are not available offline.")
+        finally:
+            store.fetch_screenshot_status = old
         # aplikace bez snimku: zadny pas
         self.win.carousel = None
         self.open_detail("Calculator")
@@ -909,6 +921,17 @@ class StoreGui(unittest.TestCase):
             self.win.primary_action(self.win.catalog.apps["spice-vdagent"])
         finally:
             self.win.run_helper = old
+        self.assertEqual(runs, [("install", ["spice-vdagent"])])
+        # druhe kliknuti, kdyz uz instalace bezi (okno pro heslo jeste neprislo): nic dalsiho se nespusti -
+        # druha instalace by skoncila "Failed: konflikt souboru", i kdyz se aplikace nainstalovala (2026-12-03)
+        self.win.busy["spice-vdagent"] = "0 %"
+        self.win.run_helper = lambda action, pkgs, *_a: runs.append((action, pkgs))
+        try:
+            self.win.primary_action(self.win.catalog.apps["spice-vdagent"])
+            self.win.confirm_remove(self.win.catalog.apps["spice-vdagent"])
+        finally:
+            self.win.run_helper = old
+            self.win.busy.pop("spice-vdagent", None)
         self.assertEqual(runs, [("install", ["spice-vdagent"])])
         set_theme(False)
         self.win.show_page("drivers")
