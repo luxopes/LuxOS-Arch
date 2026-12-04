@@ -1,6 +1,6 @@
 #!/bin/bash
 # LuxOS - vzhled: svetly/tmavy rezim, tapeta, pruhlednost horni listy a docku
-# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme]
+# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme|keep-flow]
 #          auto = podle vychodu/zapadu slunce (poloha z casoveho pasma), watch = hlidani v relaci
 #          luxos-appearance wallpaper SOUBOR [VYSTUP] | wallpaper-mode fill|fit|center|tile [VYSTUP]
 #          luxos-appearance bar-opacity 0-100 | dock-opacity 0-100|default
@@ -15,7 +15,7 @@ state_dir="${XDG_CONFIG_HOME:-$HOME/.config}/luxos"
 state_file="$state_dir/appearance"
 prefs="$state_dir/appearance.conf"   # BAR_*, DOCK_OPACITY (nastaveni Plocha a Dock); cte i plugin luxos-bar
 ink_file="$state_dir/bar-ink"       # dark = bile pismo listy prepnute na tmave (svetla tapeta, rozhoduje luxos-bar)
-wall_dir=/usr/share/backgrounds/luxos
+wall_dir=${LUXOS_WALL_DIR:-/usr/share/backgrounds/luxos}   # LUXOS_WALL_DIR jen testy
 BAR_OPACITY=62
 BAR_STYLE=classic    # rounded = zaoblene spodni rohy listy
 BAR_CLOCK=right      # center = hodiny uprostred listy (plugin luxos-bar)
@@ -107,20 +107,38 @@ workspaces() {
     seq 0 $((n - 1))
 }
 
+# Tapeta LuxOS do dvojice pro rezim: luxos-silk-light.jpg -> luxos-silk-dark.jpg (i vychozi luxos-light.jpg ->
+# luxos-dark.jpg); jen tapety z $wall_dir, ktere druhou polovinu maji. Bez dvojice nic.
+pair_of() {  # pair_of CESTA REZIM
+    local p=$1 base
+    [[ $p == "$wall_dir"/*-@(dark|light).jpg ]] || return 1
+    base=${p%-*}
+    [[ -r $base-$2.jpg ]] || return 1
+    printf '%s\n' "$base-$2.jpg"
+}
+
 # Nastavi tapetu LuxOS na vsech monitorech a plochach.
-# force=0: jen tam, kde zadna tapeta neni; force=1 i misto vychozi tapety druheho
-# rezimu (jinou vybranou tapetu, i z galerie LuxOS, nemeni).
+# force=0: jen tam, kde zadna tapeta neni; force=1 i misto tapety LuxOS ze svetle/tmave dvojice (vychozi
+# luxos-dark/light, Flow, Silk) - druha polovina dvojice. Jinou vybranou tapetu nemeni.
 set_wallpaper() {
-    local mode=$1 force=${2:-0} img="$wall_dir/luxos-$1.jpg" mon ws prop cur line key
-    # Wayland: vychozi tapeta druheho rezimu v appearance.conf (prazdna = luxos-backdrop bere vychozi sam)
-    if [[ $force == 1 && -r $prefs ]] && grep -Eq "^WALLPAPER[A-Z0-9_]*=['\"]?$wall_dir/luxos-(dark|light)\.jpg" "$prefs"; then
+    local mode=$1 force=${2:-0} img="$wall_dir/luxos-$1.jpg" mon ws prop cur line key val pair changed=0
+    # Wayland: tapety ze dvojic v appearance.conf (prazdna = luxos-backdrop bere vychozi sam)
+    if [[ $force == 1 && -r $prefs ]]; then
         local lines=()
         while IFS= read -r line; do
             key=${line%%=*}
-            [[ $key == WALLPAPER* && $line =~ =[\'\"]?$wall_dir/luxos-(dark|light)\.jpg ]] && line="$key='$img'"
+            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR ) ]]; then
+                val=${line#*=}
+                val=${val#[\'\"]}
+                val=${val%[\'\"]}
+                if pair=$(pair_of "$val" "$mode") && [[ $pair != "$val" ]]; then
+                    line="$key='$pair'"
+                    changed=1
+                fi
+            fi
             lines+=("$line")
         done <"$prefs"
-        edit_prefs '' "${lines[@]}"
+        ((changed)) && edit_prefs '' "${lines[@]}"
     fi
     if wayland || ! command -v xfconf-query >/dev/null; then return 0; fi
     # Ulozene tapety jednim dotazem (drive jedno volani xfconf-query na monitor a plochu,
@@ -136,12 +154,59 @@ set_wallpaper() {
         for ws in $(workspaces); do
             prop="/backdrop/screen0/monitor$mon/workspace$ws"
             cur=${have[$prop/last-image]-}
-            if [[ -z $cur ]] || [[ $force == 1 && $cur == "$wall_dir"/luxos-@(dark|light).jpg ]]; then
-                xfconf-query -c xfce4-desktop -p "$prop/last-image" -n -t string -s "$img"
+            pair=
+            if [[ -z $cur ]]; then
+                pair=$img
+            elif [[ $force == 1 ]]; then
+                pair=$(pair_of "$cur" "$mode") && [[ $pair != "$cur" ]] || pair=
+            fi
+            if [[ -n $pair ]]; then
+                xfconf-query -c xfce4-desktop -p "$prop/last-image" -n -t string -s "$pair"
                 xfconf-query -c xfce4-desktop -p "$prop/image-style" -n -t int -s 5
             fi
         done
     done
+}
+
+# LuxOS 1.1: vychozi tapety (luxos-dark/light.jpg) jsou Silk. Stavajici uzivatel, ktery mel vychozi tapetu
+# (do 1.1 Flow), si Flow necha - odkaz na vychozi se prepise na Flow ve stejnem rezimu (dvojice dal prepina
+# s rezimem). Jednou; jinou tapetu nemeni. Novy uzivatel (luxos-session, luxos-wayland-session pred prvnim
+# prihlasenim) dostane Silk: relace mu jen zapise znacku.
+keep_flow() {
+    local marker="$state_dir/wallpaper-flow-kept" line key val lines=() changed=0 prop v
+    [[ -e $marker ]] && return 0
+    if [[ -r $prefs ]]; then
+        while IFS= read -r line; do
+            key=${line%%=*}
+            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR ) ]]; then
+                val=${line#*=}
+                val=${val#[\'\"]}
+                val=${val%[\'\"]}
+                if [[ $val == "$wall_dir"/luxos-@(dark|light).jpg ]]; then
+                    v=${val##*-}
+                    line="$key='$wall_dir/luxos-flow-${v%.jpg}.jpg'"
+                    changed=1
+                fi
+            fi
+            lines+=("$line")
+        done <"$prefs"
+        ((changed)) && edit_prefs '' "${lines[@]}"
+    fi
+    # Wayland bez tapety v appearance.conf (prvni prihlaseni do 1.1 po X11): relace by zapsala novou vychozi
+    if wayland && ! grep -q '^WALLPAPER=' "$prefs" 2>/dev/null; then
+        set_pref WALLPAPER "'$wall_dir/luxos-flow-$(current).jpg'"
+    fi
+    if command -v xfconf-query >/dev/null; then
+        while read -r prop; do
+            v=$(xfconf-query -c xfce4-desktop -p "$prop" 2>/dev/null)
+            [[ $v == "$wall_dir"/luxos-@(dark|light).jpg ]] || continue
+            v=${v##*-}
+            xfconf-query -c xfce4-desktop -p "$prop" -s "$wall_dir/luxos-flow-${v%.jpg}.jpg"
+        done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
+    fi
+    mkdir -p "$state_dir"
+    : >"$marker"
+    greeter_sync
 }
 
 # Tapeta plochy na hlavnim monitoru (plocha 0, stejne jako zamykaci dialog xfce4-screensaver);
@@ -620,6 +685,7 @@ case ${1:-status} in
                     [[ $cur == "$want" ]] || xfconf-query -c xfwm4 -p /general/theme -n -t string -s "$want"
                 fi ;;
     greeter-sync) greeter_sync ;;
+    keep-flow)  keep_flow ;;
     status)     current ;;
     wallpaper)
         [[ -r ${2-} ]] || usage "wallpaper FILE [OUTPUT]"

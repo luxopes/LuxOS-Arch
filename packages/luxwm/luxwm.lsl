@@ -30,6 +30,7 @@ REACH_TITLE = 30    # u okna s vlastnim zahlavim (CSD) vyska jeho zahlavi
 DOUBLE_CLICK_US = 400000
 SYSTEM_CONFIG = "/usr/share/luxwm/luxwm.conf"
 PRIVILEGED = "/usr/share/luxwm/privileged.conf"
+OSK_EXE = "/usr/bin/wvkbd-deskintl"     # klavesnice na obrazovce (luxos-touch), i na prihlasovaci obrazovce
 
 # Kdyz chybi konfigurace, aspon zakladni ovladani klavesnici
 FALLBACK_KEYS = {
@@ -95,15 +96,24 @@ TITLE_REQUEST_US = 300000   # zadost o maximalizaci do 0,3 s po dvojkliku je z n
 
 # Alt+Tab: seznam, poloha, puvodni okno, docasne ukazana minimalizovana okna, zkratka Esc
 cycle = {"on": False, "list": [], "pos": 0, "from": 0, "shown": [], "cancel": 0, "mode": "windows"}
+# Dotyk: pocet dotykovych obrazovek (jadro, i po pripojeni), naposledy pouzity vstup (lc.INPUT_KIND_*)
+touchscreen = {"devices": 0, "kind": 0, "osk_auto": False, "locked": False}
 
 LOCALE = "org.freedesktop.locale1"
 IPC_TOPICS = ["window", "workspace", "keyboard", "modifiers", "output", "theme", "cycle", "media"]
 # informace o cizich oknech a jejich ovladani jen pro allowlist (jako wlr-foreign-toplevel)
-PRIVILEGED_TOPICS = ["window"]
-PRIVILEGED_COMMANDS = ["list_windows", "focus_window", "set_primary", "test_output", "dock_zone"]
+PRIVILEGED_TOPICS = ["window", "cycle"]
+COMMAND_PERMISSIONS = {"list_windows": lc.IPC_WINDOWS, "focus_window": lc.IPC_WINDOWS,
+                       "cycle_pick": lc.IPC_WINDOWS, "dock_zone": lc.IPC_WINDOWS, "set_primary": lc.OUTPUTS,
+                       "suspend_shortcuts": lc.IPC_SHORTCUTS, "lock_begin": lc.IPC_LOCK,
+                       "test_output": lc.IPC_TEST, "test_touch": lc.IPC_TEST, "test_tablet": lc.IPC_TEST}
+PRIVILEGE_NAMES = {"capture": lc.CAPTURE, "clipboard": lc.CLIPBOARD, "windows": lc.WINDOWS,
+                   "input": lc.VIRTUAL_INPUT, "outputs": lc.OUTPUTS, "lock": lc.LOCK,
+                   "osk": lc.OSK, "ipc-windows": lc.IPC_WINDOWS, "shortcuts": lc.IPC_SHORTCUTS,
+                   "lock-control": lc.IPC_LOCK}
 
 deferred = {"on": False, "items": []}
-ipc = {}             # klient IPC -> {"privileged": bool, "topics": [...]}
+ipc = {}             # klient IPC -> {"permissions": mask, "topics": [...]}
 keyboard = {"layouts": [], "locale": {}, "repeat": {}}
 look = {"dark": False}
 last_window = [-1, "", "", []]
@@ -201,16 +211,18 @@ function load_config():
 end
 
 # Programy, ktere smi na privilegovane protokoly (snimky obrazovky, schranka, sprava oken pro
-# Dock, virtualni vstup, monitory, zamek): absolutni cesty po radcich. Jen systemovy soubor,
+# Dock, virtualni vstup, monitory, zamek): absolutní cesta a oprávnění na každém řádku. Jen systémový soubor,
 # uzivatelsky by mohl rozsirit cokoli bezici pod uzivatelem.
 function load_privileged():
     path = glib.getenv("LUXWM_PRIVILEGED")
     if path == None or path == "":
         path = PRIVILEGED
     end
-    call lc.privileged_allow("")
-    # prihlasovaci obrazovka privilegovane protokoly nedava; LUXWM_PRIVILEGED nastavuji jen testy (harness)
+    call lc.privileged_allow("", 0)
+    # prihlasovaci obrazovka privilegovane protokoly nedava, jen klavesnici na obrazovce (dotykove obrazovky:
+    # virtualni klavesnice pro heslo); LUXWM_PRIVILEGED nastavuji jen testy (harness)
     if greeter and path == PRIVILEGED:
+        call lc.privileged_allow(OSK_EXE, lc.VIRTUAL_INPUT | lc.OSK)
         return
     end
     count = 0
@@ -224,7 +236,20 @@ function load_privileged():
                 call log("ignored relative path in " + path + ": " + line)
                 continue
             end
-            call lc.privileged_allow(line)
+            fields = [word for word in line.replace(chr(9), " ").split(" ") if word != ""]
+            permissions = 0
+            for name in fields[1:]:
+                permissions = permissions | PRIVILEGE_NAMES.get(name, 0)
+            end
+            if len(fields) == 1 and path != PRIVILEGED:
+                # Samostatná cesta je vyhrazená pro lokální testovací konfiguraci.
+                permissions = lc.ALL_PRIVILEGES
+            end
+            if permissions == 0:
+                call log("ignored entry without privileges in " + path + ": " + line)
+                continue
+            end
+            call lc.privileged_allow(fields[0], permissions)
             count += 1
         end
     else:
@@ -391,11 +416,11 @@ function button_factor():
     elif choice == "standard":
         return 1.0
     end
-    touch = ""
+    state = ""
     safe:
-        touch = readfile(glib.user_config_dir() + "/luxos/touch-state")
+        state = readfile(glib.user_config_dir() + "/luxos/touch-state")
     end
-    if touch.find("touchscreen=1") >= 0:
+    if touchscreen["devices"] > 0 or state.find("touchscreen=1") >= 0:
         return 1.5
     end
     return 1.0
@@ -2558,6 +2583,69 @@ function hold_end(by_client):
     end
 end
 
+# Klavesnice na obrazovce: klepnuti prstem nebo perem do textoveho pole (text-input-v3) ji ukaze, opusteni pole ji
+# zase schova - jen kdyz se ukazala timto zpusobem (rucne ukazana gestem nebo v Ovladacim centru zustava). Mysi ani
+# klavesnici se nic nedeje. LUXWM_TOUCH_OSK=1: i bez dotykove obrazovky (testy).
+function text_input(on):
+    call note("text input " + ("on" if on else "off"))
+    if on:
+        forced = glib.getenv("LUXWM_TOUCH_OSK") == "1"
+        # pero jen u dotykove obrazovky (notebook 2v1, tablet); samostatny graficky tablet klavesnici nema
+        if (touchscreen["devices"] > 0 or forced) and touchscreen["kind"] in [lc.INPUT_KIND_TOUCH, lc.INPUT_KIND_PEN]:
+            touchscreen["osk_auto"] = True
+            call note("osk auto-show")
+            call lc.spawn("luxos-touch osk auto-show")
+        end
+    elif touchscreen["osk_auto"]:
+        touchscreen["osk_auto"] = False
+        call note("osk auto-hide")
+        call lc.spawn("luxos-touch osk auto-hide")
+    end
+end
+
+# Zamek na tabletu bez fyzicke klavesnice (luxos-touch: touch-state keyboard=0): klavesnice na obrazovce hned
+# (jako vlozeny Onboard na zamku v X11); klavesnice je nad zamkem jen od wvkbd z allowlistu (luxcomp layer_osk)
+function lock_keyboard(on):
+    touchscreen["locked"] = on
+    if touchscreen["devices"] == 0:
+        return
+    end
+    state = ""
+    safe:
+        state = readfile(glib.user_config_dir() + "/luxos/touch-state")
+    end
+    if on and state.find("keyboard=0") >= 0:
+        touchscreen["osk_auto"] = True
+        call note("osk auto-show (lock)")
+        call lc.spawn("luxos-touch osk auto-show")
+    elif not on and touchscreen["osk_auto"]:
+        touchscreen["osk_auto"] = False
+        call lc.spawn("luxos-touch osk auto-hide")
+    end
+end
+
+# Gesta jako Touchegg v 1.0.5 (luxos-desktop files/touch/touchegg.conf): 3 prsty nahoru Launchpad, dolu plocha,
+# 3 nebo 4 do stran dalsi/predchozi plocha (prsty doleva = obsah jede doleva = plocha vpravo), 4 nahoru klavesnice
+# na obrazovce, 3 prsty stahnout zavrit okno. Klepnuti dvema prsty (prave tlacitko) vyridi jadro samo.
+function gesture(kind, fingers, dir):
+    call note("gesture " + String(kind) + " " + String(fingers) + " " + String(dir))
+    if kind == lc.GESTURE_SWIPE:
+        if fingers == 3 and dir == lc.DIR_UP:
+            call lc.spawn("luxos-launchpad")
+        elif fingers == 3 and dir == lc.DIR_DOWN:
+            call run_action("show_desktop_key")
+        elif (fingers == 3 or fingers == 4) and dir == lc.DIR_LEFT:
+            call run_action("right_workspace_key")
+        elif (fingers == 3 or fingers == 4) and dir == lc.DIR_RIGHT:
+            call run_action("left_workspace_key")
+        elif fingers == 4 and dir == lc.DIR_UP:
+            call lc.spawn("luxos-touch osk toggle")
+        end
+    elif kind == lc.GESTURE_PINCH and fingers == 3 and dir == lc.DIR_IN:
+        call run_action("close_window_key")
+    end
+end
+
 function handle(event, id, a, b, c):
     if event == lc.EV_VIEW_NEW:
         call sandbox_window(id)
@@ -2586,7 +2674,30 @@ function handle(event, id, a, b, c):
     elif event == lc.EV_MOVE_EDGE:
         call move_wrap(id, a)
     elif event == lc.EV_SUPER_ALONE:
+        call note("super alone")
         call lc.spawn("luxos-launchpad")
+    elif event == lc.EV_GESTURE:
+        call gesture(a, b, c)
+    elif event == lc.EV_INPUT_KIND:
+        touchscreen["kind"] = a
+        call note("input kind " + String(a))
+        # psani na fyzicke klavesnici schova klavesnici na obrazovce (jako Onboard na X11)
+        if a == lc.INPUT_KIND_KEYBOARD and touchscreen["devices"] > 0:
+            touchscreen["osk_auto"] = False
+            call lc.spawn("luxos-touch osk hide")
+        elif a in [lc.INPUT_KIND_TOUCH, lc.INPUT_KIND_PEN] and touchscreen["locked"] and lc.text_input_active() == 1:
+            # zamek: pole pro heslo uz je zamerene, dotyk na obrazovku ukaze klavesnici
+            call text_input(True)
+        end
+    elif event == lc.EV_TEXT_INPUT:
+        call text_input(a == 1)
+    elif event == lc.EV_TOUCH_DEVICES:
+        auto_before = button_factor()
+        touchscreen["devices"] = a
+        call note("touch devices " + String(a))
+        if button_factor() != auto_before:
+            call apply_theme(dark_mode())
+        end
     elif event == lc.EV_VIEW_REQUEST:
         call request(id, a, b, c)
     elif event == lc.EV_LOCK:
@@ -2594,6 +2705,7 @@ function handle(event, id, a, b, c):
         if a == 1:
             call cycle_end(True)
         end
+        call lock_keyboard(a == 1)
         call note("lock " + String(a) + (" (locker gone)" if b == 1 else ""))
     elif event == lc.EV_OUTPUT_USABLE:
         call usable_changed(id)
@@ -2619,8 +2731,8 @@ function handle(event, id, a, b, c):
     elif event == lc.EV_MODIFIERS:
         call broadcast("modifiers", modifiers_event())
     elif event == lc.EV_IPC_CONNECT:
-        ipc[id] = {"privileged": b == 1, "topics": [], "pid": a}
-        call note("ipc connect " + String(id) + " pid " + String(a) + (" privileged" if b == 1 else ""))
+        ipc[id] = {"permissions": b, "topics": [], "pid": a}
+        call note("ipc connect " + String(id) + " pid " + String(a) + (" privileged" if b != 0 else ""))
         return
     elif event == lc.EV_IPC_LINE:
         call ipc_line(id)
@@ -2753,8 +2865,9 @@ function drop_client(client):
         if "material" in ipc[client]:
             call apply_window_material(client, None)
         end
-        suspended = ipc.pop(client).get("suspend", False)
-        if suspended:
+        suspended = ipc.pop(client).get("suspend", 0)
+        if suspended != 0:
+            call glib.source_remove(suspended)
             call update_suspend()
         end
     end
@@ -2764,6 +2877,14 @@ function drop_client(client):
             call dock_zones.pop(name)
         end
     end
+end
+
+function expire_shortcuts(client):
+    if client in ipc:
+        ipc[client]["suspend"] = 0
+        call update_suspend()
+    end
+    return False
 end
 
 # Nastaveni zkratek chyta klavesy: do konce (nebo odpojeni klienta) zadne globalni zkratky
@@ -2933,12 +3054,14 @@ function set_window_material(client, request):
 end
 
 function ipc_command(client, request):
-    privileged = ipc[client]["privileged"]
+    permissions = ipc[client]["permissions"]
+    windows = (permissions & lc.IPC_WINDOWS) != 0
     cmd = request.get("cmd", "")
     if type(cmd) != "String":
         return {"ok": False, "error": "bad request"}
     end
-    if cmd in PRIVILEGED_COMMANDS and not privileged:
+    required = COMMAND_PERMISSIONS.get(cmd, 0)
+    if required != 0 and (permissions & required) == 0:
         return {"ok": False, "error": "permission denied"}
     end
     if cmd == "subscribe":
@@ -2950,7 +3073,7 @@ function ipc_command(client, request):
             if topic not in IPC_TOPICS:
                 return {"ok": False, "error": "unknown event " + String(topic)}
             end
-            if topic in PRIVILEGED_TOPICS and not privileged:
+            if topic in PRIVILEGED_TOPICS and not windows:
                 return {"ok": False, "error": "permission denied"}
             end
         end
@@ -2963,7 +3086,7 @@ function ipc_command(client, request):
     elif cmd == "get_state":
         state = {}
         for topic in IPC_TOPICS:
-            if privileged or topic not in PRIVILEGED_TOPICS:
+            if windows or topic not in PRIVILEGED_TOPICS:
                 state[topic] = topic_event(topic)
             end
         end
@@ -3021,6 +3144,9 @@ function ipc_command(client, request):
     elif cmd == "screen_on":
         call lc.screen_on()
         return {"ok": True}
+    elif cmd == "lock_begin":
+        call lc.lock_begin()
+        return {"ok": True}
     elif cmd == "get_screen":
         return {"ok": True, "off": lc.screen_is_off()}
     elif cmd == "get_input":
@@ -3030,7 +3156,11 @@ function ipc_command(client, request):
         call update_suspend()
         return {"ok": True}
     elif cmd == "suspend_shortcuts":
-        ipc[client]["suspend"] = request.get("on", False) == True
+        old = ipc[client].get("suspend", 0)
+        if old != 0:
+            call glib.source_remove(old)
+        end
+        ipc[client]["suspend"] = lglib.timeout_add_seconds_data(60, expire_shortcuts, client) if request.get("on", False) == True else 0
         call update_suspend()
         return {"ok": True}
     elif cmd == "set_theme":
@@ -3058,14 +3188,14 @@ function ipc_command(client, request):
         # luxos-switcher se pri zobrazenem panelu pta, jestli vyber jeste bezi (pojistka proti ztracene udalosti
         # "end" - panel jinak zustal na obrazovce); jen ano/ne, bez seznamu oken. Vyber bez drzeneho modifikatoru
         # (pusteni Alt se ztratilo) se dokonci jako po pusteni.
-        if cycle["on"] and lc.modifiers() == 0:
+        if windows and cycle["on"] and lc.modifiers() == 0:
             call note("cycle: no modifier held, ending")
             call cycle_end(False)
         end
         return {"ok": True, "on": cycle["on"]}
     elif cmd == "cycle_pick":
         # klik na okno v panelu Alt+Tab (luxos-switcher): vybrat ho a prepinani ukoncit, jako klik v tabwin
-        # na X11; jen okno z prave probihajiciho vyberu, takze prikaz nepotrebuje opravneni
+        # na X11; jen okno z právě probíhajícího výběru.
         v = request.get("window", 0)
         if not cycle["on"] or not (v in cycle["list"]):
             return {"ok": False, "error": "not cycling"}
@@ -3133,6 +3263,37 @@ function ipc_command(client, request):
         return {"ok": True}
     elif cmd == "set_window_material":
         return set_window_material(client, request)
+    elif cmd == "test_touch":
+        # testy: dotyk bez zarizeni - "down 0 100 200", "move 0 120 200", "up 0", "cancel 0"
+        parts = String(request.get("touch", "")).split(" ")
+        actions = {"down": 0, "move": 1, "up": 2, "cancel": 3}
+        if len(parts) < 2 or parts[0] not in actions:
+            return {"ok": False, "error": "touch: down|move|up|cancel ID [X Y]"}
+        end
+        x = 0
+        y = 0
+        if len(parts) >= 4:
+            x = Int(parts[2])
+            y = Int(parts[3])
+        end
+        call lc.test_touch(actions[parts[0]], Int(parts[1]), x, y)
+        return {"ok": True}
+    elif cmd == "test_tablet":
+        # testy: pero bez zarizeni - "in 100 200", "move 120 200 [TLAK*1000]", "down", "up", "out",
+        # "press 331", "release 331" (BTN_STYLUS = 331, BTN_STYLUS2 = 332)
+        parts = String(request.get("pen", "")).split(" ")
+        actions = {"in": 0, "move": 1, "down": 2, "up": 3, "out": 4, "press": 5, "release": 6}
+        if len(parts) < 1 or parts[0] not in actions:
+            return {"ok": False, "error": "pen: in|move|down|up|out|press|release [X Y [PRESSURE]] | [BUTTON]"}
+        end
+        nums = [0, 0, 0]
+        k = 1
+        while k < len(parts) and k <= 3:
+            nums[k - 1] = Int(parts[k])
+            k = k + 1
+        end
+        call lc.test_tablet(actions[parts[0]], nums[0], nums[1], nums[2])
+        return {"ok": True}
     elif cmd == "test_output":
         # testy: pripojeni/odpojeni monitoru, funguje jen na headless backendu
         size = request.get("add", "")

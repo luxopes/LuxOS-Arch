@@ -179,7 +179,8 @@ def build_probe():
     scanner = os.path.join(SYSROOT, "usr/bin/wayland-scanner")
     env = {**os.environ, "LD_LIBRARY_PATH": os.path.join(SYSROOT, "usr/lib")}
     code = []
-    for xml in ("staging/security-context/security-context-v1.xml", "stable/xdg-shell/xdg-shell.xml"):
+    for xml in ("staging/security-context/security-context-v1.xml", "stable/xdg-shell/xdg-shell.xml",
+                "unstable/xdg-decoration/xdg-decoration-unstable-v1.xml"):
         base = os.path.basename(xml)[:-4]
         subprocess.run([scanner, "client-header", os.path.join(protocols, xml),
                         os.path.join(tmp, base + "-client-protocol.h")], check=True, env=env)
@@ -383,7 +384,8 @@ class SettingsGlass(unittest.TestCase):
 
     def settings(self, s):
         env = {k: v for k, v in s.env.items() if k not in ("LD_LIBRARY_PATH", "PATH", "HOME")}
-        env = dict(os.environ, **env, GDK_BACKEND="wayland", GTK_A11Y="none")
+        # LUXWM_SOCK z prostredi by aplikaci pripojil ke skutecnemu luxwm plochy, ne k teto relaci
+        env = dict(os.environ, **env, GDK_BACKEND="wayland", GTK_A11Y="none", LUXWM_SOCK=s.sock)
         env.pop("DISPLAY", None)
         env.pop("GTK_THEME", None)
         app = self.lsl_app.App([self.binary, "desktop"], env)

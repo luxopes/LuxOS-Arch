@@ -93,11 +93,11 @@ node_under_fullscreen(struct wlr_scene_node *node, struct output *o)
 			|| v->y + view_height(v) < out.y + out.height) {
 		return false;
 	}
-	while (node->parent && node->parent != &comp.scene->tree) {
+	while (node->parent && node->parent != comp.desktop_tree) {
 		node = &node->parent->node;
 	}
 	struct wlr_scene_node *n;
-	wl_list_for_each(n, &comp.scene->tree.children, link) {
+	wl_list_for_each(n, &comp.desktop_tree->children, link) {
 		if (n == &comp.fullscreen->node) {
 			return false;
 		}
@@ -142,12 +142,12 @@ gaming_output_commit(struct output *o)
 		if (state.tearing_page_flip && !wlr_output_test_state(wo, &state)) {
 			state.tearing_page_flip = false;
 		}
-		ok = wlr_output_commit_state(wo, &state);
+		ok = lock_commit_frame(o, &state);
 		if (!ok && vrr_change) {
 			/* monitor nebo ovladac VRR odmitl: snimek bez nej a znovu az po zmene nastaveni */
 			o->vrr_refused = vrr;
 			state.committed &= ~WLR_OUTPUT_STATE_ADAPTIVE_SYNC_ENABLED;
-			ok = wlr_output_commit_state(wo, &state);
+			ok = lock_commit_frame(o, &state);
 		}
 	}
 	o->scanout = ok && state.buffer && wo->swapchain && !wlr_swapchain_has_buffer(wo->swapchain, state.buffer);

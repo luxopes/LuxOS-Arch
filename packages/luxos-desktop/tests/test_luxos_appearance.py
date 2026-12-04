@@ -244,5 +244,127 @@ class BarOpacity(GreeterSync):
         self.assertEqual(self.alpha(), "0.00")
 
 
+XFCONF_GET = r'''#!/bin/sh
+# xfce4-desktop z $FAKE_DESKTOP: -l -v, -l, cteni -p VLASTNOST; zapisy (-s) do $FAKE_LOG
+case "$*" in
+  "-c xfce4-desktop -l -v") cat "$FAKE_DESKTOP" 2>/dev/null;;
+  "-c xfce4-desktop -l") awk '{print $1}' "$FAKE_DESKTOP" 2>/dev/null;;
+  *" -s "*) printf "%s\n" "xfconf-query $*" >>"$FAKE_LOG";;
+  "-c xfce4-desktop -p "*) awk -v p="$4" '$1 == p {print $2}' "$FAKE_DESKTOP" 2>/dev/null;;
+esac
+'''
+
+
+class WallpaperPairs(unittest.TestCase):
+    """Svetla/tmava dvojice tapet (luxos-dark/light, Silk, Flow) a zachovani Flow stavajicim uzivatelum (keep-flow).
+    Tapety v docasne slozce (LUXOS_WALL_DIR), luxwm-msg, panel a ostatni programy relace falesne."""
+
+    screens = GreeterSync.screens
+    wallpapers = GreeterSync.wallpapers
+
+    def setUp(self):
+        GreeterSync.setUp(self)     # falesne programy a docasny domov, bez zdedenych testu
+        self.env["XDG_RUNTIME_DIR"] = self.tmp
+        self.walls = os.path.join(self.tmp, "walls")
+        os.makedirs(self.walls)
+        for name in ("silk-light", "silk-dark", "flow-light", "flow-dark", "silk-blue", "twilight"):
+            with open(os.path.join(self.walls, f"luxos-{name}.jpg"), "w") as f:
+                f.write("x")
+        os.symlink("luxos-silk-light.jpg", os.path.join(self.walls, "luxos-light.jpg"))
+        os.symlink("luxos-silk-dark.jpg", os.path.join(self.walls, "luxos-dark.jpg"))
+        fake = os.path.join(self.tmp, "fake")
+        for name in ("gsettings", "pgrep", "plank", "luxwm-msg", "xfce4-panel", "pkill", "killall", "systemctl",
+                     "dbus-send", "notify-send"):
+            with open(os.path.join(fake, name), "w") as f:
+                f.write("#!/bin/sh\nexit 1\n" if name == "pgrep" else "#!/bin/sh\nexit 0\n")
+            os.chmod(os.path.join(fake, name), 0o755)
+        with open(os.path.join(fake, "xfconf-query"), "w") as f:
+            f.write(XFCONF_GET)
+        self.env["LUXOS_WALL_DIR"] = self.walls
+        self.env.pop("DBUS_SESSION_BUS_ADDRESS", None)
+
+    def w(self, name):
+        return os.path.join(self.walls, f"luxos-{name}.jpg")
+
+    def prefs(self, text=None):
+        path = os.path.join(self.state, "appearance.conf")
+        if text is not None:
+            with open(path, "w") as f:
+                f.write(text)
+        with open(path) as f:
+            return f.read()
+
+    def run_wl(self, *args):
+        env = dict(self.env, WAYLAND_DISPLAY="wayland-test")
+        r = subprocess.run(["bash", APPEARANCE, *args], env=env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def xfconf_sets(self):
+        try:
+            with open(self.log) as f:
+                return [l.split() for l in f if "last-image" in l and " -s " in l]
+        except FileNotFoundError:
+            return []
+
+    def test_wayland_mode_switch_follows_pairs(self):
+        self.prefs(f"WALLPAPER='{self.w('silk-light')}'\nWALLPAPER_HDMI_A_1='{self.w('flow-light')}'\n"
+                   f"WALLPAPER_DP_1='{self.w('silk-blue')}'\nWALLPAPER_MODE=fill\n")
+        self.run_wl("dark")
+        conf = self.prefs()
+        self.assertIn(f"WALLPAPER='{self.w('silk-dark')}'", conf)
+        self.assertIn(f"WALLPAPER_HDMI_A_1='{self.w('flow-dark')}'", conf)
+        self.assertIn(f"WALLPAPER_DP_1='{self.w('silk-blue')}'", conf, "tapeta bez dvojice zustava")
+        self.assertIn("WALLPAPER_MODE=fill", conf)
+        self.run_wl("light")
+        self.assertIn(f"WALLPAPER='{self.w('silk-light')}'", self.prefs())
+
+    def test_wayland_default_link_switches(self):
+        self.prefs(f"WALLPAPER='{self.w('light')}'\n")
+        self.run_wl("dark")
+        self.assertIn(f"WALLPAPER='{self.w('dark')}'", self.prefs())
+
+    def test_x11_mode_switch_follows_pairs(self):
+        self.wallpapers({"monitoreDP-1/workspace0": self.w("silk-light"), "monitoreDP-1/workspace1": self.w("twilight"),
+                         "monitoreDP-1/workspace2": self.w("flow-light")})
+        subprocess.run(["bash", APPEARANCE, "dark"], env=self.env, capture_output=True, timeout=20, check=True)
+        sets = {row[4]: row[-1] for row in self.xfconf_sets()}
+        self.assertEqual(sets.get("/backdrop/screen0/monitoreDP-1/workspace0/last-image"), self.w("silk-dark"))
+        self.assertEqual(sets.get("/backdrop/screen0/monitoreDP-1/workspace2/last-image"), self.w("flow-dark"))
+        self.assertNotIn("/backdrop/screen0/monitoreDP-1/workspace1/last-image", sets, "vlastni tapeta zustava")
+        # prazdne plochy dostanou vychozi tapetu rezimu
+        self.assertEqual(sets.get("/backdrop/screen0/monitoreDP-1/workspace3/last-image"), self.w("dark"))
+
+    def test_keep_flow_wayland_once(self):
+        self.prefs(f"WALLPAPER='{self.w('light')}'\nWALLPAPER_HDMI_A_1='{self.w('dark')}'\nBAR_OPACITY=50\n")
+        self.run_wl("keep-flow")
+        conf = self.prefs()
+        self.assertIn(f"WALLPAPER='{self.w('flow-light')}'", conf, "stavajici uzivatel si necha Flow")
+        self.assertIn(f"WALLPAPER_HDMI_A_1='{self.w('flow-dark')}'", conf)
+        self.assertIn("BAR_OPACITY=50", conf)
+        self.assertTrue(os.path.exists(os.path.join(self.state, "wallpaper-flow-kept")))
+        # podruhe nic (uzivatel si pak treba vybere vychozi Silk)
+        self.prefs(f"WALLPAPER='{self.w('light')}'\n")
+        self.run_wl("keep-flow")
+        self.assertEqual(self.prefs(), f"WALLPAPER='{self.w('light')}'\n")
+
+    def test_keep_flow_wayland_without_wallpaper_uses_mode(self):
+        with open(os.path.join(self.state, "appearance"), "w") as f:
+            f.write("dark\n")
+        self.prefs("BAR_STYLE=rounded\n")
+        self.run_wl("keep-flow")
+        self.assertIn(f"WALLPAPER='{self.w('flow-dark')}'", self.prefs())
+
+    def test_keep_flow_keeps_own_wallpaper(self):
+        self.prefs(f"WALLPAPER='{self.w('twilight')}'\n")
+        self.run_wl("keep-flow")
+        self.assertEqual(self.prefs(), f"WALLPAPER='{self.w('twilight')}'\n")
+
+    def test_keep_flow_x11(self):
+        self.wallpapers({"monitoreDP-1/workspace0": self.w("dark"), "monitoreDP-1/workspace1": self.w("silk-blue")})
+        subprocess.run(["bash", APPEARANCE, "keep-flow"], env=self.env, capture_output=True, timeout=20, check=True)
+        sets = {row[4]: row[-1] for row in self.xfconf_sets()}
+        self.assertEqual(sets, {"/backdrop/screen0/monitoreDP-1/workspace0/last-image": self.w("flow-dark")})
+
+
 if __name__ == "__main__":
     unittest.main()

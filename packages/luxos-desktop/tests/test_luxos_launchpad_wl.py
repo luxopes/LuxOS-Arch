@@ -767,6 +767,41 @@ class WaylandLaunchpad(unittest.TestCase):
         self.input.send("key super+a")
         lp.wait(r" hidden$", start=mark)
 
+    def test_swipe_sideways_switches_sort(self):
+        """Tah prstem (GTK ho dava jako mys) do strany pres mrizku: doleva dalsi razeni, doprava predchozi, dokola;
+        nic se pri tom nespusti. Svisly tah dal posouva."""
+        self.start(sort="alpha")
+        lp = self.resident()
+        self.open_by_key(lp)
+        time.sleep(0.2)
+        mark = lp.mark()
+        y = H // 2 - 40
+        self.input.send(f"drag {W // 2 + 100} {y} {W // 2 - 60} {y}")
+        lp.wait(r" sort recent$", start=mark)
+        mark = lp.mark()
+        self.input.send(f"drag {W // 2 - 100} {y} {W // 2 + 60} {y}", f"drag {W // 2 - 100} {y} {W // 2 + 60} {y}")
+        lp.wait(r" sort category$", start=mark)
+        self.assertFalse(any(" launch" in l or " activate" in l for l in lp.lines[mark:]), "tah nic nespusti")
+
+    def test_panel_moves_above_onscreen_keyboard(self):
+        """luxos-touch zapise vysku klavesnice na obrazovce (na sirku, na vysku) do XDG_RUNTIME_DIR/luxos-osk-visible:
+        panel se vejde nad ni, po schovani klavesnice je zase uprostred."""
+        self.start()
+        lp = self.resident()
+        self.open_by_key(lp)
+        time.sleep(0.3)
+        osk = os.path.join(self.env["XDG_RUNTIME_DIR"], "luxos-osk-visible")
+        mark = lp.mark()
+        with open(osk, "w") as f:
+            f.write("300 360\n")
+        _, m = lp.wait(r" osk reserved=300 panel=(\d+)\+(\d+)$", start=mark)
+        y, h = int(m.group(1)), int(m.group(2))
+        self.assertLessEqual(y + h, H - 300, "panel nad klavesnici")
+        mark = lp.mark()
+        os.unlink(osk)
+        _, m = lp.wait(r" osk reserved=0 panel=(\d+)\+(\d+)$", start=mark)
+        self.assertGreater(int(m.group(1)), y, "bez klavesnice zase uprostred")
+
     # ---- vzhled ----
 
     def test_open_fade_under_pixman(self):

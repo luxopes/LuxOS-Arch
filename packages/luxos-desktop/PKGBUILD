@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=188
+pkgrel=191
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -46,6 +46,8 @@ depends=(
     # Dotykove obrazovky (luxos-touch): klavesnice na obrazovce, gesta, otaceni podle senzoru
     # unclutter: kurzor se pri dotyku schova (dotyk neni mys)
     onboard touchegg iio-sensor-proxy unclutter
+    # wvkbd: klavesnice na obrazovce v relaci Waylandu (Onboard umi jen X11), balik LuxOS (packages/wvkbd)
+    wvkbd
     # Xfce (jen potrebne casti); xfwm4 z [luxos]: umisteni oken a Alt+` (packages/xfwm4)
     xfce4-session 'xfwm4>=4.20.0-2.1' xfce4-panel xfdesktop xfce4-settings xfconf 'xfce4-notifyd>=0.9.7-3.3'
     # plugin horni listy luxos-bar (hodiny uprostred, neprusvitna lista pod okny)
@@ -54,7 +56,7 @@ depends=(
     gtk-layer-shell wayland libxkbcommon
     # relace na Waylandu (luxos-wayland-session): spravce oken, portaly snimku a sdileni obrazovky; relace X11
     # z greetd startuje Xorg pres startx (luxos-x11-session)
-    'luxwm>=0.1.0-34' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
+    'luxwm>=0.1.0-50' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
     # aplikace X11 na Waylandu (luxwm ho spousti az s prvni z nich) a okna aplikaci z jineho pocitace:
     # "ssh -X" mezi pocitaci s LuxOS jde pres waypipe na obou stranach (luxos-shell remote-apps.sh)
     xorg-xwayland waypipe
@@ -399,6 +401,10 @@ package() {
     install -Dm644 "$f/forkguard/cz.luxos.ForkGuard.conf" "$pkgdir/usr/share/dbus-1/system.d/cz.luxos.ForkGuard.conf"
     install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
     ln -s ../luxos-forkguard.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/luxos-forkguard.service"
+    # Zive ISO s NVIDIA Turing+ na nouveau: X server bez glamor (jen na zivem ISO, ConditionPathExists=/run/archiso)
+    install -Dm755 "$f/gpu/luxos-live-xorg" "$pkgdir/usr/lib/luxos/luxos-live-xorg"
+    install -Dm644 "$f/gpu/luxos-live-xorg.service" "$pkgdir/usr/lib/systemd/system/luxos-live-xorg.service"
+    ln -s ../luxos-live-xorg.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/luxos-live-xorg.service"
     # Aplikace z Flathubu hned v Launchpadu a nabidce (lux, Obchod i flatpak install): sledovani exportu
     # Flatpaku -> odkazy v /var/lib/luxos/apps; zapnute staticky, po instalaci spusti hook
     install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$f/apps/luxos-flatpak-apps.path" \

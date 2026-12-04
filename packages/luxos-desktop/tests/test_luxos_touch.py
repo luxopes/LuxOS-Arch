@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 import xml.dom.minidom
 
@@ -45,7 +46,7 @@ class Machine:
                 f.write("I:123\n" + "".join(f"E:{p}=1\n" for p in props))
 
 
-class TouchTest(unittest.TestCase):
+class TouchBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="luxos-touch-")
         self.home = os.path.join(self.tmp, "home")
@@ -63,6 +64,9 @@ class TouchTest(unittest.TestCase):
 
     def machine(self, devices):
         return Machine(os.path.join(self.tmp, "m%d" % len(os.listdir(self.tmp))), devices)
+
+
+class TouchTest(TouchBase):
 
     def test_tablet_without_keyboard(self):
         m = self.machine([("Power Button", ["ID_INPUT", "ID_INPUT_KEY", "ID_INPUT_KEYBOARD"], POWER_BUTTON, False),
@@ -240,6 +244,91 @@ esac
                      "hide-on-key-press=true", "tablet-mode-detection-enabled=false", "docking-enabled=true",
                      "start-minimized=true"):
             self.assertIn(line, text)
+
+
+class WaylandTouchTest(TouchBase):
+    """Relace 1.1 (WAYLAND_DISPLAY): klavesnice na obrazovce wvkbd, otaceni pres luxos-displays."""
+
+    def wayland(self, machine, *args, accel="0", extra=None, dry=True):
+        env = {"WAYLAND_DISPLAY": "wayland-test", "XDG_RUNTIME_DIR": self.tmp, "LUXOS_TOUCH_SCREEN": "1280 800"}
+        if not dry:
+            env["LUXOS_TOUCH_DRY"] = "0"
+        env.update(extra or {})
+        return self.run_touch(machine, *args, accel=accel, extra=env)
+
+    def test_wayland_session_starts_only_wvkbd_and_rotation(self):
+        m = self.machine([("ELAN Touchscreen", ["ID_INPUT_TOUCHSCREEN"], None, False)])
+        bindir = os.path.join(self.tmp, "bin")
+        os.makedirs(bindir)
+        fake = os.path.join(bindir, "wvkbd-deskintl")
+        with open(fake, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(fake, 0o755)
+        r = self.wayland(m, "session", accel="1", extra={"PATH": bindir + ":/usr/bin:/bin"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = r.stdout
+        # vyska jako Onboard: na sirku 40 % z 800, na vysku 30 % z 1280; pismo jako jeden argument
+        self.assertIn("RUN wvkbd-deskintl --hidden -L 320 -H 384", out)
+        self.assertIn("--fn Inter 15", out)
+        self.assertIn("rotate-watch", out)
+        for x11 in ("xfconf-query", "onboard", "touchegg", "unclutter", "xinput", "guard", "a11y"):
+            self.assertNotIn(x11, out, f"na Waylandu bez {x11}")
+        with open(os.path.join(self.home, ".config", "luxos", "touch-state")) as f:
+            self.assertEqual(f.read().strip(), "touchscreen=1 keyboard=0 accel=1")
+
+    def test_wayland_session_without_touchscreen(self):
+        m = self.machine([])
+        r = self.wayland(m, "session")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_wayland_rotate_uses_output_management(self):
+        m = self.machine([])
+        r = self.wayland(m, "rotate", "left")
+        self.assertEqual(r.stdout.strip(), "RUN luxos-displays rotate left")
+        self.assertEqual(self.wayland(m, "rotate", "sideways").returncode, 2)
+
+    def test_wayland_osk_signals_and_auto_hide(self):
+        """Falesny wvkbd zapisuje prijate signaly: show = USR2, hide = USR1. Klavesnice ukazana klepnutim do pole
+        (auto-show) se po opusteni pole schova, rucne ukazana (gesto, Ovladaci centrum) zustava."""
+        m = self.machine([])
+        bindir = os.path.join(self.tmp, "bin")
+        os.makedirs(bindir)
+        log = os.path.join(self.tmp, "signals")
+        fake = os.path.join(bindir, "wvkbd-lxtest")
+        with open(fake, "w") as f:
+            f.write(f"#!/bin/bash\ntrap 'echo show >>{log}' USR2\ntrap 'echo hide >>{log}' USR1\n"
+                    f"echo start \"$*\" >>{log}\nwhile :; do sleep 0.05; done\n")
+        os.chmod(fake, 0o755)
+        extra = {"PATH": bindir + ":/usr/bin:/bin", "LUXOS_TOUCH_WVKBD": "wvkbd-lxtest"}
+
+        def osk(what):
+            r = self.wayland(m, "osk", what, extra=extra, dry=False)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            time.sleep(0.3)
+
+        def events():
+            if not os.path.exists(log):
+                return []
+            with open(log) as f:
+                return f.read().split("\n")
+
+        try:
+            osk("auto-hide")
+            self.assertEqual(events(), [], "bez bezici klavesnice auto-hide nic nespousti")
+            osk("auto-show")
+            self.assertTrue(events()[0].startswith("start --hidden"), events())
+            self.assertEqual(events()[1:3], ["show", ""])
+            osk("auto-hide")
+            self.assertEqual(events()[1:4], ["show", "hide", ""])
+            osk("show")
+            osk("auto-hide")
+            self.assertEqual(events()[3:5], ["show", ""], "rucne ukazana klavesnice zustava")
+            osk("toggle")
+            self.assertEqual(events()[4:6], ["hide", ""])
+            osk("toggle")
+            self.assertEqual(events()[5:7], ["show", ""])
+        finally:
+            subprocess.run(["pkill", "-u", str(os.getuid()), "-x", "wvkbd-lxtest"])
 
 
 if __name__ == "__main__":

@@ -26,10 +26,9 @@ GRIM = os.path.join(SYSROOT, "usr/bin/grim")
 XEYES = os.path.join(SYSROOT, "usr/bin/xeyes")
 PRIVILEGED = ["zwlr_screencopy_manager_v1", "ext_image_copy_capture_manager_v1",
               "ext_output_image_capture_source_manager_v1",
-              "ext_foreign_toplevel_image_capture_source_manager_v1", "ext_data_control_manager_v1",
-              "zwlr_data_control_manager_v1", "zwlr_foreign_toplevel_manager_v1", "ext_foreign_toplevel_list_v1",
+              "ext_foreign_toplevel_image_capture_source_manager_v1", "zwlr_foreign_toplevel_manager_v1", "ext_foreign_toplevel_list_v1",
               "zwlr_output_manager_v1", "ext_session_lock_manager_v1", "zwp_virtual_keyboard_manager_v1",
-              "zwlr_virtual_pointer_manager_v1"]
+              "zwlr_virtual_pointer_manager_v1", "ext_data_control_manager_v1", "zwlr_data_control_manager_v1"]
 SANDBOX_DENIED = ["zwlr_layer_shell_v1", "ext_idle_notifier_v1", "wp_security_context_manager_v1"]
 LOCK = (0x19, 0x33, 0x99)     # zamykaci plocha luxos-wl-test
 
@@ -82,17 +81,27 @@ class Protocols(unittest.TestCase):
                             os.path.join(cls.tmp, base + "-client-protocol.h")], check=True, env=env)
             code.append(os.path.join(cls.tmp, base + ".c"))
             subprocess.run([scanner, "private-code", os.path.join(protocols, xml), code[-1]], check=True, env=env)
+        cls.x11probe = os.path.join(cls.tmp, "x11-probe")
+        subprocess.run(["gcc", "-O1", "-Wall", "-o", cls.x11probe, os.path.join(HERE, "x11-probe.c"), "-lX11"],
+                       check=True)
         cls.probe = os.path.join(cls.tmp, "wl-probe")
         subprocess.run(["gcc", "-O1", "-Wall", "-I", cls.tmp, "-o", cls.probe, os.path.join(HERE, "wl-probe.c"),
                         *code, "-lwayland-client"], check=True)
         cls.trusted = os.path.join(cls.tmp, "trusted", "wl-probe")
         os.mkdir(os.path.dirname(cls.trusted))
         shutil.copy(cls.probe, cls.trusted)
+        cls.clipboard = os.path.join(cls.tmp, "trusted", "clipboard")
+        shutil.copy(cls.probe, cls.clipboard)
+        # wlt-bar jako klavesnice na obrazovce (jmenny prostor wvkbd): kopie v allowlistu a mimo nej
+        cls.osk_bar = os.path.join(cls.tmp, "trusted", "wlt-bar")
+        shutil.copy(os.path.join(WLT_OUT, "bin", "wlt-bar"), cls.osk_bar)
         cls.allow = os.path.join(cls.tmp, "privileged.conf")
         tools = [os.path.realpath(os.path.join(SYSROOT, "usr/bin", t)) for t in ("wlr-randr", "grim")]
         tools.append(os.path.realpath(os.path.join(WLT_OUT, "bin", "wlt-input")))
         with open(cls.allow, "w") as f:
-            f.write("# testy luxwm\n" + "\n".join(tools + [cls.trusted, cls.wltest]) + "\nrelative/ignored\n")
+            f.write("# testy luxwm\n" + "\n".join(tools + [cls.trusted, cls.wltest, cls.osk_bar]) + "\nrelative/ignored\n")
+            f.write(cls.clipboard + " clipboard\n")
+            f.write(os.path.join(BUILD, "luxwm-msg") + " lock-control\n")
 
     @classmethod
     def tearDownClass(cls):
@@ -127,13 +136,16 @@ class Protocols(unittest.TestCase):
             self.assertIn(name, trusted)
             self.assertNotIn(name, plain)
             self.assertNotIn(name, sandboxed)
+        clipboard = globals_of(self.run_in(s, self.clipboard), "global")
+        self.assertEqual(set(PRIVILEGED) & clipboard.keys(),
+                         {"ext_data_control_manager_v1", "zwlr_data_control_manager_v1"})
         for name in SANDBOX_DENIED:
             self.assertIn(name, plain)
             self.assertNotIn(name, sandboxed)
         for name in ("wl_compositor", "xdg_wm_base", "wl_seat", "xdg_activation_v1", "zwp_idle_inhibit_manager_v1"):
             self.assertIn(name, sandboxed)
         # bind skryteho globalu podle cisla (z duveryhodneho spojeni) knihovna odmitne chybou protokolu
-        for name in ("zwlr_screencopy_manager_v1", "ext_data_control_manager_v1", "zwlr_foreign_toplevel_manager_v1"):
+        for name in ("zwlr_screencopy_manager_v1", "ext_session_lock_manager_v1", "zwlr_foreign_toplevel_manager_v1"):
             out = self.run_in(s, self.probe, "--bind", name, str(trusted[name]), check=False)
             self.assertIn("refused", out, name)
             self.assertIn("bound", self.run_in(s, self.trusted, "--bind", name, str(trusted[name]), check=False))
@@ -224,6 +236,32 @@ class Protocols(unittest.TestCase):
 
     # ---- zamek ----
 
+    def test_onscreen_keyboard_above_lock_only_from_allowlist(self):
+        """Tablet bez klavesnice: klavesnice na obrazovce (wvkbd z allowlistu) je videt i nad zamkem, jinak by se
+        heslo nenapsalo. Vrstva se stejnym jmennym prostorem od jineho programu nad zamek nesmi (podvrzeny zamek)."""
+        s = self.session()
+        locker = self.spawn_in(s, self.wltest, "lock")
+        for line in locker.stdout:
+            if line.strip() == "locked":
+                break
+        # zamykac zabit: obrazovka zustane zamcena (nepruhledna plocha), jako v testu zamku nize
+        pid = locker.pid
+        while children(pid):
+            pid = children(pid)[0]
+        os.kill(pid, 9)
+        locker.wait(10)
+        time.sleep(0.5)
+        cover = s.pixel(640, 790)
+        self.spawn_in(s, os.path.join(WLT_OUT, "bin", "wlt-bar"), "--namespace", "wvkbd", "--layer", "overlay",
+                      "--bottom", "--height", "60", "--color", "ff0000")
+        time.sleep(0.8)
+        self.assertEqual(s.pixel(640, 790), cover, "cizi program se jmennym prostorem wvkbd zustava pod zamkem")
+        self.spawn_in(s, self.osk_bar, "--namespace", "wvkbd", "--layer", "overlay", "--bottom", "--height", "60",
+                      "--color", "00ff00")
+        time.sleep(0.8)
+        self.assertEqual(s.pixel(640, 790), (0, 255, 0), "klavesnice z allowlistu nad zamkem")
+        self.assertEqual(s.pixel(640, 400), cover, "zbytek obrazovky zakryty")
+
     def test_lock_new_window_hidden_and_killed_locker_keeps_cover(self):
         s = self.session()
         desktop = s.pixel(5, 795)
@@ -261,8 +299,46 @@ class Protocols(unittest.TestCase):
         window = s.pixel(640, 400)
         self.assertNotIn(window, (desktop, LOCK))
         self.assertEqual(window[1], 0)          # fialove okno (pruhovany obsah wlt-client)
+
+    def test_compositor_covers_desktop_before_locker_starts(self):
+        s = self.session()
+        background = s.pixel(5, 795)
+        s.client("Private", color="ff00ff", wait=1)
+        self.assertNotEqual(s.pixel(640, 400), background)
+        self.run_in(s, os.path.join(BUILD, "luxwm-msg"), "--raw", '{"cmd":"lock_begin"}')
+        time.sleep(0.5)
+        self.assertEqual(s.pixel(640, 400), background)
+        out = self.run_in(s, self.wltest, "lock")
+        self.assertIn("locked", out.splitlines())
+        self.assertIn("unlock True", out.splitlines())
         with open(os.path.join(s.dir, "clients.log")) as f:
             self.assertIn("focus ", f.read())
+
+    def test_lock_surface_follows_mode_change(self):
+        """Zmena rezimu monitoru behem zamku (dok, projektor, jine rozliseni po probuzeni): zamykaci plocha dostane
+        novou velikost a kryje cely vystup, ne jen puvodni obdelnik."""
+        s = self.session()
+        s.client("Private", color="ff00ff", wait=1)
+        locker = self.spawn_in(s, self.wltest, "lock-hold")
+        self.addCleanup(locker.kill)
+        lines = []
+
+        def wait_for(prefix):
+            for line in locker.stdout:
+                lines.append(line.strip())
+                if line.startswith(prefix):
+                    return line.strip()
+            self.fail(f"locker: no {prefix!r} in {lines}")
+        self.assertEqual(wait_for("configure"), "configure 1280x800")
+        self.assertEqual(self.run_in(s, "wlr-randr", "--output", "HEADLESS-1", "--custom-mode", "1600x1000"), "")
+        self.assertEqual(wait_for("configure"), "configure 1600x1000")
+        time.sleep(0.5)
+        for x, y in ((1590, 990), (800, 500), (5, 5)):
+            self.assertEqual(s.pixel(x, y), LOCK, (x, y))
+        self.assertEqual(self.run_in(s, "wlr-randr", "--output", "HEADLESS-1", "--custom-mode", "1280x800"), "")
+        self.assertEqual(wait_for("configure"), "configure 1280x800")
+        self.assertEqual(lines.count("configure 1280x800"), 2, "configure jen pri zmene velikosti")
+        self.assertTrue(s.state() is not None)
 
     # ---- XWayland ----
 
@@ -319,6 +395,39 @@ class Protocols(unittest.TestCase):
         self.assertFalse(os.path.exists(f"/proc/{xpid}"))
         time.sleep(1)
         print(f"  PSS kB: luxwm po skonceni XWayland {pss_kb(s.pid)}")
+
+    @unittest.skipUnless(os.path.exists(os.path.join(SYSROOT, "usr/bin/Xwayland")), "Xwayland not in the sysroot")
+    def test_xwayland_popup_types_not_managed_as_windows(self):
+        """Spravovana X11 okna typu nabidka, tooltip a DnD (Java, Wine, Tk) lezi na sve X poloze bez zahlavi a
+        nejsou okna pro Dock ani Alt+Tab; bezne okno vedle nich zustava spravovane."""
+        s = self.session()
+        display = s.log().split("xwayland ")[1].split()[0]
+        env = f"DISPLAY={display}"
+        procs = []
+
+        def x11(*args):
+            p = subprocess.Popen([os.path.join(ROOT, "scripts/wl-test/wlt"), "run", s.dir, "env", env, self.x11probe,
+                                  *args], stdout=subprocess.PIPE, text=True)
+            procs.append(p)
+            self.assertEqual(p.stdout.readline().strip(), "mapped", args)
+            time.sleep(0.6)
+        self.addCleanup(lambda: [p.kill() for p in procs])
+        x11("NORMAL", "100", "100", "300", "200", "00ff00", "normal")
+        x11("POPUP_MENU", "700", "120", "160", "90", "ff0000", "menu")
+        x11("TOOLTIP", "700", "400", "140", "30", "0000ff", "tip")
+        x11("DND", "950", "500", "40", "40", "ffff00", "dnd")
+        views = s.state()["views"]
+        self.assertIn("normal", views)
+        self.assertGreater(views["normal"]["top"], 0, "bezne okno ma zahlavi LuxOS")
+        for name in ("menu", "tip", "dnd"):
+            self.assertNotIn(name, views, f"{name} is not a managed window")
+        # presne na sve poloze, bez zahlavi a stinu
+        self.assertEqual(s.pixel(705, 125), (255, 0, 0))
+        self.assertEqual(s.pixel(855, 205), (255, 0, 0))
+        self.assertNotEqual(s.pixel(705, 115), (255, 0, 0))
+        self.assertEqual(s.pixel(705, 405), (0, 0, 255))
+        self.assertEqual(s.pixel(960, 510), (255, 255, 0))
+        self.assertIsNotNone(s.state())
 
 
 if __name__ == "__main__":

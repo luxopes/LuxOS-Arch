@@ -15,6 +15,11 @@
 
 #define MAX_MARKED 32
 
+struct privilege {
+	char *path;
+	uint32_t permissions;
+};
+
 static struct {
 	struct wl_global *global;
 	int level;
@@ -41,8 +46,8 @@ level_of(const struct wl_global *global)
 	return 0;
 }
 
-bool
-pid_privileged(pid_t pid)
+uint32_t
+pid_permissions(pid_t pid)
 {
 	if (pid <= 0) {
 		return false;
@@ -60,22 +65,22 @@ pid_privileged(pid_t pid)
 		*deleted = '\0';
 	}
 	for (size_t i = 0; i < comp.n_privileged; i++) {
-		if (!strcmp(comp.privileged[i], exe)) {
-			return true;
+		if (!strcmp(comp.privileged[i].path, exe)) {
+			return comp.privileged[i].permissions;
 		}
 	}
 	return false;
 }
 
-bool
-client_privileged(struct wl_client *client)
+uint32_t
+client_permissions(struct wl_client *client)
 {
 	if (wlr_security_context_manager_v1_lookup_client(comp.security, client)) {
 		return false;
 	}
 	pid_t pid = 0;
 	wl_client_get_credentials(client, &pid, NULL, NULL);
-	return pid_privileged(pid);
+	return pid_permissions(pid);
 }
 
 static bool
@@ -90,10 +95,10 @@ global_filter(const struct wl_client *client, const struct wl_global *global, vo
 	if (sandboxed) {
 		return false;
 	}
-	if (level == GLOBAL_SANDBOX_DENIED || (level == GLOBAL_VIRTUAL_INPUT && comp.virtual_input_open)) {
+	if (level == GLOBAL_SANDBOX_DENIED || (level == LUXCOMP_VIRTUAL_INPUT && comp.virtual_input_open)) {
 		return true;
 	}
-	return client_privileged(c);
+	return (client_permissions(c) & level) != 0;
 }
 
 void
@@ -109,19 +114,36 @@ security_init(void)
 void
 luxcomp_privileged_allow(const char *exe_path)
 {
+	luxcomp_privileged_allow_mask(exe_path, LUXCOMP_ALL_PRIVILEGES);
+}
+
+void
+luxcomp_privileged_allow_mask(const char *exe_path, int64_t permissions)
+{
 	if (!exe_path || !*exe_path) {
 		for (size_t i = 0; i < comp.n_privileged; i++) {
-			free(comp.privileged[i]);
+			free(comp.privileged[i].path);
 		}
 		free(comp.privileged);
 		comp.privileged = NULL;
 		comp.n_privileged = 0;
 		return;
 	}
-	char **list = realloc(comp.privileged, (comp.n_privileged + 1) * sizeof(*list));
+	for (size_t i = 0; i < comp.n_privileged; i++) {
+		if (!strcmp(comp.privileged[i].path, exe_path)) {
+			comp.privileged[i].permissions |= permissions;
+			return;
+		}
+	}
+	char *path = strdup(exe_path);
+	if (!path) {
+		return;
+	}
+	struct privilege *list = realloc(comp.privileged, (comp.n_privileged + 1) * sizeof(*list));
 	if (!list) {
+		free(path);
 		return;
 	}
 	comp.privileged = list;
-	comp.privileged[comp.n_privileged++] = strdup(exe_path);
+	comp.privileged[comp.n_privileged++] = (struct privilege){path, permissions};
 }

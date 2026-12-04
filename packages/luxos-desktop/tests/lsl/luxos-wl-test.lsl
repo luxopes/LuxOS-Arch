@@ -3,6 +3,7 @@
 #   luxos-wl-test restore APP           Dock: minimalizace a obnoveni okna aktivaci
 #   luxos-wl-test lock                  zamceni, zamykaci plocha, snimek pod zamkem, odemceni
 #   luxos-wl-test lock-abandon          zamceni a konec bez odemceni (obrazovka musi zustat zamcena)
+#   luxos-wl-test lock-hold             zamceni na 20 s, kazdy configure vypise a prekresli, pak odemceni
 #   luxos-wl-test capture SOUBOR.png    snimek vystupu (+ snimek okna, kdyz ho kompozitor umi)
 #   luxos-wl-test clip-roundtrip TEXT   nastavit a precist vlastni schranku a primarni vyber
 #   luxos-wl-test clip-set TEXT         drzet schranku (do zruseni nebo 20 s)
@@ -202,6 +203,8 @@ function on_lock(kind, handle, a, b):
             state["step"] = 1
             if scenario == "lock-abandon":
                 call glib.timeout_add(300, abandon)
+            elif scenario == "lock-hold":
+                call glib.timeout_add(20000, hold_done)
             else:
                 call glib.timeout_add(300, type_password)
             end
@@ -223,6 +226,12 @@ function on_lock(kind, handle, a, b):
         call finish(1)
     end
     return 0
+end
+
+function hold_done():
+    print "unlock " + String(wl.unlock())
+    call finish(0)
+    return False
 end
 
 function abandon():
@@ -388,7 +397,7 @@ function event(kind, handle, a, b):
         return on_toplevel(kind, handle)
     elif scenario == "restore":
         return restore_check()
-    elif scenario == "lock" or scenario == "lock-abandon":
+    elif scenario == "lock" or scenario == "lock-abandon" or scenario == "lock-hold":
         return on_lock(kind, handle, a, b)
     elif scenario == "capture":
         return on_capture(kind, handle, a, b)
@@ -410,7 +419,7 @@ function start():
     elif scenario == "restore":
         call wl.roundtrip()
         call restore_check()
-    elif scenario == "lock" or scenario == "lock-abandon":
+    elif scenario == "lock" or scenario == "lock-abandon" or scenario == "lock-hold":
         print "outputs " + String(len(wl.outputs()))
         # klavesnice seatu driv nez zamek (headless seat zadnou nema)
         print "keyboard " + String(wl.type_text(""))
@@ -474,6 +483,8 @@ end
 limit = 10000
 if scenario == "clip-set":
     limit = 20000
+elif scenario == "lock-hold":
+    limit = 30000
 elif scenario == "soak":
     limit = 120000
 end

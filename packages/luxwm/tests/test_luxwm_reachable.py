@@ -89,6 +89,7 @@ class Reachable(unittest.TestCase):
         b = self.view("A")
         self.assertEqual((b["x"] - a["x"], b["y"] - a["y"]), (120, 60))
         self.assertEqual(open(log).read().count("button"), before, "the client must not get the Super+click")
+        self.assertNotIn("super alone", s.log(), "Super+drag must not open the Launchpad on release")
         # pod listu ani se Super
         s.bar()
         b = self.view("A")
@@ -115,6 +116,44 @@ class Reachable(unittest.TestCase):
         s.input("key super+Up", wait=0.6)
         a = self.view("A")
         self.assertEqual((a["maximized"], frame(a)[1]), (0, top), frame(a))
+
+    def test_client_move_only_during_held_press(self):
+        """xdg_toplevel.move plati jen se serialem stisku, ktery uzivatel v okne prave drzi (jako zahlavi CSD).
+        Zadost se starym serialem po uvolneni tlacitka okno nesmi prilepit k ukazateli."""
+        s = self.s
+        s.client("Drag", size="300x200", extra=("--drag",))
+        s.client("Late", size="300x200", extra=("--late-move",))
+        d, late = self.view("Drag"), self.view("Late")
+        self.assertNotEqual((d["x"], d["y"]), (late["x"], late["y"]))
+        # opozdena zadost: klik a pak pohyb bez tlacitka, okno stoji
+        x, y = late["x"] + 150, late["y"] + 100
+        s.input(f"move {x} {y}", "click", f"move {x + 120} {y + 80}", f"move {x + 160} {y + 90}", wait=0.5)
+        log = open(os.path.join(s.dir, "clients.log")).read()
+        self.assertIn("request move", log)
+        moved = self.view("Late")
+        self.assertEqual((moved["x"], moved["y"]), (late["x"], late["y"]), "late move refused")
+        # dalsi klik do jineho okna funguje normalne (zadny visici grab)
+        s.client("Other", size="200x150", wait=0.6)
+        o = self.view("Other")
+        s.input(f"move {o['x'] + 50} {o['y'] + 50}", "click", wait=0.4)
+        self.assertEqual(s.state()["views"]["Other"]["focused"], 1)
+        # platna zadost behem stisku: okno jede za ukazatelem
+        d = self.view("Drag")
+        x, y = d["x"] + 150, d["y"] + 100
+        s.input(f"drag {x} {y} {x + 100} {y + 60} 300", wait=0.5)
+        moved = self.view("Drag")
+        self.assertEqual((moved["x"] - d["x"], moved["y"] - d["y"]), (100, 60))
+
+    def test_super_tap_opens_launchpad_only_alone(self):
+        s = self.s
+        s.client("A", size="400x300")
+        a = self.view("A")
+        # Super + kolecko ani Super + klik nejsou samotny Super
+        s.input(f"move {a['x'] + 100} {a['y'] + 100}", "keydown super", "scroll 1", "keyup super", wait=0.4)
+        s.input("keydown super", "click", "keyup super", wait=0.4)
+        self.assertNotIn("super alone", s.log())
+        s.input("key super", wait=0.4)
+        self.assertEqual(s.log().count("super alone"), 1)
 
 
 if __name__ == "__main__":

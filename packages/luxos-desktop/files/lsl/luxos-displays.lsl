@@ -17,6 +17,8 @@
 #   luxos-displays rate-cap       Sporic baterie: vestaveny displej nejvys 60 Hz; vypise "VYSTUP SIRKAxVYSKA PUVODNI_mHz"
 #   luxos-displays rate-restore VYSTUP SIRKAxVYSKA mHz   navrat frekvence (jen kdyz ma displej porad tu velikost)
 #                                 Obe jen docasne (neukladaji se do nastaveni monitoru); na X11 pres xrandr.
+#   luxos-displays rotate normal|left|right|inverted   otoceni vestaveneho displeje podle senzoru (luxos-touch
+#                                 rotate-watch na tabletu), dotyk se otaci s nim (luxcomp); docasne, neuklada se
 # Konec: 0 ok, 1 kompozitor zmenu odmitl, 2 spatne argumenty nebo bez Waylandu/prava, 3 vraceno.
 load luxos_glib, glib as glib
 load json, env
@@ -48,7 +50,7 @@ end
 
 function usage():
     call glib.report("usage: luxos-displays auto | extend | mirror | external | internal | mode | get | set JSON"
-        + " | try [-s SECONDS] JSON | menu" + chr(10))
+        + " | try [-s SECONDS] JSON | menu | rotate normal|left|right|inverted" + chr(10))
     exit(2)
 end
 
@@ -363,6 +365,38 @@ function cmd_rate_restore(name, mode, rate):
     call dw.apply(job["outs"], config, rate_applied)
 end
 
+# ---- otoceni vestaveneho displeje (tablet) ---------------------------------------------------------------
+
+# Jako xrandr --rotate: left = obraz otoceny o 90 st. proti smeru hodinovych rucicek (wl_output transform 90)
+ROTATIONS = {"normal": 0, "left": 1, "inverted": 2, "right": 3}
+
+function cmd_rotate(name):
+    if name not in ROTATIONS:
+        call usage()
+    end
+    config = dw.current_config(job["outs"])
+    target = None
+    for o in job["outs"]:
+        if o["internal"] and o["enabled"] and o["width"] > 0:
+            target = o
+        end
+    end
+    if target == None or target["transform"] == ROTATIONS[name]:
+        call finish(0)
+    end
+    config[target["name"]]["transform"] = ROTATIONS[name]
+    # s dalsim monitorem se rozlozeni posune, aby se displeje neprekryvaly
+    config = dw.resettle(config, target["name"])
+    call dw.apply(job["outs"], config, rotate_applied)
+end
+
+function rotate_applied(result):
+    if result != 1:
+        call fail("the compositor refused the rotation", 1)
+    end
+    call finish(0)
+end
+
 # ---- start ------------------------------------------------------------------------------------------
 
 function start(hint):
@@ -384,6 +418,8 @@ function start(hint):
         call cmd_rate_cap()
     elif cmd == "rate-restore":
         call cmd_rate_restore(args[2], args[3], args[4])
+    elif cmd == "rotate":
+        call cmd_rotate(args[2])
     end
 end
 
@@ -430,7 +466,9 @@ if job["cmd"] == "set" or job["cmd"] == "try":
     job["arg"] = rest[0]
 elif job["cmd"] == "rate-restore" and len(args) != 5:
     call usage()
-elif job["cmd"] not in ["auto", "mode", "get", "rate-cap", "rate-restore"] and job["cmd"] not in dw.MODES:
+elif job["cmd"] == "rotate" and len(args) != 3:
+    call usage()
+elif job["cmd"] not in ["auto", "mode", "get", "rate-cap", "rate-restore", "rotate"] and job["cmd"] not in dw.MODES:
     call usage()
 end
 call glib.unbuffered()

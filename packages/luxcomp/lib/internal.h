@@ -19,6 +19,8 @@ struct wlr_surface;
 struct wlr_xwayland_surface;
 struct wlr_session_lock_v1;
 struct wlr_session;
+struct wlr_output_state;
+struct wlr_output_event_present;
 struct wlr_ext_image_capture_source_v1;
 struct xkb_keymap;
 
@@ -41,6 +43,7 @@ struct layer {
 	struct wlr_scene_layer_surface_v1 *scene;
 	struct output *output;
 	struct blur_set blur;		/* jmenny prostor "nazev@material[:polomer]" */
+	bool osk;			/* klavesnice na obrazovce (wvkbd z allowlistu): nad vsim i nad zamkem */
 	struct wl_listener map, unmap, commit, destroy, new_popup;
 };
 
@@ -52,7 +55,8 @@ struct output {
 	bool cover_committed, cover_presented;
 	struct wlr_scene_output *scene_output;
 	struct wlr_box usable;
-	bool lock_shown;		/* rendered a frame with the lock cover */
+	uint32_t lock_seq;
+	bool lock_pending, lock_shown;
 	bool head_enabled, head_published;
 	bool mirror;			/* shows another output (same origin), own layers hidden */
 	bool held;			/* luxcomp_hold: still shows what was there before (boot splash) */
@@ -148,6 +152,7 @@ struct comp {
 	struct wlr_scene_tree *layer_bg, *layer_bottom, *views, *above, *unmanaged,
 		*layer_top, *fullscreen, *layer_overlay, *lock_tree;
 	struct wlr_scene_tree *layer_hidden;	/* layer surfaces of mirrored outputs */
+	struct wlr_scene_tree *layer_osk;	/* on-screen keyboard: above the lock (tablets unlock by touch) */
 	struct wlr_scene_tree *cover;		/* luxcomp_cover(): over everything but the lock, no input */
 	struct wlr_scene_tree *night;		/* night.c: overlay over everything, no input */
 	struct wlr_scene_rect *background;
@@ -169,7 +174,7 @@ struct comp {
 	bool hold_by_client;
 	struct wl_event_source *hold_timer;
 	bool virtual_input_open;	/* LUXCOMP_VIRTUAL_INPUT: virtual input for every unsandboxed client */
-	char **privileged;		/* executables allowed to bind privileged globals */
+	struct privilege *privileged;
 	size_t n_privileged;
 	struct wlr_security_context_manager_v1 *security;
 	struct wlr_xdg_activation_v1 *activation;
@@ -194,6 +199,7 @@ struct comp {
 	bool locked;
 	struct wlr_session_lock_v1 *lock;
 	bool lock_sent;
+	struct wlr_scene_tree *desktop_tree;
 	struct wlr_scene_rect *lock_cover;
 	uint32_t lock_color;
 	struct wl_listener new_output, new_toplevel, new_popup, new_layer_surface,
@@ -219,6 +225,8 @@ struct comp {
 	uint32_t grab_edges;
 	int grab_frames;		/* LUXCOMP_STATS: render times while dragging */
 	int64_t grab_render_max_ns, grab_render_sum_ns;
+
+	bool cursor_hidden;		/* touch.c: the last input was a touch, no pointer image until it moves */
 
 	char *kb_layout, *kb_variant, *kb_options;
 	struct xkb_keymap *kb_keymap;	/* the keymap of physical keyboards */
@@ -321,10 +329,51 @@ void foreign_unmap(struct view *v);
 void foreign_update(struct view *v);
 void foreign_capture_clip(struct view *v);
 void input_pressed(void);
+struct wlr_scene_buffer;
+struct wlr_input_device;
+int input_hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
+	struct wlr_surface **surface, double *sx, double *sy, struct wlr_scene_buffer **buffer);
+void input_press_focus(struct view *v, struct layer *l);
+void input_emulate_motion(uint32_t time, double x, double y);
+void input_emulate_button(uint32_t time, uint32_t button, bool pressed);
+void input_emulate_cancel(uint32_t time);
+void cursor_hide_for_touch(void);
+void cursor_show(int kind);		/* pointer image back, LUXCOMP_INPUT_KIND_* now in use */
+void cursor_default(void);		/* the theme arrow (no client cursor yet) */
+bool input_press_held(struct view *v, uint32_t serial, bool check_serial);
+bool touch_press_on(struct view *v);
+bool tablet_press_on(struct view *v, uint32_t serial, bool check_serial);
+
+/* touch.c */
+void touch_init(void);
+void touch_finish(void);
+void touch_device_add(struct wlr_input_device *device);
+void touch_outputs_changed(void);
+bool touch_begin_grab(struct view *v);	/* a finger on v drives the move/resize grab */
+void touch_input_kind(int kind);	/* LUXCOMP_INPUT_KIND_*: report a change of the input in use */
+struct wlr_output *touch_builtin_output(const char *output_name);	/* the touch screen's output or NULL */
+
+/* tablet.c */
+void tablet_init(void);
+void tablet_finish(void);
+void tablet_device_add(struct wlr_input_device *device);
+void tablet_outputs_changed(void);
+bool tablet_begin_grab(struct view *v);	/* a pen on v drives the move/resize grab */
+bool tablet_pen_near(void);		/* a pen is near the screen: touch is a resting palm */
+
+/* textinput.c */
+void textinput_init(void);
+void textinput_finish(void);
 
 /* lock.c */
 void lock_init(void);
-void lock_frame_done(struct output *o);
+void lock_finish(void);
+void foreign_stop_captures(void);
+void lock_check_presented(void);
+void lock_output_presented(struct output *o, const struct wlr_output_event_present *event);
+bool lock_commit_frame(struct output *o, const struct wlr_output_state *state);
+void touch_cancel_for_lock(void);
+void tablet_cancel_for_lock(void);
 
 /* idle.c: idle-notify, idle-inhibit and xdg-activation */
 void idle_init(void);
@@ -367,9 +416,9 @@ void night_apply(struct output *o, struct wlr_output_state *state);	/* after wlr
 /* security.c */
 void security_init(void);
 void security_mark(struct wl_global *global, int level);
-bool client_privileged(struct wl_client *client);
-bool pid_privileged(pid_t pid);
-enum { GLOBAL_SANDBOX_DENIED = 1, GLOBAL_PRIVILEGED = 2, GLOBAL_VIRTUAL_INPUT = 3 };
+uint32_t client_permissions(struct wl_client *client);
+uint32_t pid_permissions(pid_t pid);
+enum { GLOBAL_SANDBOX_DENIED = 1 };
 
 /* xwayland.c */
 void xwayland_finish(void);

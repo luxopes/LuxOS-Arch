@@ -17,6 +17,13 @@
 #   luxos-touch rofi-begin [RADEK OSTATNI MAX]   Launchpad/Hledani (rofi) na dotykovem zarizeni: ukaze
 #                                 klavesnici a vypise volby rofi (po radcich) - okno nad klavesnici
 #   luxos-touch rofi-end          po zavreni rofi: klavesnici schova, kdyz predtim schovana byla
+#   luxos-touch osk auto-show|auto-hide   (Wayland, luxwm) aplikace zamerila/opustila textove pole po dotyku;
+#                                 auto-hide schova jen klavesnici ukazanou pres auto-show
+#
+# Wayland (relace 1.1): dotyk, gesta a skryvani ukazatele dela kompozitor (luxcomp), dotyk na vestavenem displeji
+# taky. Klavesnice na obrazovce je wvkbd (vrstva dole s exkluzivni zonou, okna se posunou nad ni), ukazuje se pri
+# klepnuti do textoveho pole (text-input-v3 -> luxwm -> osk auto-show) a skryje se pri psani na fyzicke klavesnici.
+# Otaceni: luxos-displays rotate (wlr-output-management), dotyk se otaci s displejem.
 #
 # Testy: LUXOS_TOUCH_UDEV (adresar dat udev, vychozi /run/udev/data), LUXOS_TOUCH_SYS (/sys/class/input),
 # LUXOS_TOUCH_FORCE=1 (dotykova obrazovka i bez hardwaru), LUXOS_TOUCH_DRY=1 (jen vypsat prikazy).
@@ -26,6 +33,10 @@ SYS=${LUXOS_TOUCH_SYS:-/sys/class/input}
 CFG="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}/luxos"
 LOCK_FILE="$CFG/rotation-lock"
 SHARE=${LUXOS_TOUCH_SHARE:-/usr/share/luxos/touch}
+WVKBD=${LUXOS_TOUCH_WVKBD:-wvkbd-deskintl}
+RUNDIR=${XDG_RUNTIME_DIR:-/tmp}
+
+on_wayland() { [[ -n ${WAYLAND_DISPLAY:-} ]]; }
 
 run() {   # prikaz, nebo jen vypis (LUXOS_TOUCH_DRY=1)
     if [[ ${LUXOS_TOUCH_DRY:-0} == 1 ]]; then printf 'RUN %s\n' "$*"; else "$@"; fi
@@ -126,6 +137,11 @@ map_touch() {
 }
 
 rotate() {
+    if on_wayland; then
+        case $1 in normal|left|right|inverted) ;; *) echo "luxos-touch: unknown rotation $1" >&2; return 2 ;; esac
+        run luxos-displays rotate "$1"
+        return
+    fi
     local out=${2:-$(internal_output)}
     [[ -n $out ]] || return 0
     case $1 in
@@ -309,8 +325,79 @@ rofi_end() {
     rm -f "$mark"
 }
 
+# ---- Wayland: wvkbd ----
+# Vyska jako Onboard na X11 (osk_size): na sirku 40 % kratsi strany, na vysku 30 % delsi; velikost obrazovky
+# z luxwm (logicke px vystupu s listou, LUXOS_TOUCH_SCREEN pro testy)
+wvkbd_heights() {
+    local geo w h short long land port
+    geo=${LUXOS_TOUCH_SCREEN:-$(luxwm-msg get-state 2>/dev/null | python3 -c 'import json,sys
+o=json.load(sys.stdin)["state"]["output"]["outputs"]
+print(o[0]["width"], o[0]["height"]) if o else None' 2>/dev/null)}
+    read -r w h <<<"$geo"
+    [[ $w =~ ^[0-9]+$ && $h =~ ^[0-9]+$ ]] || { w=1280 h=800; }
+    short=$(( w < h ? w : h )) long=$(( w < h ? h : w ))
+    land=$(( short * 40 / 100 )) port=$(( long * 30 / 100 ))
+    (( land < 205 )) && land=205
+    (( port < 200 )) && port=200
+    echo "$land $port"
+}
+
+wvkbd_pid() {
+    pgrep -u "$(id -u)" -x "$WVKBD" 2>/dev/null | head -1
+}
+
+# Skryta klavesnice (ukazuje ji osk show); barvy jako tmave tema LuxOS a Onboard Nightshade. Prikaz v poli WV.
+wvkbd_cmd() {
+    local land port
+    read -r land port <<<"$(wvkbd_heights)"
+    WV=("$WVKBD" --hidden -L "$land" -H "$port" -R 8 --fn "Inter 15" --bg 1c1c1e --fg 3a3a3c --fg-sp 2c2c2e
+        --press 0a84ff --press-sp 0a84ff --text ffffff --text-sp ebebf5)
+}
+
+osk_wayland() {
+    local what=$1 pid i vis="$RUNDIR/luxos-osk-visible" auto="$RUNDIR/luxos-osk-auto"
+    pid=$(wvkbd_pid)
+    if [[ -z $pid ]]; then
+        [[ $what == hide || $what == auto-hide ]] && { rm -f "$vis" "$auto"; return 0; }
+        command -v "$WVKBD" >/dev/null || { echo "luxos-touch: $WVKBD is not installed" >&2; return 1; }
+        wvkbd_cmd
+        spawn "${WV[@]}"
+        [[ ${LUXOS_TOUCH_DRY:-0} == 1 ]] && pid=0
+        for i in $(seq 1 25); do [[ -n $pid ]] && break; sleep 0.1; pid=$(wvkbd_pid); done
+        [[ -n $pid ]] || return 1
+        rm -f "$vis"
+        sleep 0.2
+    fi
+    if [[ $what == toggle ]]; then
+        [[ -e $vis ]] && what=hide || what=show
+    fi
+    case $what in
+        show|auto-show)
+            # rucne ukazana klavesnice (gesto, Ovladaci centrum) zustava i po opusteni pole
+            if [[ $what == show ]]; then rm -f "$auto"; elif [[ ! -e $vis ]]; then : >"$auto"; fi
+            run kill -USR2 "$pid"
+            # vyska klavesnice na sirku a na vysku: Launchpad se posune nad ni
+            wvkbd_heights >"$vis"
+            ;;
+        hide)
+            run kill -USR1 "$pid"
+            rm -f "$vis" "$auto"
+            ;;
+        auto-hide)
+            [[ -e $auto ]] || return 0
+            run kill -USR1 "$pid"
+            rm -f "$vis" "$auto"
+            ;;
+    esac
+}
+
 osk() {
     local what=${1:-toggle} i
+    if on_wayland; then
+        case $what in show|hide|toggle|auto-show|auto-hide) ;; *) echo "usage: luxos-touch osk [show|hide|toggle]" >&2; return 2 ;; esac
+        osk_wayland "$what"
+        return
+    fi
     case $what in show|hide|toggle) ;; *) echo "usage: luxos-touch osk [show|hide|toggle]" >&2; return 2 ;; esac
     command -v onboard >/dev/null || { echo "luxos-touch: onboard is not installed" >&2; return 1; }
     if ! onboard_running; then
@@ -363,8 +450,33 @@ touchegg_config() {
     fi
 }
 
+# Wayland: zarizeni, gesta a ukazatel ma kompozitor; tady klavesnice na obrazovce a otaceni. Bezi v popredi
+# (uzivatelska jednotka relace luxos-touch, luxos-wayland-session), dokud bezi klavesnice nebo senzor.
+session_wayland() {
+    local state accel pids=()
+    state=$(detect)
+    if [[ $state != *touchscreen=1* ]]; then
+        rm -f "$CFG/touch-state"
+        return 0
+    fi
+    accel=$([[ $state == *accel=1* ]] && echo 1 || echo 0)
+    mkdir -p "$CFG"
+    echo "$state" >"$CFG/touch-state"
+    rm -f "$RUNDIR/luxos-osk-visible" "$RUNDIR/luxos-osk-auto"
+    if command -v "$WVKBD" >/dev/null && [[ -z $(wvkbd_pid) ]]; then
+        wvkbd_cmd
+        if [[ ${LUXOS_TOUCH_DRY:-0} == 1 ]]; then printf 'RUN %s\n' "${WV[*]}"; else "${WV[@]}" & pids+=($!); fi
+    fi
+    if [[ $accel == 1 ]]; then
+        if [[ ${LUXOS_TOUCH_DRY:-0} == 1 ]]; then echo "RUN $0 rotate-watch"; else rotate_watch & pids+=($!); fi
+    fi
+    ((${#pids[@]})) && wait
+    return 0
+}
+
 session() {
     local state kb accel
+    on_wayland && { session_wayland; return; }
     state=$(detect)
     if [[ $state != *touchscreen=1* ]]; then
         # dotyk uz neni (odpojeny dotykovy monitor): zase bezne tlacitka oken

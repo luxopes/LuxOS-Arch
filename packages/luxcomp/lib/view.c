@@ -1,5 +1,6 @@
 /* Okna (xdg toplevel), popupy a API pro okna */
 #define _GNU_SOURCE
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wlr/config.h>
@@ -12,6 +13,7 @@
 #include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/edges.h>
+#include <wlr/util/log.h>
 #if WLR_HAS_XWAYLAND
 #include <wlr/xwayland/xwayland.h>
 #else
@@ -319,6 +321,11 @@ static void
 request_move(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, request_move);
+	struct wlr_xdg_toplevel_move_event *event = data;
+	if (!input_press_held(v, event->serial, true)) {
+		wlr_log(WLR_DEBUG, "luxcomp: move of view %" PRId64 " without a held press refused", v->id);
+		return;
+	}
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_MOVE, 0, 0);
 }
 
@@ -327,6 +334,10 @@ request_resize(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, request_resize);
 	struct wlr_xdg_toplevel_resize_event *event = data;
+	if (!input_press_held(v, event->serial, true)) {
+		wlr_log(WLR_DEBUG, "luxcomp: resize of view %" PRId64 " without a held press refused", v->id);
+		return;
+	}
 	/* WLR_EDGE_* ma stejne hodnoty jako LUXCOMP_EDGE_* */
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_RESIZE, event->edges, 0);
 }
@@ -445,7 +456,23 @@ popup_commit(struct wl_listener *listener, void *data)
 	struct wlr_box box = { 0 };
 	if (tree && root_tree && wlr_scene_node_coords(tree->node.parent ? &tree->node.parent->node
 			: &tree->node, &lx, &ly) && wlr_scene_node_coords(&root_tree->node, &rx, &ry)) {
-		struct output *o = output_at(lx, ly);
+		/* vystup podle bodu ukotveni (polozka menu, tlacitko), ne podle rohu rodice: okno pres dva monitory
+		 * otevre menu na tom, kde se kliklo. anchor_rect je vuci geometrii okna rodice. */
+		struct wlr_box anchor = p->popup->scheduled.rules.anchor_rect;
+		double ax = lx + anchor.x + anchor.width / 2.0, ay = ly + anchor.y + anchor.height / 2.0;
+		struct wlr_xdg_surface *parent_xdg = p->popup->parent
+			? wlr_xdg_surface_try_from_wlr_surface(p->popup->parent) : NULL;
+		if (parent_xdg) {
+			ax += parent_xdg->geometry.x;
+			ay += parent_xdg->geometry.y;
+		}
+		struct output *o = output_at(ax, ay);
+		if (!o) {
+			/* kotva mimo monitory (okno castecne za okrajem): nejblizsi monitor */
+			double cx, cy;
+			wlr_output_layout_closest_point(comp.layout, NULL, ax, ay, &cx, &cy);
+			o = output_at(cx, cy);
+		}
 		if (o) {
 			wlr_output_layout_get_box(comp.layout, o->wlr_output, &box);
 			box.x -= rx;

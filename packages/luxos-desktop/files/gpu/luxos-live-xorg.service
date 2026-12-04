@@ -1,0 +1,12 @@
+[Unit]
+Description=LuxOS live: X server without acceleration on NVIDIA Turing and newer (nouveau)
+ConditionPathExists=/run/archiso
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/luxos/luxos-live-xorg
+
+[Install]
+WantedBy=multi-user.target

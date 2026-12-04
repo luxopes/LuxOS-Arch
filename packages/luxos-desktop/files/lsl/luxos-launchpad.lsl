@@ -427,12 +427,33 @@ function has_calc_row():
     return len(S["items"]) > 0 and S["items"][0]["kind"] == "calc"
 end
 
+# Klavesnice na obrazovce (dotykove obrazovky, luxos-touch: wvkbd dole): kdyz je videt, zapise luxos-touch do
+# XDG_RUNTIME_DIR/luxos-osk-visible jeji vysku na sirku a na vysku; panel se pak vejde nad ni (jako rofi na X11)
+OSK_FILE = "luxos-osk-visible"
+
+function osk_reserved(w, h):
+    run = env.get("XDG_RUNTIME_DIR", "")
+    if run == None or run == "":
+        return 0
+    end
+    text = glib.read_text(run + "/" + OSK_FILE).strip()
+    parts = text.split(" ")
+    reserved = 0
+    safe:
+        if len(parts) == 2:
+            reserved = Int(parts[0]) if w >= h else Int(parts[1])
+        end
+    end
+    return max(0, min(reserved, h // 2))
+end
+
 function update_geometry():
     w = S["size"][0]
     h = S["size"][1]
     if w <= 0 or h <= 0:
         return 0
     end
+    h = h - osk_reserved(w, h)
     g = {}
     if S["mode"] == "search":
         g["w"] = min(w - 32, 680)
@@ -1404,12 +1425,28 @@ function row_step():
     return ROW_H
 end
 
+# Tah prstem (nebo mysi) do strany pres mrizku prepne razeni: doleva dalsi, doprava predchozi, dokola (jako rofi
+# na X11, Abecedne -> Naposledy pouzite -> Nejpouzivanejsi -> Podle kategorie)
+SWIPE_SORT = 80
+
 function on_motion(event, widget):
     xy = gtk.event_coords(event)
     drag = S.get("drag", None)
     if drag != None:
+        dx = xy[0] - drag["x"]
         dy = xy[1] - drag["y"]
-        if not drag["moved"] and abs(dy) >= 12:
+        if (not drag["moved"] and S["mode"] == "launchpad" and not S["shortcut"] and abs(dx) >= SWIPE_SORT
+                and abs(dx) > 2 * abs(dy)):
+            drag["moved"] = True
+            drag["swiped"] = True
+            k = (model.MODES.index(S["sort"]) + (1 if dx < 0 else -1)) % len(model.MODES)
+            call set_sort(k)
+            return True
+        end
+        if drag.get("swiped", False):
+            return True
+        end
+        if not drag["moved"] and abs(dy) >= 12 and abs(dy) >= abs(dx):
             drag["moved"] = True
         end
         if drag["moved"]:
@@ -1457,7 +1494,8 @@ function on_press(event, widget):
         S["drag"] = {"x": x, "y": y, "item": i, "moved": False, "top": S["top"]}
         return True
     end
-    S["drag"] = None
+    # tah zacaty mezi ikonami taky posouva nebo prepina razeni (nic nespusti)
+    S["drag"] = {"x": x, "y": y, "item": -1, "moved": False, "top": S["top"]}
     if S["mode"] == "launchpad":
         cr = gdk_cairo()
         rects = sort_rects(cr)
@@ -1539,6 +1577,16 @@ function on_config(file, event, other):
     # RENAMED se starym nazvem ve file a novym v other - bez toho zustalo sklo ze stare tapety
     if event == 8:
         file = other
+    end
+    if file.endswith("/" + OSK_FILE):
+        if S["open"]:
+            call update_geometry()
+            call gtk.widget_queue_draw(window)
+            g = S["geo"]
+            call trace("osk reserved=" + String(osk_reserved(S["size"][0], S["size"][1])) + " panel=" + String(g.get("y", 0))
+                       + "+" + String(g.get("h", 0)))
+        end
+        return 0
     end
     if file.endswith("/launchpad-categories.json"):
         call load_custom()
@@ -1662,6 +1710,10 @@ end
 call glib.mkdir_p(conf_dir)
 safe:
     call gio.file_monitor(conf_dir, on_config)
+    run_dir = env.get("XDG_RUNTIME_DIR", "")
+    if run_dir != None and run_dir != "":
+        call gio.file_monitor(run_dir, on_config)
+    end
 end
 call trace("ready pid=" + String(glib.getpid()) + " apps=" + String(len(entries)))
 if mode_arg != "":

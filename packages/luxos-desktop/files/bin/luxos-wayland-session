@@ -78,6 +78,10 @@ if [[ ${1-} == --started ]]; then
     /usr/lib/luxos/luxos-wayland-settings >/dev/null 2>&1
     systemctl --user --no-block start luxos-session.target
     autostart
+    # dotykova obrazovka: klavesnice na obrazovce (wvkbd) a otaceni podle senzoru (dotyk a gesta dela luxcomp);
+    # bez dotykove obrazovky luxos-touch hned skonci
+    [[ -x /usr/bin/luxos-touch ]] && systemd-run --user --quiet --collect --no-block -p PartOf=graphical-session.target \
+        --unit=luxos-touch -- /usr/bin/luxos-touch session 2>/dev/null
     # zkratky z X11 relace (xfconf) jednou do ~/.config/luxwm/luxwm.conf; luxwm uz bezi a nacte je pres IPC
     timeout 10 /usr/lib/luxos/luxos-keyboard-settings --import-shortcuts >/dev/null 2>&1
     # Prvni prihlaseni: Prohlidka, pak Uvitani; po aktualizaci Co je noveho (jako v X11, luxos-session). Bezi jako
@@ -124,6 +128,10 @@ if [[ -r $gpu_env ]]; then
     . "$gpu_env"
     set -u
 fi
+# ... a kompozitor taky (pixman, XWayland bez glamor - luxcomp renderer.c): GLES na nouveau tam zamrzne stejne
+if [[ ${LUXOS_SOFTWARE_GL:-} == 1 ]]; then
+    export WLR_RENDERER=pixman
+fi
 # proxy pro programy v terminalu (Nastaveni > Proxy zapisuje ~/.config/luxos/proxy.env; aplikace GTK, Firefox
 # a Chromium ctou org.gnome.system.proxy samy); bez souboru se promenne z minule relace odstrani
 PROXY_VARS=(http_proxy https_proxy ftp_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY NO_PROXY)
@@ -158,6 +166,14 @@ systemctl --user reset-failed 2>/dev/null
 # Standardni slozky pri prvnim prihlaseni; dalsi relace respektuji uzivatelovo nastaveni.
 [[ -e ${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs ]] || xdg-user-dirs-update 2>/dev/null
 /usr/lib/luxos/luxos-user-dirs-repair
+
+# Vychozi tapety jsou od LuxOS 1.1 Silk: stavajici uzivatel si necha Flow (luxos-appearance keep-flow, jednou),
+# novy dostane Silk
+if [[ -e $cfg/initialized ]]; then
+    /usr/bin/luxos-appearance keep-flow >/dev/null 2>&1
+elif [[ ! -e $cfg/wallpaper-flow-kept ]]; then
+    mkdir -p "$cfg" && : >"$cfg/wallpaper-flow-kept"
+fi
 
 # Prvni prihlaseni: vychozi vzhled a nastaveni noveho uzivatele od spravce
 if [[ ! -e $cfg/initialized ]]; then

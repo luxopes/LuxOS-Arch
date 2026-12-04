@@ -24,7 +24,7 @@ Klient v LSL je `luxos_luxwm.lsl` (`packages/luxwm`, instalovaný jako modul pro
   allowlistu nikdy nejsou, skript proto privilegovaný být nemůže.
 - Aplikace v sandboxu (`luxos-sandbox run --gui`) soket nedostanou: bwrap nepřipojí
   `$XDG_RUNTIME_DIR/luxwm-*.sock`.
-- Limity: nejvýš 32 klientů, řádek nejvýš 64 KiB (delší = odpojení), nejvýš 1 MiB neodeslaných dat
+- Limity: nejvýš 32 klientů, poslední dvě místa jsou vyhrazená službě zámku. Řádek nejvýš 64 KiB (delší = odpojení), nejvýš 1 MiB neodeslaných dat
   na klienta (pomalý odběratel se odpojí, luxwm nikdy nečeká).
 
 ## Požadavky a odpovědi
@@ -43,8 +43,8 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 
 | Příkaz | Argumenty | Privilegovaný | Popis |
 |---|---|---|---|
-| `subscribe` | `events`: seznam témat | jen téma `window` | odběr událostí; hned po odpovědi přijde aktuální stav každého tématu |
-| `get_state` | – | ne (`window` jen privilegovaným) | `{"ok": true, "state": {téma: obsah události}}` |
+| `subscribe` | `events`: seznam témat | témata `window` a `cycle` | odběr událostí; hned po odpovědi přijde aktuální stav každého tématu |
+| `get_state` | – | témata `window` a `cycle` jen privilegovaným | `{"ok": true, "state": {téma: obsah události}}` |
 | `switch_layout` | `index` (od 0) nebo `layout` (kód, např. `"cz"`) | ne | přepne rozložení klávesnice |
 | `next_layout` | – | ne | další rozložení (za posledním první) |
 | `switch_workspace` | `number` (od 1) nebo `delta` (`-1`, `1`) | ne | přepne plochu jako zkratka |
@@ -55,11 +55,15 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | `get_night_light` | – | ne | noční světlo: `{"ok": true, "mode": "off"/"on"/"schedule", "on": právě zapnuto, "temperature": K, "from": "21:00", "to": "7:00", "brightness": %}` |
 | `set_night_light` | `on`: `true`/`false` (rychlé přepnutí) nebo `mode`, `temperature` (1000–6500), `from`, `to` (`"H:MM"`) | ne | v režimu `schedule` platí `on` do příští hranice rozvrhu, v `on`/`off` a ostatní položky se uloží do `~/.config/luxwm/luxwm.conf`; odpověď jako `get_night_light` |
 | `set_brightness` | `value`: 10–100 | ne | softwarový jas všech výstupů (monitor bez podsvícení) do konce relace; trvale ho drží `~/.config/luxos/brightness` (Ovládací centrum), luxwm ho čte při startu a `reload` |
-| `suspend_shortcuts` | `on`: `true` / `false` | ne | vypne globální zkratky, dokud klient neřekne `false` nebo se neodpojí (zadávání nové zkratky v nastavení) |
+| `suspend_shortcuts` | `on`: `true` / `false` | `shortcuts` | vypne globální zkratky na nejvýš 60 sekund při zadávání zkratky v Nastavení. Platnost končí i vypnutím nebo odpojením klienta |
+| `lock_begin` | – | `lock-control` | zakryje relaci a zablokuje vstup aplikacím při přípravě na uspání. Odemknutí zůstává na klientovi zámku |
+| `cycle_pick` | `window`: ID okna | `ipc-windows` | potvrdí výběr v právě probíhajícím Alt+Tab |
 | `list_windows` | – | ano | `{"ok": true, "windows": [okno, ...]}` v pořadí od naposledy zaměřeného |
 | `focus_window` | `window` (id okna) | ano | zaměří okno (i na jiné ploše, obnoví minimalizované) |
 | `set_primary` | `output`: název výstupu | ano | hlavní monitor (viz níže); odpověď `"primary"` = skutečně použitý |
 | `test_output` | `add`: `"WxH"` nebo `remove`: název | ano | jen testy: připojí/odpojí headless výstup (na skutečném backendu `"no headless backend"`) |
+| `test_touch` | `touch`: `"down ID X Y"`, `"move ID X Y"`, `"up ID"` nebo `"cancel ID"` | ano | jen testy: prst na dotykové obrazovce bez zařízení (stejná cesta jako dotyk z libinput) |
+| `test_tablet` | `pen`: `"in X Y"`, `"move X Y [TLAK*1000]"`, `"down"`, `"up"`, `"out"`, `"press TLAČÍTKO"`, `"release TLAČÍTKO"` | ano | jen testy: pero bez zařízení (falešný tablet, stejná cesta jako z libinput) |
 | `dock_zone` | `output`: název, `height`: px od spodního okraje (0 = nic) | ano | Dock, který jen uhýbá oknům (exkluzivní zóna 0): nová okna luxwm umisťuje nad něj a příliš vysoká zmenší; platí do dalšího `dock_zone` nebo do odpojení klienta |
 | `sandbox_window` | `instance`, `width`, `height`, `title` | ne | `luxos-sandbox`: velikost a název hlavního okna X11 aplikace v sandboxu; luxwm podle nich nastaví kořenové okno Xwayland té instance sandboxu (jiných oken se netýká) |
 | `set_window_material` | `app_id`, `material`, `x`, `y`, `w`, `h`, `radius` (0) | ne | sklo pod obdélníkem vlastního okna (panel Nastavení), viz níže |

@@ -16,6 +16,14 @@ mkdir -p "$cfg"
 # pres LightDM uz probehlo v /etc/X11/xinit/xinitrc.d, tady jen pojistka - bez zmeny se nic neprepisuje)
 [[ -x /usr/lib/luxos/luxos-xauth-wildcard ]] && /usr/lib/luxos/luxos-xauth-wildcard >/dev/null 2>&1 &
 
+# Vychozi tapety jsou od LuxOS 1.1 Silk: stavajici uzivatel si necha Flow (luxos-appearance keep-flow, jednou),
+# novy dostane Silk
+if [[ -e $cfg/initialized ]]; then
+    /usr/bin/luxos-appearance keep-flow >/dev/null 2>&1
+elif [[ ! -e $cfg/wallpaper-flow-kept ]]; then
+    mkdir -p "$cfg" && : >"$cfg/wallpaper-flow-kept"
+fi
+
 # Prvni prihlaseni: standardni adresare a vychozi vzhled
 if [[ ! -e $cfg/initialized ]]; then
     xdg-user-dirs-update 2>/dev/null

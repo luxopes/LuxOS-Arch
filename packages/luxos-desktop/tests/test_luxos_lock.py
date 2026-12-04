@@ -852,7 +852,8 @@ class Session(LockBase):
 
     def watcher(self, **extra):
         env = dict(self.env, DBUS_SYSTEM_BUS_ADDRESS=self.address, XDG_SESSION_ID="31",
-                   LUXOS_LOCK_PROGRAM=str(self.build / "luxos-lock"), **extra)
+                   LUXOS_LOCK_PROGRAM=str(self.build / "luxos-lock"))
+        env.update(extra)
         p = self.spawn([str(self.build / "luxos-lock-session")], env)
         self.wait_line(p, "started")
         return p
@@ -888,6 +889,18 @@ class Session(LockBase):
         self.wait_line(w, "locker exit 0")
         self.wait_line(self.logind, "locked-hint False")
         self.assertEqual(self.shot().pixel(512, 320), desk)
+
+    def test_failed_locker_does_not_release_sleep_inhibitor(self):
+        self.start()
+        locker = self.tmp / "unavailable-locker"
+        locker.write_text("#!/bin/sh\nexit 2\n")
+        locker.chmod(0o755)
+        w = self.watcher(LUXOS_LOCK_PROGRAM=str(locker))
+        self.wait_line(self.logind, "inhibit sleep delay")
+        self.command("sleep")
+        self.wait_line(w, "locker exit 2")
+        self.drain(self.logind, 0.6)
+        self.assertFalse(any(line.startswith("inhibitor-released") for line in self.lines(self.logind)))
 
     def test_clock_current_after_resume(self):
         """Po probuzeni hned aktualni cas: minutovy casovac GLib bezi na monotonnim case, ktery ve spanku stoji,

@@ -3,7 +3,7 @@
 
 pkgname=luxos-branding
 pkgver=1.1.0
-pkgrel=36
+pkgrel=38
 pkgdesc="LuxOS branding: logo, wallpapers, Plymouth boot splash and os-release"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -50,10 +50,11 @@ package() {
     install -Dm644 -t "$pkgdir/usr/share/luxos/logo" "$f"/logo/*.svg "$f"/logo/luxos-logo.png render/logo-white.png
     install -Dm644 render/splash.png "$pkgdir/usr/share/luxos/syslinux/splash.png"
 
-    # Tapety; luxos-dark/light jsou vychozi pro tmavy a svetly rezim (luxos-appearance)
+    # Tapety; luxos-dark/light jsou vychozi pro tmavy a svetly rezim (luxos-appearance), od 1.1 Silk.
+    # Stavajici uzivatele s vychozi tapetou si Flow nechaji (luxos-appearance keep-flow pri prihlaseni).
     install -Dm644 -t "$pkgdir/usr/share/backgrounds/luxos" "$f"/wallpapers/*.jpg
-    ln -s luxos-flow-dark.jpg "$pkgdir/usr/share/backgrounds/luxos/luxos-dark.jpg"
-    ln -s luxos-flow-light.jpg "$pkgdir/usr/share/backgrounds/luxos/luxos-light.jpg"
+    ln -s luxos-silk-dark.jpg "$pkgdir/usr/share/backgrounds/luxos/luxos-dark.jpg"
+    ln -s luxos-silk-light.jpg "$pkgdir/usr/share/backgrounds/luxos/luxos-light.jpg"
 
     # Motivy Plymouth: luxos (modra, vychozi), luxos-purple, -orange, -green, -light (luxos-splash)
     local t

@@ -21,8 +21,8 @@ a Windows program under Wine/Proton (`*.exe`, not Wine's helpers), `gamescope`, 
 2. Heavy system jobs pause (`systemctl freeze`) until the game ends: LuxOS Care updates and checks,
    virus scan and database update, snapshots, backups, man-db, fstrim, reflector, … Lux Guard itself is
    never paused (it checks the files the game opens).
-3. Once, at the start: memory of background apps is compressed into zram (`memory.reclaim` of their
-   cgroups) until `RECLAIM_TARGET` % of RAM is free, then memory is compacted (huge pages for the game).
+3. At startup, Game Mode asks the kernel to reclaim up to 256 MiB from background apps in small batches.
+   It stops at `RECLAIM_TARGET` or when swap space runs low.
 4. Power profile Performance (not while Battery Saver is on), Do Not Disturb (unless you already had it).
 
 ## After the game

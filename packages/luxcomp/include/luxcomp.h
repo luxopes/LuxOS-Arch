@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 15
+#define LUXCOMP_API_VERSION 17
 
 #pragma GCC visibility push(default)
 
@@ -45,7 +45,7 @@ enum luxcomp_event {
 	LUXCOMP_EV_LOCK,		/* a=1 locked, 0 unlocked; b=1 the locker died (stays locked) */
 	LUXCOMP_EV_LAYOUT,		/* a=keyboard layout index; switched by an XKB grp: option, not sent
 					 * for luxcomp_set_layout()/luxcomp_set_keymap() */
-	LUXCOMP_EV_IPC_CONNECT,		/* id=IPC client a=pid b=1 privileged (allowlisted executable) */
+	LUXCOMP_EV_IPC_CONNECT,		/* id=IPC client a=pid b=permission mask for the executable */
 	LUXCOMP_EV_IPC_LINE,		/* id=IPC client; luxcomp_ipc_line() is the received line */
 	LUXCOMP_EV_IPC_CLOSE,		/* id=IPC client; the id is dead after this */
 	LUXCOMP_EV_VIEW_SIZE,		/* id=view a=w b=h; the client changed its size (not sent during an
@@ -61,6 +61,36 @@ enum luxcomp_event {
 	LUXCOMP_EV_MOVE_EDGE,		/* id=view being moved a=-1 left, 1 right: the pointer kept pushing at the
 					 * outer edge of the layout (luxcomp_set_wrap_resistance() motion events),
 					 * like xfwm4 wrap_windows; the policy may switch workspace and warp */
+	LUXCOMP_EV_GESTURE,		/* a=LUXCOMP_GESTURE_* b=fingers c=LUXCOMP_DIR_*; touch screen (3+ fingers,
+					 * clients get a cancel) or touchpad (3+ fingers), sent when the fingers lift */
+	LUXCOMP_EV_INPUT_KIND,		/* a=LUXCOMP_INPUT_KIND_* now in use (touch, pointer, physical keyboard, pen);
+					 * sent on a change only, the on-screen keyboard is not a physical one */
+	LUXCOMP_EV_TEXT_INPUT,		/* a=1 the focused client enabled text input (a text field got focus,
+					 * text-input-v3), 0 disabled; for the on-screen keyboard */
+	LUXCOMP_EV_TOUCH_DEVICES,	/* a=number of touch screens (hotplug) */
+};
+
+enum luxcomp_gesture {
+	LUXCOMP_GESTURE_SWIPE = 1,
+	LUXCOMP_GESTURE_PINCH,		/* c=LUXCOMP_DIR_IN (fingers together) or _OUT */
+	LUXCOMP_GESTURE_TAP,		/* touch screen, 2 fingers: luxcomp already sent a right click */
+};
+
+enum luxcomp_dir {
+	LUXCOMP_DIR_NONE = 0,
+	LUXCOMP_DIR_UP,
+	LUXCOMP_DIR_DOWN,
+	LUXCOMP_DIR_LEFT,
+	LUXCOMP_DIR_RIGHT,
+	LUXCOMP_DIR_IN,
+	LUXCOMP_DIR_OUT,
+};
+
+enum luxcomp_input_kind_used {
+	LUXCOMP_INPUT_KIND_TOUCH = 1,
+	LUXCOMP_INPUT_KIND_POINTER,
+	LUXCOMP_INPUT_KIND_KEYBOARD,
+	LUXCOMP_INPUT_KIND_PEN,		/* stylus (tip or hover) */
 };
 
 enum luxcomp_request {
@@ -249,6 +279,20 @@ void luxcomp_cursor_warp(int64_t x, int64_t y);		/* move the pointer; a window b
 int64_t luxcomp_cursor_x(void);
 int64_t luxcomp_cursor_y(void);
 
+/* Touch screens: a finger on a client that binds wl_touch is a real touch (scrolling in Firefox), elsewhere
+ * (title bars, window buttons, the desktop, clients without touch) it works like the left mouse button.
+ * A finger dragging a client title bar (xdg_toplevel.move) moves the window. The pointer hides on touch.
+ * Touch screens are mapped to the built-in display (eDP, LVDS, DSI) or the output udev names. */
+int64_t luxcomp_touch_devices(void);			/* number of touch screens */
+int64_t luxcomp_text_input_active(void);		/* 1 = the focused client has an active text field */
+/* Tests: action 0 down, 1 motion, 2 up, 3 cancel; x, y in layout coordinates; a frame follows each call */
+void luxcomp_test_touch(int64_t action, int64_t id, int64_t x, int64_t y);
+/* Pens (tablet-v2): clients that bind the tablet protocol get pressure and tilt, elsewhere the tip is the left
+ * mouse button and the pen buttons right and middle. Touch is ignored while a pen is near the screen.
+ * Tests (a fake pen): action 0 proximity in at x=a y=b, 1 motion to a, b (c = pressure * 1000 when > 0),
+ * 2 tip down, 3 tip up, 4 proximity out, 5 press pen button a (BTN_STYLUS...), 6 release it */
+void luxcomp_test_tablet(int64_t action, int64_t a, int64_t b, int64_t c);
+
 /* Views (xdg toplevels) */
 int64_t luxcomp_view_get(int64_t view, int64_t prop);
 const char *luxcomp_view_app_id(int64_t view);
@@ -341,6 +385,21 @@ int64_t luxcomp_input_get(int64_t device, int64_t prop);
  * output management, session lock) are offered only to clients whose executable (/proc/PID/exe)
  * is on this list, never to clients of a wp-security-context socket. NULL clears the list. */
 void luxcomp_privileged_allow(const char *exe_path);
+enum {
+	LUXCOMP_CAPTURE = 2,
+	LUXCOMP_CLIPBOARD = 4,
+	LUXCOMP_WINDOWS = 8,
+	LUXCOMP_VIRTUAL_INPUT = 16,
+	LUXCOMP_OUTPUTS = 32,
+	LUXCOMP_LOCK = 64,
+	LUXCOMP_OSK = 128,
+	LUXCOMP_IPC_WINDOWS = 256,
+	LUXCOMP_IPC_SHORTCUTS = 512,
+	LUXCOMP_IPC_LOCK = 1024,
+	LUXCOMP_IPC_TEST = 2048,
+	LUXCOMP_ALL_PRIVILEGES = 4094
+};
+void luxcomp_privileged_allow_mask(const char *exe_path, int64_t permissions);
 
 /* XWayland, started lazily by the first X11 client. 0 = ok. X11 windows are ordinary views. */
 int64_t luxcomp_xwayland_start(void);
@@ -348,8 +407,7 @@ const char *luxcomp_xwayland_display(void);	/* ":N" or NULL */
 int64_t luxcomp_xwayland_running(void);		/* 1 while the X server runs */
 
 /* IPC socket for the shell (docs/developers/luxwm-ipc.md): lines in, lines out. Connections from
- * another uid are refused (SO_PEERCRED); b of IPC_CONNECT says whether the executable is on the
- * privileged list. luxcomp_ipc_send() appends the newline and returns 0 when the client is gone
+ * another uid are refused (SO_PEERCRED); b of IPC_CONNECT contains the executable’s permission mask. luxcomp_ipc_send() appends the newline and returns 0 when the client is gone
  * (no IPC_CLOSE follows then). */
 int64_t luxcomp_ipc_listen(const char *path);		/* 0 = ok */
 const char *luxcomp_ipc_line(int64_t client);
@@ -357,6 +415,7 @@ int64_t luxcomp_ipc_send(int64_t client, const char *line);
 void luxcomp_ipc_close(int64_t client);
 
 int64_t luxcomp_locked(void);			/* ext-session-lock active (also after the locker died) */
+void luxcomp_lock_begin(void);			/* cover the session until a locker unlocks it */
 
 /* Games. A view on top of an output in LUXCOMP_LAYER_FULLSCREEN with the fullscreen state is scanned out
  * directly when nothing is drawn over it (no title bar, shadow, rounded corners, material). Clients get
@@ -368,7 +427,7 @@ int64_t luxcomp_pointer_constraint(void);	/* 0 none, 1 pointer locked, 2 confine
 void luxcomp_idle_inhibit(int64_t on);		/* policy keeps the screen on (fullscreen video or game) */
 void luxcomp_screen_off(void);			/* power the outputs off now (not while idle is inhibited);
 						 * any input powers them on again */
-void luxcomp_screen_on(void);			/* wake the outputs and timers after opening the lid or resuming */
+void luxcomp_screen_on(void);			/* wake the outputs without reporting input activity */
 int64_t luxcomp_screen_is_off(void);
 
 /* Night light and software brightness of every output: colour temperature in kelvin (<= 0 or 6500 =

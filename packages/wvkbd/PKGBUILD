@@ -1,0 +1,32 @@
+# Maintainer: LuxOS Team
+# wvkbd - klavesnice na obrazovce pro Wayland (wlroots: vrstva layer-shell + zwp_virtual_keyboard_v1). V LuxOS 1.1
+# ji na dotykovych zarizenich spousti luxos-touch (Onboard funguje jen na X11); ukazuje se po klepnuti do textoveho
+# pole (luxcomp text-input-v3 -> luxwm -> luxos-touch osk auto-show), signaly SIGUSR2 ukazat / SIGUSR1 skryt.
+# Sada rozlozeni deskintl (wvkbd-deskintl: tablety a notebooky, cisla, Tab, Ctrl, sipky) i mobintl (telefony).
+# Licence: GPL 3 (LICENSE), os-compatibility.c/.h od Waylandu MIT (COPYING_WESTON).
+# Arch ji v repozitarich nema (jen AUR, PKGBUILD.aur, udrzovatel xAsh); zdroj a kontrolni soucet jako AUR.
+# Virtualni klavesnici smi jen programy z /usr/share/luxwm/privileged.conf (wvkbd-deskintl tam je).
+
+pkgname=wvkbd
+pkgver=0.21
+pkgrel=1
+pkgdesc='On-screen keyboard for wlroots (LuxOS: touch screens in the Wayland session)'
+url='https://git.sr.ht/~proycon/wvkbd'
+arch=('x86_64')
+license=('GPL-3.0-only' 'MIT')
+depends=('wayland' 'pango' 'cairo' 'glibc' 'libxkbcommon' 'fontconfig')
+makedepends=('scdoc')
+source=("$pkgname-$pkgver.tar.gz::https://git.sr.ht/~proycon/wvkbd/archive/v$pkgver.tar.gz")
+sha512sums=('891eeb14ba7c93a08e6dac8d534656d0ca67f150b3d9bd51da51186f8a4637c68d412a1091aba0449bac7da43afabcef00355dba0d6ddaaacc241b604be14bb1')
+
+build() {
+  cd "$pkgname-v$pkgver"
+  make
+  make LAYOUT=deskintl
+}
+
+package() {
+  cd "$pkgname-v$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  make LAYOUT=deskintl PREFIX=/usr DESTDIR="$pkgdir" install
+}

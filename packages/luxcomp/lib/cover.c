@@ -223,7 +223,7 @@ void
 cover_init(double time_scale)
 {
 	cover.time_scale = time_scale;
-	comp.cover = wlr_scene_tree_create(&comp.scene->tree);
+	comp.cover = wlr_scene_tree_create(comp.desktop_tree);
 	cover.rect = wlr_scene_rect_create(comp.cover, 32768, 32768, (float[4]){ 0, 0, 0, 1 });
 	wlr_scene_node_set_position(&cover.rect->node, -16384, -16384);
 	wlr_scene_node_set_enabled(&comp.cover->node, false);

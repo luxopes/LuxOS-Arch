@@ -131,7 +131,7 @@ Displays: windows whose centre is on no enabled output (unplugged or turned off)
 display. The main display is chosen in the display settings (`set_primary` over IPC); without a choice
 it is the enabled output furthest left and up.
 
-`/usr/share/luxwm/privileged.conf` lists absolute paths of programs allowed to use the screen
+`/usr/share/luxwm/privileged.conf` lists executable paths and separate permissions for screen
 capture, clipboard (data-control), foreign-toplevel management, virtual input, output management
 and session lock protocols. It is reread on `SIGHUP`. `LUXWM_PRIVILEGED` overrides the path for
 tests. There is no per-user file. Sandboxed clients (wp-security-context) never get these

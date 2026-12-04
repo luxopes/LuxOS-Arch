@@ -156,8 +156,8 @@ say "Branding (logo, icons, wallpapers)"
         done
     done
     install -Dm644 -t "$STAGE/usr/share/backgrounds/luxos" "$f"/wallpapers/*.jpg
-    ln -sf luxos-flow-dark.jpg "$STAGE/usr/share/backgrounds/luxos/luxos-dark.jpg"
-    ln -sf luxos-flow-light.jpg "$STAGE/usr/share/backgrounds/luxos/luxos-light.jpg"
+    ln -sf luxos-silk-dark.jpg "$STAGE/usr/share/backgrounds/luxos/luxos-dark.jpg"
+    ln -sf luxos-silk-light.jpg "$STAGE/usr/share/backgrounds/luxos/luxos-light.jpg"
     install -Dm644 "$f/version" "$STAGE/usr/lib/luxos/version"
 )
 

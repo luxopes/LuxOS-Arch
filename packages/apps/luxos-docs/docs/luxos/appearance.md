@@ -33,11 +33,13 @@ luxos-appearance greeter-sync            # same wallpaper on the login screen (d
 
 ## Wallpapers
 
-LuxOS wallpapers are in `/usr/share/backgrounds/luxos`: aurora-blue, aurora-orange, aurora-purple,
+LuxOS wallpapers are in `/usr/share/backgrounds/luxos`: silk-light, silk-dark, silk-blue, silk-green,
+silk-mint, silk-night, silk-peach, silk-sand, silk-sunset, aurora-blue, aurora-orange, aurora-purple,
 citrus, flow-dark, flow-light, lagoon, sunrise and twilight.
-`luxos-dark.jpg` and `luxos-light.jpg` are the defaults for each mode (links to flow-dark and
-flow-light). When you switch the mode, the default wallpaper changes with it, but a wallpaper you
-picked yourself stays.
+`luxos-dark.jpg` and `luxos-light.jpg` are the defaults for each mode (links to silk-dark and
+silk-light since LuxOS 1.1). When you switch the mode, a wallpaper of a light/dark pair (the defaults,
+Silk, Flow) changes to the other half, but any other wallpaper you picked yourself stays. If you had the
+default wallpaper before 1.1, you keep Flow.
 
 Choose one in **Desktop & Dock › Wallpaper**. That panel also shows pictures from
 `~/Pictures/Wallpapers`, and "Choose…" accepts any picture. From the command line:

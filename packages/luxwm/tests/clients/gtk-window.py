@@ -8,6 +8,8 @@ modry obdelnik (z nej test pozna vysku zahlavi); --compact = headerbar.compact (
 --grow: za 1 s se okno samo zvetsi (aplikace podle obsahu).
 --toggle: klik do okna prepne barvu obsahu zelena <-> modra (kontrola, ze se okno po vstupu prekresli).
 --hide-cursor: kolecko mysi nad oknem skryje kurzor (jako aplikace, ktere ho pri posouvani nebo psani schovaji).
+--entry: nahore textove pole (40 px), pod nim prazdne misto; zamereni pole vypise "entry focus"/"entry blur"
+(text-input-v3: klavesnice na obrazovce).
 """
 import sys
 
@@ -83,6 +85,26 @@ if "--hide-cursor" in args:
         return False
     win.add_events(Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK)
     win.connect("scroll-event", hide)
+if "--entry" in args:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    entry = Gtk.Entry()
+    entry.set_size_request(-1, 40)
+    entry.connect("focus-in-event", lambda *a: print("entry focus", flush=True) and False)
+    entry.connect("focus-out-event", lambda *a: print("entry blur", flush=True) and False)
+    other = Gtk.Button(label="Other")
+    box.pack_start(entry, False, False, 0)
+    box.pack_end(other, False, False, 0)
+    win.add(box)
+    # zadny widget zamereny pri startu: pole dostane fokus az klepnutim (jen pri prvnim zobrazeni - po dotyku do
+    # pole GTK ukaze uchyty vyberu a map-event prijde znovu)
+    unfocused = []
+
+    def unfocus(*a):
+        if not unfocused:
+            unfocused.append(True)
+            win.set_focus(None)
+        return False
+    win.connect("map-event", unfocus)
 win.show_all()
 if "--grow" in args:
     gw, gh = map(int, args[args.index("--grow") + 1].split("x"))

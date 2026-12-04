@@ -6,6 +6,7 @@ GEN := $(OUT)/gen
 XDG_SHELL ?= $(firstword $(wildcard /usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml \
 	$(OUT)/sysroot/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml))
 XDG_DECO ?= $(subst stable/xdg-shell/xdg-shell.xml,unstable/xdg-decoration/xdg-decoration-unstable-v1.xml,$(XDG_SHELL))
+TABLET ?= $(subst stable/xdg-shell/xdg-shell.xml,stable/tablet/tablet-v2.xml,$(XDG_SHELL))
 CFLAGS ?= -O2 -g -Wall -Wextra -Wno-unused-parameter
 WL_LIBS := $(shell pkg-config --libs wayland-client xkbcommon)
 WL_CFLAGS := $(shell pkg-config --cflags wayland-client xkbcommon) -I$(GEN)
@@ -30,6 +31,12 @@ $(GEN)/xdg-decoration-unstable-v1-client-protocol.h: $(XDG_DECO)
 $(GEN)/xdg-decoration-unstable-v1-protocol.c: $(XDG_DECO)
 	@mkdir -p $(GEN)
 	wayland-scanner private-code $< $@
+$(GEN)/tablet-v2-client-protocol.h: $(TABLET)
+	@mkdir -p $(GEN)
+	wayland-scanner client-header $< $@
+$(GEN)/tablet-v2-protocol.c: $(TABLET)
+	@mkdir -p $(GEN)
+	wayland-scanner private-code $< $@
 
 INPUT_PROTO := wlr-virtual-pointer-unstable-v1 virtual-keyboard-unstable-v1
 
@@ -37,7 +44,7 @@ $(BIN)/wlt-input: src/wlt-input.c src/scen.c src/scen.h $(INPUT_PROTO:%=$(GEN)/%
 	@mkdir -p $(BIN)
 	$(CC) $(CFLAGS) $(WL_CFLAGS) -o $@ src/wlt-input.c src/scen.c $(INPUT_PROTO:%=$(GEN)/%-protocol.c) $(WL_LIBS)
 
-CLIENT_PROTO := xdg-shell xdg-decoration-unstable-v1
+CLIENT_PROTO := xdg-shell xdg-decoration-unstable-v1 tablet-v2
 
 $(BIN)/wlt-client: src/wlt-client.c $(CLIENT_PROTO:%=$(GEN)/%-client-protocol.h) $(CLIENT_PROTO:%=$(GEN)/%-protocol.c)
 	@mkdir -p $(BIN)

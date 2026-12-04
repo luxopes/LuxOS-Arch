@@ -255,6 +255,7 @@ output_present(struct wl_listener *listener, void *data)
 {
 	struct output *o = wl_container_of(listener, o, present);
 	const struct wlr_output_event_present *event = data;
+	lock_output_presented(o, event);
 	if (o->cover_committed && event->commit_seq == o->cover_seq && event->presented) {
 		o->cover_presented = true;
 	}
@@ -272,13 +273,13 @@ held_output_commit(struct output *o)
 	struct wlr_output_state state;
 	wlr_output_state_init(&state);
 	bool ok = wlr_scene_output_build_state(o->scene_output, &state, NULL);
-	if (ok && !wlr_output_commit_state(wo, &state)) {
+	if (ok && !lock_commit_frame(o, &state)) {
 		if (wo->current_mode) {
 			wlr_output_state_set_mode(&state, wo->current_mode);
 		} else {
 			wlr_output_state_set_custom_mode(&state, wo->width, wo->height, wo->refresh);
 		}
-		ok = wlr_output_commit_state(wo, &state);
+		ok = lock_commit_frame(o, &state);
 	}
 	wlr_output_state_finish(&state);
 	if (!ok) {
@@ -298,7 +299,7 @@ output_frame(struct wl_listener *listener, void *data)
 		bool client = false;
 		wlr_scene_output_for_each_buffer(o->scene_output, client_buffer, &client);
 		/* zakryti po prihlaseni (snimek greeteru) je hotovy obraz jako snimek klienta */
-		if (client || comp.cover->node.enabled) {
+		if (client || comp.cover->node.enabled || comp.locked) {
 			hold_release(true);
 		} else if (o->held) {
 			return;	/* splash zustava; vystup zhasnuty pri startu kresli normalne */
@@ -321,7 +322,6 @@ output_frame(struct wl_listener *listener, void *data)
 	int64_t render_ns = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
 	blur_frame_time(o, render_ns, blurred);
 	if (done) {
-		lock_frame_done(o);
 		if (comp.grab != GRAB_NONE) {
 			comp.grab_frames++;
 			comp.grab_render_sum_ns += render_ns;
@@ -645,6 +645,8 @@ output_destroy(struct wl_listener *listener, void *data)
 	wl_list_remove(&o->destroy.link);
 	wl_list_remove(&o->present.link);
 	wl_list_remove(&o->link);
+	lock_check_presented();
+	touch_outputs_changed();
 	if (o->hold_wait) {
 		hold_presented(o);
 	}
@@ -692,6 +694,7 @@ new_output(struct wl_listener *listener, void *data)
 	night_output_init(o);
 	layers_arrange(o);
 	output_config_update();
+	touch_outputs_changed();
 	emit(LUXCOMP_EV_OUTPUT_ADD, o->id, wo->width, wo->height, 0);
 }
 
@@ -735,21 +738,20 @@ luxcomp_init(luxcomp_event_fn fn, void *user)
 	wlr_single_pixel_buffer_manager_v1_create(comp.display);
 	wlr_fractional_scale_manager_v1_create(comp.display, 1);
 	wlr_presentation_create(comp.display, comp.backend, 2);
-	/* Snimani obrazovky zustava v allowlistu. Data-control potrebuji i bezne CLI aplikace
-	 * bez okna (wl-paste, Claude Code, Codex); sandbox dostane jen standardni vyber. */
-	security_mark(wlr_screencopy_manager_v1_create(comp.display)->global, GLOBAL_PRIVILEGED);
+	/* Snimani obrazovky zustava v allowlistu. CLI pouziva wl-copy/wl-paste s opravnenim ke schrance; sandbox dostane jen standardni vyber. */
+	security_mark(wlr_screencopy_manager_v1_create(comp.display)->global, LUXCOMP_CAPTURE);
 	security_mark(wlr_ext_image_copy_capture_manager_v1_create(comp.display, 1)->global,
-		GLOBAL_PRIVILEGED);
+		LUXCOMP_CAPTURE);
 	security_mark(wlr_ext_output_image_capture_source_manager_v1_create(comp.display, 1)->global,
-		GLOBAL_PRIVILEGED);
+		LUXCOMP_CAPTURE);
 	security_mark(wlr_ext_data_control_manager_v1_create(comp.display, 1)->global,
-		GLOBAL_SANDBOX_DENIED);
-	security_mark(wlr_data_control_manager_v1_create(comp.display)->global, GLOBAL_SANDBOX_DENIED);
+		LUXCOMP_CLIPBOARD);
+	security_mark(wlr_data_control_manager_v1_create(comp.display)->global, LUXCOMP_CLIPBOARD);
 
 	comp.layout = wlr_output_layout_create(comp.display);
 	wlr_xdg_output_manager_v1_create(comp.display, comp.layout);
 	comp.output_mgr = wlr_output_manager_v1_create(comp.display);
-	security_mark(comp.output_mgr->global, GLOBAL_PRIVILEGED);
+	security_mark(comp.output_mgr->global, LUXCOMP_OUTPUTS);
 	comp.output_mgr_apply.notify = output_mgr_apply;
 	wl_signal_add(&comp.output_mgr->events.apply, &comp.output_mgr_apply);
 	comp.output_mgr_test.notify = output_mgr_test;
@@ -759,7 +761,7 @@ luxcomp_init(luxcomp_event_fn fn, void *user)
 
 	comp.scene = wlr_scene_create();
 	comp.scene_layout = wlr_scene_attach_output_layout(comp.scene, comp.layout);
-	struct wlr_scene_tree *root = &comp.scene->tree;
+	struct wlr_scene_tree *root = comp.desktop_tree = wlr_scene_tree_create(&comp.scene->tree);
 	comp.layer_bg = wlr_scene_tree_create(root);
 	comp.layer_bottom = wlr_scene_tree_create(root);
 	comp.views = wlr_scene_tree_create(root);
@@ -860,6 +862,7 @@ luxcomp_destroy(void)
 	wl_list_remove(&comp.new_token.link);
 	wl_list_remove(&comp.new_inhibitor.link);
 	wl_list_remove(&comp.new_lock.link);
+	lock_finish();
 	wl_list_remove(&comp.new_toplevel.link);
 	wl_list_remove(&comp.new_popup.link);
 	wl_list_remove(&comp.new_decoration.link);
@@ -1091,6 +1094,22 @@ layer_tree(enum zwlr_layer_shell_v1_layer layer)
 	}
 }
 
+/* Klavesnice na obrazovce (wvkbd, jmenny prostor "wvkbd") jen od programu z allowlistu: jen ta smi nad zamek
+ * a nad hry na celou obrazovku. Jina aplikace se stejnym jmennym prostorem je bezna vrstva (nemuze podvrhnout
+ * zamykaci obrazovku). */
+static bool
+osk_layer(struct wlr_layer_surface_v1 *s)
+{
+	return s->namespace && !strcmp(s->namespace, "wvkbd")
+		&& (client_permissions(wl_resource_get_client(s->resource)) & LUXCOMP_OSK);
+}
+
+static struct wlr_scene_tree *
+layer_parent(struct layer *l, enum zwlr_layer_shell_v1_layer layer)
+{
+	return l->osk ? comp.layer_osk : layer_tree(layer);
+}
+
 static void
 arrange_tree(struct output *o, struct wlr_scene_tree *tree,
 		const struct wlr_box *full, struct wlr_box *usable, bool exclusive)
@@ -1104,7 +1123,8 @@ arrange_tree(struct output *o, struct wlr_scene_tree *tree,
 		}
 		/* zrcadlo kresli lista a Dock vychoziho monitoru; vlastni vrstvy schovane, at se
 		 * pruhledna lista nekresli dvakrat pres sebe */
-		struct wlr_scene_tree *parent = o->mirror ? comp.layer_hidden : layer_tree(l->surface->current.layer);
+		struct wlr_scene_tree *parent = o->mirror && !l->osk ? comp.layer_hidden
+			: layer_parent(l, l->surface->current.layer);
 		if (node->parent != parent) {
 			wlr_scene_node_reparent(node, parent);
 		}
@@ -1157,7 +1177,7 @@ layers_arrange(struct output *o)
 	/* nejdriv exkluzivni zony (od nejvyssi vrstvy, jako ostatni kompozitory), pak ostatni plochy uvnitr
 	 * zbyle plochy: vyskakovaci okna listy a Ovladaci centrum ve vrstve overlay jsou pod listou (vrstva
 	 * top), ne pres ni */
-	struct wlr_scene_tree *trees[] = { comp.layer_overlay, comp.layer_top, comp.layer_bottom,
+	struct wlr_scene_tree *trees[] = { comp.layer_osk, comp.layer_overlay, comp.layer_top, comp.layer_bottom,
 		comp.layer_bg, comp.layer_hidden };
 	for (int pass = 1; pass >= 0; pass--) {
 		for (size_t i = 0; i < sizeof(trees) / sizeof(*trees); i++) {
@@ -1177,7 +1197,7 @@ layers_arrange(struct output *o)
 void
 layers_close(struct output *o)
 {
-	struct wlr_scene_tree *trees[] = { comp.layer_overlay, comp.layer_top, comp.layer_bottom,
+	struct wlr_scene_tree *trees[] = { comp.layer_osk, comp.layer_overlay, comp.layer_top, comp.layer_bottom,
 		comp.layer_bg, comp.layer_hidden };
 	for (size_t i = 0; i < sizeof(trees) / sizeof(*trees); i++) {
 		struct wlr_scene_node *node, *tmp;
@@ -1284,7 +1304,7 @@ layer_commit(struct wl_listener *listener, void *data)
 		return;
 	}
 	if ((s->current.committed & WLR_LAYER_SURFACE_V1_STATE_LAYER) && !l->output->mirror) {
-		wlr_scene_node_reparent(&l->scene->tree->node, layer_tree(s->current.layer));
+		wlr_scene_node_reparent(&l->scene->tree->node, layer_parent(l, s->current.layer));
 	}
 	if (s->initial_commit || s->current.committed) {
 		layers_arrange(l->output);
@@ -1381,7 +1401,8 @@ new_layer_surface(struct wl_listener *listener, void *data)
 	l->kind = KIND_LAYER;
 	l->surface = s;
 	l->output = o;
-	l->scene = wlr_scene_layer_surface_v1_create(layer_tree(s->pending.layer), s);
+	l->osk = osk_layer(s);
+	l->scene = wlr_scene_layer_surface_v1_create(layer_parent(l, s->pending.layer), s);
 	l->scene->tree->node.data = l;
 	s->data = l->scene->tree;	/* rodic pro popupy */
 	blur_parse_namespace(s->namespace, l->blur.material, &l->blur.radius);

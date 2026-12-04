@@ -1,5 +1,5 @@
 /* wlt-bar - testovaci lista pres layer-shell: horni (nebo dolni) okraj, exkluzivni zona, jednolita barva.
- * Pouziti: wlt-bar [--height N] [--bottom] [--color RRGGBB] [--layer top|bottom|overlay|background] */
+ * Pouziti: wlt-bar [--height N] [--bottom] [--color RRGGBB] [--layer top|bottom|overlay|background] [--namespace NS] */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,11 +76,14 @@ int main(int argc, char *argv[])
 {
 	int height = 30, bottom = 0;
 	uint32_t layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
+	const char *ns = "wlt-bar";
 	for (int i = 1; i < argc; i++) {
 		if (i + 1 < argc && !strcmp(argv[i], "--height"))
 			height = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--bottom"))
 			bottom = 1;
+		else if (i + 1 < argc && !strcmp(argv[i], "--namespace"))
+			ns = argv[++i];
 		else if (i + 1 < argc && !strcmp(argv[i], "--color"))
 			color = strtoul(argv[++i], NULL, 16);
 		else if (i + 1 < argc && !strcmp(argv[i], "--layer")) {
@@ -90,7 +93,7 @@ int main(int argc, char *argv[])
 				: !strcmp(argv[i], "background") ? ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND
 				: ZWLR_LAYER_SHELL_V1_LAYER_TOP;
 		} else {
-			fprintf(stderr, "usage: wlt-bar [--height N] [--bottom] [--color RRGGBB] [--layer top|bottom|overlay|background]\n");
+			fprintf(stderr, "usage: wlt-bar [--height N] [--bottom] [--color RRGGBB] [--layer top|bottom|overlay|background] [--namespace NS]\n");
 			return 2;
 		}
 	}
@@ -108,7 +111,7 @@ int main(int argc, char *argv[])
 	}
 	surface = wl_compositor_create_surface(compositor);
 	struct zwlr_layer_surface_v1 *ls = zwlr_layer_shell_v1_get_layer_surface(layer_shell, surface, NULL,
-		layer, "wlt-bar");
+		layer, ns);
 	zwlr_layer_surface_v1_add_listener(ls, &ls_listener, NULL);
 	zwlr_layer_surface_v1_set_anchor(ls, ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT
 		| (bottom ? ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM : ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP));

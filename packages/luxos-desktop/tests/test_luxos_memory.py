@@ -5,7 +5,7 @@
     python3 -m unittest packages/luxos-desktop/tests/test_luxos_memory.py -v
 
 Overuje: bez nedostatku pameti nic; pri nedostatku nejdriv nejdeleji nepouzita aplikace, nikdy aplikace
-v popredi ani nedavno pouzita, nejvys 128 MiB a ctvrtina pameti na kolo, konec po dosazeni cile.
+v popředí ani nedávno použitá, maximálně 64 MiB a čtvrtina paměti jedné aplikace za kolo.
 """
 import json
 import os
@@ -90,9 +90,10 @@ class Memory(unittest.TestCase):
         with open(os.path.join(self.proc, str(pid), "cgroup"), "w") as f:
             f.write("0::" + path + "\n")
 
-    def meminfo(self, total, avail):
+    def meminfo(self, total, avail, swap_free=3500):
         with open(os.path.join(self.tmp, "meminfo"), "w") as f:
             f.write(f"MemTotal:       {total * 1024} kB\nMemFree:  100 kB\nMemAvailable:   {avail * 1024} kB\n")
+            f.write(f"SwapTotal:      4194304 kB\nSwapFree:      {swap_free * 1024} kB\n")
 
     def app(self, name, pid, mb):
         d = os.path.join(self.apps, name)
@@ -135,13 +136,13 @@ class Memory(unittest.TestCase):
         self.wm.focus(102)                                  # Firefox nepouzity od ted
         time.sleep(4.5)
         self.wm.focus(103)                                  # Thunar nepouzity od ted (< 4 s)
-        self.meminfo(total=8000, avail=1500)               # 19 % < 30 %
+        self.meminfo(total=8000, avail=1500)
         time.sleep(1.6)
-        self.assertEqual(self.reclaimed("app-luxos-firefox-1.scope"), 128, "nejvys 128 MiB za kolo")
+        self.assertEqual(self.reclaimed("app-luxos-firefox-1.scope"), 64, "nejvýš 64 MiB za kolo")
         self.assertEqual(self.reclaimed("app-luxos-code-3.scope"), 0, "aplikace v popredi nikdy")
         self.assertEqual(self.reclaimed("app-luxos-tiny-4.scope"), 0, "mene nez 64 MiB se nekomprimuje")
         self.assertEqual(self.reclaimed("app-luxos-thunar-2.scope"), 0, "pouzita pred mene nez IDLE_S")
-        # po dosazeni cile (40 %) se dalsi kolo zastavi
+        # Nad hranicí 20 % dostupné RAM se další kolo zastaví.
         open(os.path.join(self.apps, "app-luxos-firefox-1.scope", "memory.reclaim"), "w").close()
         self.meminfo(total=8000, avail=3600)
         time.sleep(1.6)
@@ -161,6 +162,17 @@ class Memory(unittest.TestCase):
         self.p = None
         self.assertIn("active app-luxos-term-2.scope", out, out)
         self.assertIn("reclaim app-luxos-notes-1.scope", out, out)
+
+    def test_full_swap_or_unknown_focus_skips_reclaim(self):
+        self.app("app-luxos-notes-1.scope", 101, 1000)
+        self.meminfo(total=8000, avail=500)
+        self.start(idle_s=0)
+        time.sleep(1.6)
+        self.assertEqual(self.reclaimed("app-luxos-notes-1.scope"), 0)
+        self.meminfo(total=8000, avail=500, swap_free=100)
+        self.wm.focus(0)
+        time.sleep(1.6)
+        self.assertEqual(self.reclaimed("app-luxos-notes-1.scope"), 0)
 
 
 if __name__ == "__main__":

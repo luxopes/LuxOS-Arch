@@ -10,7 +10,19 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 15
+API_VERSION = 17
+CAPTURE = 2
+CLIPBOARD = 4
+WINDOWS = 8
+VIRTUAL_INPUT = 16
+OUTPUTS = 32
+LOCK = 64
+OSK = 128
+IPC_WINDOWS = 256
+IPC_SHORTCUTS = 512
+IPC_LOCK = 1024
+IPC_TEST = 2048
+ALL_PRIVILEGES = 4094
 
 EV_OUTPUT_ADD = 1
 EV_OUTPUT_REMOVE = 2
@@ -39,6 +51,27 @@ EV_CAPS_LOCK = 24
 EV_SUPER_ALONE = 25
 EV_MODIFIERS = 26
 EV_MOVE_EDGE = 27
+EV_GESTURE = 28
+EV_INPUT_KIND = 29
+EV_TEXT_INPUT = 30
+EV_TOUCH_DEVICES = 31
+
+GESTURE_SWIPE = 1
+GESTURE_PINCH = 2
+GESTURE_TAP = 3
+
+DIR_NONE = 0
+DIR_UP = 1
+DIR_DOWN = 2
+DIR_LEFT = 3
+DIR_RIGHT = 4
+DIR_IN = 5
+DIR_OUT = 6
+
+INPUT_KIND_TOUCH = 1
+INPUT_KIND_POINTER = 2
+INPUT_KIND_KEYBOARD = 3
+INPUT_KIND_PEN = 4
 
 REQ_MOVE = 1
 REQ_RESIZE = 2
@@ -332,6 +365,34 @@ end
 function output_set(output, prop, value):
     unsafe:
         call __lsl_qbe_call3(__lsl_symbol("luxcomp_output_set"), ptr(output), ptr(prop), ptr(value))
+    end
+    return 0
+end
+
+# Dotykove obrazovky (pocet); testy: dotyk bez zarizeni, akce 0 dolu, 1 pohyb, 2 nahoru, 3 zruseni
+function touch_devices():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_touch_devices"))
+    end
+end
+
+# 1 = zamerena aplikace ma aktivni textove pole (text-input-v3), EV_TEXT_INPUT pri zmene
+function text_input_active():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("luxcomp_text_input_active"))
+    end
+end
+
+function test_touch(action, id, x, y):
+    unsafe:
+        call __lsl_qbe_call4(__lsl_symbol("luxcomp_test_touch"), ptr(action), ptr(id), ptr(x), ptr(y))
+    end
+    return 0
+end
+
+function test_tablet(action, a, b, c):
+    unsafe:
+        call __lsl_qbe_call4(__lsl_symbol("luxcomp_test_tablet"), ptr(action), ptr(a), ptr(b), ptr(c))
     end
     return 0
 end
@@ -666,12 +727,12 @@ end
 # ---- allowlist, XWayland, zamek -------------------------------------------------------------
 
 # "" vyprazdni allowlist privilegovanych protokolu
-function privileged_allow(exe_path):
+function privileged_allow(exe_path, permissions):
     unsafe:
         if exe_path == "":
-            call __lsl_qbe_call1(__lsl_symbol("luxcomp_privileged_allow"), 0)
+            call __lsl_qbe_call2(__lsl_symbol("luxcomp_privileged_allow_mask"), 0, 0)
         else:
-            call __lsl_qbe_call1(__lsl_symbol("luxcomp_privileged_allow"), cstr(exe_path))
+            call __lsl_qbe_call2(__lsl_symbol("luxcomp_privileged_allow_mask"), cstr(exe_path), ptr(permissions))
         end
     end
 end
@@ -697,6 +758,12 @@ end
 function locked():
     unsafe:
         return __lsl_qbe_call0(__lsl_symbol("luxcomp_locked"))
+    end
+end
+
+function lock_begin():
+    unsafe:
+        call __lsl_qbe_call0(__lsl_symbol("luxcomp_lock_begin"))
     end
 end
 

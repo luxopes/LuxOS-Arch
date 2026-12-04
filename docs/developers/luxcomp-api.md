@@ -88,6 +88,10 @@ který by ho ještě zobrazoval, jádro zhasne.
 | `SLIDE_DONE` | plocha | přejezd skončil, plocha je vidět |
 | `LOCK` | | a = 1 zamčeno, 0 odemčeno; b = 1 zamykač skončil bez odemčení (zůstává zamčeno) |
 | `VIEW_CONTENT_TYPE` | okno | `LUXCOMP_CONTENT_*` (wp-content-type-v1: 0 nic, 1 foto, 2 video, 3 hra) |
+| `GESTURE` | 0 | a = `LUXCOMP_GESTURE_*` (tah, stažení, klepnutí), b = počet prstů, c = `LUXCOMP_DIR_*` |
+| `INPUT_KIND` | 0 | a = `LUXCOMP_INPUT_KIND_*` (dotyk, ukazatel, fyzická klávesnice, pero); jen při změně |
+| `TEXT_INPUT` | 0 | a = 1 zaměřená aplikace má aktivní textové pole (text-input-v3), 0 už ne |
+| `TOUCH_DEVICES` | 0 | a = počet dotykových obrazovek (i po připojení a odpojení) |
 
 Požadavky (`VIEW_REQUEST`): `MOVE` (tah za zahlaví CSD), `RESIZE` (b = okraje
 `LUXCOMP_EDGE_*`), `MAXIMIZE` a `FULLSCREEN` (b = 1/0), `MINIMIZE` (b = 1 minimalizovat,
@@ -192,7 +196,7 @@ jiné okno), rozhoduje politika. Viz `luxos-fullscreen-layer.patch` u xfwm4.
 
 **IPC pro shell** (`lib/ipc.c`, protokol v `docs/developers/luxwm-ipc.md`):
 - `luxcomp_ipc_listen(cesta)` otevře soket (0600). Spojení od jiného uid jádro zavře (`SO_PEERCRED`).
-- Události `IPC_CONNECT` (`id` klient, `a` pid, `b` 1 = program z allowlistu), `IPC_LINE`
+- Události `IPC_CONNECT` (`id` klient, `a` pid, `b` = maska oprávnění programu), `IPC_LINE`
   (`luxcomp_ipc_line(id)`), `IPC_CLOSE`.
 - `luxcomp_ipc_send(id, řádek)` přidá konec řádku; 0 = klient zmizel (pak `IPC_CLOSE` nepřijde).
   `luxcomp_ipc_close(id)`.
@@ -413,7 +417,8 @@ Ostatní: `luxcomp_set_background(argb)` (jednolitá barva pod tapetou) a
 `luxcomp_software_rendering()` (1 = pixman; politika může vypnout drahé efekty).
 
 **Allowlist, XWayland, zámek.**
-- `luxcomp_privileged_allow(cesta)` přidá program do allowlistu. NULL allowlist vyprázdní.
+- `luxcomp_privileged_allow_mask(cesta, maska)` přiřadí programu jednotlivá oprávnění. NULL seznam vyprázdní.
+- `luxcomp_lock_begin()` zakryje relaci a zruší vstup do aplikací i bez klienta zámku.
   Viz [Privilegované protokoly](#privilegované-protokoly).
 - `luxcomp_xwayland_start()` zapne XWayland na požádání. Viz [XWayland](#xwayland).
   `luxcomp_xwayland_display()` vrací `":N"`, `luxcomp_xwayland_running()` 1, dokud X server běží.
@@ -467,8 +472,8 @@ renderer Vulkan a image description výstupu; s gles2 by to byl jen protokol bez
 
 Privilegované globaly jsou:
 - snímání obrazovky: wlr-screencopy, ext-image-copy-capture a oba zdroje ext-image-capture-source;
-- schránka: ext- a wlr-data-control jsou dostupné běžným místním klientům bez okna
-  (`wl-paste`, terminálové aplikace), ale ne klientům v security-context sandboxu;
+- schránka: ext- a wlr-data-control vyžadují oprávnění `clipboard`. To mají i nástroje
+  `wl-copy` a `wl-paste`, takže fungují bez vlastního okna;
 - správa cizích oken: wlr-foreign-toplevel-management a ext-foreign-toplevel-list;
 - virtuální klávesnice a ukazatel;
 - wlr-output-management;
@@ -482,7 +487,7 @@ Jádro je nabídne a dovolí bindnout (`wl_display_set_global_filter`) jen takto
    uživatele) a samotný security-context-manager (vnořené kontexty).
 2. **Ostatní privilegované protokoly dostanou klienti, jen když je jejich program v allowlistu.** Program se zjistí
    z `/proc/PID/exe`, PID z pověření soketu (`SO_PEERCRED`) při připojení. luxwm čte allowlist
-   z `/usr/share/luxwm/privileged.conf` (absolutní cesty po řádcích), v testech z
+   z `/usr/share/luxwm/privileged.conf` (absolutní cesta a konkrétní oprávnění na každém řádku), v testech z
    `LUXWM_PRIVILEGED`. Uživatelský soubor záměrně neexistuje.
 3. `LUXCOMP_VIRTUAL_INPUT=1` otevře virtuální vstup všem klientům mimo sandbox (testy).
 
@@ -610,19 +615,78 @@ Protokoly shellu se testují přes luxwm:
 `luxcomp-demo` (`tests/demo.c`) je nejmenší politika v C. Slouží jen k testům, skutečná politika
 bude luxwm v LSL. Testy jsou dočasně tady, dokud nebude hotový harness WP-1 (`scripts/wl-test`).
 
+## Dotykové obrazovky a gesta (`touch.c`, `textinput.c`)
+
+Jako LuxOS 1.0.5 na X11 (Onboard, Touchégg, unclutter), jen v kompozitoru:
+
+- Prst na klientovi, který má `wl_touch` (GTK, Qt, Firefox, XWayland), je skutečný dotyk: posouvání stránek
+  a přiblížení dvěma prsty si dělá aplikace. Na záhlaví a semaforu od kompozitoru, na ploše a u klienta bez
+  dotyku je prst levé tlačítko myši (ukazatel skočí na prst). První prst pošle politice `BUTTON` jako klik
+  (zaměření, zvednutí okna).
+- Okno s vlastním záhlavím tažené prstem (`xdg_toplevel.move` během dotyku): prst převezme ukazatel,
+  klient dostane `wl_touch.cancel` a okno jede za prstem. Další dotyk jde zase aplikaci.
+- Dotyk schová ukazatel, ukáže ho až pohyb myši nebo touchpadu.
+- 3 a více prstů: klienti dostanou cancel, po zvednutí `GESTURE` (tah nahoru, dolů, do stran, nebo
+  stažení či roztažení). 2 prsty krátce klepnout: jádro samo pošle pravé tlačítko uprostřed mezi prsty.
+  Touchpad: tah a stažení 3 a více prsty. Akce vybírá politika (luxwm: Launchpad, plocha, přepnutí
+  plochy, klávesnice na obrazovce, zavřít okno).
+- Dotyková obrazovka patří vestavěnému displeji (eDP, LVDS, DSI) nebo výstupu z udev; s otočením
+  displeje se otáčí (wlroots).
+- text-input-v3 bez metody zadávání: jádro jen ví, kdy má zaměřená aplikace aktivní pole (`TEXT_INPUT`).
+  Změna zaměření v rámci téže aplikace (úchyty výběru GTK po dotyku) pole neruší.
+- Klávesnice na obrazovce: vrstva layer-shell s jmenným prostorem `wvkbd` od programu z allowlistu je
+  nad vším, i nad zámkem a hrami (`layer_osk`); dotyk na ni funguje i při zamčení. Stejný jmenný prostor
+  od jiného programu je běžná vrstva.
+- Testy: `luxcomp_test_touch()` (prsty bez zařízení, luxwm IPC `test_touch`), `tests/test_luxwm_touch.py`.
+
+## Pero (`tablet.c`)
+
+- Klient s tablet-v2 (GTK 3/4, Qt, Krita, GIMP, Xournal++) dostane pero jako pero: přiblížení, hrot, pohyb,
+  tlak, vzdálenost, náklon, otočení, kolečko a tlačítka pera. Tah začatý v okně patří oknu až do zvednutí
+  hrotu (souřadnice vůči němu i mimo okno). Hrot pošle politice `BUTTON` jako klik (zaměření, zvednutí okna).
+- Jinde (záhlaví, semafor, plocha, XWayland, klient bez tabletu) je pero myš: hrot = levé tlačítko,
+  `BTN_STYLUS` = pravé, ostatní tlačítka pera = prostřední; vznášení pera hýbe ukazatelem.
+- `xdg_toplevel.move` během hrotu dole: pero převezme ukazatel jako prst (`tablet_begin_grab`).
+- Pero u obrazovky (proximity in) vypne dotyk: položená dlaň neklikne. `INPUT_KIND` = `PEN`, ukazatel se
+  ukáže (politika s dotykovou obrazovkou ukáže klávesnici po klepnutí perem do pole).
+- Tablet patří vestavěnému displeji, když má počítač dotykovou obrazovku (notebook 2v1); samostatný grafický
+  tablet pokrývá celou plochu. Podložky tabletu (tlačítka, kroužky) zatím klientům nejdou.
+- Testy: `luxcomp_test_tablet()` (falešné pero přes `wlr_tablet`, stejná cesta přes `wlr_cursor` jako
+  z libinput; luxwm IPC `test_tablet`), `tests/test_luxwm_tablet.py`.
+
+## Dotažení pro více monitorů, X11 a zámek
+
+- **Přesun a změna velikosti na žádost aplikace** (`xdg_toplevel.move/resize`, X11 `_NET_WM_MOVERESIZE`)
+  projde jen během stisku, který uživatel v okně právě drží: tlačítko myši se sériovým číslem toho stisku,
+  prst (`touch_press_on`), hrot nebo tlačítko pera se sériovým číslem (`tablet_press_on`). X11 sériové
+  číslo nemá, stačí držený stisk. Žádost se starým číslem se zahodí (`input_press_held`).
+- **Spravovaná X11 okna typu nabídka, rozbalovací nabídka, tooltip, oznámení, combo a DnD**
+  (`_NET_WM_WINDOW_TYPE`, Java/Swing, Wine, Tk) se při namapování převedou na nespravovaná: leží na své
+  X poloze nad okny bez zahlaví a politika je nevidí (Dock, Alt+Tab, umístění) – jako override-redirect.
+- **Zámek**: změna režimu, měřítka, otočení nebo polohy výstupu během zámku (`wlr_output_layout`
+  `change`) přesune zamykací plochy a pošle jim configure s novou velikostí (jen když se velikost změnila).
+- **Popupy na více monitorech** se omezují na výstup pod bodem ukotvení (`anchor_rect` vůči geometrii
+  rodiče), ne pod levým horním rohem rodiče; kotva mimo monitory vezme nejbližší výstup.
+
+Testy: `test_luxwm_reachable.py` (move bez drženého stisku), `test_luxwm_protocols.py` (X11 typy oken,
+zámek při změně režimu), `test_luxwm_multimonitor.py` (popup na druhém monitoru).
+
 ## Zatím chybí (další etapy)
 
-- X11: přechod okna mezi override-redirect a spravovaným. Spravovaná okna typu menu, tooltip
-  nebo DnD politika zatím umisťuje jako běžná okna. `_NET_WM_STRUT` doků X11 se
+- X11: přechod okna ze spravovaného na override-redirect po namapování. `_NET_WM_STRUT` doků X11 se
   ignoruje. Pořadí zásobníku X (restack) se posílá jen při zvednutí.
-- Velikost zamykacích ploch po změně režimu výstupu během zámku. Configure jde jen při
-  vytvoření.
-- Popupy u okrajů více výstupů a škálování zahlaví na HiDPI. Zahlaví se zatím kreslí v měřítku 1.
+- Zahlaví a stín se kreslí v celočíselném měřítku největšího výstupu (při 1,25 ve 2, scéna zmenší);
+  vlastní textura pro každý výstup zatím ne.
 - Přejezd ploch na více monitorech posouvá strom plochy o šířku monitoru pod kurzorem.
-  Samostatný posun pro každý monitor zatím chybí.
+  Samostatný posun pro každý monitor zatím chybí: strom plochy je jeden přes všechny výstupy, takže
+  správné řešení potřebuje ořez podle výstupu (jinak okno při animaci přejede na sousední monitor)
+  a posun každého okna o šířku jeho monitoru.
+- HDR / color-management-v1: potřebuje renderer Vulkan a image description výstupu (viz výše).
+- Ověření na skutečném hardwaru (headless harness ho nenahradí): HiDPI se zlomkovým měřítkem a externím
+  monitorem jiného měřítka, uspání a probuzení s odpojeným nebo jiným monitorem (zámek, polohy oken),
+  hry přes XWayland (Wine/Proton: ukazatel, celá obrazovka, nabídky typu menu), dotyk a pero na
+  skutečném tabletu (ROG Flow Z13), hybridní grafika mimo AMD + NVIDIA.
 - Navázání rychlosti při přerušeném přejezdu. Navazuje se poloha, rychlost zatím ne.
 - `org.freedesktop.a11y.KeyboardMonitor` a režim greeteru.
 - Material pro vnořené popupy (podnabídky); material jen u ploch layer-shell, jejich prvních popupů
   a obdélníku okna, o který okno požádá přes luxwm (`set_window_material`, zatím jen vlastní okna shellu).
-- Hlídání sériových čísel u `REQ_MOVE`/`REQ_RESIZE`. Teď stačí, že politika tah spustí jen pro
-  okno pod kurzorem.

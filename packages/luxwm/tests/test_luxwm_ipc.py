@@ -50,7 +50,7 @@ def pixel(image, x, y):
 class Session:
     """luxwm v headless relaci; systemovy luxwm.conf s xwayland = no (XWayland tu netestujeme)."""
 
-    def __init__(self, name, user_conf=""):
+    def __init__(self, name, user_conf="", env=""):
         os.makedirs(RESULTS, exist_ok=True)
         self.conf = os.path.join(RESULTS, f"luxwm-{name}.conf")
         with open(self.conf, "w") as f:
@@ -59,7 +59,7 @@ class Session:
             # bez displays_command: luxos-displays hostitele by menil monitory testovaci relace
             f.write("xwayland = no\n" + "\n".join(lines) + "\n")
         envs = (f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_TRACE=1 LUXWM_SYSTEM_CONFIG={self.conf} "
-                f"LD_LIBRARY_PATH={BUILD}:{SYSROOT}/usr/lib")
+                f"LD_LIBRARY_PATH={BUILD}:{SYSROOT}/usr/lib {env}")
         out = subprocess.run([WLT, "start", "--mode", "headless", "--size", f"{W}x{H}", "--name", name, "--",
                               os.path.join(BUILD, "luxwm")], check=True, capture_output=True, text=True, timeout=120,
                              env={**os.environ, "WLT_COMPOSITOR_ENV": envs}).stdout
@@ -138,10 +138,10 @@ class Session:
         subprocess.run([WLT, "shot", self.dir, path], check=True, capture_output=True, timeout=30)
         return ppm(path)
 
-    def allow(self, exe):
+    def allow(self, exe, permissions=""):
         """Program na allowlist privilegovanych protokolu a prikazu IPC teto relace."""
         with open(os.path.join(self.dir, "privileged.conf"), "a") as f:
-            f.write(os.path.realpath(exe) + "\n")
+            f.write(f"{os.path.realpath(exe)} {permissions}\n")
         self.msg("reload")
 
 
@@ -223,9 +223,10 @@ class LuxwmIpc(unittest.TestCase):
         st = os.stat(s.sock)
         self.assertEqual(st.st_mode & 0o777, 0o600, "soket jen pro vlastnika")
         state = s.state()
-        # stav ma i dalsi temata (cycle, media, modifiers); seznam oken (window) jen pro privilegovane
+        # Stav bez oprávnění nesmí obsahovat titulky oken ani z Alt+Tab.
         self.assertLessEqual({"keyboard", "output", "theme", "workspace"}, set(state))
         self.assertNotIn("window", state, "bez window pro neprivilegovane")
+        self.assertNotIn("cycle", state)
         self.assertEqual(state["workspace"], {"event": "workspace", "current": 1, "count": 4})
         self.assertEqual(state["output"]["outputs"][0]["width"], W)
         self.assertEqual(state["keyboard"]["layouts"][0]["code"], "us")
@@ -689,6 +690,7 @@ class LuxwmIpc(unittest.TestCase):
     def test_settings_app_changes_shortcut_with_capture(self):
         s = self.session()
         app = os.path.join(self.tmp, "luxos-keyboard-settings")
+        s.allow(app, "shortcuts")
         # "Zmenit..." u Zavrit okno (prvni radek karty Zkratky) stiskne skript stranky; klavesy jdou skutecnym vstupem
         script = os.path.join(s.dir, "ui-test")
         with open(script, "w") as f:
@@ -713,6 +715,12 @@ class LuxwmIpc(unittest.TestCase):
     def test_suspend_shortcuts_until_disconnect(self):
         s = self.session()
         s.client("Keep", app="keep")
+        c = Raw(s.sock)
+        c.send('{"id": 1, "cmd": "suspend_shortcuts", "on": true}')
+        self.assertFalse(c.line()["ok"])
+        c.close()
+        # Trvalé IPC spojení Nastavení v testu reprezentuje testovací klient Pythonu.
+        s.allow(sys.executable, "shortcuts")
         c = Raw(s.sock)
         c.send('{"id": 1, "cmd": "suspend_shortcuts", "on": true}')
         self.assertTrue(c.line()["ok"])
@@ -811,9 +819,10 @@ class LuxwmIpc(unittest.TestCase):
     def test_get_cycle_follows_alt_tab(self):
         """get_cycle (pojistka luxos-switcher proti ztracene udalosti "end"): ano jen behem vyberu Alt+Tab."""
         s = self.session()
+        s.allow(self.msg_priv)
         s.client("One", size="300x200")
         s.client("Two", size="300x200")
-        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}', exe=self.msg_priv).stdout), {"on": False})
         # stisk i pusteni Alt z jedne virtualni klavesnice (kazde `wlt input` je nove zarizeni)
         held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 1.5", "keyup alt"],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -824,7 +833,7 @@ class LuxwmIpc(unittest.TestCase):
         self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
         # pusteni Alt se ztratilo (stisk z klavesnice, ktera pak zmizela): get_cycle vyber dokonci
         s.input("keydown alt", "key Tab")
-        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}').stdout), {"on": False})
+        self.assertEqual(json.loads(s.msg("--raw", '{"cmd": "get_cycle"}', exe=self.msg_priv).stdout), {"on": False})
         self.assertIn("cycle: no modifier held, ending", s.log())
 
     def test_alt_tab_panel_hides_on_second_workspace(self):
@@ -848,11 +857,19 @@ class LuxwmIpc(unittest.TestCase):
         probe = (W // 2 - 250, H // 2 + 100)
         background = pixel(s.shot("sw-ws2-before.ppm"), *probe)
         for attempt in range(3):
-            held = subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 0.8", "keyup alt"],
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            time.sleep(0.6)
-            during = pixel(s.shot(f"sw-ws2-during-{attempt}.ppm"), *probe)
-            held.wait(30)
+            # Držet Alt až do pořízení snímku, i když je hostitel zatížený.
+            with subprocess.Popen([WLT, "run", s.dir, "wlt-input"], stdin=subprocess.PIPE, text=True,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as held:
+                held.stdin.write("keydown alt\nkey Tab\n")
+                held.stdin.flush()
+                deadline = time.monotonic() + 5.0
+                during = background
+                while during == background and time.monotonic() < deadline:
+                    during = pixel(s.shot(f"sw-ws2-during-{attempt}.ppm"), *probe)
+                    time.sleep(0.05)
+                held.stdin.write("keyup alt\n")
+                held.stdin.close()
+                held.wait(30)
             time.sleep(0.8)
             after = pixel(s.shot(f"sw-ws2-after-{attempt}.ppm"), *probe)
             trace = open(log, errors="replace").read()

@@ -3,8 +3,7 @@
 # Jadro pri nedostatku pameti presouva stranky do zram podle toho, jak dlouho je nikdo nepouzil, ale nevi,
 # kterou aplikaci mate prave v popredi: pri prepinani mezi oknem prohlizece a hrou nebo editorem tak
 # komprimuje i aplikaci, se kterou pracujete, a ta pak pri kazdem kliknuti ceka na rozbaleni. Tahle sluzba
-# sleduje aktivni okno (luxwm, udalost "window" s pid) a kdyz volne pameti ubude pod START_PCT %, zkomprimuje
-# do zram nejdriv aplikace, ktere jste nejdeleji nepouzili (aspon IDLE_S), dokud neni volno TARGET_PCT %.
+# sleduje aktivní okno. Při tlaku na RAM zpracuje nejvýše jednu neaktivní aplikaci za kolo, pokud má swap rezervu.
 #
 # Aplikace = jeji cgroup v app.slice uzivatele (app-*.scope, spousti je Launchpad, Dock a nabidky).
 # memory.reclaim jejich cgroup je zapisovatelny uzivatelem (delegovany radic memory), heslo neni potreba.
@@ -24,13 +23,15 @@ MEMINFO = env.get("LUXOS_MEMORY_MEMINFO", "/proc/meminfo")
 CGROUP = env.get("LUXOS_MEMORY_CGROUP", "/sys/fs/cgroup")
 TICK_S = Int(env.get("LUXOS_MEMORY_TICK_S", "20"))
 IDLE_S = Int(env.get("LUXOS_MEMORY_IDLE_S", "300"))
-START_PCT = 30
-TARGET_PCT = 40
-STEP_MB = 128
+START_PCT = 20
+SWAP_RESERVE_MB = 512
+SWAP_RESERVE_PCT = 15
+STEP_MB = 64
 MIN_MB = 64
 TRACE = env.get("LUXOS_MEMORY_TRACE", "") == "1"
 
-S = {"active": "", "last": {}, "start": 0, "apps": env.get("LUXOS_MEMORY_APPS", "")}
+S = {"active": "", "focus_known": False, "last": {}, "reclaimed": {}, "start": 0,
+     "apps": env.get("LUXOS_MEMORY_APPS", "")}
 
 function now_s():
     return glib.monotonic_time() // 1000000
@@ -82,6 +83,7 @@ function on_wm_event(event):
     if event.get("event", "") != "window":
         return 0
     end
+    S["focus_known"] = True
     pid = event.get("pid", 0)
     app = app_of(cgroup_of(pid)) if pid > 0 else ""
     if app == S["active"]:
@@ -99,25 +101,35 @@ function on_wm_event(event):
     return 0
 end
 
-# [MemTotal, MemAvailable] v kB
-function memory():
-    total = 0
-    avail = 0
+function on_state_reply(reply):
+    window = reply.get("state", {}).get("window", {})
+    call on_wm_event(window)
+    return 0
+end
+
+function on_connection(connected):
+    S["focus_known"] = False
+    if connected:
+        call wm.request({"cmd": "get_state"}, on_state_reply)
+    end
+    return 0
+end
+
+function can_reclaim():
+    info = {}
     for line in lglib.read_text(MEMINFO).split("\n"):
         # /proc/meminfo zarovnava mezerami: prazdne kusy pryc
         parts = [x for x in line.replace("\t", " ").split(" ") if x != ""]
-        if len(parts) >= 2 and parts[0] == "MemTotal:":
-            total = Int(parts[1])
-        elif len(parts) >= 2 and parts[0] == "MemAvailable:":
-            avail = Int(parts[1])
+        if len(parts) >= 2:
+            info[parts[0]] = Int(parts[1])
         end
     end
-    return [total, avail]
-end
-
-function low(target_pct):
-    m = memory()
-    return m[0] > 0 and m[1] * 100 < m[0] * target_pct
+    total = info.get("MemTotal:", 0)
+    available = info.get("MemAvailable:", total)
+    swap = info.get("SwapTotal:", 0)
+    free = info.get("SwapFree:", 0)
+    return (total > 0 and available * 100 < total * START_PCT
+            and free >= max(SWAP_RESERVE_MB * 1024, swap * SWAP_RESERVE_PCT // 100))
 end
 
 function read_int(path):
@@ -129,48 +141,41 @@ function read_int(path):
 end
 
 function tick():
-    if not low(START_PCT):
+    if not S["focus_known"] or not can_reclaim():
         return True
     end
     base = apps_dir()
     t = now_s()
-    candidates = []
+    best = ""
+    best_idle = -1
+    amount = 0
     for name in lglib.list_dir(base):
         if not name.endswith(".scope"):
             continue
         end
         app = base + "/" + name
         idle = t - S["last"].get(app, S["start"])
-        if app == S["active"] or idle < IDLE_S:
+        if (app == S["active"] or idle < IDLE_S or idle <= best_idle
+                or t - S["reclaimed"].get(app, -IDLE_S) < IDLE_S):
             continue
         end
-        candidates.append([idle, app])
-    end
-    # nejdeleji nepouzite prvni (sorted v LSL radi jen cisla a texty)
-    while len(candidates) > 0:
-        best = 0
-        for i in range(len(candidates)):
-            if candidates[i][0] > candidates[best][0]:
-                best = i
-            end
-        end
-        c = candidates.pop(best)
-        if not low(TARGET_PCT):
-            break
-        end
-        current = read_int(c[1] + "/memory.current")
+        current = read_int(app + "/memory.current")
         if current < MIN_MB * 1048576:
             continue
         end
+        best = app
+        best_idle = idle
         amount = min(STEP_MB * 1048576, current // 4)
+    end
+    if best != "":
+        S["reclaimed"][best] = t
         ok = False
         safe:
-            call writefile(c[1] + "/memory.reclaim", String(amount))
+            call writefile(best + "/memory.reclaim", String(amount))
             ok = True
         end
-        after = read_int(c[1] + "/memory.current")
-        call trace("reclaim " + c[1].split("/")[-1] + " idle " + String(c[0]) + " s, " +
-                   String(max(0, current - after) // 1048576) + " MiB" + ("" if ok else " (partial)"))
+        call trace("reclaim " + best.split("/")[-1] + " idle " + String(best_idle) + " s, requested " +
+                   String(amount // 1048576) + " MiB" + ("" if ok else " (partial)"))
     end
     return True
 end
@@ -180,6 +185,7 @@ if apps_dir() == "":
     call luxos_sys.eprint("luxos-memory: no app.slice of the user (not in a systemd user session)")
     call exit(2)
 end
+call wm.on_state(on_connection)
 call wm.connect(on_wm_event)
 call wm.subscribe(["window"])
 call glib.timeout_add_seconds(TICK_S, tick)

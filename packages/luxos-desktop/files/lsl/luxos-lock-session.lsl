@@ -1,7 +1,7 @@
 # LuxOS - kdy zamknout obrazovku v relaci na Waylandu (sluzba uzivatele luxos-lock.service). Sam nic nekresli:
 # zamek luxos-lock spousti az pri zamceni, v klidu tak drzi jen spojeni s kompozitorem a sbernici.
 #
-#   necinnost   ext-idle-notify-v1 (s ohledem na inhibitory, pri filmu se nezamyka); cas jako xfce4-screensaver
+#   necinnost   ext-idle-notify-v1 sleduje vstup pro zamek nezavisle na prehravani.
 #               v nastaveni LuxOS (luxos-lock-settings): /saver/idle-activation/delay + /lock/saver-activation/delay
 #               v minutach, jen kdyz jsou zapnute (zmena souboru plati hned)
 #   logind      signal Lock relace (loginctl lock-session, polozka Zamknout v liste) a PrepareForSleep: pred uspanim
@@ -25,17 +25,18 @@ load luxos_sys
 load luxos_text as text
 load luxos_wl as wl
 load luxos_lock_sys as sys
+load luxos_luxwm as wm
 load luxos_xfconf as xfconf
 
 LOCKER = "/usr/bin/luxos-lock"
 LOGIN1 = "org.freedesktop.login1"
 LOGIN1_PATH = "/org/freedesktop/login1"
 LOGIN1_MANAGER = "org.freedesktop.login1.Manager"
-SLEEP_WAIT_MS = 4000
 
 trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
 state = {"locker": 0, "ready": False, "watch": 0, "idle_ms": 0, "system": 0, "session": "", "inhibitor": -1,
          "sleeping": False, "sleep_lock": True, "crashes": [], "monitor": 0, "pm_monitor": 0,
+         "cover_pending": False, "lock_after_sleep": False, "retry": 0,
          "screen_watch": 0, "screen_ms": 0, "suspend_watch": 0, "suspend_ms": 0}
 PM = "xfce4-power-manager"
 IDLE_NEVER = 14
@@ -84,7 +85,7 @@ function apply_settings():
     end
     state["idle_ms"] = ms
     if ms > 0:
-        state["watch"] = wl.idle_watch_inhibited(ms)
+        state["watch"] = wl.idle_watch(ms)
     end
     call log("idle " + String(ms))
     return 0
@@ -220,6 +221,26 @@ function locker_argv():
     return custom.split(" ") + extra
 end
 
+function cover_reply(reply):
+    if reply.get("ok", False):
+        state["cover_pending"] = False
+    end
+    return 0
+end
+
+function cover_session():
+    state["cover_pending"] = True
+    call wm.request({"cmd": "lock_begin"}, cover_reply)
+    return 0
+end
+
+function compositor_connected(connected):
+    if connected and state["cover_pending"]:
+        call cover_session()
+    end
+    return 0
+end
+
 function lock_now(why):
     if state["locker"] != 0:
         return 0
@@ -227,7 +248,9 @@ function lock_now(why):
     child = sys.spawn_lines(locker_argv(), [], on_locker, 0)
     if len(child) == 0:
         call luxos_sys.eprint("luxos-lock-session: cannot start luxos-lock")
-        call release_inhibitor()
+        if state["retry"] == 0:
+            state["retry"] = glib.timeout_add(2000, relock)
+        end
         return 0
     end
     call lglib.close_fd(child[1])
@@ -240,6 +263,7 @@ end
 function on_locker(data, line, status):
     if line == "ready":
         state["ready"] = True
+        state["lock_after_sleep"] = False
         call log("locker ready")
         # zamceno a nakresleno: uspani muze pokracovat
         call release_inhibitor()
@@ -254,9 +278,9 @@ function on_locker(data, line, status):
     code = (status >> 8) & 255
     signal = status & 127
     call log("locker exit " + String(code) + " signal " + String(signal))
-    if signal == 0 and (code == 0 or code == 2 or code == 3):
-        # odemceno, zamek neumi kompozitor, nebo uz zamyka nekdo jiny
-        call release_inhibitor()
+    if signal == 0 and (code == 0 or code == 3):
+        # Odemčeno po ověření, nebo zámek už vlastní jiný klient.
+        state["ready"] = False
         return 0
     end
     # pad: obrazovka zustava zakryta, novy zamek ji prevezme (pri smycce padu pomaleji)
@@ -273,11 +297,14 @@ function on_locker(data, line, status):
     if len(recent) > 3:
         delay = 2000
     end
-    call glib.timeout_add(delay, relock)
+    if state["retry"] == 0:
+        state["retry"] = glib.timeout_add(delay, relock)
+    end
     return 0
 end
 
 function relock():
+    state["retry"] = 0
     call lock_now("restart")
     return False
 end
@@ -302,12 +329,6 @@ function release_inhibitor():
     return 0
 end
 
-function sleep_timeout():
-    # zamek se nenakreslil vcas: uspani nebrzdit dal (logind by po InhibitDelayMaxSec stejne pokracoval)
-    call release_inhibitor()
-    return False
-end
-
 function on_sleep(sender, path, interface, signal, values):
     if len(values) == 0:
         return 0
@@ -321,12 +342,22 @@ function on_sleep(sender, path, interface, signal, values):
         if state["locker"] != 0 and state["ready"]:
             call release_inhibitor()
         else:
+            state["lock_after_sleep"] = True
+            # Kompozitor zakryje relaci i v případě selhání zamykacího procesu.
+            call cover_session()
             call lock_now("sleep")
-            call glib.timeout_add(SLEEP_WAIT_MS, sleep_timeout)
         end
     else:
         state["sleeping"] = False
         call log("resume")
+        if state["lock_after_sleep"]:
+            call cover_session()
+            call lock_now("resume")
+        end
+        if state["inhibitor"] >= 0:
+            call lglib.close_fd(state["inhibitor"])
+            state["inhibitor"] = -1
+        end
         # otevreni vika neni vstup: obrazovku vypnutou pred uspanim zapnout
         call luxwm_msg("screen-on")
         call take_inhibitor()
@@ -414,6 +445,8 @@ function main():
         call luxos_sys.eprint("luxos-lock-session: compositor has no ext-session-lock-v1")
         call exit(2)
     end
+    call wm.on_state(compositor_connected)
+    call wm.connect(None)
     call apply_settings()
     call lglib.mkdir_p(glib.user_config_dir() + "/xfce4/xfconf/xfce-perchannel-xml")
     safe:

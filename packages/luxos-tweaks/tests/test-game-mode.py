@@ -39,7 +39,8 @@ class World:
             d.mkdir(parents=True)
         (self.proc / "sys/vm").mkdir(parents=True)
         self.meminfo = self.root / "meminfo"
-        self.meminfo.write_text("MemTotal: 16000000 kB\nMemAvailable: 4000000 kB\n")
+        self.meminfo.write_text("MemTotal: 16000000 kB\nMemAvailable: 4000000 kB\n"
+                                "SwapTotal: 8192000 kB\nSwapFree: 4096000 kB\n")
         self.conf = self.root / "game-mode.conf"
         self.conf.write_text("")
         self.active_units = "luxos-care-update.service loaded active running LuxOS Care update\n" \
@@ -392,13 +393,20 @@ class GameModeTest(unittest.TestCase):
         self.assertTrue(g.active)
         self.assertEqual(targets, ["70"])
         mem = self.w.meminfo
-        mem.write_text("MemTotal: 1000000 kB\nMemAvailable: 600000 kB\n")
+        mem.write_text("MemTotal: 8000000 kB\nMemAvailable: 4800000 kB\n"
+                       "SwapTotal: 4194304 kB\nSwapFree: 2097152 kB\n")
         procs = self.m.all_procs()
         firefox = self.w.cg / USER_APPS.lstrip("/") / "app-luxos-firefox.scope" / "memory.reclaim"
         g.reclaim({63}, procs, "50")
         self.assertFalse(firefox.exists(), "60 % volno, cil 50 %: nic")
         g.reclaim({63}, procs, "70")
-        self.assertTrue(firefox.exists() and int(firefox.read_text()) > 0, "cil 70 %: komprimuje aplikace na pozadi")
+        self.assertTrue(firefox.exists() and 0 < int(firefox.read_text()) <= 64 << 20)
+        firefox.unlink()
+        mem.write_text("MemTotal: 1000000 kB\nMemAvailable: 50000 kB\n"
+                       "SwapTotal: 4194304 kB\nSwapFree: 1000 kB\n")
+        self.assertEqual(g.reclaim({63}, procs, "70"), 0)
+        self.assertFalse(firefox.exists())
+        self.assertFalse((self.w.proc / "sys/vm/compact_memory").exists())
 
     def test_unit_has_no_boot_ordering_cycle(self):
         """power-profiles-daemon (>= 0.30) ma After=multi-user.target; Herni rezim je WantedBy=multi-user.target,

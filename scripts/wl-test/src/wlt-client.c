@@ -1,9 +1,13 @@
 /* wlt-client - testovaci okno xdg-shell (jednobarevna plocha s pruhy, bez fontu)
- * Pouziti: wlt-client [--title T] [--app-id ID] [--size WxH] [--color RRGGBB] [--hstripes] [--solid] [--events]
+ * Pouziti: wlt-client [--touch] [--tablet] [--title T] [--app-id ID] [--size WxH] [--color RRGGBB] [--hstripes] [--solid] [--events]
  * --events vypisuje na stdout udalosti (configure, enter, button, key) pro kontrolu vstupu.
  * --hstripes: vodorovne pruhy pro rychly vodorovny pohyb (prejezd ploch). Svisle pruhy posunute
  * o ~100 px mezi snimky se v pulce bloku nahodou shoduji a detektor blikani by mezisnimek oznacil.
- * --solid: jen barva --color bez pruhu (obsah jako terminal nebo dokument). */
+ * --solid: jen barva --color bez pruhu (obsah jako terminal nebo dokument).
+ * --drag: stisk leveho tlacitka zada o presun okna se serialem stisku (jako zahlavi CSD).
+ * --late-move: o presun zada az po uvolneni tlacitka se starym serialem (kompozitor ma odmitnout).
+ * --popup: stisk otevre xdg_popup 200x150 ukotveny v miste kliknuti (vpravo dolu, preklopeni a posun povoleny),
+ *   vypise "popup X Y" = poloha vuci geometrii okna, kterou kompozitor po omezeni na monitor pridelil. */
 #define _GNU_SOURCE
 #include <stdarg.h>
 #include <stdint.h>
@@ -17,18 +21,24 @@
 #include <xkbcommon/xkbcommon.h>
 #include "xdg-shell-client-protocol.h"
 #include "xdg-decoration-unstable-v1-client-protocol.h"
+#include "tablet-v2-client-protocol.h"
 
 static struct wl_compositor *compositor;
 static struct wl_shm *shm;
 static struct wl_seat *seat;
 static struct xdg_wm_base *wm_base;
 static struct zxdg_decoration_manager_v1 *deco_manager;
+static struct zwp_tablet_manager_v2 *tablet_manager;
 static struct wl_surface *surface;
 static struct xdg_toplevel *toplevel;
 static struct xkb_context *xkb;
 static struct xkb_state *xkb_state;
-static int width = 400, height = 300, pending_w, pending_h, running = 1, events, hstripes, solid;
+static int width = 400, height = 300, pending_w, pending_h, running = 1, events, hstripes, solid, want_touch, want_tablet;
 static uint32_t color = 0x3b82f6;
+static double ptr_x, ptr_y;
+static struct xdg_surface *main_xdg;
+static struct xdg_popup *popup;
+static struct wl_surface *popup_surface;
 
 static void say(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void say(const char *fmt, ...)
@@ -75,6 +85,67 @@ static void draw(void)
 	wl_surface_commit(surface);
 }
 
+/* jednobarevny buffer pro popup */
+static void fill(struct wl_surface *sf, int w, int h, uint32_t c)
+{
+	int stride = w * 4, size = stride * h;
+	int fd = memfd_create("wlt-popup", MFD_CLOEXEC);
+	if (fd < 0 || ftruncate(fd, size) < 0)
+		exit(1);
+	uint32_t *px = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (px == MAP_FAILED)
+		exit(1);
+	for (int i = 0; i < w * h; i++)
+		px[i] = 0xff000000 | c;
+	munmap(px, size);
+	struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, size);
+	struct wl_buffer *buf = wl_shm_pool_create_buffer(pool, 0, w, h, stride, WL_SHM_FORMAT_XRGB8888);
+	wl_shm_pool_destroy(pool);
+	close(fd);
+	wl_buffer_add_listener(buf, &buffer_listener, NULL);
+	wl_surface_attach(sf, buf, 0, 0);
+	wl_surface_damage_buffer(sf, 0, 0, w, h);
+	wl_surface_commit(sf);
+}
+
+static void popup_xdg_configure(void *data, struct xdg_surface *xs, uint32_t serial)
+{
+	xdg_surface_ack_configure(xs, serial);
+	fill(popup_surface, 200, 150, 0xff8800);
+}
+static const struct xdg_surface_listener popup_xdg_listener = { popup_xdg_configure };
+static void popup_configure(void *d, struct xdg_popup *p, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+	say("popup %d %d", x, y);
+}
+static void popup_done(void *d, struct xdg_popup *p)
+{
+	say("popup done");
+}
+static void popup_repositioned(void *d, struct xdg_popup *p, uint32_t token) {}
+static const struct xdg_popup_listener popup_listener = { popup_configure, popup_done, popup_repositioned };
+
+static void open_popup(void)
+{
+	if (popup)
+		return;
+	struct xdg_positioner *pos = xdg_wm_base_create_positioner(wm_base);
+	xdg_positioner_set_size(pos, 200, 150);
+	xdg_positioner_set_anchor_rect(pos, (int)ptr_x, (int)ptr_y, 1, 1);
+	xdg_positioner_set_anchor(pos, XDG_POSITIONER_ANCHOR_BOTTOM_RIGHT);
+	xdg_positioner_set_gravity(pos, XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT);
+	xdg_positioner_set_constraint_adjustment(pos, XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_X
+		| XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X
+		| XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
+	popup_surface = wl_compositor_create_surface(compositor);
+	struct xdg_surface *xs = xdg_wm_base_get_xdg_surface(wm_base, popup_surface);
+	xdg_surface_add_listener(xs, &popup_xdg_listener, NULL);
+	popup = xdg_surface_get_popup(xs, main_xdg, pos);
+	xdg_popup_add_listener(popup, &popup_listener, NULL);
+	xdg_positioner_destroy(pos);
+	wl_surface_commit(popup_surface);
+}
+
 static void xdg_surface_configure(void *data, struct xdg_surface *xs, uint32_t serial)
 {
 	xdg_surface_ack_configure(xs, serial);
@@ -90,6 +161,8 @@ static const struct xdg_surface_listener xdg_surface_listener = { xdg_surface_co
 
 /* --dblmax: dvojklik do klientske casti = zadost o (od)maximalizaci jako zahlavi GTK/Firefoxu s vlastni dekoraci */
 static int dblmax, is_maximized;
+static int drag, late_move, want_popup;
+static uint32_t press_serial;
 static uint32_t last_down;
 
 static void tl_configure(void *data, struct xdg_toplevel *t, int32_t w, int32_t h, struct wl_array *states)
@@ -122,13 +195,27 @@ static const struct xdg_wm_base_listener wm_base_listener = { ping };
 
 static void p_enter(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf, wl_fixed_t x, wl_fixed_t y)
 {
+	ptr_x = wl_fixed_to_double(x);
+	ptr_y = wl_fixed_to_double(y);
 	say("enter %d %d", wl_fixed_to_int(x), wl_fixed_to_int(y));
 }
 static void p_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf) { say("leave"); }
-static void p_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y) {}
+static void p_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)
+{
+	ptr_x = wl_fixed_to_double(x);
+	ptr_y = wl_fixed_to_double(y);
+}
 static void p_button(void *d, struct wl_pointer *p, uint32_t s, uint32_t t, uint32_t b, uint32_t st)
 {
 	say("button %u %s", b, st ? "down" : "up");
+	if (st == WL_POINTER_BUTTON_STATE_PRESSED)
+		press_serial = s;
+	if (want_popup && st == WL_POINTER_BUTTON_STATE_PRESSED)
+		open_popup();
+	if ((drag && st == WL_POINTER_BUTTON_STATE_PRESSED) || (late_move && st == WL_POINTER_BUTTON_STATE_RELEASED)) {
+		say("request move");
+		xdg_toplevel_move(toplevel, seat, press_serial);
+	}
 	if (dblmax && st == WL_POINTER_BUTTON_STATE_PRESSED) {
 		if (last_down && t - last_down < 400) {
 			say("request %s", is_maximized ? "unmaximize" : "maximize");
@@ -192,11 +279,78 @@ static void k_repeat(void *d, struct wl_keyboard *k, int32_t rate, int32_t delay
 
 static const struct wl_keyboard_listener keyboard_listener = { k_keymap, k_enter, k_leave, k_key, k_mods, k_repeat };
 
+/* --touch: wl_touch (dotykova obrazovka), jinak klient dotyk neumi a kompozitor ho posila jako mys */
+static void t_down(void *d, struct wl_touch *t, uint32_t serial, uint32_t time, struct wl_surface *sf, int32_t id,
+		wl_fixed_t x, wl_fixed_t y)
+{
+	say("touch down %d %d %d", id, wl_fixed_to_int(x), wl_fixed_to_int(y));
+}
+static void t_up(void *d, struct wl_touch *t, uint32_t serial, uint32_t time, int32_t id) { say("touch up %d", id); }
+static void t_motion(void *d, struct wl_touch *t, uint32_t time, int32_t id, wl_fixed_t x, wl_fixed_t y)
+{
+	say("touch motion %d %d %d", id, wl_fixed_to_int(x), wl_fixed_to_int(y));
+}
+static void t_frame(void *d, struct wl_touch *t) {}
+static void t_cancel(void *d, struct wl_touch *t) { say("touch cancel"); }
+static void t_shape(void *d, struct wl_touch *t, int32_t id, wl_fixed_t a, wl_fixed_t b) {}
+static void t_orientation(void *d, struct wl_touch *t, int32_t id, wl_fixed_t o) {}
+static const struct wl_touch_listener touch_listener = { t_down, t_up, t_motion, t_frame, t_cancel, t_shape,
+	t_orientation };
+
+/* --tablet: pero pres tablet-v2 (tlak, tlacitka pera), jinak ho kompozitor posila jako mys */
+static void tt_type(void *d, struct zwp_tablet_tool_v2 *t, uint32_t type) {}
+static void tt_serial(void *d, struct zwp_tablet_tool_v2 *t, uint32_t hi, uint32_t lo) {}
+static void tt_wacom(void *d, struct zwp_tablet_tool_v2 *t, uint32_t hi, uint32_t lo) {}
+static void tt_cap(void *d, struct zwp_tablet_tool_v2 *t, uint32_t cap) {}
+static void tt_done(void *d, struct zwp_tablet_tool_v2 *t) {}
+static void tt_removed(void *d, struct zwp_tablet_tool_v2 *t) {}
+static void tt_in(void *d, struct zwp_tablet_tool_v2 *t, uint32_t serial, struct zwp_tablet_v2 *tab,
+		struct wl_surface *sf)
+{
+	say("pen in");
+}
+static void tt_out(void *d, struct zwp_tablet_tool_v2 *t) { say("pen out"); }
+static void tt_down(void *d, struct zwp_tablet_tool_v2 *t, uint32_t serial) { say("pen down"); }
+static void tt_up(void *d, struct zwp_tablet_tool_v2 *t) { say("pen up"); }
+static void tt_motion(void *d, struct zwp_tablet_tool_v2 *t, wl_fixed_t x, wl_fixed_t y)
+{
+	say("pen motion %d %d", wl_fixed_to_int(x), wl_fixed_to_int(y));
+}
+static void tt_pressure(void *d, struct zwp_tablet_tool_v2 *t, uint32_t p) { say("pen pressure %u", p); }
+static void tt_distance(void *d, struct zwp_tablet_tool_v2 *t, uint32_t v) {}
+static void tt_tilt(void *d, struct zwp_tablet_tool_v2 *t, wl_fixed_t x, wl_fixed_t y) {}
+static void tt_rotation(void *d, struct zwp_tablet_tool_v2 *t, wl_fixed_t deg) {}
+static void tt_slider(void *d, struct zwp_tablet_tool_v2 *t, int32_t pos) {}
+static void tt_wheel(void *d, struct zwp_tablet_tool_v2 *t, wl_fixed_t deg, int32_t clicks) {}
+static void tt_button(void *d, struct zwp_tablet_tool_v2 *t, uint32_t serial, uint32_t button, uint32_t state)
+{
+	say("pen button %u %s", button, state ? "down" : "up");
+}
+static void tt_frame(void *d, struct zwp_tablet_tool_v2 *t, uint32_t time) {}
+static const struct zwp_tablet_tool_v2_listener tool_listener = {
+	.type = tt_type, .hardware_serial = tt_serial, .hardware_id_wacom = tt_wacom, .capability = tt_cap,
+	.done = tt_done, .removed = tt_removed, .proximity_in = tt_in, .proximity_out = tt_out, .down = tt_down,
+	.up = tt_up, .motion = tt_motion, .pressure = tt_pressure, .distance = tt_distance, .tilt = tt_tilt,
+	.rotation = tt_rotation, .slider = tt_slider, .wheel = tt_wheel, .button = tt_button, .frame = tt_frame,
+};
+static void ts_tablet(void *d, struct zwp_tablet_seat_v2 *s, struct zwp_tablet_v2 *t) {}
+static void ts_tool(void *d, struct zwp_tablet_seat_v2 *s, struct zwp_tablet_tool_v2 *t)
+{
+	zwp_tablet_tool_v2_add_listener(t, &tool_listener, NULL);
+}
+static void ts_pad(void *d, struct zwp_tablet_seat_v2 *s, struct zwp_tablet_pad_v2 *p) {}
+static const struct zwp_tablet_seat_v2_listener tablet_seat_listener = { ts_tablet, ts_tool, ts_pad };
+
 /* ukazatel a klavesnice vzniknou az s prvnim (i virtualnim) zarizenim */
 static void seat_caps(void *data, struct wl_seat *s, uint32_t caps)
 {
 	static struct wl_pointer *pointer;
 	static struct wl_keyboard *keyboard;
+	static struct wl_touch *touch;
+	if ((caps & WL_SEAT_CAPABILITY_TOUCH) && !touch && want_touch) {
+		touch = wl_seat_get_touch(s);
+		wl_touch_add_listener(touch, &touch_listener, NULL);
+	}
 	if ((caps & WL_SEAT_CAPABILITY_POINTER) && !pointer) {
 		pointer = wl_seat_get_pointer(s);
 		wl_pointer_add_listener(pointer, &pointer_listener, NULL);
@@ -223,6 +377,8 @@ static void global(void *data, struct wl_registry *reg, uint32_t name, const cha
 		wm_base = wl_registry_bind(reg, name, &xdg_wm_base_interface, 1);
 	else if (!strcmp(iface, zxdg_decoration_manager_v1_interface.name))
 		deco_manager = wl_registry_bind(reg, name, &zxdg_decoration_manager_v1_interface, 1);
+	else if (!strcmp(iface, zwp_tablet_manager_v2_interface.name) && want_tablet)
+		tablet_manager = wl_registry_bind(reg, name, &zwp_tablet_manager_v2_interface, 1);
 }
 
 static void global_remove(void *data, struct wl_registry *reg, uint32_t name) {}
@@ -235,12 +391,22 @@ int main(int argc, char **argv)
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--events"))
 			events = 1;
+		else if (!strcmp(argv[i], "--touch"))
+			want_touch = 1;
+		else if (!strcmp(argv[i], "--tablet"))
+			want_tablet = 1;
 		else if (!strcmp(argv[i], "--hstripes"))
 			hstripes = 1;
 		else if (!strcmp(argv[i], "--solid"))
 			solid = 1;
 		else if (!strcmp(argv[i], "--dblmax"))
 			dblmax = 1;
+		else if (!strcmp(argv[i], "--drag"))
+			drag = 1;
+		else if (!strcmp(argv[i], "--late-move"))
+			late_move = 1;
+		else if (!strcmp(argv[i], "--popup"))
+			want_popup = 1;
 		else if (i + 1 < argc && !strcmp(argv[i], "--title"))
 			title = argv[++i];
 		else if (i + 1 < argc && !strcmp(argv[i], "--app-id"))
@@ -269,9 +435,13 @@ int main(int argc, char **argv)
 	xdg_wm_base_add_listener(wm_base, &wm_base_listener, NULL);
 	if (seat)
 		wl_seat_add_listener(seat, &seat_listener, NULL);
+	if (seat && tablet_manager)
+		zwp_tablet_seat_v2_add_listener(zwp_tablet_manager_v2_get_tablet_seat(tablet_manager, seat),
+			&tablet_seat_listener, NULL);
 	surface = wl_compositor_create_surface(compositor);
 	struct xdg_surface *xs = xdg_wm_base_get_xdg_surface(wm_base, surface);
 	xdg_surface_add_listener(xs, &xdg_surface_listener, NULL);
+	main_xdg = xs;
 	toplevel = xdg_surface_get_toplevel(xs);
 	xdg_toplevel_add_listener(toplevel, &toplevel_listener, NULL);
 	xdg_toplevel_set_title(toplevel, title);

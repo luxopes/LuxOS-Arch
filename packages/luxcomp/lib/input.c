@@ -250,6 +250,13 @@ keyboard_key(struct wl_listener *listener, void *data)
 	idle_activity();
 	if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
 		input_pressed();
+		/* kazda dalsi klavesa (i Super+Esc u hry, i klavesa pro hru se zkratkami) zrusi super-alone;
+		 * stisk Super sam se nastavi az v keyboard_modifiers po teto udalosti */
+		comp.super_alone = false;
+		/* klavesnice na obrazovce (virtualni, vlastni keymapa) se nepocita */
+		if (!kb->own_keymap) {
+			touch_input_kind(LUXCOMP_INPUT_KIND_KEYBOARD);
+		}
 	}
 
 	if (event->state == WL_KEYBOARD_KEY_STATE_RELEASED) {
@@ -283,9 +290,6 @@ keyboard_key(struct wl_listener *listener, void *data)
 				return;
 			}
 		}
-		/* ne-modifikatorova klavesa zrusi super-alone */
-		if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED)
-			comp.super_alone = false;
 	}
 	/* jina klavesnice: klient dostane jeji keymapu i stav (skupina rozlozeni), jinak by klavesy
 	 * vykladal se stavem predchozi klavesnice */
@@ -348,7 +352,7 @@ keyboard_modifiers(struct wl_listener *listener, void *data)
 	if ((cur_mods & LUXCOMP_MOD_SUPER) && !(prev_mods & LUXCOMP_MOD_SUPER))
 		comp.super_alone = true;
 	if (!(cur_mods & LUXCOMP_MOD_SUPER) && (prev_mods & LUXCOMP_MOD_SUPER)
-			&& comp.super_alone && !comp.locked) {
+			&& comp.super_alone && !comp.locked && !gaming_shortcuts_inhibited()) {
 		comp.super_alone = false;
 		emit(LUXCOMP_EV_SUPER_ALONE, 0, 0, 0, 0);
 	}
@@ -435,6 +439,10 @@ add_device(struct wlr_input_device *device, bool own_keymap)
 		if (wlr_input_device_is_libinput(device)) {
 			new_pointer(device);
 		}
+	} else if (device->type == WLR_INPUT_DEVICE_TOUCH) {
+		touch_device_add(device);
+	} else if (device->type == WLR_INPUT_DEVICE_TABLET) {
+		tablet_device_add(device);
 	}
 }
 
@@ -509,15 +517,20 @@ hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 	struct wlr_scene_node *node = NULL;
 	if (!comp.locked) {
 		/* zakryti po prihlaseni a zavoj nocniho svetla jsou jen obraz, vstup jde na plochu pod nimi */
+		node = wlr_scene_node_at(&comp.layer_osk->node, x, y, sx, sy);
 		struct wlr_scene_node *child;
-		wl_list_for_each_reverse(child, &comp.scene->tree.children, link) {
-			if (child != &comp.cover->node && child != &comp.night->node
-					&& (node = wlr_scene_node_at(child, x, y, sx, sy))) {
+		wl_list_for_each_reverse(child, &comp.desktop_tree->children, link) {
+			if (node || (child != &comp.cover->node
+					&& (node = wlr_scene_node_at(child, x, y, sx, sy)))) {
 				break;
 			}
 		}
 	} else {
-		node = wlr_scene_node_at(root, x, y, sx, sy);
+		/* zamceno: klavesnice na obrazovce nad zamkem, jinak jen zamykaci plochy */
+		node = wlr_scene_node_at(&comp.layer_osk->node, x, y, sx, sy);
+		if (!node) {
+			node = wlr_scene_node_at(root, x, y, sx, sy);
+		}
 	}
 	wlr_scene_node_set_enabled(&comp.drag_icons->node, dragging);
 	if (!node) {
@@ -553,6 +566,15 @@ hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 	return LUXCOMP_PART_CLIENT;
 }
 
+int
+input_hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
+		struct wlr_surface **surface, double *sx, double *sy, struct wlr_scene_buffer **buffer)
+{
+	int part = hit_test(x, y, view_out, layer_out, surface, sx, sy);
+	*buffer = hit_buffer;
+	return part;
+}
+
 /* Posledni tvar kurzoru od klienta pod ukazatelem; NULL = klient ma vlastni obrazek (nebo zadny) */
 static const char *client_shape;
 static struct wlr_seat_client *cursor_surface_owner;
@@ -561,7 +583,21 @@ static void
 set_theme_cursor(struct wlr_xcursor_manager *manager, const char *name)
 {
 	cursor_surface_owner = NULL;
+	if (comp.cursor_hidden) {
+		return;
+	}
 	wlr_cursor_set_xcursor(comp.cursor, manager, name);
+}
+
+/* Dotyk schova ukazatel (jako Windows a GNOME); ukaze ho az pohyb mysi nebo touchpadu. Klient pod
+ * ukazatelem dostane znovu enter, at si nastavi svuj kurzor. */
+void
+cursor_hide_for_touch(void)
+{
+	if (!comp.cursor_hidden) {
+		comp.cursor_hidden = true;
+		wlr_cursor_unset_image(comp.cursor);
+	}
 }
 
 /* Sipka behem spousteni aplikace = animovany "progress" (launch_busy) */
@@ -573,6 +609,26 @@ pointer_name(const char *name)
 		return "progress";
 	}
 	return name;
+}
+
+void
+cursor_default(void)
+{
+	set_theme_cursor(comp.cursor_mgr, pointer_name("default"));
+}
+
+/* Mys, touchpad nebo pero: ukazatel zpet (po dotyku byl schovany) */
+void
+cursor_show(int kind)
+{
+	touch_input_kind(kind);
+	if (comp.cursor_hidden) {
+		comp.cursor_hidden = false;
+		if (comp.grab == GRAB_NONE && !held.buffer && !wlr_seat_pointer_has_grab(comp.seat)) {
+			wlr_seat_pointer_clear_focus(comp.seat);
+		}
+		set_theme_cursor(comp.cursor_mgr, pointer_name("default"));
+	}
 }
 
 static uint32_t
@@ -811,6 +867,43 @@ cursor_rebase(void)
 	process_motion(now_ms());
 }
 
+/* Dotyk jako mys (zahlavi, tlacitka okna, plocha, aplikace bez dotyku): ukazatel skoci na prst */
+void
+input_emulate_motion(uint32_t time, double x, double y)
+{
+	wlr_cursor_warp_closest(comp.cursor, NULL, x, y);
+	process_motion(time);
+}
+
+static void cursor_button(struct wl_listener *listener, void *data);
+
+/* Prst ridici ukazatel se stal soucasti gesta: tazeni okna dokoncit, jinak tlacitko pustit tak, aby politika
+ * nic nespustila (tlacitko okna pod prstem se nesmi zmacknout) */
+void
+input_emulate_cancel(uint32_t time)
+{
+	if (comp.grab != GRAB_NONE) {
+		input_emulate_button(time, BTN_LEFT, false);
+		return;
+	}
+	if (comp.seat->pointer_state.button_count > 0) {
+		wlr_seat_pointer_notify_button(comp.seat, time, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	}
+	held_clear();
+	emit(LUXCOMP_EV_BUTTON, 0, BTN_LEFT, 0, LUXCOMP_PART_NONE);
+}
+
+void
+input_emulate_button(uint32_t time, uint32_t button, bool pressed)
+{
+	struct wlr_pointer_button_event e = {
+		.time_msec = time,
+		.button = button,
+		.state = pressed ? WL_POINTER_BUTTON_STATE_PRESSED : WL_POINTER_BUTTON_STATE_RELEASED,
+	};
+	cursor_button(NULL, &e);
+}
+
 static void
 cursor_motion(struct wl_listener *listener, void *data)
 {
@@ -818,6 +911,7 @@ cursor_motion(struct wl_listener *listener, void *data)
 	double dx = e->delta_x, dy = e->delta_y;
 	gaming_pointer_motion(e->time_msec, &dx, &dy, e->unaccel_dx, e->unaccel_dy);
 	wlr_cursor_move(comp.cursor, &e->pointer->base, dx, dy);
+	cursor_show(LUXCOMP_INPUT_KIND_POINTER);
 	idle_activity();
 	process_motion(e->time_msec);
 }
@@ -833,11 +927,31 @@ cursor_motion_abs(struct wl_listener *listener, void *data)
 	double dx = lx - comp.cursor->x, dy = ly - comp.cursor->y;
 	gaming_pointer_motion(e->time_msec, &dx, &dy, dx, dy);
 	wlr_cursor_move(comp.cursor, &e->pointer->base, dx, dy);
+	cursor_show(LUXCOMP_INPUT_KIND_POINTER);
 	idle_activity();
 	process_motion(e->time_msec);
 }
 
 static void begin_grab(struct view *v, enum grab_mode mode, uint32_t edges);
+
+/* Stisk (tlacitko mysi nebo dotyk) dava klavesnici vrstve na pozadani, nebo ji z ni vraci */
+void
+input_press_focus(struct view *v, struct layer *l)
+{
+	if (l && l->surface->current.keyboard_interactive
+			== ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND) {
+		comp.layer_focus = l->surface->surface;
+		seat_focus_surface(comp.layer_focus);
+	} else if (comp.layer_focus && layer_on_demand(comp.layer_focus)) {
+		/* klik do okna nebo na tapetu vraci klavesnici z vrstvy na pozadani */
+		comp.layer_focus = NULL;
+		if (v && v == comp.focused) {
+			seat_focus_surface(view_surface(v));
+		} else if (!v) {
+			seat_focus_surface(NULL);
+		}
+	}
+}
 
 static void
 cursor_button(struct wl_listener *listener, void *data)
@@ -847,6 +961,8 @@ cursor_button(struct wl_listener *listener, void *data)
 	idle_activity();
 	if (pressed) {
 		input_pressed();
+		/* Super + tazeni nebo klik mysi neni samotny Super (Launchpad by se otevrel po pusteni) */
+		comp.super_alone = false;
 	}
 	struct view *v;
 	struct layer *l;
@@ -901,18 +1017,8 @@ cursor_button(struct wl_listener *listener, void *data)
 		emit(LUXCOMP_EV_BUTTON, v->id, e->button, 1, LUXCOMP_PART_NONE);
 		return;
 	}
-	if (pressed && l && l->surface->current.keyboard_interactive
-			== ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND) {
-		comp.layer_focus = l->surface->surface;
-		seat_focus_surface(comp.layer_focus);
-	} else if (pressed && comp.layer_focus && layer_on_demand(comp.layer_focus)) {
-		/* klik do okna nebo na tapetu vraci klavesnici z vrstvy na pozadani */
-		comp.layer_focus = NULL;
-		if (v && v == comp.focused) {
-			seat_focus_surface(view_surface(v));
-		} else if (!v) {
-			seat_focus_surface(NULL);
-		}
+	if (pressed) {
+		input_press_focus(v, l);
 	}
 	if (pressed && !held.buffer && surface && hit_buffer
 			&& surface == comp.seat->pointer_state.focused_surface) {
@@ -944,6 +1050,7 @@ cursor_axis(struct wl_listener *listener, void *data)
 {
 	struct wlr_pointer_axis_event *e = data;
 	idle_activity();
+	comp.super_alone = false;
 	wlr_seat_pointer_notify_axis(comp.seat, e->time_msec, e->orientation, e->delta,
 		e->delta_discrete, e->source, e->relative_direction);
 }
@@ -958,7 +1065,7 @@ static void
 request_cursor(struct wl_listener *listener, void *data)
 {
 	struct wlr_seat_pointer_request_set_cursor_event *e = data;
-	if (comp.seat->pointer_state.focused_client == e->seat_client) {
+	if (comp.seat->pointer_state.focused_client == e->seat_client && !comp.cursor_hidden) {
 		client_shape = NULL;
 		cursor_surface_owner = e->seat_client;
 		wlr_cursor_set_surface(comp.cursor, e->surface, e->hotspot_x, e->hotspot_y);
@@ -1027,6 +1134,9 @@ input_init(void)
 	wlr_seat_set_capabilities(comp.seat, WL_SEAT_CAPABILITY_POINTER | WL_SEAT_CAPABILITY_KEYBOARD);
 	comp.cursor = wlr_cursor_create();
 	wlr_cursor_attach_output_layout(comp.cursor, comp.layout);
+	touch_init();
+	tablet_init();
+	textinput_init();
 	const char *size = getenv("XCURSOR_SIZE");
 	comp.cursor_mgr = wlr_xcursor_manager_create(getenv("XCURSOR_THEME"),
 		size && atoi(size) > 0 ? atoi(size) : 24);
@@ -1052,8 +1162,8 @@ input_init(void)
 		wlr_virtual_pointer_manager_v1_create(comp.display);
 	comp.new_virtual_pointer.notify = new_virtual_pointer;
 	wl_signal_add(&vp->events.new_virtual_pointer, &comp.new_virtual_pointer);
-	security_mark(vk->global, GLOBAL_VIRTUAL_INPUT);
-	security_mark(vp->global, GLOBAL_VIRTUAL_INPUT);
+	security_mark(vk->global, LUXCOMP_VIRTUAL_INPUT);
+	security_mark(vp->global, LUXCOMP_VIRTUAL_INPUT);
 	comp.cursor_motion.notify = cursor_motion;
 	wl_signal_add(&comp.cursor->events.motion, &comp.cursor_motion);
 	comp.cursor_motion_abs.notify = cursor_motion_abs;
@@ -1069,7 +1179,7 @@ input_init(void)
 	struct wlr_cursor_shape_manager_v1 *shapes = wlr_cursor_shape_manager_v1_create(comp.display, 1);
 	comp.request_shape.notify = request_shape;
 	wl_signal_add(&shapes->events.request_set_shape, &comp.request_shape);
-	comp.drag_icons = wlr_scene_tree_create(&comp.scene->tree);
+	comp.drag_icons = wlr_scene_tree_create(comp.desktop_tree);
 	comp.request_start_drag.notify = request_start_drag;
 	wl_signal_add(&comp.seat->events.request_start_drag, &comp.request_start_drag);
 	comp.start_drag.notify = start_drag;
@@ -1097,6 +1207,9 @@ input_finish(void)
 	wl_list_remove(&comp.start_drag.link);
 	wl_list_remove(&comp.new_virtual_keyboard.link);
 	wl_list_remove(&comp.new_virtual_pointer.link);
+	touch_finish();
+	tablet_finish();
+	textinput_finish();
 	wlr_xcursor_manager_destroy(comp.cursor_mgr);
 	wlr_cursor_destroy(comp.cursor);
 }
@@ -1132,6 +1245,10 @@ luxcomp_cursor_y(void)
 static void
 begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 {
+	/* okno s vlastnim zahlavim tazene prstem (GTK, Firefox): ukazatel jde za prstem */
+	if (!touch_begin_grab(v)) {
+		tablet_begin_grab(v);
+	}
 	comp.grab = mode;
 	comp.grab_view = v;
 	comp.grab_edges = edges;
@@ -1142,6 +1259,25 @@ begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 	comp.grab_render_max_ns = comp.grab_render_sum_ns = 0;
 	deco_hover(NULL, 0);
 	wlr_seat_pointer_clear_focus(comp.seat);
+}
+
+/* Aplikace smi zacit presun nebo zmenu velikosti sveho okna jen behem stisku, ktery v nem uzivatel drzi
+ * (xdg_toplevel.move/resize se serialem stisku, X11 _NET_WM_MOVERESIZE bez serialu). Jinak by si okno
+ * mohlo "chytit" ukazatel samo, treba hned po namapovani. */
+bool
+input_press_held(struct view *v, uint32_t serial, bool check_serial)
+{
+	struct wlr_surface *root = view_surface(v);
+	if (!root) {
+		return false;
+	}
+	struct wlr_seat_pointer_state *ps = &comp.seat->pointer_state;
+	if (ps->button_count > 0 && ps->focused_surface
+			&& wlr_surface_get_root_surface(ps->focused_surface) == root
+			&& (!check_serial || ps->grab_serial == serial)) {
+		return true;
+	}
+	return touch_press_on(v) || tablet_press_on(v, serial, check_serial);
 }
 
 void

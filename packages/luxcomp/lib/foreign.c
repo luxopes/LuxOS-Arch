@@ -109,6 +109,25 @@ foreign_map(struct view *v)
 	foreign_update(v);
 }
 
+static void
+end_capture(struct view *v)
+{
+	if (v->capture_scene) {
+		wlr_scene_node_destroy(&v->capture_scene->tree.node);
+		v->capture_scene = NULL;
+		v->capture_tree = NULL;
+	}
+}
+
+void
+foreign_stop_captures(void)
+{
+	struct view *v;
+	wl_list_for_each(v, &comp.views_list, link) {
+		end_capture(v);
+	}
+}
+
 void
 foreign_unmap(struct view *v)
 {
@@ -135,11 +154,7 @@ foreign_unmap(struct view *v)
 		v->ext = NULL;
 	}
 	/* zanikne i zdroj snimku (posloucha zanik korene sceny) */
-	if (v->capture_scene) {
-		wlr_scene_node_destroy(&v->capture_scene->tree.node);
-		v->capture_scene = NULL;
-		v->capture_tree = NULL;
-	}
+	end_capture(v);
 }
 
 void
@@ -222,6 +237,10 @@ static void
 toplevel_capture(struct wl_listener *listener, void *data)
 {
 	struct wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request *req = data;
+	if (comp.locked) {
+		wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request_accept(req, NULL);
+		return;
+	}
 	struct view *v = req->toplevel_handle->data;
 	/* Zdroj nad uzlem hlavni sceny by wlroots vykreslil jako celou scenu v obdelniku okna, i s okny a panely,
 	 * ktere ho prekryvaji (sdileni jednoho okna by ukazalo i cizi obsah). Proto vlastni scena jen s povrchy
@@ -266,7 +285,7 @@ foreign_init(void)
 		wlr_ext_foreign_toplevel_image_capture_source_manager_v1_create(comp.display, 1);
 	comp.toplevel_capture.notify = toplevel_capture;
 	wl_signal_add(&capture->events.new_request, &comp.toplevel_capture);
-	security_mark(comp.ftl_mgr->global, GLOBAL_PRIVILEGED);
-	security_mark(comp.ext_list->global, GLOBAL_PRIVILEGED);
-	security_mark(capture->global, GLOBAL_PRIVILEGED);
+	security_mark(comp.ftl_mgr->global, LUXCOMP_WINDOWS);
+	security_mark(comp.ext_list->global, LUXCOMP_WINDOWS);
+	security_mark(capture->global, LUXCOMP_CAPTURE);
 }

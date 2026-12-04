@@ -26,10 +26,40 @@
 
 /* ---- spravovana okna ---- */
 
+static void unmanaged(struct wlr_xwayland_surface *xs, bool mapped);
+static void x_destroy(struct wl_listener *listener, void *data);
+
+/* Spravovane okno, ktere je ve skutecnosti nabidka, tooltip, oznameni nebo ikona tazeni (_NET_WM_WINDOW_TYPE;
+ * Java/Swing, Wine, starsi Tk a Motif je nedelaji override-redirect): patri na svou X polohu nad okna, bez
+ * zahlavi, umisteni politikou, Docku a Alt+Tab - stejne jako override-redirect */
+static bool
+x_popup_type(struct wlr_xwayland_surface *xs)
+{
+	static const enum wlr_xwayland_net_wm_window_type popup[] = {
+		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_MENU, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DROPDOWN_MENU,
+		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_POPUP_MENU, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_TOOLTIP,
+		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_NOTIFICATION, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_COMBO,
+		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DND,
+	};
+	for (size_t i = 0; i < sizeof(popup) / sizeof(*popup); i++) {
+		if (wlr_xwayland_surface_has_window_type(xs, popup[i])) {
+			return true;
+		}
+	}
+	return false;
+}
+
 static void
 x_map(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, map);
+	struct wlr_xwayland_surface *xs = v->xsurface;
+	if (x_popup_type(xs)) {
+		/* typ je jisty az pri namapovani (vlastnost se nastavuje po vytvoreni okna) */
+		x_destroy(&v->destroy, NULL);
+		unmanaged(xs, true);
+		return;
+	}
 	view_map_common(v);
 }
 
@@ -105,6 +135,10 @@ static void
 x_request_move(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, request_move);
+	/* _NET_WM_MOVERESIZE nema serial: staci stisk drzeny v okne */
+	if (!input_press_held(v, 0, false)) {
+		return;
+	}
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_MOVE, 0, 0);
 }
 
@@ -112,6 +146,9 @@ static void
 x_request_resize(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, request_resize);
+	if (!input_press_held(v, 0, false)) {
+		return;
+	}
 	struct wlr_xwayland_resize_event *e = data;
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_RESIZE, e->edges, 0);
 }
@@ -177,9 +214,6 @@ x_set_decorations(struct wl_listener *listener, void *data)
 	bool server = v->xsurface->decorations == WLR_XWAYLAND_SURFACE_DECORATIONS_ALL;
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_DECORATION, server, 0);
 }
-
-static void unmanaged(struct wlr_xwayland_surface *xs, bool mapped);
-static void x_destroy(struct wl_listener *listener, void *data);
 
 /* Okno prepnute na override-redirect az po vytvoreni (XChangeWindowAttributes pred namapovanim, Wine) uz neni
  * spravovane: wlroots by pri preskladani spadl (assert v wlr_xwayland_surface_restack) */
@@ -290,6 +324,10 @@ static void
 um_map(struct wl_listener *listener, void *data)
 {
 	struct unmanaged *u = wl_container_of(listener, u, map);
+	if (u->tree) {
+		/* prevod ze spravovaneho okna uvnitr teze udalosti map: posluchac pridany behem ni zavolan podruhe */
+		return;
+	}
 	u->tree = wlr_scene_subsurface_tree_create(comp.unmanaged, u->xs->surface);
 	tree_track(&u->tree);
 	um_place(u);

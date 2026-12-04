@@ -92,7 +92,9 @@ luxcomp_screen_off(void)
 void
 luxcomp_screen_on(void)
 {
-	idle_activity();
+	if (comp.screen_off) {
+		screen_power(true);
+	}
 }
 
 int64_t

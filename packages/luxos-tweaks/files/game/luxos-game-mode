@@ -16,7 +16,7 @@
 #   2. tezke ulohy systemu (aktualizace, kontrola viru, man-db, fstrim, zalohy, ...) se zmrazi
 #      (systemctl freeze) a rozmrazi po hre; nove spustene casovacem se zmrazi do 2 s,
 #   3. pamet programu na pozadi se jednou na zacatku zkomprimuje do zram (memory.reclaim jejich cgroup),
-#      dokud neni volnych RECLAIM_TARGET % RAM; pak kompakce pameti (velke stranky pro hru),
+#      v malých dávkách, jen s rezervou ve swapu a nejvýš do RECLAIM_TARGET % volné RAM,
 #   4. profil napajeni Vykon (power-profiles-daemon; ne kdyz je zapnuty Sporic baterie),
 #   5. Nerusit v oznamenich (luxos-notify), pokud ho uzivatel nemel zapnuty sam.
 # Konec hry: 10 s bez procesu hry (nacitani mezi hrou a launcherem nevypne rezim).
@@ -580,7 +580,8 @@ class GameMode:
         except ValueError:
             target = total // 2
         need = target - avail
-        if total == 0 or need <= 0:
+        reserve = max(512 << 20, info.get("SwapTotal", 0) * 15 // 100)
+        if total == 0 or need <= 0 or info.get("SwapFree", 0) < reserve:
             return 0
         game_groups = {procs[pid].cgroup for pid in games if pid in procs}
         candidates = []
@@ -594,19 +595,20 @@ class GameMode:
                 sizes.append((int(cur), cg))
         sizes.sort(reverse=True)
         done = 0
+        budget = min(need, 256 << 20)
         for size, cg in sizes:
-            if done >= need:
+            current = self.meminfo()
+            if budget < 4 << 20 or current.get("SwapFree", 0) < reserve:
                 break
-            amount = min(need - done, size * 6 // 10)
+            amount = min(budget, target - current.get("MemAvailable", 0), size // 4, 64 << 20)
             if amount < 4 << 20:
                 continue
+            budget -= amount
             before = size
             write(os.path.join(CGROUP, cg.lstrip("/"), "memory.reclaim"), str(amount))   # EAGAIN = mene, nevadi
             after = read(os.path.join(CGROUP, cg.lstrip("/"), "memory.current")).strip()
             freed = before - int(after) if after.isdigit() else 0
             done += max(0, freed)
-        if done > 0:
-            write(os.path.join(PROC, "sys/vm/compact_memory"), "1")
         return done
 
     def reclaim_async(self, games, procs, target_pct=None):

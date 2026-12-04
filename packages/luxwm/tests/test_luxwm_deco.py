@@ -147,15 +147,22 @@ class LuxwmDeco(unittest.TestCase):
         s.client("C", size="400x300")
         v = s.state()["views"]["C"]
         log = os.path.join(s.dir, "clients.log")
-        for dx, dy in ((2, 2), (6, 6)):
-            for cx, sx in ((v["x"] + dx, dx), (v["x"] + v["w"] - 1 - dx, v["w"] - 1 - dx)):
-                cy = v["y"] + v["h"] - 1 - dy
-                before = open(log).read().count("button 272 down")
-                s.input("move 640 790", f"move {cx} {cy}", "click")
-                text = open(log).read()
-                self.assertIn(f"enter {sx} {v['h'] - 1 - dy}", text, (cx, cy))
-                self.assertEqual(text.count("button 272 down"), before + 1, (cx, cy))
+        read = lambda: open(log).read()  # noqa: E731
+        # kousek od rohu (mimo pas 5 px pro zmenu velikosti) dostane ukazatel i klik klient
+        for cx, sx in ((v["x"] + 6, 6), (v["x"] + v["w"] - 7, v["w"] - 7)):
+            cy = v["y"] + v["h"] - 7
+            before = read().count("button 272 down")
+            s.input("move 640 790", f"move {cx} {cy}", "click")
+            self.assertIn(f"enter {sx} {v['h'] - 7}", read(), (cx, cy))
+            self.assertEqual(read().count("button 272 down"), before + 1, (cx, cy))
         self.assertEqual(s.state()["views"]["C"]["focused"], 1)
+        # uplne v rohu je uchop pro zmenu velikosti ramu (frame_resize_edges): taky okna, ne toho pod nim
+        before = read().count("button 272 down")
+        cx, cy = v["x"] + v["w"] - 3, v["y"] + v["h"] - 3
+        s.input(f"drag {cx} {cy} {cx + 40} {cy + 30} 300", wait=0.5)
+        r = s.state()["views"]["C"]
+        self.assertEqual((r["x"], r["y"], r["w"], r["h"]), (v["x"], v["y"], v["w"] + 40, v["h"] + 30))
+        self.assertEqual(read().count("button 272 down"), before, "uchop rohu klient nedostane")
 
     def test_inactive_title_contrast(self):
         s = self.start()

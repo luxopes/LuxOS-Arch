@@ -9,7 +9,8 @@
  *                       Radky ze stdin jdou na soket IPC luxwm, odpovedi na stdout jako "reply JSON";
  *                       radek "map" vytvori okno (--late: az tehdy), "disconnect" zavre spojeni IPC.
  *                       --sandbox: okno pres soket wp-security-context (spojeni IPC ne).
- *                       Stisk tlacitka v okne zacne presun (jako zahlavi CSD).
+ *                       Stisk tlacitka v okne zacne presun (jako zahlavi CSD). Jako GTK si pres
+ *                       xdg-decoration rekne o vlastni dekoraci (bez ni dostane okno zahlavi luxwm).
  */
 #define _GNU_SOURCE
 #include <poll.h>
@@ -23,6 +24,7 @@
 #include <unistd.h>
 #include <wayland-client.h>
 #include "security-context-v1-client-protocol.h"
+#include "xdg-decoration-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
 #define MARGIN 20
@@ -34,6 +36,7 @@ static struct xdg_wm_base *wm_base;
 static struct wp_security_context_manager_v1 *manager;
 static struct wl_seat *seat;
 static struct xdg_toplevel *toplevel;
+static struct zxdg_decoration_manager_v1 *deco_manager;
 static bool configured, closed;
 
 static void
@@ -47,6 +50,8 @@ global(void *data, struct wl_registry *registry, uint32_t name, const char *inte
 		wm_base = wl_registry_bind(registry, name, &xdg_wm_base_interface, 1);
 	} else if (!strcmp(interface, wl_seat_interface.name) && !seat) {
 		seat = wl_registry_bind(registry, name, &wl_seat_interface, 1);
+	} else if (!strcmp(interface, zxdg_decoration_manager_v1_interface.name)) {
+		deco_manager = wl_registry_bind(registry, name, &zxdg_decoration_manager_v1_interface, 1);
 	} else if (!strcmp(interface, wp_security_context_manager_v1_interface.name)) {
 		manager = wl_registry_bind(registry, name, &wp_security_context_manager_v1_interface, 1);
 	}
@@ -234,6 +239,11 @@ create_window(struct wl_display *d, int pattern, const char *app, int w, int h)
 	xdg_toplevel_set_title(top, stripes ? "stripes" : "glass");
 	if (!stripes) {
 		xdg_surface_set_window_geometry(xs, MARGIN, MARGIN, w - 2 * MARGIN, h - 2 * MARGIN);
+		if (deco_manager) {
+			zxdg_toplevel_decoration_v1_set_mode(
+				zxdg_decoration_manager_v1_get_toplevel_decoration(deco_manager, top),
+				ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE);
+		}
 	}
 	wl_surface_commit(surface);
 	while (!configured && wl_display_dispatch(d) >= 0) {

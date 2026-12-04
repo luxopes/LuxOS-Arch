@@ -16,6 +16,7 @@
 #include "internal.h"
 
 #define MAX_CLIENTS 32
+#define LOCK_CLIENT_RESERVE 2
 #define MAX_LINE (64 * 1024)
 #define MAX_PENDING (1024 * 1024)
 
@@ -182,7 +183,9 @@ server_event(int fd, uint32_t mask, void *data)
 		close(cfd);
 		return 0;
 	}
-	if (ipc.count >= MAX_CLIENTS) {
+	uint32_t permissions = pid_permissions(cred.pid);
+	if (ipc.count >= MAX_CLIENTS ||
+			(ipc.count >= MAX_CLIENTS - LOCK_CLIENT_RESERVE && !(permissions & LUXCOMP_IPC_LOCK))) {
 		fprintf(stderr, "luxcomp: ipc: too many clients, pid %d rejected\n", (int)cred.pid);
 		close(cfd);
 		return 0;
@@ -197,7 +200,7 @@ server_event(int fd, uint32_t mask, void *data)
 	c->source = wl_event_loop_add_fd(comp.loop, cfd, WL_EVENT_READABLE, client_event, c);
 	wl_list_insert(ipc.clients.prev, &c->link);
 	ipc.count++;
-	emit(LUXCOMP_EV_IPC_CONNECT, c->id, cred.pid, pid_privileged(cred.pid), 0);
+	emit(LUXCOMP_EV_IPC_CONNECT, c->id, cred.pid, permissions, 0);
 	return 0;
 }
 
