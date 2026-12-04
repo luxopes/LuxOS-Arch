@@ -109,6 +109,8 @@ GALLERY = {
     ],
 }
 SHOT_SIZES = (("-small", 640), ("-960", 960), ("", 1920))
+# uvodni stranka ukazuje jen tri snimky, cela galerie je na strance Funkce
+HOME_SHOTS = ("launchpad", "store", "control-center")
 
 # texty rozhrani (hlavicka, paticka, dokumentace)
 T = {
@@ -130,6 +132,9 @@ T = {
         "changes_desc": ("Changelog of every LuxOS release. {version} “{codename}”: hundreds of fixes from a full audit, "
                          "safer backups, safe install next to Windows and more privacy."),
         "home_title": "LuxOS – free Linux for PCs that can’t run Windows 11",
+        "features_title": "LuxOS features – drivers, updates, backups, privacy",
+        "features_desc": ("What LuxOS does for you: drivers that set themselves up, touch screens, updates you can undo, "
+                          "hourly backups, privacy and the optional LuxAI assistant."),
         "home_desc": "The computer takes care of you, not the other way round: drivers, updates and backups run on their own. Free, no TPM or Microsoft account. Get the ISO.",
         "site_desc": ("LuxOS is a fast, lightweight Arch Linux based distribution with a macOS-like desktop, "
                       "the lux package manager, automatic drivers and the LuxAI assistant."),
@@ -174,6 +179,9 @@ T = {
         "changes_desc": ("Seznam změn všech verzí LuxOS. {version} „{codename}“: stovky oprav z úplné kontroly, bezpečnější "
                          "zálohy, bezpečná instalace vedle Windows a víc soukromí."),
         "home_title": "LuxOS – Linux zdarma pro PC, které nezvládnou Windows 11",
+        "features_title": "Funkce LuxOS – ovladače, aktualizace, zálohy, soukromí",
+        "features_desc": ("Co LuxOS dělá za vás: ovladače se nastaví samy, dotykové obrazovky, aktualizace s návratem zpět, "
+                          "zálohy každou hodinu, soukromí a volitelný asistent LuxAI."),
         "home_desc": "Počítač se stará o vás, ne vy o něj: ovladače, aktualizace a zálohy běží samy. Zdarma, bez TPM a účtu Microsoft, i pro starší PC. Stáhněte si ISO.",
         "site_desc": ("LuxOS je rychlý a lehký systém na Arch Linuxu s prostředím ve stylu macOS, správcem balíků lux, "
                       "automatickými ovladači a asistentem LuxAI."),
@@ -295,6 +303,11 @@ def soon_url(lang):
 
 def usage_url(lang):
     return "/usage/" if lang == "en" else "/cs/pouzivani/"
+
+
+def features_url(lang):
+    """Stranka Funkce: vsechno, co LuxOS umi (uvodni stranka je jen kratky prehled)."""
+    return "/features/" if lang == "en" else "/cs/funkce/"
 
 
 def page_url(lang, name):
@@ -445,16 +458,14 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
     def nav_href(anchor):
         return anchor if home else hu + anchor
 
-    items = [("home", t["home"], "#top" if home else hu),
-             ("features", t["features"], nav_href("#features")),
-             ("gallery", t["gallery"], nav_href("#gallery")),
+    items = [("features", t["features"], features_url(lang)),
              ("download", t["download"], landing_url(lang, "download")),
              ("luxai", t["luxai"], doc_url(lang if lang in DOCS_BY_PATH["luxos/luxai.md"]["src"] else "en", "luxos/luxai.md")),
              ("docs", t["docs"], docs_index_url(lang)),
              ("changes", t["changes"], changes_url(lang)),
              ("discord", "Discord", DISCORD)]
     def is_active(k):
-        return k == active or (home and k == "home" and not active)
+        return k == active
     desk = "".join('<a%s href="%s">%s</a>' % (' class="active"' if is_active(k) else "", h, e(label))
                    for k, label, h in items)
     mobile = "".join(f'<a href="{h}">{e(label)}</a>' for _k, label, h in items)
@@ -470,7 +481,8 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
 
     robots = '  <meta name="robots" content="noindex, follow">\n' if noindex else '  <meta name="robots" content="index, follow, max-image-preview:large">\n'
     og_alt = "".join(f'  <meta property="og:locale:alternate" content="{T[l]["locale"]}">\n' for l in LANGS if l != lang and l in alt)
-    foot_links = (f'<a href="{docs_index_url(lang)}">{e(t["footer_docs"])}</a>'
+    foot_links = (f'<a href="{features_url(lang)}">{e(t["features"])}</a>'
+                  f'<a href="{docs_index_url(lang)}">{e(t["footer_docs"])}</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/luxai.md"]["src"] else "en", "luxos/luxai.md")}">LuxAI</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/faq.md"]["src"] else "en", "luxos/faq.md")}">{e(t["faq"])}</a>'
                   f'<a href="{changes_url(lang)}">{e(t["changes"])}</a><a href="{usage_url(lang)}">{e(t["usage"])}</a>'
@@ -1005,6 +1017,7 @@ def main():
                            f'data-light-srcset="{shot_srcset(sd, name, "light", small)}" '
                            f'data-dark-srcset="{shot_srcset(sd, name, "dark", small)}" '
                            f'width="640" height="360" alt="{c}" loading="lazy" decoding="async"><span>{c}</span></a>')
+        gallery_home = [g for g in gallery if any(f'/{n}-light.webp"' in g for n in HOME_SHOTS)]
         hero_sizes = SHOT_SIZES[1:]
         # <picture>: bez JS (a pred nactenim script.js) vybere prohlizec vzhled podle systemu; rucni volbu
         # na webu prepne script.js (srcset zdroje i obrazku)
@@ -1016,6 +1029,13 @@ def main():
                 f'data-dark-srcset="{shot_srcset(sd, "desktop", "dark", hero_sizes)}" '
                 f'data-light-srcset="{shot_srcset(sd, "desktop", "light", hero_sizes)}" '
                 f'width="1920" height="1080" alt="{e(t["hero_alt"])}" fetchpriority="high"></picture>')
+        lp = dict(GALLERY[lang])["launchpad"]
+        launchpad = (f'<img class="split-img" src="{sd}launchpad-light-960.webp" srcset="{shot_srcset(sd, "launchpad", "light", hero_sizes)}" '
+                     f'sizes="(max-width: 860px) calc(100vw - 32px), 50vw" '
+                     f'data-light="{sd}launchpad-light-960.webp" data-dark="{sd}launchpad-dark-960.webp" '
+                     f'data-light-srcset="{shot_srcset(sd, "launchpad", "light", hero_sizes)}" '
+                     f'data-dark-srcset="{shot_srcset(sd, "launchpad", "dark", hero_sizes)}" '
+                     f'width="1920" height="1080" alt="{e(lp)}" loading="lazy" decoding="async">')
         cards = []
         for p in featured:
             d = DOCS_BY_PATH[p]
@@ -1033,6 +1053,8 @@ def main():
             "DOWNLOAD": landing_url(lang, "download"), "WIN10": landing_url(lang, "windows-10"),
             "LANDING_CARDS": landing_cards(lang, [k for k in LANDING_META["pages"] if k != "download"]),
             "COMPARE": landing_url(lang, "compare"),
+            "FEATURES": features_url(lang), "GALLERY_HOME": "\n".join(gallery_home), "LAUNCHPAD_SHOT": launchpad,
+            "DISCORD": DISCORD,
         }
         with open(os.path.join(SITE, f"home.{lang}.html"), encoding="utf-8") as f:
             text = f.read()
@@ -1060,6 +1082,29 @@ def main():
               shell(lang, path, t["home_title"], t["home_desc"], text.rstrip("\n"), alt, "", stamp, "website",
                     [graph], home=True, dialog=True,
                     src=[os.path.join(SITE, f"home.{lang}.html"), os.path.join(SITE, "iso.json")]))
+
+        # ---- Funkce: podrobny prehled (drivejsi obsah uvodni stranky) ----
+        fpath = features_url(lang)
+        ftrail = [(t["crumb_home"], home_url(lang)), (t["features"], fpath)]
+        values["CRUMBS"] = ('<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>'
+                            f'<li><a href="{ftrail[0][1]}">{e(ftrail[0][0])}</a></li>'
+                            f'<li aria-current="page">{e(ftrail[1][0])}</li></ol></nav>')
+        with open(os.path.join(SITE, f"features.{lang}.html"), encoding="utf-8") as f:
+            text = f.read()
+        for k, v in values.items():
+            text = text.replace("{{" + k + "}}", v)
+        text = re.sub(r"\{\{DOC:([^}]+)\}\}",
+                      lambda m: doc_url(lang if lang in DOCS_BY_PATH[m.group(1)]["src"] else "en", m.group(1)), text)
+        left = re.findall(r"\{\{[A-Za-z_:/.-]+\}\}", text)
+        if left:
+            sys.exit(f"build-site: unfilled placeholders in features.{lang}.html {left}")
+        fld = [{"@context": "https://schema.org", "@type": "BreadcrumbList",
+                "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(h)}
+                                    for i, (n, h) in enumerate(ftrail)]}]
+        write(fpath.lstrip("/") + "index.html",
+              shell(lang, fpath, t["features_title"], t["features_desc"], text.rstrip("\n"),
+                    {l: features_url(l) for l in LANGS}, "features", stamp, "website", fld, dialog=True,
+                    src=[os.path.join(SITE, f"features.{lang}.html")]))
 
     # ---- dokumentace ----
     render_docs(cols, flat, stamp, md_to_html)

@@ -13,6 +13,12 @@ mobileNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', 
   navButton?.setAttribute('aria-expanded', 'false');
 }));
 
+// ---- horni lista: matne pozadi, jakmile stranka neni na vrchu ----
+const header = document.querySelector('.site-header');
+const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
 // ---- svetly/tmavy rezim ----
 const themeButton = document.querySelector('.theme-toggle');
 const store = {

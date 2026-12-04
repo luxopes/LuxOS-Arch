@@ -1,0 +1,64 @@
+    {{CRUMBS}}
+    <header class="page-head">
+      <h1>Features</h1>
+      <p class="section-lead">Everything LuxOS does for you – drivers, touch screens, updates you can undo, backups, privacy and the optional LuxAI assistant.</p>
+    </header>
+    <section id="plug-and-play" class="pnp" aria-labelledby="pnp-title">
+      <h2 id="pnp-title" class="section-title">Plug and play</h2>
+      <p class="section-lead">Plug it in, turn it on – LuxOS sets it up. This is what works without you doing anything:</p>
+      <div class="pnp-grid">
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M15 10h4M15 14h4M5 18v3M9 18v3"/></svg></div><h3>Graphics</h3><p>Intel, AMD and NVIDIA – older GeForce cards included – get the right driver. On hybrid laptops games use the NVIDIA GPU by themselves in Performance mode.</p></article>
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1.1" fill="currentColor" stroke="none"/></svg></div><h3>Wi-Fi, sound and cameras</h3><p>Broadcom Wi-Fi, laptop speakers and microphones (Intel Smart Sound) and Intel IPU6 cameras are detected and installed for you.</p></article>
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></div><h3>Printers and scanners</h3><p>Modern printers and scanners work without drivers – connect them by USB or on the network and print or scan.</p></article>
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg></div><h3>Touch screens</h3><p>A touch screen is found at sign-in and the on-screen keyboard, gestures and touch scrolling turn on. Computers without one are not changed.</p></article>
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="1.5" y="4" width="13" height="9" rx="1.5"/><rect x="9.5" y="9" width="13" height="9" rx="1.5"/><path d="M14 21h4"/></svg></div><h3>Displays</h3><p>A second monitor just works; Control Center switches between Mirror and Extend, and scaling up to 200 % keeps sharp screens readable.</p></article>
+        <article class="pnp-item panel"><div class="pnp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3.5v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg></div><h3>Updates you can undo</h3><p>Updates install in the background with a snapshot before each one – <code>lux rollback</code> or the boot menu takes you back.</p></article>
+      </div>
+      <p class="more-link"><a href="{{DOC:luxos/drivers.md}}">How driver detection works ›</a></p>
+    </section>
+    <section id="touch" class="touch panel" aria-labelledby="touch-title">
+      <div class="touch-copy"><h2 id="touch-title">Made for touch, too</h2><p class="touch-lead">Since 1.0.5 LuxOS works fully on tablets, 2-in-1 laptops and touch monitors – even without a physical keyboard. Nothing to set up.</p><ul class="touch-points"><li>The on-screen keyboard appears when you tap a text field – in apps, Launchpad, Search, on the sign-in and lock screen.</li><li>Install by touch only: the live system on the ISO works the same way.</li><li>Firefox scrolls with a finger and zooms with two; the pointer hides while you touch.</li></ul><h3>Gestures</h3><ul class="gesture-list"><li><span>3 fingers up</span><strong>Launchpad</strong></li><li><span>3 fingers down</span><strong>Show the desktop</strong></li><li><span>3 or 4 fingers left / right</span><strong>Switch workspace</strong></li><li><span>Pinch with 3 fingers</span><strong>Close the window</strong></li><li><span>Tap with 2 fingers</span><strong>Right click</strong></li><li><span>Swipe in Launchpad</span><strong>Change sorting</strong></li></ul><p class="more-link"><a href="{{DOC:luxos/touch.md}}">Touch screen guide ›</a></p></div>
+      <div class="touch-device"><div class="tablet"><img src="/assets/shots/touch-launchpad-small.webp" srcset="/assets/shots/touch-launchpad-small.webp 640w, /assets/shots/touch-launchpad.webp 1280w" sizes="(max-width: 860px) calc(100vw - 64px), 640px" width="1280" height="800" alt="Launchpad with the on-screen keyboard on a touch screen" loading="lazy" decoding="async"></div></div>
+    </section>
+    <section id="about" class="about panel" aria-labelledby="about-title">
+      <h2 id="about-title">What is LuxOS?</h2>
+      <p class="about-idea">The idea behind LuxOS is simple: <strong>the computer should take care of the user, not the user of the computer.</strong> Drivers, updates, backups and protection run on their own, so you can just use your PC – including one that Windows 11 left behind.</p>
+      <p>LuxOS is a fast, lightweight Linux distribution based on <strong>Arch Linux</strong> with a macOS-like desktop (Xfce underneath). It is plug and play: <a href="{{DOC:luxos/drivers.md}}">drivers set themselves up</a>, touch screens work and updates can be undone. Apps come from the Arch Linux repositories and Flathub – through the LuxOS Store or the simple <a href="{{DOC:luxos/package-management.md}}"><code>lux</code></a> command, which replaces <code>pacman</code>. It uses its own kernel build <code>linux-luxos</code>. Optional extras are the AI assistant <a href="{{DOC:luxos/luxai.md}}">LuxAI</a>, the terminal coding agent <a href="{{DOC:luxos/lux-code.md}}">Lux Code</a> and its own programming language <a href="{{DOC:lsl/overview.md}}">LSL</a>. It is a rolling release: an installed system keeps updating itself. The ISO is a free <a href="{{DOWNLOAD}}">download</a>.</p>
+    </section>
+    <section id="why" class="benefits" aria-labelledby="why-title">
+      <h2 id="why-title" class="section-title">Why LuxOS</h2>
+      <p class="section-lead">What you get compared with Windows 10 or 11 – or a typical Linux distribution.</p>
+      <div class="benefit-grid">
+        <article class="benefit panel"><h3>Free, with no paid edition</h3><p>The ISO is a free download. Most of LuxOS is open source (GPL-3.0-or-later); LuxAI, Lux Code and LSL IDE are free to use on LuxOS.</p></article>
+        <article class="benefit panel"><h3>Fast on older computers</h3><p>A light Xfce desktop with zram swap, earlyoom and its own <code>linux-luxos</code> kernel. A 64-bit PC and a 20 GB disk are enough; tested in virtual machines with 3 GB of RAM.</p></article>
+        <article class="benefit panel"><h3>A familiar macOS-style desktop</h3><p>Top bar, Dock, Launchpad, Search and Control Center – easy to learn whether you come from Windows or a Mac.</p></article>
+        <article class="benefit panel"><h3>Apps from Flathub and Arch</h3><p>The LuxOS Store offers Flathub and the Arch Linux repositories; checked AUR packages are built in a sandbox. The <code>lux</code> command replaces <code>pacman</code> with plain words – type a pacman command and LuxOS shows the <code>lux</code> one. The packages are Arch’s, so Arch Wiki guides still help.</p></article>
+        <article class="benefit panel"><h3>Help when you need it</h3><p>Documentation for every part of the system, release notes for each version and a Discord community where questions get answered.</p></article>
+        <article class="benefit panel"><h3>Updates you can undo</h3><p>LuxOS Care installs updates in the background, takes a Btrfs snapshot before every update (<code>lux rollback</code>) and keeps the previous kernel in the boot menu.</p></article>
+        <article class="benefit panel"><h3>Secure by default</h3><p>Signed LuxOS repositories, the firewall on, Secure Boot support, Lux Guard checks programs from the internet and runs risky ones only in the Sandbox, and Safe encrypts a folder.</p></article>
+        <article class="benefit panel"><h3>Private, no account</h3><p>The system needs no account. Firefox comes without telemetry and needless connections to Mozilla. The only statistic is an anonymous weekly count (version and channel, no ID) that you can turn off.</p></article>
+        <article class="benefit panel"><h3>Simple, safe install</h3><p>A graphical installer – language, keyboard, disk, account – with no terminal. It can put LuxOS into free space next to Windows and checks first that Windows can be shrunk safely (Fast Startup and hibernation off).</p></article>
+        <article class="benefit panel"><h3>Backups and undelete</h3><p>Backups saves your home folder every hour to a USB or network disk, and Lux Guard keeps hourly snapshots of your files, so deleted files come back.</p></article>
+        <article class="benefit panel"><h3>In your language</h3><p>English and 12 more languages, including Czech, Slovak, Polish, German, Ukrainian and Hungarian; a new install gets Firefox and Thunderbird in the system language too.</p></article>
+        <article class="benefit panel"><h3>Optional AI assistant</h3><p>LuxAI is optional and off until you sign in – without an account nothing is sent anywhere, and <code>lux remove luxai</code> removes it. Signed in, it explains errors, changes settings and searches the web for you; the free account includes 20 000 credits a month.</p></article>
+      </div>
+    </section>
+    <section id="gallery" class="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="section-title">What LuxOS looks like</h2>
+      <div class="gallery-grid">
+{{GALLERY}}
+      </div>
+    </section>
+    <section id="for-you" class="docs-highlights landing-home" aria-labelledby="for-you-title">
+      <h2 id="for-you-title" class="section-title">LuxOS for you</h2>
+      <p class="section-lead">Coming from Windows 10, looking for a Mac-like desktop, reviving an older PC or equipping a classroom?</p>
+      {{LANDING_CARDS}}
+      <p class="more-link"><a href="{{COMPARE}}">Compare LuxOS with Zorin OS, elementary OS and Windows 11 ›</a></p>
+    </section>
+    <section id="docs" class="docs-highlights" aria-labelledby="docs-title">
+      <h2 id="docs-title" class="section-title">LuxOS, LuxAI and LSL documentation</h2>
+      <ul class="doc-index">
+{{DOC_CARDS}}
+      </ul>
+      <p class="more-link"><a href="{{DOCS}}">All documentation pages ›</a></p>
+    </section>
