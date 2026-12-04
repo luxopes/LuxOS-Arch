@@ -1,0 +1,37 @@
+#!/bin/sh
+# LuxOS - zive ISO na grafice NVIDIA Turing a novejsi (RTX 20xx, 30xx, 40xx, GTX 16xx) s ovladacem nouveau:
+# X server kresli bez akcelerace (modesetting AccelMethod none, bez glamor). Aplikace uz kresli procesorem
+# (56-luxos-live-gpu.sh), ale X server pres glamor dal kreslil OpenGL na karte - stejna cesta, ktera zamrzala
+# s Firefoxem. 2026-12-04 RTX 3050: po probuzeni ze setrice relace spadla a nova zustala viset na prechodu
+# po prihlaseni (posledni snimek tapety s barem prubehu).
+#
+# Spousti ho luxos-live-xorg.service pred LightDM (jen na zivem ISO). nouveau se na zivem ISO nacita az ze
+# squashfs (bez hooku kms), takze tady jeste nemusi byt navazany: rozhoduje vyrobce a model, a nastaveni plati
+# jen pro zarizeni s ovladacem nouveau (MatchDriver). Nainstalovany system ho nema.
+#   LUXOS_LIVE_GPU_ROOT = koren pro /run/archiso, /sys a /etc (jen testy)
+root=${LUXOS_LIVE_GPU_ROOT:-}
+conf=$root/etc/X11/xorg.conf.d/20-luxos-live-nouveau.conf
+[ -d "$root/run/archiso" ] || exit 0
+soft=
+for dev in "$root"/sys/bus/pci/devices/*; do
+    [ "$(cat "$dev/vendor" 2>/dev/null)" = 0x10de ] || continue
+    case $(cat "$dev/class" 2>/dev/null) in 0x03*) ;; *) continue ;; esac
+    id=$(cat "$dev/device" 2>/dev/null)
+    case $id in 0x[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) ;; *) continue ;; esac
+    # 0x1e00 a vys = Turing a novejsi (stejna hranice jako 56-luxos-live-gpu.sh a luxos-hwdetect)
+    [ $((id)) -ge $((0x1e00)) ] && soft=1
+done
+if [ -z "$soft" ]; then
+    rm -f "$conf"
+    exit 0
+fi
+mkdir -p "${conf%/*}"
+cat >"$conf" <<'C'
+# LuxOS live ISO (luxos-live-xorg): NVIDIA Turing+ on nouveau - X server without glamor
+Section "OutputClass"
+    Identifier "LuxOS live nouveau without acceleration"
+    MatchDriver "nouveau"
+    Driver "modesetting"
+    Option "AccelMethod" "none"
+EndSection
+C

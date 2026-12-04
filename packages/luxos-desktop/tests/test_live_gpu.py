@@ -12,6 +12,8 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "files", "xinit", "56-luxos-live-gpu.sh")
+XORG = os.path.join(HERE, "..", "files", "gpu", "luxos-live-xorg")
+XORG_CONF = "etc/X11/xorg.conf.d/20-luxos-live-nouveau.conf"
 VARS = ("LIBGL_ALWAYS_SOFTWARE", "VK_LOADER_DRIVERS_DISABLE", "LUXOS_SOFTWARE_GL")
 
 
@@ -75,6 +77,47 @@ class LiveGpu(unittest.TestCase):
         env, _ = self.env_after(self.root(True, [("0x1002", "0x030000", "0x164c", "amdgpu"),
                                                  ("0x10de", "0x030200", "0x1f9d", "nouveau")]))
         self.assertEqual(env.get("LIBGL_ALWAYS_SOFTWARE"), "1")
+
+
+class LiveXorg(unittest.TestCase):
+    """luxos-live-xorg (pred LightDM): X server bez glamor na RTX 20xx+ (2026-12-04 RTX 3050: relace spadla po
+    probuzeni ze setrice a nova visela na prechodu po prihlaseni). nouveau tam jeste nemusi byt nacteny."""
+
+    root = LiveGpu.root
+
+    def run_xorg(self, root):
+        r = subprocess.run(["sh", XORG], env={"PATH": "/usr/bin:/bin", "LUXOS_LIVE_GPU_ROOT": root},
+                           capture_output=True, text=True, timeout=10)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        p = os.path.join(root, XORG_CONF)
+        return open(p).read() if os.path.exists(p) else None
+
+    def test_rtx_3050_x_server_without_glamor(self):
+        for driver in ("nouveau", ""):   # i kdyz nouveau jeste neni navazany (nacita se ze squashfs)
+            with self.subTest(driver=driver):
+                conf = self.run_xorg(self.root(True, [("0x10de", "0x030000", "0x2584", driver)]))
+                self.assertIsNotNone(conf)
+                self.assertIn('MatchDriver "nouveau"', conf)
+                self.assertIn('Driver "modesetting"', conf)
+                self.assertIn('Option "AccelMethod" "none"', conf)
+                self.assertIn('Section "OutputClass"', conf)
+
+    def test_other_hardware_no_config(self):
+        cases = {
+            "nainstalovany system": (False, [("0x10de", "0x030000", "0x2584", "nouveau")]),
+            "GTX 1050 (Pascal)": (True, [("0x10de", "0x030000", "0x1c81", "nouveau")]),
+            "AMD": (True, [("0x1002", "0x030000", "0x164c", "amdgpu")]),
+            "zvuk NVIDIA": (True, [("0x10de", "0x040300", "0x228e", "snd_hda_intel")]),
+        }
+        for name, (live, devices) in cases.items():
+            with self.subTest(name):
+                self.assertIsNone(self.run_xorg(self.root(live, devices)))
+
+    def test_stale_config_removed(self):
+        root = self.root(True, [("0x1002", "0x030000", "0x164c", "amdgpu")])
+        os.makedirs(os.path.dirname(os.path.join(root, XORG_CONF)))
+        open(os.path.join(root, XORG_CONF), "w").write("x")
+        self.assertIsNone(self.run_xorg(root))
 
 
 if __name__ == "__main__":

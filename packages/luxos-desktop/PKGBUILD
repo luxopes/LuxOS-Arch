@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=112
+pkgrel=113
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -275,6 +275,10 @@ package() {
     install -Dm644 "$f/forkguard/cz.luxos.ForkGuard.conf" "$pkgdir/usr/share/dbus-1/system.d/cz.luxos.ForkGuard.conf"
     install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
     ln -s ../luxos-forkguard.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/luxos-forkguard.service"
+    # Zive ISO s NVIDIA Turing+ na nouveau: X server bez glamor (jen na zivem ISO, ConditionPathExists=/run/archiso)
+    install -Dm755 "$f/gpu/luxos-live-xorg" "$pkgdir/usr/lib/luxos/luxos-live-xorg"
+    install -Dm644 "$f/gpu/luxos-live-xorg.service" "$pkgdir/usr/lib/systemd/system/luxos-live-xorg.service"
+    ln -s ../luxos-live-xorg.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/luxos-live-xorg.service"
     # Aplikace z Flathubu hned v Launchpadu a nabidce (lux, Obchod i flatpak install): sledovani exportu
     # Flatpaku -> odkazy v /var/lib/luxos/apps; zapnute staticky, po instalaci spusti hook
     install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$f/apps/luxos-flatpak-apps.path" \
