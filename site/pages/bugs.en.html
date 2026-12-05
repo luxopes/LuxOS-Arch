@@ -1,0 +1,72 @@
+<div class="shell bug-tracker">
+  {{CRUMBS}}
+  <header class="tracker-heading">
+    <div><h1>Bug Tracker</h1><p>Find a known issue or send a report to the LuxOS team.</p></div>
+    <a class="button button-primary" href="#report">Report a bug</a>
+  </header>
+  <div class="tracker-grid">
+    <section class="panel tracker-board" aria-labelledby="public-title">
+      <div class="tracker-section-heading">
+        <h2 id="public-title">Public issues</h2>
+        <a href="https://github.com/luxopes/LuxOS-Arch/issues" rel="noopener">View on GitHub ↗</a>
+      </div>
+      <div class="tracker-toolbar">
+        <div class="tracker-states" role="group" aria-label="Issue status">
+          <button type="button" data-issue-state="open" aria-pressed="true" disabled>Open</button>
+          <button type="button" data-issue-state="closed" aria-pressed="false" disabled>Closed</button>
+          <button type="button" data-issue-state="all" aria-pressed="false" disabled>All</button>
+        </div>
+        <label class="tracker-search"><span class="tracker-sr-only">Search loaded issues</span>
+          <input id="issue-search" type="search" placeholder="Search issues" maxlength="160" disabled>
+        </label>
+      </div>
+      <p class="tracker-list-status" id="issue-status" role="status">Loading issues…</p>
+      <ul class="tracker-issues" id="issues" aria-label="Issues"></ul>
+      <button id="issue-more" type="button" class="button button-outline" hidden>Load more</button>
+      <button id="issue-retry" type="button" class="button button-outline" hidden>Try again</button>
+      <noscript><p><a href="https://github.com/luxopes/LuxOS-Arch/issues">Browse issues on GitHub</a></p></noscript>
+      <aside class="tracker-guide" aria-labelledby="report-guide">
+        <div class="tracker-guide-content">
+          <h3 id="report-guide">What helps us investigate</h3>
+          <dl>
+            <div><dt>Version and environment</dt><dd>Find your LuxOS version in About This Computer. For desktop issues, mention whether you use Wayland or X11.</dd></div>
+            <div><dt>When it happens</dt><dd>Say whether it happens every time or only in a particular situation, such as after waking from sleep or in full screen.</dd></div>
+            <div><dt>Screenshot or diagnostics</dt><dd>On LuxOS, the Feedback app lets you attach a screenshot and review the system details before sending.</dd></div>
+          </dl>
+          <a href="/docs/luxos/troubleshooting.html">Troubleshooting guide ↗</a>
+        </div>
+      </aside>
+    </section>
+    <section id="report" class="panel tracker-report" aria-labelledby="report-title">
+      <h2 id="report-title">Report privately</h2>
+      <p class="tracker-note" id="report-privacy">Only the LuxOS team receives this report. Please leave out passwords and private data.</p>
+      <form id="bug-report" method="post" action="/api/feedback" aria-describedby="report-privacy">
+        <fieldset id="report-fields" disabled>
+          <label for="bug-title">Summary</label>
+          <input id="bug-title" name="title" type="text" required maxlength="160" placeholder="What stopped working?">
+          <div class="tracker-fields">
+            <div><label for="bug-component">Component</label>
+              <select id="bug-component" name="component">
+                <option value="">Select…</option><option>Desktop / Wayland</option><option>Installation / updates</option>
+                <option>Apps / Store</option><option>Hardware / drivers</option><option>Other / unsure</option>
+              </select>
+            </div>
+            <div><label for="bug-version">LuxOS version <small>optional</small></label>
+              <input id="bug-version" name="version" type="text" maxlength="64" placeholder="e.g. 1.0.5">
+            </div>
+          </div>
+          <label for="bug-details">Steps and what happened</label>
+          <textarea id="bug-details" name="details" rows="5" required minlength="10" maxlength="7000" placeholder="What did you do, what did you expect, and what happened instead?"></textarea>
+          <label for="bug-contact">Reply email <small>optional</small></label>
+          <input id="bug-contact" name="contact" type="email" autocomplete="email" maxlength="254">
+        </fieldset>
+        <p id="report-status" role="status" tabindex="-1" hidden></p>
+        <div class="tracker-actions">
+          <button id="report-submit" type="submit" class="button button-primary" disabled>Send report</button>
+          <a href="https://github.com/luxopes/LuxOS-Arch/issues/new" rel="noopener">Open a public issue ↗</a>
+        </div>
+      </form>
+      <noscript><p>Enable JavaScript to send a private report, or open a public issue on GitHub.</p></noscript>
+    </section>
+  </div>
+</div>

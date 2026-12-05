@@ -1,0 +1,72 @@
+<div class="shell bug-tracker">
+  {{CRUMBS}}
+  <header class="tracker-heading">
+    <div><h1>Hlášení chyb</h1><p>Vyhledejte známou chybu nebo pošlete hlášení týmu LuxOS.</p></div>
+    <a class="button button-primary" href="#report">Nahlásit chybu</a>
+  </header>
+  <div class="tracker-grid">
+    <section class="panel tracker-board" aria-labelledby="public-title">
+      <div class="tracker-section-heading">
+        <h2 id="public-title">Veřejné chyby</h2>
+        <a href="https://github.com/luxopes/LuxOS-Arch/issues" rel="noopener">Zobrazit na GitHubu ↗</a>
+      </div>
+      <div class="tracker-toolbar">
+        <div class="tracker-states" role="group" aria-label="Stav chyby">
+          <button type="button" data-issue-state="open" aria-pressed="true" disabled>Otevřené</button>
+          <button type="button" data-issue-state="closed" aria-pressed="false" disabled>Uzavřené</button>
+          <button type="button" data-issue-state="all" aria-pressed="false" disabled>Všechny</button>
+        </div>
+        <label class="tracker-search"><span class="tracker-sr-only">Hledat v načtených chybách</span>
+          <input id="issue-search" type="search" placeholder="Hledat chybu" maxlength="160" disabled>
+        </label>
+      </div>
+      <p class="tracker-list-status" id="issue-status" role="status">Načítám chyby…</p>
+      <ul class="tracker-issues" id="issues" aria-label="Chyby"></ul>
+      <button id="issue-more" type="button" class="button button-outline" hidden>Načíst další</button>
+      <button id="issue-retry" type="button" class="button button-outline" hidden>Zkusit znovu</button>
+      <noscript><p><a href="https://github.com/luxopes/LuxOS-Arch/issues">Prohlédnout chyby na GitHubu</a></p></noscript>
+      <aside class="tracker-guide" aria-labelledby="report-guide">
+        <div class="tracker-guide-content">
+          <h3 id="report-guide">Co nám pomůže chybu dohledat</h3>
+          <dl>
+            <div><dt>Verze a prostředí</dt><dd>Verzi LuxOS najdete v okně O tomto počítači. U chyb plochy uveďte, jestli používáte Wayland nebo X11.</dd></div>
+            <div><dt>Kdy k chybě dochází</dt><dd>Napište, jestli nastane pokaždé, nebo jen v určité situaci, třeba po probuzení nebo na celé obrazovce.</dd></div>
+            <div><dt>Snímek nebo diagnostika</dt><dd>V aplikaci Zpětná vazba můžete přiložit snímek obrazovky a před odesláním zkontrolovat údaje o systému.</dd></div>
+          </dl>
+          <a href="/docs/luxos/troubleshooting.html" hreflang="en">Návod k řešení potíží (EN) ↗</a>
+        </div>
+      </aside>
+    </section>
+    <section id="report" class="panel tracker-report" aria-labelledby="report-title">
+      <h2 id="report-title">Nahlásit soukromě</h2>
+      <p class="tracker-note" id="report-privacy">Hlášení dostane jen tým LuxOS. Vynechte prosím hesla a soukromé údaje.</p>
+      <form id="bug-report" method="post" action="/api/feedback" aria-describedby="report-privacy">
+        <fieldset id="report-fields" disabled>
+          <label for="bug-title">Stručný název</label>
+          <input id="bug-title" name="title" type="text" required maxlength="160" placeholder="Co přestalo fungovat?">
+          <div class="tracker-fields">
+            <div><label for="bug-component">Součást systému</label>
+              <select id="bug-component" name="component">
+                <option value="">Vyberte…</option><option value="Desktop / Wayland">Plocha / Wayland</option><option value="Installation / updates">Instalace / aktualizace</option>
+                <option value="Apps / Store">Aplikace / Store</option><option value="Hardware / drivers">Hardware / ovladače</option><option value="Other / unsure">Jiné / nevím</option>
+              </select>
+            </div>
+            <div><label for="bug-version">Verze LuxOS <small>nepovinné</small></label>
+              <input id="bug-version" name="version" type="text" maxlength="64" placeholder="např. 1.0.5">
+            </div>
+          </div>
+          <label for="bug-details">Postup a co se stalo</label>
+          <textarea id="bug-details" name="details" rows="5" required minlength="10" maxlength="7000" placeholder="Co jste udělali, co jste čekali a co se stalo místo toho?"></textarea>
+          <label for="bug-contact">E-mail pro odpověď <small>nepovinné</small></label>
+          <input id="bug-contact" name="contact" type="email" autocomplete="email" maxlength="254">
+        </fieldset>
+        <p id="report-status" role="status" tabindex="-1" hidden></p>
+        <div class="tracker-actions">
+          <button id="report-submit" type="submit" class="button button-primary" disabled>Odeslat hlášení</button>
+          <a href="https://github.com/luxopes/LuxOS-Arch/issues/new" rel="noopener">Založit veřejnou chybu ↗</a>
+        </div>
+      </form>
+      <noscript><p>Pro soukromé hlášení zapněte JavaScript, případně založte veřejnou chybu na GitHubu.</p></noscript>
+    </section>
+  </div>
+</div>

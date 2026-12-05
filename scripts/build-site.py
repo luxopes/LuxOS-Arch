@@ -75,7 +75,20 @@ LOGO_PATH = ("M246.27 209.91C188.18 163.23 147.07 104.71 133.55 30.45C116.12 140
 # zasady ochrany soukromi a podminky na overene domene). Sablony site/pages/<nazev>.<jazyk>.html,
 # datum posledni zmeny zasad a podminek se meni rucne (s obsahem).
 LEGAL_UPDATED = "2026-11-19"
-PAGES = ("mail", "privacy", "terms")
+PAGES = ("mail", "privacy", "terms", "bugs")
+BETA_VERSION = "1.1.0"
+BETA_SHOTS = {
+    "en": [
+        ("studio", "LuxOS Studio", "Choose a look for the desktop or fine-tune the menu bar, Dock and window effects."),
+        ("switcher", "Window switching", "Pick a window by its preview with Alt+Tab, or see one icon per app."),
+        ("control-center", "Control Center", "Adjust display, sound and connectivity from the menu bar."),
+    ],
+    "cs": [
+        ("studio", "LuxOS Studio", "Vyberte vzhled plochy nebo si dolaďte horní lištu, Dock a efekty oken."),
+        ("switcher", "Přepínání oken", "Přes Alt+Tab vybírejte podle náhledů oken nebo přepínejte mezi ikonami aplikací."),
+        ("control-center", "Ovládací centrum", "Jas, zvuk a připojení upravíte přímo z horní lišty."),
+    ],
+}
 
 MONTHS_CS = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září",
              "října", "listopadu", "prosince"]
@@ -153,6 +166,8 @@ T = {
         "usage_title": "LuxOS usage – weekly active computers and versions",
         "usage_desc": "How many computers run LuxOS each week, how many keep using it and which versions they run. Anonymous weekly counts: what is sent and how to turn it off.",
         "mail": "LuxOS Mail", "privacy": "Privacy", "terms": "Terms",
+        "bugs": "Bug Tracker", "bugs_crumb": "Bug Tracker", "bugs_title": "Bug Tracker – LuxOS",
+        "bugs_desc": "Browse public LuxOS issues, report a bug privately to the LuxOS team, or open a public issue on GitHub.",
         "mail_crumb": "LuxOS Mail", "privacy_crumb": "Privacy Policy", "terms_crumb": "Terms of Use",
         "mail_title": "LuxOS Mail – light mail app for Gmail and any IMAP mailbox",
         "mail_desc": "LuxOS Mail is a light desktop mail app for LuxOS: Gmail, Microsoft and any IMAP mailbox, instant notifications, offline reading. Mail stays on your PC.",
@@ -201,6 +216,8 @@ T = {
         "usage_desc": ("Kolik počítačů každý týden používá LuxOS, kolik lidí u něj zůstává a jaké verze mají. "
                        "Anonymní týdenní součty (countme): co se odesílá a jak to vypnout."),
         "mail": "Pošta LuxOS", "privacy": "Soukromí", "terms": "Podmínky",
+        "bugs": "Hlášení chyb", "bugs_crumb": "Hlášení chyb", "bugs_title": "Hlášení chyb – LuxOS",
+        "bugs_desc": "Projděte veřejné chyby LuxOS, pošlete soukromé hlášení týmu nebo založte veřejnou chybu na GitHubu.",
         "mail_crumb": "Pošta LuxOS", "privacy_crumb": "Zásady ochrany soukromí", "terms_crumb": "Podmínky použití",
         "mail_title": "Pošta LuxOS – lehká poštovní aplikace pro Gmail a IMAP",
         "mail_desc": "Pošta LuxOS je lehká poštovní aplikace pro LuxOS: Gmail, Microsoft i jakákoli schránka IMAP, okamžitá upozornění, čtení offline. Pošta zůstává u vás.",
@@ -442,7 +459,7 @@ def jsonld(*items):
 
 
 def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="website", ld=(), home=False, desc_exact=True,
-          switch_to=None, noindex=False, sitemap=True, dialog=False, scripts=(), src=()):
+          switch_to=None, noindex=False, sitemap=True, dialog=False, scripts=(), src=(), styles=()):
     """Cela stranka: hlavicka se SEO znackami, navigace s prepinacem jazyka, obsah, paticka."""
     t = T[lang]
     other = OTHER[lang]
@@ -463,6 +480,7 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
              ("luxai", t["luxai"], doc_url(lang if lang in DOCS_BY_PATH["luxos/luxai.md"]["src"] else "en", "luxos/luxai.md")),
              ("docs", t["docs"], docs_index_url(lang)),
              ("changes", t["changes"], changes_url(lang)),
+             ("bugs", t["bugs"], page_url(lang, "bugs")),
              ("discord", "Discord", DISCORD)]
     def is_active(k):
         return k == active
@@ -482,10 +500,12 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
     robots = '  <meta name="robots" content="noindex, follow">\n' if noindex else '  <meta name="robots" content="index, follow, max-image-preview:large">\n'
     og_alt = "".join(f'  <meta property="og:locale:alternate" content="{T[l]["locale"]}">\n' for l in LANGS if l != lang and l in alt)
     foot_links = (f'<a href="{features_url(lang)}">{e(t["features"])}</a>'
+                  f'<a href="{page_url(lang, "beta")}">LuxOS {BETA_VERSION} Beta</a>'
                   f'<a href="{docs_index_url(lang)}">{e(t["footer_docs"])}</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/luxai.md"]["src"] else "en", "luxos/luxai.md")}">LuxAI</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/faq.md"]["src"] else "en", "luxos/faq.md")}">{e(t["faq"])}</a>'
                   f'<a href="{changes_url(lang)}">{e(t["changes"])}</a><a href="{usage_url(lang)}">{e(t["usage"])}</a>'
+                  f'<a href="{page_url(lang, "bugs")}">{e(t["bugs"])}</a>'
                   f'<a href="{DISCORD}" rel="noopener">Discord</a>'
                   f'<a href="/repo/">{e(t["repos"])}</a>'
                   f'<a href="{page_url(lang, "mail")}">{e(t["mail"])}</a>'
@@ -502,6 +522,7 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
                f'    <button class="lightbox-next" aria-label="{e(t["next_shot"])}">›</button>\n'
                '  </dialog>\n')
     extra_js = "".join(f'  <script src="/{s}?v={stamp}" defer></script>\n' for s in scripts)
+    extra_css = "".join(f'  <link rel="stylesheet" href="/{s}?v={stamp}">\n' for s in styles)
     if home:
         body = '    <span id="top"></span>\n' + body
     # kazdy obrazek s rozmery (bez poskakovani pri nacitani) a mimo prvni obrazovku az pri posunu
@@ -542,7 +563,7 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
 {jsonld(*ld) if ld else ""}
   <link rel="stylesheet" href="/styles.css?v={stamp}">
   <script src="/script.js?v={stamp}" defer></script>
-{extra_js}</head>
+{extra_css}{extra_js}</head>
 <body>
   <script>try{{var t=localStorage.getItem("luxos-theme");if(t?t==="light":matchMedia("(prefers-color-scheme: light)").matches)document.body.classList.add("light")}}catch(e){{}}</script>
   <a class="skip-link" href="#content">{e(t["skip"])}</a>
@@ -728,6 +749,50 @@ def shot_figure(lang, name, alt, caption="", eager=False):
             f'data-light-srcset="{shot_srcset(sd, name, "light", sizes)}" '
             f'data-dark-srcset="{shot_srcset(sd, name, "dark", sizes)}" '
             f'width="1920" height="1080" alt="{e(alt)}" {load} decoding="async">{cap}</figure>')
+
+
+def beta_image(name, alt, hero=False):
+    base = f"/assets/shots/beta/{name}"
+    sizes = "(max-width: 860px) 92vw, 58vw" if hero else "(max-width: 700px) 92vw, (max-width: 1040px) 46vw, 400px"
+    load = 'fetchpriority="high"' if hero else 'loading="lazy"'
+    return (f'<img src="{base}-960.webp" srcset="{base}-960.webp 960w, {base}.webp 1920w" sizes="{sizes}" '
+            f'width="1920" height="1080" alt="{e(alt)}" {load} decoding="async">')
+
+
+def render_beta(stamp):
+    alt = {lang: page_url(lang, "beta") for lang in LANGS}
+    titles = {"en": f"LuxOS {BETA_VERSION} Beta – Wayland desktop preview",
+              "cs": f"LuxOS {BETA_VERSION} Beta – náhled plochy na Waylandu"}
+    descriptions = {
+        "en": "Explore LuxOS 1.1.0 Beta, the Wayland desktop, LuxOS Studio and window previews in screenshots from a test build.",
+        "cs": "Prohlédněte si LuxOS 1.1.0 Beta, plochu na Waylandu, LuxOS Studio a náhledy oken na snímcích z testovacího sestavení.",
+    }
+    desktop_alt = {"en": "LuxOS desktop with Clock and Calculator on the default Silk wallpaper",
+                   "cs": "Plocha LuxOS s Hodinami a Kalkulačkou na výchozí tapetě Silk"}
+    for lang in LANGS:
+        source = os.path.join(SITE, "pages", f"beta.{lang}.html")
+        with open(source, encoding="utf-8") as f:
+            body = f.read()
+        gallery = []
+        for name, title, caption in BETA_SHOTS[lang]:
+            gallery.append(
+                f'<article class="beta-card"><a class="gallery-item beta-gallery-link" '
+                f'href="/assets/shots/beta/{name}.webp" data-caption="{e(title)}" aria-label="{e(title)}">'
+                f'{beta_image(name, title)}</a><div class="beta-card-copy"><h3>{e(title)}</h3>'
+                f'<p>{e(caption)}</p></div></article>'
+            )
+        values = {"VERSION": BETA_VERSION, "HERO": beta_image("desktop", desktop_alt[lang], hero=True),
+                  "GALLERY": "\n".join(gallery), "BUGS": page_url(lang, "bugs"),
+                  "STABLE_DOWNLOAD": landing_url(lang, "download")}
+        for key, value in values.items():
+            body = body.replace("{{" + key + "}}", value)
+        path = alt[lang]
+        page = {"@context": "https://schema.org", "@type": "WebPage", "name": titles[lang],
+                "description": descriptions[lang], "url": abs_url(path), "inLanguage": lang,
+                "isPartOf": {"@id": SITE_ID}, "image": abs_url("/assets/shots/beta/desktop.webp")}
+        write(path.lstrip("/") + "index.html",
+              shell(lang, path, titles[lang], descriptions[lang], body.rstrip(), alt,
+                    stamp=stamp, ld=[page], dialog=True, styles=("beta.css",), src=[source]))
 
 
 def cta_html(lang, iso):
@@ -1054,7 +1119,7 @@ def main():
             "LANDING_CARDS": landing_cards(lang, [k for k in LANDING_META["pages"] if k != "download"]),
             "COMPARE": landing_url(lang, "compare"),
             "FEATURES": features_url(lang), "GALLERY_HOME": "\n".join(gallery_home), "LAUNCHPAD_SHOT": launchpad,
-            "DISCORD": DISCORD,
+            "DISCORD": DISCORD, "BETA": page_url(lang, "beta"), "BETA_VERSION": BETA_VERSION,
         }
         with open(os.path.join(SITE, f"home.{lang}.html"), encoding="utf-8") as f:
             text = f.read()
@@ -1227,11 +1292,15 @@ def main():
                            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
                            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
                            "publisher": org_ref()})
+            tracker = name == "bugs"
             write(path.lstrip("/") + "index.html",
-                  shell(lang, path, t[name + "_title"], t[name + "_desc"], text.rstrip("\n"), palt, "", stamp,
-                        "website", ld, src=[os.path.join(SITE, "pages", f"{name}.{lang}.html")]))
+                  shell(lang, path, t[name + "_title"], t[name + "_desc"], text.rstrip("\n"), palt,
+                        "bugs" if tracker else "", stamp, "website", ld,
+                        scripts=("bugs.js",) if tracker else (), styles=("bugs.css",) if tracker else (),
+                        src=[os.path.join(SITE, "pages", f"{name}.{lang}.html")]))
 
-    for name in ("styles.css", "script.js", "usage.js"):
+    render_beta(stamp)
+    for name in ("styles.css", "script.js", "usage.js", "bugs.css", "bugs.js", "beta.css"):
         shutil.copy(os.path.join(SITE, name), os.path.join(OUT, name))
     copy_announcements()
     shutil.copytree(os.path.join(SITE, "assets"), os.path.join(OUT, "assets"))

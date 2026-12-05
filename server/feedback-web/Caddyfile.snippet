@@ -1,0 +1,31 @@
+# Import inside the luxos.lux-ai.cz site block.
+handle /api/feedback {
+	log_skip
+	header Cache-Control "no-store"
+	@luxos_web_report {
+		method POST
+		header Origin https://luxos.lux-ai.cz
+		header Content-Type application/json
+	}
+	handle @luxos_web_report {
+		request_body {
+			max_size 40KB
+		}
+		reverse_proxy 127.0.0.1:3020 {
+			# The account service accepts its own origin. Only the exact website origin above is forwarded.
+			header_up Origin https://lux-ai.cz
+			header_up -Cookie
+			header_up -Authorization
+			header_up -X-Lux-Client
+			header_up -X-Lux-Admin-Proxy
+			header_up -X-Lux-Internal-Secret
+			header_up X-Forwarded-For {client_ip}
+			header_down -Set-Cookie
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 18s
+			}
+		}
+	}
+	respond 403
+}
