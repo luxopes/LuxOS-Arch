@@ -5997,3 +5997,9 @@ Application Name	Nome dell’app
 Protect system files (read-only system)	Proteggi i file di sistema (sistema in sola lettura)
 Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Consigliato. App e aggiornamenti non possono danneggiare il sistema. Disattiva solo se modifichi a mano i file di sistema; puoi cambiarlo in seguito con luxos-care protect.
 on - system files are read-only	attiva: file di sistema in sola lettura
+# luxos-upgrade-setup (po aktualizaci z 1.0.x)
+Welcome to LuxOS 1.1	Benvenuto in LuxOS 1.1
+Choose what should change after the update. You can change the menu bar later in Settings and system protection in Software Update.	Scegli cosa deve cambiare dopo l’aggiornamento. Potrai modificare la barra dei menu più tardi in Impostazioni e la protezione del sistema in Aggiornamento software.
+New menu bar	Nuova barra dei menu
+No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Senza sfondo, testo bianco e orologio al centro con i secondi. Disattivato: la barra dei menu resta esattamente com’era.
+System protection was not changed.	La protezione del sistema non è stata modificata.

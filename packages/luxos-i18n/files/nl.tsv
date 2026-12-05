@@ -5997,3 +5997,9 @@ Application Name	Naam van de app
 Protect system files (read-only system)	Systeembestanden beschermen (alleen-lezen systeem)
 Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Aanbevolen. Apps en updates kunnen het systeem niet beschadigen. Zet alleen uit als je systeembestanden met de hand wijzigt; later te wisselen met luxos-care protect.
 on - system files are read-only	aan – systeembestanden alleen-lezen
+# luxos-upgrade-setup (po aktualizaci z 1.0.x)
+Welcome to LuxOS 1.1	Welkom bij LuxOS 1.1
+Choose what should change after the update. You can change the menu bar later in Settings and system protection in Software Update.	Kies wat er na de update moet veranderen. De menubalk kunt u later wijzigen in Instellingen en de systeembeveiliging in Software-update.
+New menu bar	Nieuwe menubalk
+No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Zonder achtergrond, witte tekst en de klok in het midden met seconden. Uit: uw menubalk blijft precies zoals hij was.
+System protection was not changed.	De systeembeveiliging is niet gewijzigd.

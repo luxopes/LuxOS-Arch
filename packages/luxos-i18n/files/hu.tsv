@@ -5997,3 +5997,9 @@ Application Name	Alkalmazás neve
 Protect system files (read-only system)	Rendszerfájlok védelme (csak olvasható rendszer)
 Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Ajánlott. Az alkalmazások és frissítések nem rongálhatják a rendszert. Csak akkor kapcsolja ki, ha kézzel módosít rendszerfájlokat; később a luxos-care protect paranccsal állítható.
 on - system files are read-only	be – a rendszerfájlok csak olvashatók
+# luxos-upgrade-setup (po aktualizaci z 1.0.x)
+Welcome to LuxOS 1.1	Üdvözli a LuxOS 1.1
+Choose what should change after the update. You can change the menu bar later in Settings and system protection in Software Update.	Válassza ki, mi változzon a frissítés után. A felső sávot később a Beállításokban, a rendszervédelmet a Szoftverfrissítésben módosíthatja.
+New menu bar	Új felső sáv
+No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Háttér nélkül, fehér szöveggel és középen másodperces órával. Kikapcsolva: a felső sáv pontosan olyan marad, amilyen volt.
+System protection was not changed.	A rendszervédelem nem változott.

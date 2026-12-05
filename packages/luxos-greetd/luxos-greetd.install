@@ -1,5 +1,33 @@
 # LuxOS - prepnuti prihlasovaci obrazovky: s balikem greetd (Wayland), bez nej zpet LightDM
+
+# Automaticke prihlaseni z LightDM (aktualizace z 1.0.x) prenest do greetd, at po prechodu nezmizi. Jen kdyz
+# luxos.toml jeste nema [initial_session] a uzivatel existuje (v chrootu instalatoru jeste neni - tam ho zapise
+# setup-chroot.sh). Stara karta NVIDIA (ovladac pod 495 nebo bez modesetu, jako legacy_gpu v greeteru): relace
+# X11 stejne jako z greeteru, jinak relace na Waylandu.
+_autologin_from_lightdm() {
+    local conf=/etc/greetd/luxos.toml user nv major cmd
+    [ -f "$conf" ] || return 0
+    grep -q '^\[initial_session\]' "$conf" && return 0
+    user=$(cat /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null |
+        sed -n 's/^[[:space:]]*autologin-user[[:space:]]*=[[:space:]]*\([^[:space:]]*\)[[:space:]]*$/\1/p' | tail -n1)
+    case $user in
+        ''|*[!a-z0-9_-]*|[!a-z_]*) return 0 ;;
+    esac
+    id -u "$user" >/dev/null 2>&1 || return 0
+    cmd=/usr/bin/luxos-wayland-session
+    nv=$(cat /sys/module/nvidia/version 2>/dev/null)
+    if [ -n "$nv" ]; then
+        major=${nv%%.*}
+        if { [ "$major" -gt 0 ] 2>/dev/null && [ "$major" -lt 495 ]; } ||
+            [ "$(cat /sys/module/nvidia_drm/parameters/modeset 2>/dev/null)" != Y ]; then
+            cmd="env XDG_SESSION_DESKTOP=luxos XDG_CURRENT_DESKTOP=XFCE /usr/lib/luxos/luxos-x11-session startxfce4"
+        fi
+    fi
+    printf '\n[initial_session]\ncommand = "%s"\nuser = "%s"\n' "$cmd" "$user" >>"$conf"
+}
+
 post_install() {
+    _autologin_from_lightdm
     # display-manager.service je alias: enable -f ho prepise z lightdm na greetd (projevi se po restartu)
     systemctl disable lightdm.service greetd.service >/dev/null 2>&1
     systemctl enable -f luxos-greetd.service >/dev/null 2>&1

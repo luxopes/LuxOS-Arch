@@ -384,5 +384,6 @@ elif [[ ! -e $cfg/welcome-done && -x /usr/bin/luxos-welcome ]]; then
     # na live ISO se Uvitani ukazalo az ~10 s po startu X (luxos-session sam startuje az po ~6 s)
     (sleep 1; /usr/bin/luxos-welcome) &
 elif [[ ! -d /run/archiso && -x /usr/bin/luxos-whats-new ]]; then
-    (sleep 3; /usr/bin/luxos-whats-new --auto) &
+    # po aktualizaci z 1.0.x nejdriv volba horni listy a ochrany systemu (luxos-upgrade-setup)
+    (sleep 3; [[ -x /usr/bin/luxos-upgrade-setup ]] && /usr/bin/luxos-upgrade-setup --auto; /usr/bin/luxos-whats-new --auto) &
 fi

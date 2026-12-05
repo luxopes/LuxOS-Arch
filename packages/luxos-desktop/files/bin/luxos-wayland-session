@@ -93,7 +93,8 @@ if [[ ${1-} == --started ]]; then
     elif [[ ! -e $cfg/welcome-done ]]; then
         first="sleep 1; /usr/bin/luxos-welcome"
     elif [[ ! -d /run/archiso ]]; then
-        first="sleep 3; /usr/bin/luxos-whats-new --auto"
+        # po aktualizaci z 1.0.x nejdriv volba horni listy a ochrany systemu (luxos-upgrade-setup)
+        first="sleep 3; /usr/bin/luxos-upgrade-setup --auto; /usr/bin/luxos-whats-new --auto"
     fi
     [[ -n $first ]] && systemd-run --user --quiet --collect --no-block -p PartOf=graphical-session.target \
         --unit=luxos-first-run -- sh -c "$first" 2>/dev/null
