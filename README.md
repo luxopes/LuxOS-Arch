@@ -26,12 +26,36 @@
 > LuxOS is a young project (public since October 2026, first stable release 1.0.3 in November 2026).
 > Back up your data before installing.
 
+> **This is the `wayland-1.1` branch** - the development line of **LuxOS 1.1**, the release that moves the
+> desktop from Xfce/X11 to Wayland. It is not a stable release yet: 1.1 content is published to the
+> `staging` update channel first (see "Coming soon" in the [changelog](CHANGELOG.md)). The badge above shows
+> the latest stable release; the branch's packaged version file (`packages/luxos-branding/files/version`)
+> may be ahead of it.
+
 ## What is LuxOS?
 
 LuxOS is Arch Linux set up as a polished, macOS-style desktop that maintains itself. Under the hood
 it is Xfce (the xfwm4 compositor and panel), not a heavy shell; on top are a top bar, the Plank dock,
 Launchpad, Search and a Control Center. It is a rolling release: installed systems update with
 `lux update`, usually automatically in the background.
+
+## LuxOS 1.1: Wayland desktop
+
+The 1.1 line replaces the Xfce session with an own Wayland desktop, designed in
+[docs/proposals/wayland-desktop-1.1.0.md](docs/proposals/wayland-desktop-1.1.0.md):
+
+- **`luxcomp`** (`packages/luxcomp`) - `libluxcomp`, a thin C core on wlroots 0.20 that owns rendering,
+  blur, shadows, input and Xwayland.
+- **`luxwm`** (`packages/luxwm`) - the window manager policy on top of it, written in LSL.
+- **Shell in LSL** - top bar, Dock, notifications, lock screen, Launchpad and Search, desktop widgets and
+  the greeter (`luxos-greetd`) in `packages/luxos-desktop` and `packages/luxos-greetd`.
+- **Settings, Control Center and apps** reworked for the new session; many former Python tools were
+  rewritten in LSL, so `luxos-desktop` no longer needs Python at runtime.
+- **Documentation:** [docs/developers/wayland-session.md](docs/developers/wayland-session.md),
+  [docs/developers/luxwm-ipc.md](docs/developers/luxwm-ipc.md),
+  [docs/developers/luxcomp-api.md](docs/developers/luxcomp-api.md).
+
+The sections below describe LuxOS as a whole; the stable 1.0.x releases still use the Xfce (X11) session.
 
 ## Features
 
@@ -96,6 +120,39 @@ scripts/test-vm.sh live   # boot the ISO in QEMU/KVM (UEFI)
 
 The full developer guide (repositories, signing, `lux` internals, project layout) is in Czech:
 [docs/README.cs.md](docs/README.cs.md).
+
+### Tests
+
+```bash
+scripts/wl-test/run-all            # all package and script tests, each module isolated in its own namespaces
+scripts/wl-test/run-all -j 4       # same, four modules in parallel
+scripts/wl-test/run-all --help     # options: selected modules, -k filter, --no-build
+scripts/wl-preview/start.sh        # try the LuxOS 1.1 Wayland desktop in a QEMU VM (see scripts/wl-preview/README.txt)
+```
+
+`scripts/wl-test` is the headless Wayland test harness (see [scripts/wl-test/README.md](scripts/wl-test/README.md));
+it downloads a pinned sysroot (`fetch-sysroot.sh`), runs compositors only headless or nested and does not touch your real session. `vm-image.sh` uses `podman` to build the VM image.
+Other checks live next to the code: `packages/*/tests`, `scripts/tests` and `drivers/tests`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `packages/` | PKGBUILDs and sources of the LuxOS packages (`luxos-desktop`, `luxos-installer`, `luxcomp`, `luxwm`, `luxos-greetd`, `lux`, `luxos-care`, `luxos-guard`, ...) |
+| `lux-packages/` | apps in the `.lux` format (see [docs/lux-package-format.md](docs/lux-package-format.md)) |
+| `archiso/` | live ISO profile (package list, boot configuration, `airootfs`) |
+| `drivers/` | driver detection and the verified driver repository tooling |
+| `desktop-standalone/` | LuxOS desktop for other distributions |
+| `scripts/` | build, publishing, test and VM tools (`container-build.sh`, `test-vm.sh`, `wl-test/`, `wl-preview/`, ...) |
+| `server/` | server-side parts (countme, geocoder, mail OAuth, Discord bot) |
+| `site/` | sources of the website <https://luxos.lux-ai.cz/> (built by `scripts/build-site.py`) |
+| `docs/` | documentation, release notes, proposals and developer pages |
+| `build.sh` | entry point for building packages and the ISO in a container |
+
+## Changelog
+
+The release history is in [CHANGELOG.md](CHANGELOG.md) (written in Czech, newest first; unreleased
+content is under "Připravuje se") and, in English, on <https://luxos.lux-ai.cz/changes/>.
 
 ## Contributing and support
 
