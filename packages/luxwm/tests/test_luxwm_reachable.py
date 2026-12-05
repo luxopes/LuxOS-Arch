@@ -7,8 +7,10 @@ a presun se Super kdekoli v okne.
   scripts/wl-test/run-all packages/luxwm/tests/test_luxwm_reachable.py
 """
 import os
+import signal
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_luxwm import BAR, BUILD, TITLE, H, W, Session, frame  # noqa: E402
@@ -34,6 +36,69 @@ class Reachable(unittest.TestCase):
         x, y = v["x"] + v["w"] // 2, v["y"] - TITLE // 2
         self.s.input(f"drag {x} {y} {to_x} {to_y} 400", wait=0.5)
         return self.view(title)
+
+    def drag_frame_to(self, title, left, top):
+        w = self.view(title)["w"]
+        return frame(self.drag_title(title, left + w // 2, top + TITLE // 2))
+
+    def test_drag_snaps_to_screen_and_releases(self):
+        s = self.s
+        s.bar()
+        s.client("A")
+        x, y, w, h = frame(self.view("A"))
+        start_x, start_y = x + w // 2, y + TITLE // 2
+        # Kazdy wlt input pouziva vlastni virtualni mys, cely tah musi probehnout v jednom volani.
+        s.input(f"move {start_x} {start_y}", "down", f"move {w // 2 + 6} {start_y}",
+                f"move {w // 2 + 13} {start_y}", "up")
+        self.assertEqual(frame(self.view("A")), (0, y, w, h))
+        s.input(f"move {w // 2} {start_y}", "down", f"move {w // 2 + 6} {start_y}",
+                f"move {w // 2 + 22} {start_y}", "up", wait=0.5)
+        self.assertEqual(frame(self.view("A"))[0], 22)
+        self.assertEqual(self.drag_frame_to("A", W - w - 6, H - h - 7), (W - w, H - h, w, h))
+        self.assertEqual(self.drag_frame_to("A", 6, BAR + 7), (0, BAR, w, h))
+
+    def test_drag_snaps_on_each_monitor_and_can_cross(self):
+        self.s = Session(env="WLR_HEADLESS_OUTPUTS=2")
+        self.addCleanup(self.s.stop)
+        self.s.client("A")
+        _, _, w, h = frame(self.view("A"))
+        self.assertEqual(self.drag_frame_to("A", W - w - 6, 200), (W - w, 200, w, h))
+        self.assertEqual(self.drag_frame_to("A", W - 100, 200), (W - 100, 200, w, h))
+        self.assertEqual(self.drag_frame_to("A", W + 6, 200), (W, 200, w, h))
+
+    def test_drag_snaps_to_windows_on_current_workspace(self):
+        s = self.s
+        s.client("Target")
+        self.drag_frame_to("Target", 650, 200)
+        s.client("A")
+        self.drag_frame_to("A", 100, 220)
+        tx, ty, tw, th = frame(self.view("Target"))
+        _, _, w, h = frame(self.view("A"))
+        self.assertEqual(self.drag_frame_to("A", tx - w - 6, ty + 5), (tx - w, ty, w, h))
+        self.assertEqual(self.drag_frame_to("A", tx + 5, ty + th + 6), (tx, ty + th, w, h))
+        far_y = ty + th + 60
+        self.assertEqual(self.drag_frame_to("A", tx - w - 6, far_y), (tx - w - 6, far_y, w, h))
+        s.input(f"move {tx + tw // 2} {ty + th // 2}", "click", "key ctrl+super+shift+2")
+        self.assertEqual(s.state()["workspace"], 1)
+        self.assertEqual(self.drag_frame_to("A", tx - w - 6, ty + 5), (tx - w - 6, ty + 5, w, h))
+
+    def test_drag_snap_settings_reload_independently(self):
+        s = self.s
+        s.client("Target")
+        self.drag_frame_to("Target", 650, 200)
+        s.client("A")
+        self.drag_frame_to("A", 100, 220)
+        _, _, w, h = frame(self.view("A"))
+        cfg = Path(s.dir, "config", "luxwm", "luxwm.conf")
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        cfg.write_text("snap_to_border = no\nsnap_to_windows = yes\n")
+        os.kill(s.pid, signal.SIGHUP)
+        self.assertEqual(self.drag_frame_to("A", 6, 100), (6, 100, w, h))
+        self.assertEqual(self.drag_frame_to("A", 650 - w - 6, 205), (650 - w, 200, w, h))
+        cfg.write_text("snap_to_border = yes\nsnap_to_windows = no\n")
+        os.kill(s.pid, signal.SIGHUP)
+        self.assertEqual(self.drag_frame_to("A", 6, 100), (0, 100, w, h))
+        self.assertEqual(self.drag_frame_to("A", 650 - w - 6, 205), (650 - w - 6, 205, w, h))
 
     def test_drag_window_frame(self):
         s = self.s

@@ -319,6 +319,8 @@ void view_destroy_common(struct view *v);
 struct wlr_surface *view_surface(struct view *v);
 int view_width(struct view *v);
 int view_height(struct view *v);
+bool view_fullscreen(struct view *v);
+int view_deco_top(struct view *v);
 void view_size_changed(struct view *v);
 struct view *view_from_surface(struct wlr_surface *surface);
 bool view_shown(struct view *v);

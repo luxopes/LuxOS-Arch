@@ -907,6 +907,8 @@ end
 
 function apply_input():
     global input_config
+    call lc.set_move_snap(1 if not greeter and settings.get("snap_to_border", "yes") == "yes" else 0,
+                         1 if not greeter and settings.get("snap_to_windows", "yes") == "yes" else 0)
     config = {}
     for kind in INPUT_KINDS.keys():
         config[kind] = {}

@@ -690,6 +690,23 @@ views_init(void)
 	wl_signal_add(&comp.deco_mgr->events.new_toplevel_decoration, &comp.new_decoration);
 }
 
+bool
+view_fullscreen(struct view *v)
+{
+#if WLR_HAS_XWAYLAND
+	if (v->xsurface) {
+		return v->xsurface->fullscreen;
+	}
+#endif
+	return v->toplevel && v->toplevel->pending.fullscreen;
+}
+
+int
+view_deco_top(struct view *v)
+{
+	return v->decorated && v->deco && !view_fullscreen(v) ? deco_height(v->deco) : 0;
+}
+
 /* ---- API ---- */
 
 static int64_t
@@ -699,7 +716,6 @@ xview_get(struct view *v, int64_t prop)
 	struct wlr_xwayland_surface *xs = v->xsurface;
 	xcb_size_hints_t *h = xs->size_hints;
 	switch (prop) {
-	case LUXCOMP_VIEW_FULLSCREEN: return xs->fullscreen;
 	case LUXCOMP_VIEW_MAXIMIZED: return xs->maximized_horz && xs->maximized_vert;
 	case LUXCOMP_VIEW_PARENT: return xs->parent && xs->parent->data
 		? ((struct view *)xs->parent->data)->id : 0;
@@ -726,8 +742,8 @@ luxcomp_view_get(int64_t id, int64_t prop)
 	case LUXCOMP_VIEW_Y: return v->y;
 	case LUXCOMP_VIEW_W: return w;
 	case LUXCOMP_VIEW_H: return h;
-	case LUXCOMP_VIEW_DECO_TOP:
-		return v->decorated && v->deco && !luxcomp_view_get(id, LUXCOMP_VIEW_FULLSCREEN) ? deco_height(v->deco) : 0;
+	case LUXCOMP_VIEW_DECO_TOP: return view_deco_top(v);
+	case LUXCOMP_VIEW_FULLSCREEN: return view_fullscreen(v);
 	case LUXCOMP_VIEW_OUTPUT: {
 		struct output *o = output_at(v->x + w / 2, v->y + h / 2);
 		return o ? o->id : 0;
@@ -751,7 +767,6 @@ luxcomp_view_get(int64_t id, int64_t prop)
 		struct view *p = view_from_toplevel(t->parent);
 		return p ? p->id : 0;
 	}
-	case LUXCOMP_VIEW_FULLSCREEN: return t->pending.fullscreen;
 	case LUXCOMP_VIEW_MAXIMIZED: return t->pending.maximized;
 	case LUXCOMP_VIEW_MIN_W: return t->current.min_width;
 	case LUXCOMP_VIEW_MIN_H: return t->current.min_height;

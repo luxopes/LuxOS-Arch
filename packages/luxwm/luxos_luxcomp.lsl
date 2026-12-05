@@ -10,7 +10,7 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 18
+API_VERSION = 19
 CAPTURE = 2
 CLIPBOARD = 4
 WINDOWS = 8
@@ -607,6 +607,13 @@ end
 function set_wrap_resistance(events):
     unsafe:
         call __lsl_qbe_call1(__lsl_symbol("luxcomp_set_wrap_resistance"), __lsl_unbox_int(events))
+    end
+    return 0
+end
+
+function set_move_snap(screen, windows):
+    unsafe:
+        call __lsl_qbe_call2(__lsl_symbol("luxcomp_set_move_snap"), ptr(screen), ptr(windows))
     end
     return 0
 end

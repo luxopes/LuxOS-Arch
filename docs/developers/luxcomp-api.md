@@ -178,6 +178,7 @@ Akce:
 | `luxcomp_view_set_visible(id, on)` | 0 = minimalizace |
 | `luxcomp_view_close(id)` | požádá klienta o zavření |
 | `luxcomp_view_begin_move(id)`, `luxcomp_view_begin_resize(id, edges)` | tah myší v C do uvolnění tlačítka |
+| `luxcomp_set_move_snap(screen, windows)` | přichytávání při tažení k použitelné ploše monitoru a k oknům na stejné ploše (nezávislé přepínače 0/1) |
 
 Vrstvy od spodu: tapeta (layer-shell background), bottom, okna `NORMAL` (stromy ploch),
 `ABOVE`, lišta (layer-shell top), `FULLSCREEN`, overlay. Celoobrazovkové okno nad listou je

@@ -1,8 +1,7 @@
 # LuxOS - Nastaveni > Okna a plochy: pocet ploch, prechod za posledni plochu, animace prepnuti a dvojklik na
 # zahlavi. Nahrazuje xfwm4-settings, xfwm4-tweaks-settings a xfwm4-workspace-settings.
-# Wayland: ~/.config/luxwm/luxwm.conf (workspaces, wrap_workspaces, slide_ms, double_click_action, auto_tile_windows, alt_tab), luxwm ho
-# hned nacte. X11: kanal xfwm4 (xfconf-query, xfwm4 zmenu hned pouzije), navic prichytavani a zamereni oken,
-# ktere luxwm nema. Rozlozeni tlacitek zahlavi LuxOS nenabizi (semafor vlevo jako v macOS).
+# Wayland: ~/.config/luxwm/luxwm.conf, luxwm ho hned nacte. X11: kanal xfwm4 (xfconf-query,
+# xfwm4 zmenu hned pouzije). Rozlozeni tlacitek zahlavi LuxOS nenabizi (semafor vlevo jako v macOS).
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
@@ -74,6 +73,10 @@ function build_wayland(page):
     g = ui.group(page, i18n.T("Windows"))
     call ui.row(g, i18n.T("Double-click a title bar to"), "",
                 ui.combo(click_options(False), conf.get("double_click_action", "maximize"), "", on_wm, "double_click_action"))
+    call ui.row(g, i18n.T("Snap windows to screen edges"), "",
+                ui.switch(conf.get("snap_to_border", "yes") == "yes", on_wm_switch, "snap_to_border"))
+    call ui.row(g, i18n.T("Snap windows to other windows"), "",
+                ui.switch(conf.get("snap_to_windows", "yes") == "yes", on_wm_switch, "snap_to_windows"))
     call ui.row(g, i18n.T("Automatically tile new windows"),
                 i18n.T("New windows use a free half of the screen. If both halves are occupied, they open normally."),
                 ui.switch(conf.get("auto_tile_windows", "no") == "yes", on_wm_switch, "auto_tile_windows"))

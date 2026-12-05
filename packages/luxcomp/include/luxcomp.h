@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 18
+#define LUXCOMP_API_VERSION 19
 
 #pragma GCC visibility push(default)
 
@@ -275,6 +275,7 @@ void luxcomp_output_set(int64_t output, int64_t prop, int64_t value);	/* LUXCOMP
 int64_t luxcomp_test_output_add(int64_t width, int64_t height);
 void luxcomp_test_output_remove(int64_t output);
 void luxcomp_set_wrap_resistance(int64_t events);	/* LUXCOMP_EV_MOVE_EDGE after so many motion events at the edge (0 = never) */
+void luxcomp_set_move_snap(int64_t screen, int64_t windows);	/* align edges during interactive moves */
 void luxcomp_cursor_warp(int64_t x, int64_t y);		/* move the pointer; a window being moved follows it */
 int64_t luxcomp_cursor_x(void);
 int64_t luxcomp_cursor_y(void);

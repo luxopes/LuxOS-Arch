@@ -420,13 +420,18 @@ class Wayland(Base):
         s.ask("switch Go from the last workspace to the first = off")
         self.assertEqual(luxwm_conf(self.tmp).get("wrap_workspaces"), "no")
         for cmd in ("switch Go from the last workspace to the first = on", "switch Animate switching workspaces = off",
-                    "combo Double-click a title bar to = hide"):
+                    "combo Double-click a title bar to = hide", "switch Snap windows to screen edges = off",
+                    "switch Snap windows to other windows = off"):
             s.ask(cmd)
         conf = luxwm_conf(self.tmp)
         self.assertEqual(conf.get("workspaces"), "3")
         self.assertEqual(conf.get("wrap_workspaces"), "yes")
         self.assertEqual(conf.get("slide_ms"), "0")
         self.assertEqual(conf.get("double_click_action"), "hide")
+        self.assertEqual(conf.get("snap_to_border"), "no")
+        self.assertEqual(conf.get("snap_to_windows"), "no")
+        s.ask("switch Snap windows to other windows = on")
+        self.assertEqual(luxwm_conf(self.tmp).get("snap_to_windows"), "yes")
         # prechod za posledni plochu luxwm opravdu pouziva
         s.ipc({"cmd": "switch_workspace", "number": 3})
         s.ipc({"cmd": "switch_workspace", "delta": 1})

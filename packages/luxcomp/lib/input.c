@@ -720,7 +720,7 @@ keep_reachable(struct view *v, int *x, int *y)
 		return;
 	}
 	struct wlr_box u = o->usable, all;
-	int top = luxcomp_view_get(v->id, LUXCOMP_VIEW_DECO_TOP);
+	int top = view_deco_top(v);
 	int fy = *y - top, title = top > 0 ? top : REACH_TITLE;
 	if (fy > u.y + u.height - title) {
 		fy = u.y + u.height - title;
@@ -770,15 +770,120 @@ luxcomp_set_wrap_resistance(int64_t events)
 	wrap.dir = wrap.count = 0;
 }
 
+/* Vzdalenosti v logickych pixelech. Vetsi vzdalenost pro odtrzeni omezuje cukani u hrany. */
+#define SNAP_DISTANCE 10
+#define SNAP_RELEASE 16
+
+struct snap_target {
+	int pos;
+	bool active;
+};
+
+struct snap_axis {
+	struct snap_target previous;
+	int origin, offset, score;
+};
+
+static bool snap_screen, snap_windows;
+static struct snap_target snap_x, snap_y;
+
+void
+luxcomp_set_move_snap(int64_t screen, int64_t windows)
+{
+	snap_screen = screen != 0;
+	snap_windows = windows != 0;
+	snap_x.active = snap_y.active = false;
+}
+
+static void
+consider_snap(struct snap_axis *axis, int edge, int target)
+{
+	int offset = target - edge;
+	bool held = axis->previous.active && axis->origin + offset == axis->previous.pos;
+	int distance = abs(offset);
+	int score = held ? -1 : distance;
+	if (distance <= (held ? SNAP_RELEASE : SNAP_DISTANCE) && score < axis->score) {
+		axis->offset = offset;
+		axis->score = score;
+	}
+}
+
+static void
+snap_to_view(struct snap_axis *x, struct snap_axis *y, struct wlr_box frame, struct wlr_box other)
+{
+	int right = frame.x + frame.width, bottom = frame.y + frame.height;
+	int other_right = other.x + other.width, other_bottom = other.y + other.height;
+	/* Sousedni hrany se potkaji jen tam, kde se okna ve druhe ose prekryvaji nebo skoro dotykaji. */
+	if (frame.y <= other_bottom + SNAP_RELEASE && bottom >= other.y - SNAP_RELEASE) {
+		consider_snap(x, frame.x, other_right);
+		consider_snap(x, right, other.x);
+	}
+	if (frame.x <= other_right + SNAP_RELEASE && right >= other.x - SNAP_RELEASE) {
+		consider_snap(y, frame.y, other_bottom);
+		consider_snap(y, bottom, other.y);
+	}
+	/* Okna vedle sebe muzou mit taky stejnou horni/spodni nebo levou/pravou hranu. */
+	if (abs(frame.x - other_right) <= SNAP_RELEASE || abs(right - other.x) <= SNAP_RELEASE) {
+		consider_snap(y, frame.y, other.y);
+		consider_snap(y, bottom, other_bottom);
+	}
+	if (abs(frame.y - other_bottom) <= SNAP_RELEASE || abs(bottom - other.y) <= SNAP_RELEASE) {
+		consider_snap(x, frame.x, other.x);
+		consider_snap(x, right, other_right);
+	}
+}
+
+static void
+move_grab(struct view *v, int x, int y)
+{
+	if (!snap_screen && !snap_windows) {
+		keep_reachable(v, &x, &y);
+		luxcomp_view_move(v->id, x, y);
+		return;
+	}
+	struct snap_axis sx = { .previous = snap_x, .origin = x, .score = SNAP_DISTANCE + 1 };
+	struct snap_axis sy = { .previous = snap_y, .origin = y, .score = SNAP_DISTANCE + 1 };
+	int top = view_deco_top(v);
+	struct wlr_box frame = { x, y - top, view_width(v), view_height(v) + top };
+	if (snap_screen) {
+		struct output *o = output_at(comp.cursor->x, comp.cursor->y);
+		if (o && !wlr_box_empty(&o->usable)) {
+			struct wlr_box u = o->usable;
+			consider_snap(&sx, frame.x, u.x);
+			consider_snap(&sx, frame.x + frame.width, u.x + u.width);
+			consider_snap(&sy, frame.y, u.y);
+			consider_snap(&sy, frame.y + frame.height, u.y + u.height);
+		}
+	}
+	if (snap_windows) {
+		struct view *other;
+		wl_list_for_each(other, &comp.views_list, link) {
+			if (other == v || other->workspace != v->workspace || !view_shown(other)
+					|| other->layer == LUXCOMP_LAYER_FULLSCREEN || view_fullscreen(other)) {
+				continue;
+			}
+			int w = view_width(other), h = view_height(other), t = view_deco_top(other);
+			if (w > 0 && h > 0) {
+				snap_to_view(&sx, &sy, frame, (struct wlr_box){ other->x, other->y - t, w, h + t });
+			}
+		}
+	}
+	x += sx.offset;
+	y += sy.offset;
+	int snapped_x = x, snapped_y = y;
+	keep_reachable(v, &x, &y);
+	snap_x = (struct snap_target){ x, x == snapped_x && sx.score <= SNAP_DISTANCE };
+	snap_y = (struct snap_target){ y, y == snapped_y && sy.score <= SNAP_DISTANCE };
+	luxcomp_view_move(v->id, x, y);
+}
+
 static void
 process_grab(void)
 {
 	struct view *v = comp.grab_view;
 	double cx = comp.cursor->x, cy = comp.cursor->y;
 	if (comp.grab == GRAB_MOVE) {
-		int x = lround(cx - comp.grab_x), y = lround(cy - comp.grab_y);
-		keep_reachable(v, &x, &y);
-		luxcomp_view_move(v->id, x, y);
+		move_grab(v, lround(cx - comp.grab_x), lround(cy - comp.grab_y));
 		wrap_check(v, cx);
 		return;
 	}
@@ -1226,6 +1331,7 @@ luxcomp_cursor_warp(int64_t x, int64_t y)
 		keep_reachable(comp.grab_view, &vx, &vy);
 		luxcomp_view_move(comp.grab_view->id, vx, vy);
 		wrap.dir = wrap.count = 0;
+		snap_x.active = snap_y.active = false;
 	}
 	cursor_rebase();
 }
@@ -1251,6 +1357,7 @@ begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 	}
 	comp.grab = mode;
 	comp.grab_view = v;
+	snap_x.active = snap_y.active = false;
 	comp.grab_edges = edges;
 	comp.grab_x = comp.cursor->x - (mode == GRAB_MOVE ? v->x : 0);
 	comp.grab_y = comp.cursor->y - (mode == GRAB_MOVE ? v->y : 0);
