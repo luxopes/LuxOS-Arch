@@ -40,7 +40,10 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="welcome-", dir=h.private_dir()))
         self.env = h.base_env(self.tmp)
-        self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", COMMANDS)) + ":" + os.environ["PATH"]
+        self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", COMMANDS + ["systemd-run"],
+                                           {"systemd-run": h.SYSTEMD_RUN})) + ":" + os.environ["PATH"]
+        # jako v relaci Wayland: bezi v docasne jednotce luxos-first-run (luxos-wayland-session)
+        self.env["INVOCATION_ID"] = "0123456789abcdef0123456789abcdef"
         self.env["FAKE_OUT_luxos_appearance"] = "light"
         self.done = self.tmp / "config/luxos/welcome-done"
 
@@ -89,6 +92,20 @@ class X11(Base):
         app.wait_exit()
         self.assertIn("luxos-install-gui", self.calls())
         self.assertTrue(self.done.exists())
+        # instalator ve vlastnim scope: konec Uvitani (a jednotky luxos-first-run) ho nezabije
+        scope = [c for c in self.calls() if c.startswith("systemd-run ")]
+        self.assertEqual(len(scope), 1, scope)
+        self.assertRegex(scope[0], r"^systemd-run --user --scope --quiet --collect --unit=app-luxos-luxos\\x2dinstall\\x2dgui-\d+_1 -- "
+                                   r"luxos-install-gui$")
+
+    def test_install_outside_service_without_scope(self):
+        # relace X11 (luxos-session): Uvitani neni ve sluzbe, instalator se spusti primo
+        del self.env["INVOCATION_ID"]
+        self.env["LUXOS_WELCOME_LIVE"] = "1"
+        app = self.run_app(["click Install LuxOS"])
+        app.wait_exit()
+        self.assertEqual(self.calls()[-1:], ["luxos-install-gui"])
+        self.assertFalse([c for c in self.calls() if c.startswith("systemd-run ")])
 
     def test_live_nvidia_software_warning(self):
         """Zive ISO s NVIDIA RTX 20xx+ na nouveau (56-luxos-live-gpu.sh nastavi LUXOS_SOFTWARE_GL=1): varovani,

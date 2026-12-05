@@ -53,7 +53,10 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="tour-", dir=h.private_dir()))
         self.env = h.base_env(self.tmp)
-        self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", COMMANDS)) + ":" + os.environ["PATH"]
+        self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", COMMANDS + ["systemd-run"],
+                                           {"systemd-run": h.SYSTEMD_RUN})) + ":" + os.environ["PATH"]
+        # jako v relaci Wayland: bezi v docasne jednotce luxos-first-run (luxos-wayland-session)
+        self.env["INVOCATION_ID"] = "0123456789abcdef0123456789abcdef"
         self.env["FAKE_OUT_luxos_appearance"] = "light"
         self.marker = self.tmp / "config/luxos/tour-done"
 
@@ -102,6 +105,9 @@ class X11(Base):
         app.wait_exit()
         self.assertIn("luxos-launchpad", self.calls())
         self.assertIn("luxos-search", self.calls())
+        # aplikace ve vlastnim scope: konec Prohlidky (jednotky luxos-first-run) je nezabije
+        scopes = [c.split(" -- ")[1] for c in self.calls() if c.startswith("systemd-run --user --scope ")]
+        self.assertEqual(scopes, ["luxos-launchpad", "luxos-search"])
 
     def test_missing_app_has_no_button(self):
         # PATH jen s falesnymi programy a nastroji relace (skutecny system muze mit luxos-safe)

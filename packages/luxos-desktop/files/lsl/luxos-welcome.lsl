@@ -33,8 +33,10 @@ function finish():
     return 0
 end
 
+# Aplikace z Uvitani ve vlastnim scope (glib.spawn_app, jako z Docku): Uvitani bezi v docasne jednotce
+# luxos-first-run a po jejim konci by systemd zabil i spustenou aplikaci (instalator po Install LuxOS)
 function on_install(button):
-    call ui.launch(["luxos-install-gui"])
+    call glib.spawn_app(["luxos-install-gui"])
     return finish()
 end
 
@@ -46,23 +48,28 @@ function on_theme(button):
 end
 
 function on_store(button):
-    return ui.launch(["luxos-store"])
+    call glib.spawn_app(["luxos-store"])
+    return 0
 end
 
 function on_update(button):
-    return ui.launch(["luxos-update"])
+    call glib.spawn_app(["luxos-update"])
+    return 0
 end
 
 function on_luxai(button):
-    return ui.launch(["luxos-account", "login"])
+    call glib.spawn_app(["luxos-account", "login"])
+    return 0
 end
 
 function on_tour(button):
-    return ui.launch(["luxos-tour"])
+    call glib.spawn_app(["luxos-tour"])
+    return 0
 end
 
 function on_shortcuts(button):
-    return ui.launch(["luxos-shortcuts"])
+    call glib.spawn_app(["luxos-shortcuts"])
+    return 0
 end
 
 function on_close(button):

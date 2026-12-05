@@ -315,8 +315,10 @@ function on_mode(key, button):
     return 0
 end
 
+# vlastni scope: Prohlidka bezi v docasne jednotce luxos-first-run, jeji konec by aplikaci zabil
 function on_launch(argv, button):
-    return ui.launch(argv)
+    call glib.spawn_app(argv)
+    return 0
 end
 
 function on_spot(item, button):

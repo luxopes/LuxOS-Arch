@@ -82,6 +82,15 @@ eval "rc=\\${$var-0}"
 exit "$rc"
 """
 
+# Falesny systemd-run (aplikace ze sluzby ve vlastnim scope, luxos_glib.spawn_app): zapise argumenty do $FAKE_LOG
+# a spusti prikaz za "--"
+SYSTEMD_RUN = """#!/bin/sh
+echo "systemd-run $*" >>"$FAKE_LOG"
+while [ "$1" != "--" ]; do shift; done
+shift
+exec "$@"
+"""
+
 
 def fake_bin(folder, programs, scripts=None):
     folder = Path(folder)
