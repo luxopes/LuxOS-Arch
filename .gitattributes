@@ -1,0 +1,5 @@
+# GitHub Linguist: tests are not counted in the repository language statistics
+**/tests/** linguist-detectable=false
+**/test/** linguist-detectable=false
+**/test_*.py linguist-detectable=false
+**/*_test.py linguist-detectable=false
