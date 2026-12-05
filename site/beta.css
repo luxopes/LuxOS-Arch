@@ -1,0 +1,102 @@
+.beta-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding-block: clamp(40px, 7vw, 108px) clamp(44px, 8vw, 108px);
+}
+.beta-tag {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: .9rem;
+  font-weight: 650;
+}
+.beta-intro h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.75rem, 5vw, 5.25rem);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.beta-intro > p:not(.beta-tag) {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.55vw, 1.3rem);
+  max-width: 36ch;
+}
+.beta-hero-shot {
+  overflow: hidden;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.beta-hero-shot img, .beta-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.beta-hero-shot img { border-radius: 14px; }
+.beta-section h2, .beta-availability h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 3vw, 2.45rem);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.beta-section > p, .beta-card-copy p, .beta-availability p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.beta-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.beta-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.beta-gallery .beta-gallery-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+.beta-gallery .beta-gallery-link:focus-visible { outline-offset: -4px; }
+.beta-gallery .beta-gallery-link img { aspect-ratio: 16 / 9; }
+.beta-card-copy { padding: 16px 18px 20px; }
+.beta-card-copy h3 { margin: 0 0 6px; font-size: 1.125rem; }
+.beta-availability {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-block: 42px 30px;
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.beta-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 860px) {
+  .beta-hero { grid-template-columns: 1fr; }
+  .beta-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .beta-availability { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 560px) {
+  .beta-gallery { grid-template-columns: 1fr; }
+}
