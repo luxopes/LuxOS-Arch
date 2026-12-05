@@ -42,7 +42,8 @@ const RULES = [
   "No piracy, cracks, malware or links to them.",
   "Use English in the main channels so everyone can follow. In #support you can ask in your own language.",
   "Never post passwords, API keys, tokens or recovery codes.",
-  "Support answers come from the LuxOS AI assistant based on the LuxOS documentation. Messages in #support and #bug-reports are sent to the AI model. For a human, ask the bot (or use /human) or mail info@lux-ai.cz."
+  "Support answers come from the LuxOS AI assistant based on the LuxOS documentation. Messages in #support and #bug-reports are sent to the AI model. For a human, ask the bot (or use /human) or mail info@lux-ai.cz.",
+  "This server follows the LuxAI terms: https://lux-ai.cz/terms. LuxAI helps moderate it: rule breaks are removed and repeated ones lead to a warning, a timeout and a ban. Disagree with a decision? Mail info@lux-ai.cz and a person will review it."
 ];
 
 const WELCOME = (ch) => `**Welcome to the LuxOS community!**
@@ -57,7 +58,7 @@ ${RULES.map((rule, i) => `${i + 1}. ${rule}`).join("\n")}
 - Ideas: ${ch.ideas} · chat: ${ch.general} · screenshots: ${ch.desktop}
 - Want to test new builds? Pick the Tester role (Channels & Roles at the top of the channel list) to see ${ch.testers}.
 - Contact the team by e-mail: ${CONTACT}
-- Privacy: the AI assistant receives the text of your question (and earlier messages in the same thread) through LuxAI to write an answer. Details: <${SITE}/privacy/>`;
+- Privacy: the AI assistant receives the text of your question (and earlier messages in the same thread) through LuxAI to write an answer. Details: <${SITE}/privacy/> · Terms: <${SITE}/terms/>`;
 
 const TESTERS = (ch) => `**Testers: the staging channel**
 Staging is open to anyone who wants to test: it gets fixes and new features before a release. They may still break things, so use a computer with backups.
