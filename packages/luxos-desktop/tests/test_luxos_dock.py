@@ -89,6 +89,14 @@ def record(name, value):
 
 @unittest.skipUnless(LSLC and (SYSROOT / "usr/bin/labwc").exists() and shutil.which("make"),
                      "chybi lslc, sysroot wl-test (scripts/wl-test/fetch-sysroot.sh) nebo make")
+
+def icon_in_theme(name):
+    """Ikona v tematu GTK (systemove tema, jako Dock v relaci)."""
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+    return Gtk.IconTheme.get_default().has_icon(name)
+
 class DockBase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -571,6 +579,27 @@ class Dock(DockBase):
             print(f"\n  slot {slot}: plate {len(plate)}/{len(box)} px, letter {len(ink)} px")
             self.assertGreater(len(plate), len(box) // 3, f"slot {slot}: no neutral plate")
             self.assertGreater(len(ink), 15, f"slot {slot}: no letter")
+
+    def test_luxos_windows_without_launcher_have_icons(self):
+        """Okna LuxOS bez spoustece v Launchpadu (volba po aktualizaci na 1.1, heslo polkitu) maji skryty .desktop
+        balicku: Dock je k nemu priradi a vezme jeho ikonu, ne ctverec s pismenem (stiznost: Vitejte v LuxOS 1.1
+        s ikonou W). Snimek out/dock-test/shots/luxos-window-icons.png."""
+        names = ("luxos-upgrade-setup", "luxos-polkit")
+        for name in names:
+            desktop = PKG / "files/applications" / f"{name}.desktop"
+            shutil.copy(desktop, self.apps)
+            icon = re.search(r"^Icon=(.+)$", desktop.read_text(), re.M).group(1)
+            # seda ikona zamku se od ctverce s pismenem v pixelech spolehlive nerozezna: ikona musi byt v tematu
+            self.assertTrue(icon_in_theme(icon), f"{name}: Icon={icon} is not in the icon theme")
+        self.conf(items=["test-alpha.desktop", "trash"])
+        self.start_dock()
+        n = len(self.dock.lines)
+        for app_id in names:
+            self.spawn([str(self.bin / "luxos-wl-window"), app_id, "Welcome to LuxOS 1.1"])
+        _, m = self.wait_line(self.dock, r"^\d+ items (\S+ trash \S+ \S+)$", start=n)
+        self.assertEqual(sorted(Path(k).name for k in m.group(1).split()[2:]), sorted(f"{x}.desktop" for x in names))
+        time.sleep(0.8)
+        self.shot("luxos-window-icons", y0=H - 170)
 
     def test_reorder_persists(self):
         self.conf()

@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Authentication required
+Name[cs]=Vyžadováno ověření
+Name[sk]=Vyžaduje sa overenie
+Name[pl]=Wymagane uwierzytelnienie
+Name[uk]=Потрібна автентифікація
+Name[hu]=Hitelesítés szükséges
+Name[de]=Authentifizierung erforderlich
+Name[fr]=Authentification requise
+Name[es]=Se requiere autenticación
+Name[it]=Autenticazione richiesta
+Name[pt]=Autenticação necessária
+Name[nl]=Authenticatie vereist
+Name[sv]=Autentisering krävs
+# Okno s heslem agenta polkitu (sluzba luxos-polkit): jen kvuli ikone v Docku a Alt+Tab, nespousti se rucne
+Exec=/usr/lib/luxos/luxos-polkit
+Icon=dialog-password
+Terminal=false
+NoDisplay=true
+StartupWMClass=luxos-polkit
+Categories=System;GTK;

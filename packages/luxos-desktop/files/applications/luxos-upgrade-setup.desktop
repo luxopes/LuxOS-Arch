@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to LuxOS 1.1
+Name[cs]=Vítejte v LuxOS 1.1
+Name[sk]=Vitajte v LuxOS 1.1
+Name[pl]=Witamy w LuxOS 1.1
+Name[uk]=Ласкаво просимо до LuxOS 1.1
+Name[hu]=Üdvözli a LuxOS 1.1
+Name[de]=Willkommen bei LuxOS 1.1
+Name[fr]=Bienvenue dans LuxOS 1.1
+Name[es]=Bienvenido a LuxOS 1.1
+Name[it]=Benvenuto in LuxOS 1.1
+Name[pt]=Bem-vindo ao LuxOS 1.1
+Name[nl]=Welkom bij LuxOS 1.1
+Name[sv]=Välkommen till LuxOS 1.1
+# Okno po aktualizaci z 1.0.x (volba horni listy a ochrany systemu): jen kvuli ikone v Docku a Alt+Tab
+Exec=luxos-upgrade-setup
+Icon=luxos-app
+Terminal=false
+NoDisplay=true
+StartupWMClass=luxos-upgrade-setup
+Categories=System;GTK;
