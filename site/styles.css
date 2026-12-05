@@ -304,3 +304,11 @@ body.light .doc a.button-outline{color:#273253;text-decoration:none}
 html{scroll-padding-top:96px}.site-header{position:sticky;top:0;z-index:50}.site-header:before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;opacity:0;transition:opacity .25s ease;background:rgba(8,11,22,.72);border-bottom:1px solid rgba(166,178,253,.1);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);pointer-events:none}.site-header.scrolled:before{opacity:1}body.light .site-header:before{background:rgba(244,247,255,.8);border-bottom-color:#c6cde6}
 .doc-nav{top:104px;max-height:calc(100vh - 120px)}.mobile-nav.open{position:sticky;top:76px;z-index:49}
 @media(max-width:760px){html{scroll-padding-top:80px}.doc-nav{top:88px}}
+/* Mobilni nabidka: svetle pismo na tmavem panelu, ve svetlem rezimu svetly panel s tmavym pismem
+   (odkazy jinak dedily tmavou barvu textu svetleho rezimu a na tmavem panelu nebyly videt) */
+.mobile-nav.open{box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.mobile-nav a{display:block;padding:8px 10px;border-radius:9px;font-size:16px;color:#e6e9ff}
+.mobile-nav a:hover,.mobile-nav a.active{background:#ffffff14;color:#fff}
+body.light .mobile-nav.open{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+body.light .mobile-nav a{color:#1e2651}
+body.light .mobile-nav a:hover,body.light .mobile-nav a.active{background:#eef1fb;color:#11172d}
