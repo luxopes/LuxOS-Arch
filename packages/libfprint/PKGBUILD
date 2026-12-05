@@ -78,7 +78,9 @@ check() {
   tests=$(meson test -C build --list 2>/dev/null | awk '{print $NF}' | sed 's/^libfprint://' \
     | grep -vxE 'egis_etu905|aes2550-custom|aes2550-capture')
   [[ -n $tests ]] || return 1
-  meson test -C build --print-errorlogs $tests
+  # emulace USB ma pevny limit 15 s na test; vfs7552 trva ~14,7 s - na pomalejsim nebo omezenem stroji
+  # (sestaveni s omezenym CPU) by prekrocil limit, proto ctyrnasobny limit
+  meson test -C build --print-errorlogs --timeout-multiplier 4 $tests
 }
 
 package() {
