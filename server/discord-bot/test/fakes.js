@@ -5,6 +5,7 @@ const http = require("http");
 const net = require("net");
 const { WebSocketServer } = require("ws");
 const { KEYWORDS_PROMPT, BUG_PROMPT } = require("../src/assistant");
+const { MODERATION_PROMPT } = require("../src/moderation");
 
 let nextId = 100000000000000000n;
 const snowflake = () => String(nextId++);
@@ -50,6 +51,10 @@ class FakeDiscord {
     this.onboardingFails = false; // Discord odmitne Onboarding -> setup pouzije tlacitka
     this.memberRoles = new Map(); // id uzivatele -> Set(id role)
     this.members = new Set();
+    this.deleted = [];
+    this.timeouts = [];
+    this.bans = [];
+    this.denied = new Set();
     this.requests = [];
     this.interactionReplies = [];
     this.reactions = [];
@@ -183,6 +188,7 @@ class FakeDiscord {
       return send(failure.status, failure.body, failure.headers);
     }
     try {
+      this.headers = req.headers;
       const out = this.route(req.method, path, body, url);
       if (out === null) return send(404, { message: "Unknown", code: 10003 });
       if (out && out.status) return send(out.status, out.body);
@@ -286,6 +292,23 @@ class FakeDiscord {
       return message;
     }
     if ((m = /^\/channels\/(\d+)\/messages\/(\d+)\/crosspost$/.exec(path)) && method === "POST") return {};
+    // moderace: smazani zpravy, timeout clena, ban (this.denied = mnozina akci, ktere server odmitne 403)
+    if ((m = /^\/channels\/(\d+)\/messages\/(\d+)$/.exec(path)) && method === "DELETE") {
+      if (this.denied.has("delete")) return { status: 403, body: { code: 50013 } };
+      this.deleted.push({ channel: m[1], message: m[2], reason: decodeURIComponent(this.headers["x-audit-log-reason"] || "") });
+      this.messages.set(m[1], (this.messages.get(m[1]) || []).filter((x) => x.id !== m[2]));
+      return undefined;
+    }
+    if ((m = /^\/guilds\/\d+\/members\/(\d+)$/.exec(path)) && method === "PATCH") {
+      if (this.denied.has("timeout")) return { status: 403, body: { code: 50013 } };
+      this.timeouts.push({ user: m[1], until: body.communication_disabled_until });
+      return { user: { id: m[1] } };
+    }
+    if ((m = /^\/guilds\/\d+\/bans\/(\d+)$/.exec(path)) && method === "PUT") {
+      if (this.denied.has("ban")) return { status: 403, body: { code: 50013 } };
+      this.bans.push({ user: m[1], deleteSeconds: body.delete_message_seconds, reason: decodeURIComponent(this.headers["x-audit-log-reason"] || "") });
+      return undefined;
+    }
     if ((m = /^\/channels\/(\d+)\/messages\/(\d+)\/reactions\/([^/]+)\/@me$/.exec(path)) && method === "PUT") {
       this.reactions.push({ channel: m[1], message: m[2], emoji: decodeURIComponent(m[3]) });
       return undefined;
@@ -313,6 +336,8 @@ class FakeLuxApi {
     this.keywordRequests = []; // dotazy na klicova slova (KEYWORDS_PROMPT)
     this.keywords = (text) => text;
     this.bugRequests = []; // posouzeni hlaseni chyb (BUG_PROMPT)
+    this.moderationRequests = []; // moderace hlidanych uctu (MODERATION_PROMPT)
+    this.moderationVerdict = (text) => JSON.stringify({ violation: /idiot|kokot|debil|rm -rf/i.test(text), reason: "insult", lang: /kokot|debil/i.test(text) ? "cs" : "en" });
     this.bugVerdict = () => JSON.stringify({ clear: true, summary: "Bug", version: "", lang: "en", question: "" });
     this.reply = () => "An answer.\nMETA {\"confident\": true, \"handoff\": false, \"lang\": \"en\", \"summary\": \"x\"}";
   }
@@ -327,7 +352,10 @@ class FakeLuxApi {
         return;
       }
       let content;
-      if (body.messages[0].content === BUG_PROMPT) {
+      if (body.messages[0].content === MODERATION_PROMPT) {
+        this.moderationRequests.push(body);
+        content = this.moderationVerdict(body.messages[1].content, body);
+      } else if (body.messages[0].content === BUG_PROMPT) {
         this.bugRequests.push(body);
         content = this.bugVerdict(body.messages[1].content, body);
       } else if (body.messages[0].content === KEYWORDS_PROMPT) {

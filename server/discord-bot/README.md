@@ -249,6 +249,25 @@ delete them; it deletes only empty default Discord channels and only with `--cle
   announcement ids, and for bug reports the author's id and the redacted report text until it is
   forwarded (dropped after 30 days).
 
+### Moderation of watched accounts
+
+Accounts listed in `WATCH_USERS` (Discord usernames, not display names, or user ids; default
+`hoks,tesy,scout_cavalary`) are moderated: every message and edit they post on the server is
+checked by LuxAI (`src/moderation.js`). Insults, vulgar language, mocking, trolling, harassment
+and spam break the rules; honest criticism of LuxOS, even blunt, does not. Rule breaks within
+`MOD_STRIKE_DAYS` (30) count up:
+
+1. the message is deleted and the bot posts a short warning,
+2. deleted and a timeout of `MOD_TIMEOUT_HOURS` (24 h),
+3. deleted and a ban (their messages of the last hour are removed too).
+
+Each action is posted to `#team` (`MOD_REPORT_CHANNEL`) with the reason and the original text,
+because the message itself is gone. If LuxAI does not answer, nothing happens. Other members are
+not checked. The bot role needs **Manage Messages**, **Timeout Members** and **Ban Members**
+(Server Settings → Roles → LuxOS Support) and must be **above** the roles of the watched members;
+without them the report in `#team` says which action failed. Prefer user ids in `WATCH_USERS`
+(Developer Mode → right click the user → Copy User ID): a username can be changed.
+
 ## Configuration
 
 Optional, in `/etc/luxos-discord/bot.env` (no secrets there), then `systemctl restart luxos-discord-bot`:
@@ -269,6 +288,8 @@ Optional, in `/etc/luxos-discord/bot.env` (no secrets there), then `systemctl re
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS_SERVERNAME` | `127.0.0.1`, `25`, `mail.lux-ai.cz` |
 | `LUXAI_URL`, `LUXAI_MODEL`, `LUXAI_EFFORT`, `LUXAI_MAX_TOKENS` | `http://127.0.0.1:3002/v1/chat/completions`, `flash`, `low`, `4000` |
 | `ANNOUNCE_INTERVAL_MIN` (0 = off), `ANNOUNCE_RELEASES` (0 = off) | `15`, `1` |
+| `WATCH_USERS` (usernames or ids, comma separated; empty = off) | `hoks,tesy,scout_cavalary` |
+| `MOD_STRIKE_DAYS`, `MOD_TIMEOUT_HOURS`, `MOD_REPORT_CHANNEL` | `30`, `24`, `team` |
 | `DISCORD_TOKEN_FILE`, `LUXAI_KEY_FILE` | `$CREDENTIALS_DIRECTORY/...`, else `/etc/luxos-discord/token`, `/etc/luxos-discord/luxai-key` |
 
 ## Privacy note for the website
@@ -289,7 +310,8 @@ Text for the privacy page (section "LuxOS Discord"):
 > keys and tokens removed), attachment links and the message link. The bot keeps no message
 > contents of questions: it stores only counters, thread IDs with the ID of the person who asked
 > and, until a bug report is forwarded, its text (deleted after 30 days), and which announcements
-> it posted. Discord itself stores
+> it posted. Messages of a few accounts that broke the server rules before are checked by LuxAI for
+> insults; when one is removed, its text is posted to the team's private channel. Discord itself stores
 > messages according to the Discord privacy policy. For help from a human without the AI, write
 > to info@lux-ai.cz.
 

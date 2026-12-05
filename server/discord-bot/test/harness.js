@@ -48,6 +48,7 @@ async function startBot({ community = true, limits = {}, mail = {}, supportType 
   luxapi.reply = () => `Printers are added in Printers and Scanners: https://luxos.lux-ai.cz/docs/luxos/printing-scanning.html\n${meta({})}`;
   const testing = discord.addChannel({ name: "bot-testing", type: 0, parent_id: category.id });
   const bugs = discord.addChannel({ name: "bug-reports", type: 0 });
+  const team = discord.addChannel({ name: "team", type: 0 });
   const smtp = await new FakeSmtp().start();
 
   fs.writeFileSync(path.join(dir, "token"), `${discord.token}\n`, { mode: 0o600 });
@@ -78,7 +79,7 @@ async function startBot({ community = true, limits = {}, mail = {}, supportType 
   await waitFor(() => bot.guildId && bot.channels.size >= 6 && bot.roles.size, 3000, "GUILD_CREATE");
 
   return {
-    dir, discord, luxapi, smtp, state, rest, bot, gateway, lines, support, general, offTopic, announcements, testing, bugs, tagNeeds,
+    dir, discord, luxapi, smtp, state, rest, bot, gateway, lines, support, general, offTopic, announcements, testing, bugs, team, tagNeeds,
     // pocka, az bot zpracuje vse, co prislo (kratka pauza na doruceni pres gateway)
     async settle(ms = 150) {
       await new Promise((r) => setTimeout(r, ms));

@@ -8,6 +8,7 @@ const { texts, detectLanguage, shortCategory } = require("./texts");
 const { tokenize } = require("./knowledge");
 const { SECRET_RE } = require("./secrets");
 const { BugReports } = require("./bugs");
+const { Moderation } = require("./moderation");
 
 // Zdroje, ktere smi rozhodnout o odpovedi: dokumentace, FAQ a seznam zmen (ne reklamni stranky)
 const DOCS_URL_RE = /^https:\/\/luxos\.lux-ai\.cz\/(docs|changes)\//;
@@ -60,6 +61,7 @@ class Bot {
     this.waiting = [];
     this.pending = new Set(); // bezici odpovedi (pro testy a cisty konec)
     this.bugReports = mailer && assistant ? new BugReports({ bot: this, rest, assistant, mailer, state, log }) : null;
+    this.moderation = assistant && config.moderation ? new Moderation({ bot: this, rest, assistant, state, config, log }) : null;
   }
 
   // ---- udalosti z gateway ----
@@ -96,7 +98,11 @@ class Bot {
         for (const thread of d.threads || []) this.cacheChannel(thread);
         break;
       case "MESSAGE_CREATE":
-        this.track(this.onMessage(d));
+        this.track(this.onMessageModerated(d));
+        break;
+      case "MESSAGE_UPDATE":
+        // upravena zprava hlidaneho uctu se posoudi znovu (jinak by sla uraka dopsat dodatecne)
+        if (this.moderation && d.content !== undefined) this.track(this.moderation.onMessage(d));
         break;
       case "INTERACTION_CREATE":
         this.track(this.onInteraction(d));
@@ -150,6 +156,12 @@ class Bot {
   }
 
   // ---- zpravy ----
+
+  // Hlidany ucet: nejdriv moderace; porusena pravidla = zadna dalsi odpoved bota na smazanou zpravu
+  async onMessageModerated(msg) {
+    if (this.moderation && await this.moderation.onMessage(msg)) return;
+    await this.onMessage(msg);
+  }
 
   async onMessage(msg) {
     if (!msg.author || msg.author.bot || msg.webhook_id || msg.author.system) return;
