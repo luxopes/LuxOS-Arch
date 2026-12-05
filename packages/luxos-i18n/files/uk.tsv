@@ -6004,3 +6004,7 @@ Choose what should change after the update. You can change the menu bar later in
 New menu bar	Нова верхня панель
 No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Без фону, білий текст і годинник посередині із секундами. Вимкнено: ваша верхня панель залишиться точно такою, як була.
 System protection was not changed.	Захист системи не змінено.
+# kanal aktualizaci development (lux system, lux config check)
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Канал оновлень: "stable" = випуски, "staging" = тестові збірки перед випуском (для тестувальників), "development" = збірки для розробки (найменш стабільні)
+must be "stable", "staging" or "development"	має бути "stable", "staging" або "development"
+development builds, the least stable - for developers	збірки для розробки, найменш стабільні – для розробників

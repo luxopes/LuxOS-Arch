@@ -8,13 +8,17 @@
 #                                      totez do testovaciho kanalu: prepne odkaz staging misto current
 #                                      (systemy s [general] channel = "staging" v /etc/lux/lux.conf);
 #                                      do current ho pozdeji prevede scripts/promote-staging.sh
+#   LUXOS_REPO_CHANNEL=development scripts/publish-repo.sh [--apps-only]
+#                                      vyvojovy kanal (nejmene stabilni): odkaz development
+#                                      (systemy s [general] channel = "development")
 #   LUXOS_REPO_SRC=out/repo-stable scripts/publish-repo.sh
 #                                      nahraje jiny adresar nez out/repo (scripts/compose-stable-repo.sh)
 #
 # Na serveru: /srv/luxos-repo/releases/<cas>/{luxos,luxos-apps}/x86_64, odkaz current
 # ukazuje na posledni vydani (Caddy: https://luxos.lux-ai.cz/repo/), odkaz staging na posledni
-# testovaci vydani (https://luxos.lux-ai.cz/staging/). Prepnuti je atomicke; ponechavaji se
-# 3 posledni vydani a vzdy obe vydani, na ktera ukazuji current a staging.
+# testovaci vydani (https://luxos.lux-ai.cz/staging/), odkaz development na posledni vyvojove
+# (https://luxos.lux-ai.cz/development/). Prepnuti je atomicke; ponechavaji se 3 posledni vydani a vzdy
+# vydani, na ktera ukazuji current, staging a development.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
@@ -23,7 +27,8 @@ BASE=${LUXOS_REPO_DIR:-/srv/luxos-repo}
 case ${LUXOS_REPO_CHANNEL:-current} in
     current|stable) LINK=current; URL=${LUXOS_REPO_URL:-https://luxos.lux-ai.cz/repo} ;;
     staging)        LINK=staging; URL=${LUXOS_REPO_URL:-https://luxos.lux-ai.cz/staging} ;;
-    *) echo "LUXOS_REPO_CHANNEL must be current or staging, not '$LUXOS_REPO_CHANNEL'" >&2; exit 2 ;;
+    development)    LINK=development; URL=${LUXOS_REPO_URL:-https://luxos.lux-ai.cz/development} ;;
+    *) echo "LUXOS_REPO_CHANNEL must be current, staging or development, not '$LUXOS_REPO_CHANNEL'" >&2; exit 2 ;;
 esac
 # Zdroj vydani: vychozi out/repo (./build.sh packages); LUXOS_REPO_SRC = jiny adresar se stejnou
 # strukturou, napr. out/repo-stable ze scripts/compose-stable-repo.sh (stabilni vydani bez baliku,
@@ -58,8 +63,12 @@ release=$(date -u +%Y%m%d-%H%M%S)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 # Zdroj nezmenenych casti (--apps-only, [luxos-drivers]): vydani stejneho kanalu, jinak current
-# (prvni zverejneni do staging vychazi z current)
+# (prvni zverejneni do staging vychazi z current, do development ze staging, jinak z current)
 FROM=current
+if [[ $LINK == development ]]; then
+    if ssh "$HOST" "test -d '$BASE/development/'"; then FROM=development
+    elif ssh "$HOST" "test -d '$BASE/staging/'"; then FROM=staging; fi
+fi
 [[ $LINK == staging ]] && ssh "$HOST" "test -d '$BASE/staging/'" && FROM=staging
 echo "==> Channel $LINK ($URL), unchanged parts from $FROM"
 if ((apps_only)); then
@@ -148,7 +157,7 @@ pre{padding:12px 14px;overflow-x:auto}code{padding:1px 5px}table{border-collapse
 td{padding:6px 10px;border-bottom:1px solid #dde0ee;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
 @media (prefers-color-scheme:dark){body{background:#12131f;color:#e8e9f3}code,pre{background:#24263a}td{border-color:#2c2f45}}
 </style></head><body>
-<h1>&#10022; LuxOS packages$([[ $LINK == staging ]] && echo ' <small>(staging - test builds before a release)</small>')</h1>
+<h1>&#10022; LuxOS packages$([[ $LINK == staging ]] && echo ' <small>(staging - test builds before a release)</small>')$([[ $LINK == development ]] && echo ' <small>(development - the least stable builds, for developers)</small>')</h1>
 <p>Signed package repositories for LuxOS. Install apps with <code>lux install NAME</code>.
 Last update: $(date -u '+%Y-%m-%d %H:%M UTC').</p>
 <h2>Apps <small>[luxos-apps]</small></h2>
@@ -189,8 +198,8 @@ echo "==> Switching $LINK -> $release"
 ssh "$HOST" "set -e
     cd '$BASE'
     ln -sfn 'releases/$release' '$LINK.new' && mv -T '$LINK.new' '$LINK'
-    # stara vydani pryc: krome $KEEP nejnovejsich a tech, na ktera ukazuji current a staging
-    keep=\$(for l in current staging; do [ -L \"\$l\" ] && readlink \"\$l\"; done; true)
+    # stara vydani pryc: krome $KEEP nejnovejsich a tech, na ktera ukazuji current, staging a development
+    keep=\$(for l in current staging development; do [ -L \"\$l\" ] && readlink \"\$l\"; done; true)
     ls -1d releases/* | sort | head -n -$KEEP | while read -r r; do
         case \" \$(echo \$keep) \" in *\" \$r \"*) continue ;; esac
         rm -rf \"\$r\"

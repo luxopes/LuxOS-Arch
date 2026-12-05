@@ -193,6 +193,9 @@ class Plan(Base):
         lux_config.set_channel("staging", "/etc/lux/lux.conf", root=self.root)
         params, _st = cm.plan(self.NOW, **self.kw())
         self.assertIn(("ch", "staging"), params)
+        lux_config.set_channel("development", "/etc/lux/lux.conf", root=self.root)
+        params, _st = cm.plan(self.NOW, **self.kw())
+        self.assertIn(("ch", "development"), params)
 
     def test_blocked(self):
         self.assertEqual(cm.plan(self.NOW, **self.kw(euid=1000))[1], "not root")
@@ -385,6 +388,8 @@ class LuxHook(unittest.TestCase):
         self.assertEqual(self.calls, [{"rootdir": "/"}])
         self.la.countme_start(self.lux(["https://luxos.lux-ai.cz/staging/$repo/$arch"]))
         self.assertEqual(len(self.calls), 2)
+        self.la.countme_start(self.lux(["https://luxos.lux-ai.cz/development/$repo/$arch"]))
+        self.assertEqual(len(self.calls), 3)
 
     def test_no_hook(self):
         os.geteuid = lambda: 0

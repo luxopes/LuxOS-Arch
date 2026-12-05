@@ -126,10 +126,10 @@ lux_load_config() {
             LUX_ENGINE_CONF=*)
                 # uzivatel bez prav k /run/lux: vlastni kopie (nastroje jadra ji dostanou pres --config)
                 [[ ${line#*=} != /run/lux/engine.conf ]] && export LUX_ENGINE_CONF_FILE=${line#*=} ;;
-            LUX_CHANNEL=staging)
-                # kanal aktualizaci staging: i balicky .lux z testovaciho kanalu serveru LuxOS
+            LUX_CHANNEL=staging|LUX_CHANNEL=development)
+                # kanal aktualizaci staging/development: i balicky .lux z testovaciho/vyvojoveho kanalu serveru LuxOS
                 [[ $LUX_INDEX_URL == https://luxos.lux-ai.cz/repo/* ]] &&
-                    LUX_INDEX_URL=https://luxos.lux-ai.cz/staging/${LUX_INDEX_URL#https://luxos.lux-ai.cz/repo/} ;;
+                    LUX_INDEX_URL=https://luxos.lux-ai.cz/${line#LUX_CHANNEL=}/${LUX_INDEX_URL#https://luxos.lux-ai.cz/repo/} ;;
         esac
     done <<<"$env"
 }
@@ -1159,7 +1159,7 @@ cmd_config() {
             else as_root "${EDITOR:-nano}" /etc/lux/lux.conf; fi
             "$LUX_CONFIG" check ;;
         channel)
-            # kanal aktualizaci: stable (vydani) nebo staging (testovaci sestaveni)
+            # kanal aktualizaci: stable (vydani), staging (testovaci sestaveni) nebo development (vyvojova)
             if [[ -z ${2-} ]]; then "$LUX_CONFIG" get general.channel; return; fi
             as_root "$LUX_CONFIG" set-channel "$2" && "$LUX_CONFIG" check ;;
         countme)

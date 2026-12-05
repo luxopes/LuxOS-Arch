@@ -2066,16 +2066,16 @@ install_packages() {
 # Legacy ovladace NVIDIA z online [luxos] (v ISO nejsou). Chyba instalaci nezastavi:
 # zustane ovladac nouveau z jadra a po prvnim prihlaseni se ovladac nabidne v aplikaci Ovladace.
 # /etc/lux/lux.conf (shodna s lux-engine, tedy bez .luxnew) a serazena zrcadla live systemu
-# Testovaci ISO (kanal staging, LUXOS_CHANNEL=staging pri sestaveni) -> i nainstalovany system bere
-# aktualizace ze staging; jinak vychozi stable z baliku.
+# Testovaci nebo vyvojove ISO (kanal staging/development, LUXOS_CHANNEL pri sestaveni) -> i nainstalovany
+# system bere aktualizace z toho kanalu; jinak vychozi stable z baliku.
 install_engine_config() {
     install -Dm644 "$SHARE/lux.conf" "$TARGET/etc/lux/lux.conf"
     install -Dm644 "$MIRRORLIST" "$TARGET/etc/lux/mirrorlist"
     local channel
     channel=$("$LUX_CONFIG_TOOL" get general.channel --config "$LIVE_LUX_CONF" 2>/dev/null) || channel=stable
-    if [[ $channel == staging ]]; then
-        "$LUX_CONFIG_TOOL" set-channel staging --root "$TARGET" >>"$LOG" 2>&1 \
-            || info "$(T "Could not set the update channel %s in the installed system." staging)"
+    if [[ $channel == staging || $channel == development ]]; then
+        "$LUX_CONFIG_TOOL" set-channel "$channel" --root "$TARGET" >>"$LOG" 2>&1 \
+            || info "$(T "Could not set the update channel %s in the installed system." "$channel")"
     fi
     # Anonymni tydenni pocitani instalaci (countme, vychozi zapnuto v lux.conf z baliku): COUNTME=0 vypne
     if [[ ${COUNTME:-1} == 0 ]]; then

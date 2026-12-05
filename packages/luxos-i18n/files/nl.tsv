@@ -6003,3 +6003,7 @@ Choose what should change after the update. You can change the menu bar later in
 New menu bar	Nieuwe menubalk
 No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Zonder achtergrond, witte tekst en de klok in het midden met seconden. Uit: uw menubalk blijft precies zoals hij was.
 System protection was not changed.	De systeembeveiliging is niet gewijzigd.
+# kanal aktualizaci development (lux system, lux config check)
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Updatekanaal: "stable" = uitgaven, "staging" = testversies vóór een uitgave (voor testers), "development" = ontwikkelversies (het minst stabiel)
+must be "stable", "staging" or "development"	moet "stable", "staging" of "development" zijn
+development builds, the least stable - for developers	ontwikkelversies, het minst stabiel – voor ontwikkelaars

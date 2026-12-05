@@ -341,7 +341,11 @@ gets test builds before a release (for testers): addresses starting with
 .I https://luxos.lux\-ai.cz/repo/
 are read from
 .I https://luxos.lux\-ai.cz/staging/
-instead. Arch Linux and your own repositories do not change. Switch it in Software Update, with
+instead.
+.B \(dqdevelopment\(dq
+gets development builds (the least stable, for developers) from
+.I https://luxos.lux\-ai.cz/development/
+the same way. Arch Linux and your own repositories do not change. Switch it in Software Update, with
 .B updates.channel
 in
 .I /etc/luxos/system.lsl
@@ -423,7 +427,7 @@ The full format is described in /usr/share/doc/lux/lux.md and in the LuxOS docum
 .B syslog
 (false: also log to the system journal),
 .B channel
-(\(dqstable\(dq or \(dqstaging\(dq, see
+(\(dqstable\(dq, \(dqstaging\(dq or \(dqdevelopment\(dq, see
 .BR UPDATES ),
 .B countme
 (true, see

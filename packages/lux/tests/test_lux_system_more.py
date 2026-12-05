@@ -423,7 +423,11 @@ class PlanMoreTest(More):
         self.assertEqual(ls.State().repos()["channel"], "staging")
         self.assertEqual(self.texts(self.plan({"updates": {"channel": "staging"}})), [])
         _c, errors = ls.normalize({"updates": {"channel": "beta", "chanel": "x"}})
-        self.assertIn("updates.channel: must be \"stable\" or \"staging\"", "\n".join(errors))
+        self.assertIn("updates.channel: must be \"stable\", \"staging\" or \"development\"", "\n".join(errors))
+        plan = self.plan({"updates": {"channel": "development"}})
+        self.assertEqual(self.texts(plan), ["updates ~ update channel: staging → development"])
+        plan.changes[0].action()
+        self.assertEqual(ls.State().repos()["channel"], "development")
         self.assertTrue(any("unknown setting \"chanel\"" in e for e in errors))
 
     def test_countme(self):

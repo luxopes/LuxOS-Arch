@@ -63,7 +63,8 @@ config = {
         "keep_snapshots": 5
         "protect": True
     }
-    # "stable" = released updates, "staging" = test builds before a release (for testers);
+    # "stable" = released updates, "staging" = test builds before a release (for testers),
+    # "development" = development builds (the least stable, for developers);
     # countme = once a week anonymously report that this computer uses LuxOS (version, channel,
     # install age bucket; no ID or personal data) - False turns it off
     "updates": {"channel": "stable", "countme": True}

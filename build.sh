@@ -12,6 +12,7 @@
 #   LUXOS_CHANNEL=staging ./build.sh iso   ISO s kanalem aktualizaci staging (live i nainstalovany system,
 #                         /etc/lux/lux.conf channel = "staging"); baliky predem: scripts/fetch-published-repo.sh
 #                         https://luxos.lux-ai.cz/staging
+#   LUXOS_CHANNEL=development ./build.sh iso   totez s vyvojovym kanalem (https://luxos.lux-ai.cz/development)
 #   LUXOS_PRIVATE_DIR=~/luxos-private ./build.sh ...   proprietarni baliky (LuxAI, Lux Code, LSL IDE,
 #                         luxos-domain) ze zdroju soukromeho repozitare; bez nej podepsane z repozitare LuxOS
 #

@@ -2588,7 +2588,8 @@ def countme_start(lux, conf=None):
             return
         conf = conf if conf is not None else lux.conf
         servers = [srv for r in getattr(conf, "repos", []) for srv in r.get("Server", [])]
-        if not any(srv.startswith(("https://luxos.lux-ai.cz/repo/", "https://luxos.lux-ai.cz/staging/"))
+        if not any(srv.startswith(("https://luxos.lux-ai.cz/repo/", "https://luxos.lux-ai.cz/staging/",
+                                    "https://luxos.lux-ai.cz/development/"))
                    for srv in servers):
             return
         _d = os.path.dirname(os.path.abspath(__file__))

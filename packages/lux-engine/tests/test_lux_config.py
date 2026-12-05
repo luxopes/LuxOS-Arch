@@ -819,9 +819,11 @@ class Channel(Base):
         text = read(OLD_DEFAULT)
         cfg = self.parse("channel staging\n" + text)
         self.assertEqual([u for u, _o in cfg.repo("luxos").servers], [self.STAGING])
-        self.assertIn("'channel' in [general] must be stable or staging, not 'beta'",
+        self.assertIn("'channel' in [general] must be stable, staging or development, not 'beta'",
                       self.error(self.staging_text().replace('channel = "staging"', 'channel = "beta"')))
-        self.assertIn("'channel' must be stable or staging", self.error("channel beta\n" + text))
+        self.assertIn("'channel' must be stable, staging or development", self.error("channel beta\n" + text))
+        cfg = self.parse("channel development\n" + text)
+        self.assertEqual([u for u, _o in cfg.repo("luxos").servers], ["https://luxos.lux-ai.cz/development/$repo/$arch"])
 
     def test_channel_url(self):
         self.assertEqual(lc.channel_url("https://luxos.lux-ai.cz/repo/lux", "staging"),
@@ -829,6 +831,9 @@ class Channel(Base):
         self.assertEqual(lc.channel_url("https://luxos.lux-ai.cz/repo/lux", "stable"),
                          "https://luxos.lux-ai.cz/repo/lux")
         self.assertEqual(lc.channel_url("https://mirror.example/repo/x", "staging"), "https://mirror.example/repo/x")
+        self.assertEqual(lc.channel_url("https://luxos.lux-ai.cz/repo/lux", "development"),
+                         "https://luxos.lux-ai.cz/development/lux")
+        self.assertEqual(lc.channel_url("https://mirror.example/repo/x", "development"), "https://mirror.example/repo/x")
 
     def test_engine_conf_generation(self):
         conf = self.path("etc/lux/lux.conf")
@@ -856,6 +861,15 @@ class Channel(Base):
         after = read(conf)
         self.assertEqual(after, before.replace('channel = "stable"', 'channel = "staging"'))
         self.assertFalse(lc.set_channel("staging", "/etc/lux/lux.conf", root=self.root))
+        # vyvojovy kanal a zpet: zmeni se jen radek channel
+        self.assertTrue(lc.set_channel("development", "/etc/lux/lux.conf", root=self.root))
+        self.assertEqual(read(conf), before.replace('channel = "stable"', 'channel = "development"'))
+        self.assertTrue(lc.set_channel("stable", "/etc/lux/lux.conf", root=self.root))
+        self.assertEqual(read(conf), before)
+        with self.assertRaises(lc.ConfigError):
+            lc.set_channel("beta", "/etc/lux/lux.conf", root=self.root)
+        self.assertEqual(read(conf), before)
+        lc.set_channel("staging", "/etc/lux/lux.conf", root=self.root)
         # bez klice: doplni se do [general]
         self.write("etc/lux/lux.conf", before.replace('channel = "stable"\n', ""))
         lc.set_channel("staging", "/etc/lux/lux.conf", root=self.root)

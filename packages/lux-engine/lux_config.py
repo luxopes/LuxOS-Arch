@@ -43,7 +43,7 @@ funkcni engine.conf zustava (lux sam odmitne pokracovat).
   lux-config update-servers [--config F]             stara adresa repozitaru LuxOS -> nova (po aktualizaci)
   lux-config enable-repo NAZEV [--mirrors F|--server URL] [--config F]   prida repozitar
   lux-config has-repo NAZEV [--config F]             0 = repozitar je nastaven
-  lux-config set-channel stable|staging [--config F] [--root DIR]   kanal aktualizaci ([general] channel)
+  lux-config set-channel stable|staging|development [--config F] [--root DIR]   kanal aktualizaci ([general] channel)
   lux-config set-countme on|off [--config F] [--root DIR]   anonymni tydenni pocitani ([general] countme)
 """
 import difflib
@@ -123,7 +123,8 @@ GLOBAL_KEYS = {
     "review-pkgbuild": ("bool", None, False),
     "flatpak": ("bool", None, False),
     "clean-keep": ("int0", None, False),
-    # kanal aktualizaci LuxOS: stable (vydani) | staging (testovaci sestaveni pred vydanim)
+    # kanal aktualizaci LuxOS: stable (vydani) | staging (testovaci sestaveni pred vydanim) | development
+    # (vyvojova sestaveni, nejmene stabilni)
     "channel": ("channel", None, False),
     # countme: jednou tydne anonymni pocitani aktivnich instalaci (jen verze, architektura, kanal
     # a stari instalace; bez identifikatoru) - lux_countme.py v lux, popis countme.md v luxos-docs
@@ -147,9 +148,11 @@ CLI_SHELL = {"aur": "AUR", "review-pkgbuild": "REVIEW_PKGBUILD", "flatpak": "FLA
 LEGACY_SHELL = {v: k for k, v in CLI_SHELL.items()}   # lux.conf do LuxOS 0.9.5 (AUR=1 ...)
 
 # Kanaly aktualizaci: repozitare LuxOS (adresa zacina LUXOS_REPO_PREFIX) se ve "staging" ctou z testovaciho
-# kanalu (na serveru odkaz staging misto current). Repozitare Arch Linuxu a vlastni repozitare beze zmeny.
+# kanalu (na serveru odkaz staging misto current), v "development" z vyvojoveho (odkaz development, nejmene
+# stabilni). Repozitare Arch Linuxu a vlastni repozitare beze zmeny.
 LUXOS_REPO_PREFIX = "https://luxos.lux-ai.cz/repo/"
-CHANNEL_PREFIX = {"stable": LUXOS_REPO_PREFIX, "staging": "https://luxos.lux-ai.cz/staging/"}
+CHANNEL_PREFIX = {"stable": LUXOS_REPO_PREFIX, "staging": "https://luxos.lux-ai.cz/staging/",
+                  "development": "https://luxos.lux-ai.cz/development/"}
 CHANNELS = tuple(CHANNEL_PREFIX)
 
 
@@ -235,7 +238,7 @@ def _check_value(kind, key, val, file, ln):
         return " ".join(w.lower() for w in words)
     if kind == "channel":
         if val.lower() not in CHANNELS:
-            raise ConfigError(f"{q} must be stable or staging, not '{val}'", file, ln)
+            raise ConfigError(f"{q} must be stable, staging or development, not '{val}'", file, ln)
         return val.lower()
     if kind in ("word", "path", "url"):
         if len(words) != 1:
@@ -751,7 +754,8 @@ def parse(path=LUX_CONF, root="", cfg=None, depth=0, file_label=None, text=None)
 
 
 def channel_url(url, channel):
-    """Adresa repozitare LuxOS v danem kanalu (https://luxos.lux-ai.cz/repo/... -> .../staging/...).
+    """Adresa repozitare LuxOS v danem kanalu (https://luxos.lux-ai.cz/repo/... -> .../staging/... nebo
+    .../development/...).
     Jine adresy (Arch Linux, vlastni repozitare, zrcadla) beze zmeny."""
     if channel in CHANNEL_PREFIX and url.startswith(LUXOS_REPO_PREFIX):
         return CHANNEL_PREFIX[channel] + url[len(LUXOS_REPO_PREFIX):]
@@ -1902,7 +1906,7 @@ def _opt(args, name, default=None):
 CLI_USAGE = """usage: lux-config COMMAND [--config FILE]  (used by lux; settings: lux config)
   ensure [-q] [--output F] | check [FILE...] | migrate [FILE...] [--dry-run] | env | get KEY | json | dump
   mirrors-import [FILE|-] [--output F] | convert-pacman FILE | update-servers
-  enable-repo NAME [--mirrors F|--server URL] | has-repo NAME | set-channel stable|staging [--root DIR]
+  enable-repo NAME [--mirrors F|--server URL] | has-repo NAME | set-channel stable|staging|development [--root DIR]
   set-countme on|off [--root DIR]"""
 
 
@@ -1942,7 +1946,9 @@ def main(argv):
                                     if cfg.warnings else ""))
                 ch = cfg.get("channel")
                 print(_tr("update channel: %s") % ch
-                      + (" (" + _tr("test builds before a release - for testers") + ")" if ch == "staging" else ""))
+                      + (" (" + _tr("test builds before a release - for testers") + ")" if ch == "staging" else "")
+                      + (" (" + _tr("development builds, the least stable - for developers") + ")"
+                         if ch == "development" else ""))
             return rc
         if cmd == "migrate":
             dry = "--dry-run" in args
@@ -2025,7 +2031,7 @@ def main(argv):
         if cmd == "set-channel":
             root = _opt(args, "--root", "")         # instalator: lux.conf ciloveho systemu
             if not args:
-                raise IndexError("set-channel needs stable or staging")
+                raise IndexError("set-channel needs stable, staging or development")
             if set_channel(args[0], conf, root=root):
                 print(f"lux-config: update channel {args[0]} set in {_prefixed(root, conf)}")
             return 0

@@ -6003,3 +6003,7 @@ Choose what should change after the update. You can change the menu bar later in
 New menu bar	Nova barra de menus
 No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Sem fundo, texto branco e o relógio ao centro com segundos. Desligado: a sua barra de menus fica exatamente como estava.
 System protection was not changed.	A proteção do sistema não foi alterada.
+# kanal aktualizaci development (lux system, lux config check)
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Canal de atualizações: "stable" = versões publicadas, "staging" = versões de teste antes do lançamento (para testadores), "development" = versões de desenvolvimento (as menos estáveis)
+must be "stable", "staging" or "development"	deve ser "stable", "staging" ou "development"
+development builds, the least stable - for developers	versões de desenvolvimento, as menos estáveis – para programadores

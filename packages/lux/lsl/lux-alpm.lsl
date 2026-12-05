@@ -2057,7 +2057,7 @@ function countme_start():
     found = False
     for r in lux["conf"]["repos"]:
         for s in r.get("Server", []):
-            if s.startswith("https://luxos.lux-ai.cz/repo/") or s.startswith("https://luxos.lux-ai.cz/staging/"):
+            if s.startswith("https://luxos.lux-ai.cz/repo/") or s.startswith("https://luxos.lux-ai.cz/staging/") or s.startswith("https://luxos.lux-ai.cz/development/"):
                 found = True
             end
         end

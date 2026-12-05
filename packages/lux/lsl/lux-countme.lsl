@@ -345,7 +345,7 @@ function plan(now, check_week=True):
     if not s[0]:
         return [None, "turned off (countme = false in /etc/lux/lux.conf)"]
     end
-    if not (s[1] in ["stable", "staging"]):
+    if not (s[1] in ["stable", "staging", "development"]):
         return [None, "unknown channel"]
     end
     v = os_version()

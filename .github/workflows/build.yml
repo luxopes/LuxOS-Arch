@@ -17,7 +17,8 @@
 #   channel:  kanal aktualizaci ISO (iso, iso-test). stable = repozitare https://luxos.lux-ai.cz/repo (vydani),
 #             staging = neverejny testovaci kanal https://luxos.lux-ai.cz/staging: target iso stahne baliky
 #             odtud a live i nainstalovany system ma v /etc/lux/lux.conf channel = "staging"
-#             (LUXOS_CHANNEL=staging). Nazev ISO je stejny (luxos-VERZE-x86_64.iso, bez TEST).
+#             (LUXOS_CHANNEL=staging). development = vyvojovy kanal https://luxos.lux-ai.cz/development
+#             (nejmene stabilni), stejne. Nazev ISO je stejny (luxos-VERZE-x86_64.iso, bez TEST).
 name: Build
 
 on:
@@ -33,9 +34,9 @@ on:
         type: string
         default: ""
       channel:
-        description: "Update channel of the ISO (iso, iso-test): stable = published releases, staging = test builds before a release"
+        description: "Update channel of the ISO (iso, iso-test): stable = published releases, staging = test builds before a release, development = the least stable development builds"
         type: choice
-        options: [stable, staging]
+        options: [stable, staging, development]
         default: stable
 
 permissions:
@@ -69,8 +70,8 @@ jobs:
       - name: Signed packages from luxos.lux-ai.cz
         if: inputs.target == 'iso'
         run: |
-          if [ "${{ inputs.channel }}" = staging ]; then
-            scripts/fetch-published-repo.sh https://luxos.lux-ai.cz/staging
+          if [ "${{ inputs.channel }}" = staging ] || [ "${{ inputs.channel }}" = development ]; then
+            scripts/fetch-published-repo.sh "https://luxos.lux-ai.cz/${{ inputs.channel }}"
           else
             scripts/fetch-published-repo.sh
           fi

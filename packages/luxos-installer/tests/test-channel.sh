@@ -65,6 +65,16 @@ else
 fi
 if [[ ! -s $OUT/info ]]; then ok "no warning"; else bad "warning shown" "$(cat "$OUT/info")"; fi
 
+run_case development
+conf=$OUT/target-development/etc/lux/lux.conf
+if diff <(sed 's/^channel = "development"$/channel = "stable"/' "$conf") "$FILES/lux.conf" >/dev/null \
+        && grep -qx 'channel = "development"' "$conf"; then
+    ok "development live system: installed lux.conf has channel development, nothing else changed"
+else
+    bad "development channel" "$(grep -n channel "$conf")"
+fi
+if [[ ! -s $OUT/info ]]; then ok "no warning (development)"; else bad "warning shown" "$(cat "$OUT/info")"; fi
+
 # Anonymni tydenni pocitani (COUNTME): vychozi zapnuto (lux.conf z baliku), COUNTME=0 vypne
 if grep -qx 'countme = true' "$OUT/target-stable/etc/lux/lux.conf"; then
     ok "countme on by default"

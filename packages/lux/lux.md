@@ -49,7 +49,8 @@ architecture = "auto"
 color = true
 candy = true
 verbose = true
-# updates: "stable" (releases) | "staging" (test builds before a release - for testers)
+# updates: "stable" (releases) | "staging" (test builds before a release - for testers) |
+#          "development" (development builds, the least stable - for developers)
 channel = "stable"
 
 [downloads]
@@ -97,7 +98,7 @@ repozitářem (a použije), ale `lux config check` napíše varování.
 | `[general]` | `architecture` | text nebo seznam (`"auto"`) | architektura balíků (`auto` = podle systému) |
 | | `color`, `candy`, `verbose` | `true` \| `false` (`true`) | barvy, pruh ve stylu Pac-Mana, podrobné seznamy |
 | | `syslog` | `true` \| `false` (`false`) | záznam i do systémového deníku |
-| | `channel` | `"stable"` \| `"staging"` (`"stable"`) | kanál aktualizací: ve `"staging"` (testovací sestavení před vydáním, pro testery) se adresy začínající `https://luxos.lux-ai.cz/repo/` čtou z `https://luxos.lux-ai.cz/staging/` (repozitáře LuxOS, balíky `.lux`, ikony Obchodu); soubor se nemění, Arch a vlastní repozitáře beze změny. Přepnutí: `updates.channel` v `system.lsl` + `sudo lux system apply`, nebo `lux-config set-channel`; `lux config check` ho ukáže |
+| | `channel` | `"stable"` \| `"staging"` \| `"development"` (`"stable"`) | kanál aktualizací: ve `"staging"` (testovací sestavení před vydáním, pro testery) se adresy začínající `https://luxos.lux-ai.cz/repo/` čtou z `https://luxos.lux-ai.cz/staging/`, v `"development"` (vývojová sestavení, nejméně stabilní, pro vývojáře) z `https://luxos.lux-ai.cz/development/` (repozitáře LuxOS, balíky `.lux`, ikony Obchodu); soubor se nemění, Arch a vlastní repozitáře beze změny. Přepnutí: `updates.channel` v `system.lsl` + `sudo lux system apply`, nebo `lux-config set-channel`; `lux config check` ho ukáže |
 | | `countme` | `true` \| `false` (`true`) | jednou týdně anonymně nahlásit, že počítač používá LuxOS (podle „countme“ z Fedory): při stažení seznamů balíků (root, LuxOS Care) jeden požadavek `https://luxos.lux-ai.cz/countme?v=…&arch=…&ch=…&age=…` – jen verze, architektura, kanál a stáří instalace (1 = první týden, 2 = do měsíce, 3 = do půl roku, 4 = déle), žádné ID ani osobní data. Stav a přesný požadavek: `lux config countme`; vypnutí: `lux config countme off` (= `lux-config set-countme off`), Aktualizace softwaru › Soukromí nebo `updates.countme` v `system.lsl`. Podrobnosti: dokumentace LuxOS, „countme“ |
 | `[downloads]` | `parallel` | číslo ≥ 1 (`10`) | kolik souborů se stahuje najednou |
 | | `check_space` | `true` \| `false` (`true`) | kontrola místa na disku |

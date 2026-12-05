@@ -704,7 +704,7 @@ def merge(path, policies=True):
 TOP_KEYS = ("hostname", "timezone", "locale", "formats", "keyboard", "console", "packages", "drivers", "flatpaks",
             "remove_unlisted", "services", "groups", "users", "network", "printers", "power", "boot", "care", "guard",
             "firewall", "security", "kernel", "new_users", "repos", "domain", "updates")
-CHANNELS = ("stable", "staging")
+CHANNELS = ("stable", "staging", "development")
 DOMAIN_KEYS = ("admins", "allow_groups", "offline_days", "admin_offline_days")
 # Jmeno skupiny v domene (AD): i mezery a diakritika ("Domain Admins", "Účtárna"), bez ridicich znaku
 DOMAIN_GROUP_RE = re.compile(r"^(?! )[^\x00-\x1f\x7f\"\\:,/=+<>#;]{1,64}(?<! )$")
@@ -899,7 +899,7 @@ def normalize(raw):
                     if v in CHANNELS:
                         nu["channel"] = v
                     else:
-                        ck.err("updates.channel", _("must be \"stable\" or \"staging\""))
+                        ck.err("updates.channel", _("must be \"stable\", \"staging\" or \"development\""))
                 elif k == "countme":
                     # anonymni tydenni pocitani instalaci ([general] countme v lux.conf)
                     if ck.typed("updates.countme", v, (bool,), "True or False"):
@@ -1887,7 +1887,7 @@ def lux_conf_settings():
     lux.conf se odtud nezapisuje (jen kanal aktualizaci: apply_channel pres lux-config). Umi puvodni format ("klic hodnota", "repo JMENO" s odsazenym
     blokem) i tabulky ([repo.JMENO], "klic = hodnota"); vlozene soubory (include) se ctou take.
     -> {"list": [...], "community": bool, "review_build_scripts": bool, "flatpak_updates": bool,
-        "channel": "stable"|"staging", "countme": bool} | None"""
+        "channel": "stable"|"staging"|"development", "countme": bool} | None"""
     if read(LUX_CONF, None) is None:
         return None
     lc = _lux_config()
@@ -3204,7 +3204,7 @@ def generate(st):
     w("    }")
     repos_now = st.repos()
     if repos_now is not None:
-        note("Update channel: \"stable\" = releases, \"staging\" = test builds before a release (for testers)")
+        note("Update channel: \"stable\" = releases, \"staging\" = test builds before a release (for testers), \"development\" = development builds (the least stable)")
         note("countme = once a week anonymously report that this computer uses LuxOS (version, channel, install age; no ID)")
         w(f"    \"updates\": {{\"channel\": {lsl_str(repos_now.get('channel', 'stable'))}, "
           f"\"countme\": {lsl_bool(repos_now.get('countme', True))}}}")

@@ -7,7 +7,7 @@ baliku (luxos.db), posle jeden maly pozadavek navic:
     GET https://luxos.lux-ai.cz/countme?v=1.0.0&arch=x86_64&ch=stable&age=2
 
 a NIC jineho: v = verze LuxOS (/usr/lib/luxos/version, jinak VERSION_ID z os-release), arch =
-architektura, ch = kanal aktualizaci (stable|staging), age = stari instalace (1 = prvni tyden,
+architektura, ch = kanal aktualizaci (stable|staging|development), age = stari instalace (1 = prvni tyden,
 2 = do mesice, 3 = do pul roku, 4 = dele). Zadny identifikator, nazev pocitace, hardware, seznam
 aplikaci ani data uzivatele; hlavicky jen Host, User-Agent "LuxOS-countme" a Connection: close
 (bez cookies, bez verze Pythonu, bez jmena pocitace).
@@ -60,7 +60,7 @@ LIVE_MARKERS = ("/run/archiso", "/run/archiso/bootmnt")
 CONTAINER_MARKERS = ("/run/.containerenv", "/.dockerenv")
 VERSION_RE = re.compile(r"^[0-9]{1,2}\.[0-9]{1,3}\.[0-9]{1,3}$")
 ARCHES = ("x86_64",)
-CHANNELS = ("stable", "staging")
+CHANNELS = ("stable", "staging", "development")
 DAY = 86400
 # hranice skupin stari instalace (dny): 1 = prvni tyden, 2 = do mesice, 3 = do pul roku, 4 = dele
 AGE_LIMITS = ((7, 1), (30, 2), (182, 3))

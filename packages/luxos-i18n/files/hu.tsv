@@ -6003,3 +6003,7 @@ Choose what should change after the update. You can change the menu bar later in
 New menu bar	Új felső sáv
 No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Háttér nélkül, fehér szöveggel és középen másodperces órával. Kikapcsolva: a felső sáv pontosan olyan marad, amilyen volt.
 System protection was not changed.	A rendszervédelem nem változott.
+# kanal aktualizaci development (lux system, lux config check)
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Frissítési csatorna: "stable" = kiadások, "staging" = tesztváltozatok a kiadás előtt (tesztelőknek), "development" = fejlesztői változatok (a legkevésbé stabil)
+must be "stable", "staging" or "development"	"stable", "staging" vagy "development" lehet
+development builds, the least stable - for developers	fejlesztői változatok, a legkevésbé stabil – fejlesztőknek

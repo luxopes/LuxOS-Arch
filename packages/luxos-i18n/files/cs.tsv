@@ -6002,3 +6002,7 @@ Choose what should change after the update. You can change the menu bar later in
 New menu bar	Nová horní lišta
 No background, white text and the clock in the middle with seconds. Off: your menu bar stays exactly as it was.	Bez pozadí, bílé písmo a hodiny uprostřed se sekundami. Vypnuto: vaše horní lišta zůstane přesně taková, jaká byla.
 System protection was not changed.	Ochrana systému se nezměnila.
+# kanal aktualizaci development (lux system, lux config check)
+Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Kanál aktualizací: "stable" = vydané verze, "staging" = testovací sestavení před vydáním (pro testery), "development" = vývojová sestavení (nejméně stabilní)
+must be "stable", "staging" or "development"	musí být "stable", "staging" nebo "development"
+development builds, the least stable - for developers	vývojová sestavení, nejméně stabilní – pro vývojáře

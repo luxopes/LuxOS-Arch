@@ -140,6 +140,7 @@ PRIVATE=${LUXOS_PRIVATE:-}
 published_url() {
     if [[ -n ${LUXOS_REPO_URL:-} ]]; then echo "$LUXOS_REPO_URL"
     elif [[ ${LUXOS_CHANNEL:-stable} == staging ]]; then echo https://luxos.lux-ai.cz/staging
+    elif [[ ${LUXOS_CHANNEL:-stable} == development ]]; then echo https://luxos.lux-ai.cz/development
     else echo https://luxos.lux-ai.cz/repo; fi
 }
 use_prebuilt() {  # use_prebuilt NAZEV|apps/NAZEV CIL_PKGDEST
@@ -680,19 +681,20 @@ iso_secureboot() {  # iso_secureboot PROFIL
     chmod 755 "$MKARCHISO"
 }
 
-# Kanal aktualizaci live systemu (LUXOS_CHANNEL=stable|staging, vychozi stable = soubor z repozitare).
-# Testovaci ISO ze staging (GitHub Actions: channel staging): live system ma channel = "staging" a
-# instalator ho podle toho zapise i do nainstalovaneho systemu (luxos-install install_engine_config).
+# Kanal aktualizaci live systemu (LUXOS_CHANNEL=stable|staging|development, vychozi stable = soubor
+# z repozitare). Testovaci ISO ze staging nebo vyvojove z development (GitHub Actions: channel): live system ma
+# channel = "<kanal>" a instalator ho podle toho zapise i do nainstalovaneho systemu (luxos-install
+# install_engine_config).
 iso_channel() {  # iso_channel LUX.CONF_LIVE_SYSTEMU
     local channel=${LUXOS_CHANNEL:-stable}
     case $channel in
         stable) return 0 ;;
-        staging) ;;
-        *) echo "LUXOS_CHANNEL must be stable or staging, not '$channel'" >&2; exit 2 ;;
+        staging|development) ;;
+        *) echo "LUXOS_CHANNEL must be stable, staging or development, not '$channel'" >&2; exit 2 ;;
     esac
-    sed -i 's/^channel = "stable"$/channel = "staging"/' "$1"
-    grep -qx 'channel = "staging"' "$1" || { echo "Could not set channel staging in $1" >&2; exit 1; }
-    msg "ISO: update channel staging (live and installed system)"
+    sed -i "s/^channel = \"stable\"\$/channel = \"$channel\"/" "$1"
+    grep -qx "channel = \"$channel\"" "$1" || { echo "Could not set channel $channel in $1" >&2; exit 1; }
+    msg "ISO: update channel $channel (live and installed system)"
 }
 
 # Z kopie repozitaru [luxos] v ISO odebere baliky jen pro online instalaci (ISO_ONLINE_ONLY).
