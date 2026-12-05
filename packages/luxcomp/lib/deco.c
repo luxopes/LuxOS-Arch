@@ -16,6 +16,10 @@
 #include <string.h>
 #include <time.h>
 #include <wlr/interfaces/wlr_buffer.h>
+#include <wlr/render/allocator.h>
+#include <wlr/render/drm_format_set.h>
+#include <wlr/render/pass.h>
+#include <wlr/render/wlr_renderer.h>
 #include <wlr/render/wlr_texture.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_output.h>
@@ -467,6 +471,48 @@ corner_changed(struct deco *d, int i, struct corner_list *c)
 
 /* Kopie rohu klienta (n x n px pri meritku bufferu f) slozena ze vsech jeho povrchu v rohu (Firefox kresli
  * obsah do podpovrchu, koren je tam pruhledny) s vyhlazenou maskou ctvrtkruhu; i = 0 levy, 1 pravy */
+/* Pixely z textury klienta (ARGB8888, src_box v pixelech textury). Nikdy necteme primo texturu klienta:
+ * u dmabuf (okno kreslene na jine grafice, napr. NVIDIA u notebooku s AMD) by ji ovladac mapoval do pameti
+ * procesoru a kdyz vyrobce bufferu pamet mezitim odebere (probuzeni nebo prepnuti grafiky), cteni skonci
+ * SIGBUS a s nim cely kompozitor. Proto nejdriv kopie na GPU do vlastniho maleho bufferu (LINEAR, alokator
+ * kompozitoru) a cte se az ten. Bez bufferu nebo pruchodu = false (volajici se bez vzorku obejde). */
+static bool
+read_client_pixels(struct wlr_texture *tex, struct wlr_box box, uint32_t *data)
+{
+	if (!comp.allocator || box.width <= 0 || box.height <= 0) {
+		return false;
+	}
+	uint64_t linear[] = { DRM_FORMAT_MOD_LINEAR };
+	struct wlr_drm_format fmt = { .format = DRM_FORMAT_ARGB8888, .len = 1, .capacity = 1, .modifiers = linear };
+	struct wlr_buffer *own = wlr_allocator_create_buffer(comp.allocator, box.width, box.height, &fmt);
+	if (!own) {
+		return false;
+	}
+	bool ok = false;
+	struct wlr_render_pass *pass = wlr_renderer_begin_buffer_pass(comp.renderer, own, NULL);
+	if (pass) {
+		wlr_render_pass_add_texture(pass, &(struct wlr_render_texture_options){
+			.texture = tex,
+			.src_box = { box.x, box.y, box.width, box.height },
+			.dst_box = { 0, 0, box.width, box.height },
+			.filter_mode = WLR_SCALE_FILTER_NEAREST,
+			.blend_mode = WLR_RENDER_BLEND_MODE_NONE,
+		});
+		ok = wlr_render_pass_submit(pass);
+	}
+	if (ok) {
+		struct wlr_texture *copy = wlr_texture_from_buffer(comp.renderer, own);
+		ok = copy && wlr_texture_read_pixels(copy, &(struct wlr_texture_read_pixels_options){
+			.data = data, .format = DRM_FORMAT_ARGB8888, .stride = box.width * 4,
+			.src_box = { 0, 0, box.width, box.height } });
+		if (copy) {
+			wlr_texture_destroy(copy);
+		}
+	}
+	wlr_buffer_drop(own);
+	return ok;
+}
+
 static bool
 corner_read(struct deco *d, int i, struct corner_list *c, double f, int n)
 {
@@ -497,8 +543,7 @@ corner_read(struct deco *d, int i, struct corner_list *c, double f, int n)
 		if (!wlr_box_intersection(&valid, &valid, &whole) || !wlr_box_intersection(&hit, &want, &valid)) {
 			continue;
 		}
-		ok = wlr_texture_read_pixels(tex, &(struct wlr_texture_read_pixels_options){
-			.data = tmp, .format = DRM_FORMAT_ARGB8888, .stride = hit.width * 4, .src_box = hit });
+		ok = read_client_pixels(tex, hit, tmp);
 		if (!ok) {
 			break;
 		}
@@ -652,9 +697,7 @@ sample_client(struct deco *d, struct wlr_texture *tex, struct wlr_surface *s, st
 		return 0;
 	}
 	uint32_t *row = malloc(n * 4);
-	bool ok = wlr_texture_read_pixels(tex, &(struct wlr_texture_read_pixels_options){
-		.data = row, .format = DRM_FORMAT_ARGB8888, .stride = n * 4,
-		.src_box = { x0, y, n, 1 } });
+	bool ok = read_client_pixels(tex, (struct wlr_box){ x0, y, n, 1 }, row);
 	/* nepravidelne rozestupy: pravidelny vzor (pruhy, mrizka) nesmi vyjit jako jedna barva */
 	static const int at[SAMPLE_POINTS] = { 7, 23, 51, 68, 89 };
 	uint32_t px[SAMPLE_POINTS];
