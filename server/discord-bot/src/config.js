@@ -88,6 +88,13 @@ function load() {
       concurrent: int("MAX_CONCURRENT_ANSWERS", 3, 1, 50),
       queue: int("MAX_QUEUED_ANSWERS", 20, 0, 1000)
     },
+    // Hlidane ucty (uzivatelska jmena nebo id, carkou): uraky a vulgarity -> varovani, timeout, ban (moderation.js)
+    moderation: {
+      watch: str("WATCH_USERS", "").split(",").map((w) => w.trim()).filter(Boolean),
+      strikeDays: int("MOD_STRIKE_DAYS", 30, 1, 365),
+      timeoutHours: int("MOD_TIMEOUT_HOURS", 24, 1, 672),
+      reportChannel: str("MOD_REPORT_CHANNEL", "team")
+    },
     contactMail: "info@lux-ai.cz",
     issuesUrl: "https://github.com/luxopes/LuxOS-Arch/issues"
   };

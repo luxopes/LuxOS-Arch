@@ -48,6 +48,7 @@ async function startBot({ community = true, limits = {}, mail = {}, supportType 
   luxapi.reply = () => `Printers are added in Printers and Scanners: https://luxos.lux-ai.cz/docs/luxos/printing-scanning.html\n${meta({})}`;
   const testing = discord.addChannel({ name: "bot-testing", type: 0, parent_id: category.id });
   const bugs = discord.addChannel({ name: "bug-reports", type: 0 });
+  const team = discord.addChannel({ name: "team", type: 0 });
   const smtp = await new FakeSmtp().start();
 
   fs.writeFileSync(path.join(dir, "token"), `${discord.token}\n`, { mode: 0o600 });
@@ -59,6 +60,8 @@ async function startBot({ community = true, limits = {}, mail = {}, supportType 
   Object.assign(config.mail, { host: "127.0.0.1", port: smtp.port, perHour: 6, perDay: 30, ...mail });
   // maly testovaci index ma male skore BM25; prah pro skutecny index testuje units.test.js
   config.match = { minScore: 0.5, minCoverage: 0.6 };
+  // smyslene hlidane ucty (skutecny seznam je jen v bot.env na serveru)
+  config.moderation.watch = ["watched_one", "watched_two", "watched_three"];
   Object.assign(config.limits, { userPer10Min: 50, userPerDay: 100, dailyCap: 1000, ...limits });
   const token = readSecret(path.join(dir, "token"), "token");
   const key = readSecret(path.join(dir, "luxai-key"), "key");
@@ -78,7 +81,7 @@ async function startBot({ community = true, limits = {}, mail = {}, supportType 
   await waitFor(() => bot.guildId && bot.channels.size >= 6 && bot.roles.size, 3000, "GUILD_CREATE");
 
   return {
-    dir, discord, luxapi, smtp, state, rest, bot, gateway, lines, support, general, offTopic, announcements, testing, bugs, tagNeeds,
+    dir, discord, luxapi, smtp, state, rest, bot, gateway, lines, support, general, offTopic, announcements, testing, bugs, team, tagNeeds,
     // pocka, az bot zpracuje vse, co prislo (kratka pauza na doruceni pres gateway)
     async settle(ms = 150) {
       await new Promise((r) => setTimeout(r, ms));
