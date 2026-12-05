@@ -31,6 +31,7 @@ LOGIN1 = "org.freedesktop.login1"
 SWITCH = "cz.luxos.SessionSwitch"
 SWITCH_PATH = "/cz/luxos/SessionSwitch"
 SWITCH_GREETER = env.get("LUXOS_SWITCH_GREETER", "") == "1"
+LIVE = exists("/run/archiso")
 X11_WRAPPER = "/usr/lib/luxos/luxos-x11-session"
 FPRINT_SKIP = "/run/luxos-fingerprint/password-only"
 # posledni snimek pro prechod do relace (luxos-greetd.tmpfiles; LUXOS_LOGIN_FRAME pro testy)
@@ -53,7 +54,7 @@ state = {"hits": [], "users": [], "sel": 0, "sessions": [], "session": 0, "input
          "bg_path": "", "layouts": [], "conf": {}, "idle": 0, "last_input": 0, "leaving": False, "notice": "",
          "system": 0, "legacy_gpu": False, "prompt": "",
          "prompted": False, "shown": False, "pending_click": None,
-         "running_users": [], "resuming": False}
+         "running_users": [], "resuming": False, "live_password": False}
 
 
 function log(line):
@@ -232,6 +233,10 @@ end
 
 function can_resume():
     return current_name() in state["running_users"]
+end
+
+function live_continue():
+    return LIVE and current_name() == "lux" and not state["live_password"]
 end
 
 function on_running_users(data, reply, error):
@@ -662,7 +667,7 @@ function sync_ui():
     ui["users"] = state["users"]
     ui["sel"] = state["sel"]
     ui["sessions"] = [] if can_resume() else [x["name"] for x in state["sessions"]]
-    ui["resume"] = can_resume()
+    ui["resume"] = can_resume() or live_continue()
     ui["session_sel"] = state["session"]
     ui["power"] = [[k, i18n.T(POWER_LABELS[k])] for k in ["suspend", "reboot", "poweroff"] if k in state["power"]]
     line = domain_line()
@@ -809,7 +814,7 @@ function reset_field():
     call clear_input()
     state["login"] = ""
     state["domain_note"] = ""
-    if can_resume():
+    if can_resume() or live_continue():
         call set_prompt(i18n.T("Continue"), False)
     elif current()["other"]:
         call set_prompt(name_placeholder(), True)
@@ -1048,6 +1053,9 @@ function on_reply(reply):
         if style == "secret" or style == "visible":
             state["prompted"] = True
             state["fp_wait"] = False
+            if LIVE and current_name() == "lux":
+                state["live_password"] = True
+            end
             if state["pending"] != None:
                 answer = state["pending"]
                 state["pending"] = None
@@ -1150,6 +1158,15 @@ function resume_session():
     return 0
 end
 
+function start_live_session():
+    if state["phase"] == "idle":
+        call clear_input()
+        call set_hint("", False)
+        call start_auth()
+    end
+    return 0
+end
+
 # Odeslani pole (Enter, sipka): jmeno Jineho uzivatele, nebo heslo / odpoved na vyzvu PAM
 function submit():
     if state["leaving"] or state["phase"] == "start" or state["resuming"]:
@@ -1157,6 +1174,8 @@ function submit():
     end
     if can_resume():
         return resume_session()
+    elif live_continue():
+        return start_live_session()
     end
     typed = "".join(state["input"])
     if current()["other"] and state["login"] == "":
@@ -1167,6 +1186,9 @@ function submit():
         if can_resume():
             call set_prompt(i18n.T("Continue"), False)
             return resume_session()
+        elif live_continue():
+            call set_prompt(i18n.T("Continue"), False)
+            return start_live_session()
         end
         call clear_input()
         call set_prompt(i18n.T("Enter Password"), False)
@@ -1203,6 +1225,7 @@ function select_user(index):
         state["frame_timer"] = 0
     end
     state["sel"] = index
+    state["live_password"] = False
     state["pending"] = None
     state["restart_auth"] = state["fprint"] and not current()["other"] and not can_resume()
     call refresh_user()
@@ -1340,7 +1363,7 @@ function on_key(event, widget):
         call select_user(state["sel"] + (1 if name == "Right" else -1))
     elif (mods & MOD_CTRL) != 0 and name == "u":
         call clear_input()
-    elif not can_resume() and (mods & (MOD_CTRL | MOD_ALT)) == 0:
+    elif not can_resume() and not live_continue() and (mods & (MOD_CTRL | MOD_ALT)) == 0:
         ch = gtk.event_key_text(event)
         if ch != "" and ord(ch) >= 32 and len(state["input"]) < 512:
             state["input"].append(ch)

@@ -45,6 +45,7 @@ KEY_ESCAPE = 65307
 LOGIN1 = "org.freedesktop.login1"
 SWITCH = "cz.luxos.SessionSwitch"
 SWITCH_PATH = "/cz/luxos/SessionSwitch"
+LIVE_USER = exists("/run/archiso") and sys.user_name() == "lux"
 
 notify = False
 screen_off_ms = 0
@@ -67,10 +68,11 @@ FRAME_FALLBACK_MS = 100
 WARM_UP_MS = 300
 
 # surfaces: id plochy -> [vystup, sirka, vyska, nakresleno, klic tapety, aktivni mista]
-state = {"frame_wait": False, "paint_us": [], "locked": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
+state = {"frame_wait": False, "paint_us": [], "locked": False, "unlocking": False, "ready": False, "surfaces": {}, "redraw": 0, "frame_timer": 0, "soft_timer": 0, "stalled": 0, "dark": False, "dark_watch": 0,
          "auth": [], "auth_error": False, "locked_hint": "", "caps_at_submit": False, "fp": [], "fp_seen": False,
          "fp_off": False, "fp_ended": 0, "system": 0, "session": "", "last_input": 0, "idle_timer": 0,
-         "can": {}, "power_timer": 0, "power_tries": 0, "switching": False, "auth_generation": 0}
+         "can": {}, "power_timer": 0, "power_tries": 0, "switching": False, "resume_on_activate": False,
+         "auth_generation": 0}
 # napajeni: klic kresby, dotaz a metoda logind, popisek (jako luxos-lock-ui.c)
 POWER = [["suspend", "CanSuspend", "Suspend", "Sleep"], ["reboot", "CanReboot", "Reboot", "Restart"],
          ["poweroff", "CanPowerOff", "PowerOff", "Shut Down"]]
@@ -404,7 +406,7 @@ function check_ready():
     end
     call wl.roundtrip()
     state["ready"] = True
-    call set_locked_hint(True)
+    call set_locked_hint(True, ignore_reply)
     call glib.timeout_add(WARM_UP_MS, warm_up)
     if notify:
         call luxos_sys.out("ready\n")
@@ -526,13 +528,13 @@ function auth_program():
 end
 
 function submit():
-    if state["switching"] or len(state["auth"]) > 0 or wl.lock_secret_length() == 0:
+    if state["switching"] or len(state["auth"]) > 0 or (wl.lock_secret_length() == 0 and not ui["resume"]):
         return 0
     end
     child = sys.spawn_lines([auth_program(), "password"], auth_env(), on_auth_line, ["password", state["auth_generation"]])
     if len(child) == 0:
         call wl.lock_secret_clear()
-        call set_hint(i18n.T("Incorrect password. Try again."), True)
+        call auth_failed()
         return 0
     end
     # heslo jde do roury hned (pomocnik si ho precte az na vyzvu PAM); co se pise dal, je novy pokus
@@ -561,6 +563,11 @@ function auth_timeout(pid):
 end
 
 function auth_failed():
+    if ui["resume"]:
+        ui["resume"] = False
+        ui["placeholder"] = i18n.T("Enter Password")
+        call show_prompt()
+    end
     if state["locked_hint"] != "":
         call set_hint(state["locked_hint"], True)
     elif not state["auth_error"]:
@@ -652,7 +659,7 @@ function fingerprint_start():
     if module == "":
         module = FPRINT_MODULE
     end
-    if state["switching"] or state["fp_off"] or len(state["fp"]) > 0 or not exists(module):
+    if ui["resume"] or state["switching"] or state["fp_off"] or len(state["fp"]) > 0 or not exists(module):
         return 0
     end
     # po skonceni (vyprseni, max-tries) az za 2 s, at ctecku netrapime smyckou
@@ -669,6 +676,10 @@ function fingerprint_start():
 end
 
 function unlock():
+    if state["unlocking"]:
+        return 0
+    end
+    state["unlocking"] = True
     call log("unlock")
     for child in [state["auth"], state["fp"]]:
         if len(child) > 0:
@@ -676,22 +687,31 @@ function unlock():
         end
     end
     call wl.unlock()
-    call set_locked_hint(False)
-    call quit(0)
+    if state["system"] != 0 and state["session"] != "":
+        # Proces musi zustat nazivu, dokud logind nezpracuje zmenu; jinak zustane relace oznacena jako zamcena.
+        call set_locked_hint(False, on_unlocked)
+    else:
+        call quit(0)
+    end
     return 0
 end
 
 # ---- logind: LockedHint a Unlock (loginctl unlock-session) ----
 
-function set_locked_hint(on):
+function set_locked_hint(on, handler):
     if state["system"] != 0 and state["session"] != "":
         call lgio.call_async(state["system"], LOGIN1, state["session"], "org.freedesktop.login1.Session", "SetLockedHint",
-                             [on], "(b)", 2000, ignore_reply, 0)
+                             [on], "(b)", 2000, handler, 0)
     end
     return 0
 end
 
 function ignore_reply(data, reply, error):
+    return 0
+end
+
+function on_unlocked(data, reply, error):
+    call quit(0)
     return 0
 end
 
@@ -704,9 +724,38 @@ function on_session(data, reply, error):
         state["session"] = path
         # odesilatele hlida sbernice: signal muze poslat jen vlastnik jmena org.freedesktop.login1
         call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Session", "Unlock", path, on_unlock_signal)
+        if LIVE_USER:
+            call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                      path, on_session_activity)
+        end
     end
-    if state["ready"]:
-        call set_locked_hint(True)
+    if state["ready"] and not state["unlocking"]:
+        call set_locked_hint(True, ignore_reply)
+    end
+    return 0
+end
+
+function resume_live():
+    if state["resume_on_activate"]:
+        state["resume_on_activate"] = False
+        call wl.lock_secret_clear()
+        call submit()
+    end
+    return 0
+end
+
+function on_session_activity(sender, path, interface, signal, values):
+    # Navrat z greeteru: odemknout az po prazdnem pokusu, ktery prijme PAM u live uctu.
+    if (path == state["session"] and len(values) >= 2 and values[0] == "org.freedesktop.login1.Session"
+        and values[1].get("Active", False) == True):
+        call resume_live()
+    end
+    return 0
+end
+
+function on_live_active(data, reply, error):
+    if reply != None and len(reply) > 0 and reply[0] == True:
+        call resume_live()
     end
     return 0
 end
@@ -856,6 +905,12 @@ function on_switch_done(data, reply, error):
         call set_hint(i18n.T("This action is not available right now."), True)
     else:
         call draw.prompt(ui, False)
+        if ui["resume"] and state["session"] != "":
+            state["resume_on_activate"] = True
+            # Pri rychlem navratu muze signal Active prijit driv nez potvrzeni Switch.
+            call lgio.call_async(state["system"], LOGIN1, state["session"], "org.freedesktop.DBus.Properties", "Get",
+                                 ["org.freedesktop.login1.Session", "Active"], "(ss)", 2000, on_live_active, 0)
+        end
     end
     call redraw()
     return 0
@@ -950,6 +1005,10 @@ function key(sym, length):
         call wl.lock_secret_clear()
         return 0
     end
+    if ui["resume"] and length > 0:
+        call wl.lock_secret_clear()
+        length = 0
+    end
     ui["length"] = length
     call draw.typed(ui)
     if sym == KEY_ESCAPE and length == 0 and not ui["busy"]:
@@ -1030,7 +1089,8 @@ end
 function main():
     call material.grayscale_text()
     call load_config()
-    ui["placeholder"] = i18n.T("Enter Password")
+    ui["resume"] = LIVE_USER
+    ui["placeholder"] = i18n.T("Continue") if LIVE_USER else i18n.T("Enter Password")
     ui["lang"] = i18n.lang()
     ui["font"] = state.get("font", "Inter")
     ui["caps_text"] = i18n.T("Caps Lock is on")
