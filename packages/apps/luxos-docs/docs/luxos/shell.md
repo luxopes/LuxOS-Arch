@@ -3,7 +3,13 @@
 LuxOS users get **lsh** (Lux Shell, `/usr/bin/lsh`) as their login shell. lsh is a fork of
 **GNU bash 5.3** (package `lsh`, GPL-3.0) – fully bash compatible – with a few LuxOS additions.
 The installer creates users with `useradd -s /usr/bin/lsh`, and `luxos-shell` sets
-`SHELL=/usr/bin/lsh` in `/etc/default/useradd` for new users. zsh stays available as an alternative.
+`SHELL=/usr/bin/lsh` in `/etc/default/useradd` for new users.
+
+One executable provides the `lsh`, `bash`, `sh` and `rbash` entry points. Existing
+`#!/bin/bash` and `#!/bin/sh` scripts keep their respective Bash and POSIX behavior.
+Bash keeps its own startup files and history. LSH supplies autosuggestions and syntax
+highlighting via ble.sh, and the default installation no longer includes Zsh.
+The `bash` package contains the compatibility links, documentation and loadable builtins.
 
 ## What lsh adds to bash
 
@@ -15,7 +21,7 @@ The installer creates users with `useradd -s /usr/bin/lsh`, and `luxos-shell` se
 | run LSL scripts directly | `./script.lsl args…` (runs `lsl script.lsl args…`) |
 | `pip install` outside a venv | works, with a warning; packages go to `~/.local` |
 
-Everything else behaves exactly like bash 5.3. `lsh --version` prints
+`lsh` also supports Bash 5.3 syntax. `lsh --version` prints
 `lsh (Lux Shell) <version>, based on GNU bash 5.3…`; the variable `LSH_VERSION` holds the lsh version
 (`BASH_VERSION` is kept for compatibility).
 
@@ -76,9 +82,8 @@ is added to `PATH`.
 | `~/.lshrc` | your own settings (created from `/etc/skel/.lshrc`) |
 | `~/.lsh_profile`, `~/.lsh_login`, `~/.lsh_logout` | lsh equivalents of the bash files |
 | `~/.lsh_history` | history |
-| `/usr/share/luxos/shell/bashrc` | common LuxOS shell setup (ble.sh, history, aliases, prompt, fastfetch) |
-| `/usr/share/luxos/shell/aliases.sh` | aliases shared by bash and zsh |
-| `/usr/share/luxos/shell/zshrc` | LuxOS zsh setup (`~/.zshrc` from skel sources it) |
+| `/usr/share/luxos/shell/bashrc` | interactive LSH setup (ble.sh, history, aliases, prompt, fastfetch) |
+| `/usr/share/luxos/shell/aliases.sh` | interactive aliases |
 | `~/.config/luxos/shell.conf` | switches: `LUXOS_BLESH=0` (no ble.sh), `LUXOS_FASTFETCH=0` (no greeting) |
 | `~/.config/starship.toml` | own prompt (otherwise `/usr/share/luxos/shell/starship.toml`) |
 | `/etc/profile.d/luxos.sh` | `XDG_CONFIG_DIRS`, `XDG_DATA_DIRS`, `PATH` additions (see [Configuration](configuration.md)) |

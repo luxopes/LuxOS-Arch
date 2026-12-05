@@ -46,7 +46,7 @@ What's New after an update shows these items (data in `/usr/share/luxos/whats-ne
 | Own repositories | signed `[luxos]` (system) and `[luxos-apps]` (apps such as `lsl`, `lsl-ide`, `lux-code`, `luxai`) at `https://luxos.lux-ai.cz/repo/` | – |
 | App format | own `.lux` packages installed to `/opt/lux/<name>` | – |
 | Desktop | Xfce parts (xfwm4 compositor, panel, xfdesktop, xfconf) styled like macOS: top bar, Plank Dock, Launchpad, Search, Control Center | GNOME/KDE/Xfce stock |
-| Shell | **`lsh`** (Lux Shell, a GNU bash 5.3 fork) with `about`, LSL statements and a pip warning; ble.sh, starship, fzf, zoxide | bash/zsh |
+| Shell | **`lsh`** (Lux Shell, a GNU bash 5.3 fork) with `about`, LSL statements and a pip warning; ble.sh, starship, fzf, zoxide | Bash and POSIX sh modes |
 | Programming | LSL (Lux Simple Lang) packaged as `lsl`, usable directly in the shell | – |
 | Maintenance | **LuxOS Care**: automatic updates, previous-kernel fallback, self-repair | manual |
 | Drivers | `luxos-hwdetect` + Drivers app (NVIDIA by generation incl. legacy 580xx/470xx, SOF audio, IPU6/7 cameras, Broadcom Wi-Fi, VM guests) | manual |

@@ -32,7 +32,7 @@ with *Open Terminal Here* in Files.
   Address*.
 - **Right click** menu: Copy, Paste, Select All, New Tab, New Window, Find…, Close Tab. Programs
   that use the mouse (mc, htop) get Shift+right click.
-- **Tab title** = current folder (set by the LuxOS `bashrc`/`zshrc` only in this terminal), or the
+- **Tab title** = current folder (set by the LSH configuration only in this terminal), or the
   title a program sets.
 - Closing a tab or window with a running program (not just the shell) asks first.
 - The **window size** (columns × rows) of the last closed window is remembered for new windows.
@@ -67,7 +67,7 @@ Check: `luxos-terminal --version` prints `SIXEL` when the installed VTE supports
 For each font size the terminal renders the colour LuxOS logo (`/usr/share/luxos/logo/luxos-logo.svg`)
 to SIXEL once, sized to the logo area of the fastfetch config (31 × 12 cells), and caches it in
 `~/.cache/luxos/terminal/logo-<cell width>x<cell height>-<dark|light>.six`. The shell gets the path in
-`LUXOS_TERMINAL_LOGO`, and `bashrc`/`zshrc` run `fastfetch --logo-type raw --logo "$LUXOS_TERMINAL_LOGO"`.
+`LUXOS_TERMINAL_LOGO`, and LSH runs `fastfetch --logo-type raw --logo "$LUXOS_TERMINAL_LOGO"`.
 Everywhere else (xfce4-terminal, SSH, tmux, the text console) fastfetch keeps the Unicode logo. The
 cache can be deleted at any time.
 

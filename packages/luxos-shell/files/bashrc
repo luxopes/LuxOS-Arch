@@ -1,5 +1,5 @@
-# LuxOS - konfigurace bashe (nacitana z ~/.bashrc)
-# Vlastni nastaveni patri do ~/.bashrc pod radek se "source" nebo do
+# LuxOS - interaktivni konfigurace LSH (nacitana z /etc/lsh/lshrc)
+# Vlastni nastaveni patri do ~/.lshrc nebo do
 # ~/.config/luxos/shell.conf (napr. LUXOS_BLESH=0, LUXOS_FASTFETCH=0).
 
 [[ $- != *i* ]] && return

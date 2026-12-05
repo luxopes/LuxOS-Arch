@@ -641,15 +641,11 @@ class CommandHint(Base):
         self.assertIn(r"lux install \$\(touch\ /tmp/x\) \;rm", err)
 
     def test_shell_handlers(self):
-        """bashrc i zshrc volaji command-hint jen pro prikazy, ktere v systemu nejsou."""
-        for rc_name in ("bashrc", "zshrc"):
-            with open(os.path.join(FILES, rc_name)) as f:
-                src = f.read()
-            self.assertIn("/usr/lib/luxos/command-hint", src)
-            self.assertIn("apt|apt-get|apt-cache|aptitude|dpkg|dpkg-reconfigure|dnf|yum|zypper|snap|", src)
-        # skutecne volani z bashe: handler z bashrc, cesta k napovede v docasnem adresari
+        """Konfigurace LSH pouzije napovedu pro prikazy, ktere v systemu chybi."""
         with open(os.path.join(FILES, "bashrc")) as f:
             src = f.read()
+        self.assertIn("/usr/lib/luxos/command-hint", src)
+        self.assertIn("apt|apt-get|apt-cache|aptitude|dpkg|dpkg-reconfigure|dnf|yum|zypper|snap|", src)
         start = src.index("command_not_found_handle() {")
         end = src.index("\n}\n", start) + 3
         func = src[start:end].replace("/usr/lib/luxos/command-hint", os.path.join(self.bin, "command-hint"))

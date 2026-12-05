@@ -1546,7 +1546,6 @@
             "ble.sh",
             "starship",
             "fastfetch",
-            "zsh",
             "lshrc",
             "pacman hint"
           ]

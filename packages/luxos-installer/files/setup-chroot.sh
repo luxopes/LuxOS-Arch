@@ -128,6 +128,7 @@ if [[ -n $USERNAME ]]; then
     fi
     [[ -n $uid ]] || useradd -m -G "$groups" -s /usr/bin/lsh -c "$FULLNAME" "$USERNAME"
 fi
+usermod -s /usr/bin/lsh root
 passwd -l root >/dev/null
 install -Dm440 /dev/stdin /etc/sudoers.d/10-luxos <<S
 %wheel ALL=(ALL:ALL) ALL

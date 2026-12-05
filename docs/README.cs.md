@@ -33,7 +33,7 @@ Rychlý a lehký Linux na Arch Linuxu s prostředím ve stylu macOS.
     `./skript.lsl` se spustí přes `lsl`,
   - `pip install` funguje i mimo venv (balíčky do `~/.local`, jen varování místo chyby).
 
-  Konfigurace `/etc/lsh/lshrc` a `~/.lshrc`, historie `~/.lsh_history`. zsh zůstává jako alternativa.
+  Konfigurace `/etc/lsh/lshrc` a `~/.lshrc`, historie `~/.lsh_history`. Příkazy `bash`, `sh` a `rbash` spouštějí stejný program v režimech kompatibility.
   macOS zvyky: `open`, `pbcopy`, `pbpaste`.
 - **Aplikace a ikony:** vlastní Kalkulačka LuxOS, ikony LuxOS pro Soubory, Nastavení, Poznámky, Launchpad,
   instalátor a Kalkulačku; ostatní z WhiteSur v překreslené variantě (bez napodobenin ikon a loga Apple).
@@ -232,7 +232,7 @@ packages/                   vlastní balíky LuxOS (lokální repozitář [luxos
   luxos-branding            logo, tapety, Plymouth, os-release
   luxos-themes              WhiteSur GTK/xfwm4/Plank/ikony/kurzory (pevné commity)
   luxos-desktop             nastavení Xfce, dock, Hledání/Launchpad, LightDM, aplikace
-  luxos-shell               konfigurace shellu: ble.sh, zsh, starship, fastfetch
+  luxos-shell               konfigurace shellu: ble.sh, starship, fastfetch
   lsh                       Lux Shell (fork GNU bash: about, LSL, pip)
   luxos-keyring             podpisový klíč repozitářů
   luxos-i18n                překlady (cs) pro skripty a aplikace

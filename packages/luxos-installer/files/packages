@@ -1,4 +1,5 @@
 # LuxOS - zakladni sada baliku instalovaneho systemu
+lsh
 base
 # jadro lux (libalpm a nastroje z Arch Linuxu, bez prikazu pacman); spravcem baliku je lux
 lux-engine

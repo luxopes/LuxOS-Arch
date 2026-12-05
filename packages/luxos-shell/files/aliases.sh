@@ -1,4 +1,4 @@
-# LuxOS - spolecne aliasy pro bash a zsh
+# LuxOS - aliasy pro LSH
 
 if command -v eza &>/dev/null; then
     alias ls='eza --group-directories-first --icons=auto'

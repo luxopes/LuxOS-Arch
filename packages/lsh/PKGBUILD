@@ -1,20 +1,22 @@
 # Maintainer: LuxOS Team
 # lsh - Lux Shell: fork GNU bash s prikazem about, primym spoustenim LSL a pip bez venv.
 
-pkgname=lsh
-pkgver=1.0.0
-pkgrel=5
+pkgbase=lsh
+pkgname=(lsh bash)
+_lshver=1.0.0
 _bashver=5.3
 _patchlevel=020
+pkgver=$_bashver.$((10#$_patchlevel))
+pkgrel=1.1
 pkgdesc="lsh - the Lux shell (GNU bash fork with LuxOS and LSL integration)"
 arch=(x86_64)
 options=(!debug)
 url="https://github.com/luxos"
 license=(GPL-3.0-or-later)
-depends=(glibc readline ncurses lsl python-pip)
+depends=(glibc readline libreadline.so ncurses)
+optdepends=('luxos-shell: interactive LuxOS configuration and tools'
+            'lsl: run LSL expressions and scripts')
 makedepends=(python bison)
-install=lsh.install
-backup=(etc/lsh/lshrc)
 source=(https://ftp.gnu.org/gnu/bash/bash-$_bashver.tar.gz)
 for ((_p = 1; _p <= 10#$_patchlevel; _p++)); do
     source+=(https://ftp.gnu.org/gnu/bash/bash-$_bashver-patches/bash${_bashver//.}-$(printf '%03d' $_p))
@@ -48,32 +50,56 @@ prepare() {
         patch -p0 -i "../bash${_bashver//.}-$(printf '%03d' $p)"
     done
     cp "$startdir/files/about.def" builtins/
-    python3 "$startdir/files/apply-lsh.py" . "$pkgver"
+    python3 "$startdir/files/apply-lsh.py" . "$_lshver"
 }
 
 build() {
     cd bash-$_bashver
-    CFLAGS+=' -DDEFAULT_PATH_VALUE=\"/usr/local/sbin:/usr/local/bin:/usr/bin\" -DSTANDARD_UTILS_PATH=\"/usr/bin\"'
+    CFLAGS+=' -DDEFAULT_PATH_VALUE=\"/usr/local/sbin:/usr/local/bin:/usr/bin\" -DSTANDARD_UTILS_PATH=\"/usr/bin\" -DNON_INTERACTIVE_LOGIN_SHELLS -std=gnu17'
     ./configure --prefix=/usr --with-curses --enable-readline --without-bash-malloc --with-installed-readline
     make
 }
 
 check() {
     cd bash-$_bashver
-    ./bash --version | grep -q '^lsh (Lux Shell) '"$pkgver"
-    ./bash -c 'about shell' | grep -q 'lsh - the Lux shell'
-    ./bash -c 'about os' | grep -q 'Kernel'
-    ./bash -c 'about system' | grep -q 'Memory'
-    ./bash -c 'about hw' | grep -q 'Hardware'
-    ! ./bash -c 'about nonsense' 2>/dev/null
-    [[ $(./bash -c 'echo $LSH_VERSION') == "$pkgver" ]]
-    # soubor relace LSL nikdy s predvidatelnym jmenem v /tmp
-    python3 -B -m unittest discover -s "$startdir/tests" -q
+    ln -sf bash lsh
+    ./lsh --version | grep -q '^lsh (Lux Shell) '"$_lshver"
+    ./lsh -c 'about shell' | grep -q 'lsh - the Lux shell'
+    ./lsh -c 'about os' | grep -q 'Kernel'
+    ./lsh -c 'about system' | grep -q 'Memory'
+    ./lsh -c 'about hw' | grep -q 'Hardware'
+    ! ./lsh -c 'about nonsense' 2>/dev/null
+    [[ $(./lsh -c 'echo $LSH_VERSION') == "$_lshver" ]]
+    LSH_BUILD_BINARY="$PWD/bash" python3 -B -m unittest discover -s "$startdir/tests" -q
 }
 
-package() {
+package_lsh() {
+    install=lsh.install
+    backup=(etc/lsh/lshrc)
     cd bash-$_bashver
     install -Dm755 bash "$pkgdir/usr/bin/lsh"
+    install -Dm644 doc/bash.1 "$pkgdir/usr/share/man/man1/lsh.1"
     install -Dm644 "$startdir/files/lshrc" "$pkgdir/etc/lsh/lshrc"
     install -Dm644 "$startdir/files/skel-lshrc" "$pkgdir/etc/skel/.lshrc"
+}
+
+# Nazev bash a jeho soubory v backup poli zachovaji uzivatelske nastaveni pri upgrade z Arch baliku.
+package_bash() {
+    pkgdesc="Bash and POSIX sh compatibility entry points and resources for LSH"
+    depends=("lsh=$pkgver-$pkgrel")
+    optdepends=('bash-completion: for tab completion')
+    provides=(sh)
+    backup=(etc/bash.bashrc etc/bash.bash_logout etc/skel/.bashrc etc/skel/.bash_profile etc/skel/.bash_logout)
+    cd bash-$_bashver
+    make DESTDIR="$pkgdir" install
+    local name
+    for name in bash sh rbash; do
+        ln -sf lsh "$pkgdir/usr/bin/$name"
+    done
+    sed -i 's|^BUILD_DIR = .*|BUILD_DIR = $(headersdir)|' "$pkgdir/usr/lib/bash/Makefile.inc"
+    install -Dm644 "$startdir/files/bash.bashrc" "$pkgdir/etc/bash.bashrc"
+    install -Dm644 "$startdir/files/bash.bash_logout" "$pkgdir/etc/bash.bash_logout"
+    install -Dm644 "$startdir/files/skel-bashrc" "$pkgdir/etc/skel/.bashrc"
+    install -Dm644 "$startdir/files/skel-bash_profile" "$pkgdir/etc/skel/.bash_profile"
+    install -Dm644 "$startdir/files/skel-bash_logout" "$pkgdir/etc/skel/.bash_logout"
 }

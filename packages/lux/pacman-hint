@@ -2,7 +2,7 @@
 # LuxOS - /usr/lib/lux/pacman-hint: napoveda pro zvyk z Arch Linuxu. Spravcem baliku LuxOS je lux,
 # prikaz pacman v systemu neni (jadro libalpm a jeho nastroje jsou interni soucast lux, balik lux-engine).
 #   pacman-hint [ARGUMENTY PACMANU]   vypise odpovidajici prikazy lux (stderr), navratovy kod 1
-# Spousti ho obsluha "command not found" v shellu LuxOS (bashrc, zshrc) a lux pri "lux -Syu" apod.
+# Spousti ho obsluha "command not found" v LSH a lux pri "lux -Syu" apod.
 # Nikdy nic neinstaluje ani nespousti.
 [[ -r /usr/lib/luxos/i18n.sh ]] && . /usr/lib/luxos/i18n.sh
 declare -F T >/dev/null || T() { local f=$1; shift; printf -- "$f" "$@"; }

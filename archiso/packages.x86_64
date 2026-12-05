@@ -1,4 +1,5 @@
 # --- Zaklad live systemu (archiso) ---
+lsh
 base
 # jadro lux (libalpm, makepkg a nastroje z Arch Linuxu; lux-engine* v /usr/lib/lux/alpm/bin, bez prikazu pacman)
 lux-engine

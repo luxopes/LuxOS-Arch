@@ -1,7 +1,7 @@
 #!/bin/bash
 # LuxOS - /usr/lib/luxos/command-hint: napoveda pro zvyky z Debianu/Ubuntu, Fedory a openSUSE.
 #   command-hint PRIKAZ [ARGUMENTY]   vypise odpovidajici prikaz v LuxOS (stderr), navratovy kod 1
-# Spousti ho obsluha "command not found" v shellu LuxOS (bashrc, zshrc) jen pro prikazy, ktere v systemu nejsou:
+# Spousti ho obsluha "command not found" v LSH jen pro prikazy, ktere v systemu nejsou:
 #   spravci baliku (apt, apt-get, apt-cache, aptitude, dpkg, dnf, yum, zypper, snap) -> lux
 #   dpkg-reconfigure -> timedatectl/localectl, sitove nastroje (ifconfig, netstat, ...) -> iproute2/systemd,
 #   which -> command -v

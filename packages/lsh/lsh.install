@@ -1,7 +1,10 @@
-# lsh do /etc/shells (chsh, prihlaseni)
+# /etc/shells je seznam povolenych prihlasovacich cest, vcetne starych uctu.
 post_install() {
-    grep -qxF /usr/bin/lsh /etc/shells || echo /usr/bin/lsh >> /etc/shells
-    grep -qxF /bin/lsh /etc/shells || echo /bin/lsh >> /etc/shells
+    local name
+    for name in lsh bash sh rbash; do
+        grep -qxF "/usr/bin/$name" /etc/shells || echo "/usr/bin/$name" >> /etc/shells
+        grep -qxF "/bin/$name" /etc/shells || echo "/bin/$name" >> /etc/shells
+    done
 }
 post_upgrade() { post_install; }
 pre_remove() { sed -i '\#^/\(usr/\)\?bin/lsh$#d' /etc/shells; }

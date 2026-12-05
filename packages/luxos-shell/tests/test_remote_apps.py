@@ -3,7 +3,7 @@
     python3 -m unittest discover -s packages/luxos-shell/tests -v
 
 Bez site: ssh, waypipe, xauth a mcookie jsou atrapy (PATH), ktere zapisuji argumenty do logu.
-Kazdy pripad bezi v bashi (tedy i lsh) a v zsh, jak je funkce nacitana z aliases.sh.
+Kazdy pripad bezi v bashi a v lsh, pokud je nainstalovany.
 """
 import os
 import shutil
@@ -188,9 +188,9 @@ class RemoteApps(unittest.TestCase):
         self.assertEqual(calls[-1][2:], ["-X", "host", "a"])
 
 
-@unittest.skipUnless(shutil.which("zsh"), "zsh neni nainstalovany")
-class RemoteAppsZsh(RemoteApps):
-    shell = "zsh"
+@unittest.skipUnless(shutil.which("lsh"), "lsh neni nainstalovany")
+class RemoteAppsLsh(RemoteApps):
+    shell = "lsh"
 
 
 if __name__ == "__main__":

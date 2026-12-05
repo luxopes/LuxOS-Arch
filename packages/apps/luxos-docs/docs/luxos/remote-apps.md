@@ -12,7 +12,7 @@ ssh -Y anna@office-pc                     # a shell; apps started in it open on 
 
 ## How it works on Wayland
 
-In an interactive shell (lsh, bash, zsh) of the Wayland session, `ssh -X` and `ssh -Y` go through
+In an interactive LSH shell of the Wayland session, `ssh -X` and `ssh -Y` go through
 the function `ssh` from `/usr/share/luxos/shell/remote-apps.sh` (package `luxos-shell`):
 
 1. **The other computer has waypipe** (every LuxOS 1.1, many distributions): the command becomes

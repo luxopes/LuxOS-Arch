@@ -1,5 +1,5 @@
 """Testy napovedy pro zvyk z Arch Linuxu (/usr/lib/lux/pacman-hint) a obsluhy "command not found"
-v shellu LuxOS (luxos-shell: bashrc, zshrc). Prikaz pacman v LuxOS neni; kdo ho napise, dostane
+v shellu LuxOS (luxos-shell: bashrc LSH). Prikaz pacman v LuxOS neni; kdo ho napise, dostane
 odpovidajici prikaz lux.
 
     python3 -m unittest discover -s packages/lux/tests -v
@@ -21,7 +21,6 @@ HINT = os.path.join(PKG, "pacman-hint")
 LUX = os.path.join(PKG, "lux")
 I18N = os.path.join(ROOT, "packages", "luxos-i18n", "files")
 SHELL = os.path.join(ROOT, "packages", "luxos-shell", "files")
-HAVE_ZSH = bool(shutil.which("zsh"))
 
 
 class Hint(unittest.TestCase):
@@ -188,7 +187,7 @@ class Hint(unittest.TestCase):
 
 
 class ShellNotFound(unittest.TestCase):
-    """Obsluha "command not found" z bashrc a zshrc (luxos-shell) s napovedou lux."""
+    """Obsluha "command not found" z konfigurace LSH (luxos-shell) s napovedou lux."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="pacman-cnf-test-")
@@ -204,7 +203,7 @@ class ShellNotFound(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def rc_block(self, name, marker_start, marker_end):
-        """Cast bashrc/zshrc s obsluhou (bez ble.sh, aliasu atd.), cesta k napovede do tmp."""
+        """Cast bashrc s obsluhou (bez ble.sh, aliasu atd.), cesta k napovede do tmp."""
         with open(os.path.join(SHELL, name)) as f:
             src = f.read()
         block = src[src.index(marker_start):src.index(marker_end)]
@@ -227,12 +226,6 @@ class ShellNotFound(unittest.TestCase):
     def bash(self, script, pre=""):
         block = self.rc_block("bashrc", "# Software spravuje lux", "command -v zoxide")
         p = subprocess.run(["bash", "-c", pre + "\n" + block + "\n" + script], env=self.env,
-                           capture_output=True, text=True, timeout=30)
-        return p.returncode, p.stdout, p.stderr
-
-    def zsh(self, script, pre=""):
-        block = self.rc_block("zshrc", "# Software spravuje lux", "command -v zoxide")
-        p = subprocess.run(["zsh", "-f", "-c", pre + "\n" + block + "\n" + script], env=self.env,
                            capture_output=True, text=True, timeout=30)
         return p.returncode, p.stdout, p.stderr
 
@@ -268,23 +261,6 @@ class ShellNotFound(unittest.TestCase):
         rc, _o, err = self.bash('pacman -Syu; echo "rc=$?" >&2')
         self.assertIn("pacman: command not found", err)
         self.assertIn("rc=127", err)
-
-    @unittest.skipUnless(HAVE_ZSH, "zsh neni k dispozici")
-    def test_zsh_pacman(self):
-        rc, _o, err = self.zsh('pacman -Rns htop; echo "rc=$?" >&2; pacman-key --populate; nosuch-b')
-        self.assertIn("zsh: command not found: pacman", err)
-        self.assertIn("zsh: command not found: pacman-key", err)
-        self.assertIn("zsh: command not found: nosuch-b", err)
-        self.assertIn("rc=127", err)
-        self.assertEqual(self.calls(), [["-Rns", "htop"], []])
-
-    @unittest.skipUnless(HAVE_ZSH, "zsh neni k dispozici")
-    def test_zsh_keeps_existing_handler_and_survives_reload(self):
-        pre = 'command_not_found_handler() { print -u2 "OLD $1"; return 127; }'
-        block = self.rc_block("zshrc", "# Software spravuje lux", "command -v zoxide")
-        rc, _o, err = self.zsh(block + '\nnosuch-c; pacman -Q', pre=pre)
-        self.assertIn("OLD nosuch-c", err)
-        self.assertEqual(self.calls(), [["-Q"]])
 
 
 if __name__ == "__main__":

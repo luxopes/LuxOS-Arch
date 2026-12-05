@@ -1,4 +1,4 @@
-# LuxOS - okna aplikaci z jineho pocitace: "ssh -X pocitac aplikace" jako na X11 (bash, lsh, zsh).
+# LuxOS - okna aplikaci z jineho pocitace: "ssh -X pocitac aplikace" jako na X11 (LSH).
 #
 # Jen v interaktivnim shellu relace na Waylandu; skripty dal volaji /usr/bin/ssh beze zmeny.
 # Ma-li druhy pocitac waypipe, spusti se "waypipe ssh ..." (okno pres Wayland, komprese, rychlejsi
