@@ -27,6 +27,9 @@ usbmuxd
 pipewire-jack
 noto-fonts
 luxos-greeter
+# LuxOS 1.1: prihlaseni pres greetd (relace Wayland, X11 na vyber); balik prepne display-manager na greetd
+greetd
+luxos-greetd
 luxos-printing
 luxos-desktop
 # vychozi postovni aplikace (LuxOS Mail zustava soukroma); jazykovy balicek podle jazyka systemu

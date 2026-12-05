@@ -3,6 +3,8 @@ ITEMS = [
     ["app", "BAR_SHOW_APP", "Application Name", True],
     ["workspaces", "BAR_SHOW_WORKSPACES", "Workspaces", True],
     ["cpu", "BAR_SHOW_CPU", "CPU", False],
+    ["memory", "BAR_SHOW_MEMORY", "Memory", False],
+    ["traffic", "BAR_SHOW_TRAFFIC", "Network Activity", False],
     ["tray", "BAR_SHOW_TRAY", "Status Tray Plugin", True],
     ["keyboard", "BAR_SHOW_KEYBOARD", "Keyboard Layouts", True],
     ["network", "BAR_SHOW_NETWORK", "Wi-Fi", True],
@@ -12,6 +14,19 @@ ITEMS = [
     ["control-center", "BAR_SHOW_CONTROL_CENTER", "Control Center", True],
     ["notifications", "BAR_SHOW_NOTIFICATIONS", "Notifications", True]
 ]
+
+RIGHT_ORDER = ["tray", "cpu", "memory", "traffic", "keyboard", "network", "sound", "battery",
+    "search", "control-center", "notifications"]
+
+function right_order(value):
+    order = []
+    for id in value.strip().strip("\"'").split(","):
+        if id in RIGHT_ORDER and id not in order:
+            order.append(id)
+        end
+    end
+    return order + [id for id in RIGHT_ORDER if id not in order]
+end
 
 function enabled(conf, item):
     value = conf.get(item[1], "").strip()

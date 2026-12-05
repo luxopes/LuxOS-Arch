@@ -19,12 +19,10 @@
 #else
 #define wlr_xwayland_surface_configure(...)
 #define wlr_xwayland_surface_activate(...)
-#define wlr_xwayland_surface_restack(...)
 #define wlr_xwayland_surface_set_fullscreen(...)
 #define wlr_xwayland_surface_set_maximized(...)
 #define wlr_xwayland_surface_set_minimized(...)
 #define wlr_xwayland_surface_close(...)
-#define XCB_STACK_MODE_ABOVE 0
 #endif
 #include "internal.h"
 
@@ -210,6 +208,7 @@ view_map_common(struct view *v)
 	wl_list_insert(&comp.views_list, &v->link);
 	wlr_scene_node_raise_to_top(&v->tree->node);
 	view_update_enabled(v);
+	xwayland_restack();
 	foreign_map(v);
 	launch_window_mapped();
 	v->last_w = view_width(v);
@@ -917,6 +916,9 @@ luxcomp_view_move(int64_t id, int64_t x, int64_t y)
 	v->x = x;
 	v->y = y;
 	wlr_scene_node_set_position(&v->tree->node, x, y);
+	if (v->deco) {
+		deco_moved(v->deco);
+	}
 	if (v->xsurface) {
 		/* X klient musi znat svou polohu (menu, souradnice ukazatele) */
 		wlr_xwayland_surface_configure(v->xsurface, x, y, view_width(v), view_height(v));
@@ -982,9 +984,7 @@ luxcomp_view_raise(int64_t id)
 		wlr_scene_node_raise_to_top(&v->tree->node);
 		wl_list_remove(&v->link);
 		wl_list_insert(&comp.views_list, &v->link);
-		if (v->xsurface) {
-			wlr_xwayland_surface_restack(v->xsurface, NULL, XCB_STACK_MODE_ABOVE);
-		}
+		xwayland_restack();
 	}
 }
 
@@ -1023,6 +1023,7 @@ luxcomp_view_set_layer(int64_t id, int64_t layer)
 		v->layer = layer;
 		wlr_scene_node_reparent(&v->tree->node, parent_tree(v));
 		view_update_enabled(v);
+		xwayland_restack();
 	}
 }
 

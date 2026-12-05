@@ -56,6 +56,9 @@ intel-media-driver
 pipewire-jack
 noto-fonts
 luxos-greeter
+# LuxOS 1.1: live relace na Waylandu pres greetd (automaticke prihlaseni, airootfs/etc/greetd/luxos-live.toml)
+greetd
+luxos-greetd
 luxos-printing
 luxos-desktop
 luxdrop

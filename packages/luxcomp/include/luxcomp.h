@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 17
+#define LUXCOMP_API_VERSION 18
 
 #pragma GCC visibility push(default)
 
@@ -321,6 +321,8 @@ const char *luxcomp_view_sandbox_instance(int64_t view);
 const char *luxcomp_view_capture_id(int64_t view);
 void luxcomp_view_set_visible(int64_t view, int64_t on);	/* minimize = 0 */
 void luxcomp_view_close(int64_t view);
+/* Watch the foreign-toplevel object owned by the Dock, after a regular close request. */
+void luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id);
 void luxcomp_view_begin_move(int64_t view);		/* until the button is released */
 void luxcomp_view_begin_resize(int64_t view, int64_t edges);
 
@@ -397,7 +399,8 @@ enum {
 	LUXCOMP_IPC_SHORTCUTS = 512,
 	LUXCOMP_IPC_LOCK = 1024,
 	LUXCOMP_IPC_TEST = 2048,
-	LUXCOMP_ALL_PRIVILEGES = 4094
+	LUXCOMP_IPC_DOCK_QUIT = 4096,
+	LUXCOMP_ALL_PRIVILEGES = 8190
 };
 void luxcomp_privileged_allow_mask(const char *exe_path, int64_t permissions);
 

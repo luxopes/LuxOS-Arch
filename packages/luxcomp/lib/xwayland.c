@@ -31,7 +31,8 @@ static void x_destroy(struct wl_listener *listener, void *data);
 
 /* Spravovane okno, ktere je ve skutecnosti nabidka, tooltip, oznameni nebo ikona tazeni (_NET_WM_WINDOW_TYPE;
  * Java/Swing, Wine, starsi Tk a Motif je nedelaji override-redirect): patri na svou X polohu nad okna, bez
- * zahlavi, umisteni politikou, Docku a Alt+Tab - stejne jako override-redirect */
+ * zahlavi, umisteni politikou, Docku a Alt+Tab - stejne jako override-redirect. Totez dok X11 (panel, Plank):
+ * jeho _NET_WM_STRUT_PARTIAL ubere z pouzitelne plochy (xwayland_reserve) */
 static bool
 x_popup_type(struct wlr_xwayland_surface *xs)
 {
@@ -39,7 +40,7 @@ x_popup_type(struct wlr_xwayland_surface *xs)
 		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_MENU, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DROPDOWN_MENU,
 		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_POPUP_MENU, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_TOOLTIP,
 		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_NOTIFICATION, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_COMBO,
-		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DND,
+		WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DND, WLR_XWAYLAND_NET_WM_WINDOW_TYPE_DOCK,
 	};
 	for (size_t i = 0; i < sizeof(popup) / sizeof(*popup); i++) {
 		if (wlr_xwayland_surface_has_window_type(xs, popup[i])) {
@@ -288,8 +289,63 @@ manage(struct wlr_xwayland_surface *xs)
 struct unmanaged {
 	struct wlr_xwayland_surface *xs;
 	struct wlr_scene_tree *tree;
-	struct wl_listener associate, dissociate, map, unmap, geometry, configure, destroy;
+	struct wl_list link;	/* unmanaged_list */
+	struct wl_listener associate, dissociate, map, unmap, geometry, configure, strut, override, destroy;
 };
+
+static struct wl_list unmanaged_list = { &unmanaged_list, &unmanaged_list };
+
+/* Okraj vyhrazeny okny X11 (_NET_WM_STRUT_PARTIAL) se pocita pri kazdem rozvrzeni vrstev; tady jen podnet */
+static void
+struts_changed(struct unmanaged *u)
+{
+	if (u->xs->strut_partial) {
+		layers_arrange_all();
+	}
+}
+
+/* Pouzitelna plocha vystupu bez okraju vyhrazenych namapovanymi doky X11. Okraje se meri od okraje korenoveho
+ * okna X (0,0 az pravy dolni roh rozvrzeni) a plati jen pro vystup, ktery dany okraj korene opravdu tvori. */
+void
+xwayland_reserve(const struct wlr_box *full, struct wlr_box *usable)
+{
+	struct wlr_box root;
+	wlr_output_layout_get_box(comp.layout, NULL, &root);
+	int right = root.x + root.width, bottom = root.y + root.height;
+	struct unmanaged *u;
+	wl_list_for_each(u, &unmanaged_list, link) {
+		const xcb_ewmh_wm_strut_partial_t *st = u->xs->strut_partial;
+		if (!st || !u->tree) {
+			continue;
+		}
+		int x0 = usable->x, y0 = usable->y, x1 = usable->x + usable->width, y1 = usable->y + usable->height;
+		/* rozsah podel okraje; 0..0 = stary _NET_WM_STRUT pres celou delku */
+		bool top = st->top > 0 && (st->top_end_x == 0 || (int)st->top_end_x >= full->x)
+			&& (int)st->top_start_x < full->x + full->width && full->y < (int)st->top;
+		bool down = st->bottom > 0 && (st->bottom_end_x == 0 || (int)st->bottom_end_x >= full->x)
+			&& (int)st->bottom_start_x < full->x + full->width && full->y + full->height > bottom - (int)st->bottom;
+		bool left = st->left > 0 && (st->left_end_y == 0 || (int)st->left_end_y >= full->y)
+			&& (int)st->left_start_y < full->y + full->height && full->x < (int)st->left;
+		bool rgt = st->right > 0 && (st->right_end_y == 0 || (int)st->right_end_y >= full->y)
+			&& (int)st->right_start_y < full->y + full->height && full->x + full->width > right - (int)st->right;
+		if (top && (int)st->top > y0) {
+			y0 = st->top;
+		}
+		if (down && bottom - (int)st->bottom < y1) {
+			y1 = bottom - st->bottom;
+		}
+		if (left && (int)st->left > x0) {
+			x0 = st->left;
+		}
+		if (rgt && right - (int)st->right < x1) {
+			x1 = right - st->right;
+		}
+		/* dok, ktery by vzal skoro celou obrazovku, je chyba klienta: ignorovat */
+		if (x1 - x0 >= full->width / 4 && y1 - y0 >= full->height / 4) {
+			*usable = (struct wlr_box){ x0, y0, x1 - x0, y1 - y0 };
+		}
+	}
+}
 
 /* Okno pres cely monitor (hra ve Wine s oknem override-redirect) patri nad listu a okna na cele obrazovce,
  * jako pod X11; menu a tooltipy zustavaji pod listou */
@@ -331,6 +387,7 @@ um_map(struct wl_listener *listener, void *data)
 	u->tree = wlr_scene_subsurface_tree_create(comp.unmanaged, u->xs->surface);
 	tree_track(&u->tree);
 	um_place(u);
+	struts_changed(u);
 	if (wlr_xwayland_surface_override_redirect_wants_focus(u->xs)) {
 		seat_focus_surface(u->xs->surface);
 	}
@@ -344,6 +401,7 @@ um_unmap(struct wl_listener *listener, void *data)
 	if (u->tree) {
 		wlr_scene_node_destroy(&u->tree->node);
 	}
+	struts_changed(u);
 	if (comp.seat->keyboard_state.focused_surface == u->xs->surface) {
 		luxcomp_view_focus(comp.focused ? comp.focused->id : 0);
 	}
@@ -380,6 +438,33 @@ um_geometry(struct wl_listener *listener, void *data)
 }
 
 static void
+um_strut(struct wl_listener *listener, void *data)
+{
+	layers_arrange_all();
+}
+
+static void um_destroy(struct wl_listener *listener, void *data);
+
+/* Okno bez override-redirect po novem namapovani (aplikace ho skryla, zrusila priznak a ukazala znovu):
+ * od ted je spravovane jako kazde jine */
+static void
+um_override(struct wl_listener *listener, void *data)
+{
+	struct unmanaged *u = wl_container_of(listener, u, override);
+	struct wlr_xwayland_surface *xs = u->xs;
+	if (xs->override_redirect) {
+		return;
+	}
+	bool mapped = xs->surface && xs->surface->mapped;
+	um_destroy(&u->destroy, NULL);
+	manage(xs);
+	struct view *v = xs->data;
+	if (mapped && v && v->map.notify) {
+		x_map(&v->map, NULL);
+	}
+}
+
+static void
 um_configure(struct wl_listener *listener, void *data)
 {
 	struct unmanaged *u = wl_container_of(listener, u, configure);
@@ -392,6 +477,7 @@ static void
 um_destroy(struct wl_listener *listener, void *data)
 {
 	struct unmanaged *u = wl_container_of(listener, u, destroy);
+	bool strut = u->xs->strut_partial != NULL;
 	if (u->map.notify) {
 		um_dissociate(&u->dissociate, NULL);
 	}
@@ -399,8 +485,14 @@ um_destroy(struct wl_listener *listener, void *data)
 	wl_list_remove(&u->dissociate.link);
 	wl_list_remove(&u->geometry.link);
 	wl_list_remove(&u->configure.link);
+	wl_list_remove(&u->strut.link);
+	wl_list_remove(&u->override.link);
 	wl_list_remove(&u->destroy.link);
+	wl_list_remove(&u->link);
 	free(u);
+	if (strut) {
+		layers_arrange_all();
+	}
 }
 
 static void
@@ -416,6 +508,11 @@ unmanaged(struct wlr_xwayland_surface *xs, bool mapped)
 	wl_signal_add(&xs->events.set_geometry, &u->geometry);
 	u->configure.notify = um_configure;
 	wl_signal_add(&xs->events.request_configure, &u->configure);
+	u->strut.notify = um_strut;
+	wl_signal_add(&xs->events.set_strut_partial, &u->strut);
+	u->override.notify = um_override;
+	wl_signal_add(&xs->events.set_override_redirect, &u->override);
+	wl_list_insert(&unmanaged_list, &u->link);
 	u->destroy.notify = um_destroy;
 	wl_signal_add(&xs->events.destroy, &u->destroy);
 	if (xs->surface) {
@@ -441,6 +538,36 @@ static void
 ready(struct wl_listener *listener, void *data)
 {
 	wlr_xwayland_set_seat(comp.xwayland, comp.seat);
+}
+
+/* Poradi X oken jako ve scene (XQueryTree, _NET_CLIENT_LIST_STACKING): Wine, Java a starsi toolkity podle nej
+ * hledaji okno pod ukazatelem a skladaji vlastni okna. Odspodu nahoru: plochy, vrstva nad okny, cela obrazovka;
+ * kazde okno jde nad vsechna predchozi. */
+void
+xwayland_restack(void)
+{
+	if (!comp.xwayland) {
+		return;
+	}
+	struct wlr_scene_tree *trees[64];
+	size_t n = 0;
+	struct workspace *ws;
+	wl_list_for_each(ws, &comp.workspaces, link) {
+		if (n < 62) {
+			trees[n++] = ws->tree;
+		}
+	}
+	trees[n++] = comp.above;
+	trees[n++] = comp.fullscreen;
+	for (size_t i = 0; i < n; i++) {
+		struct wlr_scene_node *node;
+		wl_list_for_each(node, &trees[i]->children, link) {
+			struct view *v = node->data;
+			if (v && v->kind == KIND_VIEW && v->xsurface && !v->xsurface->override_redirect) {
+				wlr_xwayland_surface_restack(v->xsurface, NULL, XCB_STACK_MODE_ABOVE);
+			}
+		}
+	}
 }
 
 /* Kurzor korenoveho okna: X11 okna bez vlastniho kurzoru (i vzdalena pres ssh -X) by jinak ukazovala krizek
@@ -519,5 +646,7 @@ const char *luxcomp_xwayland_display(void) { return NULL; }
 int64_t luxcomp_xwayland_running(void) { return 0; }
 void xwayland_finish(void) { }
 void xwayland_root_cursor(void) { }
+void xwayland_reserve(const struct wlr_box *full, struct wlr_box *usable) { }
+void xwayland_restack(void) { }
 
 #endif

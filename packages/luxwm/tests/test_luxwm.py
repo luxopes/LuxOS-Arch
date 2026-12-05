@@ -430,6 +430,44 @@ class LuxwmHeadless(unittest.TestCase):
             f.write(" ".join(str(e) for e in out) + "\n" + r.stdout + r.stderr)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_interrupted_slide_keeps_speed(self):
+        """Druhy prejezd behem prvniho (Ctrl+Super+Right dvakrat rychle za sebou) navaze polohou i rychlosti: okno
+        prostredni plochy jede plynule dal doleva, v miste preruseni nezpomali a pak znovu nezrychli."""
+        s = self.s
+        s.input("key ctrl+super+Right", wait=1.0)
+        s.client("B", color="d03030", size="300x200")
+        b = s.state()["views"]["B"]
+        s.input("key ctrl+super+Left", wait=1.0)
+        frames = os.path.join(RESULTS, "slide-interrupt-frames")
+        subprocess.run(["rm", "-rf", frames])
+        cap = subprocess.Popen([WLT, "capture", s.dir, frames, "60", "2"])
+        time.sleep(0.4)
+        s.input("key ctrl+super+Right", wait=0.15)
+        s.input("key ctrl+super+Right", wait=1.2)
+        cap.wait(timeout=60)
+        names = sorted(os.listdir(frames))
+        edges = [self.red_left_edge(os.path.join(frames, n), b["y"] + 100) for n in names]
+        # snimky grim nejdou presne po sobe: rychlost z casu zapisu snimku (px/ms), jen kdyz je okraj okna videt
+        # (vlevo za okrajem obrazovky je 0)
+        seen = [(e, os.stat(os.path.join(frames, n)).st_mtime_ns / 1e6) for e, n in zip(edges, names)
+                if e is not None and e > 0]
+        speeds = [round((p[0] - q[0]) / (q[1] - p[1]), 2) for p, q in zip(seen, seen[1:]) if q[1] > p[1]]
+        with open(os.path.join(RESULTS, "slide-interrupt.txt"), "w") as f:
+            f.write(" ".join(str(e) for e in edges) + "\n" + " ".join(str(v) for v in speeds) + "\n")
+        self.assertTrue(all(v >= 0 for v in speeds), f"window moved back: {edges}")
+        self.assertGreaterEqual(len(speeds), 4, edges)
+        # Jeden interval s nepresnym casem snimku (nizsi nez oba sousede) se vynecha.
+        for i in range(1, len(speeds) - 1):
+            if speeds[i] < 0.75 * min(speeds[i - 1], speeds[i + 1]):
+                speeds = speeds[:i] + speeds[i + 1:]
+                break
+        # Od prvniho zpomaleni uz nezrychli: prejezd z klidu by v miste preruseni spadl na 0,4 prumerne rychlosti
+        # a pak znovu zrychlil nad puvodni rychlost.
+        first = next((i + 1 for i in range(len(speeds) - 1) if speeds[i + 1] < speeds[i]), None)
+        self.assertIsNotNone(first, speeds)
+        for v in speeds[first + 1:]:
+            self.assertLessEqual(v, speeds[first] * 1.15 + 0.3, f"speed rose again after the interruption: {speeds}")
+
     def test_workspace_switch_instant_no_flicker(self):
         s = self.s
         cfg = os.path.join(s.dir, "config", "luxwm")

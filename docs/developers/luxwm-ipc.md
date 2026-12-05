@@ -57,6 +57,7 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | `set_brightness` | `value`: 10–100 | ne | softwarový jas všech výstupů (monitor bez podsvícení) do konce relace; trvale ho drží `~/.config/luxos/brightness` (Ovládací centrum), luxwm ho čte při startu a `reload` |
 | `suspend_shortcuts` | `on`: `true` / `false` | `shortcuts` | vypne globální zkratky na nejvýš 60 sekund při zadávání zkratky v Nastavení. Platnost končí i vypnutím nebo odpojením klienta |
 | `lock_begin` | – | `lock-control` | zakryje relaci a zablokuje vstup aplikacím při přípravě na uspání. Odemknutí zůstává na klientovi zámku |
+| `dock_watch_close` | `objects`: ID objektů foreign-toplevel na spojení Docku | `dock-quit` | ověří odezvu oken po požadavku Docku na zavření a ukončí zamrzlé klienty |
 | `cycle_pick` | `window`: ID okna | `ipc-windows` | potvrdí výběr v právě probíhajícím Alt+Tab |
 | `list_windows` | – | ano | `{"ok": true, "windows": [okno, ...]}` v pořadí od naposledy zaměřeného |
 | `focus_window` | `window` (id okna) | ano | zaměří okno (i na jiné ploše, obnoví minimalizované) |

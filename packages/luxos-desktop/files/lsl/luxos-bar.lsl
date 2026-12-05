@@ -33,6 +33,7 @@ load luxos_tokens as tokens
 load luxos_material as material
 load luxos_bar_status as status
 load luxos_bar_items as bar_items
+load luxos_dock_model as panel_values
 load luxos_monitor_model as monitor_model
 load luxos_bar_popup as popup
 load luxos_hub_popup as hub_popup
@@ -68,6 +69,7 @@ ui = {"provider": 0, "app": "", "app_names": {}, "wm_classes": None, "clock": ""
       "last_bar": None}
 ws_state = {"current": 1, "count": 4}
 cpu = {"enabled": False, "timer": 0, "sample": [0, 0], "text": "CPU —"}
+meters = {"timer": 0, "net": [], "time": 0, "memory": "RAM —", "traffic": "↓ — · ↑ —"}
 # Vlajky rozlozeni klavesnice jako panel xkb v X11 relaci (xfce4-xkb-plugin, display-type 0); bez vlajky kod
 FLAGS = env.get("LUXOS_XKB_FLAGS", "/usr/share/xfce4/xkb/flags")
 FLAG_W = 20
@@ -109,6 +111,7 @@ function read_conf():
     ui["clear"] = conf("BAR_COVER", "") == "clear"
     shade = conf("BAR_SHADE", "35")
     ui["shade"] = min(100, Int(shade)) if text.is_digits(shade) else 35
+    ui["opacity"] = panel_values.number(conf("BAR_OPACITY", ""), 62, 0, 100)
     visible = {}
     for item in bar_items.ITEMS:
         visible[item[0]] = bar_items.enabled(ui["conf"], item)
@@ -177,6 +180,7 @@ function on_conf_changed(path, event, other):
     was_clear = ui.get("clear", False)
     call read_conf()
     call update_cpu_timer()
+    call update_meters_timer()
     call material.reload()
     ui["thumbs"] = {}
     call apply_css()
@@ -192,6 +196,7 @@ function on_conf_changed(path, event, other):
     end
     for bar in bars:
         call place_clock(bar)
+        call order_bar(bar)
         call refresh_look(bar)
         call apply_status(bar)
     end
@@ -411,7 +416,7 @@ function sharp_strip(bar, w):
 end
 
 function rounded():
-    return ui["conf"].get("BAR_STYLE", "") != "classic"
+    return conf("BAR_STYLE", "rounded") != "classic"
 end
 
 function on_bar_draw(bar, cr, widget):
@@ -445,7 +450,8 @@ function paint_bar(bar, cr, w):
         # rozmazane pozadi kresli kompozitor; tonovani a vlasova cara dole (svetla lista nad svetlym oknem)
         call cairo.save(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
-        call material.set_rgba(cr, tokens.material("bar", ui["dark"], True))
+        fill = tokens.material("bar", ui["dark"], True)
+        call material.set_rgba(cr, [fill[0], fill[1], fill[2], material.adjusted_alpha(Float(fill[3]), ui["opacity"], 62)])
         call cairo.paint(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_OVER)
         call material.set_rgba(cr, [255, 255, 255, 0.08] if ui["dark"] else [0, 0, 0, 0.10])
@@ -471,7 +477,7 @@ function paint_bar(bar, cr, w):
         # bez tapety nepruhledny material listy podle barvy pisma
         call material.set_rgba(cr, tokens.material("bar", not bar["dark_ink"], False))
     end
-    call cairo.paint(cr)
+    call cairo.paint_with_alpha(cr, material.adjusted_alpha(1.0, ui["opacity"], 62))
     call cairo.restore(cr)
     call paint_scrim(cr, bar["scrim"], HEIGHT)
     if not bar["drawn"]:
@@ -594,6 +600,49 @@ function update_cpu_timer():
         call glib.source_remove(cpu["timer"])
         cpu["timer"] = 0
         cpu["text"] = "CPU —"
+    end
+    return 0
+end
+
+function sample_meters(unused):
+    if item_enabled("memory"):
+        mem = monitor_model.read_mem("/proc/meminfo")
+        if mem[1] > 0:
+            meters["memory"] = "RAM " + String(100 * mem[0] // mem[1]) + "%"
+        end
+    end
+    if item_enabled("traffic"):
+        net = monitor_model.read_net("/proc/net/dev")
+        time = monotonic_ms()
+        if len(meters["net"]) == 2 and time > meters["time"]:
+            dt = time - meters["time"]
+            down = Float(max(0, net[0] - meters["net"][0])) * 1000.0 / Float(dt)
+            up = Float(max(0, net[1] - meters["net"][1])) * 1000.0 / Float(dt)
+            meters["traffic"] = "↓ " + monitor_model.human_bytes(down, True, ".") + " · ↑ " + monitor_model.human_bytes(up, True, ".")
+        end
+        meters["net"] = net
+        meters["time"] = time
+    else:
+        meters["net"] = []
+    end
+    for bar in bars:
+        for id in ["memory", "traffic"]:
+            call gtk.label_set_text(bar["items"][id][1], meters[id])
+        end
+    end
+    return True
+end
+
+function update_meters_timer():
+    if item_enabled("memory") or item_enabled("traffic"):
+        call sample_meters(0)
+        if meters["timer"] == 0:
+            meters["timer"] = lglib.timeout_add_seconds_data(2, sample_meters, 0)
+        end
+    elif meters["timer"] != 0:
+        call glib.source_remove(meters["timer"])
+        meters["timer"] = 0
+        meters["net"] = []
     end
     return 0
 end
@@ -940,6 +989,12 @@ function build_bar(bar):
     cb = bar_button(bar, meter, i18n.T("System Monitor"), on_item_press, "cpu")
     bar["items"]["cpu"] = [cb, meter, 0]
     call gtk.box_pack_start(right, cb, False, False, 0)
+    for id in ["memory", "traffic"]:
+        label = gtk.label_new(meters[id])
+        button = bar_button(bar, label, i18n.T("System Monitor"), on_item_press, id)
+        bar["items"][id] = [button, label, 0]
+        call gtk.box_pack_start(right, button, False, False, 0)
+    end
     badge = gtk.label_new("")
     call gtk.widget_add_class(badge, "lb-badge")
     # podtrzeni Caps Lock hned pod pismem, ne u spodniho okraje listy
@@ -982,6 +1037,7 @@ function build_bar(bar):
     bar["right"] = right
     bar["clock_center"] = None
     call place_clock(bar)
+    call order_bar(bar)
     call gtk.widget_add_events(win, 256)
     call lglib.connect_data(win, "button-press-event", 1, on_bar_right_click, bar)
     call gtk.container_add(win, box)
@@ -1067,7 +1123,7 @@ function ctx_menu_get(kind):
     end
     menu = luxos_gtk.menu_new()
     call gtk.widget_add_class(menu, "lx-popup")
-    entries = [[i18n.T("Menu Bar Items…"), ["luxos-settings", "menu-bar"]], [i18n.T("System Monitor"), ["luxos-monitor"]],
+    entries = [[i18n.T("Customize Menu Bar…"), ["luxos-studio", "bar"]], [i18n.T("Menu Bar Items…"), ["luxos-settings", "menu-bar"]], [i18n.T("System Monitor"), ["luxos-monitor"]],
                None, [i18n.T("Open Settings"), ["luxos-settings"]]]
     own = item_settings(kind)
     if own != None:
@@ -1112,7 +1168,7 @@ end
 # Hodiny na stredu cele listy, ne mezi levou a pravou casti (luxos-bar.c bod 1); BAR_CLOCK=right v appearance.conf
 # je da vpravo. Zmena nastaveni hodiny presune bez restartu listy.
 function place_clock(bar):
-    center = ui["conf"].get("BAR_CLOCK", "") != "right"
+    center = conf("BAR_CLOCK", "center") != "right"
     if bar["clock_center"] == center:
         return 0
     end
@@ -1132,6 +1188,16 @@ function place_clock(bar):
         call __lsl_qbe_call1(__lsl_symbol("g_object_unref"), ptr(b))
     end
     bar["clock_center"] = center
+    return 0
+end
+
+function order_bar(bar):
+    order = bar_items.right_order(conf("BAR_ORDER", ""))
+    for i in range(len(order)):
+        id = order[i]
+        widget = bar["tray"] if id == "tray" else bar["items"][id][0]
+        call gtk.box_reorder_child(bar["right"], widget, i)
+    end
     return 0
 end
 
@@ -1494,7 +1560,7 @@ function apply_status(bar):
     call gtk.widget_set_visible(bar["app"], item_enabled("app"))
     call gtk.widget_set_visible(bar["pager"], item_enabled("workspaces") and ws_state["count"] > 1)
     call gtk.widget_set_visible(bar["tray"], item_enabled("tray"))
-    for kind in ["cpu", "search", "control-center", "notifications"]:
+    for kind in ["cpu", "memory", "traffic", "search", "control-center", "notifications"]:
         call gtk.widget_set_visible(bar["items"][kind][0], item_enabled(kind))
     end
     call gtk.label_set_text(bar["items"]["cpu"][1], cpu["text"])
@@ -1688,7 +1754,7 @@ function on_item_press(kind, event, widget):
     ui["last_bar"] = bar
     if kind == "menu":
         call open_popup(bar, "system", widget, gtk.event_time(event))
-    elif kind == "cpu":
+    elif kind in ["cpu", "memory", "traffic"]:
         call popup.close_all()
         call lglib.spawn_quiet(["luxos-monitor"])
     elif kind == "control-center" or kind == "battery":
@@ -1862,6 +1928,7 @@ call glib.signal_connect(display, "monitor-removed", on_monitor_removed, 1)
 call update_app()
 call schedule_clock()
 call update_cpu_timer()
+call update_meters_timer()
 call gio.file_monitor(config_dir() + "/appearance.conf", on_conf_changed)
 call gio.file_monitor(config_dir() + "/appearance", on_conf_changed)
 call lglib.unix_signal_add(SIGUSR1, on_sigusr1)

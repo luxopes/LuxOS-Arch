@@ -27,7 +27,7 @@ I18N = os.path.normpath(os.path.join(HERE, "..", "..", "luxos-i18n", "files"))
 # programy, ktere jsou ted strankou okna Nastaveni (odkaz na luxos-settings, PKGBUILD)
 SETTINGS_ALIASES = {"luxos-power", "luxos-lock-settings", "luxos-bluetooth", "luxos-fingerprint", "luxos-profile-picture",
                     "luxos-wifi-qr", "luxos-app-reset", "luxos-scrolling", "luxos-firewall-settings",
-                    "luxos-keyboard-settings", "luxos-displays-settings", "luxos-display-settings"}
+                    "luxos-keyboard-settings", "luxos-displays-settings", "luxos-display-settings", "luxos-studio"}
 
 
 def build(name, tmp):
@@ -41,6 +41,9 @@ def build(name, tmp):
             if not os.path.exists(out):
                 os.symlink(build("luxos-settings", tmp), out)
             return out
+    if os.path.exists(out):
+        # uz prelozeny v tomto adresari (napr. luxos-settings pro odkaz luxos-studio); bezici program nejde prepsat
+        return out
     r = subprocess.run([lslc, "--target", "linux-x86_64-gnu", "--system-bindings", LSL_DIR,
                         os.path.join(LSL_DIR, name + ".lsl"), out], capture_output=True, text=True, timeout=900)
     if r.returncode:

@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Óra a menüsoron.
 Game	Játék
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Az NVIDIA videokártya az élő rendszerben gyorsítás nélkül fut, ezért a játékok és a 3D lassúak. A LuxOS telepítése után az Illesztőprogramok alkalmazás telepíti az NVIDIA illesztőprogramot.
 Screenshots are not available.	A képernyőképek nem érhetők el.
+0 % lets the wallpaper show through completely.	0 %-nál a háttérkép teljesen átlátszik.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Egy megjelenés egyszerre változtatja a menüsort, a Dockot és az ablakokat. A címsor Visszaállítás gombja minden itteni módosítást visszavon.
+Advanced Customization	Speciális testreszabás
+Also behind menus, notifications and Launchpad.	A menük, az értesítések és a Launchpad mögött is.
+Animation when an icon is added, removed or moved.	Animáció ikon hozzáadásakor, eltávolításakor vagy áthelyezésekor.
+Animations	Animációk
+Automatic makes them larger on touch screens.	Az Automatikus érintőképernyőn nagyobbra veszi őket.
+Behavior	Viselkedés
+Big Dock icons and window buttons for touch screens.	Nagy Dock-ikonok és ablakgombok érintőképernyőhöz.
+Blur behind the menu bar and Dock	Elmosás a menüsor és a Dock mögött
+Blur strength	Elmosás erőssége
+Built-in Looks	Beépített megjelenések
+Compact	Kompakt
+Customize Dock…	Dock testreszabása…
+Customize Menu Bar…	Menüsor testreszabása…
+Dots under open apps	Pöttyök a megnyitott alkalmazások alatt
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Kevesebb elem a menüsorban, a Dock az alsó szélnél jelenik meg.
+Glass	Üveg
+How much icons grow under the pointer. All the way left turns it off.	Mennyire nőnek az ikonok a mutató alatt. Teljesen balra kikapcsolva.
+Icon size	Ikonméret
+In use	Használatban
+Items are listed from left to right as they appear in the menu bar.	Az elemek balról jobbra, a menüsor sorrendjében szerepelnek.
+Keeps the menu bar, Dock and window settings under a name.	Név alatt menti a menüsor, a Dock és az ablakok beállításait.
+Large Controls	Nagy vezérlők
+Left Side	Bal oldal
+Look	Megjelenés
+Looks	Megjelenések
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Szabja testre a menüsort, a Dockot és az ablakokat
+Minimal	Minimalista
+Move Left	Mozgatás balra
+Move Right	Mozgatás jobbra
+Moving icons	Ikonok mozgása
+My Looks	Saját megjelenések
+Network Activity	Hálózati forgalom
+No animation	Nincs animáció
+No blur and animations. Saves battery and helps in games.	Elmosás és animációk nélkül. Kíméli az akkumulátort és segít a játékokban.
+No dots	Nincs pötty
+Normal	Normál
+One dot per app	Alkalmazásonként egy pötty
+One dot per window	Ablakonként egy pötty
+Only at the bottom edge	Csak az alsó szélnél
+Opacity	Átlátszatlanság
+Opening and closing windows	Ablakok megnyitása és bezárása
+Pinned Apps	Rögzített alkalmazások
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Kész megjelenések, a menüsor elemei és sorrendje, a Dock, ablakárnyékok, elmosás és animációk.
+Revert all changes made since LuxOS Studio was opened	A LuxOS Studio megnyitása óta végzett összes módosítás visszavonása
+Right Side	Jobb oldal
+Save the current look	Jelenlegi megjelenés mentése
+See-through menu bar and Dock, stronger blur and shadows.	Átlátszó menüsor és Dock, erősebb elmosás és árnyékok.
+Show the Dock	Dock megjelenítése
+Smaller Dock and lighter shadows for small screens.	Kisebb Dock és halványabb árnyékok kis képernyőkhöz.
+Soft	Gyenge
+Space between icons	Ikonok közötti távolság
+Subtle	Finom
+Switching workspaces	Munkaterületek váltása
+The default look.	Az alapértelmezett megjelenés.
+Use	Használat
+Very strong	Nagyon erős
+When no window covers it	Ha nem takarja ablak
+Window shadows	Ablakárnyékok
+Windows & Effects	Ablakok és effektusok
+Application Name	Alkalmazás neve
+Protect system files (read-only system)	Rendszerfájlok védelme (csak olvasható rendszer)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Ajánlott. Az alkalmazások és frissítések nem rongálhatják a rendszert. Csak akkor kapcsolja ki, ha kézzel módosít rendszerfájlokat; később a luxos-care protect paranccsal állítható.
+on - system files are read-only	be – a rendszerfájlok csak olvashatók

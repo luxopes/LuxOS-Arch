@@ -810,6 +810,32 @@ class DockLuxwm(DockBase):
         os.environ.pop("WLT_PRIVILEGED", None)
         super().tearDown()
 
+    def test_quit_closes_responsive_and_frozen_windows(self):
+        self.conf(items=["test-alpha.desktop", "trash"], zoom=100)
+        self.start_dock()
+        x = self.centers[0]
+        for frozen in (False, True):
+            start = len(self.dock.lines)
+            app = self.run_window("alpha")
+            self.wait_line(self.dock, r" window (\d+) cz\.test\.alpha ", start=start)
+            if frozen:
+                app.send_signal(signal.SIGSTOP)
+            self.input(f"move {x} {H - 30}", "click right", "sleep 0.6", "key Up", "sleep 0.3", "key Return")
+            self.wait_line(self.dock, r" menu 1 ", start=start)
+            self.wait_line(self.dock, r" menu 0", start=start)
+            self.assertEqual(app.wait(10), -signal.SIGKILL if frozen else 0)
+
+    def test_quit_leaves_responsive_confirmation_open(self):
+        self.conf(items=["test-alpha.desktop", "trash"], zoom=100)
+        self.start_dock()
+        x = self.centers[0]
+        app = self.spawn([str(self.bin / "luxos-wl-window"), "cz.test.alpha", "Unsaved work", "--keep-open"])
+        self.wait_line(self.dock, r" window (\d+) cz\.test\.alpha ")
+        self.input(f"move {x} {H - 30}", "click right", "sleep 0.6", "key Up", "sleep 0.3", "key Return")
+        self.wait_line(app, r"^close requested$")
+        with self.assertRaises(subprocess.TimeoutExpired):
+            app.wait(4)
+
     def test_ctrl_click_opens_window_and_two_indicators(self):
         self.conf(items=["test-alpha.desktop", "trash"])
         self.start_dock()

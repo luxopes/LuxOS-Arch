@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Uhr in der Menüleiste.
 Game	Spiel
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Ihre NVIDIA-Grafikkarte läuft im Live-System ohne Beschleunigung, daher sind Spiele und 3D langsam. Nach der Installation von LuxOS installiert die App Treiber den NVIDIA-Treiber.
 Screenshots are not available.	Bildschirmfotos sind nicht verfügbar.
+0 % lets the wallpaper show through completely.	Bei 0 % scheint das Hintergrundbild vollständig durch.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Ein Design ändert Menüleiste, Dock und Fenster auf einmal. „Zurücksetzen“ in der Titelleiste macht alle Änderungen hier rückgängig.
+Advanced Customization	Erweiterte Anpassung
+Also behind menus, notifications and Launchpad.	Auch hinter Menüs, Mitteilungen und dem Launchpad.
+Animation when an icon is added, removed or moved.	Animation beim Hinzufügen, Entfernen oder Verschieben eines Symbols.
+Animations	Animationen
+Automatic makes them larger on touch screens.	Automatisch vergrößert sie auf Touchscreens.
+Behavior	Verhalten
+Big Dock icons and window buttons for touch screens.	Große Dock-Symbole und Fenstertasten für Touchscreens.
+Blur behind the menu bar and Dock	Unschärfe hinter Menüleiste und Dock
+Blur strength	Stärke der Unschärfe
+Built-in Looks	Vorgefertigte Designs
+Compact	Kompakt
+Customize Dock…	Dock anpassen…
+Customize Menu Bar…	Menüleiste anpassen…
+Dots under open apps	Punkte unter geöffneten Apps
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Weniger Objekte in der Menüleiste, das Dock erscheint am unteren Rand.
+Glass	Glas
+How much icons grow under the pointer. All the way left turns it off.	Wie stark Symbole unter dem Zeiger wachsen. Ganz links ist es aus.
+Icon size	Symbolgröße
+In use	In Verwendung
+Items are listed from left to right as they appear in the menu bar.	Die Objekte sind von links nach rechts wie in der Menüleiste aufgeführt.
+Keeps the menu bar, Dock and window settings under a name.	Speichert die Einstellungen von Menüleiste, Dock und Fenstern unter einem Namen.
+Large Controls	Große Bedienelemente
+Left Side	Links
+Look	Aussehen
+Looks	Designs
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Menüleiste, Dock und Fenster nach Ihrem Geschmack
+Minimal	Minimal
+Move Left	Nach links
+Move Right	Nach rechts
+Moving icons	Symbole verschieben
+My Looks	Meine Designs
+Network Activity	Netzwerkaktivität
+No animation	Keine Animation
+No blur and animations. Saves battery and helps in games.	Ohne Unschärfe und Animationen. Spart Akku und hilft in Spielen.
+No dots	Keine Punkte
+Normal	Normal
+One dot per app	Ein Punkt pro App
+One dot per window	Ein Punkt pro Fenster
+Only at the bottom edge	Nur am unteren Rand
+Opacity	Deckkraft
+Opening and closing windows	Öffnen und Schließen von Fenstern
+Pinned Apps	Angeheftete Apps
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Fertige Designs, Objekte und Reihenfolge der Menüleiste, Dock, Fensterschatten, Unschärfe und Animationen.
+Revert all changes made since LuxOS Studio was opened	Alle Änderungen seit dem Öffnen von LuxOS Studio zurücksetzen
+Right Side	Rechts
+Save the current look	Aktuelles Design speichern
+See-through menu bar and Dock, stronger blur and shadows.	Durchsichtige Menüleiste und Dock, stärkere Unschärfe und Schatten.
+Show the Dock	Dock anzeigen
+Smaller Dock and lighter shadows for small screens.	Kleineres Dock und leichtere Schatten für kleine Bildschirme.
+Soft	Leicht
+Space between icons	Abstand zwischen Symbolen
+Subtle	Dezent
+Switching workspaces	Wechsel der Arbeitsflächen
+The default look.	Das Standarddesign.
+Use	Verwenden
+Very strong	Sehr stark
+When no window covers it	Wenn kein Fenster es verdeckt
+Window shadows	Fensterschatten
+Windows & Effects	Fenster & Effekte
+Application Name	App-Name
+Protect system files (read-only system)	Systemdateien schützen (schreibgeschütztes System)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Empfohlen. Apps und Updates können das System nicht beschädigen. Nur ausschalten, wenn Sie Systemdateien von Hand ändern; später umschaltbar mit luxos-care protect.
+on - system files are read-only	an – Systemdateien schreibgeschützt

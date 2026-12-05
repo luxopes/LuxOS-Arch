@@ -6,7 +6,7 @@
 #
 #   material.compositor_blur()           True = kompozitor pod plochy s materialem kresli rozmazane pozadi (bezi luxwm);
 #                                        LUXOS_BLUR=1/0 to prepise (testy)
-#   material.paint_tint(cr, plocha, dark, blur, x, y, w, h, okraj)
+#   material.paint_tint(cr, plocha, dark, blur, x, y, w, h, okraj, průhlednost, výchozí)
 #                                        tonovani plochy (zaoblene polomerem plochy), odlesk nahore, okraj = i 1 px obrys
 #                                        (tmavy rezim svetly)
 #   material.shadow_surface(w, h, polomer, uroven, dark)
@@ -146,12 +146,20 @@ function set_rgba(cr, c):
     return 0
 end
 
+function adjusted_alpha(alpha, value, default_value):
+    if value <= default_value:
+        return alpha * Float(value) / Float(default_value)
+    end
+    return alpha + (1.0 - alpha) * Float(value - default_value) / Float(100 - default_value)
+end
+
 # Tonovani a 1 px okraj materialu (svetly odlesk nahore uvnitr); polomer plochy z tokens.SURFACE
-function paint_tint(cr, surface, dark, blur, x, y, w, h, edge):
+function paint_tint(cr, surface, dark, blur, x, y, w, h, edge, opacity, default_opacity):
     r = Float(tokens.radius_of(surface))
     call cairo.save(cr)
     call rounded_path(cr, Float(x), Float(y), Float(w), Float(h), r)
-    call set_rgba(cr, tokens.material(surface, dark, blur))
+    color = tokens.material(surface, dark, blur)
+    call set_rgba(cr, [color[0], color[1], color[2], adjusted_alpha(Float(color[3]), opacity, default_opacity)])
     call cairo.fill(cr)
     if edge:
         call rounded_path(cr, Float(x) + 0.5, Float(y) + 0.5, Float(w) - 1.0, Float(h) - 1.0, max(0.0, r - 0.5))

@@ -87,6 +87,7 @@ int lwl_toplevel_count(int list);
 int lwl_toplevel_at(int list, int index);
 const char *lwl_toplevel_app_id(int toplevel);
 const char *lwl_toplevel_title(int toplevel);
+uint32_t lwl_toplevel_object_id(int toplevel);
 const char *lwl_toplevel_identifier(int toplevel);
 int lwl_toplevel_state(int toplevel);
 int lwl_toplevel_activate(int toplevel);

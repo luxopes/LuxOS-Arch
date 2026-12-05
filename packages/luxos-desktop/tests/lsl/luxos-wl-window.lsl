@@ -11,6 +11,7 @@ color = "#3a6ea5"
 maximize = False
 with_entry = False
 undecorated = False
+keep_open = False
 announced = False
 index = 3
 while index < arg_count():
@@ -20,6 +21,8 @@ while index < arg_count():
         with_entry = True
     elif arg(index) == "--undecorated":
         undecorated = True
+    elif arg(index) == "--keep-open":
+        keep_open = True
     else:
         color = arg(index)
     end
@@ -54,12 +57,20 @@ function destroyed(widget):
     return 0
 end
 
+function confirm_close(event, widget):
+    call say("close requested")
+    return True
+end
+
 call glib.set_prgname(app_id)
 call gtk.init()
 call gtk.css_load("window { background: " + color + "; } entry { min-height: 24px; }")
 window = gtk.window_new(title)
 call gtk.window_set_default_size(window, 320, 200)
 call glib.signal_connect(window, "destroy", destroyed, 0)
+if keep_open:
+    call gtk.connect(window, "delete-event", confirm_close)
+end
 if with_entry:
     entry = gtk.entry_new()
     call glib.signal_connect(entry, "changed", changed, 0)

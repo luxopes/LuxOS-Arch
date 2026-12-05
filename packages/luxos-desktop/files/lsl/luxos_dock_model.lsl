@@ -15,8 +15,9 @@ load luxos_text as text
 # Vychozi Dock LuxOS (dconf/10-luxos: dock-items, icon-size, zoom-percent, hide-mode)
 DEFAULT_ITEMS = ["luxos-launchpad.desktop", "luxai.desktop", "luxos-store.desktop", "thunar.desktop",
     "firefox.desktop", "luxos-terminal.desktop", "luxos-text.desktop", "luxos-settings.desktop", "trash"]
-DEFAULTS = {"icon_size": 48, "zoom": 150, "hide": "dodge"}
+DEFAULTS = {"icon_size": 48, "zoom": 150, "hide": "dodge", "spacing": 100, "indicator": "windows", "move_ms": 200}
 HIDE_MODES = ["none", "dodge", "autohide"]
+INDICATORS = ["windows", "running", "off"]
 # Plank hide-mode -> nas rezim (intellihide/window-dodge/dodge-maximized/dodge-active = uhnout oknu)
 PLANK_HIDE = {"none": "none", "auto": "autohide", "autohide": "autohide"}
 # Dosah zvetseni v sirkach ikony (vcetne mezery): soused zvetsen na polovinu, ob jednu uz ne
@@ -40,8 +41,11 @@ end
 
 function parse_conf(content):
     kv = text.parse_kv(content)
-    conf = {"items": List(DEFAULT_ITEMS), "icon_size": DEFAULTS["icon_size"], "zoom": DEFAULTS["zoom"],
-        "hide": DEFAULTS["hide"]}
+    conf = {}
+    for key in DEFAULTS:
+        conf[key] = DEFAULTS[key]
+    end
+    conf["items"] = List(DEFAULT_ITEMS)
     if "ITEMS" in kv:
         conf["items"] = [item for item in unquote(kv["ITEMS"]).split(" ") if item != ""]
         # Spravce nastaveni Xfce na Waylandu nebezi: polozka z drivejsiho Docku vede do Nastaveni LuxOS
@@ -54,6 +58,12 @@ function parse_conf(content):
     if hide in HIDE_MODES:
         conf["hide"] = hide
     end
+    conf["spacing"] = number(kv.get("SPACING", ""), DEFAULTS["spacing"], 50, 180)
+    conf["move_ms"] = number(kv.get("MOVE_MS", ""), DEFAULTS["move_ms"], 0, 400)
+    indicator = unquote(kv.get("INDICATOR", ""))
+    if indicator in INDICATORS:
+        conf["indicator"] = indicator
+    end
     return conf
 end
 
@@ -62,7 +72,15 @@ function conf_text(conf):
         + "ITEMS=\"" + text.join(conf["items"], " ") + "\"\n"
         + "ICON_SIZE=" + String(conf["icon_size"]) + "\n"
         + "ZOOM=" + String(conf["zoom"]) + "\n"
-        + "HIDE=" + conf["hide"] + "\n")
+        + "HIDE=" + conf["hide"] + "\n"
+        + "SPACING=" + String(conf["spacing"]) + "\n"
+        + "MOVE_MS=" + String(conf["move_ms"]) + "\n"
+        + "INDICATOR=" + conf["indicator"] + "\n")
+end
+
+# Mezera mezi ikonami: pri SPACING=100 presne jako drive (size * 7 // 24), at se Dock po aktualizaci nepohne
+function icon_gap(size, spacing):
+    return max(1, size * 7 * spacing // 2400)
 end
 
 # ---- prevzeti z Planku ----

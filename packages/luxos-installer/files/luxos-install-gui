@@ -825,6 +825,7 @@ class Installer(Gtk.Window):
             "hostname": "", "host_edited": False, "autologin": False,
             "luxai": None, "luxai_email": "", "care": "carefree", "templates": [],
             "countme": True,    # anonymni tydenni pocitani instalaci (COUNTME)
+            "protect": True,    # ochrana systemu: /usr jen pro cteni (PROTECT, luxos-care); vypnout jde jen v Pokrocilych
             "layout_ok": False, "pass_mismatch": False, "part": None, "home_part": None,
             "wipe": False,
             # OEM: priprava pro jineho cloveka (ucet si zalozi majitel v Pruvodci nastavenim)
@@ -1374,6 +1375,15 @@ class Installer(Gtk.Window):
                               active=self.s["org_wanted"], sensitive=not self.s["oem"], margin_top=6)
         org.connect("toggled", lambda b: self.set_org_wanted(b.get_active()))
         advbox.pack_start(org, False, False, 0)
+        # Ochrana systemu (imutabilni /usr): vychozi zapnuta, vypnuti jen pro ty, kdo system meni rucne
+        prot = Gtk.CheckButton(label=_("Protect system files (read-only system)"), active=self.s["protect"], margin_top=6)
+        prot.connect("toggled", lambda b: self.s.__setitem__("protect", b.get_active()))
+        advbox.pack_start(prot, False, False, 0)
+        h = Gtk.Label(label=_("Recommended. Apps and updates cannot damage the system. Turn off only if you change "
+                              "system files by hand; you can switch it later with luxos-care protect."),
+                      xalign=0, wrap=True, max_width_chars=60, margin_start=24)
+        h.get_style_context().add_class("hero-small")
+        advbox.pack_start(h, False, False, 0)
         adv.add(advbox)
         col.pack_start(adv_btn, False, False, 0)
         col.pack_start(adv, False, False, 0)
@@ -3331,6 +3341,7 @@ class Installer(Gtk.Window):
                  else _("Carefree - automatic updates and repairs")),
                 (_("Anonymous usage count"), _("on - once a week, no personal data") if self.s["countme"]
                  else _("off")),
+                (_("System protection"), _("on - system files are read-only") if self.s["protect"] else _("off")),
                 (_("Software"), self.templates_text()),
                 ("LuxAI", _("signed in") if self.s["luxai"] else _("not signed in"))]
         if self.s["org"] and not self.s["oem"]:
@@ -3695,6 +3706,7 @@ class Installer(Gtk.Window):
             "USERNAME": s["username"], "FULLNAME": s["fullname"].strip(), "PASSWORD": s["pw1"],
             "HOSTNAME_SEL": s["hostname"], "AUTOLOGIN": "1" if s["autologin"] else "0", "CARE_MODE": s["care"],
             "COUNTME": "1" if s["countme"] else "0",
+            "PROTECT": "1" if s["protect"] else "0",
             "LUXAI_ACCOUNT": json.dumps(s["luxai"], ensure_ascii=False) if s["luxai"] else "",
             "TEMPLATES": ",".join(s["templates"]),
             "WIPE": "zero" if s["wipe"] else "none", "WIPE_CANCEL_FILE": self.wipe_cancel_file(),

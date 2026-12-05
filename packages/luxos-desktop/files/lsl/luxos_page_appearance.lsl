@@ -371,6 +371,10 @@ end
 
 # ---- stranka ----------------------------------------------------------------------------------------------
 
+function open_studio(widget):
+    return ui.launch(["luxos-studio"])
+end
+
 function build(host):
     xs = look.channel("xsettings")
     page = ui.page_box()
@@ -378,6 +382,14 @@ function build(host):
     call build_icons(page, xs)
     call build_fonts(page, xs)
     call build_text(page)
+    # LuxOS Studio upravuje listu, Dock a luxwm: jen v relaci Wayland
+    if host.get("wayland", False):
+        studio = ui.group(page, i18n.T("Advanced Customization"))
+        b = gtk.button_new(i18n.T("Open"))
+        call gtk.connect(b, "clicked", open_studio)
+        call ui.row(studio, i18n.T("LuxOS Studio"),
+                    i18n.T("Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations."), b)
+    end
     return page
 end
 

@@ -37,8 +37,6 @@ ZOOM_OUT_MS = 200
 # pojistka: kdyby kompozitor prestal posilat snimky, zvetseni doskoci nejpozdeji tady (MOTION dock_zoom_leave = 450)
 ZOOM_GUARD_MS = 380
 HIDE_MS = 250
-# pridani, odebrani a prerazeni ikony: sousedi se posunou (Plank ItemMoveTime)
-MOVE_MS = 200
 # poskakovani ikony po spusteni aplikace jako Plank s motivem WhiteSur (LaunchBounceTime 600, LaunchBounceHeight 0,7
 # velikosti ikony): |sin| s periodou 600 ms = dva poskoky
 BOUNCE_MS = 600
@@ -76,7 +74,7 @@ geo = {}
 output = {"name": "", "w": 0, "h": 0, "monitor": 0}
 view = {"blur": material.compositor_blur(), "hovered": False, "px": 0.0, "py": 0.0, "press": None, "dragging": False, "menu_open": False,
     "menu_key": "", "zoom_on": True, "trash_full": False, "region": [], "seq": 0, "modifiers": 0,
-    "strip": None, "light": True, "over_window": False}
+    "strip": None, "light": True, "over_window": False, "opacity": 75}
 anims = {"zoom": [0.0, 0.0, 0.0, 0, 1], "hide": [0.0, 0.0, 0.0, 0, 1], "move": [1.0, 1.0, 1.0, 0, 1]}
 # posun ikon: kreslene polohy z posledniho snimku (klic -> [levy okraj od stredu okna, velikost], panel [x, w]),
 # polohy na zacatku posunu a odebirane polozky [polozka, levy okraj, velikost]
@@ -428,7 +426,12 @@ function update_geometry():
     end
     # sirsi Dock nez vystup: mensi ikony (jako Plank)
     if output["w"] > 0:
-        while size > 24 and model.panel_width(n, size, size // 6, size // 4) + model.max_zoom_extra(n, size, size // 6, size // 4, zoom) + 2 * SIDE > output["w"]:
+        spacing = conf["spacing"]
+        while size > 24:
+            gap = model.icon_gap(size, spacing)
+            if model.panel_width(n, size, gap, size // 4) + model.max_zoom_extra(n, size, gap, size // 4, zoom) + 2 * SIDE <= output["w"]:
+                break
+            end
             size -= 4
         end
     end
@@ -438,7 +441,7 @@ function update_geometry():
     geo["zoom"] = zoom
     geo["zoom_size"] = (size * zoom + 99) // 100
     # rozestup jako Plank s motivem LuxOS na X11 (48 px ikony po 62 px)
-    geo["gap"] = size * 7 // 24
+    geo["gap"] = model.icon_gap(size, conf["spacing"])
     geo["pad"] = size // 4
     geo["top"] = size // 6
     geo["bottom"] = size // 5
@@ -656,7 +659,7 @@ function start_move(keys):
     end
     move["hold"] = True
     anims["move"] = [0.0, 0.0, 0.0, 0, 1]
-    call animate("move", 1.0, MOVE_MS)
+    call animate("move", 1.0, max(1, conf["move_ms"]))
     return 0
 end
 
@@ -785,7 +788,7 @@ function draw_panel(cr, x, y, w, h):
         # rozmazane pozadi kresli kompozitor pod vstupni oblasti (panel); tonovani, odlesk nahore a obrys: nad bilym
         # oknem je svetle sklo bile a panel by bez obrysu zmizel
         view["light"] = not dark_mode()
-        call material.paint_tint(cr, "dock", dark_mode(), True, x, y, w, h, True)
+        call material.paint_tint(cr, "dock", dark_mode(), True, x, y, w, h, True, view["opacity"], 75)
         return 0
     end
     radius = tokens.radius_of("dock")
@@ -794,16 +797,12 @@ function draw_panel(cr, x, y, w, h):
     call cairo.rounded_rectangle(cr, x, y, w, h, radius)
     call cairo.clip(cr)
     # nad oknem (bez rozmazani v kompozitoru) nepruhledny material, sklo z tapety by lhalo
-    if view["over_window"]:
+    if view["over_window"] or len(strip) == 0:
         call cairo.set_source_color(cr, tokens.rgb01(tokens.material("dock", not view["light"], False)))
-        call cairo.paint(cr)
-    elif len(strip) > 0:
-        call cairo.set_source_surface(cr, strip[0], 0, y)
-        call cairo.paint(cr)
     else:
-        call cairo.set_source_color(cr, tokens.rgb01(tokens.material("dock", not view["light"], False)))
-        call cairo.paint(cr)
+        call cairo.set_source_surface(cr, strip[0], 0, y)
     end
+    call cairo.paint_with_alpha(cr, material.adjusted_alpha(1.0, view["opacity"], 75))
     call cairo.restore(cr)
     edge = tokens.COLORS["card_edge"]
     call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, edge[3])
@@ -995,12 +994,12 @@ function on_draw(cr, widget):
         if entry != None:
             call draw_badge(cr, entry, x, base - z, z)
         end
-        if len(item["windows"]) > 0:
+        if len(item["windows"]) > 0 and conf["indicator"] != "off":
             color = INDICATOR
             if entry != None and entry.get("urgent", False):
                 color = INDICATOR_URGENT
             end
-            count = len(item["windows"])
+            count = 1 if conf["indicator"] == "running" else len(item["windows"])
             spacing = min(Float(geo["size"]) * 0.28, z / Float(count))
             radius = Float(geo["size"]) / 4.0 if count == 1 else min(Float(geo["size"]) / 5.0, spacing * 0.50)
             first = x + z / 2.0 - Float(count - 1) * spacing / 2.0
@@ -1382,11 +1381,31 @@ end
 function on_menu_quit(widget):
     item = menu_item(view["menu_key"])
     if item != None:
+        objects = []
         for handle in item["windows"]:
+            object = wl.toplevel_object_id(handle)
+            if object > 0:
+                objects.append(object)
+            end
             call wl.close(handle)
+        end
+        if len(objects) > 0:
+            call debug("quit: watching " + String(objects))
+            call wm.request({"cmd": "dock_watch_close", "objects": objects}, on_close_reply)
         end
     end
     return 0
+end
+
+function on_close_reply(reply):
+    if not reply.get("ok", False):
+        call debug("quit: " + reply.get("error", "watch unavailable"))
+    end
+    return 0
+end
+
+function on_menu_customize(widget):
+    return glib.spawn_quiet(["luxos-studio", "dock"])
 end
 
 function on_menu_closed(widget):
@@ -1409,12 +1428,14 @@ function build_menu():
     menu["pin"] = gtk.menu_item_new(i18n.T("Keep in Dock"))
     menu["sep"] = gtk.separator_menu_item_new()
     menu["quit"] = gtk.menu_item_new(i18n.T("Quit"))
-    for name in ["title", "new", "pin", "sep", "quit"]:
+    menu["customize"] = gtk.menu_item_new(i18n.T("Customize Dock…"))
+    for name in ["title", "new", "pin", "customize", "sep", "quit"]:
         call gtk.menu_append(m, menu[name])
     end
     call gtk.connect(menu["new"], "activate", on_menu_new)
     call gtk.connect(menu["pin"], "activate", on_menu_pin)
     call gtk.connect(menu["quit"], "activate", on_menu_quit)
+    call gtk.connect(menu["customize"], "activate", on_menu_customize)
     call gtk.connect(m, "deactivate", on_menu_closed)
     call gtk.widget_show_all(m)
     call gtk.menu_attach(m, window)
@@ -1624,11 +1645,18 @@ function on_config(file, event, other):
             call sync_items()
         end
     elif file.endswith("/appearance.conf") or file.endswith("/appearance"):
+        call load_appearance()
         call material.reload()
         call apply_menu_css()
         view["strip"] = None
         call queue_redraw()
     end
+    return 0
+end
+
+function load_appearance():
+    prefs = text.parse_kv(glib.read_text(conf_dir + "/appearance.conf"))
+    view["opacity"] = model.number(prefs.get("DOCK_OPACITY", ""), 75, 0, 100)
     return 0
 end
 
@@ -1659,6 +1687,7 @@ end
 
 call glib.set_prgname("luxos-dock")
 call gtk.init()
+call load_appearance()
 call material.grayscale_text()
 if not layer.is_wayland() or not layer.is_supported():
     print "luxos-dock: needs a Wayland compositor with layer-shell (the X11 session uses Plank)"

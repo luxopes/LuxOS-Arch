@@ -316,6 +316,12 @@ LWL_EXPORT const char *lwl_toplevel_title(int id)
 	return t ? t->title : "";
 }
 
+LWL_EXPORT uint32_t lwl_toplevel_object_id(int id)
+{
+	struct toplevel *t = find(id);
+	return t && t->wlr ? wl_proxy_get_id((struct wl_proxy *)t->wlr) : 0;
+}
+
 LWL_EXPORT const char *lwl_toplevel_identifier(int id)
 {
 	struct toplevel *t = find_any(id);

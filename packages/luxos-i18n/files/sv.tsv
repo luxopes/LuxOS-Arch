@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Klockan i menyraden.
 Game	Spel
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Ditt NVIDIA-grafikkort körs utan acceleration i livesessionen, så spel och 3D är långsamma. När du har installerat LuxOS installerar appen Drivrutiner NVIDIA-drivrutinen.
 Screenshots are not available.	Skärmbilder är inte tillgängliga.
+0 % lets the wallpaper show through completely.	Vid 0 % syns bakgrundsbilden helt.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Ett utseende ändrar menyraden, Dock och fönstren på en gång. Återställ i namnlisten ångrar allt du har ändrat här.
+Advanced Customization	Avancerad anpassning
+Also behind menus, notifications and Launchpad.	Även bakom menyer, aviseringar och Launchpad.
+Animation when an icon is added, removed or moved.	Animering när en symbol läggs till, tas bort eller flyttas.
+Animations	Animeringar
+Automatic makes them larger on touch screens.	Automatiskt gör dem större på pekskärmar.
+Behavior	Beteende
+Big Dock icons and window buttons for touch screens.	Stora Dock-symboler och fönsterknappar för pekskärmar.
+Blur behind the menu bar and Dock	Oskärpa bakom menyraden och Dock
+Blur strength	Oskärpans styrka
+Built-in Looks	Inbyggda utseenden
+Compact	Kompakt
+Customize Dock…	Anpassa Dock…
+Customize Menu Bar…	Anpassa menyraden…
+Dots under open apps	Punkter under öppna appar
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Färre objekt i menyraden, Dock visas vid nederkanten.
+Glass	Glas
+How much icons grow under the pointer. All the way left turns it off.	Hur mycket symbolerna växer under pekaren. Längst till vänster stänger av det.
+Icon size	Symbolstorlek
+In use	Används
+Items are listed from left to right as they appear in the menu bar.	Objekten visas från vänster till höger som i menyraden.
+Keeps the menu bar, Dock and window settings under a name.	Sparar inställningarna för menyraden, Dock och fönster under ett namn.
+Large Controls	Stora kontroller
+Left Side	Vänster sida
+Look	Utseende
+Looks	Utseenden
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Gör menyraden, Dock och fönstren till dina egna
+Minimal	Minimal
+Move Left	Flytta åt vänster
+Move Right	Flytta åt höger
+Moving icons	Flytta symboler
+My Looks	Mina utseenden
+Network Activity	Nätverksaktivitet
+No animation	Ingen animering
+No blur and animations. Saves battery and helps in games.	Ingen oskärpa eller animeringar. Sparar batteri och hjälper i spel.
+No dots	Inga punkter
+Normal	Normal
+One dot per app	En punkt per app
+One dot per window	En punkt per fönster
+Only at the bottom edge	Bara vid nederkanten
+Opacity	Opacitet
+Opening and closing windows	Öppna och stänga fönster
+Pinned Apps	Fästa appar
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Färdiga utseenden, menyradens objekt och ordning, Dock, fönsterskuggor, oskärpa och animeringar.
+Revert all changes made since LuxOS Studio was opened	Ångra alla ändringar sedan LuxOS Studio öppnades
+Right Side	Höger sida
+Save the current look	Spara nuvarande utseende
+See-through menu bar and Dock, stronger blur and shadows.	Genomskinlig menyrad och Dock, starkare oskärpa och skuggor.
+Show the Dock	Visa Dock
+Smaller Dock and lighter shadows for small screens.	Mindre Dock och lättare skuggor för små skärmar.
+Soft	Mjuk
+Space between icons	Avstånd mellan symboler
+Subtle	Diskret
+Switching workspaces	Byte av arbetsyta
+The default look.	Standardutseendet.
+Use	Använd
+Very strong	Mycket stark
+When no window covers it	När inget fönster täcker det
+Window shadows	Fönsterskuggor
+Windows & Effects	Fönster och effekter
+Application Name	Appens namn
+Protect system files (read-only system)	Skydda systemfiler (skrivskyddat system)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Rekommenderas. Appar och uppdateringar kan inte skada systemet. Stäng av bara om du ändrar systemfiler för hand; du kan byta senare med luxos-care protect.
+on - system files are read-only	på – systemfiler skrivskyddade

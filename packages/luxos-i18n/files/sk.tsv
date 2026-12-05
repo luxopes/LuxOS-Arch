@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Hodiny na hornej lište.
 Game	Hra
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Grafická karta NVIDIA v živom systéme beží bez akcelerácie, preto sú hry a 3D pomalé. Po inštalácii LuxOS nainštaluje ovládač NVIDIA aplikácia Ovládače.
 Screenshots are not available.	Snímky obrazovky nie sú k dispozícii.
+0 % lets the wallpaper show through completely.	Pri 0 % je tapeta vidieť úplne.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Vzhľad zmení hornú lištu, Dock aj okná naraz. Tlačidlo Vrátiť v záhlaví vráti všetko, čo ste tu zmenili.
+Advanced Customization	Pokročilé úpravy
+Also behind menus, notifications and Launchpad.	Aj pod ponukami, oznámeniami a Launchpadom.
+Animation when an icon is added, removed or moved.	Animácia pri pridaní, odobraní alebo presune ikony.
+Animations	Animácie
+Automatic makes them larger on touch screens.	Automaticky ich zväčší na dotykových obrazovkách.
+Behavior	Správanie
+Big Dock icons and window buttons for touch screens.	Veľké ikony v Docku a tlačidlá okien pre dotykové obrazovky.
+Blur behind the menu bar and Dock	Rozmazanie pod hornou lištou a Dockom
+Blur strength	Sila rozmazania
+Built-in Looks	Hotové vzhľady
+Compact	Kompaktný
+Customize Dock…	Prispôsobiť Dock…
+Customize Menu Bar…	Prispôsobiť hornú lištu…
+Dots under open apps	Bodky pod otvorenými aplikáciami
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Menej položiek v hornej lište, Dock sa ukáže pri dolnom okraji.
+Glass	Sklo
+How much icons grow under the pointer. All the way left turns it off.	Ako veľmi sa ikony pod ukazovateľom zväčšia. Úplne vľavo je zväčšovanie vypnuté.
+Icon size	Veľkosť ikon
+In use	Používa sa
+Items are listed from left to right as they appear in the menu bar.	Položky sú zoradené zľava doprava tak, ako sú v hornej lište.
+Keeps the menu bar, Dock and window settings under a name.	Uloží nastavenie hornej lišty, Docku a okien pod názvom.
+Large Controls	Veľké ovládanie
+Left Side	Vľavo
+Look	Vzhľad
+Looks	Vzhľady
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Prispôsobte si hornú lištu, Dock a okná
+Minimal	Minimalistický
+Move Left	Posunúť doľava
+Move Right	Posunúť doprava
+Moving icons	Presun ikon
+My Looks	Moje vzhľady
+Network Activity	Sieťová prevádzka
+No animation	Bez animácie
+No blur and animations. Saves battery and helps in games.	Bez rozmazania a animácií. Šetrí batériu a pomáha v hrách.
+No dots	Bez bodiek
+Normal	Normálny
+One dot per app	Jedna bodka na aplikáciu
+One dot per window	Jedna bodka na okno
+Only at the bottom edge	Len pri dolnom okraji
+Opacity	Nepriehľadnosť
+Opening and closing windows	Otváranie a zatváranie okien
+Pinned Apps	Pripnuté aplikácie
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Hotové vzhľady, položky a poradie hornej lišty, Dock, tiene okien, rozmazanie a animácie.
+Revert all changes made since LuxOS Studio was opened	Vrátiť všetky zmeny od otvorenia LuxOS Studia
+Right Side	Vpravo
+Save the current look	Uložiť súčasný vzhľad
+See-through menu bar and Dock, stronger blur and shadows.	Priehľadná horná lišta a Dock, silnejšie rozmazanie a tiene.
+Show the Dock	Zobrazenie Docku
+Smaller Dock and lighter shadows for small screens.	Menší Dock a slabšie tiene pre malé obrazovky.
+Soft	Jemné
+Space between icons	Medzery medzi ikonami
+Subtle	Jemné
+Switching workspaces	Prepínanie plôch
+The default look.	Predvolený vzhľad.
+Use	Použiť
+Very strong	Veľmi silné
+When no window covers it	Keď ho neprekrýva okno
+Window shadows	Tiene okien
+Windows & Effects	Okná a efekty
+Application Name	Názov aplikácie
+Protect system files (read-only system)	Chrániť systémové súbory (systém len na čítanie)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Odporúčané. Aplikácie ani aktualizácie nemôžu poškodiť systém. Vypnite len, ak meníte systémové súbory ručne; neskôr sa dá prepnúť príkazom luxos-care protect.
+on - system files are read-only	zapnuté – systémové súbory len na čítanie

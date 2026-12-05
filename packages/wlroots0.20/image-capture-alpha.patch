@@ -1,0 +1,47 @@
+diff --git a/types/ext_image_capture_source_v1/scene.c b/types/ext_image_capture_source_v1/scene.c
+index 7d4b892..c814080 100644
+--- a/types/ext_image_capture_source_v1/scene.c
++++ b/types/ext_image_capture_source_v1/scene.c
+@@ -1,3 +1,4 @@
++#include <drm_fourcc.h>
+ #include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -319,6 +320,9 @@ struct wlr_ext_image_capture_source_v1 *wlr_ext_image_capture_source_v1_create_w
+ 	snprintf(name, sizeof(name), "CAPTURE-%zu", output_num);
+ 	wlr_output_set_name(&source->output, name);
+ 
++	// Capture with an alpha channel, so that transparent parts of the node
++	// (e.g. rounded window corners) stay transparent instead of black.
++	source->output.render_format = DRM_FORMAT_ARGB8888;
+ 	wlr_output_init_render(&source->output, allocator, renderer);
+ 
+ 	struct wlr_scene *scene = scene_node_get_root(node);
+diff --git a/types/scene/wlr_scene.c b/types/scene/wlr_scene.c
+index 7bc8b76..0d74728 100644
+--- a/types/scene/wlr_scene.c
++++ b/types/scene/wlr_scene.c
+@@ -16,6 +16,7 @@
+ #include <wlr/util/region.h>
+ #include <wlr/util/transform.h>
+ #include "render/color.h"
++#include "render/pixel_format.h"
+ #include "types/wlr_output.h"
+ #include "types/wlr_scene.h"
+ #include "util/array.h"
+@@ -2571,10 +2572,14 @@ bool wlr_scene_output_build_state(struct wlr_scene_output *scene_output,
+ 		}
+ 	}
+ 
++	// Outputs with an alpha channel (scene node capture sources) get a
++	// transparent background, opaque outputs keep the black one.
++	bool clear_transparent = pixel_format_has_alpha(output->render_format);
+ 	wlr_render_pass_add_rect(render_pass, &(struct wlr_render_rect_options){
+ 		.box = { .width = buffer->width, .height = buffer->height },
+-		.color = { .r = 0, .g = 0, .b = 0, .a = 1 },
++		.color = { .r = 0, .g = 0, .b = 0, .a = clear_transparent ? 0 : 1 },
+ 		.clip = &background,
++		.blend_mode = clear_transparent ? WLR_RENDER_BLEND_MODE_NONE : WLR_RENDER_BLEND_MODE_PREMULTIPLIED,
+ 	});
+ 	pixman_region32_fini(&background);
+ 

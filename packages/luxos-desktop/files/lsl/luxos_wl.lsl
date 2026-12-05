@@ -77,7 +77,7 @@ DEFAULT_LIB = "/usr/lib/luxos/libluxos-wl.so.0"
 NAMES = ["lwl_set_handler", "lwl_bind_only", "lwl_connect", "lwl_attach", "lwl_disconnect", "lwl_roundtrip", "lwl_has",
     "lwl_output_count", "lwl_output_at", "lwl_output_name", "lwl_output_x", "lwl_output_y", "lwl_output_width",
     "lwl_output_height", "lwl_output_scale", "lwl_toplevel_count", "lwl_toplevel_at", "lwl_toplevel_app_id",
-    "lwl_toplevel_title", "lwl_toplevel_identifier", "lwl_toplevel_state", "lwl_toplevel_activate",
+    "lwl_toplevel_title", "lwl_toplevel_object_id", "lwl_toplevel_identifier", "lwl_toplevel_state", "lwl_toplevel_activate",
     "lwl_toplevel_set_minimized", "lwl_toplevel_set_maximized", "lwl_toplevel_close", "lwl_toplevel_set_rectangle", "lwl_lock",
     "lwl_lock_surface", "lwl_unlock", "lwl_surface_width", "lwl_surface_height", "lwl_surface_begin",
     "lwl_surface_commit", "lwl_capture_output", "lwl_capture_toplevel", "lwl_capture_data", "lwl_capture_stride",
@@ -340,6 +340,13 @@ end
 
 function toplevel_title(toplevel):
     return text1("lwl_toplevel_title", toplevel)
+end
+
+function toplevel_object_id(toplevel):
+    unsafe:
+        # Server si pro své objekty vybírá ID s nastaveným nejvyšším bitem.
+        return __lsl_qbe_u32(__lsl_qbe_icall1(sym("lwl_toplevel_object_id"), ptr(toplevel)))
+    end
 end
 
 function toplevel_identifier(toplevel):

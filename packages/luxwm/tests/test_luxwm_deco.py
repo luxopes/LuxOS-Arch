@@ -118,6 +118,34 @@ class LuxwmDeco(unittest.TestCase):
         self.assertGreater(lum(bg) - lum(img.px(xa + wa // 2, ya + ha + 6)),
                            lum(bg) - lum(img.px(xb + wb // 2, yb + hb + 6)))
 
+    def test_shadow_strength_from_config(self):
+        """window_shadow v luxwm.conf (LuxOS Studio): 0 = bez stinu, 150 = tmavsi a delsi stin; zmena plati hned
+        po reload (SIGHUP) i pro otevrena okna."""
+        s = self.start()
+        s.client("A", size="300x200")
+        v = s.state()["views"]["A"]
+        x, y, w, h = frame(v)
+
+        def drop(name, dy=6):
+            img = grab(s, name)
+            return lum(img.px(W - 5, H - 5)) - lum(img.px(x + w // 2, y + h + dy))
+
+        normal = drop("deco-shadow-100.ppm")
+        conf = os.path.join(s.dir, "config/luxwm/luxwm.conf")
+        os.makedirs(os.path.dirname(conf), exist_ok=True)
+        for value in ("0", "150"):
+            with open(conf, "w") as f:
+                f.write(f"window_shadow = {value}\n")
+            os.kill(s.pid, signal.SIGHUP)
+            time.sleep(0.6)
+            if value == "0":
+                self.assertLess(drop("deco-shadow-0.ppm"), 0.0005)
+            else:
+                self.assertGreater(drop("deco-shadow-150.ppm"), normal * 1.3)
+                # dosah stinu je vetsi: o 30 px nize je pri 150 % jeste tma, kde uz pri 100 % skoro neni
+                self.assertGreater(drop("deco-shadow-150.ppm", 30), 0.002)
+        print(f"\nshadow 6 px below at 100 %: {normal:.4f}")
+
     def test_bottom_corners_transparent(self):
         s = self.start()
         s.client("C", size="400x300", color="e02020")
@@ -293,6 +321,28 @@ class LuxwmDeco(unittest.TestCase):
         self.assertGreater(img.px(x + 2 * RADIUS, y + h - 1)[0], 150)
         ratio, _, _ = title_contrast(img, frame(v), 2)
         print(f"\nscale 2: inactive title contrast {ratio:.2f}:1")
+        self.assertGreaterEqual(ratio, 2.5)
+
+    def test_scale_fractional(self):
+        """Meritko 1,25: zahlavi se kresli primo v 1,25 (drive ve 2 a scena ho zmensila - rozmazane hrany a pismo).
+        Ostry semafor: kolecko 15 px, jeho stred plne barevny a hned za okrajem uz zahlavi."""
+        s = self.start()
+        wlt("run", s.dir, "wlr-randr", "--output", "HEADLESS-1", "--scale", "1.25")
+        time.sleep(0.5)
+        s.client("Quarter", size="320x200", color="e02020")
+        s.client("Other", size="200x120")
+        v = s.state()["views"]["Quarter"]
+        fx, fy, fw, fh = frame(v)
+        img = grab(s, "deco-scale125.ppm")
+        s.shot("deco-scale125.png")
+        x, y = round(fx * 1.25), round(fy * 1.25)
+        # pod zahlavim (1,25 x TITLE) uz obsah okna
+        self.assertGreater(img.px(x + 100, y + round(TITLE * 1.25) + 3)[0], 150)
+        cy = y + round(TITLE * 1.25 / 2)
+        row = [img.px(px, cy) for px in range(x, x + round((SPACING + BUTTON + 4) * 1.25))]
+        grey = [i for i, c in enumerate(row) if max(c) - min(c) < 12 and 150 < c[0] < 215]
+        self.assertTrue(14 <= len(grey) <= 17, f"button width {len(grey)} px")
+        ratio, _, _ = title_contrast(img, [round(c * 1.25) for c in frame(v)], 1)
         self.assertGreaterEqual(ratio, 2.5)
 
     def test_cursor_theme_and_scale(self):

@@ -1184,6 +1184,9 @@ layers_arrange(struct output *o)
 			arrange_tree(o, trees[i], &full, &usable, pass);
 		}
 	}
+	if (!wlr_box_empty(&full)) {
+		xwayland_reserve(&full, &usable);
+	}
 	if (o->mirror || wlr_box_empty(&full)) {
 		usable = full;
 	}

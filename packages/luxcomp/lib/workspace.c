@@ -24,6 +24,7 @@ static struct {
 	struct workspace *from, *to;
 	int dir, width;
 	double from_start;	/* poloha "from" na zacatku (navazani na prerusenou animaci) */
+	double velocity;	/* px/ns na zacatku (navazani rychlosti), 0 = krivka ease z klidu */
 	int64_t start_ns, duration_ns;
 	int slow_frames;
 	int frames;
@@ -120,17 +121,30 @@ schedule_frames(void)
 	}
 }
 
+/* Poloha "from" v case p (0..1). Navazany prejezd: Hermitova krivka z aktualni polohy a rychlosti do cile
+ * s nulovou rychlosti na konci - pohyb nezpomali v miste preruseni a necukne. */
+static double
+slide_x(double p)
+{
+	double target = -slide.dir * slide.width;
+	if (slide.velocity == 0) {
+		return slide.from_start + (target - slide.from_start) * ease(p);
+	}
+	double p2 = p * p, p3 = p2 * p;
+	return (2 * p3 - 3 * p2 + 1) * slide.from_start + (p3 - 2 * p2 + p) * slide.duration_ns * slide.velocity
+		+ (-2 * p3 + 3 * p2) * target;
+}
+
 static void
 slide_step(void)
 {
-	double target = -slide.dir * slide.width;
 	double p = slide.duration_ns > 0
 		? (double)(now_ns() - slide.start_ns) / slide.duration_ns : 1;
 	if (p >= 1) {
 		slide_finish();
 		return;
 	}
-	double x = slide.from_start + (target - slide.from_start) * ease(p);
+	double x = slide_x(p);
 	wlr_scene_node_set_position(&slide.from->tree->node, lround(x), 0);
 	wlr_scene_node_set_position(&slide.to->tree->node,
 		lround(x + slide.dir * slide.width), 0);
@@ -179,14 +193,25 @@ luxcomp_workspace_slide(int64_t from_id, int64_t to_id, int64_t dir, int64_t ms)
 	if (!from || !to || from == to) {
 		return;
 	}
-	double from_start = 0;
+	double from_start = 0, velocity = 0;
 	if (slide.to) {
-		/* navazat: novy "from" je dosud prijizdejici plocha v aktualni poloze */
+		/* navazat: novy "from" je dosud prijizdejici plocha v aktualni poloze a rychlosti (obe plochy jedou
+		 * spolu, rychlost je stejna) */
+		from = slide.to;
+		from_start = from->tree->node.x;
+		if (slide.duration_ns > 0) {
+			/* poloha a rychlost ted, ne v poslednim snimku: politika mezitim mohla chvili pocitat a snimek
+			 * by se opozdil (prejezd by v miste preruseni zpomalil) */
+			double p = (double)(now_ns() - slide.start_ns) / slide.duration_ns, e = 0.01;
+			if (p > 0 && p < 1) {
+				velocity = (slide_x(fmin(1, p + e)) - slide_x(fmax(0, p - e)))
+					/ ((fmin(1, p + e) - fmax(0, p - e)) * slide.duration_ns);
+				from_start = slide_x(p) + slide.dir * slide.width;
+			}
+		}
 		if (slide.from != to) {
 			show(slide.from, false);
 		}
-		from = slide.to;
-		from_start = from->tree->node.x;
 		slide.from = slide.to = NULL;
 	}
 	struct output *o = output_at(comp.cursor->x, comp.cursor->y);
@@ -205,6 +230,7 @@ luxcomp_workspace_slide(int64_t from_id, int64_t to_id, int64_t dir, int64_t ms)
 	slide.dir = dir < 0 ? -1 : 1;
 	slide.width = width;
 	slide.from_start = from_start;
+	slide.velocity = velocity;
 	slide.slow_frames = 0;
 	slide.frames = 0;
 	slide.render_ns_max = 0;

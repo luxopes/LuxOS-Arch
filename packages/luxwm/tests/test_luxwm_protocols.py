@@ -18,7 +18,7 @@ import tempfile
 import time
 import unittest
 
-from test_luxwm import BUILD, ROOT, SYSROOT, WLT_OUT, Session, children, pss_kb, wlt
+from test_luxwm import BUILD, H, ROOT, SYSROOT, W, WLT_OUT, Session, children, pss_kb, wlt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LSLC = shutil.which("lslc")
@@ -429,6 +429,90 @@ class Protocols(unittest.TestCase):
         self.assertEqual(s.pixel(960, 510), (255, 255, 0))
         self.assertIsNotNone(s.state())
 
+    @unittest.skipUnless(os.path.exists(os.path.join(SYSROOT, "usr/bin/Xwayland")), "Xwayland not in the sysroot")
+    def test_xwayland_dock_strut_reserves_space(self):
+        """X11 dok (_NET_WM_WINDOW_TYPE_DOCK s _NET_WM_STRUT_PARTIAL, napr. panel nebo Plank z X11) lezi na sve
+        poloze bez zahlavi a jeho okraj ubere z pouzitelne plochy jako exkluzivni zona layer-shell: okno se pri
+        maximalizaci pod nej nedostane. Po zavreni doku se plocha vrati."""
+        s = self.session()
+        display = s.log().split("xwayland ")[1].split()[0]
+        p = subprocess.Popen([os.path.join(ROOT, "scripts/wl-test/wlt"), "run", s.dir, "env", f"DISPLAY={display}",
+                              self.x11probe, "DOCK", "200", str(H - 40), "600", "40", "ff00ff", "xdock", "40"],
+                             stdout=subprocess.PIPE, text=True)
+        self.addCleanup(p.kill)
+        self.assertEqual(p.stdout.readline().strip(), "mapped")
+        time.sleep(0.8)
+        self.assertNotIn("xdock", s.state()["views"], "a dock is not a managed window")
+        self.assertEqual(s.pixel(250, H - 20), (255, 0, 255))
+        self.assertEqual(s.state()["usable"], (0, 0, W, H - 40))
+        s.client("Big", size="500x300")
+        s.input("key super+Up", wait=0.6)
+        v = s.state()["views"]["Big"]
+        self.assertEqual(v["y"] + v["h"], H - 40, v)
+        # "wlt run" je jen obal: ukoncit samotny dok
+        subprocess.run(["pkill", "-f", f"{self.x11probe} DOCK 200"], check=False)
+        p.wait(5)
+        time.sleep(0.8)
+        self.assertEqual(s.state()["usable"], (0, 0, W, H))
+
+    @unittest.skipUnless(os.path.exists(os.path.join(SYSROOT, "usr/bin/Xwayland")), "Xwayland not in the sysroot")
+    def test_xwayland_stacking_follows_scene(self):
+        """Poradi X oken (XQueryTree) odpovida scene: nove okno nahore, kliknute okno se zvedne i v X. Wine a Java
+        podle nej hledaji okno pod ukazatelem."""
+        s = self.session()
+        display = s.log().split("xwayland ")[1].split()[0]
+        procs = []
+        self.addCleanup(lambda: [p.kill() for p in procs])
+        wlt_bin = os.path.join(ROOT, "scripts/wl-test/wlt")
+
+        def x11(*args):
+            p = subprocess.Popen([wlt_bin, "run", s.dir, "env", f"DISPLAY={display}", self.x11probe, *args],
+                                 stdout=subprocess.PIPE, text=True)
+            procs.append(p)
+            self.assertEqual(p.stdout.readline().strip(), "mapped")
+            time.sleep(0.6)
+
+        def stacking():
+            out = subprocess.run([wlt_bin, "run", s.dir, "env", f"DISPLAY={display}", self.x11probe, "STACKING"],
+                                 capture_output=True, text=True, timeout=30).stdout.split()
+            return [name for name in out if name in ("xa", "xb")]
+        x11("NORMAL", "100", "120", "400", "300", "00ff00", "xa")
+        x11("NORMAL", "300", "200", "400", "300", "0000ff", "xb")
+        self.assertEqual(stacking(), ["xa", "xb"])
+        a = s.state()["views"]["xa"]
+        s.input(f"move {a['x'] + 20} {a['y'] + 20}", "click", wait=0.6)
+        self.assertEqual(s.focused(), ["xa"])
+        self.assertEqual(stacking(), ["xb", "xa"])
+
+    @unittest.skipUnless(os.path.exists(os.path.join(SYSROOT, "usr/bin/Xwayland")), "Xwayland not in the sysroot")
+    def test_xwayland_override_redirect_switch(self):
+        """X11 okno, ktere se skryje, prepne override-redirect a ukaze znovu, zmeni i spravu: spravovane okno se
+        stane nespravovanym (bez zahlavi na sve X poloze) a naopak."""
+        s = self.session()
+        display = s.log().split("xwayland ")[1].split()[0]
+        procs = []
+        self.addCleanup(lambda: [p.kill() for p in procs])
+        for kind, name, color, managed_after in (("FLIP_OR", "flipor", "ff0000", False),
+                                                 ("FLIP_MANAGED", "flipmanaged", "0000ff", True)):
+            p = subprocess.Popen([os.path.join(ROOT, "scripts/wl-test/wlt"), "run", s.dir, "env", f"DISPLAY={display}",
+                                  self.x11probe, kind, "300", "200", "300", "200", color, name],
+                                 stdout=subprocess.PIPE, text=True)
+            procs.append(p)
+            self.assertEqual(p.stdout.readline().strip(), "mapped")
+            time.sleep(0.3)
+            before = s.state()["views"]
+            self.assertEqual(name in before, not managed_after, kind)
+            self.assertEqual(p.stdout.readline().strip(), "remapped")
+            time.sleep(0.6)
+            self.assertEqual(name in s.state()["views"], managed_after, kind)
+            if managed_after:
+                self.assertGreater(s.state()["views"][name]["top"], 0, "spravovane okno ma zahlavi")
+            else:
+                # na posledni X poloze, kam ho dala sprava oken, bez zahlavi
+                self.assertEqual(s.pixel(before[name]["x"] + 10, before[name]["y"] + 10), (255, 0, 0))
+            p.kill()
+            p.wait(5)
+            time.sleep(0.4)
 
 if __name__ == "__main__":
     unittest.main()

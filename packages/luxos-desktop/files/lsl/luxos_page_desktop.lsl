@@ -527,6 +527,9 @@ function build_menu_bar(host):
     conf = ui.read_kv(PREFS)
     items = ui.group(page, i18n.T("Menu Bar Items…"))
     for item in bar_items.ITEMS:
+        if not wayland() and item[0] in ["memory", "traffic"]:
+            continue
+        end
         toggle = ui.switch(bar_items.enabled(conf, item), on_bar_item, item[1])
         call ui.row(items, i18n.T(item[2]), "", toggle)
     end

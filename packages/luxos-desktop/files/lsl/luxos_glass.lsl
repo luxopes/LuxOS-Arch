@@ -469,7 +469,11 @@ function on_configure(event, win):
     key = [size[0], size[1], corner(win)]
     if state["wins"].get(win) != key:
         state["wins"][win] = key
-        call gtk.widget_shape_rounded(win, size[0], size[1], key[2])
+        # Wayland už kreslí průhledné rohy přes RGBA. Tvar okna by současně
+        # vyřízl vstupní oblast, kterou v rohu potřebuje změna velikosti.
+        if env.get("WAYLAND_DISPLAY", "") == "" or not resizable(win):
+            call gtk.widget_shape_rounded(win, size[0], size[1], key[2])
+        end
     end
     call gtk.widget_queue_draw(win)
     return False

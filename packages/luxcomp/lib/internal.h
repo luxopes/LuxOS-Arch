@@ -117,6 +117,7 @@ struct view {
 	struct wlr_foreign_toplevel_handle_v1 *ftl;
 	struct wlr_ext_foreign_toplevel_handle_v1 *ext;
 	struct wlr_output *ftl_output;
+	struct close_watch *close_watch;
 	struct wlr_ext_image_capture_source_v1 *capture;
 	struct wlr_scene *capture_scene;	/* foreign.c: jen povrchy tohoto okna pro snimek */
 	struct wlr_scene_tree *capture_tree;
@@ -269,6 +270,7 @@ struct deco;
 struct deco *deco_create(struct view *view);
 void deco_destroy(struct deco *deco);
 void deco_update(struct deco *deco);		/* size, title, activation */
+void deco_moved(struct deco *deco);		/* redraw on an output with another scale */
 void deco_redraw(struct deco *deco);		/* unconditionally (badge) */
 void deco_set_ssd(struct deco *deco, bool on);	/* server-side title bar or only shadow + corners (CSD) */
 int deco_part_at(struct deco *deco, double x, double y);
@@ -423,6 +425,8 @@ enum { GLOBAL_SANDBOX_DENIED = 1 };
 /* xwayland.c */
 void xwayland_finish(void);
 void xwayland_root_cursor(void);
+void xwayland_reserve(const struct wlr_box *full, struct wlr_box *usable);
+void xwayland_restack(void);
 
 /* ipc.c */
 void ipc_finish(void);

@@ -3,11 +3,14 @@
 `libluxcomp.so.0` je tenké jádro kompozitoru v C na wlroots 0.20 (architektura R2 v
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
-knihovnou: `luxwm` v LSL. Hlavička je `packages/luxcomp/include/luxcomp.h` (verze API
-`LUXCOMP_API_VERSION` = 13: 3 přidala stíny, kurzor a znaky semaforu, 4 IPC a rozložení klávesnice,
-5 sandbox oken a štítek záhlaví, 6 monitory (testovací výstupy, zrcadlení, hlavní monitor), stín
-a zaoblení oken s vlastním záhlavím a `org_kde_kwin_server_decoration`, 7 událost `VIEW_SIZE`
-a `luxcomp_view_set_names()`, 8 material (rozmazané pozadí ploch layer-shell), 9 myš a touchpad přes libinput, 10 `luxcomp_hold()` a událost `HOLD_END`, 11 animace oken, `luxcomp_cover()`, ukazatel při spouštění a událost `LAYER_MAP`, 12 protokoly pro hry (`LUXCOMP_OUT_VRR` a další, událost `VIEW_CONTENT_TYPE`), 13 snímek greeteru a bar v zakrytí, `luxcomp_switch_vt()`), balík `packages/luxcomp`.
+knihovnou: `luxwm` v LSL. Hlavička je v balíku `packages/luxcomp` na cestě `include/luxcomp.h`.
+API 18 přidává `luxcomp_dock_watch_close()`. Kompozitor přiřazuje požadavek k objektu
+foreign-toplevel spojenému s procesem Docku. Po běžném požadavku na zavření zjišťuje, zda klient
+stále odpovídá.
+
+Verze 3–13 přidaly stíny, kurzor, znaky semaforu, IPC, rozložení klávesnice, sandbox oken,
+štítek a zaoblení záhlaví, konfiguraci monitorů, rozmazaná pozadí layer-shell, libinput, animace,
+protokoly pro hry, zakrytí ze snímku greeteru a `luxcomp_switch_vt()`.
 
 ```
 klienti Wayland ──► libluxcomp (C: wlroots, scéna, vstup, renderer, dekorace, animace)
@@ -667,16 +670,29 @@ Jako LuxOS 1.0.5 na X11 (Onboard, Touchégg, unclutter), jen v kompozitoru:
   `change`) přesune zamykací plochy a pošle jim configure s novou velikostí (jen když se velikost změnila).
 - **Popupy na více monitorech** se omezují na výstup pod bodem ukotvení (`anchor_rect` vůči geometrii
   rodiče), ne pod levým horním rohem rodiče; kotva mimo monitory vezme nejbližší výstup.
+- **Doky X11** (`_NET_WM_WINDOW_TYPE_DOCK`, např. panel nebo Plank z X11) jsou nespravované jako nabídky a jejich
+  `_NET_WM_STRUT_PARTIAL` (i starý `_NET_WM_STRUT`) ubere okraj z použitelné plochy jako exkluzivní zóna
+  layer-shell (`xwayland_reserve` v `layers_arrange`). Okraj se měří od okraje kořene X a platí jen pro výstup,
+  který ten okraj kořene tvoří. Dok, který by vzal víc než tři čtvrtiny výstupu, se ignoruje.
+- **Pořadí oken X** (`XQueryTree`, `_NET_CLIENT_LIST_STACKING`) odpovídá scéně: po namapování, zvednutí a změně
+  vrstvy se všechna spravovaná okna X přeskládají odspodu nahoru (`xwayland_restack`).
+- **Override-redirect oběma směry**: okno, které se skryje, přepne příznak a ukáže znovu, se stane
+  nespravovaným (to už bylo), nebo nově naopak spravovaným oknem.
+- **Záhlaví při zlomkovém měřítku** se kreslí přímo v měřítku výstupu, na kterém je větší část okna
+  (`title_scale`, při 1,25 buffer 1,25×, ne 2× zmenšený scénou). Po přesunu na výstup jiného měřítka se
+  překreslí (`deco_moved`). Stíny zůstávají v celočíselném měřítku.
+- **Přerušený přejezd ploch** navazuje polohou i rychlostí: nový přejezd vychází z polohy a rychlosti
+  v okamžiku přerušení (ne z posledního snímku) a jede po Hermitově křivce do cíle s nulovou rychlostí na konci.
 
 Testy: `test_luxwm_reachable.py` (move bez drženého stisku), `test_luxwm_protocols.py` (X11 typy oken,
-zámek při změně režimu), `test_luxwm_multimonitor.py` (popup na druhém monitoru).
+zámek při změně režimu, dok se strut, pořadí oken X, přepnutí override-redirect), `test_luxwm_multimonitor.py`
+(popup na druhém monitoru), `test_luxwm_deco.py` (záhlaví v 1,25, síla stínu), `test_luxwm.py` (přerušený
+přejezd ploch).
 
 ## Zatím chybí (další etapy)
 
-- X11: přechod okna ze spravovaného na override-redirect po namapování. `_NET_WM_STRUT` doků X11 se
-  ignoruje. Pořadí zásobníku X (restack) se posílá jen při zvednutí.
-- Zahlaví a stín se kreslí v celočíselném měřítku největšího výstupu (při 1,25 ve 2, scéna zmenší);
-  vlastní textura pro každý výstup zatím ne.
+- Záhlaví okna přes dva monitory různého měřítka je ostré jen na tom, kde je větší část okna (jedna textura,
+  ne textura pro každý výstup). Stíny se kreslí v celočíselném měřítku.
 - Přejezd ploch na více monitorech posouvá strom plochy o šířku monitoru pod kurzorem.
   Samostatný posun pro každý monitor zatím chybí: strom plochy je jeden přes všechny výstupy, takže
   správné řešení potřebuje ořez podle výstupu (jinak okno při animaci přejede na sousední monitor)
@@ -686,7 +702,6 @@ zámek při změně režimu), `test_luxwm_multimonitor.py` (popup na druhém mon
   monitorem jiného měřítka, uspání a probuzení s odpojeným nebo jiným monitorem (zámek, polohy oken),
   hry přes XWayland (Wine/Proton: ukazatel, celá obrazovka, nabídky typu menu), dotyk a pero na
   skutečném tabletu (ROG Flow Z13), hybridní grafika mimo AMD + NVIDIA.
-- Navázání rychlosti při přerušeném přejezdu. Navazuje se poloha, rychlost zatím ne.
 - `org.freedesktop.a11y.KeyboardMonitor` a režim greeteru.
 - Material pro vnořené popupy (podnabídky); material jen u ploch layer-shell, jejich prvních popupů
   a obdélníku okna, o který okno požádá přes luxwm (`set_window_material`, zatím jen vlastní okna shellu).

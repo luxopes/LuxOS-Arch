@@ -4,8 +4,14 @@
  * (ext-foreign-toplevel-image-capture-source, vlastni scena okna). Pozadavky z Docku jdou politice jako
  * VIEW_REQUEST s puvodem LUXCOMP_ORIGIN_TASKBAR, rozhoduje ona.
  */
+#define _GNU_SOURCE
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/pidfd.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <wlr/config.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_ext_foreign_toplevel_list_v1.h>
 #include <wlr/types/wlr_ext_image_capture_source_v1.h>
@@ -14,7 +20,118 @@
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_xdg_shell.h>
+#if WLR_HAS_XWAYLAND
+#include <wlr/xwayland/xwayland.h>
+#endif
 #include "internal.h"
+
+struct close_watch {
+	struct view *view;
+	struct wl_event_source *timer;
+	struct wl_listener x_timeout;
+	uint32_t serial;
+	int pidfd;
+};
+
+static void
+close_watch_clear(struct view *v)
+{
+	struct close_watch *watch = v->close_watch;
+	if (!watch) {
+		return;
+	}
+	v->close_watch = NULL;
+	if (watch->timer) {
+		wl_event_source_remove(watch->timer);
+	}
+	if (watch->pidfd >= 0) {
+		close(watch->pidfd);
+	}
+	wl_list_remove(&watch->x_timeout.link);
+	free(watch);
+}
+
+static int
+close_check(void *data)
+{
+	struct close_watch *watch = data;
+	struct view *v = watch->view;
+	if (v->toplevel && watch->serial != 0 && v->toplevel->base->client->ping_serial == watch->serial) {
+		/* PID převzal kernel z Wayland spojení, pidfd chrání proti opětovnému použití PID. */
+		pidfd_send_signal(watch->pidfd, SIGKILL, NULL, 0);
+	}
+	close_watch_clear(v);
+	return 0;
+}
+
+#if WLR_HAS_XWAYLAND
+static void
+close_xwayland_timeout(struct wl_listener *listener, void *data)
+{
+	struct close_watch *watch = wl_container_of(listener, watch, x_timeout);
+	struct view *v = watch->view;
+	/* X11 PID může pocházet z vlastnosti nastavené klientem. Ukončíme přímo jeho X11 spojení. */
+	xcb_connection_t *connection = xcb_connect(comp.xwayland->display_name, NULL);
+	if (!xcb_connection_has_error(connection)) {
+		xcb_kill_client(connection, v->xsurface->window_id);
+		xcb_flush(connection);
+	}
+	xcb_disconnect(connection);
+	close_watch_clear(v);
+}
+#endif
+
+static void
+watch_taskbar_close(struct view *v)
+{
+	if (v->close_watch) {
+		return;
+	}
+	struct close_watch *watch = calloc(1, sizeof(*watch));
+	if (!watch) {
+		return;
+	}
+	watch->view = v;
+	watch->pidfd = -1;
+	wl_list_init(&watch->x_timeout.link);
+	v->close_watch = watch;
+	watch->timer = wl_event_loop_add_timer(wl_display_get_event_loop(comp.display), close_check, watch);
+	if (!watch->timer) {
+		close_watch_clear(v);
+		return;
+	}
+#if WLR_HAS_XWAYLAND
+	if (v->xsurface) {
+		if (!v->xsurface->pinging) {
+			wlr_xwayland_surface_ping(v->xsurface);
+			if (v->xsurface->pinging && wl_event_source_timer_update(watch->timer, 12000) == 0) {
+				watch->x_timeout.notify = close_xwayland_timeout;
+				wl_signal_add(&v->xsurface->events.ping_timeout, &watch->x_timeout);
+				return;
+			}
+		}
+		close_watch_clear(v);
+		return;
+	}
+#endif
+	struct wlr_xdg_surface *surface = v->toplevel->base;
+	pid_t pid;
+	uid_t uid;
+	struct wl_client *client = surface->client->client;
+	wl_client_get_credentials(client, &pid, &uid, NULL);
+	socklen_t size = sizeof(watch->pidfd);
+	if (uid != geteuid() || pid <= 1 || pid == getpid() || surface->client->ping_serial != 0
+			|| getsockopt(wl_client_get_fd(client), SOL_SOCKET, SO_PEERPIDFD, &watch->pidfd, &size) < 0) {
+		close_watch_clear(v);
+		return;
+	}
+	wlr_xdg_surface_ping(surface);
+	watch->serial = surface->client->ping_serial;
+	int delay = comp.xdg_shell->ping_timeout / 2;
+	if (!watch->serial || delay <= 0 || wl_event_source_timer_update(watch->timer, delay < 3500 ? delay : 3500) < 0) {
+		close_watch_clear(v);
+	}
+}
 
 static void
 ftl_activate(struct wl_listener *listener, void *data)
@@ -55,6 +172,32 @@ ftl_close(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, ftl_close);
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_CLOSE, 0, LUXCOMP_ORIGIN_TASKBAR);
+}
+
+void
+luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id)
+{
+	if (comp.locked || dock_pid <= 0 || object_id <= 0 || object_id > UINT32_MAX) {
+		return;
+	}
+	struct view *v;
+	wl_list_for_each(v, &comp.views_list, link) {
+		if (!v->ftl) {
+			continue;
+		}
+		struct wl_resource *resource;
+		wl_resource_for_each(resource, &v->ftl->resources) {
+			if (wl_resource_get_id(resource) != object_id) {
+				continue;
+			}
+			pid_t pid;
+			wl_client_get_credentials(wl_resource_get_client(resource), &pid, NULL, NULL);
+			if (pid == dock_pid) {
+				watch_taskbar_close(v);
+				return;
+			}
+		}
+	}
 }
 
 /* Ikona okna v Docku: cil animace minimalizace */
@@ -131,6 +274,7 @@ foreign_stop_captures(void)
 void
 foreign_unmap(struct view *v)
 {
+	close_watch_clear(v);
 	if (v->ftl) {
 		wl_list_remove(&v->ftl_activate.link);
 		wl_list_remove(&v->ftl_minimize.link);

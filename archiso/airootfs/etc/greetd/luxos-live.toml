@@ -1,0 +1,14 @@
+# LuxOS live - jako /etc/greetd/luxos.toml (balik luxos-greetd), navic automaticke prihlaseni live uzivatele
+[terminal]
+vt = 1
+
+[general]
+service = "greetd"
+
+[default_session]
+command = "/usr/lib/luxos/luxos-greeter-session"
+user = "greeter"
+
+[initial_session]
+command = "/usr/bin/luxos-wayland-session"
+user = "lux"

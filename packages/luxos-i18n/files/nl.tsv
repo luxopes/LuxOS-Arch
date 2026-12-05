@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Klok in de menubalk.
 Game	Game
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Je NVIDIA-videokaart draait in de live-sessie zonder versnelling, dus games en 3D zijn traag. Na het installeren van LuxOS installeert de app Stuurprogramma's het NVIDIA-stuurprogramma.
 Screenshots are not available.	Schermafbeeldingen zijn niet beschikbaar.
+0 % lets the wallpaper show through completely.	Bij 0 % is de achtergrond volledig zichtbaar.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Een stijl wijzigt de menubalk, het Dock en de vensters tegelijk. Herstellen in de titelbalk draait alles terug wat je hier hebt gewijzigd.
+Advanced Customization	Geavanceerd aanpassen
+Also behind menus, notifications and Launchpad.	Ook achter menu’s, meldingen en Launchpad.
+Animation when an icon is added, removed or moved.	Animatie bij het toevoegen, verwijderen of verplaatsen van een pictogram.
+Animations	Animaties
+Automatic makes them larger on touch screens.	Automatisch maakt ze groter op aanraakschermen.
+Behavior	Gedrag
+Big Dock icons and window buttons for touch screens.	Grote Dock-pictogrammen en vensterknoppen voor aanraakschermen.
+Blur behind the menu bar and Dock	Vervaging achter de menubalk en het Dock
+Blur strength	Sterkte van vervaging
+Built-in Looks	Ingebouwde stijlen
+Compact	Compact
+Customize Dock…	Dock aanpassen…
+Customize Menu Bar…	Menubalk aanpassen…
+Dots under open apps	Stippen onder geopende apps
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Minder onderdelen in de menubalk; het Dock verschijnt aan de onderrand.
+Glass	Glas
+How much icons grow under the pointer. All the way left turns it off.	Hoeveel pictogrammen onder de aanwijzer groeien. Helemaal links is het uit.
+Icon size	Pictogramgrootte
+In use	In gebruik
+Items are listed from left to right as they appear in the menu bar.	Onderdelen staan van links naar rechts zoals in de menubalk.
+Keeps the menu bar, Dock and window settings under a name.	Bewaart de instellingen van menubalk, Dock en vensters onder een naam.
+Large Controls	Grote bediening
+Left Side	Linkerkant
+Look	Uiterlijk
+Looks	Stijlen
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Maak de menubalk, het Dock en de vensters helemaal van jou
+Minimal	Minimaal
+Move Left	Naar links
+Move Right	Naar rechts
+Moving icons	Pictogrammen verplaatsen
+My Looks	Mijn stijlen
+Network Activity	Netwerkactiviteit
+No animation	Geen animatie
+No blur and animations. Saves battery and helps in games.	Geen vervaging en animaties. Spaart de batterij en helpt bij games.
+No dots	Geen stippen
+Normal	Normaal
+One dot per app	Eén stip per app
+One dot per window	Eén stip per venster
+Only at the bottom edge	Alleen aan de onderrand
+Opacity	Dekking
+Opening and closing windows	Vensters openen en sluiten
+Pinned Apps	Vastgezette apps
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Kant-en-klare stijlen, onderdelen en volgorde van de menubalk, het Dock, vensterschaduwen, vervaging en animaties.
+Revert all changes made since LuxOS Studio was opened	Alle wijzigingen sinds het openen van LuxOS Studio terugdraaien
+Right Side	Rechterkant
+Save the current look	Huidige stijl bewaren
+See-through menu bar and Dock, stronger blur and shadows.	Doorzichtige menubalk en Dock, sterkere vervaging en schaduwen.
+Show the Dock	Dock tonen
+Smaller Dock and lighter shadows for small screens.	Kleiner Dock en lichtere schaduwen voor kleine schermen.
+Soft	Zacht
+Space between icons	Ruimte tussen pictogrammen
+Subtle	Subtiel
+Switching workspaces	Wisselen van werkruimte
+The default look.	De standaardstijl.
+Use	Gebruiken
+Very strong	Zeer sterk
+When no window covers it	Als er geen venster overheen ligt
+Window shadows	Vensterschaduwen
+Windows & Effects	Vensters en effecten
+Application Name	Naam van de app
+Protect system files (read-only system)	Systeembestanden beschermen (alleen-lezen systeem)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Aanbevolen. Apps en updates kunnen het systeem niet beschadigen. Zet alleen uit als je systeembestanden met de hand wijzigt; later te wisselen met luxos-care protect.
+on - system files are read-only	aan – systeembestanden alleen-lezen

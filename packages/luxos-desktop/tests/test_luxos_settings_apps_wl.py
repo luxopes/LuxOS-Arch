@@ -126,6 +126,108 @@ class SettingsAppsWayland(unittest.TestCase):
             self.app.ask(f"switch {key} = {ui_value}")
             self.assertIn(f"auto_tile_windows = {wm_value}", conf.read_text())
 
+    def test_clock_resizes_at_rounded_lower_left_corner(self):
+        self.app = lsl_app.App([self.binary("luxos-clock-app")], self.env)
+
+        def clock():
+            return next((w for w in json.loads(self.windows())["windows"] if w["app_id"] == "luxos-clock-app"), None)
+
+        self.assertTrue(self.app.wait(clock), self.windows())
+        time.sleep(0.5)
+        current = clock()
+        x, y, w, h = current["frame"]
+        left, bottom = x + 1, y + h - 2
+        subprocess.run([str(WLT), "input", str(self.session),
+                        f"drag {left} {bottom} {left - 40} {bottom + 35} 700"], check=True, timeout=15)
+        self.assertTrue(self.app.wait(lambda: clock()["w"] == w + 40 and clock()["h"] == h + 35), clock())
+
+    def test_studio_changes_apply_live_and_revert(self):
+        """LuxOS Studio (okno Nastaveni s vlastnimi strankami): kazda zmena se hned zapise do souboru, ktere lista,
+        Dock a luxwm sleduji; Vratit v zahlavi vrati vsechno do stavu pri otevreni. Ostatni radky souboru zustanou."""
+        config = Path(self.env["XDG_CONFIG_HOME"])
+        (config / "luxos").mkdir(parents=True, exist_ok=True)
+        appearance = config / "luxos/appearance.conf"
+        appearance.write_text("WALLPAPER=keep.png\n")
+        dock = config / "luxos/dock.conf"
+        dock.write_text('ITEMS="firefox.desktop luxos-terminal.desktop trash"\nSPACING=109\n')
+        wm = config / "luxwm/luxwm.conf"
+        self.open("luxos-studio", "looks", LANGUAGE="en", LANG="C.UTF-8")
+        self.check_window("luxos-studio", "Looks")
+
+        def values():
+            return json.loads(self.app.ask("values", "values "))
+
+        self.assertEqual(self.app.ask("undo-state", "undo "), "off")
+        # hotovy vzhled Vykon: bez rozmazani a animaci, nepruhledna lista a Dock, pripnute aplikace zustanou
+        self.app.ask("preset saver")
+        self.assertIn("blur = no", wm.read_text())
+        self.assertIn("window_animations = 0", wm.read_text())
+        self.assertIn("BAR_OPACITY=100", appearance.read_text())
+        self.assertIn('ITEMS="firefox.desktop luxos-terminal.desktop trash"', dock.read_text())
+        self.assertIn("SPACING=100", dock.read_text(), "vychozi hodnota se zapise vyslovne (nesmaze radek)")
+        self.assertEqual(self.app.ask("undo-state", "undo "), "on")
+        # horni lista: poradi a polozka
+        self.app.ask("page bar")
+        self.app.ask("bar-move memory -1")
+        self.app.ask("switch Memory = on")
+        self.assertTrue(self.app.wait(lambda: "BAR_SHOW_MEMORY=1" in appearance.read_text()), appearance.read_text())
+        self.assertIn("BAR_ORDER=tray,memory,cpu,traffic", appearance.read_text())
+        self.shot("studio-bar")
+        # Dock: poradi pripnutych aplikaci a velikost ikon (posuvnik se zapise po kratke pauze)
+        self.app.ask("page dock")
+        self.app.ask("pin-move luxos-terminal.desktop -1")
+        self.assertIn('ITEMS="luxos-terminal.desktop firefox.desktop trash"', dock.read_text())
+        self.app.ask("slider Icon size = 64")
+        self.assertTrue(self.app.wait(lambda: "ICON_SIZE=64" in dock.read_text()), dock.read_text())
+        # okna a efekty
+        self.app.ask("page windows")
+        self.app.ask("combo Window shadows = 150")
+        self.assertIn("window_shadow = 150", wm.read_text())
+        self.shot("studio-windows")
+        # vlastni vzhled
+        self.app.ask("page looks")
+        self.app.ask("profile-save Work")
+        work = json.loads((config / "luxos/studio-profiles.json").read_text())["Work"]
+        self.assertEqual((work["ICON_SIZE"], work["BAR_SHOW_MEMORY"], work["window_shadow"]), ("64", "1", "150"))
+        self.assertNotIn("ITEMS", work, "vzhled nenese pripnute aplikace")
+        self.shot("studio-looks")
+        # Vratit: soubory jako pred otevrenim (radky, ktere Studio pridalo, zmizi)
+        self.app.ask("undo")
+        self.assertEqual(appearance.read_text(), "WALLPAPER=keep.png\n")
+        self.assertEqual(dock.read_text(), 'ITEMS="firefox.desktop luxos-terminal.desktop trash"\nSPACING=109\n')
+        self.assertNotIn("blur", wm.read_text())
+        self.assertNotIn("window_shadow", wm.read_text())
+        self.assertEqual(self.app.ask("undo-state", "undo "), "off")
+        # vlastni vzhled se vrati cely (byl ulozen nad vzhledem Vykon: bez rozmazani), pripnute aplikace zustanou
+        self.app.ask("profile Work")
+        v = values()
+        self.assertEqual((v["ICON_SIZE"], v["BAR_SHOW_MEMORY"], v["window_shadow"], v["blur"]), ("64", "1", "150", "no"))
+        self.assertEqual(v["ITEMS"], "firefox.desktop luxos-terminal.desktop trash")
+        self.assertEqual(v["SPACING"], "100", "profil nese i mezeru z doby ulozeni")
+
+    def test_studio_pins_add_and_remove(self):
+        config = Path(self.env["XDG_CONFIG_HOME"]) / "luxos"
+        config.mkdir(parents=True, exist_ok=True)
+        dock = config / "dock.conf"
+        dock.write_text('ITEMS="firefox.desktop trash"\nZOOM=120\n')
+        apps = Path(self.env["XDG_DATA_HOME"]) / "applications"
+        apps.mkdir(parents=True, exist_ok=True)
+        (apps / "sample-studio.desktop").write_text("[Desktop Entry]\nType=Application\nName=Sample Studio Pin\nExec=/usr/bin/true\n")
+        self.open("luxos-studio", "dock", LANGUAGE="en", LANG="C.UTF-8")
+        self.check_window("luxos-studio", "Dock")
+        self.app.ask("pin-add sample-studio.desktop")
+        self.assertIn('ITEMS="firefox.desktop sample-studio.desktop trash"', dock.read_text(), "kos zustava posledni")
+        self.assertIn("ZOOM=120", dock.read_text())
+        self.shot("studio-dock")
+        self.app.ask("pin-remove firefox.desktop")
+        self.assertIn('ITEMS="sample-studio.desktop trash"', dock.read_text())
+        # Studio je samostatna instance vedle Nastaveni (jiny nazev na sbernici)
+        settings = lsl_app.App([self.binary("luxos-settings"), "appearance"], dict(self.env, LANGUAGE="en", LANG="C.UTF-8"))
+        self.addCleanup(settings.stop)
+        self.assertTrue(settings.wait(lambda: settings.dump()), settings.stderr())
+        self.assertTrue(self.app.wait(lambda: "luxos-settings" in self.windows()), self.windows())
+        self.assertIn("luxos-studio", self.windows())
+
     def test_alt_tab_mode_saves_preference(self):
         # Alt+Tab jako v macOS (jen aplikace) je volitelny rezim, vychozi zustavaji okna s nahledy
         self.open("luxos-settings", "windows", LANGUAGE="en", LANG="C.UTF-8")

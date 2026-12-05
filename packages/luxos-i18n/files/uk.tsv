@@ -5932,3 +5932,69 @@ Clock in the menu bar.	Годинник на панелі меню.
 Game	Гра
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Відеокарта NVIDIA в живому сеансі працює без прискорення, тому ігри та 3D повільні. Після встановлення LuxOS застосунок «Драйвери» встановить драйвер NVIDIA.
 Screenshots are not available.	Знімки екрана недоступні.
+0 % lets the wallpaper show through completely.	При 0 % шпалери видно повністю.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Вигляд змінює верхню панель, Dock і вікна одночасно. Кнопка «Повернути» в заголовку скасовує все, що ви тут змінили.
+Advanced Customization	Розширене налаштування
+Also behind menus, notifications and Launchpad.	Також під меню, сповіщеннями та Launchpad.
+Animation when an icon is added, removed or moved.	Анімація під час додавання, вилучення або переміщення значка.
+Animations	Анімації
+Automatic makes them larger on touch screens.	Автоматично збільшує їх на сенсорних екранах.
+Behavior	Поведінка
+Big Dock icons and window buttons for touch screens.	Великі значки Dock і кнопки вікон для сенсорних екранів.
+Blur behind the menu bar and Dock	Розмиття під верхньою панеллю та Dock
+Blur strength	Сила розмиття
+Built-in Looks	Готові вигляди
+Compact	Компактний
+Customize Dock…	Налаштувати Dock…
+Customize Menu Bar…	Налаштувати верхню панель…
+Dots under open apps	Крапки під відкритими застосунками
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Менше елементів на верхній панелі, Dock з’являється біля нижнього краю.
+Glass	Скло
+How much icons grow under the pointer. All the way left turns it off.	Наскільки збільшуються значки під вказівником. Крайнє ліве положення вимикає.
+Icon size	Розмір значків
+In use	Використовується
+Items are listed from left to right as they appear in the menu bar.	Елементи перелічено зліва направо, як на верхній панелі.
+Keeps the menu bar, Dock and window settings under a name.	Зберігає налаштування верхньої панелі, Dock і вікон під назвою.
+Large Controls	Великі елементи
+Left Side	Ліворуч
+Look	Вигляд
+Looks	Вигляди
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Налаштуйте верхню панель, Dock і вікна під себе
+Minimal	Мінімалістичний
+Move Left	Посунути ліворуч
+Move Right	Посунути праворуч
+Moving icons	Переміщення значків
+My Looks	Мої вигляди
+Network Activity	Мережевий трафік
+No animation	Без анімації
+No blur and animations. Saves battery and helps in games.	Без розмиття й анімацій. Заощаджує батарею та допомагає в іграх.
+No dots	Без крапок
+Normal	Звичайний
+One dot per app	Одна крапка на застосунок
+One dot per window	Одна крапка на вікно
+Only at the bottom edge	Лише біля нижнього краю
+Opacity	Непрозорість
+Opening and closing windows	Відкриття та закриття вікон
+Pinned Apps	Закріплені застосунки
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Готові вигляди, елементи й порядок верхньої панелі, Dock, тіні вікон, розмиття та анімації.
+Revert all changes made since LuxOS Studio was opened	Скасувати всі зміни з моменту відкриття LuxOS Studio
+Right Side	Праворуч
+Save the current look	Зберегти поточний вигляд
+See-through menu bar and Dock, stronger blur and shadows.	Прозорі верхня панель і Dock, сильніші розмиття й тіні.
+Show the Dock	Показувати Dock
+Smaller Dock and lighter shadows for small screens.	Менший Dock і легші тіні для малих екранів.
+Soft	Легке
+Space between icons	Відстань між значками
+Subtle	Ледь помітні
+Switching workspaces	Перемикання робочих просторів
+The default look.	Типовий вигляд.
+Use	Застосувати
+Very strong	Дуже сильні
+When no window covers it	Коли його не закриває вікно
+Window shadows	Тіні вікон
+Windows & Effects	Вікна та ефекти
+Application Name	Назва застосунку
+Protect system files (read-only system)	Захищати системні файли (система лише для читання)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Рекомендовано. Застосунки й оновлення не можуть пошкодити систему. Вимикайте, лише якщо змінюєте системні файли вручну; пізніше можна перемкнути командою luxos-care protect.
+on - system files are read-only	увімкнено – системні файли лише для читання

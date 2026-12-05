@@ -32,6 +32,7 @@ deps = [
   dependency('xkbcommon'),
   dependency('libinput'),
   dependency('libdrm'),
+  dependency('xcb'),
   dependency('egl'),
   dependency('glesv2'),
   dependency('pixman-1'),

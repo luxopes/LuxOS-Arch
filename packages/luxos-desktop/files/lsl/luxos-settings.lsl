@@ -5,8 +5,10 @@
 #   luxos-settings [STRANKA [ARGUMENTY..]]   okno na strance (bez stranky naposledy otevrena)
 #   luxos-power, luxos-bluetooth ...         odkazy na tento program: stranka podle jmena (aliases), argumenty
 #                                            jako drive; prikazovy rezim stareho programu (cli) bez okna
-# Jedna instance v relaci: jmeno cz.luxos.Settings na sbernici relace; druhe spusteni jen ukaze stranku v bezicim
-# okne (Show) a skonci. Sklo panelu kresli luxwm (set_window_material); jinde nepruhledna barva materialu.
+#   luxos-studio [STRANKA]                   LuxOS Studio: stejne okno se strankami luxos_studio_pages.lsl (hotove
+#                                            vzhledy, horni lista, Dock, okna a efekty), vlastni instance
+# Jedna instance v relaci: jmeno cz.luxos.Settings (Studio cz.luxos.Studio) na sbernici relace; druhe spusteni jen
+# ukaze stranku v bezicim okne (Show) a skonci. Sklo panelu kresli luxwm (set_window_material); jinde nepruhledna barva materialu.
 # Testy: LUXOS_TEST_CONTROL=1 (luxos_testctl) - page ID, search TEXT, sidebar, state, switch|combo|slider RADEK = HODNOTA.
 load env, json
 load luxos_glib, glib as glib
@@ -22,14 +24,20 @@ load luxos_sys as lsys
 load luxos_launchpad_model as model
 load luxos_settings_ui as ui
 load luxos_settings_pages as pages
+load luxos_studio_pages as studio
 
-BUS_NAME = "cz.luxos.Settings"
-BUS_PATH = "/cz/luxos/Settings"
 BUS_XML = "<node><interface name='cz.luxos.Settings'><method name='Show'><arg type='s' direction='in'/><arg type='as' direction='in'/></method></interface></node>"
+# Nastaveni a Studio: stejne okno, jine stranky, jmeno na sbernici a zapamatovana stranka
+APPS = {
+    "luxos-settings": {"id": "luxos-settings", "title": "Settings", "icon": "preferences-system", "bus": "cz.luxos.Settings",
+                       "path": "/cz/luxos/Settings", "remember": "settings-page", "default": "appearance"},
+    "luxos-studio": {"id": "luxos-studio", "title": "LuxOS Studio", "icon": "luxos-accessories", "bus": "cz.luxos.Studio",
+                     "path": "/cz/luxos/Studio", "remember": "studio-page", "default": "looks"}
+}
+APP = APPS["luxos-settings"]
 WIDTH = 920
 HEIGHT = 640
 SIDEBAR = 220
-DEFAULT_PAGE = "appearance"
 
 S = {"window": 0, "header": 0, "stack": 0, "list": 0, "search": 0, "sidebar": 0, "pages": [], "by_id": {}, "rows": {},
      "row_of": {}, "separators": [], "built": {}, "page_rows": {}, "current": "", "host": {}, "glass": False,
@@ -70,8 +78,15 @@ function available(p):
     return True
 end
 
+function all_pages():
+    if APP["id"] == "luxos-studio":
+        return studio.all()
+    end
+    return pages.all()
+end
+
 function find_page(name):
-    for p in pages.all():
+    for p in all_pages():
         if p["id"] == name or name in p["aliases"]:
             return p
         end
@@ -80,7 +95,7 @@ function find_page(name):
 end
 
 function last_page_path():
-    return glib.user_cache_dir() + "/luxos/settings-page"
+    return glib.user_cache_dir() + "/luxos/" + APP["remember"]
 end
 
 function remember(id):
@@ -93,8 +108,8 @@ function start_page():
     if id in S["by_id"] and len(S["by_id"][id]["exec"]) == 0:
         return id
     end
-    if DEFAULT_PAGE in S["by_id"]:
-        return DEFAULT_PAGE
+    if APP["default"] in S["by_id"]:
+        return APP["default"]
     end
     return [p["id"] for p in S["pages"] if len(p["exec"]) == 0][0]
 end
@@ -440,7 +455,7 @@ function send_region():
         return False
     end
     S["region"] = r
-    call wm.request({"cmd": "set_window_material", "app_id": "luxos-settings", "material": "popup", "radius": 0,
+    call wm.request({"cmd": "set_window_material", "app_id": APP["id"], "material": "popup", "radius": 0,
                      "x": r[0], "y": r[1], "w": r[2], "h": r[3]}, on_material_reply)
     return False
 end
@@ -499,10 +514,10 @@ function on_destroy(window):
 end
 
 function build_window():
-    w = gtk.window_new(i18n.T("Settings"))
+    w = gtk.window_new(i18n.T(APP["title"]))
     S["window"] = w
-    call gtk.window_set_wmclass(w, "luxos-settings", "luxos-settings")
-    call gtk.window_set_icon_list(w, "preferences-system")
+    call gtk.window_set_wmclass(w, APP["id"], APP["id"])
+    call gtk.window_set_icon_list(w, APP["icon"])
     call gtk.widget_add_class(w, "settings-window")
     if wayland():
         call gtk.widget_set_rgba_visual(w)
@@ -512,6 +527,9 @@ function build_window():
         call __lsl_qbe_call2(__lsl_symbol("gtk_header_bar_set_show_close_button"), bar, 1)
         call __lsl_qbe_call2(__lsl_symbol("gtk_window_set_titlebar"), ptr(w), bar)
         S["header"] = bar
+    end
+    if APP["id"] == "luxos-studio":
+        call studio.decorate(S["header"], S["host"])
     end
     area = gtk.primary_monitor_workarea()
     width = min(WIDTH, max(ui.MIN_WIDTH, area[2] - 2 * ui.MARGIN))
@@ -567,17 +585,17 @@ function claim_instance(id, args):
     reply = None
     safe:
         reply = gio.call_values(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
-                                [BUS_NAME, 4], "(su)", 2000)
+                                [APP["bus"], 4], "(su)", 2000)
     end
     if reply == None or reply[0] == 1 or reply[0] == 4:
         safe:
-            call gio.register_object(bus, BUS_PATH, BUS_XML, on_bus_call)
+            call gio.register_object(bus, APP["path"], BUS_XML, on_bus_call)
         end
         return True
     end
     shown = False
     safe:
-        call gio.call_values(bus, BUS_NAME, BUS_PATH, BUS_NAME, "Show", [id, args], "(sas)", 5000)
+        call gio.call_values(bus, APP["bus"], APP["path"], "cz.luxos.Settings", "Show", [id, args], "(sas)", 5000)
         shown = True
     end
     return not shown
@@ -632,11 +650,14 @@ end
 # ---- start --------------------------------------------------------------------------------------------------------
 
 function main():
+    global APP
     argv = [a for a in args]
     name = basename(argv[0])
     rest = argv[1:]
     target = None
-    if name != "luxos-settings":
+    if name in APPS:
+        APP = APPS[name]
+    else:
         target = find_page(name)
     end
     if target == None and len(rest) > 0 and find_page(rest[0]) != None:
@@ -650,11 +671,16 @@ function main():
             exit(code)
         end
     end
-    call glib.set_prgname("luxos-settings")
+    call glib.set_prgname(APP["id"])
     call gtk.init()
     # postranni panel je sklo kompozitoru (set_window_material): pismo v odstinech sedi
     call material.grayscale_text()
-    for p in pages.all():
+    if APP["id"] == "luxos-studio" and not wayland():
+        # lista a Dock, ktere Studio upravuje, jsou jen v relaci Wayland
+        call lsys.out("luxos-studio: LuxOS Studio needs the Wayland session\n")
+        exit(1)
+    end
+    for p in all_pages():
         if available(p):
             S["pages"].append(p)
             S["by_id"][p["id"]] = p

@@ -105,12 +105,13 @@ IPC_TOPICS = ["window", "workspace", "keyboard", "modifiers", "output", "theme",
 PRIVILEGED_TOPICS = ["window", "cycle"]
 COMMAND_PERMISSIONS = {"list_windows": lc.IPC_WINDOWS, "focus_window": lc.IPC_WINDOWS,
                        "cycle_pick": lc.IPC_WINDOWS, "dock_zone": lc.IPC_WINDOWS, "set_primary": lc.OUTPUTS,
+                       "dock_watch_close": lc.IPC_DOCK_QUIT,
                        "suspend_shortcuts": lc.IPC_SHORTCUTS, "lock_begin": lc.IPC_LOCK,
                        "test_output": lc.IPC_TEST, "test_touch": lc.IPC_TEST, "test_tablet": lc.IPC_TEST}
 PRIVILEGE_NAMES = {"capture": lc.CAPTURE, "clipboard": lc.CLIPBOARD, "windows": lc.WINDOWS,
                    "input": lc.VIRTUAL_INPUT, "outputs": lc.OUTPUTS, "lock": lc.LOCK,
                    "osk": lc.OSK, "ipc-windows": lc.IPC_WINDOWS, "shortcuts": lc.IPC_SHORTCUTS,
-                   "lock-control": lc.IPC_LOCK}
+                   "lock-control": lc.IPC_LOCK, "dock-quit": lc.IPC_DOCK_QUIT}
 
 deferred = {"on": False, "items": []}
 ipc = {}             # klient IPC -> {"permissions": mask, "topics": [...]}
@@ -185,7 +186,8 @@ function load_config():
     general = {"workspaces": "4", "slide_ms": String(tokens.MOTION["workspace"]), "wrap_workspaces": "yes",
                "wrap_windows": "yes", "wrap_resistance": "10",
                "xwayland": "yes", "displays_command": "", "blur": "yes", "vrr": "fullscreen", "tearing": "yes",
-               "night_light": "off", "night_light_temperature": "4000", "night_light_from": "21:00", "night_light_to": "07:00"}
+               "night_light": "off", "night_light_temperature": "4000", "night_light_from": "21:00", "night_light_to": "07:00",
+               "window_shadow": "100", "window_animations": "100", "blur_radius": String(tokens.BLUR["radius"])}
     keys = {}
     if greeter:
         # prihlasovaci obrazovka bezi pod uzivatelem greetd: zadna konfigurace, zadne zkratky
@@ -488,13 +490,17 @@ function apply_theme(dark):
     call lc.theme_set(lc.THEME_GLYPH, argb(tokens.COLORS["light_glyph"]))
     call lc.theme_set(lc.THEME_ACCENT, argb(tokens.COLORS["accent"]))
     call lc.theme_set(lc.THEME_BORDER, argb(t["border_dark"] if dark else t["border_light"]))
+    # sila stinu z luxwm.conf (LuxOS Studio): 0 = bez stinu, 100 = tokens.WINDOW_SHADOW, 200 = dvojnasobne tmavy
+    # a o polovinu vetsi
     shadow = tokens.WINDOW_SHADOW
-    call lc.theme_set(lc.THEME_SHADOW_ACTIVE, argb([0, 0, 0, shadow["active_alpha"]]))
-    call lc.theme_set(lc.THEME_SHADOW_INACTIVE, argb([0, 0, 0, shadow["inactive_alpha"]]))
-    call lc.theme_set(lc.THEME_SHADOW_ACTIVE_SIZE, shadow["active_size"])
-    call lc.theme_set(lc.THEME_SHADOW_INACTIVE_SIZE, shadow["inactive_size"])
-    call lc.theme_set(lc.THEME_SHADOW_ACTIVE_OFFSET, shadow["active_y"])
-    call lc.theme_set(lc.THEME_SHADOW_INACTIVE_OFFSET, shadow["inactive_y"])
+    f = Float(setting_int("window_shadow", 0, 200)) / 100.0
+    reach = 0.0 if f <= 0.0 else 0.5 + 0.5 * f
+    call lc.theme_set(lc.THEME_SHADOW_ACTIVE, argb([0, 0, 0, min(1.0, shadow["active_alpha"] * f)]))
+    call lc.theme_set(lc.THEME_SHADOW_INACTIVE, argb([0, 0, 0, min(1.0, shadow["inactive_alpha"] * f)]))
+    call lc.theme_set(lc.THEME_SHADOW_ACTIVE_SIZE, Int(Float(shadow["active_size"]) * reach + 0.5))
+    call lc.theme_set(lc.THEME_SHADOW_INACTIVE_SIZE, Int(Float(shadow["inactive_size"]) * reach + 0.5))
+    call lc.theme_set(lc.THEME_SHADOW_ACTIVE_OFFSET, Int(Float(shadow["active_y"]) * reach + 0.5))
+    call lc.theme_set(lc.THEME_SHADOW_INACTIVE_OFFSET, Int(Float(shadow["inactive_y"]) * reach + 0.5))
     call lc.theme_set_font(tokens.FONT["family"] + " Semi-Bold " + String(t["title_px"]) + "px")
     call apply_material(dark)
     # pod tapetou (vrstva background) stejna nahradni barva jako u skla bez tapety
@@ -526,7 +532,7 @@ function apply_material(dark):
     # Material pro cele okno s hranou widgetu. Stin kresli dekorace okna.
     tint = tokens.material("popup", dark, True)
     call lc.material_set("widget", tokens.WIDGET_RADIUS, argb([tint[0], tint[1], tint[2], 1.0]), 0, 0, 0)
-    call lc.blur_set(tokens.BLUR["radius"], Int(tokens.BLUR["saturation"] * 100.0 + 0.5), 1 if settings.get("blur", "yes") != "no" else 0)
+    call lc.blur_set(setting_int("blur_radius", 8, 64), Int(tokens.BLUR["saturation"] * 100.0 + 0.5), 1 if settings.get("blur", "yes") != "no" else 0)
     return 0
 end
 
@@ -1393,9 +1399,11 @@ function motion_off():
     return greeter or settings.get("reduce_motion", "no") == "yes" or exists(glib.user_config_dir() + "/luxos/powersaver")
 end
 
+# window_animations v luxwm.conf (LuxOS Studio): delka animaci oken v procentech, 0 = bez animaci
 function apply_motion():
+    pct = setting_int("window_animations", 0, 300)
     for kind in List(ANIM_MS):
-        call lc.anim_set(kind, ANIM_MS[kind])
+        call lc.anim_set(kind, ANIM_MS[kind] * pct // 100)
     end
     ms = LAUNCH_FEEDBACK_MS
     safe:
@@ -3184,6 +3192,17 @@ function ipc_command(client, request):
         return {"ok": True}
     elif cmd == "list_windows":
         return {"ok": True, "windows": list_windows()}
+    elif cmd == "dock_watch_close":
+        objects = request.get("objects", None)
+        if type(objects) != "List" or len(objects) > 256:
+            return {"ok": False, "error": "bad request"}
+        end
+        for object in objects:
+            if type(object) == "Int":
+                call lc.dock_watch_close(ipc[client]["pid"], object)
+            end
+        end
+        return {"ok": True}
     elif cmd == "get_cycle":
         # luxos-switcher se pri zobrazenem panelu pta, jestli vyber jeste bezi (pojistka proti ztracene udalosti
         # "end" - panel jinak zustal na obrazovce); jen ano/ne, bez seznamu oken. Vyber bez drzeneho modifikatoru
@@ -3443,6 +3462,7 @@ function on_reload():
     call apply_keyboard()
     call apply_repeat()
     call apply_theme(dark_mode())
+    call apply_motion()
     call read_brightness()
     call apply_night()
     call log("configuration reloaded")

@@ -310,6 +310,16 @@ class LuxwmIpc(unittest.TestCase):
         # neprivilegovany porad nic: allowlist je podle programu, ne podle relace
         self.assertEqual(s.msg("list-windows", check=False).returncode, 1)
 
+    def test_dock_quit_requires_its_own_permission(self):
+        s = self.session()
+        command = '{"cmd":"dock_watch_close","objects":[]}'
+        s.allow(self.msg_priv, "windows ipc-windows")
+        denied = s.msg("--raw", command, exe=self.msg_priv, check=False)
+        self.assertIn("permission denied", denied.stderr)
+        s.allow(self.msg_priv, "dock-quit")
+        allowed = s.msg("--raw", command, exe=self.msg_priv)
+        self.assertEqual(allowed.returncode, 0)
+
     def window_event(self, c, title, pred=lambda f: True, timeout=5.0):
         """Dalsi udalost window okna title, jehoz ram splnuje pred."""
         c.s.settimeout(timeout)

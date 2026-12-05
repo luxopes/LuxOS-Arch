@@ -142,6 +142,10 @@ if ((AUTOLOGIN)) && [[ -n $USERNAME ]]; then
 autologin-user=$USERNAME
 autologin-session=luxos
 A
+    # greetd (luxos-greetd): automaticke prihlaseni po startu do relace na Waylandu, po odhlaseni greeter
+    if [[ -f /etc/greetd/luxos.toml ]] && ! grep -q '^\[initial_session\]' /etc/greetd/luxos.toml; then
+        printf '\n[initial_session]\ncommand = "/usr/bin/luxos-wayland-session"\nuser = "%s"\n' "$USERNAME" >>/etc/greetd/luxos.toml
+    fi
 fi
 
 echo "--> Initramfs"
@@ -304,6 +308,10 @@ fi
 echo "--> Services"
 mapfile -t svcs < <(grep -vE '^\s*(#|$)' /usr/lib/luxos/services)
 for s in "${svcs[@]}" $HW_SERVICES; do
+    # s luxos-greetd je display-manager.service uz greetd (zapnul ho balik); LightDM by alias prepsal
+    if [[ $s == lightdm.service ]] && systemctl is-enabled -q luxos-greetd.service 2>/dev/null; then
+        echo "   (skip $s: greetd)"; continue
+    fi
     if systemctl cat "$s" &>/dev/null; then systemctl enable "$s"; else echo "   (skip $s)"; fi
 done
 systemctl set-default graphical.target

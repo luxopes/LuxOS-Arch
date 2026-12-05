@@ -5931,3 +5931,69 @@ Clock in the menu bar.	Relógio na barra de menus.
 Game	Jogo
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	A sua placa gráfica NVIDIA funciona sem aceleração na sessão live, por isso os jogos e o 3D são lentos. Depois de instalar o LuxOS, a aplicação Drivers instala o controlador NVIDIA.
 Screenshots are not available.	As capturas de ecrã não estão disponíveis.
+0 % lets the wallpaper show through completely.	Com 0 % o papel de parede fica totalmente visível.
+A look changes the menu bar, the Dock and the windows at once. Revert in the title bar takes back everything you changed here.	Um visual muda de uma vez a barra de menus, o Dock e as janelas. Reverter, na barra de título, desfaz tudo o que você mudou aqui.
+Advanced Customization	Personalização avançada
+Also behind menus, notifications and Launchpad.	Também atrás de menus, notificações e Launchpad.
+Animation when an icon is added, removed or moved.	Animação ao adicionar, remover ou mover um ícone.
+Animations	Animações
+Automatic makes them larger on touch screens.	Automático os aumenta em telas sensíveis ao toque.
+Behavior	Comportamento
+Big Dock icons and window buttons for touch screens.	Ícones grandes no Dock e botões de janela para telas sensíveis ao toque.
+Blur behind the menu bar and Dock	Desfoque atrás da barra de menus e do Dock
+Blur strength	Intensidade do desfoque
+Built-in Looks	Visuais incluídos
+Compact	Compacto
+Customize Dock…	Personalizar o Dock…
+Customize Menu Bar…	Personalizar a barra de menus…
+Dots under open apps	Pontos sob os apps abertos
+Fewer items in the menu bar, the Dock appears at the bottom edge.	Menos itens na barra de menus; o Dock aparece na borda inferior.
+Glass	Vidro
+How much icons grow under the pointer. All the way left turns it off.	Quanto os ícones crescem sob o ponteiro. Totalmente à esquerda desativa.
+Icon size	Tamanho dos ícones
+In use	Em uso
+Items are listed from left to right as they appear in the menu bar.	Os itens aparecem da esquerda para a direita como na barra de menus.
+Keeps the menu bar, Dock and window settings under a name.	Salva com um nome os ajustes da barra de menus, do Dock e das janelas.
+Large Controls	Controles grandes
+Left Side	Lado esquerdo
+Look	Aparência
+Looks	Visuais
+LuxOS Studio	LuxOS Studio
+Make the menu bar, Dock and windows your own	Personalize a barra de menus, o Dock e as janelas
+Minimal	Minimalista
+Move Left	Mover para a esquerda
+Move Right	Mover para a direita
+Moving icons	Movimento dos ícones
+My Looks	Meus visuais
+Network Activity	Atividade de rede
+No animation	Sem animação
+No blur and animations. Saves battery and helps in games.	Sem desfoque nem animações. Economiza bateria e ajuda nos jogos.
+No dots	Sem pontos
+Normal	Normal
+One dot per app	Um ponto por app
+One dot per window	Um ponto por janela
+Only at the bottom edge	Somente na borda inferior
+Opacity	Opacidade
+Opening and closing windows	Abrir e fechar janelas
+Pinned Apps	Apps fixados
+Ready-made looks, menu bar items and order, the Dock, window shadows, blur and animations.	Visuais prontos, itens e ordem da barra de menus, Dock, sombras das janelas, desfoque e animações.
+Revert all changes made since LuxOS Studio was opened	Reverter todas as alterações desde que o LuxOS Studio foi aberto
+Right Side	Lado direito
+Save the current look	Salvar o visual atual
+See-through menu bar and Dock, stronger blur and shadows.	Barra de menus e Dock transparentes, desfoque e sombras mais fortes.
+Show the Dock	Mostrar o Dock
+Smaller Dock and lighter shadows for small screens.	Dock menor e sombras mais leves para telas pequenas.
+Soft	Suave
+Space between icons	Espaço entre ícones
+Subtle	Sutil
+Switching workspaces	Troca de área de trabalho
+The default look.	O visual padrão.
+Use	Usar
+Very strong	Muito forte
+When no window covers it	Quando nenhuma janela o cobre
+Window shadows	Sombras das janelas
+Windows & Effects	Janelas e efeitos
+Application Name	Nome do app
+Protect system files (read-only system)	Proteger os arquivos do sistema (sistema somente leitura)
+Recommended. Apps and updates cannot damage the system. Turn off only if you change system files by hand; you can switch it later with luxos-care protect.	Recomendado. Apps e atualizações não podem danificar o sistema. Desative apenas se você altera arquivos do sistema à mão; depois pode mudar com luxos-care protect.
+on - system files are read-only	ativada – arquivos do sistema somente leitura

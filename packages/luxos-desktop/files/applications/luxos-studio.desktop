@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=LuxOS Studio
+Name[cs]=LuxOS Studio
+Comment=Make the menu bar, Dock and windows your own
+Comment[cs]=Přizpůsobte si horní lištu, Dock a okna
+Exec=luxos-studio
+Icon=luxos-accessories
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=customize;look;theme;menu bar;dock;shadows;blur;animations;přizpůsobit;vzhled;lišta;stíny;rozmazání;animace;
+OnlyShowIn=LuxOS;
+StartupWMClass=luxos-studio
+StartupNotify=true

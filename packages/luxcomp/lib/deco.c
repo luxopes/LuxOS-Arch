@@ -19,6 +19,7 @@
 #include <wlr/render/wlr_texture.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include "internal.h"
@@ -294,11 +295,14 @@ draw_badge(cairo_t *cr, struct deco *d, const char *text, int w, int h)
 static struct wlr_buffer *
 render(struct deco *d)
 {
-	int w = d->width, h = title_height(d), r = d->square ? 0 : theme.radius, k = d->scale;
+	int w = d->width, h = title_height(d), r = d->square ? 0 : theme.radius;
+	/* d->scale = meritko x 120 (jako wp-fractional-scale): pri 1,25 buffer 1,25x, scena ho na tom monitoru
+	 * nezmensuje ani nezvetsuje */
+	int bw = MAX(1, (int)lround(w * d->scale / 120.0)), bh = MAX(1, (int)lround(h * d->scale / 120.0));
 	cairo_surface_t *surface;
-	struct wlr_buffer *buffer = cairo_buffer_create(w * k, h * k, &surface);
+	struct wlr_buffer *buffer = cairo_buffer_create(bw, bh, &surface);
 	cairo_t *cr = cairo_create(surface);
-	cairo_scale(cr, k, k);
+	cairo_scale(cr, (double)bw / w, (double)bh / h);
 
 	/* horni rohy zaoblene, dolni rovne (navazuje na obsah okna) */
 	cairo_new_path(cr);
@@ -803,18 +807,39 @@ deco_destroy(struct deco *d)
 	free(d);
 }
 
-/* Zahlavi a stin se kresli v meritku nejvetsiho vystupu, na mensich je scena zmensi */
+/* Meritko x 120, ve kterem se kresli zahlavi: monitor, na kterem je vetsi cast okna (i zlomkove 1,25 - zahlavi
+ * je tam ostre); okno mimo monitory nejvetsi meritko. Na druhem monitoru jineho meritka ho scena zmensi. */
 static int
-output_scale(void)
+title_scale(struct deco *d)
 {
-	double max = 1;
+	struct view *v = d->view;
+	double max = 1, best_scale = 0;
+	int64_t best = 0;
+	int t = deco_height(d);
+	struct wlr_box frame = { v->x, v->y - t, view_width(v), view_height(v) + t };
 	struct output *o;
 	wl_list_for_each(o, &comp.outputs, link) {
-		if (o->wlr_output->enabled && o->wlr_output->scale > max) {
-			max = o->wlr_output->scale;
+		if (!o->wlr_output->enabled) {
+			continue;
+		}
+		max = MAX(max, o->wlr_output->scale);
+		struct wlr_box box, cut;
+		wlr_output_layout_get_box(comp.layout, o->wlr_output, &box);
+		if (wlr_box_intersection(&cut, &box, &frame) && (int64_t)cut.width * cut.height > best) {
+			best = (int64_t)cut.width * cut.height;
+			best_scale = o->wlr_output->scale;
 		}
 	}
-	return ceil(max);
+	return lround((best_scale > 0 ? best_scale : max) * 120);
+}
+
+/* Okno se presunulo: na monitoru jineho meritka prekreslit zahlavi */
+void
+deco_moved(struct deco *d)
+{
+	if (d->width > 0 && title_scale(d) != d->scale) {
+		deco_update(d);
+	}
 }
 
 /* Prekresli jen kdyz se zmenilo, co je videt (commit chodi kazdy snimek klienta) */
@@ -825,7 +850,7 @@ deco_update(struct deco *d)
 	int64_t id = v->id;
 	bool fullscreen = luxcomp_view_get(id, LUXCOMP_VIEW_FULLSCREEN);
 	wlr_scene_node_set_enabled(&d->node->node, d->ssd && !fullscreen);
-	int width = view_width(v), height = view_height(v), scale = output_scale();
+	int width = view_width(v), height = view_height(v), scale = title_scale(d);
 	bool active = comp.focused == v;
 	bool square = fullscreen || luxcomp_view_get(id, LUXCOMP_VIEW_MAXIMIZED);
 	/* Sklo pres cele okno s vlastni dekoraci ma roh podle materialu klienta. */
@@ -873,9 +898,9 @@ deco_update(struct deco *d)
 	struct wlr_box frame = { 0, -t, width, height + t };
 	int size = theme.shadow_size[active], offset = theme.shadow_offset[active];
 	shadow_update(d->shadow, frame, square ? 0 : size, offset < 0 ? size / 4 : offset, radius,
-		theme.shadow[active], scale, true);
+		theme.shadow[active], (scale + 119) / 120, true);
 	/* Klient muze mit jiny polomer nebo pruhledne rohy. Pevny obrys patri jen k serverove dekoraci. */
-	shadow_update(d->outline, frame, d->ssd && !square ? 1 : 0, 0, theme.radius, theme.border, scale, false);
+	shadow_update(d->outline, frame, d->ssd && !square ? 1 : 0, 0, theme.radius, theme.border, (scale + 119) / 120, false);
 }
 
 /* Pred snimkem: rohy oken, jejichz podpovrchy se zmenily bez commitu korene */
