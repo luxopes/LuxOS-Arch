@@ -430,9 +430,11 @@ class Window(unittest.TestCase):
 
     def test_window_title_and_close_button(self):
         d = self.app.dump()
-        self.assertEqual([(w["title"], w["close_button"]) for w in d], [("Calculator", True)])
+        self.assertEqual([w["title"] for w in d], ["Calculator"])
         self.assertIsNotNone(lsl_app.find(d, text="f(x)"))
         self.assertIsNotNone(lsl_app.find(d, text="÷"))
+        self.app.send("click Close")
+        self.assertEqual(self.app.proc.wait(10), 0)
 
 
 class Startup(unittest.TestCase):

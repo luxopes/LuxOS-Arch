@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Emoji a symboly: usmevava tvar se srdickem a hvezdou (vlastni kresba) -->
+  <!-- Emoji a symboly: usmevava tvar a bublina se srdcem -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ff9a5a"/>
@@ -16,11 +16,14 @@
   <rect x="40" y="40" width="432" height="432" rx="100" fill="url(#bg)"/>
   <rect x="40" y="40" width="432" height="216" rx="100" fill="#ffffff" opacity="0.08"/>
   <g filter="url(#sh)">
-    <circle cx="248" cy="268" r="148" fill="url(#face)"/>
+    <circle cx="256" cy="250" r="151" fill="url(#face)"/>
   </g>
-  <ellipse cx="198" cy="236" rx="20" ry="30" fill="#5a3a12"/>
-  <ellipse cx="298" cy="236" rx="20" ry="30" fill="#5a3a12"/>
-  <path d="M168 300 Q248 380 328 300" fill="none" stroke="#5a3a12" stroke-width="22" stroke-linecap="round"/>
-  <path d="M378 118c-14-24-52-18-52 12 0 26 34 44 52 58 18-14 52-32 52-58 0-30-38-36-52-12z" fill="#ffffff"/>
-  <path d="M120 108l10 24 26 2-20 17 6 25-22-14-22 14 6-25-20-17 26-2z" fill="#ffffff" opacity="0.92"/>
+  <ellipse cx="170" cy="270" rx="25" ry="14" fill="#f37160" opacity="0.68"/>
+  <ellipse cx="342" cy="270" rx="25" ry="14" fill="#f37160" opacity="0.68"/>
+  <ellipse cx="203" cy="217" rx="17" ry="25" fill="#5a3a12"/>
+  <ellipse cx="309" cy="217" rx="17" ry="25" fill="#5a3a12"/>
+  <path d="M191 289 Q256 368 321 289" fill="none" stroke="#5a3a12" stroke-width="20" stroke-linecap="round"/>
+  <path d="M370 319h31c27 0 46 19 46 45s-19 45-46 45h-18l-37 18 7-24c-18-7-29-21-29-39 0-26 19-45 46-45z"
+        fill="#fff1e0" filter="url(#sh)"/>
+  <path d="M386 385c-11-8-27-19-27-31a15 15 0 0 1 27-9 15 15 0 0 1 27 9c0 12-16 23-27 31z" fill="#ca3874"/>
 </svg>

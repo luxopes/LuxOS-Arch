@@ -6,6 +6,9 @@
 # (stupne/radiany), faktorial a konstanty. Klavesnice: cislice, + - * / ^ ( ), Enter, Backspace, Esc, %,
 # Ctrl+C / Ctrl+V. Rezim se pamatuje v ~/.config/luxos/calculator ("basic" / "scientific").
 load env, json, random
+load luxos_glass as glass
+load luxos_luxwm as wm
+load luxos_glib as lglib
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
@@ -27,16 +30,48 @@ OPS = {"+": "+", "-": "−", "*": "×", "/": "÷", "^": "^", "root": "ʸ√"}
 MIN_SIZE = 22
 MAX_LINES = 4
 
-CSS = "window.luxcalc { background-image: linear-gradient(165deg, @calc_bg_top, @calc_bg_bottom); }\n.calc-expr { color: @calc_dim; font-size: 15px; }\n.calc-value { color: @calc_fg; font-size: 46px; font-weight: 300; }\n.calc-preview { color: @calc_dim; font-size: 17px; }\nbutton.key {\n    border: none; border-radius: 16px; box-shadow: none; text-shadow: none;\n    background-image: none; background-color: @calc_key; color: @calc_fg;\n    font-size: 21px; min-height: 56px; min-width: 56px; padding: 0;\n    transition: background-color 120ms ease, opacity 120ms ease;\n}\nbutton.key:hover { background-color: @calc_key_hover; }\nbutton.key:active { background-color: @calc_key_active; }\nbutton.key.fn { background-color: @calc_fn; }\nbutton.key.fn:hover { background-color: @calc_fn_hover; }\nbutton.key.op { background-image: linear-gradient(180deg, #4d8dff, #5b4bff); color: white; font-size: 25px; }\nbutton.key.op:hover { background-image: linear-gradient(180deg, #62a0ff, #6d5eff); }\nbutton.key.op.selected { background-image: none; background-color: white; color: #4d5bff; }\nbutton.key.eq { background-image: linear-gradient(180deg, #ffbf57, #ff7a3c); color: white; font-size: 25px; }\nbutton.key.eq:hover { background-image: linear-gradient(180deg, #ffcb73, #ff8c52); }\nbutton.key.sci { font-size: 15px; min-width: 62px; background-color: alpha(@calc_fn, 0.55); }\nbutton.key.sci:hover { background-color: @calc_fn_hover; }\nbutton.key.sci.active { background-color: #5b6bff; color: white; }\nbutton.mode { border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600;\n              background-image: none; background-color: alpha(@calc_fg, 0.08); color: @calc_fg; border: none; box-shadow: none; }\nbutton.mode:checked { background-color: #5b6bff; color: white; }\nbutton.mode:hover:not(:checked) { background-color: alpha(@calc_fg, 0.14); }\n"
-DARK = "@define-color calc_bg_top #1d2145; @define-color calc_bg_bottom #0f1024;\n@define-color calc_fg #ffffff; @define-color calc_dim alpha(#ffffff, 0.5);\n@define-color calc_key alpha(#ffffff, 0.09); @define-color calc_key_hover alpha(#ffffff, 0.15);\n@define-color calc_key_active alpha(#ffffff, 0.24);\n@define-color calc_fn alpha(#a9b8ff, 0.22); @define-color calc_fn_hover alpha(#a9b8ff, 0.32);\n"
-LIGHT = "@define-color calc_bg_top #f4f6fd; @define-color calc_bg_bottom #e3e7f6;\n@define-color calc_fg #1d1d2b; @define-color calc_dim alpha(#1d1d2b, 0.5);\n@define-color calc_key #ffffff; @define-color calc_key_hover #f0f2fb;\n@define-color calc_key_active #dfe3f5;\n@define-color calc_fn #d5dbf3; @define-color calc_fn_hover #c8d0f0;\n"
+CSS = ("window.luxcalc { background: transparent; }\n"
+    + ".calc-display { background: @calc_display; border-radius: 14px; padding: 8px 10px; box-shadow: inset 0 0 0 1px @calc_edge; }\n"
+    + ".calc-expr { color: @calc_dim; font-size: 15px; }\n"
+    + ".calc-value { color: @calc_fg; font-size: 46px; font-weight: 300; }\n"
+    + ".calc-preview { color: @calc_dim; font-size: 17px; }\n"
+    + ".luxcalc button.key { border: none; border-radius: 14px; box-shadow: inset 0 0 0 1px @calc_edge; text-shadow: none;\n"
+    + "  background: @calc_key; color: @calc_fg; font-size: 21px; min-height: 56px; min-width: 56px; padding: 0; transition: background-color 120ms ease; }\n"
+    + ".luxcalc button.key:hover { background: @calc_key_hover; }\n"
+    + ".luxcalc button.key:active { background: @calc_key_active; }\n"
+    + ".luxcalc button.key.fn, .luxcalc button.key.sci { background: @calc_fn; }\n"
+    + ".luxcalc button.key.fn:hover, .luxcalc button.key.sci:hover { background: @calc_fn_hover; }\n"
+    + ".luxcalc button.key.op { background: linear-gradient(180deg, #426bd7, #5142be); color: #fff; font-size: 25px; }\n"
+    + ".luxcalc button.key.op:hover { background: linear-gradient(180deg, #4d75e2, #5b4bcb); }\n"
+    + ".luxcalc button.key.op.selected { background: @calc_selected; color: @calc_selected_fg; }\n"
+    + ".luxcalc button.key.eq { background: linear-gradient(180deg, #ffae5d, #f78135); color: #392011; font-size: 25px; }\n"
+    + ".luxcalc button.key.eq:hover { background: linear-gradient(180deg, #ffbd7b, #ff9651); }\n"
+    + ".luxcalc button.key.sci { font-size: 15px; min-width: 62px; }\n"
+    + ".luxcalc button.key.sci.active { background: #5142be; color: #fff; }\n"
+    + ".luxcalc button.mode { border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600;\n"
+    + "  background: @calc_fn; color: @calc_fg; border: none; box-shadow: inset 0 0 0 1px @calc_edge; }\n"
+    + ".luxcalc button.mode:hover { background: @calc_fn_hover; }\n"
+    + ".luxcalc button.mode:checked { background: #5142be; color: #fff; }\n")
+DARK = ("@define-color calc_fg #f7f7fb; @define-color calc_dim #ced1df;\n"
+    + "@define-color calc_display rgba(10, 13, 30, 0.32); @define-color calc_edge rgba(255, 255, 255, 0.16);\n"
+    + "@define-color calc_key rgba(255, 255, 255, 0.13); @define-color calc_key_hover rgba(255, 255, 255, 0.21);\n"
+    + "@define-color calc_key_active rgba(255, 255, 255, 0.29);\n"
+    + "@define-color calc_fn rgba(174, 182, 255, 0.24); @define-color calc_fn_hover rgba(174, 182, 255, 0.34);\n"
+    + "@define-color calc_selected #dcd9ff; @define-color calc_selected_fg #31217d;\n")
+LIGHT = ("@define-color calc_fg #1d1d2b; @define-color calc_dim #45465d;\n"
+    + "@define-color calc_display rgba(255, 255, 255, 0.24); @define-color calc_edge rgba(255, 255, 255, 0.48);\n"
+    + "@define-color calc_key rgba(255, 255, 255, 0.57); @define-color calc_key_hover rgba(255, 255, 255, 0.77);\n"
+    + "@define-color calc_key_active rgba(109, 118, 195, 0.22);\n"
+    + "@define-color calc_fn rgba(91, 104, 173, 0.17); @define-color calc_fn_hover rgba(91, 104, 173, 0.25);\n"
+    + "@define-color calc_selected #fff; @define-color calc_selected_fg #3b2e9b;\n")
 
 # tokens: cisla (luxos_calc), operatory, "(" a ")"; entry = prave psane cislo (bez formatovani, s teckou);
 # fresh = entry je vysledek funkce, dalsi cislice ho nahradi; result = vysledek posledniho "=";
 # prev_tokens = vyraz pred poslednim "=" (Backspace hned po "=" ho vrati k uprave); shown = text displeje
 # (rozepsany priklad nebo vysledek), copy = co kopiruje Ctrl+C (cislo, ne cely priklad)
 S = {"tokens": [], "entry": "", "fresh": False, "result": None, "degrees": True, "op_buttons": {},
-     "prev_tokens": None, "shown": "0", "copy": "0", "fit_width": 0, "fit_pending": False}
+     "prev_tokens": None, "shown": "0", "copy": "0", "fit_width": 0, "fit_pending": False,
+     "css": 0, "dark": None, "material_timeout": 0}
 
 function ptr(value):
     unsafe:
@@ -85,17 +120,17 @@ function build():
     window = gtk.window_new(i18n.T("Calculator"))
     S["window"] = window
     call gtk.widget_add_class(window, "luxcalc")
-    call gtk.window_set_resizable(window, False)
+    call gtk.widget_add_class(window, "lg-widget-edge")
+    call glass.setup(window, False)
     call gtk.window_set_wmclass(window, "luxos-calculator", "luxos-calculator")
     # ostra ikona 16-256 px (Dock, Alt+Tab)
     call gtk.window_set_icon_list(window, "luxos-calculator")
-    header = gtk.window_set_header(window, i18n.T("Calculator"))
-    # male pomocne okno: nizke zahlavi 30 px (luxos-themes headerbar.compact, TITLEBAR height_compact)
-    call gtk.widget_add_class(header, "compact")
-    # Bez viditelneho titulku (jako kalkulacka v macOS), nazev okna zustava pro dock a listu
-    unsafe:
-        call __lsl_qbe_call2(__lsl_symbol("gtk_header_bar_set_custom_title"), ptr(header), ptr(gtk.label_new("")))
-    end
+    header = gtk.box_new(gtk.HORIZONTAL, 8)
+    lights = glass.lights(window, on_light_close)
+    controls = gtk.container_get_children(lights)
+    call gtk.widget_set_tooltip(controls[0], i18n.T("Close"))
+    call gtk.widget_set_tooltip(controls[1], i18n.T("Minimize"))
+    call gtk.box_pack_start(header, lights, False, False, 0)
     toggle = gtk.toggle_button_new("f(x)")
     S["sci_toggle"] = toggle
     call gtk.widget_set_can_focus(toggle, False)
@@ -103,11 +138,15 @@ function build():
     call gtk.widget_add_class(toggle, "mode")
     call gtk.widget_set_tooltip(toggle, i18n.T("Scientific (Ctrl+2)"))
     call gtk.connect_data(toggle, "toggled", 0, on_toggled, 0)
-    call gtk.header_bar_pack_end(header, toggle)
+    call gtk.box_pack_end(header, toggle, False, False, 0)
 
     box = gtk.box_new(gtk.VERTICAL, 8)
-    call gtk.widget_set_margins(box, 14, 14, 4, 14)
+    call gtk.widget_set_margins(box, 14, 14, 10, 14)
     call gtk.container_add(window, box)
+    call gtk.box_pack_start(box, header, False, False, 0)
+    display = gtk.box_new(gtk.VERTICAL, 1)
+    call gtk.widget_add_class(display, "calc-display")
+    call gtk.box_pack_start(box, display, False, False, 0)
     # po "=" je tu priklad; dlouhy se zkrati zleva (konec u "=" zustane videt) a okno nerozsiri
     S["expr"] = gtk.label_new("")
     call gtk.label_set_xalign(S["expr"], 1.0)
@@ -133,9 +172,9 @@ function build():
     call gtk.label_set_xalign(S["preview"], 1.0)
     call gtk.widget_add_class(S["preview"], "calc-preview")
     call gtk.widget_set_name(S["preview"], "preview")
-    call gtk.box_pack_start(box, S["expr"], False, False, 0)
-    call gtk.box_pack_start(box, S["value"], False, False, 0)
-    call gtk.box_pack_start(box, S["preview"], False, False, 2)
+    call gtk.box_pack_start(display, S["expr"], False, False, 0)
+    call gtk.box_pack_start(display, S["value"], False, False, 0)
+    call gtk.box_pack_start(display, S["preview"], False, False, 2)
 
     keys = gtk.box_new(gtk.HORIZONTAL, 10)
     call gtk.box_pack_start(box, keys, True, True, 0)
@@ -1035,7 +1074,13 @@ function handle_key(key, ch, ctrl):
     return True
 end
 
+function on_light_close(button):
+    call gtk.window_close(S["window"])
+    return 0
+end
+
 function on_destroy(unused, window):
+    call glass.forget(window)
     call gtk.main_quit()
     return 0
 end
@@ -1138,14 +1183,76 @@ end
 
 # ---- start ---------------------------------------------------------------------------------------------------------
 
+function update_theme():
+    dark = gtk.settings_theme_name().lower().find("dark") >= 0 or gtk.settings_prefer_dark()
+    if S["dark"] != dark:
+        S["dark"] = dark
+        call glass.set_dark(dark)
+        css = (DARK if dark else LIGHT) + glass.CSS + CSS
+        if S["css"] == 0:
+            S["css"] = gtk.css_load(css)
+        else:
+            call gtk.css_set(S["css"], css)
+        end
+    end
+    return 0
+end
+
+function on_theme_changed(pspec, settings):
+    return update_theme()
+end
+
+function show_calculator(live):
+    if S["material_timeout"] != 0:
+        call glib.source_remove(S["material_timeout"])
+        S["material_timeout"] = 0
+    end
+    window = S["window"]
+    call glass.set_live(window, live)
+    if not gtk.widget_get_visible(window):
+        call gtk.widget_show_all(window)
+    end
+    return 0
+end
+
+function on_material_timeout(unused):
+    S["material_timeout"] = 0
+    call show_calculator(False)
+    return False
+end
+
+function on_material_reply(reply):
+    # Luxwm ulozi pozadavek i pred namapovanim okna (odpoved "no such window").
+    return show_calculator(reply != None and (reply.get("ok", False) or reply.get("error", "") == "no such window"))
+end
+
+function on_material_state(up):
+    if up:
+        S["material_timeout"] = lglib.timeout_add_data(500, on_material_timeout, 0)
+        if wm.request({"cmd": "set_window_material", "app_id": "luxos-calculator", "material": "widget",
+                       "x": 0, "y": 0, "w": 100000, "h": 100000}, on_material_reply):
+            return 0
+        end
+    end
+    return show_calculator(False)
+end
+
 # WM_CLASS pro dock a horni listu
 call glib.set_prgname("luxos-calculator")
 call gtk.init()
 DEC = locale_decimal_point()
 GROUP = chr(8239) if DEC == "," else ","
-dark = gtk.settings_theme_name().lower().find("dark") >= 0
-call gtk.css_load((DARK if dark else LIGHT) + CSS)
+call update_theme()
+call gtk.connect(gtk.settings_get_default(), "notify::gtk-theme-name", on_theme_changed)
+call gtk.connect(gtk.settings_get_default(), "notify::gtk-application-prefer-dark-theme", on_theme_changed)
 call build()
-call gtk.widget_show_all(S["window"])
+if env.get("WAYLAND_DISPLAY", "") != "":
+    call wm.on_state(on_material_state)
+    if not wm.connect(None):
+        call show_calculator(False)
+    end
+else:
+    call show_calculator(False)
+end
 call testctl.start(on_test)
 call gtk.main()

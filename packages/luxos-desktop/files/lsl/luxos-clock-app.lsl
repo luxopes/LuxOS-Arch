@@ -94,11 +94,10 @@ CSS = ("window.lca { background: transparent; }\n"
     + " -gtk-icon-source: -gtk-icontheme(\"pan-down-symbolic\"); color: @c_dim; }\n"
     + "button.lca-icon.lca-play { background-color: @c_field; box-shadow: inset 0 0 0 1px @c_border; color: @c_fg; }\n"
     + "button.lca-icon.lca-play:hover { background-color: @c_hover; }\n"
-    # vypinac budiku v barve akcentu
-    + ".lca switch { border-radius: 999px; border: none; background-image: none; background-color: @c_field; box-shadow: inset 0 0 0 1px @c_border; min-height: 24px; }\n"
-    + ".lca switch { animation: none; transition: background-color 150ms ease; }\n"
-    + ".lca switch:checked { background-color: @c_accent; background-image: none; box-shadow: none; animation: none; }\n"
-    + ".lca switch slider { border-radius: 999px; min-width: 22px; min-height: 22px; margin: 1px; border: none; background-image: none; background-color: white; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }\n"
+    # Vlastni pozadi od prvniho snimku; GTK muze dal animovat polohu jezdce.
+    + ".lca switch { border-radius: 999px; border: none; background: @c_field; box-shadow: inset 0 0 0 1px @c_border; min-height: 24px; animation: none; transition: none; }\n"
+    + ".lca switch:checked { background: @c_accent; box-shadow: none; }\n"
+    + ".lca switch slider { border-radius: 999px; min-width: 22px; min-height: 22px; margin: 1px; border: none; background: white; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); animation: none; transition: none; }\n"
     + "window.lca-ring { background: transparent; }\n")
 
 DARK = ("@define-color c_fg #f4f4f8; @define-color c_dim rgba(244, 244, 248, 0.62);\n"
@@ -608,7 +607,7 @@ function alarms_refresh():
         sw = gtk.switch_new()
         call gtk.switch_set_active(sw, a["on"])
         call gtk.widget_set_valign(sw, gtk.ALIGN_CENTER)
-        call gtk.connect_data(sw, "state-set", 1, on_alarm_switch, i)
+        call gtk.connect_data(sw, "state-set", 1, on_alarm_switch, [i, row])
         call gtk.box_pack_start(row, sw, False, False, 0)
         rm = gtk.button_new_from_icon_name("window-close-symbolic", 2)
         call gtk.widget_add_class(rm, "lca-icon")
@@ -622,11 +621,12 @@ function alarms_refresh():
     return 0
 end
 
-function on_alarm_switch(index, state, switch):
+function on_alarm_switch(item, state, switch):
+    index = item[0]
     if index < len(data["alarms"]):
         data["alarms"][index]["on"] = state != 0
+        call gtk.widget_set_class(item[1], "off", state == 0)
         call save_data()
-        call glib.idle_add(alarms_refresh_once)
     end
     return False
 end
