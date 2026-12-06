@@ -36,7 +36,7 @@ TMPFILES_PKG = "/usr/lib/tmpfiles.d/luxos-sandbox.conf"
 TMPFILES_USER = "/etc/tmpfiles.d/luxos-sandbox-{user}.conf"
 PACKAGES = ["filesystem", "bash", "coreutils", "pacman", "archlinux-keyring", "ca-certificates",
             "sed", "grep", "gawk", "findutils", "tar", "gzip", "xz", "zstd", "less", "nano",
-            "which", "procps-ng", "curl", "file", "diffutils", "glibc"]
+            "which", "procps-ng", "curl", "file", "diffutils", "glibc", "openbox"]
 NAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 OPEN_DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 

@@ -130,7 +130,8 @@ Vše kromě vytvoření/smazání běží **bez root práv** jako uživatel.
   dostane on). Je to viditelné – okno, do kterého píšete, přestane dostávat znaky a ztratí fokus;
   pasivní odposlech kláves jiných oken nejde. S **důvěryhodným displejem** (výjimka) by ovládnutý
   Xephyr mohl plochu odposlouchávat, snímat a ovládat. Aplikace v témže okně Xephyr se navzájem vidí
-  (keylogging mezi nimi je možný). Bez správce oken se okna aplikací zobrazují bez dekorací.
+  (keylogging mezi nimi je možný). Openbox běží uvnitř sandboxu aplikace a přizpůsobí hlavní okna
+  velikosti okna Xephyru. Starší sandbox bez Openboxu ho dostane při další instalaci balíčku.
 - **Flatpak (Flathub) není LuxOS Sandbox:** aplikace Flatpak s oprávněním `x11`/`fallback-x11` dostanou
   v relaci X11 socket displeje plochy a **důvěryhodný** cookie uživatele (Flatpak ho kopíruje
   z `XAUTHORITY`) – mohou číst klávesy, snímat obrazovku a vkládat události. LuxOS Flatpak nijak
