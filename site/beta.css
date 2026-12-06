@@ -21,12 +21,25 @@
   line-height: 1.04;
   letter-spacing: -.055em;
 }
-.beta-intro > p:not(.beta-tag) {
+.beta-intro > p:not(.beta-tag):not(.beta-warning) {
   margin: 0 0 24px;
   color: var(--muted);
   font-size: clamp(1rem, 1.55vw, 1.3rem);
   max-width: 36ch;
 }
+.beta-warning {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  max-width: 46ch;
+  border: 1px solid rgba(255, 159, 10, .55);
+  border-left-width: 4px;
+  border-radius: 12px;
+  background: rgba(255, 159, 10, .12);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.beta-sum { margin: 10px 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.beta-sum code { font-size: .85em; }
 .beta-hero-shot {
   overflow: hidden;
   padding: 5px;
@@ -88,7 +101,7 @@
 }
 .beta-actions {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   gap: 10px;
 }

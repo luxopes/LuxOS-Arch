@@ -1,28 +1,34 @@
     <section class="beta-hero" aria-labelledby="beta-title">
       <div class="beta-intro">
-        <p class="beta-tag">Beta</p>
+        <p class="beta-tag">Beta · Nestabilní</p>
         <h1 id="beta-title">LuxOS {{VERSION}}</h1>
         <p>Plocha LuxOS na Waylandu s živými náhledy oken a novými možnostmi, jak si upravit horní lištu, Dock i okna.</p>
-        <a class="button button-primary" href="#screenshots">Co je nového</a>
+        <p class="beta-warning" role="note"><strong>Jde o nestabilní testovací sestavení.</strong> Má známé chyby a často se aktualizuje. Neinstalujte ho na počítač, na který se spoléháte, a předem si zálohujte soubory.</p>
+        <div class="beta-actions">
+          <a class="button button-primary" href="#download">Stáhnout betu</a>
+          <a class="button button-outline" href="#screenshots">Co je nového</a>
+        </div>
       </div>
       <div class="beta-hero-shot">{{HERO}}</div>
     </section>
 
     <section class="beta-section" id="screenshots" aria-labelledby="shots-title">
       <h2 id="shots-title">Plocha zblízka</h2>
-      <p>Snímky z testovacího sestavení na Waylandu s výchozí tapetou Silk. Rozhraní je na snímcích v angličtině.</p>
+      <p>Snímky z beta ISO {{ISO_BUILD}} s výchozí tapetou Silk. Rozhraní je na snímcích v angličtině.</p>
       <div class="beta-gallery">
         {{GALLERY}}
       </div>
     </section>
 
-    <section class="beta-availability" aria-labelledby="availability-title">
+    <section class="beta-availability" id="download" aria-labelledby="availability-title">
       <div>
-        <h2 id="availability-title">Dostupnost bety</h2>
-        <p>Veřejné beta ISO se připravuje. Pokud si chcete LuxOS vyzkoušet už teď, stáhněte si stabilní vydání.</p>
+        <h2 id="availability-title">Stáhnout betu</h2>
+        <p><strong>LuxOS {{ISO_BUILD}}</strong> · {{ISO_SIZE}} · {{ISO_DATE}}. Nestabilní: na zkoušení, ne na každodenní práci. Přes aktualizace dostává nová testovací sestavení; na počítač, na který se spoléháte, patří stabilní verze.</p>
+        <p class="beta-sum">SHA-256: <code>{{ISO_SHA256}}</code> · <a href="{{ISO_URL}}.sig">Podpis</a></p>
       </div>
       <div class="beta-actions">
-        <a class="button button-primary" href="{{STABLE_DOWNLOAD}}">Stáhnout stabilní verzi</a>
+        <a class="button button-primary" href="{{ISO_URL}}" download>Stáhnout ISO</a>
+        <a class="button button-outline" href="{{STABLE_DOWNLOAD}}">Stáhnout stabilní verzi</a>
         <a class="button button-outline" href="{{BUGS}}">Nahlásit chybu</a>
       </div>
     </section>

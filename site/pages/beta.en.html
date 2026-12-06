@@ -1,28 +1,34 @@
     <section class="beta-hero" aria-labelledby="beta-title">
       <div class="beta-intro">
-        <p class="beta-tag">Beta</p>
+        <p class="beta-tag">Beta · Unstable</p>
         <h1 id="beta-title">LuxOS {{VERSION}}</h1>
         <p>The LuxOS desktop on Wayland, with live window previews and new ways to make the menu bar, Dock and windows your own.</p>
-        <a class="button button-primary" href="#screenshots">Explore what’s new</a>
+        <p class="beta-warning" role="note"><strong>This is an unstable test build.</strong> It has known bugs and updates often. Don’t install it on a computer you rely on, and back up your files first.</p>
+        <div class="beta-actions">
+          <a class="button button-primary" href="#download">Download the beta</a>
+          <a class="button button-outline" href="#screenshots">Explore what’s new</a>
+        </div>
       </div>
       <div class="beta-hero-shot">{{HERO}}</div>
     </section>
 
     <section class="beta-section" id="screenshots" aria-labelledby="shots-title">
       <h2 id="shots-title">A closer look at the desktop</h2>
-      <p>Screenshots from a Wayland test build with the default Silk wallpaper.</p>
+      <p>Screenshots from the beta ISO {{ISO_BUILD}} with the default Silk wallpaper.</p>
       <div class="beta-gallery">
         {{GALLERY}}
       </div>
     </section>
 
-    <section class="beta-availability" aria-labelledby="availability-title">
+    <section class="beta-availability" id="download" aria-labelledby="availability-title">
       <div>
-        <h2 id="availability-title">Beta availability</h2>
-        <p>The public beta ISO is still in preparation. To try LuxOS today, download the stable release.</p>
+        <h2 id="availability-title">Download the beta</h2>
+        <p><strong>LuxOS {{ISO_BUILD}}</strong> · {{ISO_SIZE}} · {{ISO_DATE}}. Unstable: for testing, not for everyday use. It gets new test builds through updates; for a computer you rely on, use the stable release.</p>
+        <p class="beta-sum">SHA-256: <code>{{ISO_SHA256}}</code> · <a href="{{ISO_URL}}.sig">Signature</a></p>
       </div>
       <div class="beta-actions">
-        <a class="button button-primary" href="{{STABLE_DOWNLOAD}}">Get the stable release</a>
+        <a class="button button-primary" href="{{ISO_URL}}" download>Download ISO</a>
+        <a class="button button-outline" href="{{STABLE_DOWNLOAD}}">Get the stable release</a>
         <a class="button button-outline" href="{{BUGS}}">Report a bug</a>
       </div>
     </section>

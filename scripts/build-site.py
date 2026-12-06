@@ -77,16 +77,23 @@ LOGO_PATH = ("M246.27 209.91C188.18 163.23 147.07 104.71 133.55 30.45C116.12 140
 LEGAL_UPDATED = "2026-12-05"
 PAGES = ("mail", "privacy", "terms", "bugs")
 BETA_VERSION = "1.1.0"
+# Beta ISO (testovaci sestaveni, kanal aktualizaci development): site/beta-iso.json, ISO v /download/ vedle vydani
 BETA_SHOTS = {
     "en": [
         ("studio", "LuxOS Studio", "Choose a look for the desktop or fine-tune the menu bar, Dock and window effects."),
-        ("switcher", "Window switching", "Pick a window by its preview with Alt+Tab, or see one icon per app."),
+        ("switcher", "Window switching", "Pick a window by its live preview with Alt+Tab."),
+        ("launchpad", "Launchpad", "All your apps in one place, sorted by name, use or category, with search and LuxAI."),
         ("control-center", "Control Center", "Adjust display, sound and connectivity from the menu bar."),
+        ("game-mode", "Game Mode", "Games get the whole computer while you play, with settings of their own."),
+        ("installer", "Installer", "A few questions and about ten minutes. Nothing is written to disk until you confirm."),
     ],
     "cs": [
         ("studio", "LuxOS Studio", "Vyberte vzhled plochy nebo si dolaďte horní lištu, Dock a efekty oken."),
-        ("switcher", "Přepínání oken", "Přes Alt+Tab vybírejte podle náhledů oken nebo přepínejte mezi ikonami aplikací."),
+        ("switcher", "Přepínání oken", "Přes Alt+Tab vybíráte okno podle živého náhledu."),
+        ("launchpad", "Launchpad", "Všechny aplikace na jednom místě, podle názvu, používání nebo kategorie, s hledáním a LuxAI."),
         ("control-center", "Ovládací centrum", "Jas, zvuk a připojení upravíte přímo z horní lišty."),
+        ("game-mode", "Herní režim", "Hra dostane během hraní celý počítač, s vlastním nastavením."),
+        ("installer", "Instalátor", "Pár otázek a zhruba deset minut. Na disk se nic nezapíše, dokud to nepotvrdíte."),
     ],
 }
 
@@ -764,11 +771,13 @@ def render_beta(stamp):
     titles = {"en": f"LuxOS {BETA_VERSION} Beta – Wayland desktop preview",
               "cs": f"LuxOS {BETA_VERSION} Beta – náhled plochy na Waylandu"}
     descriptions = {
-        "en": "Explore LuxOS 1.1.0 Beta, the Wayland desktop, LuxOS Studio and window previews in screenshots from a test build.",
-        "cs": "Prohlédněte si LuxOS 1.1.0 Beta, plochu na Waylandu, LuxOS Studio a náhledy oken na snímcích z testovacího sestavení.",
+        "en": "Try LuxOS 1.1.0 Beta, an unstable test build of the Wayland desktop with LuxOS Studio, live window previews and Game Mode.",
+        "cs": "Vyzkoušejte LuxOS 1.1.0 Beta, nestabilní testovací sestavení plochy na Waylandu s LuxOS Studiem, živými náhledy oken a Herním režimem.",
     }
     desktop_alt = {"en": "LuxOS desktop with Clock and Calculator on the default Silk wallpaper",
                    "cs": "Plocha LuxOS s Hodinami a Kalkulačkou na výchozí tapetě Silk"}
+    with open(os.path.join(SITE, "beta-iso.json"), encoding="utf-8") as f:
+        biso = json.load(f)
     for lang in LANGS:
         source = os.path.join(SITE, "pages", f"beta.{lang}.html")
         with open(source, encoding="utf-8") as f:
@@ -783,7 +792,10 @@ def render_beta(stamp):
             )
         values = {"VERSION": BETA_VERSION, "HERO": beta_image("desktop", desktop_alt[lang], hero=True),
                   "GALLERY": "\n".join(gallery), "BUGS": page_url(lang, "bugs"),
-                  "STABLE_DOWNLOAD": landing_url(lang, "download")}
+                  "STABLE_DOWNLOAD": landing_url(lang, "download"),
+                  "ISO_URL": f"/download/{biso['file']}", "ISO_FILE": biso["file"], "ISO_BUILD": biso["version"],
+                  "ISO_SIZE": fmt_size(biso["size"], lang), "ISO_DATE": fmt_date(biso["date"], lang),
+                  "ISO_SHA256": biso["sha256"]}
         for key, value in values.items():
             body = body.replace("{{" + key + "}}", value)
         path = alt[lang]
