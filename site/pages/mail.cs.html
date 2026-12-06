@@ -22,16 +22,16 @@
         <li><strong>Čte poštu</strong> z jakékoli schránky IMAP – se složkami (Doručená, Odeslaná, Koncepty, Koš, štítky Gmailu i vlastní složky), počty nepřečtených a rychlým filtrem.</li>
         <li><strong>Okamžitě upozorní</strong> na novou poštu (IMAP IDLE) – i když je okno zavřené.</li>
         <li><strong>Funguje offline</strong>: stažené zprávy jdou číst i bez internetu.</li>
-        <li><strong>Bezpečná od začátku</strong>: zprávy HTML zobrazuje jako text bez vzdáleného obsahu, takže odesílatel nezjistí, kdy jste zprávu četli. Přílohy se uloží, jen když o to požádáte.</li>
+        <li><strong>Vzdálené obrázky jsou ve výchozím stavu blokované.</strong> Pošta zobrazí formátované zprávy HTML a nechá vás vybrat, kdy načíst vzdálené obrázky nebo uložit přílohy.</li>
         <li><strong>Jednoduché nastavení</strong>: zadáte adresu a Pošta najde nastavení serveru sama. U účtů Gmail a Microsoft se přihlásíte u poskytovatele ve webovém prohlížeči – Pošta vaše heslo nikdy neuvidí.</li>
-        <li>Označení zpráv jako přečtené či nepřečtené a přesun do koše. Psaní a odesílání zpráv přibude v některé z dalších verzí.</li>
+        <li>Pište, přeposílejte a odesílejte zprávy přes SMTP. Pošta ukládá koncepty a bez připojení zařadí zprávy do Odchozí pošty.</li>
       </ul>
 
       <h2 id="google">Přihlášení Googlem</h2>
       <p>U adres Gmail a Google Workspace nabízí Pošta tlačítko <strong>Přihlásit se Googlem</strong>. Ve webovém prohlížeči se otevře stránka přihlášení a souhlasu přímo od Googlu; po schválení Google předá token Poště ve vašem počítači a Pošta se s ním připojí k <code>imap.gmail.com</code>.</p>
       <p>Pošta žádá Google o:</p>
       <ul>
-        <li><code>https://mail.google.com/</code> – přístup ke schránce Gmail přes IMAP (a později SMTP pro odesílání). Google povoluje přístup přes IMAP jen s tímto rozsahem, plnohodnotný poštovní klient ho proto potřebuje.</li>
+        <li><code>https://mail.google.com/</code> – přístup ke schránce Gmail přes IMAP a SMTP. Google povoluje přístup přes IMAP jen s tímto rozsahem, plnohodnotný poštovní klient ho proto potřebuje.</li>
         <li><code>openid</code> a <code>email</code> – vaši e-mailovou adresu, ke kontrole, ke kterému účtu jste se přihlásili.</li>
       </ul>
 
@@ -45,7 +45,7 @@
       <p>Podrobnosti jsou v <a href="/cs/privacy/#google-user-data">Zásadách ochrany soukromí</a>. <span lang="en">LuxOS Mail's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</span></p>
 
       <h2 id="get">Jak Poštu získat</h2>
-      <p>Pošta se instaluje s LuxOS (balík <code>luxos-mail</code>) a je svobodná a otevřená pod licencí GPL-3.0-or-later. <a href="/cs/#download">Stáhněte si LuxOS</a>, nebo ji v LuxOS nainstalujte příkazem <code>lux install luxos-mail</code>.</p>
+      <p>Náhled Pošty nainstalujete z kanálu staging příkazem <code>lux install luxos-mail</code>. Pošta je svobodná a otevřená pod licencí GPL-3.0-or-later.</p>
 
       <h2 id="contact">Kontakt</h2>
       <p>Vývojář: Antonín Tomeček (LuxOS). Dotazy, podpora a žádosti týkající se soukromí: <a href="mailto:info@lux-ai.cz">info@lux-ai.cz</a>.</p>
