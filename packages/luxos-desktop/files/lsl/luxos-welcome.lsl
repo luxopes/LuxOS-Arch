@@ -33,11 +33,40 @@ function finish():
     return 0
 end
 
-# Aplikace z Uvitani ve vlastnim scope (glib.spawn_app, jako z Docku): Uvitani bezi v docasne jednotce
-# luxos-first-run a po jejim konci by systemd zabil i spustenou aplikaci (instalator po Install LuxOS)
-function on_install(button):
-    call glib.spawn_app(["luxos-install-gui"])
+function install_failed(button):
+    call gtk.widget_set_sensitive(button, True)
+    dialog = gtk.message_dialog_new(state["window"], gtk.MESSAGE_WARNING, gtk.BUTTONS_OK,
+                                    i18n.TF("Could not start: %s", [i18n.T("Install LuxOS")]))
+    call gtk.dialog_run(dialog)
+    call gtk.widget_destroy(dialog)
+    return 0
+end
+
+function install_started(button, pid, status):
+    if status != 0:
+        return install_failed(button)
+    end
     return finish()
+end
+
+# Po skončení luxos-first-run systemd ukončí i dosud nepřesunuté potomky. Instalátor proto spouští
+# přímo uživatelský správce a Uvítání se zavře až po úspěšném exec v jeho vlastní službě.
+function on_install(button):
+    if glib.getenv("INVOCATION_ID") == "":
+        if glib.spawn_quiet(["luxos-install-gui"]) != 0:
+            return finish()
+        end
+        return install_failed(button)
+    end
+    call gtk.widget_set_sensitive(button, False)
+    unit = "app-luxos-installer-" + String(glib.getpid())
+    pid = glib.spawn_watched_data(["systemd-run", "--user", "--quiet", "--collect", "--unit=" + unit,
+                                   "--property=Type=exec", "--property=PartOf=graphical-session.target",
+                                   "--", "luxos-install-gui"], install_started, button)
+    if pid == 0:
+        return install_failed(button)
+    end
+    return 0
 end
 
 function on_theme(button):

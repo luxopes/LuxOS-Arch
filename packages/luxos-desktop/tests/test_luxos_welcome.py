@@ -92,11 +92,10 @@ class X11(Base):
         app.wait_exit()
         self.assertIn("luxos-install-gui", self.calls())
         self.assertTrue(self.done.exists())
-        # instalator ve vlastnim scope: konec Uvitani (a jednotky luxos-first-run) ho nezabije
-        scope = [c for c in self.calls() if c.startswith("systemd-run ")]
-        self.assertEqual(len(scope), 1, scope)
-        self.assertRegex(scope[0], r"^systemd-run --user --scope --quiet --collect --unit=app-luxos-luxos\\x2dinstall\\x2dgui-\d+_1 -- "
-                                   r"luxos-install-gui$")
+        service = [c for c in self.calls() if c.startswith("systemd-run ")]
+        self.assertEqual(len(service), 1, service)
+        self.assertRegex(service[0], r"^systemd-run --user --quiet --collect --unit=app-luxos-installer-\d+ "
+                         r"--property=Type=exec --property=PartOf=graphical-session.target -- luxos-install-gui$")
 
     def test_install_outside_service_without_scope(self):
         # relace X11 (luxos-session): Uvitani neni ve sluzbe, instalator se spusti primo
