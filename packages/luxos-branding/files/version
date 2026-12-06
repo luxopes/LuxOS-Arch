@@ -3,5 +3,5 @@
 # PRERELEASE: testovaci sestaveni pred vydanim (x1, x2, ...; pri vydani prazdne) - pripise se k verzi
 # v os-release, O tomto pocitaci a nazvu ISO (1.1.0-x1); VERSION_ID, countme a Co je noveho maji X.Y.Z.
 VERSION=1.1.0
-PRERELEASE=x1
+PRERELEASE=x2
 CODENAME=Vega
