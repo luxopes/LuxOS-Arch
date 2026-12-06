@@ -3,7 +3,7 @@
 
 pkgname=luxos-branding
 pkgver=1.1.0
-pkgrel=38
+pkgrel=39
 pkgdesc="LuxOS branding: logo, wallpapers, Plymouth boot splash and os-release"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -70,9 +70,12 @@ package() {
     install -Dm644 "$f/plymouth/luxos-plymouth-finish.service" "$pkgdir/usr/lib/systemd/system/luxos-plymouth-finish.service"
 
     # verze LuxOS do os-release (files/version); BUILD_ID = den sestaveni
-    local VERSION CODENAME
+    local VERSION PRERELEASE= CODENAME short
     . "$f/version"
-    sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT@/${VERSION%.0}/g" -e "s/@CODENAME@/$CODENAME/g" \
+    # zobrazovana verze: 1.1 (vydani), 1.1.0-x1 (testovaci sestaveni); VERSION_ID vzdy X.Y.Z
+    short=${VERSION%.0}
+    [[ -n $PRERELEASE ]] && short=$VERSION-$PRERELEASE
+    sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT@/$short/g" -e "s/@CODENAME@/$CODENAME/g" \
         -e "s/@CODENAME_LC@/${CODENAME,,}/g" -e "s/@BUILD@/$(date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)/g" "$f/apply-branding" \
         | install -Dm755 /dev/stdin "$pkgdir/usr/lib/luxos/apply-branding"
     install -Dm644 "$f/version" "$pkgdir/usr/lib/luxos/version"

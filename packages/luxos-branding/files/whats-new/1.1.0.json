@@ -1,0 +1,171 @@
+{
+ "version": "1.1.0",
+ "codename": "Vega",
+ "items": [
+  {
+   "icon": "video-display-symbolic",
+   "title": {
+    "en": "A new, smoother desktop",
+    "cs": "Nová, plynulejší plocha",
+    "sk": "Nová, plynulejšia plocha",
+    "pl": "Nowy, płynniejszy pulpit",
+    "uk": "Новий, плавніший робочий стіл",
+    "hu": "Új, gördülékenyebb asztal",
+    "de": "Ein neuer, flüssigerer Desktop",
+    "fr": "Un nouveau bureau, plus fluide",
+    "es": "Un escritorio nuevo y más fluido",
+    "it": "Un nuovo desktop, più fluido",
+    "pt": "Uma nova área de trabalho, mais fluida",
+    "nl": "Een nieuw, vloeiender bureaublad",
+    "sv": "Ett nytt, smidigare skrivbord"
+   },
+   "text": {
+    "en": "LuxOS 1.1 runs on Wayland with its own window manager: smoother animations, sharp text at any display scale, windows that snap to screen edges and to each other, and Alt+Tab with live previews. Older apps keep working.",
+    "cs": "LuxOS 1.1 běží na Waylandu s vlastním správcem oken: plynulejší animace, ostrý text při jakémkoli měřítku obrazovky, okna se přichytávají k okrajům obrazovky i k sobě navzájem a Alt+Tab ukazuje živé náhledy. Starší aplikace fungují dál.",
+    "sk": "LuxOS 1.1 beží na Waylande s vlastným správcom okien: plynulejšie animácie, ostrý text pri akejkoľvek mierke obrazovky, okná sa prichytávajú k okrajom obrazovky aj k sebe navzájom a Alt+Tab ukazuje živé náhľady. Staršie aplikácie fungujú ďalej.",
+    "pl": "LuxOS 1.1 działa na Waylandzie z własnym menedżerem okien: płynniejsze animacje, ostry tekst przy każdym skalowaniu ekranu, okna przyciągane do krawędzi ekranu i do siebie nawzajem oraz Alt+Tab z podglądem na żywo. Starsze aplikacje działają dalej.",
+    "uk": "LuxOS 1.1 працює на Wayland із власним менеджером вікон: плавніші анімації, чіткий текст за будь-якого масштабу екрана, вікна прилипають до країв екрана й одне до одного, а Alt+Tab показує живі мініатюри. Старіші програми працюють і далі.",
+    "hu": "A LuxOS 1.1 Waylanden fut, saját ablakkezelővel: gördülékenyebb animációk, éles szöveg bármilyen kijelzőméretezésnél, az ablakok a képernyő széléhez és egymáshoz igazodnak, az Alt+Tab pedig élő előnézetet mutat. A régebbi alkalmazások továbbra is működnek.",
+    "de": "LuxOS 1.1 läuft unter Wayland mit eigenem Fenstermanager: flüssigere Animationen, scharfe Schrift bei jeder Bildschirmskalierung, Fenster rasten an Bildschirmrändern und aneinander ein, und Alt+Tab zeigt Live-Vorschauen. Ältere Apps funktionieren weiterhin.",
+    "fr": "LuxOS 1.1 fonctionne sous Wayland avec son propre gestionnaire de fenêtres : animations plus fluides, texte net à toute mise à l'échelle, fenêtres qui s'aimantent aux bords de l'écran et entre elles, et Alt+Tab avec des aperçus en direct. Les anciennes applications fonctionnent toujours.",
+    "es": "LuxOS 1.1 funciona en Wayland con su propio gestor de ventanas: animaciones más fluidas, texto nítido con cualquier escala de pantalla, ventanas que se ajustan a los bordes de la pantalla y entre sí, y Alt+Tab con vistas previas en directo. Las aplicaciones antiguas siguen funcionando.",
+    "it": "LuxOS 1.1 funziona su Wayland con un proprio gestore di finestre: animazioni più fluide, testo nitido con qualsiasi scala dello schermo, finestre che si agganciano ai bordi dello schermo e tra loro, e Alt+Tab con anteprime dal vivo. Le app meno recenti continuano a funzionare.",
+    "pt": "O LuxOS 1.1 roda no Wayland com o seu próprio gerenciador de janelas: animações mais fluidas, texto nítido em qualquer escala de tela, janelas que se encaixam nas bordas da tela e umas nas outras, e Alt+Tab com prévias ao vivo. Os aplicativos mais antigos continuam funcionando.",
+    "nl": "LuxOS 1.1 draait op Wayland met een eigen vensterbeheerder: vloeiendere animaties, scherpe tekst bij elke schermschaal, vensters die aan schermranden en aan elkaar vastklikken en Alt+Tab met live voorbeelden. Oudere apps blijven werken.",
+    "sv": "LuxOS 1.1 körs på Wayland med en egen fönsterhanterare: smidigare animationer, skarp text vid alla skärmskalningar, fönster som fäster mot skärmkanterna och mot varandra, och Alt+Tab med liveförhandsvisningar. Äldre appar fungerar fortfarande."
+   }
+  },
+  {
+   "icon": "preferences-desktop-wallpaper-symbolic",
+   "title": {
+    "en": "Make it yours in LuxOS Studio",
+    "cs": "Podle sebe v LuxOS Studiu",
+    "sk": "Podľa seba v LuxOS Studiu",
+    "pl": "Po swojemu w LuxOS Studio",
+    "uk": "По-своєму в LuxOS Studio",
+    "hu": "A saját ízlésed szerint a LuxOS Studióban",
+    "de": "Ganz nach Ihrem Geschmack im LuxOS Studio",
+    "fr": "À votre goût avec LuxOS Studio",
+    "es": "A tu gusto en LuxOS Studio",
+    "it": "A modo tuo con LuxOS Studio",
+    "pt": "Do seu jeito no LuxOS Studio",
+    "nl": "Helemaal naar je zin in LuxOS Studio",
+    "sv": "Gör den till din i LuxOS Studio"
+   },
+   "text": {
+    "en": "LuxOS Studio in Settings lets you change the menu bar, the Dock and windows and see every change right away. Start from a ready-made look or save your own. There are also nine new Silk wallpapers.",
+    "cs": "V LuxOS Studiu v Nastavení upravíte horní lištu, Dock i okna a každou změnu hned vidíte. Začněte hotovým vzhledem, nebo si uložte vlastní. K tomu devět nových tapet Silk.",
+    "sk": "V LuxOS Studiu v Nastaveniach upravíte hornú lištu, Dock aj okná a každú zmenu hneď vidíte. Začnite hotovým vzhľadom alebo si uložte vlastný. K tomu deväť nových tapiet Silk.",
+    "pl": "W LuxOS Studio w Ustawieniach zmienisz górny pasek, Dock i okna, a każdą zmianę zobaczysz od razu. Zacznij od gotowego wyglądu albo zapisz własny. Do tego dziewięć nowych tapet Silk.",
+    "uk": "У LuxOS Studio в Параметрах можна змінити верхню панель, Dock і вікна та одразу побачити кожну зміну. Почніть із готового вигляду або збережіть власний. А ще дев'ять нових шпалер Silk.",
+    "hu": "A Beállításokban a LuxOS Studióval módosíthatod a felső sávot, a Dockot és az ablakokat, és minden változást azonnal látsz. Kezdj egy kész megjelenéssel, vagy mentsd el a sajátodat. Emellett kilenc új Silk háttérkép is érkezett.",
+    "de": "Im LuxOS Studio in den Einstellungen passen Sie Menüleiste, Dock und Fenster an und sehen jede Änderung sofort. Beginnen Sie mit einem fertigen Look oder speichern Sie Ihren eigenen. Dazu neun neue Silk-Hintergrundbilder.",
+    "fr": "Dans LuxOS Studio, depuis les Réglages, modifiez la barre de menus, le Dock et les fenêtres et voyez chaque changement aussitôt. Partez d'un style prêt à l'emploi ou enregistrez le vôtre. Et neuf nouveaux fonds d'écran Silk.",
+    "es": "En LuxOS Studio, dentro de Ajustes, puedes cambiar la barra de menús, el Dock y las ventanas y ver cada cambio al instante. Empieza con un aspecto listo o guarda el tuyo. Además, nueve fondos de pantalla Silk nuevos.",
+    "it": "Con LuxOS Studio nelle Impostazioni puoi modificare la barra dei menu, il Dock e le finestre e vedere subito ogni modifica. Parti da uno stile già pronto o salva il tuo. In più, nove nuovi sfondi Silk.",
+    "pt": "No LuxOS Studio, nos Ajustes, você muda a barra de menus, o Dock e as janelas e vê cada mudança na hora. Comece com um visual pronto ou salve o seu. E ainda nove novos papéis de parede Silk.",
+    "nl": "In LuxOS Studio in Instellingen pas je de menubalk, het Dock en vensters aan en zie je elke wijziging meteen. Begin met een kant-en-klare stijl of bewaar je eigen. Plus negen nieuwe Silk-achtergronden.",
+    "sv": "I LuxOS Studio i Inställningar ändrar du menyraden, Dock och fönster och ser varje ändring direkt. Börja med ett färdigt utseende eller spara ditt eget. Dessutom nio nya Silk-bakgrundsbilder."
+   }
+  },
+  {
+   "icon": "security-high-symbolic",
+   "title": {
+    "en": "Protected system files",
+    "cs": "Chráněné systémové soubory",
+    "sk": "Chránené systémové súbory",
+    "pl": "Chronione pliki systemowe",
+    "uk": "Захищені системні файли",
+    "hu": "Védett rendszerfájlok",
+    "de": "Geschützte Systemdateien",
+    "fr": "Fichiers système protégés",
+    "es": "Archivos del sistema protegidos",
+    "it": "File di sistema protetti",
+    "pt": "Arquivos do sistema protegidos",
+    "nl": "Beschermde systeembestanden",
+    "sv": "Skyddade systemfiler"
+   },
+   "text": {
+    "en": "System files are now read-only, so a faulty program or a mistake cannot damage LuxOS. Updates and apps from the Store install as before. You can turn protection off in the installer's advanced options.",
+    "cs": "Systémové soubory jsou teď jen pro čtení, takže chybný program ani omyl LuxOS nepoškodí. Aktualizace a aplikace z Obchodu se instalují jako dřív. Ochranu jde vypnout v pokročilých možnostech instalátoru.",
+    "sk": "Systémové súbory sú teraz len na čítanie, takže chybný program ani omyl LuxOS nepoškodí. Aktualizácie a aplikácie z Obchodu sa inštalujú ako predtým. Ochranu možno vypnúť v pokročilých možnostiach inštalátora.",
+    "pl": "Pliki systemowe są teraz tylko do odczytu, więc wadliwy program ani pomyłka nie uszkodzą LuxOS. Aktualizacje i aplikacje ze Sklepu instalują się jak dotąd. Ochronę można wyłączyć w opcjach zaawansowanych instalatora.",
+    "uk": "Системні файли тепер лише для читання, тож несправна програма чи помилка не пошкодять LuxOS. Оновлення та програми з Магазину встановлюються як раніше. Захист можна вимкнути в додаткових параметрах інсталятора.",
+    "hu": "A rendszerfájlok mostantól csak olvashatók, így egy hibás program vagy egy tévedés sem tudja károsítani a LuxOS-t. A frissítések és az Áruház alkalmazásai ugyanúgy települnek. A védelem a telepítő speciális beállításaiban kikapcsolható.",
+    "de": "Systemdateien sind jetzt schreibgeschützt, sodass weder ein fehlerhaftes Programm noch ein Versehen LuxOS beschädigen kann. Updates und Apps aus dem Store installieren sich wie bisher. Den Schutz können Sie in den erweiterten Optionen des Installationsprogramms abschalten.",
+    "fr": "Les fichiers système sont désormais en lecture seule : ni un programme défectueux ni une erreur ne peuvent endommager LuxOS. Les mises à jour et les applications de la Boutique s'installent comme avant. La protection peut être désactivée dans les options avancées de l'installateur.",
+    "es": "Los archivos del sistema ahora son de solo lectura, así que ni un programa defectuoso ni un error pueden dañar LuxOS. Las actualizaciones y las aplicaciones de la Tienda se instalan como antes. Puedes desactivar la protección en las opciones avanzadas del instalador.",
+    "it": "I file di sistema ora sono di sola lettura, quindi né un programma difettoso né un errore possono danneggiare LuxOS. Gli aggiornamenti e le app dello Store si installano come prima. La protezione si può disattivare nelle opzioni avanzate del programma di installazione.",
+    "pt": "Os arquivos do sistema agora são somente leitura, então nem um programa com defeito nem um engano podem danificar o LuxOS. Atualizações e aplicativos da Loja são instalados como antes. Você pode desativar a proteção nas opções avançadas do instalador.",
+    "nl": "Systeembestanden zijn nu alleen-lezen, zodat een kapot programma of een vergissing LuxOS niet kan beschadigen. Updates en apps uit de Store installeren zoals voorheen. Je kunt de bescherming uitzetten in de geavanceerde opties van het installatieprogramma.",
+    "sv": "Systemfilerna är nu skrivskyddade, så varken ett felaktigt program eller ett misstag kan skada LuxOS. Uppdateringar och appar från Butiken installeras som förut. Du kan stänga av skyddet i installationsprogrammets avancerade alternativ."
+   }
+  },
+  {
+   "icon": "power-profile-performance-symbolic",
+   "title": {
+    "en": "Game Mode in Settings",
+    "cs": "Herní režim v Nastavení",
+    "sk": "Herný režim v Nastaveniach",
+    "pl": "Tryb gry w Ustawieniach",
+    "uk": "Ігровий режим у Параметрах",
+    "hu": "Játék mód a Beállításokban",
+    "de": "Spielmodus in den Einstellungen",
+    "fr": "Mode jeu dans les Réglages",
+    "es": "Modo juego en Ajustes",
+    "it": "Modalità gioco nelle Impostazioni",
+    "pt": "Modo de jogo nos Ajustes",
+    "nl": "Gamemodus in Instellingen",
+    "sv": "Spelläge i Inställningar"
+   },
+   "text": {
+    "en": "Settings › Game Mode gives a running game full power and quiet: it turns on by itself, shows which game it is helping and lets you add games it does not recognize. Steam games run without slowdowns.",
+    "cs": "Nastavení › Herní režim dá běžící hře plný výkon a klid: zapne se sám, ukáže, které hře pomáhá, a dovolí přidat hru, kterou sám nepozná. Hry ze Steamu běží bez zpomalení.",
+    "sk": "Nastavenia › Herný režim dá bežiacej hre plný výkon a pokoj: zapne sa sám, ukáže, ktorej hre pomáha, a dovolí pridať hru, ktorú sám nespozná. Hry zo Steamu bežia bez spomalenia.",
+    "pl": "Ustawienia › Tryb gry daje uruchomionej grze pełną moc i spokój: włącza się sam, pokazuje, której grze pomaga, i pozwala dodać grę, której sam nie rozpozna. Gry ze Steama działają bez spowolnień.",
+    "uk": "Параметри › Ігровий режим дає запущеній грі повну потужність і спокій: вмикається сам, показує, якій грі допомагає, і дозволяє додати гру, яку сам не розпізнає. Ігри зі Steam працюють без уповільнень.",
+    "hu": "A Beállítások › Játék mód teljes teljesítményt és nyugalmat ad a futó játéknak: magától bekapcsol, megmutatja, melyik játékot segíti, és hozzáadhatsz olyan játékot is, amelyet nem ismer fel. A Steam-játékok lassulás nélkül futnak.",
+    "de": "Einstellungen › Spielmodus gibt einem laufenden Spiel volle Leistung und Ruhe: Er schaltet sich selbst ein, zeigt, welchem Spiel er hilft, und lässt Sie Spiele hinzufügen, die er nicht erkennt. Steam-Spiele laufen ohne Verlangsamung.",
+    "fr": "Réglages › Mode jeu donne au jeu en cours toute la puissance et le calme : il s'active tout seul, indique quel jeu il aide et permet d'ajouter les jeux qu'il ne reconnaît pas. Les jeux Steam tournent sans ralentissement.",
+    "es": "Ajustes › Modo juego da al juego en curso toda la potencia y tranquilidad: se activa solo, muestra a qué juego ayuda y te deja añadir juegos que no reconoce. Los juegos de Steam funcionan sin ralentizaciones.",
+    "it": "Impostazioni › Modalità gioco dà al gioco in esecuzione tutta la potenza e la tranquillità: si attiva da sola, mostra quale gioco sta aiutando e permette di aggiungere i giochi che non riconosce. I giochi di Steam girano senza rallentamenti.",
+    "pt": "Ajustes › Modo de jogo dá ao jogo em execução todo o desempenho e sossego: liga sozinho, mostra qual jogo está ajudando e permite adicionar jogos que ele não reconhece. Os jogos da Steam rodam sem lentidão.",
+    "nl": "Instellingen › Gamemodus geeft een lopende game volle kracht en rust: hij gaat vanzelf aan, laat zien welke game hij helpt en je kunt games toevoegen die hij niet herkent. Steam-games draaien zonder vertraging.",
+    "sv": "Inställningar › Spelläge ger ett spel som körs full kraft och ro: det slås på av sig självt, visar vilket spel det hjälper och låter dig lägga till spel som det inte känner igen. Steam-spel körs utan att bli långsamma."
+   }
+  },
+  {
+   "icon": "network-wireless-symbolic",
+   "title": {
+    "en": "Wi-Fi and battery, simpler",
+    "cs": "Jednodušší Wi-Fi a baterie",
+    "sk": "Jednoduchšie Wi-Fi a batéria",
+    "pl": "Prostsze Wi-Fi i bateria",
+    "uk": "Простіші Wi-Fi та батарея",
+    "hu": "Egyszerűbb Wi-Fi és akkumulátor",
+    "de": "Einfacher: WLAN und Akku",
+    "fr": "Wi-Fi et batterie plus simples",
+    "es": "Wi-Fi y batería más sencillos",
+    "it": "Wi-Fi e batteria più semplici",
+    "pt": "Wi-Fi e bateria mais simples",
+    "nl": "Eenvoudiger wifi en batterij",
+    "sv": "Enklare wifi och batteri"
+   },
+   "text": {
+    "en": "Settings › Wi-Fi shows your network, known networks and networks nearby in one list, like on a Mac. On laptops, Battery Saver turns on when the lid is closed, can lower the display to 60 Hz, and apps you have not used for a while take less memory.",
+    "cs": "Nastavení › Wi-Fi ukáže vaši síť, známé sítě i sítě v dosahu v jednom seznamu jako na Macu. Na noteboocích se Spořič baterie zapne při zavřeném víku, umí snížit displej na 60 Hz a aplikace, které chvíli nepoužíváte, zaberou méně paměti.",
+    "sk": "Nastavenia › Wi-Fi ukážu vašu sieť, známe siete aj siete v dosahu v jednom zozname ako na Macu. Na notebookoch sa Šetrič batérie zapne pri zatvorenom veku, vie znížiť displej na 60 Hz a aplikácie, ktoré chvíľu nepoužívate, zaberú menej pamäte.",
+    "pl": "Ustawienia › Wi-Fi pokazują twoją sieć, znane sieci i sieci w zasięgu na jednej liście, jak na Macu. W laptopach Oszczędzanie baterii włącza się po zamknięciu pokrywy, może obniżyć ekran do 60 Hz, a aplikacje nieużywane od jakiegoś czasu zajmują mniej pamięci.",
+    "uk": "Параметри › Wi-Fi показують вашу мережу, відомі мережі та мережі поблизу в одному списку, як на Mac. На ноутбуках Економія заряду вмикається, коли кришку закрито, може знизити частоту дисплея до 60 Гц, а програми, якими ви деякий час не користувалися, займають менше пам'яті.",
+    "hu": "A Beállítások › Wi-Fi egy listában mutatja a hálózatodat, az ismert és a közeli hálózatokat, mint egy Macen. Laptopokon az Akkukímélő lecsukott fedélnél bekapcsol, 60 Hz-re csökkentheti a kijelzőt, a régóta nem használt alkalmazások pedig kevesebb memóriát foglalnak.",
+    "de": "Einstellungen › WLAN zeigt Ihr Netzwerk, bekannte Netzwerke und Netzwerke in der Nähe in einer Liste, wie auf einem Mac. Auf Laptops schaltet sich der Stromsparmodus bei geschlossenem Deckel ein, kann den Bildschirm auf 60 Hz senken, und länger nicht genutzte Apps belegen weniger Speicher.",
+    "fr": "Réglages › Wi-Fi affiche votre réseau, les réseaux connus et ceux à proximité dans une seule liste, comme sur un Mac. Sur les portables, l'Économiseur de batterie s'active quand l'écran est rabattu, peut abaisser l'écran à 60 Hz, et les applications inutilisées depuis un moment prennent moins de mémoire.",
+    "es": "Ajustes › Wi-Fi muestra tu red, las redes conocidas y las cercanas en una sola lista, como en un Mac. En portátiles, el Ahorro de batería se activa con la tapa cerrada, puede bajar la pantalla a 60 Hz y las aplicaciones que no usas desde hace rato ocupan menos memoria.",
+    "it": "Impostazioni › Wi-Fi mostra la tua rete, le reti conosciute e quelle vicine in un unico elenco, come su un Mac. Sui portatili il Risparmio batteria si attiva a coperchio chiuso, può abbassare lo schermo a 60 Hz e le app che non usi da un po' occupano meno memoria.",
+    "pt": "Ajustes › Wi-Fi mostra sua rede, as redes conhecidas e as próximas numa só lista, como num Mac. Em notebooks, a Economia de Bateria liga com a tampa fechada, pode baixar a tela para 60 Hz, e os aplicativos que você não usa há algum tempo ocupam menos memória.",
+    "nl": "Instellingen › Wifi toont je netwerk, bekende netwerken en netwerken in de buurt in één lijst, zoals op een Mac. Op laptops gaat Batterijbesparing aan als de klep dicht is, kan het scherm naar 60 Hz gaan, en apps die je een tijd niet gebruikt nemen minder geheugen in.",
+    "sv": "Inställningar › Wifi visar ditt nätverk, kända nätverk och nätverk i närheten i en lista, som på en Mac. På bärbara datorer slås Batterisparläge på när locket är stängt, kan sänka skärmen till 60 Hz, och appar som du inte har använt på ett tag tar mindre minne."
+   }
+  }
+ ]
+}

@@ -630,9 +630,10 @@ build_iso() {
     cp -a "$ROOT/archiso" "$PROFILE"
     # pacman.conf profilu = konfigurace mkarchiso na tomto hostiteli (ne live system)
     sed -i "s|@LUXOS_REPO@|$REPO|" "$PROFILE/pacman.conf"
-    # ISO pojmenovane podle verze LuxOS (packages/luxos-branding/files/version): luxos-0.9.0-x86_64.iso
+    # ISO pojmenovane podle verze LuxOS (packages/luxos-branding/files/version): luxos-0.9.0-x86_64.iso,
+    # testovaci sestaveni s PRERELEASE: luxos-1.1.0-x1-x86_64.iso
     local VERSION
-    VERSION=$(. "$ROOT/packages/luxos-branding/files/version" && echo "$VERSION")
+    VERSION=$(. "$ROOT/packages/luxos-branding/files/version" && echo "$VERSION${PRERELEASE:+-$PRERELEASE}")
     # TEST sestaveni: luxos-0.9.0-TEST-abc1234-x86_64.iso
     [[ -n ${LUXOS_TEST:-} ]] && VERSION+="-TEST-${LUXOS_TEST_SHA:-local}"
     sed -i "s|^iso_version=.*|iso_version=\"$VERSION\"|" "$PROFILE/profiledef.sh"
