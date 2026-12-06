@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.normpath(os.path.join(HERE, ".."))
@@ -357,6 +358,48 @@ error() {{ echo "ERROR: $*" >&2; }}
                      "Operation = Install", "Operation = Upgrade"):
             self.assertIn(line + "\n", text)
         self.assertTrue(os.access(self.p("usr/share/libalpm/scripts/lux-engine-keyrings"), os.X_OK))
+
+
+class ProtectedEngine(unittest.TestCase):
+    def test_only_host_package_writes_use_the_protection_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            care = directory / "care"
+            care.write_text('#!/bin/bash\n[[ $1 == protect && $2 == exec && $3 == -- ]] || exit 1\n'
+                            'shift 3\necho protected\nexec "$@"\n')
+            care.chmod(0o755)
+            native = directory / "native"
+            native.mkdir()
+            for name in ("lux-engine", "lux-engine-conf"):
+                engine = native / name
+                engine.write_text('#!/bin/bash\nprintf "%s\\n" "$@"\nexit 17\n')
+                engine.chmod(0o755)
+            wrapper = (Path(PKG) / "lux-engine-wrapper").read_text()
+            wrapper = wrapper.replace("/usr/bin/luxos-care", str(care)).replace("$EUID == 0", "0 == 0")
+            for name in ("lux-engine", "lux-engine-conf"):
+                (directory / name).write_text(wrapper)
+            (directory / "pacman").symlink_to("lux-engine")
+            env = dict(os.environ, LUX_ENGINE_LIBEXEC=str(native))
+            for name, args, guarded in (
+                ("lux-engine", ["-U", "--asdeps", "/tmp/local.pkg.tar.zst"], True),
+                ("pacman", ["-S", "--asdeps", "--needed", "--", "gtk3"], True),
+                ("lux-engine", ["-Syu"], True),
+                ("lux-engine", ["--remove", "htop"], True),
+                ("lux-engine", ["-Sy"], False),
+                ("lux-engine", ["-Sw", "gtk3"], False),
+                ("lux-engine", ["-Sp", "gtk3"], False),
+                ("lux-engine", ["-Ss", "gtk3"], False),
+                ("lux-engine", ["-Syu", "--root", "/mnt"], False),
+                ("lux-engine", ["-Syu", "--sysroot=/mnt"], False),
+                ("lux-engine", ["-Q", "gtk3"], False),
+                ("lux-engine-conf", ["-S"], False),
+            ):
+                with self.subTest(name=name, args=args):
+                    argv = ["--config", "/tmp/engine.conf", *args]
+                    proc = subprocess.run(["bash", directory / name, *argv], env=env,
+                                          capture_output=True, text=True, timeout=5)
+                    self.assertEqual(proc.returncode, 17, proc.stderr)
+                    self.assertEqual(proc.stdout.splitlines(), (["protected"] if guarded else []) + argv)
 
 
 class MakepkgDropin(unittest.TestCase):

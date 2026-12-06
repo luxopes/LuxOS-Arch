@@ -16,9 +16,42 @@ default=${LUX_ENGINE_DEFAULT_CONF:-/run/lux/engine.conf}
 conf=${LUX_ENGINE_CONF_FILE:-$default}
 luxconfig=${LUX_CONFIG_TOOL:-/usr/lib/lux/lux-config}
 
+# makepkg a zalozni backend volaji jadro primo. Kontrola CheckSpace probiha pred hooky
+# transakce, proto pro instalaci do beziciho systemu pouzijeme stejny zamek jako libalpm v lux.
+engine_writes_packages() {
+    local arg flags="" target=0 skip=0
+    for arg; do
+        if ((skip)); then skip=0; continue; fi
+        case $arg in
+            --root|--root=*|--sysroot|--sysroot=*|--print|--print-format|--print-format=*|\
+            --downloadonly|--dbonly|--help|--version) return 1 ;;
+            --config|--dbpath|--cachedir|--gpgdir|--hookdir|--logfile|--arch|--color|--overwrite|--assume-installed|--ignore|--ignoregroup)
+                skip=1 ;;
+            --sync) flags+=S ;;
+            --upgrade) flags+=U ;;
+            --remove) flags+=R ;;
+            --sysupgrade) flags+=u ;;
+            --clean|--groups|--info|--list|--search) flags+=i ;;
+            --) target=1; break ;;
+            --*) ;;
+            -*) flags+=${arg#-} ;;
+            *) target=1 ;;
+        esac
+    done
+    [[ $flags != *[rphV]* ]] || return 1
+    [[ $flags == *[UR]* || ($flags == *S* && $flags != *[cgieslw]* && ($flags == *u* || $target == 1)) ]]
+}
+
+run_engine() {
+    if [[ ${self##*/} == lux-engine && $EUID == 0 && -x /usr/bin/luxos-care ]] && engine_writes_packages "$@"; then
+        exec /usr/bin/luxos-care protect exec -- "$real" "$@"
+    fi
+    exec "$real" "$@"
+}
+
 for a in "$@"; do
     case $a in
-        --config|--config=*) exec "$real" "$@" ;;
+        --config|--config=*) run_engine "$@" ;;
         --) break ;;
     esac
 done
@@ -53,5 +86,5 @@ if ! engine_conf_fresh "$conf"; then
     fi
     conf=$out
 fi
-[[ $conf == "$default" ]] && exec "$real" "$@"
-exec "$real" --config "$conf" "$@"
+[[ $conf == "$default" ]] && run_engine "$@"
+run_engine --config "$conf" "$@"

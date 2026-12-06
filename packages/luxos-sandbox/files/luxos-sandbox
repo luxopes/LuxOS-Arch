@@ -58,7 +58,7 @@ PERSIST_DIRS = ("usr", "etc", "var", "opt", "srv", "root", "mnt")
 # Balicky zakladniho systemu (shodne s pomocnikem) - nejsou to "aplikace". Sandbox je minimalni Arch Linux
 # se spravcem baliku Archu (balik pacman, /usr/bin/pacman uvnitr sandboxu) - ne LuxOS s lux.
 BASE_PACKAGES = ("base", "filesystem", "bash", "coreutils", "pacman", "archlinux-keyring", "ca-certificates",
-                 "sed", "grep", "gawk", "findutils", "tar", "gzip", "xz", "zstd", "less", "nano",
+                 "sed", "grep", "gawk", "findutils", "tar", "gzip", "xz", "zstd", "less", "nano", "openbox",
                  "which", "procps-ng", "curl", "file", "diffutils", "glibc")
 PKG_RE = re.compile(r"^[a-z0-9@_+][a-z0-9@._+-]*$")
 # Neduveryhodny vystup (napr. seznam balicku) - bez ridicich znaku terminalu
@@ -396,7 +396,8 @@ class Xephyr:
         r, w = os.pipe()
         try:
             cmd = xephyr_bwrap(host_num, self.xdir, *fds, self.trusted)
-            cmd += ["Xephyr", "-displayfd", str(w), "-title", self.title, "-screen", "1280x800",
+            # V neduveryhodnem spojeni muze aktualizace kurzoru z vnorenych aplikaci shodit Xephyr.
+            cmd += ["Xephyr", "-displayfd", str(w), "-title", self.title, "-screen", "1280x800", "-sw-cursor",
                                      "-resizeable", "-nolisten", "tcp", "-nolisten", "local",
                                      "-auth", "/run/luxos/Xauthority", "-br", "-noreset"]
             debug = os.environ.get("LUXOS_SANDBOX_DEBUG") == "1"
@@ -689,16 +690,35 @@ def bwrap_args(spec, fds):
            "TERM": spec.get("term") or "xterm-256color", "LUXOS_SANDBOX": "1",
            "PS1": r"\[\e[1;35m\][sandbox]\[\e[0m\] \w \$ "}
     a += ["--dir", "/run/luxos/runtime", "--chmod", "0700", "/run/luxos/runtime"]
+    argv = spec["argv"]
     if spec.get("x11"):
         a += ["--bind", spec["x11"], "/tmp/.X11-unix/X0",
               "--ro-bind-data", data_fd(bytes.fromhex(spec["xauth"])), "/run/luxos/Xauthority"]
         env.update({"DISPLAY": ":0", "XAUTHORITY": "/run/luxos/Xauthority", "GDK_BACKEND": "x11",
                     "QT_QPA_PLATFORM": "xcb", "NO_AT_BRIDGE": "1"})
+        # Openbox bezi vedle aplikace v teze izolaci. Normalni okna vyplni vnorenou plochu,
+        # aby aplikace s velkou vychozi velikosti neskryly tlacitka mimo okno Xephyru.
+        with open("/usr/share/luxos/sandbox/openbox.xml", "rb") as f:
+            a += ["--ro-bind-data", data_fd(f.read()), "/run/luxos/openbox.xml"]
+        window_manager = """
+            if [ -x /usr/bin/openbox ]; then
+                /usr/bin/openbox --sm-disable --config-file /run/luxos/openbox.xml \
+                    --startup "/usr/bin/touch /tmp/luxos-wm-ready" &
+                wm=$!
+                i=0
+                while [ ! -e /tmp/luxos-wm-ready ] && kill -0 "$wm" 2>/dev/null && [ "$i" -lt 40 ]; do
+                    sleep 0.05
+                    i=$((i + 1))
+                done
+            fi
+            exec "$@"
+        """
+        argv = ["/bin/sh", "-c", window_manager, "sandbox-gui", *argv]
     for k, v in env.items():
         a += ["--setenv", k, v]
     a += ["--seccomp", data_fd(filter_bytes(spec["mode"]))]
     a += ["--remount-ro", "/", "--chdir", "/root" if install else SANDBOX_HOME, "--"]
-    a += spec["argv"]
+    a += argv
     os.close(root_fd)
     return a
 
@@ -1456,7 +1476,7 @@ def cmd_install(args):
     require_sandbox()
     pkgs = valid_pkgs(args)
     # Stazene balicky se po instalaci smazou (sandbox nema drzet vlastni cache)
-    script = ('/usr/bin/pacman -Syu --needed --noconfirm --disable-sandbox -- "$@"; rc=$?; '
+    script = ('/usr/bin/pacman -Syu --needed --noconfirm --disable-sandbox -- openbox "$@"; rc=$?; '
               'rm -f /var/cache/pacman/pkg/*.pkg.tar.* /var/cache/pacman/pkg/*.sig 2>/dev/null; exit $rc')
     spec = base_spec(["/bin/sh", "-c", script, "sh", *pkgs], mode="install", net=True)
     rc = launch(spec)
@@ -1492,7 +1512,7 @@ def cmd_build_install(args):
     if tty:
         die(_("The build directory is expected as a tar archive on standard input."))
     # 1) nastroje pro sestaveni a zavislosti (jen repozitare Archu v sandboxu)
-    script = ('/usr/bin/pacman -Syu --needed --noconfirm --disable-sandbox base-devel git && '
+    script = ('/usr/bin/pacman -Syu --needed --noconfirm --disable-sandbox base-devel git openbox && '
               'if [ $# -gt 0 ]; then /usr/bin/pacman -S --needed --asdeps --noconfirm --disable-sandbox -- "$@"; fi; '
               'rc=$?; rm -f /var/cache/pacman/pkg/*.pkg.tar.* /var/cache/pacman/pkg/*.sig 2>/dev/null; exit $rc')
     print(_("Preparing build tools in the sandbox..."), file=sys.stderr)
