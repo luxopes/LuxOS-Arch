@@ -846,6 +846,37 @@ class WaylandBackdrop(unittest.TestCase):
         self.input("move 600 400", "click")
         d.wait(r"^selected $", start=mark)
 
+    @unittest.skipUnless(USE_LUXWM, "requires luxwm server-side title bars")
+    def test_rubber_band_releases_over_window_title_bar(self):
+        d = self.icon_backdrop("a.txt")
+        self.wlt("run", str(self.session), "--bg", "wlt-client", "--title", "Window", "--size", "240x150")
+        time.sleep(0.6)
+        idle = self.shot()
+        width, height, _ = idle
+        title_y = next(y for y in range(height)
+                       if any(pixel(idle, x, y) == "f2f2f7" for x in range(width // 3, 2 * width // 3)))
+        # Stisk i začátek výběru jsou na ploše, uvolnění je na záhlaví bez klientského povrchu.
+        send = self.live()
+        send(f"move 820 {title_y + 130}", "sleep 0.15", "down", "sleep 0.1", f"move 680 {title_y + 70}")
+        time.sleep(0.5)
+        self.assertNotEqual(pixel(self.shot(), 760, title_y + 100), pixel(idle, 760, title_y + 100))
+        send(f"move {width // 2} {title_y + 2}")
+        time.sleep(0.5)
+        self.assertNotEqual(pixel(self.shot(), 650, title_y + 35), pixel(idle, 650, title_y + 35))
+        send("up")
+        time.sleep(0.5)
+        after = self.shot()
+        self.assertEqual(pixel(after, 650, title_y + 35), pixel(idle, 650, title_y + 35))
+        # Další stisk nad záhlavím během tahu patří ploše, která drží ukazatel.
+        mark = d.mark()
+        send(f"move 820 {title_y + 130}", "sleep 0.15", "down", "sleep 0.1",
+             f"move {width // 2} {title_y + 2}", "sleep 0.1", "down right", "sleep 0.1",
+             f"move {width // 2 + 100} {title_y + 2}", "up right", "up")
+        d.wait(r"^menu$", start=mark)
+        send("key Escape")
+        time.sleep(0.5)
+        self.assertEqual(pixel(self.shot(), 420, title_y + 100), pixel(idle, 420, title_y + 100))
+
     def test_drag_rearranges_and_positions_persist(self):
         d = self.icon_backdrop("a.txt", "b.txt")
         pos = self.icons(d)

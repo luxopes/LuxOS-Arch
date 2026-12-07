@@ -282,6 +282,8 @@ function add_backdrop(monitor):
     call lglib.connect_data(win, "button-press-event", 1, on_press, b)
     call lglib.connect_data(win, "motion-notify-event", 1, on_motion, b)
     call lglib.connect_data(win, "button-release-event", 1, on_release, b)
+    call lglib.connect_data(win, "leave-notify-event", 1, on_pointer_leave, b)
+    call lglib.connect_data(win, "grab-broken-event", 1, on_grab_broken, b)
     call lglib.connect_data(win, "key-press-event", 1, on_key, b)
     call lglib.connect_data(win, "drag-data-received", 4, on_drop, b)
     call drop_target(win)
@@ -426,6 +428,7 @@ function on_press(b, event, widget):
         item = desk.item_at(icons["items"], icons["grid"], x, y)
     end
     if button == 3:
+        call cancel_selection(b)
         if item != None:
             if not (item["key"] in icons["selected"]):
                 call select([item])
@@ -1177,6 +1180,27 @@ function on_release(b, event, widget):
     end
     icons["press"] = None
     return True
+end
+
+function cancel_selection(b):
+    # Po ztrátě ukazatele nebo jeho převzetí nabídkou už uvolnění nemusí přijít.
+    if icons["owner"] == b and icons["band"] != None:
+        rect = band_rect(icons["band"])
+        icons["band"] = None
+        call damage(b, rect)
+    end
+    return False
+end
+
+function on_pointer_leave(b, event, widget):
+    if luxos_gtk.event_crossing_detail(event) == luxos_gtk.NOTIFY_INFERIOR:
+        return False
+    end
+    return cancel_selection(b)
+end
+
+function on_grab_broken(b, event, widget):
+    return cancel_selection(b)
 end
 
 # ---- akce ----

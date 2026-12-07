@@ -18,7 +18,7 @@ load luxos_settings_ui as ui
 NOTES_DIR = env.get("LUXOS_WHATS_NEW_DIR", "/usr/share/luxos/whats-new")
 VERSION_FILE = env.get("LUXOS_VERSION_FILE", "/usr/lib/luxos/version")
 SEEN = glib.user_config_dir() + "/luxos/whats-new-seen"
-CSS = ".wn-title { font-size: 26px; font-weight: 800; }\n.wn-sub { font-size: 14px; opacity: 0.6; }\n.wn-version { font-size: 12px; font-weight: 700; opacity: 0.55; margin-top: 6px; }\n.wn-item-title { font-size: 14px; font-weight: 700; }\n.wn-item-text { font-size: 13px; opacity: 0.72; }\n.wn-icon { background-color: alpha(#3d7bff, 0.14); border-radius: 12px; color: #3d7bff;\n           min-width: 44px; min-height: 44px; }\n.primary { border-radius: 999px; padding: 6px 30px; font-weight: 700; background-image: none;\n           background-color: #3d7bff; color: white; border: none; box-shadow: none; }\n.primary:hover { background-color: #5a8fff; }\n.primary:focus { box-shadow: 0 0 0 3px alpha(#3d7bff, 0.35); }\n"
+CSS = ".wn-title { font-size: 26px; font-weight: 800; }\n.wn-sub { font-size: 14px; opacity: 0.6; }\n.wn-version { font-size: 12px; font-weight: 700; opacity: 0.55; margin-top: 6px; }\n.wn-item-title { font-size: 14px; font-weight: 700; }\n.wn-item-text { font-size: 13px; opacity: 0.72; }\n.wn-icon { background-color: alpha(#3d7bff, 0.14); border-radius: 12px; color: #3d7bff;\n           min-width: 44px; min-height: 44px; }\n.primary { border-radius: 999px; padding: 6px 30px; font-weight: 700; background-image: none;\n           background-color: #3d7bff; color: white; border: none; box-shadow: none; }\n.primary:hover { background-color: #5a8fff; }\n.primary:focus { outline-width: 0; box-shadow: 0 0 0 3px alpha(#3d7bff, 0.35); }\n"
 
 function ptr(value):
     unsafe:

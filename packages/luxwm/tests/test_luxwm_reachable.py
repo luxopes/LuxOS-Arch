@@ -66,6 +66,20 @@ class Reachable(unittest.TestCase):
         self.assertEqual(self.drag_frame_to("A", W - 100, 200), (W - 100, 200, w, h))
         self.assertEqual(self.drag_frame_to("A", W + 6, 200), (W, 200, w, h))
 
+    def test_drag_can_snap_to_a_closer_edge_on_the_other_side(self):
+        s = self.s
+        s.client("Left", size="250x260")
+        self.drag_frame_to("Left", 150, 200)
+        s.client("Right", size="250x260")
+        self.drag_frame_to("Right", 814, 200)
+        s.client("A")
+        self.drag_frame_to("A", 500, 300)
+        x, y, w, h = frame(self.view("A"))
+        start_y = y + TITLE // 2
+        s.input(f"move {x + w // 2} {start_y}", "down", f"move {404 + w // 2} {start_y}",
+                f"move {412 + w // 2} {start_y}", "up")
+        self.assertEqual(frame(self.view("A")), (414, y, w, h))
+
     def test_drag_snaps_to_windows_on_current_workspace(self):
         s = self.s
         s.client("Target")

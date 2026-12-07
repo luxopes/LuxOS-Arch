@@ -502,6 +502,14 @@ held_destroy(struct wl_listener *listener, void *data)
 	held_clear();
 }
 
+static bool
+held_pointer_active(void)
+{
+	return held.buffer && comp.seat->pointer_state.button_count > 0
+		&& comp.seat->pointer_state.focused_surface == held.surface
+		&& !wlr_seat_pointer_has_grab(comp.seat) && !luxcomp_pointer_constraint();
+}
+
 static int
 hit_test(double x, double y, struct view **view_out, struct layer **layer_out,
 		struct wlr_surface **surface, double *sx, double *sy)
@@ -801,7 +809,8 @@ consider_snap(struct snap_axis *axis, int edge, int target)
 	int offset = target - edge;
 	bool held = axis->previous.active && axis->origin + offset == axis->previous.pos;
 	int distance = abs(offset);
-	int score = held ? -1 : distance;
+	/* Přichycená hrana má větší dosah, ale bližší protější hrana ji může nahradit. */
+	int score = 2 * distance - held;
 	if (distance <= (held ? SNAP_RELEASE : SNAP_DISTANCE) && score < axis->score) {
 		axis->offset = offset;
 		axis->score = score;
@@ -841,8 +850,9 @@ move_grab(struct view *v, int x, int y)
 		luxcomp_view_move(v->id, x, y);
 		return;
 	}
-	struct snap_axis sx = { .previous = snap_x, .origin = x, .score = SNAP_DISTANCE + 1 };
-	struct snap_axis sy = { .previous = snap_y, .origin = y, .score = SNAP_DISTANCE + 1 };
+	const int no_snap = 2 * SNAP_RELEASE + 1;
+	struct snap_axis sx = { .previous = snap_x, .origin = x, .score = no_snap };
+	struct snap_axis sy = { .previous = snap_y, .origin = y, .score = no_snap };
 	int top = view_deco_top(v);
 	struct wlr_box frame = { x, y - top, view_width(v), view_height(v) + top };
 	if (snap_screen) {
@@ -872,8 +882,8 @@ move_grab(struct view *v, int x, int y)
 	y += sy.offset;
 	int snapped_x = x, snapped_y = y;
 	keep_reachable(v, &x, &y);
-	snap_x = (struct snap_target){ x, x == snapped_x && sx.score <= SNAP_DISTANCE };
-	snap_y = (struct snap_target){ y, y == snapped_y && sy.score <= SNAP_DISTANCE };
+	snap_x = (struct snap_target){ x, x == snapped_x && sx.score < no_snap };
+	snap_y = (struct snap_target){ y, y == snapped_y && sy.score < no_snap };
 	luxcomp_view_move(v->id, x, y);
 }
 
@@ -929,9 +939,7 @@ process_motion(uint32_t time)
 		return;
 	}
 	/* seat grab (xdg_popup, tazeni dat) a omezeny ukazatel hry si fokus ridi samy */
-	if (held.buffer && comp.seat->pointer_state.button_count > 0
-			&& comp.seat->pointer_state.focused_surface == held.surface
-			&& !wlr_seat_pointer_has_grab(comp.seat) && !luxcomp_pointer_constraint()) {
+	if (held_pointer_active()) {
 		int nx = held.x, ny = held.y;
 		if (!held.frozen) {
 			wlr_scene_node_coords(&held.buffer->node, &nx, &ny);
@@ -1068,6 +1076,11 @@ cursor_button(struct wl_listener *listener, void *data)
 		input_pressed();
 		/* Super + tazeni nebo klik mysi neni samotny Super (Launchpad by se otevrel po pusteni) */
 		comp.super_alone = false;
+	}
+	/* Další stisk během klientského tahu patří jeho povrchu, i když je kurzor nad záhlavím. */
+	if (pressed && comp.grab == GRAB_NONE && held_pointer_active()) {
+		wlr_seat_pointer_notify_button(comp.seat, e->time_msec, e->button, e->state);
+		return;
 	}
 	struct view *v;
 	struct layer *l;
