@@ -21,7 +21,7 @@
   <a href="LICENSES/README.md"><img alt="License: GPL-3.0-or-later, some apps proprietary" src="https://img.shields.io/badge/license-GPL--3.0--or--later%20%2B%20proprietary%20apps-16a34a"></a>
 </p>
 
-![LuxOS desktop in light mode](site/assets/shots/desktop-light-960.webp)
+![LuxOS 1.1 Vega Wayland desktop with Clock and Calculator](docs/screenshots/wayland/desktop.webp)
 
 > LuxOS is a young project (public since October 2026, first stable release 1.0.3 in November 2026).
 > Back up your data before installing.
@@ -88,12 +88,15 @@ The sections below describe LuxOS as a whole; the stable 1.0.x releases still us
 
 ## Screenshots
 
+Captured in the LuxOS 1.1.0-x2 Vega Wayland live session with the default wallpaper.
+
 | | |
 |---|---|
-| ![Launchpad](site/assets/shots/launchpad-light-960.webp) | ![Control Center](site/assets/shots/control-center-light-960.webp) |
-| ![LuxOS Store](site/assets/shots/store-light-960.webp) | ![LuxAI](site/assets/shots/luxai-light-960.webp) |
+| ![Launchpad on Wayland](docs/screenshots/wayland/launchpad.webp) | ![Control Center on Wayland](docs/screenshots/wayland/control-center.webp) |
+| ![LuxOS Studio](docs/screenshots/wayland/studio.webp) | ![Alt+Tab window switcher](docs/screenshots/wayland/switcher.webp) |
+| ![LuxOS Store](docs/screenshots/wayland/store.webp) | ![LuxAI](docs/screenshots/wayland/luxai.webp) |
 
-More in the [gallery](https://luxos.lux-ai.cz/#gallery).
+See the [LuxOS 1.1 beta page](https://luxos.lux-ai.cz/beta/) for more screenshots and the live ISO.
 
 ## Install
 
