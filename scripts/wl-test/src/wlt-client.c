@@ -4,12 +4,14 @@
  * --hstripes: vodorovne pruhy pro rychly vodorovny pohyb (prejezd ploch). Svisle pruhy posunute
  * o ~100 px mezi snimky se v pulce bloku nahodou shoduji a detektor blikani by mezisnimek oznacil.
  * --solid: jen barva --color bez pruhu (obsah jako terminal nebo dokument).
+ * --client-decorated: kompozitor nekresli zahlavi, klient nezada o zmenu velikosti.
  * --drag: stisk leveho tlacitka zada o presun okna se serialem stisku (jako zahlavi CSD).
  * --late-move: o presun zada az po uvolneni tlacitka se starym serialem (kompozitor ma odmitnout).
  * --popup: stisk otevre xdg_popup 200x150 ukotveny v miste kliknuti (vpravo dolu, preklopeni a posun povoleny),
  *   vypise "popup X Y" = poloha vuci geometrii okna, kterou kompozitor po omezeni na monitor pridelil. */
 #define _GNU_SOURCE
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -388,6 +390,7 @@ static const struct wl_registry_listener reg_listener = { global, global_remove 
 int main(int argc, char **argv)
 {
 	const char *title = "wlt-client", *app_id = "wlt-client";
+	bool client_decorated = false;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--events"))
 			events = 1;
@@ -399,6 +402,8 @@ int main(int argc, char **argv)
 			hstripes = 1;
 		else if (!strcmp(argv[i], "--solid"))
 			solid = 1;
+		else if (!strcmp(argv[i], "--client-decorated"))
+			client_decorated = true;
 		else if (!strcmp(argv[i], "--dblmax"))
 			dblmax = 1;
 		else if (!strcmp(argv[i], "--drag"))
@@ -446,11 +451,12 @@ int main(int argc, char **argv)
 	xdg_toplevel_add_listener(toplevel, &toplevel_listener, NULL);
 	xdg_toplevel_set_title(toplevel, title);
 	xdg_toplevel_set_app_id(toplevel, app_id);
-	/* okno s titulkem od kompozitoru (SSD), at jde tahat jako bezna aplikace */
+	/* Výchozí testovací okno má záhlaví od kompozitoru. */
 	if (deco_manager)
 		zxdg_toplevel_decoration_v1_set_mode(
 			zxdg_decoration_manager_v1_get_toplevel_decoration(deco_manager, toplevel),
-			ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+			client_decorated ? ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE
+				: ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
 	wl_surface_commit(surface);
 	while (running && wl_display_dispatch(display) != -1)
 		;

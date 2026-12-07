@@ -642,8 +642,8 @@ cursor_show(int kind)
 static uint32_t
 frame_resize_edges(struct view *v, struct wlr_surface *surface, double x, double y)
 {
-	/* Okna s vlastni dekoraci hlasi zmenu velikosti sama pres xdg-shell. */
-	if (!v || !v->decorated || !v->mapped || comp.locked || held.buffer
+	/* Klientské úchyty Waylandu mohou ležet v oříznutém okraji stínu. Táhnout jde i za viditelný okraj. */
+	if (!v || (!v->decorated && !v->toplevel) || !v->mapped || comp.locked || held.buffer
 			|| wlr_seat_pointer_has_grab(comp.seat) || luxcomp_pointer_constraint()
 			|| luxcomp_view_get(v->id, LUXCOMP_VIEW_MAXIMIZED)
 			|| luxcomp_view_get(v->id, LUXCOMP_VIEW_FULLSCREEN)) {

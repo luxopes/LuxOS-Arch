@@ -128,6 +128,15 @@ class Reachable(unittest.TestCase):
         self.assertEqual((c["x"], c["y"], c["w"], c["h"]),
                          (b["x"] + 70, b["y"] + 40, b["w"] - 70, b["h"] - 40))
 
+    def test_drag_client_decorated_window_edge_shrinks_window(self):
+        self.s.client("ClientFrame", size="600x420", extra=("--client-decorated",))
+        view = self.view("ClientFrame")
+        self.assertEqual(view["top"], 0)
+        x, y, w, h = frame(view)
+        right, middle = x + w - 2, y + h // 2
+        self.s.input(f"drag {right} {middle} {right - 120} {middle} 350")
+        self.assertEqual(frame(self.view("ClientFrame")), (x, y, w - 120, h))
+
     def test_drag_under_bar_and_off_screen(self):
         s = self.s
         s.bar()
