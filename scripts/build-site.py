@@ -832,6 +832,8 @@ def app_ld(lang, iso, ver, url, description):
     """LuxOS jako SoftwareApplication (applicationCategory OperatingSystem; schema.org typ pro OS nema).
     Stejne @id na uvodni strance i na strance Stahnout. RAM 4 GB = instalace overena v 4GB VM (1.0.2)."""
     sd = shot_dir(lang)
+    releases = dict(changelog_sections.version_date(heading) for heading, _ in changelog_sections.cs_releases())
+    published = releases.get(iso["version"], iso["date"])
     return {"@type": "SoftwareApplication", "@id": APP_ID, "name": "LuxOS",
             "alternateName": ["LuxOS Linux", f"LuxOS {ver['VERSION']} {ver['CODENAME']}"],
             "disambiguatingDescription": T[lang]["app_disambig"],
@@ -839,7 +841,8 @@ def app_ld(lang, iso, ver, url, description):
             "processorRequirements": "x86-64", "memoryRequirements": "4 GB", "storageRequirements": "20 GB",
             "softwareVersion": iso["version"], "description": description, "url": abs_url(url),
             "downloadUrl": f"{BASE}/download/{iso['file']}", "fileSize": fmt_size(iso["size"], "en"),
-            "datePublished": iso["date"], "inLanguage": lang, "image": OG_IMAGE[lang],
+            "datePublished": published, "dateModified": max(published, iso["date"]),
+            "inLanguage": lang, "image": OG_IMAGE[lang],
             "screenshot": [f"{BASE}{sd}{name}-light.webp" for name, _c in GALLERY[lang]],
             "releaseNotes": abs_url(changes_url(lang)),
             "softwareHelp": {"@type": "CreativeWork", "url": abs_url(docs_index_url(lang))},
