@@ -6,6 +6,7 @@ rohy, bez headerbaru (jako Thunar) si pres org_kde_kwin_server_decoration reknou
     systemd-run --user --scope -p TasksMax=300 -- timeout 900 python3 -m unittest -v packages/luxwm/tests/test_luxwm_csd.py
 """
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -86,6 +87,20 @@ class CsdWindows(unittest.TestCase):
         r, g, b = self.s.pixel(v["x"] + 18, v["y"] - 16)
         self.assertGreater(r, 180)
         self.assertLess(g, 140)
+
+    @unittest.skipUnless(shutil.which("celluloid"), "Celluloid is not installed")
+    def test_celluloid_keeps_only_its_client_side_title_bar(self):
+        app = subprocess.Popen(["celluloid"], env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.procs.append(app)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            window = self.s.state()["views"].get("Celluloid")
+            if window is not None:
+                self.assertEqual(window["top"], 0, "Celluloid already draws its own header bar")
+                return
+            self.assertIsNone(app.poll(), "Celluloid exited before mapping a window")
+            time.sleep(0.2)
+        self.fail("Celluloid did not map a window")
 
     def test_shadow_follows_focus_and_maximize(self):
         a = self.window("--headerbar", "A", "300x200")

@@ -313,7 +313,6 @@ struct view *view_create(void);
 struct wlr_xdg_popup;
 void popup_attach(struct wlr_xdg_popup *popup, struct wlr_scene_tree *parent_tree);
 void view_map_common(struct view *v);
-void kde_decoration_check(struct view *v);
 void view_unmap_common(struct view *v);
 void view_destroy_common(struct view *v);
 struct wlr_surface *view_surface(struct view *v);

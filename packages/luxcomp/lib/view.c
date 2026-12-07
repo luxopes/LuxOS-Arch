@@ -27,6 +27,7 @@
 #include "internal.h"
 
 static const struct wlr_security_context_v1_state *view_sandbox(struct view *v);
+static void check_client_decoration(struct view *v, bool mapping);
 static void request(struct view *v, int64_t what, int64_t arg);
 
 struct view *
@@ -171,6 +172,9 @@ view_commit(struct wl_listener *listener, void *data)
 		}
 		return;
 	}
+	if (v->mapped && v->decorated) {
+		check_client_decoration(v, false);
+	}
 	if (v->deco) {
 		deco_update(v->deco);
 	}
@@ -197,7 +201,7 @@ view_size_changed(struct view *v)
 void
 view_map_common(struct view *v)
 {
-	kde_decoration_check(v);
+	check_client_decoration(v, true);
 	/* i okno s vlastnim zahlavim dostane stin a zaoblene rohy */
 	if (!v->deco) {
 		v->deco = deco_create(v);
@@ -638,20 +642,35 @@ new_kde_decoration(struct wl_listener *listener, void *data)
 	kde_mode_request(k->d);
 }
 
-/* Dekorace KDE vznikla pred rolí okna: pozadavek az pri mapovani, pred umistenim */
-void
-kde_decoration_check(struct view *v)
+/* Dekorace KDE může vzniknout ještě před rolí okna, proto ji zkontrolujeme při mapování. */
+static void
+check_client_decoration(struct view *v, bool mapping)
 {
 	struct wlr_surface *s = v->toplevel ? view_surface(v) : NULL;
 	struct wlr_server_decoration *d;
 	if (!s || v->xdg_deco) {
 		return;
 	}
+	struct wlr_box geometry = v->toplevel->base->geometry;
+	bool client_shadow = geometry.x > 0 && geometry.y > 0
+		&& geometry.width < s->current.width - geometry.x
+		&& geometry.height < s->current.height - geometry.y;
+	if (!mapping && !client_shadow) {
+		return;
+	}
 	wl_list_for_each(d, &comp.kde_deco_mgr->decorations, link) {
 		if (d->surface == s) {
-			kde_mode_request(d);
+			if (mapping) {
+				kde_mode_request(d);
+			}
 			return;
 		}
+	}
+	/* GTK 4 s vlastním záhlavím nemusí vyjednat dekorace. Geometrii okna odsazuje
+	 * dovnitř povrchu kvůli vlastnímu stínu, takže další záhlaví nepřidáváme. */
+	if (client_shadow && !view_sandbox(v)) {
+		emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_DECORATION, 0,
+			LUXCOMP_ORIGIN_CLIENT);
 	}
 }
 
