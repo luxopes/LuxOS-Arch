@@ -456,6 +456,16 @@ class TestProtocol(unittest.TestCase):
         with open(self.marker) as f:
             self.assertEqual(f.read().strip(), "|--screen --clipboard")
 
+    def test_closed_preview_retries_capture(self):
+        srv = FakeServer(self.env, ["retry\n"])
+        try:
+            r = self.client("--screen", "--clipboard")
+        finally:
+            srv.close()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(self.marker) as f:
+            self.assertEqual(f.read().strip(), "|--screen --clipboard")
+
     def test_fallback_when_server_hangs(self):
         srv = FakeServer(self.env, None)
         try:

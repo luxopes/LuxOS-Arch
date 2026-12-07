@@ -1781,6 +1781,13 @@ function on_listen(fd, handle, condition):
             break
         end
         if luxos_sys.peer_uid(conn) == luxos_sys.getuid():
+            if S["finished"]:
+                # Náhled minulého snímku zavři a nech klienta spustit nový snímek.
+                call thumb_finish()
+                call luxos_sys.send_text(conn, "retry\n")
+                call luxos_sys.close(conn)
+                return False
+            end
             call luxos_sys.send_text(conn, "ok\n")
             call luxos_sys.send_text(conn, "exit 0\n")
             call luxos_sys.close(conn)

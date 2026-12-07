@@ -702,7 +702,7 @@ end
 # ---- protokol klient -> hub ---------------------------------------------------------------------------------
 # Klient posle "luxos-screenshot 1\n", prepinace po radcich a prazdny radek. Hub odpovi "ok\n" (az pak
 # zacne jednat; kdyz klient mezitim odesel, pozadavek zahodi), pak "out CESTA\n" pro kazdy ulozeny soubor
-# a nakonec "exit KOD\n".
+# a nakonec "exit KOD\n". "retry\n" znamená, že předchozí náhled už uvolnil socket.
 
 function request_text(argv):
     out = PROTOCOL + "\n"
@@ -767,6 +767,9 @@ function client_run(argv, ack_ms):
             buf = pair[1]
             if line == "ok":
                 acked = True
+            elif line == "retry":
+                call luxos_sys.close(fd)
+                return -1
             elif line.startswith("out "):
                 call luxos_sys.out(line[4:] + "\n")
             elif line.startswith("err "):
