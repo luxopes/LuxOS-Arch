@@ -202,6 +202,8 @@ class WaylandBar(unittest.TestCase):
                     p.wait()
             if p.stdout:
                 p.stdout.close()
+            if p.stdin:
+                p.stdin.close()
         if self.session:
             subprocess.run([str(WLT), "stop", str(self.session)], capture_output=True)
             shutil.rmtree(self.session, True)
@@ -653,6 +655,105 @@ class WaylandBar(unittest.TestCase):
                     break
                 time.sleep(0.05)
         return addrs
+
+    @unittest.skipUnless(shutil.which("dbus-daemon"), "chybi dbus-daemon")
+    def test_wifi_popup_discards_old_scan_and_portal_after_resume(self):
+        self.start()
+        addrs = self.private_buses()
+        fake = subprocess.Popen(["python3", "-I", str(HERE / "fake_bar_services.py"), addrs["system"], addrs["session"]],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.procs.append(fake)
+        services = Bar(fake)
+        services.wait(r"^ready$")
+        tools = self.session / "fake-nm"
+        tools.mkdir()
+        (tools / "nets").write_text("*:Train Wi-Fi:85:--\n")
+        nmcli = tools / "nmcli"
+        nmcli.write_text('''#!/bin/sh
+case "$*" in
+  *"wifi list"*)
+    data=$(cat "$FAKE_NM/nets")
+    if mv "$FAKE_NM/delay" "$FAKE_NM/pending" 2>/dev/null; then
+        while [ ! -e "$FAKE_NM/release" ]; do sleep .05; done
+        printf '%s\\n' "$data"
+        touch "$FAKE_NM/finished"
+    else
+        printf '%s\\n' "$data"
+    fi ;;
+  *"WIFI general") echo enabled ;;
+  *"DEVICE,TYPE device") echo wlan0:wifi ;;
+  *"connectivity check"|*"CONNECTIVITY general") echo portal ;;
+esac
+''')
+        nmcli.chmod(0o755)
+        env = dict(self.env, DBUS_SYSTEM_BUS_ADDRESS=addrs["system"], DBUS_SESSION_BUS_ADDRESS=addrs["session"],
+                   FAKE_NM=str(tools), PATH=f"{tools}:{self.env['PATH']}")
+
+        def send(command):
+            mark = services.mark()
+            fake.stdin.write(command.encode() + b"\n")
+            fake.stdin.flush()
+            services.wait(r"^done " + command.split()[0] + "$", start=mark)
+
+        bar = self.bar(env)
+        bar.wait(r"^status network network-wireless-signal-excellent-symbolic$")
+        send("connectivity 2")
+        bar.wait(r"^status network luxos-network-no-internet-symbolic$")
+        bar.proc.send_signal(signal.SIGUSR1)
+        bar.wait(r"^wifi active Train Wi-Fi$")
+        bar.wait(r"^wifi portal shown$")
+        (tools / "delay").touch()
+        try:
+            deadline = time.monotonic() + 6
+            while not (tools / "pending").exists() and time.monotonic() < deadline:
+                time.sleep(.05)
+            self.assertTrue((tools / "pending").exists(), "an old Wi-Fi list request should still be running")
+            mark = bar.mark()
+            send("sleep true")
+            bar.wait(r"^wifi portal hidden$", start=mark)
+            (tools / "nets").write_text("*:Home Wi-Fi:75:WPA2\n")
+            send("network 2 4")
+            mark = bar.mark()
+            send("sleep false")
+            home, _ = bar.wait(r"^wifi active Home Wi-Fi$", start=mark, timeout=2)
+        finally:
+            (tools / "release").touch()
+        deadline = time.monotonic() + 4
+        while not (tools / "finished").exists() and time.monotonic() < deadline:
+            time.sleep(.05)
+        self.assertTrue((tools / "finished").exists())
+        time.sleep(.45)
+        self.assertFalse(any(line in ("wifi active Train Wi-Fi", "wifi portal shown", "popup wifi hidden")
+                             for line in bar.lines[home:]))
+        self.assertIsNone(bar.proc.poll())
+
+    def test_wifi_refresh_shows_spinner_until_new_list(self):
+        """Obnovit v okne Wi-Fi: misto tlacitka se toci kolecko, dokud nedorazi seznam po hledani."""
+        self.start()
+        tools = self.session / "fake-nm"
+        tools.mkdir()
+        nmcli = tools / "nmcli"
+        nmcli.write_text('''#!/bin/sh
+case "$*" in
+  *"wifi rescan"*) echo x >> "$FAKE_NM/rescans"; sleep 1 ;;
+  *"wifi list"*) echo "*:Home Wi-Fi:75:WPA2" ;;
+  *"WIFI general") echo enabled ;;
+  *"DEVICE,TYPE device") echo wlan0:wifi ;;
+esac
+''')
+        nmcli.chmod(0o755)
+        env = dict(self.env, FAKE_NM=str(tools), PATH=f"{tools}:{self.env['PATH']}")
+        bar = self.bar(env)
+        bar.wait(r"^drawn ")
+        mark = bar.mark()
+        bar.proc.send_signal(signal.SIGUSR1)
+        bar.wait(r"^popup wifi shown", start=mark)
+        # otevreni okna hleda site samo: kolecko od zacatku hledani do seznamu po nem
+        on, _ = bar.wait(r"^wifi scanning on$", start=mark)
+        off, _ = bar.wait(r"^wifi scanning off$", start=on, timeout=6)
+        self.assertTrue(any(line == "wifi active Home Wi-Fi" for line in bar.lines[on:off]))
+        self.assertTrue((tools / "rescans").exists())
+        self.assertIsNone(bar.proc.poll())
 
     @unittest.skipUnless(shutil.which("dbus-daemon"), "chybi dbus-daemon")
     def test_status_items_from_dbus(self):

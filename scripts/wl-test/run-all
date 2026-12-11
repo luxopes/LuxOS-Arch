@@ -173,7 +173,7 @@ run_one() {  # run_one INDEX MODUL
 # Kontrola oddeleni (isolate): z namespace modulu nesmi byt videt abstraktni sokety ani procesy hostitele
 abstract() { awk '$8 ~ /^@/ {print $8}' /proc/net/unix | sort -u; }
 inside=$(ISOLATE_X=0 ISOLATE_TMP="$root/selfcheck" "${safe_env[@]}" "$here/isolate" \
-    bash -c "$(declare -f abstract); abstract; echo PID1 \$(tr '\\0\\n' '  ' </proc/1/cmdline | cut -c1-80)") || die "isolate does not start"
+    bash -c "$(declare -f abstract); abstract; echo PID1 \$(tr '\\0\\n' '  ' </proc/1/cmdline | cut -c1-400)") || die "isolate does not start"
 seen=$(comm -12 <(abstract) <(grep '^@' <<<"$inside"))
 [[ -z $seen ]] || die "isolation broken, host abstract sockets visible to tests: $(head -3 <<<"$seen" | tr '\n' ' ')"
 # PID 1 v namespace musi byt isolate, ne init hostitele (jinak test vidi a muze signalizovat jeho procesy)

@@ -1185,16 +1185,17 @@ class AppCard(Gtk.EventBox):
             self.button.set_label(ACTION_LABELS[self.store.app_state(self.app)]())
 
 
-class UpdateView(Gtk.Box):
+class UpdateView:
     """Stranka aktualizaci: souhrn, prubeh (krok, ukazatel, procenta), seznam balicku se stavem
     a verzemi a skryty podrobny vypis."""
     STATES = {"pending": ("content-loading-symbolic", "upd-pending"), "done": ("emblem-ok-symbolic", "upd-ok"),
               "failed": ("dialog-error-symbolic", "upd-err")}
 
     def __init__(self, store):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.store = store
         self.running = False
+        self.checking = False
         self.finished = False       # aktualizace probehla (vysledek zustava na strance)
         self.rows = {}
         self.order = []
@@ -1244,16 +1245,16 @@ class UpdateView(Gtk.Box):
         for w in (line, self.step, self.pct, self.bar):
             w.show()
         card.pack_start(self.prog_box, False, False, 0)
-        self.pack_start(card, False, False, 0)
+        self.widget.pack_start(card, False, False, 0)
 
         # seznam balicku
         self.list_title = self.store.section("")
         self.list_title.set_no_show_all(True)
-        self.pack_start(self.list_title, False, False, 0)
+        self.widget.pack_start(self.list_title, False, False, 0)
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.listbox.get_style_context().add_class("upd-list")
         self.listbox.set_no_show_all(True)
-        self.pack_start(self.listbox, False, False, 0)
+        self.widget.pack_start(self.listbox, False, False, 0)
 
         # podrobny vypis (pro pokrocile a pro hlaseni chyb)
         self.expander = Gtk.Expander(label=_("Details"))
@@ -1268,7 +1269,7 @@ class UpdateView(Gtk.Box):
         sw.add(tv)
         sw.show_all()
         self.expander.add(sw)
-        self.pack_start(self.expander, False, False, 0)
+        self.widget.pack_start(self.expander, False, False, 0)
 
     # ---- souhrn ----
     def summary(self, icon, css, headline, sub="", spin=False):
@@ -1838,6 +1839,8 @@ class Store(Gtk.Window):
         self.busy = {}
         self.cards = []
         self.update_view = None
+        self.update_required = False
+        self.status_hide = 0
         self.carousel = None
 
         header = Gtk.HeaderBar(show_close_button=True, title=_("LuxOS Store"))
@@ -1861,6 +1864,9 @@ class Store(Gtk.Window):
         self.status_bar.set_no_show_all(True)
         self.status = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
         self.status.show()
+        self.status_action = Gtk.Button(label=_("Check for Updates"))
+        self.status_action.set_no_show_all(True)
+        self.status_action.connect("clicked", lambda _b: self.open_updates(refresh_required=True))
         self.progress = Gtk.ProgressBar(valign=Gtk.Align.CENTER)
         self.progress.set_size_request(320, -1)
         self.progress.set_no_show_all(True)
@@ -1868,6 +1874,7 @@ class Store(Gtk.Window):
         self.progress_pct.get_style_context().add_class("status-pct")
         self.progress_pct.set_no_show_all(True)
         self.status_bar.pack_start(self.status, True, True, 0)
+        self.status_bar.pack_end(self.status_action, False, False, 0)
         self.status_bar.pack_end(self.progress_pct, False, False, 0)
         self.status_bar.pack_end(self.progress, False, False, 0)
         root.pack_end(self.status_bar, False, False, 0)
@@ -1901,8 +1908,12 @@ class Store(Gtk.Window):
         body.pack_start(side, False, False, 0)
         body.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
 
+        self.content = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-        body.pack_start(self.scroll, True, True, 0)
+        self.update_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.content.add_named(self.scroll, "catalog")
+        self.content.add_named(self.update_scroll, "updates")
+        body.pack_start(self.content, True, True, 0)
         self.history = []
         self.current = ("discover", None)
 
@@ -2049,7 +2060,7 @@ class Store(Gtk.Window):
         self.history.clear()
         self.show_page(row.key)
 
-    def open_updates(self):
+    def open_updates(self, refresh_required=False):
         """Stranka Aktualizace (i s vyberem v postrannim panelu)."""
         for lb in (self.sidebar, self.catlist):
             lb.unselect_all()
@@ -2058,6 +2069,9 @@ class Store(Gtk.Window):
                 self.liblist.select_row(row)
         self.search.set_text("")
         self.history.clear()
+        if refresh_required:
+            self.update_required = True
+            self.status_action.hide()
         self.show_page("updates", "check")
 
     def go_back(self):
@@ -2112,6 +2126,7 @@ class Store(Gtk.Window):
                           priority=GLib.PRIORITY_HIGH_IDLE + 15)
         self.back.set_visible(bool(self.history))
         self.scroll.show_all()
+        self.content.set_visible_child(self.scroll)
 
     def page_sections(self, key, arg):
         """Obsah stranky seznamu: [(druh, hodnota)] - nadpisy, mrizky aplikaci, vysledky Flathubu."""
@@ -2166,9 +2181,8 @@ class Store(Gtk.Window):
             self.current = (key, arg)
             self.begin_page()
             self.page_sig = None
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-            box.pack_start(self.updates_page(arg), False, False, 0)
-            self.set_content(box)
+            self.show_updates(arg)
+            self.back.hide()
             return
         if key == "installed" and not refresh:
             self.refresh_installed_page()
@@ -2376,35 +2390,43 @@ class Store(Gtk.Window):
         flow.add(card)
         return card
 
-    def updates_page(self, arg=None):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        box.pack_start(self.title(_("Updates")), False, False, 0)
+    def show_updates(self, arg):
         view = self.update_view
-        if view and (view.running or (view.finished and arg != "check")):
-            # probihajici nebo dokoncena aktualizace zustava pri navratu na stranku
-            if view.get_parent():
-                view.get_parent().remove(view)
-            box.pack_start(view, False, False, 0)
-            return box
-        view = self.update_view = UpdateView(self)
-        box.pack_start(view, False, False, 0)
+        if view is None:
+            # Stránka zůstává ve vlastním viewportu, i když jí pomocník posílá průběh na pozadí.
+            view = self.update_view = UpdateView(self)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=24)
+            box.pack_start(self.title(_("Updates")), False, False, 0)
+            box.pack_start(view.widget, False, False, 0)
+            self.update_scroll.add(box)
+            self.update_scroll.show_all()
+        self.content.set_visible_child(self.update_scroll)
+        if view.running or view.checking or (view.finished and arg != "check"):
+            return
         check = Gtk.Button(label=_("Check Again"))
         update = Gtk.Button(label=_("Update All"))
         update.get_style_context().add_class("get")
         update.get_style_context().add_class("primary")
 
         def show_result(ok):
+            view.checking = False
             ups = self.catalog.updates
             if not ok:
                 view.summary("dialog-warning-symbolic", "upd-err", _("Could not check for updates"),
                              getattr(self.catalog, "update_error", None) or
                              _("Could not check for updates. Check your internet connection and try again."))
                 view.set_buttons(check)
+            elif not ups and self.update_required:
+                view.summary("software-update-available-symbolic", "upd-blue", _("Updates"),
+                             _("The list of apps is out of date. Install the updates first, then try again."))
+                update.set_label(_("Refresh"))
+                view.set_buttons(check, update)
             elif not ups:
                 view.summary("emblem-ok-symbolic", "upd-ok", _("Your computer is up to date"),
                              _("Everything is up to date."))
                 view.set_buttons(check)
             else:
+                update.set_label(_("Update All"))
                 view.summary("software-update-available-symbolic", "upd-blue",
                              _("%d updates available") % len(ups) if len(ups) != 1 else _("1 update available"),
                              _("Updates bring new features, fixes and security improvements."))
@@ -2413,12 +2435,16 @@ class Store(Gtk.Window):
             return False
 
         def do_check(_b=None):
+            view.checking = True
+            view.finished = False
             view.summary(None, None, _("Checking for updates…"), spin=True)
             view.set_buttons()
             threading.Thread(target=lambda: GLib.idle_add(show_result, self.catalog.check_updates()),
                              daemon=True).start()
 
         def do_update(_b):
+            if self.busy or view.running:
+                return
             view.start()
             self.run_helper("upgrade", [], _("Updating system…"), view=view)
 
@@ -2431,7 +2457,6 @@ class Store(Gtk.Window):
             view.set_buttons(check)
         else:
             do_check()
-        return box
 
     # ---- detail aplikace ----
     def show_detail(self, app, push=True):
@@ -2567,7 +2592,7 @@ class Store(Gtk.Window):
             self.run_helper("install", [app.pkg], _("Installing %s…") % app.name, app)
 
     def confirm_remove(self, app):
-        if app.pkg in self.busy:
+        if self.busy or (self.update_view and self.update_view.running):
             return
         dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                 buttons=Gtk.ButtonsType.OK_CANCEL, text=_("Remove %s?") % app.name)
@@ -2580,13 +2605,25 @@ class Store(Gtk.Window):
                                 _("Removing %s…") % app.name, app)
         dlg.destroy()
 
-    def flash(self, text):
+    def flash(self, text, temporary=False):
+        if self.status_hide:
+            GLib.source_remove(self.status_hide)
+            self.status_hide = 0
+        self.status_action.hide()
         self.status.set_text(text)
         self.status_bar.show()
+        if temporary:
+            def hide():
+                self.status_hide = 0
+                self.status_bar.hide()
+                return False
+            self.status_hide = GLib.timeout_add_seconds(4, hide)
 
     def run_lux(self, action, app, message):
         """Flatpak aplikace pres lux (bez pkexec - lux a flatpak si o opravneni reknou samy, kdyz je treba).
         Prubeh flatpaku neni strojove citelny: jen pulzujici ukazatel."""
+        if self.busy or (self.update_view and self.update_view.running):
+            return
         self.busy[app.pkg] = "…"
         for c in self.cards:
             if c.app.pkg == app.pkg:
@@ -2625,8 +2662,7 @@ class Store(Gtk.Window):
             self.catalog.refresh_installed()
             self.save_snapshot()
             if rc == 0:
-                self.flash(_("Done."))
-                GLib.timeout_add_seconds(4, lambda: self.status_bar.hide() or False)
+                self.flash(_("Done."), temporary=True)
             else:
                 self.flash(_("Failed: %s") % (last or _("unknown error")))
             for c in self.cards:
@@ -2640,21 +2676,19 @@ class Store(Gtk.Window):
     def run_helper(self, action, pkgs, message, app=None, view=None):
         """Operace pres pkexec s prubehem (stahovani 0-50 %, instalace 50-100 %). lux posila radky
         "@@PHASE/@@PROGRESS/@@ERROR" (/usr/share/doc/lux/lux.md), zalozni lux-engine svuj bezny vystup."""
+        if view is None and (self.busy or (self.update_view and self.update_view.running)):
+            return
         if app:
             self.busy[app.pkg] = "0 %"
             for c in self.cards:
                 if c.app.pkg == app.pkg:
                     c.update()
-        if view:
-            # prubeh ukazuje stranka aktualizaci, spodni lista zustava skryta
-            self.status_bar.hide()
-        else:
-            self.flash(message)
-            self.progress.set_fraction(0)
-            self.progress.show()
-            self.progress_pct.set_text("0 %")
-            self.progress_pct.show()
-        prog = {"frac": 0.0, "total": 0, "down": 0, "inst": 0, "err": "", "net": False, "machine": False}
+        self.flash(message)
+        self.progress.set_fraction(0)
+        self.progress.show()
+        self.progress_pct.set_text("0 %")
+        self.progress_pct.show()
+        prog = {"frac": 0.0, "total": 0, "down": 0, "inst": 0, "err": "", "kind": "", "net": False, "machine": False}
         errors = {"network": _("The internet connection is too slow or unavailable. Try it again later."),
                   "locked": _("Another app is installing software right now. Try it again in a moment."),
                   "disk": _("Not enough free disk space."),
@@ -2692,6 +2726,7 @@ class Store(Gtk.Window):
                                _("A downloaded package was damaged again after a new download. "
                                  "The server may be updating it - try again later."))
             elif kind == "ERROR" and len(parts) > 1:
+                prog["kind"] = parts[1]
                 prog["err"] = errors.get(parts[1]) or (line.split(" ", 2)[2] if line.count(" ") >= 2 else "")
                 prog["net"] = parts[1] == "network"
             elif kind == "RETRY" and parts[-1] == "corrupt":
@@ -2704,10 +2739,9 @@ class Store(Gtk.Window):
             prog["frac"] = frac
             if view:
                 view.progress(frac, text)
-                return False
             self.progress.set_fraction(max(0.0, min(1.0, frac)))
             self.progress_pct.set_text("%d %%" % round(max(0.0, min(1.0, frac)) * 100))
-            if text:
+            if text and not view:
                 self.status.set_text(text)
             if app:
                 self.busy[app.pkg] = "%d %%" % round(frac * 100)
@@ -2774,28 +2808,39 @@ class Store(Gtk.Window):
             GLib.idle_add(done, *follow(p, lambda line: parse(line.strip()), lambda: prog["err"]))
 
         def done(rc, err):
+            self.progress.hide()
+            self.progress_pct.hide()
             if view:
                 if rc == 0:
                     self.catalog.updates, self.catalog.update_info = [], {}
-                view.finish(rc == 0, _("The internet connection is too slow or unavailable. Try it again later.")
-                            if prog["net"] and rc != 0 else err, cancelled=rc in (126, 127))
-                self.catalog.refresh_installed()
+                    self.update_required = False
+                    for card in self.cards:
+                        card.update()
+                message = errors["network"] if prog["net"] and rc != 0 else err
+                cancelled = rc in (126, 127)
+                view.finish(rc == 0, message, cancelled=cancelled)
+                if rc == 0:
+                    self.flash(_("Done."), temporary=True)
+                    self.refresh_installed_page()
+                elif cancelled:
+                    self.flash(_("Cancelled."))
+                else:
+                    self.flash(_("Failed: %s") % (message or _("unknown error")))
                 return False
-            self.progress.hide()
-            self.progress_pct.hide()
             if app:
                 self.busy.pop(app.pkg, None)
             self.catalog.refresh_installed()
             self.save_snapshot()
             if rc == 0:
-                self.flash(_("Done."))
-                GLib.timeout_add_seconds(4, lambda: self.status_bar.hide() or False)
+                self.flash(_("Done."), temporary=True)
             elif rc in (126, 127):
                 self.flash(_("Cancelled."))
             elif prog["net"]:
                 self.flash(_("The internet connection is too slow or unavailable. Try it again later."))
             else:
                 self.flash(_("Failed: %s") % (err or _("unknown error")))
+                if action == "install" and prog["kind"] == "outdated":
+                    self.status_action.show()
             if action == "upgrade" and rc == 0:
                 self.catalog.updates = []
                 if self.current[0] == "updates":

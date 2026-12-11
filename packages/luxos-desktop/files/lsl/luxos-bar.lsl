@@ -1602,6 +1602,12 @@ function flag_pixbuf(code):
 end
 
 function on_status(kind):
+    if kind == "network":
+        net = status.state["network"]
+        call popup.wifi_status(net["portal"], net["context"])
+    elif kind == "suspend" or kind == "resume":
+        call popup.wifi_sleep(kind == "suspend")
+    end
     for bar in bars:
         call apply_status(bar)
     end

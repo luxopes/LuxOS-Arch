@@ -93,6 +93,7 @@ SHOT = ("import sys, gi\ngi.require_version('Gdk', '3.0')\nfrom gi.repository im
 
 NM_XML = """<node><interface name="org.freedesktop.NetworkManager">
   <property name="State" type="u" access="read"/><property name="Connectivity" type="u" access="read"/>
+  <property name="PrimaryConnection" type="o" access="read"/>
 </interface></node>"""
 PANEL_XML = """<node><interface name="org.xfce.Panel">
   <method name="PluginEvent"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="in"/></method>
@@ -142,7 +143,7 @@ class FakeService:
                             GLib.Variant("(su)", (name, 4)), None, 0, 2000, None)
 
     def on_get(self, _c, _s, path, iface, prop):
-        return self.properties[prop]
+        return self.properties.get(prop, GLib.Variant("o", "/") if prop == "PrimaryConnection" else None)
 
     def on_call(self, _c, _s, path, iface, method, params, inv):
         args = params.unpack()
@@ -891,6 +892,43 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: not os.path.exists(f"/proc/{login_pid}") or
                                       open(f"/proc/{login_pid}/stat").read().split()[2] == "Z", 5))
         self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
+
+    def test_old_portal_clears_on_resume_and_primary_connection_change(self):
+        nm_path = "/org/freedesktop/NetworkManager"
+        nm_name = "org.freedesktop.NetworkManager"
+        nm = self.service(nm_name, [(nm_path, NM_XML)],
+                          {"State": GLib.Variant("u", 60), "Connectivity": GLib.Variant("u", 2),
+                           "PrimaryConnection": GLib.Variant("o", nm_path + "/ActiveConnection/1")})
+        self.service("org.xfce.Panel", [("/org/xfce/Panel", PANEL_XML)])
+        login = self.service("org.freedesktop.login1", [("/org/freedesktop/login1", LOGIN_XML)])
+        self.start_hub()
+        state = os.path.join(self.runtime, "luxos-portal")
+
+        def properties(**changes):
+            nm.properties.update(changes)
+            nm.emit(nm_path, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                    GLib.Variant("(sa{sv}as)", (nm_name, changes, [])))
+
+        def sleep(suspended):
+            login.emit("/org/freedesktop/login1", "org.freedesktop.login1.Manager", "PrepareForSleep",
+                       GLib.Variant("(b)", (suspended,)))
+
+        self.assertTrue(self.wait_for(lambda: os.path.exists(state), 5))
+        sleep(True)
+        self.assertTrue(self.wait_for(lambda: not os.path.exists(state), 4))
+        # Connect while asleep without another manager event, then read the current state on wake.
+        nm.properties["Connectivity"] = GLib.Variant("u", 4)
+        nm.properties["PrimaryConnection"] = GLib.Variant("o", nm_path + "/ActiveConnection/2")
+        sleep(False)
+        time.sleep(1.5)
+        self.assertFalse(os.path.exists(state))
+        properties(Connectivity=GLib.Variant("u", 2))
+        self.assertTrue(self.wait_for(lambda: os.path.exists(state), 5))
+        # Full connectivity may be unknown for a while on the next network.
+        properties(PrimaryConnection=GLib.Variant("o", nm_path + "/ActiveConnection/3"),
+                   Connectivity=GLib.Variant("u", 3))
+        self.assertTrue(self.wait_for(lambda: not os.path.exists(state), 4))
+        self.assertNotIn("LSL callback error", self.hub_err())
 
     def test_portal_reopen_after_window_closed(self):
         """Zavrene okno bez prihlaseni: portal trva (lista, stav), pripominka az po LUXOS_HUB_PORTAL_REMIND,

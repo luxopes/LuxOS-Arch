@@ -84,7 +84,7 @@ def main():
         "IsPresent": GLib.Variant("b", True), "Type": GLib.Variant("u", 2), "Percentage": GLib.Variant("d", 76.0),
         "State": GLib.Variant("u", 2), "TimeToEmpty": GLib.Variant("x", 7380), "TimeToFull": GLib.Variant("x", 0)})
     Object(system, "/org/freedesktop/locale1", "org.freedesktop.locale1", {"X11Layout": GLib.Variant("s", "cz,us")})
-    for name in ("org.freedesktop.NetworkManager", "org.freedesktop.UPower", "org.freedesktop.locale1"):
+    for name in ("org.freedesktop.NetworkManager", "org.freedesktop.UPower", "org.freedesktop.locale1", "org.freedesktop.login1"):
         own(system, name)
 
     notes = {"read": False, "dnd": False}
@@ -150,6 +150,12 @@ def main():
             ap.set(Strength=GLib.Variant("y", int(f[1])))
         elif f[0] == "connectivity":
             nm.set(Connectivity=GLib.Variant("u", int(f[1])))
+        elif f[0] == "network":
+            nm.set(PrimaryConnection=GLib.Variant("o", NM_PATH + "/ActiveConnection/" + f[1]),
+                   Connectivity=GLib.Variant("u", int(f[2])))
+        elif f[0] == "sleep":
+            system.emit_signal(None, "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+                               "PrepareForSleep", GLib.Variant("(b)", (f[1] == "true",)))
         elif f[0] == "pixmap":
             # ikona jen jako pixmapa (Teams, Electron): pixmap N = cervene pole N x N, NewIcon
             n = int(f[1])

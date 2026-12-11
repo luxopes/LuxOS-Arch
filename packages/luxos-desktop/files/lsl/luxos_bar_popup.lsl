@@ -63,7 +63,8 @@ HISTORY_PATH = "/cz/luxos/NotificationHistory"
 HISTORY = "cz.luxos.NotificationHistory"
 
 P = {"wins": {}, "boxes": {}, "dark": False, "trace": None, "open": "", "place": {}, "click": {}, "lost": {}, "w": {},
-     "wifi": {"enabled": True, "nets": [], "pending": "", "ask": "", "error": "", "iface": "", "scan": 0, "loaded": False},
+     "wifi": {"enabled": True, "nets": [], "pending": "", "ask": "", "error": "", "iface": "", "scan": 0,
+              "loaded": False, "portal": False, "context": [], "generation": 0, "sleeping": False, "listing": False},
      "sound": {"sinks": [], "sources": [], "sink": "", "source": "", "lock": False},
      "notes": {"items": [], "dnd": False, "lock": False}, "session": -1, "face": None, "face_css": 0}
 
@@ -471,6 +472,14 @@ function wifi_build(box):
     call gtk.box_pack_start(box, W["wifi_portal"], False, False, 0)
     foot = gtk.box_new(gtk.HORIZONTAL, 0)
     call footer(foot, i18n.T("Network Settings…"), ["luxos-settings", "connections"])
+    # Behem hledani siti se misto tlacitka Obnovit toci kolecko (jinak neni videt, ze se neco deje)
+    W["wifi_spinner"] = luxos_gtk.spinner_new()
+    call gtk.widget_set_valign(W["wifi_spinner"], gtk.ALIGN_CENTER)
+    call gtk.widget_set_size_request(W["wifi_spinner"], 16, 16)
+    call gtk.widget_set_margins(W["wifi_spinner"], 6, 6, 0, 0)
+    call gtk.widget_set_tooltip(W["wifi_spinner"], i18n.T("Refresh"))
+    call luxos_gtk.widget_set_no_show_all(W["wifi_spinner"], True)
+    call gtk.box_pack_end(foot, W["wifi_spinner"], False, False, 0)
     W["wifi_rescan"] = icon_button("view-refresh-symbolic", i18n.T("Refresh"), on_wifi_rescan, 0)
     call gtk.box_pack_end(foot, W["wifi_rescan"], False, False, 0)
     call gtk.box_pack_start(box, foot, False, False, 0)
@@ -486,59 +495,149 @@ function fit(kind):
 end
 
 function on_wifi_rescan(unused, button):
-    call gtk.widget_set_sensitive(button, False)
     P["wifi"]["scan"] = lglib.now()
-    call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, 0)
+    call wifi_scanning(True)
+    call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, P["wifi"]["generation"])
+    return 0
+end
+
+# Kolecko misto tlacitka Obnovit: od zacatku hledani do prvniho seznamu siti po nem
+function wifi_scanning(active):
+    wifi = P["wifi"]
+    if not active and not wifi.get("scanning", False):
+        return 0
+    end
+    wifi["scanning"] = active
+    wifi["scan_done"] = False
+    rescan = P["w"].get("wifi_rescan", 0)
+    spinner = P["w"].get("wifi_spinner", 0)
+    if rescan != 0 and spinner != 0:
+        call gtk.widget_set_sensitive(rescan, not active)
+        call gtk.widget_set_visible(rescan, not active)
+        call gtk.widget_set_visible(spinner, active)
+        call luxos_gtk.spinner_set(spinner, active)
+    end
+    call trace("wifi scanning " + ("on" if active else "off"))
+    return 0
+end
+
+# Kolecko je videt aspon chvili, i kdyz NetworkManager odpovi hned
+function wifi_scan_stop(gen):
+    if gen == P["wifi"]["generation"]:
+        call wifi_scanning(False)
+    end
+    return False
+end
+
+function wifi_reset():
+    wifi = P["wifi"]
+    wifi["generation"] += 1
+    wifi["listing"] = False
+    wifi["loaded"] = False
+    wifi["nets"] = []
+    wifi["ask"] = ""
+    wifi["error"] = ""
+    wifi["pending"] = ""
+    call wifi_scanning(False)
+    rescan = P["w"].get("wifi_rescan", 0)
+    if rescan != 0:
+        call gtk.widget_set_sensitive(rescan, True)
+    end
+    return 0
+end
+
+function wifi_sleep(sleeping):
+    wifi = P["wifi"]
+    wifi["sleeping"] = sleeping
+    wifi["portal"] = False
+    wifi["scan"] = 0
+    call wifi_reset()
+    if not sleeping and is_visible("wifi"):
+        call wifi_refresh(True)
+    else:
+        call wifi_render()
+    end
+    return 0
+end
+
+function wifi_status(portal, context):
+    wifi = P["wifi"]
+    if wifi["sleeping"]:
+        return 0
+    end
+    wifi["portal"] = portal
+    if wifi["context"] != context:
+        wifi["context"] = context
+        # Změna sítě ruší rozpracované čtení i stav předchozího připojení.
+        call wifi_reset()
+        if is_visible("wifi"):
+            call wifi_refresh(True)
+        end
+    end
+    call wifi_show_portal()
+    return 0
+end
+
+function wifi_show_portal():
+    button = P["w"].get("wifi_portal", 0)
+    if button != 0:
+        visible = P["wifi"]["enabled"] and P["wifi"]["portal"]
+        if gtk.widget_get_visible(button) != visible:
+            call gtk.widget_set_visible(button, visible)
+            call fit("wifi")
+            call trace("wifi portal " + ("shown" if visible else "hidden"))
+        end
+    end
+    return 0
+end
+
+function wifi_read_list():
+    wifi = P["wifi"]
+    if not wifi["listing"]:
+        wifi["listing"] = lglib.spawn_capture(["nmcli", "--wait", "5", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no"], on_wifi_list, wifi["generation"]) != 0
+    end
     return 0
 end
 
 # Seznam hned z mezipameti NetworkManageru (--rescan no), nove hledani bezi zvlast a seznam pak obnovi
 function wifi_refresh(scan):
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "WIFI", "general"], on_wifi_radio, 0)
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "DEVICE,TYPE", "device"], on_wifi_iface, 0)
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "CONNECTIVITY", "general"], on_wifi_connectivity, 0)
-    # stav z NetworkManageru je az 2 min stary (kontrola pripojeni, 30-luxos-connectivity.conf): pri otevreni
-    # nova kontrola, at je "Prihlasit se" videt hned po pripojeni k siti s portalem
-    call lglib.spawn_capture(["nmcli", "networking", "connectivity", "check"], on_wifi_connectivity, 0)
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no"], on_wifi_list, 0)
+    if P["wifi"]["sleeping"]:
+        return 0
+    end
+    gen = P["wifi"]["generation"]
+    call lglib.spawn_capture(["nmcli", "-t", "-f", "WIFI", "general"], on_wifi_radio, gen)
+    call lglib.spawn_capture(["nmcli", "-t", "-f", "DEVICE,TYPE", "device"], on_wifi_iface, gen)
+    # Výsledek portálu se promítne přes NetworkManager do stejného stavu jako ikona v liště.
+    call lglib.spawn_quiet(["nmcli", "networking", "connectivity", "check"])
+    call wifi_read_list()
     if scan and lglib.now() - P["wifi"]["scan"] > 10:
         P["wifi"]["scan"] = lglib.now()
-        call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, 0)
+        call wifi_scanning(True)
+        call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, gen)
     end
     call wifi_render()
     return 0
 end
 
-function on_wifi_rescanned(bound, pid, status):
-    rescan = P["w"].get("wifi_rescan", 0)
-    if rescan != 0:
-        call gtk.widget_set_sensitive(rescan, True)
+function on_wifi_rescanned(gen, pid, status):
+    if gen != P["wifi"]["generation"]:
+        return 0
     end
-    if is_visible("wifi"):
-        call lglib.spawn_capture(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no"], on_wifi_list, 0)
+    P["wifi"]["scan_done"] = True
+    if is_visible("wifi") and P["wifi"]["ask"] == "" and P["wifi"]["pending"] == "":
+        # kolecko zastavi seznam po hledani (on_wifi_list)
+        P["wifi"]["listing"] = False
+        call wifi_read_list()
+    else:
+        call wifi_scanning(False)
     end
     return 0
 end
 
-# Portal hlasi NetworkManager, nebo ho nasel luxos-hub (luxos-portal-check: s Tailscale/VPN DNS NetworkManager
-# za portalem hlasi jen "omezene" pripojeni) - stejne jako ikona v liste (luxos_bar_status)
-function on_wifi_connectivity(unused, output, status):
-    value = output.strip()
-    if value == "":
+function on_wifi_radio(gen, output, status):
+    if gen != P["wifi"]["generation"] or status != 0 or output.strip() == "":
         return 0
     end
-    runtime = glib.getenv("XDG_RUNTIME_DIR")
-    found = runtime != None and runtime != "" and len(lglib.stat(runtime + "/luxos-portal")) > 0
-    portal = value == "portal" or (value != "full" and found)
-    if portal == P["wifi"].get("portal", False):
-        return 0
-    end
-    P["wifi"]["portal"] = portal
-    call wifi_render()
-    return 0
-end
-
-function on_wifi_radio(unused, output, status):
     enabled = output.strip() == "enabled"
     if enabled == P["wifi"]["enabled"] and P["wifi"].get("radio_known", False):
         return 0
@@ -555,7 +654,10 @@ function on_wifi_radio(unused, output, status):
     return 0
 end
 
-function on_wifi_iface(unused, output, status):
+function on_wifi_iface(gen, output, status):
+    if gen != P["wifi"]["generation"] or status != 0:
+        return 0
+    end
     for line in output.split("\n"):
         f = nm_fields(line)
         if len(f) >= 2 and f[1] == "wifi":
@@ -567,7 +669,17 @@ function on_wifi_iface(unused, output, status):
 end
 
 # Site: jedna polozka na SSID (nejsilnejsi), pripojena nahore, ostatni podle signalu
-function on_wifi_list(unused, output, status):
+function on_wifi_list(gen, output, status):
+    if gen != P["wifi"]["generation"]:
+        return 0
+    end
+    P["wifi"]["listing"] = False
+    if P["wifi"].get("scanning", False) and P["wifi"]["scan_done"]:
+        call lglib.timeout_add_data(600, wifi_scan_stop, gen)
+    end
+    if status != 0 or P["wifi"]["ask"] != "" or P["wifi"]["pending"] != "":
+        return 0
+    end
     was_loaded = P["wifi"]["loaded"]
     P["wifi"]["loaded"] = True
     best = {}
@@ -611,6 +723,8 @@ function on_wifi_list(unused, output, status):
     P["wifi"]["nets"] = ordered
     P["wifi"]["drawn_nets"] = key
     call wifi_render()
+    active = [net["ssid"] for net in ordered if net["active"]]
+    call trace("wifi active " + " ".join(active))
     return 0
 end
 
@@ -633,19 +747,20 @@ function wifi_tick(gen):
     if gen != P["wifi"].get("tick_gen", 0) or not is_visible("wifi"):
         return False
     end
-    if P["wifi"]["ask"] != "" or P["wifi"]["pending"] != "":
+    if P["wifi"]["sleeping"] or P["wifi"]["ask"] != "" or P["wifi"]["pending"] != "":
         return True
     end
     now = lglib.now()
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "WIFI", "general"], on_wifi_radio, 0)
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no"], on_wifi_list, 0)
+    gen = P["wifi"]["generation"]
+    call lglib.spawn_capture(["nmcli", "-t", "-f", "WIFI", "general"], on_wifi_radio, gen)
+    call wifi_read_list()
     if now - P["wifi"]["scan"] >= WIFI_SCAN_EVERY:
         P["wifi"]["scan"] = now
-        call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, 0)
+        call lglib.spawn_watched_data(["nmcli", "device", "wifi", "rescan"], on_wifi_rescanned, gen)
     end
     if now - P["wifi"].get("checked", 0) >= WIFI_CHECK_EVERY:
         P["wifi"]["checked"] = now
-        call lglib.spawn_capture(["nmcli", "networking", "connectivity", "check"], on_wifi_connectivity, 0)
+        call lglib.spawn_quiet(["nmcli", "networking", "connectivity", "check"])
     end
     return True
 end
@@ -669,6 +784,7 @@ function wifi_render():
     end
     call clear(box)
     call gtk.widget_set_visible(W["wifi_caption"], P["wifi"]["enabled"])
+    call wifi_show_portal()
     if not P["wifi"]["enabled"]:
         call gtk.box_pack_start(box, label(i18n.T("Wi-Fi is off"), ["lx-dim"], 0.0), False, False, 6)
         call gtk.widget_show_all(box)
@@ -722,7 +838,6 @@ function wifi_render():
         end
         call gtk.box_pack_start(box, label(empty, ["lx-dim"], 0.0), False, False, 6)
     end
-    call gtk.widget_set_visible(W["wifi_portal"], P["wifi"].get("portal", False))
     call gtk.widget_show_all(box)
     if W.get("wifi_entry", 0) != 0 and P["wifi"]["ask"] != "":
         call gtk.widget_grab_focus(W["wifi_entry"])
@@ -782,6 +897,7 @@ function on_wifi_switch(state, switch):
     if state != 0:
         value = "on"
     end
+    call wifi_reset()
     P["wifi"]["enabled"] = state != 0
     call wifi_render()
     call lglib.spawn_watched_data(["nmcli", "radio", "wifi", value], on_wifi_changed, 0)
@@ -803,14 +919,18 @@ function on_wifi_row(net, button):
     end
     P["wifi"]["error"] = ""
     if net["secure"]:
-        call lglib.spawn_capture(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"], on_known_profiles, net)
+        call lglib.spawn_capture(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"], on_known_profiles, [P["wifi"]["generation"], net])
         return 0
     end
     call wifi_connect_known(net)
     return 0
 end
 
-function on_known_profiles(net, output, status):
+function on_known_profiles(ctx, output, status):
+    if ctx[0] != P["wifi"]["generation"]:
+        return 0
+    end
+    net = ctx[1]
     # profil se jmenuje jako sit (vychozi nmcli/nm-applet); ostatni zkusi NetworkManager podle SSID
     for line in output.split("\n"):
         f = nm_fields(line)
@@ -833,11 +953,15 @@ end
 function wifi_connect_known(net):
     P["wifi"]["pending"] = net["ssid"]
     call wifi_render()
-    call lglib.spawn_capture(["nmcli", "--wait", "30", "device", "wifi", "connect", net["ssid"]], on_wifi_connected, net)
+    call lglib.spawn_capture(["nmcli", "--wait", "30", "device", "wifi", "connect", net["ssid"]], on_wifi_connected, [P["wifi"]["generation"], net])
     return 0
 end
 
-function on_wifi_connected(net, output, status):
+function on_wifi_connected(ctx, output, status):
+    if ctx[0] != P["wifi"]["generation"]:
+        return 0
+    end
+    net = ctx[1]
     P["wifi"]["pending"] = ""
     if status != 0:
         if net["secure"] and output.lower().find("secret") >= 0:
@@ -876,11 +1000,14 @@ function on_wifi_join(net, widget):
     P["wifi"]["pending"] = net["ssid"]
     call wifi_render()
     # stav pripojeni: znovu nacist po chvili (aktivace bezi v NetworkManageru)
-    call lglib.timeout_add_seconds_data(4, wifi_after_join, net)
+    call lglib.timeout_add_seconds_data(4, wifi_after_join, P["wifi"]["generation"])
     return 0
 end
 
-function wifi_after_join(net):
+function wifi_after_join(gen):
+    if gen != P["wifi"]["generation"]:
+        return False
+    end
     P["wifi"]["pending"] = ""
     if is_visible("wifi"):
         call wifi_refresh(False)

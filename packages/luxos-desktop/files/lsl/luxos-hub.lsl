@@ -278,14 +278,15 @@ function news_after_wake():
     return False
 end
 
-function connectivity():
-    value = None
-    try:
-        value = gio.get_property_value(hub["system"], NM, NM_PATH, NM, "Connectivity")
-    else:
-        value = None
+function network_property(name):
+    safe:
+        return gio.get_property_value(hub["system"], NM, NM_PATH, NM, name)
     end
-    return value
+    return None
+end
+
+function connectivity():
+    return network_property("Connectivity")
 end
 
 # Na Waylandu stav internetu ukazuje luxos-bar sam (genmon v xfce4-panel tam neni)
@@ -305,7 +306,16 @@ function panel_refresh():
 end
 
 function connectivity_update():
+    if hub.get("network_sleeping", False):
+        return False
+    end
     c = connectivity()
+    primary = network_property("PrimaryConnection")
+    previous = hub.get("network_primary", None)
+    hub["network_primary"] = primary
+    if previous != None and previous != primary:
+        call portal_network_reset()
+    end
     start_probe = False
     # 2 = prihlaseni do site (portal), 3 = bez internetu, 4 = internet; jedno upozorneni na kazdou zmenu
     last = hub["connectivity"]
@@ -326,6 +336,7 @@ function connectivity_update():
     end
     if c != 3 and c != 2 and last == 3:
         hub["portal_probes"] = PORTAL_PROBES
+        hub["network_gen"] = hub.get("network_gen", 0) + 1
     end
     if c == 4 and last != 4:
         # internet: okno portalu uz neni potreba (i rucne otevrene z listy nebo Ovladaciho centra)
@@ -345,9 +356,10 @@ function connectivity_update():
     call panel_refresh()
     if start_probe:
         hub["portal_probes"] = 0
-        call portal_probe()
+        gen = hub.get("network_gen", 0)
+        call portal_probe(gen)
         for d in PORTAL_PROBE_DELAYS:
-            call glib.timeout_add_seconds(d, portal_probe)
+            call glib.timeout_add_seconds_data(d, portal_probe, gen)
         end
     end
     return False
@@ -401,10 +413,28 @@ function portal_clear():
     hub["portal_gen"] = hub["portal_gen"] + 1
     hub["portal_delay"] = 0
     call glib.unlink(portal_state_path())
-    if hub["portal_note"] != 0 and hub["session"] != 0:
-        call gio.call_async(hub["session"], "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "CloseNotification", [hub["portal_note"]], "(u)", 5000, on_portal_note_closed, 0)
-    end
+    call portal_close_note(hub["portal_note"])
     hub["portal_note"] = 0
+    return 0
+end
+
+function portal_network_reset():
+    hub["connectivity"] = 0
+    hub["portal_found"] = False
+    hub["portal_url"] = ""
+    hub["portal_probes"] = PORTAL_PROBES
+    hub["network_gen"] = hub.get("network_gen", 0) + 1
+    if hub["portal_pid"] != 0 or exists(portal_state_path()):
+        call portal_close_window()
+    end
+    call portal_clear()
+    return 0
+end
+
+function portal_close_note(note):
+    if note != 0 and hub["session"] != 0:
+        call gio.call_async(hub["session"], "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "CloseNotification", [note], "(u)", 5000, on_portal_note_closed, 0)
+    end
     return 0
 end
 
@@ -421,13 +451,19 @@ function portal_notify():
     actions = ["default", i18n.T("Sign In")]
     call gio.call_async(hub["session"], "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
                         ["LuxOS", hub["portal_note"], "luxos-network-no-internet-symbolic", i18n.T("Sign in to the network"), i18n.T("This network requires you to sign in before you can use the internet."), actions, {"category": ["s", "network"]}, 0],
-                        "(susssasa{sv}i)", 5000, on_portal_notified, 0)
+                        "(susssasa{sv}i)", 5000, on_portal_notified, hub.get("network_gen", 0))
     return 0
 end
 
-function on_portal_notified(unused, values, error):
+function on_portal_notified(gen, values, error):
     if values == None:
         call log("portal notify: " + error)
+        return 0
+    end
+    if gen != hub.get("network_gen", 0):
+        if values[0] != hub["portal_note"]:
+            call portal_close_note(values[0])
+        end
         return 0
     end
     hub["portal_note"] = values[0]
@@ -483,16 +519,19 @@ function portal_remind(gen):
 end
 
 # luxos-portal-check: "portal URL IP" / "online" / "none"; jen dokud je pripojeni porad omezene
-function portal_probe():
-    if hub["portal_probes"] >= PORTAL_PROBES or hub["portal_found"] or hub["connectivity"] != 3:
+function portal_probe(gen):
+    if gen != hub.get("network_gen", 0) or hub["portal_probes"] >= PORTAL_PROBES or hub["portal_found"] or hub["connectivity"] != 3:
         return False
     end
     hub["portal_probes"] = hub["portal_probes"] + 1
-    call glib.spawn_capture(["luxos-portal-check"], on_portal_probe, 0)
+    call glib.spawn_capture(["luxos-portal-check"], on_portal_probe, gen)
     return False
 end
 
-function on_portal_probe(bound, output, status):
+function on_portal_probe(gen, output, status):
+    if gen != hub.get("network_gen", 0) or hub.get("network_primary", None) != network_property("PrimaryConnection"):
+        return 0
+    end
     words = output.strip().split(" ")
     if len(words) >= 2 and words[0] == "portal" and hub["connectivity"] == 3 and not hub["portal_found"]:
         url = words[1]
@@ -620,7 +659,7 @@ function on_nm_props(sender, path, interface, signal, values):
     end
     changed = values[1]
     if values[0] == NM and type(changed) == "Dictionary":
-        if "Connectivity" in changed or "State" in changed:
+        if "Connectivity" in changed or "State" in changed or "PrimaryConnection" in changed:
             call debounce_trigger(connectivity_refresh)
         end
         if "ActiveConnections" in changed:
@@ -743,8 +782,16 @@ function appearance_check_once():
 end
 
 function on_sleep(sender, path, interface, signal, values):
+    if len(values) == 0:
+        return 0
+    end
+    hub["network_sleeping"] = values[0]
+    if values[0]:
+        call portal_network_reset()
+    end
     # Po probuzeni (vecer otevreny notebook) hned zkontrolovat vzhled
-    if len(values) > 0 and values[0] == False:
+    if not values[0]:
+        call debounce_trigger(connectivity_refresh)
         call glib.timeout_add_seconds(3, appearance_check_once)
         call glib.timeout_add_seconds(5, timechange_check_once)
         # sit se po probuzeni teprve pripojuje

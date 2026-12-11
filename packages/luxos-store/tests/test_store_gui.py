@@ -27,6 +27,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -743,6 +744,72 @@ class StoreGui(unittest.TestCase):
             self.assertTrue(pump(lambda: all(car.paths), 10))
         finally:
             os.unlink(store.DATASAVER)
+
+    def test_outdated_install_can_update_while_browsing(self):
+        release = threading.Event()
+        calls = []
+
+        def fake_updates(catalog):
+            catalog.update_info = {"protobuf": ("36.1-1", "36.2-1")}
+            catalog.updates = list(catalog.update_info)
+            return True
+
+        class FakeHelper:
+            def __init__(self, cmd, **_kw):
+                calls.append(tuple(cmd[2:]))
+                self.upgrade = cmd[2] == "upgrade"
+                self.stdout = self.output()
+
+            def output(self):
+                if self.upgrade:
+                    yield "@@PROGRESS download 60\n"
+                    release.wait(5)
+                    yield "upgrading protobuf...\n"
+                    yield "@@PROGRESS hooks 100\n"
+                else:
+                    yield "@@ERROR outdated\n"
+
+            def wait(self):
+                return 0 if self.upgrade else 1
+
+        win = store.Store()
+        self.addCleanup(win.destroy)
+        self.addCleanup(release.set)
+        win.show_all()
+        real_popen = subprocess.Popen
+
+        def fake_popen(cmd, **kwargs):
+            if cmd[:2] == ["pkexec", store.HELPER]:
+                return FakeHelper(cmd, **kwargs)
+            return real_popen(cmd, **kwargs)
+
+        with patch.object(store.subprocess, "Popen", fake_popen), patch.object(store.Catalog, "check_updates", fake_updates):
+            win.run_helper("install", ["kicad"], "Installing KiCad…")
+            self.assertTrue(pump(lambda: "out of date" in win.status.get_text(), 5))
+            action = next(b for b in win.status_bar.get_children() if isinstance(b, Gtk.Button) and b.get_mapped())
+            action.clicked()
+            self.assertTrue(pump(lambda: win.update_view and "protobuf" in win.update_view.rows, 5))
+            view = win.update_view
+            update = next(b for b in view.buttons.get_children() if b.get_label() == "Update All")
+            update.clicked()
+            self.assertTrue(pump(lambda: win.progress.get_fraction() > 0, 5))
+            parent = view.widget.get_parent()
+            win.show_page("discover")
+            self.assertTrue(pump(win.progress.get_mapped, 5))
+            self.assertGreater(win.progress.get_fraction(), 0)
+            win.run_helper("install", ["another"], "Installing…")
+            win.open_updates()
+            self.assertIs(win.update_view, view)
+            self.assertIs(view.widget.get_parent(), parent)
+            win.show_page("discover")
+            release.set()
+            self.assertTrue(pump(lambda: view.finished, 5))
+            self.assertEqual(win.current, ("discover", None))
+            self.assertTrue(win.status_bar.get_mapped())
+            self.assertFalse(win.progress.get_mapped())
+            self.assertEqual(win.status.get_text(), "Done.")
+            self.assertEqual(calls, [("install", "kicad"), ("upgrade",)])
+            self.assertFalse(win.catalog.updates)
 
     def test_12b_install_updates_card_in_list(self):
         """Instalace z karty v seznamu: tlacitko ukazuje prubeh a po dokonceni Otevrit (driv se seznam

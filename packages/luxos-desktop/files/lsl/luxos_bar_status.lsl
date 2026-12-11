@@ -204,6 +204,7 @@ end
 function on_device_changed(path):
     if path == st["device_path"]:
         call follow_ap(st["device_props"].get("ActiveAccessPoint", ""))
+        call render_network()
     end
     return 0
 end
@@ -245,7 +246,8 @@ end
 function render_network():
     net = state["network"]
     p = net["props"]
-    old = [net["icon"], net["tip"], net["portal"]]
+    old = [net["icon"], net["tip"], net["portal"], net.get("context", [])]
+    net["context"] = [p.get("PrimaryConnection", "/"), st["ap_path"], p.get("WirelessEnabled", True)]
     net["portal"] = False
     if len(p) == 0:
         net["icon"] = ""
@@ -288,7 +290,7 @@ function render_network():
             net["tip"] = i18n.T("Wi-Fi is off")
         end
     end
-    if old != [net["icon"], net["tip"], net["portal"]]:
+    if old != [net["icon"], net["tip"], net["portal"], net["context"]]:
         call emit("network")
     end
     return 0
@@ -689,9 +691,19 @@ function show_unread(unread):
 end
 
 function on_sleep(sender, path, interface, signal, values):
-    if len(values) > 0 and values[0] == False:
-        call emit("resume")
+    if len(values) > 0:
+        call emit("suspend" if values[0] else "resume")
+        if not values[0] and st.get("nm_sub", 0) != 0:
+            call lgio.call_async(st["system"], NM, NM_PATH, PROPS, "GetAll", [NM], "(s)", 5000,
+                                 on_props_all, [state["network"]["props"], network_resumed, 0])
+        end
     end
+    return 0
+end
+
+function network_resumed(unused):
+    call network_changed(0)
+    call emit("network")
     return 0
 end
 
