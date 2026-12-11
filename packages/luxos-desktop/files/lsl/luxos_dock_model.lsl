@@ -15,8 +15,12 @@ load luxos_text as text
 # Vychozi Dock LuxOS (dconf/10-luxos: dock-items, icon-size, zoom-percent, hide-mode)
 DEFAULT_ITEMS = ["luxos-launchpad.desktop", "luxai.desktop", "luxos-store.desktop", "thunar.desktop",
     "firefox.desktop", "luxos-terminal.desktop", "luxos-text.desktop", "luxos-settings.desktop", "trash"]
-DEFAULTS = {"icon_size": 48, "zoom": 150, "hide": "dodge", "spacing": 100, "indicator": "windows", "move_ms": 200}
-HIDE_MODES = ["none", "dodge", "autohide"]
+DEFAULTS = {"icon_size": 48, "zoom": 150, "hide": "dodge", "spacing": 100, "indicator": "windows", "move_ms": 200,
+    "position": "bottom"}
+# off = Dock se nezobrazuje (styl Windows: aplikace jsou na liste dole)
+HIDE_MODES = ["none", "dodge", "autohide", "off"]
+# Okraj obrazovky (LuxOS Studio > Dock): vlevo a vpravo svisle, ikony shora dolu
+POSITIONS = ["bottom", "left", "right"]
 INDICATORS = ["windows", "running", "off"]
 # Plank hide-mode -> nas rezim (intellihide/window-dodge/dodge-maximized/dodge-active = uhnout oknu)
 PLANK_HIDE = {"none": "none", "auto": "autohide", "autohide": "autohide"}
@@ -64,6 +68,10 @@ function parse_conf(content):
     if indicator in INDICATORS:
         conf["indicator"] = indicator
     end
+    position = unquote(kv.get("POSITION", ""))
+    if position in POSITIONS:
+        conf["position"] = position
+    end
     return conf
 end
 
@@ -75,7 +83,8 @@ function conf_text(conf):
         + "HIDE=" + conf["hide"] + "\n"
         + "SPACING=" + String(conf["spacing"]) + "\n"
         + "MOVE_MS=" + String(conf["move_ms"]) + "\n"
-        + "INDICATOR=" + conf["indicator"] + "\n")
+        + "INDICATOR=" + conf["indicator"] + "\n"
+        + "POSITION=" + conf["position"] + "\n")
 end
 
 # Mezera mezi ikonami: pri SPACING=100 presne jako drive (size * 7 // 24), at se Dock po aktualizaci nepohne

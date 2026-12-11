@@ -31,6 +31,7 @@
 /* [0] neaktivni, [1] aktivni okno; u inkoustu [0] svetle, [1] tmave zahlavi; [0] bezne, [1] nizke zahlavi */
 static struct {
 	int title_height[2], inset[2], radius, button, spacing;
+	int side, style;	/* LUXCOMP_THEME_BUTTON_SIDE, LUXCOMP_THEME_BUTTON_STYLE */
 	int shadow_size[2], shadow_offset[2];
 	uint32_t bg[2], bg_light, bg_dark, text[2][2], button_inactive[2], ring[2], shadow[2];
 	uint32_t close, minimize, maximize, separator, glyph, accent, border;
@@ -177,18 +178,50 @@ title_height(struct deco *d)
 	return theme.title_height[d->view->compact];
 }
 
-/* Stred i-teho svetla semaforu */
-static double
-button_cx(struct deco *d, int i)
+/* Tlacitka zleva doprava: vlevo zavrit, minimalizovat, maximalizovat (macOS), vpravo minimalizovat,
+ * maximalizovat, zavrit (Windows, GTK ":minimize,maximize,close") */
+static int
+slot_part(int slot)
 {
-	return theme.inset[d->view->compact] + i * (theme.button + theme.spacing);
+	static const int left[3] = { LUXCOMP_PART_CLOSE, LUXCOMP_PART_MINIMIZE, LUXCOMP_PART_MAXIMIZE };
+	static const int right[3] = { LUXCOMP_PART_MINIMIZE, LUXCOMP_PART_MAXIMIZE, LUXCOMP_PART_CLOSE };
+	return theme.side ? right[slot] : left[slot];
 }
 
-/* Okraj za semaforem: odtud muze zacit znacka a nazev */
+/* Sirka tlacitka ve stylu ikon: jako ve Windows asi 1,2x vyska zahlavi, roste s velikosti tlacitek */
+static int
+cell_width(struct deco *d)
+{
+	return MAX(lround(theme.button * 3.8), title_height(d));
+}
+
+/* Stred tlacitka na pozici slot (0-2 zleva) */
+static double
+button_cx(struct deco *d, int slot)
+{
+	if (theme.style) {
+		int cw = cell_width(d);
+		return theme.side ? view_width(d->view) - (3 - slot) * cw + cw / 2.0 : slot * cw + cw / 2.0;
+	}
+	double pitch = theme.button + theme.spacing, inset = theme.inset[d->view->compact];
+	return theme.side ? view_width(d->view) - inset - (2 - slot) * pitch : inset + slot * pitch;
+}
+
+/* Sirka pruhu s tlacitky od jejich okraje okna */
+static int
+buttons_span(struct deco *d)
+{
+	if (theme.style) {
+		return 3 * cell_width(d);
+	}
+	return lround(theme.inset[d->view->compact] + 2 * (theme.button + theme.spacing) + theme.button / 2.0);
+}
+
+/* Levy okraj, odkud muze zacit znacka: za semaforem, u tlacitek vpravo od kraje zahlavi */
 static int
 lights_end(struct deco *d)
 {
-	return lround(button_cx(d, 2) + theme.button / 2.0);
+	return theme.side ? theme.inset[d->view->compact] - theme.button / 2 - 18 : buttons_span(d);
 }
 
 static double
@@ -295,6 +328,67 @@ draw_badge(cairo_t *cr, struct deco *d, const char *text, int w, int h)
 	return x + bw;
 }
 
+/* Tvar zahlavi: horni rohy zaoblene, dolni rovne (navazuje na obsah okna) */
+static void
+title_path(cairo_t *cr, int w, int h, int r)
+{
+	cairo_new_path(cr);
+	cairo_arc(cr, r, r, r, M_PI, 1.5 * M_PI);
+	cairo_arc(cr, w - r, r, r, 1.5 * M_PI, 2 * M_PI);
+	cairo_line_to(cr, w, h);
+	cairo_line_to(cr, 0, h);
+	cairo_close_path(cr);
+}
+
+/* Tlacitka jako ve Windows: cela vyska zahlavi, tenke znaky -, ctverec, x v barve nazvu; pod ukazatelem
+ * jemny podklad, u zavreni cerveny s bilym znakem */
+static void
+draw_icon_buttons(cairo_t *cr, struct deco *d, int h, int dark)
+{
+	int cw = cell_width(d);
+	double a = MAX(4.0, theme.button * 0.42);	/* polovina velikosti znaku */
+	for (int slot = 0; slot < 3; slot++) {
+		int part = slot_part(slot);
+		double cx = button_cx(d, slot), cy = h / 2.0;
+		uint32_t fg = theme.text[dark][d->active || d->hover];
+		if (d->hover == part) {
+			/* podklad jen uvnitr tvaru zahlavi (zaobleny roh); orez jen tady, globalni meni vyhlazeni nazvu */
+			cairo_save(cr);
+			title_path(cr, d->width, h, d->square ? 0 : theme.radius);
+			cairo_clip(cr);
+			set_color(cr, part == LUXCOMP_PART_CLOSE ? theme.close : dark ? 0x26ffffff : 0x1a000000);
+			cairo_rectangle(cr, cx - cw / 2.0, 0, cw, h);
+			cairo_fill(cr);
+			cairo_restore(cr);
+			if (part == LUXCOMP_PART_CLOSE) {
+				fg = 0xffffffff;
+			}
+		}
+		set_color(cr, fg);
+		cairo_set_line_width(cr, 1.1);
+		cairo_set_line_cap(cr, CAIRO_LINE_CAP_BUTT);
+		if (part == LUXCOMP_PART_CLOSE) {
+			cairo_move_to(cr, cx - a, cy - a);
+			cairo_line_to(cr, cx + a, cy + a);
+			cairo_move_to(cr, cx + a, cy - a);
+			cairo_line_to(cr, cx - a, cy + a);
+		} else if (part == LUXCOMP_PART_MINIMIZE) {
+			cairo_move_to(cr, cx - a, cy + 0.5);
+			cairo_line_to(cr, cx + a, cy + 0.5);
+		} else if (d->square) {
+			/* obnovit: dva prekryte ctverce */
+			double b = a * 0.8, o = a * 0.35;
+			cairo_rectangle(cr, cx - b - o + 0.5, cy - b + o + 0.5, 2 * b, 2 * b);
+			cairo_move_to(cr, cx - b + o + 0.5, cy - b - o + 0.5);
+			cairo_line_to(cr, cx + b + o + 0.5, cy - b - o + 0.5);
+			cairo_line_to(cr, cx + b + o + 0.5, cy + b - o + 0.5);
+		} else {
+			cairo_rectangle(cr, cx - a + 0.5, cy - a + 0.5, 2 * a - 1, 2 * a - 1);
+		}
+		cairo_stroke(cr);
+	}
+}
+
 /* Kresli se v pixelech vystupu (meritko), scena buffer zmensi na logickou velikost */
 static struct wlr_buffer *
 render(struct deco *d)
@@ -308,13 +402,7 @@ render(struct deco *d)
 	cairo_t *cr = cairo_create(surface);
 	cairo_scale(cr, (double)bw / w, (double)bh / h);
 
-	/* horni rohy zaoblene, dolni rovne (navazuje na obsah okna) */
-	cairo_new_path(cr);
-	cairo_arc(cr, r, r, r, M_PI, 1.5 * M_PI);
-	cairo_arc(cr, w - r, r, r, 1.5 * M_PI, 2 * M_PI);
-	cairo_line_to(cr, w, h);
-	cairo_line_to(cr, 0, h);
-	cairo_close_path(cr);
+	title_path(cr, w, h, r);
 	set_color(cr, bar_color(d));
 	cairo_fill(cr);
 	if (theme.separator >> 24) {
@@ -323,13 +411,16 @@ render(struct deco *d)
 		cairo_fill(cr);
 	}
 
+	int dark = ink(d);
+	if (theme.style) {
+		draw_icon_buttons(cr, d, h, dark);
+	}
 	/* neaktivni okno: tlumeny semafor s krouzkem (viditelny i na bilem), pri najeti na skupinu
 	 * barvy a znaky na vsech trech jako v macOS */
-	int dark = ink(d);
 	uint32_t colors[3] = { theme.close, theme.minimize, theme.maximize };
-	for (int i = 0; i < 3; i++) {
-		int part = LUXCOMP_PART_CLOSE + i;
-		double cx = button_cx(d, i), cy = h / 2.0, rr = theme.button / 2.0;
+	for (int slot = 0; slot < 3 && !theme.style; slot++) {
+		int part = slot_part(slot), i = part - LUXCOMP_PART_CLOSE;
+		double cx = button_cx(d, slot), cy = h / 2.0, rr = theme.button / 2.0;
 		if (d->active || d->hover) {
 			set_color(cr, colors[i]);
 			cairo_arc(cr, cx, cy, rr, 0, 2 * M_PI);
@@ -348,7 +439,8 @@ render(struct deco *d)
 		}
 	}
 
-	int reserved = lights_end(d) + theme.spacing;
+	/* nazev uprostred: stejne misto na obou stranach, jako by tlacitka byla na obou */
+	int reserved = buttons_span(d) + theme.spacing;
 	const char *badge = d->view->badge;
 	if (badge && w > 2 * reserved) {
 		reserved = MAX(reserved, draw_badge(cr, d, badge, w, h) + theme.spacing);
@@ -990,12 +1082,19 @@ int
 deco_part_at(struct deco *d, double x, double y)
 {
 	double cy = -title_height(d) / 2.0;
-	for (int i = 0; i < 3; i++) {
-		double cx = button_cx(d, i);
+	for (int slot = 0; slot < 3; slot++) {
+		double cx = button_cx(d, slot);
+		if (theme.style) {
+			/* tlacitko ve stylu Windows: cela vyska zahlavi */
+			if (fabs(x - cx) <= cell_width(d) / 2.0 && y < 0 && y >= -title_height(d)) {
+				return slot_part(slot);
+			}
+			continue;
+		}
 		/* zasahova plocha o pul mezery vetsi nez kolecko */
 		double reach = (theme.button + theme.spacing) / 2.0;
 		if (fabs(x - cx) <= reach && fabs(y - cy) <= reach) {
-			return LUXCOMP_PART_CLOSE + i;
+			return slot_part(slot);
 		}
 	}
 	return LUXCOMP_PART_TITLE;
@@ -1083,6 +1182,8 @@ luxcomp_theme_set(int64_t prop, int64_t value)
 	case LUXCOMP_THEME_SHADOW_INACTIVE_SIZE: theme.shadow_size[0] = value; break;
 	case LUXCOMP_THEME_SHADOW_ACTIVE_OFFSET: theme.shadow_offset[1] = value; break;
 	case LUXCOMP_THEME_SHADOW_INACTIVE_OFFSET: theme.shadow_offset[0] = value; break;
+	case LUXCOMP_THEME_BUTTON_SIDE: theme.side = value != 0; break;
+	case LUXCOMP_THEME_BUTTON_STYLE: theme.style = value != 0; break;
 	default: return;
 	}
 	redraw_all();

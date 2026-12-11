@@ -31,14 +31,19 @@ STYLE = [
     ["appearance", "BAR_CLOCK", "center"],
     ["appearance", "BAR_SECONDS", "no"],
     ["appearance", "BAR_DATE", "yes"],
+    ["appearance", "BAR_POSITION", "top"],
+    ["appearance", "BAR_START", "menu"],
     ["appearance", "DOCK_OPACITY", "75"],
     ["appearance", "WM_BUTTONS", "auto"],
+    ["appearance", "WM_BUTTON_SIDE", "left"],
+    ["appearance", "WM_BUTTON_STYLE", "lights"],
     ["dock", "ICON_SIZE", "48"],
     ["dock", "ZOOM", "150"],
     ["dock", "SPACING", "100"],
     ["dock", "HIDE", "dodge"],
     ["dock", "INDICATOR", "windows"],
     ["dock", "MOVE_MS", "200"],
+    ["dock", "POSITION", "bottom"],
     ["wm", "window_shadow", "100"],
     ["wm", "window_animations", "100"],
     ["wm", "slide_ms", "420"],
@@ -50,12 +55,17 @@ RANGES = {"BAR_OPACITY": [0, 100], "DOCK_OPACITY": [0, 100], "ICON_SIZE": [24, 1
     "SPACING": [50, 180], "MOVE_MS": [0, 400], "window_shadow": [0, 200], "window_animations": [0, 300],
     "slide_ms": [0, 2000], "blur_radius": [8, 64]}
 CHOICES = {"BAR_STYLE": ["rounded", "classic"], "BAR_CLOCK": ["center", "right"], "BAR_SECONDS": ["yes", "no"],
-    "BAR_DATE": ["yes", "no"], "WM_BUTTONS": ["auto", "standard", "large", "larger"], "HIDE": dock.HIDE_MODES,
-    "INDICATOR": dock.INDICATORS, "blur": ["yes", "no"]}
+    "BAR_DATE": ["yes", "no"], "WM_BUTTONS": ["auto", "standard", "large", "larger"],
+    "WM_BUTTON_SIDE": ["left", "right"], "WM_BUTTON_STYLE": ["lights", "icons"], "HIDE": dock.HIDE_MODES,
+    "INDICATOR": dock.INDICATORS, "blur": ["yes", "no"], "BAR_POSITION": ["top", "bottom"], "BAR_START": ["menu", "launchpad"],
+    "POSITION": dock.POSITIONS}
+
+# gtk-decoration-layout podle strany tlacitek (vychozi LuxOS v xdg/gtk-3.0/settings.ini)
+BUTTON_LAYOUTS = {"left": "close,minimize,maximize:", "right": ":minimize,maximize,close"}
 
 # Hotove vzhledy: jen odchylky od vychozich hodnot. Polozky listy meni jen ty, ktere je uvadeji.
 PRESETS = [
-    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "values": {}},
+    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "values": {"BAR_SHOW_APP": "1", "BAR_SHOW_TASKS": "0"}},
     {"id": "glass", "title": "Glass", "hint": "See-through menu bar and Dock, stronger blur and shadows.",
      "values": {"BAR_OPACITY": "15", "DOCK_OPACITY": "35", "blur_radius": "48", "window_shadow": "140"}},
     {"id": "minimal", "title": "Minimal", "hint": "Fewer items in the menu bar, the Dock appears at the bottom edge.",
@@ -65,6 +75,10 @@ PRESETS = [
      "values": {"BAR_STYLE": "classic", "ICON_SIZE": "36", "ZOOM": "130", "SPACING": "70", "window_shadow": "60"}},
     {"id": "touch", "title": "Large Controls", "hint": "Big Dock icons and window buttons for touch screens.",
      "values": {"ICON_SIZE": "72", "ZOOM": "100", "SPACING": "120", "WM_BUTTONS": "large"}},
+    {"id": "windows", "title": "Windows Style", "hint": "Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.",
+     "values": {"BAR_POSITION": "bottom", "BAR_START": "launchpad", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
+                "BAR_OPACITY": "90", "BAR_SHOW_APP": "0", "BAR_SHOW_TASKS": "1", "HIDE": "off",
+                "WM_BUTTON_SIDE": "right", "WM_BUTTON_STYLE": "icons"}},
     {"id": "saver", "title": "Performance", "hint": "No blur and animations. Saves battery and helps in games.",
      "values": {"blur": "no", "window_animations": "0", "slide_ms": "0", "MOVE_MS": "0", "ZOOM": "100",
                 "window_shadow": "50", "BAR_OPACITY": "100", "DOCK_OPACITY": "100"}}
@@ -216,6 +230,16 @@ function write_values(changes, exact):
     end
     if len(groups["wm"]) > 0 and not look.wm_save(groups["wm"]):
         ok = False
+    end
+    # Tlacitka oken kresli luxwm (appearance.conf nesleduje: nacte ho znovu), aplikace s vlastnim zahlavim
+    # (GTK) je maji podle rozlozeni tlacitek v xsettings a GSettings
+    wm_keys = [key for key in groups["appearance"] if key.startswith("WM_")]
+    if len(wm_keys) > 0:
+        call look.wm_request({"cmd": "reload"})
+        if "WM_BUTTON_SIDE" in wm_keys:
+            side = groups["appearance"]["WM_BUTTON_SIDE"]
+            call look.set_button_layout(BUTTON_LAYOUTS["right"] if side == "right" else BUTTON_LAYOUTS["left"])
+        end
     end
     return ok
 end

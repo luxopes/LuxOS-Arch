@@ -16,6 +16,11 @@
 # Nad oknem (autohide, presunute okno) Dock kresli nepruhledny podklad misto skla z tapety, aby byl citelny nad
 # cernym i bilym oknem.
 #
+# POSITION=left|right v dock.conf (LuxOS Studio > Dock) da Dock svisle k levemu nebo pravemu okraji: rozlozeni se
+# pocita porad vodorovne ("logicky" Dock s okrajem obrazovky dole), kresleni, mys, vstupni oblast, obdelniky ikon
+# a nabidka se prevedou otocenim (vlevo) nebo prevracenim os (vpravo, prvni ikona nahore); ikony, cisla a popisky
+# zustanou vzpriamene. HIDE=off Dock nezobrazi vubec (styl Windows: aplikace jsou na liste).
+#
 # LUXOS_DOCK_DEBUG=1 vypisuje udalosti a cenu snimku (testy), LUXOS_DOCK_FRAME_BUDGET_US jiny rozpocet snimku.
 load env, process
 load luxos_glib, glib as glib
@@ -44,6 +49,8 @@ BOUNCE_HEIGHT = 0.7
 HIDE_DELAY_MS = 300
 DRAG_START = 6
 LABEL_H = 30
+# svisly Dock: misto pro popisek vedle ikony (pilulka se ke Docku prida jen kdyz je videt, vstup ji nebere)
+LABEL_W = 240
 SIDE = 8
 # mezera pod panelem: zadna, Dock lezi na spodnim okraji jako Plank s motivem WhiteSur
 MARGIN = 0
@@ -425,11 +432,11 @@ function update_geometry():
         zoom = 100
     end
     # sirsi Dock nez vystup: mensi ikony (jako Plank)
-    if output["w"] > 0:
+    if along_len() > 0:
         spacing = conf["spacing"]
         while size > 24:
             gap = model.icon_gap(size, spacing)
-            if model.panel_width(n, size, gap, size // 4) + model.max_zoom_extra(n, size, gap, size // 4, zoom) + 2 * SIDE <= output["w"]:
+            if model.panel_width(n, size, gap, size // 4) + model.max_zoom_extra(n, size, gap, size // 4, zoom) + 2 * SIDE <= along_len():
                 break
             end
             size -= 4
@@ -453,15 +460,16 @@ function update_geometry():
     # sirsi nez monitor plocha byt nemusi
     extra = model.max_zoom_extra(n, size, geo["gap"], geo["pad"], zoom)
     geo["width"] = geo["base_w"] + 2 * extra + 2 * SIDE
-    if output["w"] > 0:
-        geo["width"] = min(geo["width"], max(output["w"], geo["base_w"] + 2 * SIDE))
+    if along_len() > 0:
+        geo["width"] = min(geo["width"], max(along_len(), geo["base_w"] + 2 * SIDE))
     end
     # behem posunu se plocha nezmensi (odebirana ikona by se orizla), az po nem (anims_done)
     if anims["move"][3] != 0:
         geo["width"] = max(geo["width"], geo.get("old_width", 0))
     end
     geo["old_width"] = geo["width"]
-    geo["height"] = LABEL_H + geo["zoom_h"] + geo["panel_h"] + MARGIN
+    geo["label"] = LABEL_W if vertical() else LABEL_H
+    geo["height"] = geo["label"] + geo["zoom_h"] + geo["panel_h"] + MARGIN
     geo["x0"] = (geo["width"] - geo["base_w"]) // 2
     geo["panel_y"] = geo["height"] - MARGIN - geo["panel_h"]
     for item in items:
@@ -474,12 +482,20 @@ function update_geometry():
     centers = [geo["x0"] + geo["pad"] + size // 2 + i * (size + geo["gap"]) for i in range(n)]
     call debug("slots " + String(geo["width"]) + " " + String(geo["height"]) + " " + text.join(centers, " "))
     if window != 0:
-        call gtk.widget_set_size_request(window, geo["width"], geo["height"])
-        call gtk.window_resize(window, geo["width"], geo["height"])
-        if conf["hide"] != "autohide":
+        wsize = window_size()
+        call layer.set_anchors(window, [edge_anchor()])
+        call gtk.widget_set_size_request(window, wsize[0], wsize[1])
+        call gtk.window_resize(window, wsize[0], wsize[1])
+        if conf["hide"] == "none" or conf["hide"] == "dodge":
             call layer.set_exclusive_zone(window, MARGIN + geo["panel_h"])
         else:
             call layer.set_exclusive_zone(window, 0)
+        end
+        # Dock vypnuty (HIDE=off) se schova, po zmene nastaveni zase ukaze
+        if conf["hide"] == "off":
+            call gtk.widget_hide(window)
+        elif view.get("shown", False) and not gtk.widget_get_visible(window):
+            call gtk.widget_show_all(window)
         end
     end
     call send_zone()
@@ -492,6 +508,11 @@ function panel_area():
         return []
     end
     g = layer.monitor_geometry(output["monitor"])
+    if vertical():
+        o = window_origin()
+        r = rect_to_window([geo["x0"], geo["panel_y"], geo["base_w"], geo["panel_h"] + MARGIN])
+        return [g[0] + o[0] + r[0], g[1] + o[1] + r[1], r[2], r[3]]
+    end
     return [g[0] + (g[2] - geo["base_w"]) // 2, g[1] + g[3] - MARGIN - geo["panel_h"], geo["base_w"], geo["panel_h"] + MARGIN]
 end
 
@@ -499,13 +520,13 @@ function send_zone():
     if len(geo) == 0 or output["name"] == "" or not wm.connected():
         return 0
     end
-    want = [output["name"], 0]
-    if conf["hide"] != "autohide":
+    want = [output["name"], 0, conf["position"]]
+    if conf["hide"] == "none" or conf["hide"] == "dodge":
         want[1] = geo["panel_h"] + MARGIN
     end
     if want != zone["sent"]:
         zone["sent"] = want
-        call wm.request({"cmd": "dock_zone", "output": want[0], "height": want[1]}, None)
+        call wm.request({"cmd": "dock_zone", "output": want[0], "height": want[1], "edge": want[2]}, None)
         call debug("zone " + want[0] + " " + String(want[1]))
     end
     return 0
@@ -554,7 +575,7 @@ function update_region(lay):
     end
     if region != view["region"]:
         view["region"] = region
-        call gtk.widget_input_rects(window, region)
+        call gtk.widget_input_rects(window, [rect_to_window(r) for r in region])
     end
     return 0
 end
@@ -563,7 +584,8 @@ end
 # plocha je jen o rozsireni zvetsenim a SIDE sirsi nez Dock
 function queue_redraw():
     if window != 0 and len(geo) > 0:
-        call gtk.widget_queue_draw_area(window, 0, 0, geo["width"], geo["height"])
+        size = window_size()
+        call gtk.widget_queue_draw_area(window, 0, 0, size[0], size[1])
     end
     return 0
 end
@@ -758,6 +780,102 @@ function update_hide(delay):
     return 0
 end
 
+# ---- svisly Dock (vlevo/vpravo): prevod logickych souradnic (vodorovny Dock, okraj dole) na okno ----
+
+function vertical():
+    return conf["position"] != "bottom"
+end
+
+# Delka okraje, podel ktereho Dock lezi
+function along_len():
+    return output["h"] if vertical() else output["w"]
+end
+
+# Logicky bod -> bod okna. Vlevo otoceni o 90 stupnu (okraj dole -> vlevo), vpravo prohozeni os (okraj -> vpravo).
+function to_window(x, y):
+    if conf["position"] == "left":
+        return [Float(geo["height"]) - y, x]
+    elif conf["position"] == "right":
+        return [y, x]
+    end
+    return [x, y]
+end
+
+function to_logical(x, y):
+    if conf["position"] == "left":
+        return [y, Float(geo["height"]) - x]
+    elif conf["position"] == "right":
+        return [y, x]
+    end
+    return [x, y]
+end
+
+# Obdelnik [x, y, w, h] (cela cisla) v logickych souradnicich -> v okne
+function rect_to_window(r):
+    if conf["position"] == "left":
+        return [geo["height"] - r[1] - r[3], r[0], r[3], r[2]]
+    elif conf["position"] == "right":
+        return [r[1], r[0], r[3], r[2]]
+    end
+    return r
+end
+
+# Kresleni v logickych souradnicich
+function apply_transform(cr):
+    if conf["position"] == "left":
+        call cairo.translate(cr, Float(geo["height"]), 0.0)
+        call cairo.rotate(cr, math.PI / 2.0)
+    elif conf["position"] == "right":
+        call cairo.rotate(cr, math.PI / 2.0)
+        call cairo.scale(cr, 1.0, -1.0)
+    end
+    return 0
+end
+
+# Obsah kolem bodu (cx, cy) vzpriamene (ikona, cislo): zrusi otoceni Docku
+function upright(cr, cx, cy):
+    if not vertical():
+        return 0
+    end
+    call cairo.translate(cr, cx, cy)
+    if conf["position"] == "left":
+        call cairo.rotate(cr, -math.PI / 2.0)
+    else:
+        call cairo.rotate(cr, math.PI / 2.0)
+        call cairo.scale(cr, 1.0, -1.0)
+    end
+    call cairo.translate(cr, -cx, -cy)
+    return 0
+end
+
+# Velikost okna: svisly Dock ma rozmery prohozene
+function window_size():
+    if vertical():
+        return [geo["height"], geo["width"]]
+    end
+    return [geo["width"], geo["height"]]
+end
+
+# Levy horni roh okna na vystupu (souradnice vystupu): vodorovne uprostred dole, svisle uprostred u okraje
+function window_origin():
+    size = window_size()
+    if conf["position"] == "left":
+        return [0, (output["h"] - size[1]) // 2]
+    elif conf["position"] == "right":
+        return [output["w"] - size[0], (output["h"] - size[1]) // 2]
+    end
+    return [(output["w"] - size[0]) // 2, output["h"] - size[1]]
+end
+
+function edge_anchor():
+    if conf["position"] == "left":
+        return layer.EDGE_LEFT
+    elif conf["position"] == "right":
+        return layer.EDGE_RIGHT
+    end
+    return layer.EDGE_BOTTOM
+end
+
 # ---- kresleni ----
 
 function dark_mode():
@@ -767,7 +885,8 @@ end
 function glass_strip():
     if view["strip"] == None:
         view["strip"] = []
-        if output["w"] > 0:
+        # svisly Dock: vyrez tapety by byl otoceny, bez rozmazani v kompozitoru material
+        if output["w"] > 0 and not vertical():
             x = (output["w"] - geo["width"]) // 2
             y = output["h"] - MARGIN - geo["panel_h"]
             hit = material.strip(output["name"], output["w"], output["h"], x, y, geo["width"], geo["panel_h"], 0, -1, gtk.widget_scale_factor(window))
@@ -824,7 +943,8 @@ function draw_icon(cr, item, x, y, z):
         return 0
     end
     call cairo.save(cr)
-    if abs(z - native) < 0.5:
+    call upright(cr, x + z / 2.0, y + z / 2.0)
+    if abs(z - native) < 0.5 and not vertical():
         call cairo.set_source_surface(cr, surface, Float(Int(x + 0.5)), Float(Int(y + 0.5)))
     else:
         call cairo.translate(cr, x, y)
@@ -842,6 +962,14 @@ function draw_icon(cr, item, x, y, z):
 end
 
 function draw_badge(cr, entry, x, y, z):
+    call cairo.save(cr)
+    call upright(cr, x + z / 2.0, y + z / 2.0)
+    call draw_badge_upright(cr, entry, x, y, z)
+    call cairo.restore(cr)
+    return 0
+end
+
+function draw_badge_upright(cr, entry, x, y, z):
     if entry.get("count-visible", False) and entry.get("count", 0) > 0:
         count = entry["count"]
         label = String(count)
@@ -884,6 +1012,14 @@ function draw_label(cr, name, center, icon_top):
     h = Float(size[1]) + 10.0
     x = max(2.0, min(Float(geo["width"]) - w - 2.0, center - w / 2.0))
     y = max(1.0, icon_top - h - 8.0)
+    if vertical():
+        # vedle ikony na strane plochy, svisle na stredu ikony (kresli se v souradnicich okna)
+        p = to_window(center, icon_top - 8.0)
+        wsize = window_size()
+        w = min(w, Float(geo["label"] - 4))
+        y = max(1.0, min(Float(wsize[1]) - h - 1.0, p[1] - h / 2.0))
+        x = p[0] if conf["position"] == "left" else p[0] - w
+    end
     call cairo.set_source_color(cr, tokens.rgb01(tokens.material("menu", True, False)))
     call cairo.rounded_rectangle(cr, x, y, w, h, tokens.RADIUS["s"])
     call cairo.fill(cr)
@@ -935,6 +1071,8 @@ function on_draw(cr, widget):
         return True
     end
     lay = current_layout()
+    call cairo.save(cr)
+    call apply_transform(cr)
     dy = hide_offset()
     py = geo["panel_y"] + dy
     half = Float(geo["width"]) / 2.0
@@ -1009,6 +1147,7 @@ function on_draw(cr, widget):
         end
     end
     move["drawn"] = drawn
+    call cairo.restore(cr)
     if hover >= 0 and not moving:
         call draw_label(cr, items[hover]["name"], lay[0][hover] + lay[1][hover] / 2.0, base - lay[1][hover])
     end
@@ -1028,6 +1167,9 @@ end
 
 function pointer(event):
     xy = gtk.event_coords(event)
+    if len(geo) > 0:
+        xy = to_logical(xy[0], xy[1])
+    end
     view["px"] = xy[0]
     view["py"] = xy[1]
     return 0
@@ -1245,7 +1387,7 @@ function send_rects():
     end
     size = geo["size"]
     for i in range(len(items)):
-        rect = [geo["x0"] + geo["pad"] + i * (size + geo["gap"]), geo["panel_y"] + geo["top"], size, size]
+        rect = rect_to_window([geo["x0"] + geo["pad"] + i * (size + geo["gap"]), geo["panel_y"] + geo["top"], size, size])
         for handle in items[i]["windows"]:
             if rects.get(handle) != rect:
                 rects[handle] = rect
@@ -1471,7 +1613,14 @@ function open_menu(item):
     lay = current_layout()
     index = item_index(item["key"])
     top = Int(Float(geo["panel_y"] + geo["top"] + geo["size"]) - lay[1][index])
-    call gtk.menu_popup_above_rect(menu["menu"], window, Int(lay[0][index]), top, Int(lay[1][index]), 4)
+    if vertical():
+        # vedle ikony na strane plochy
+        r = rect_to_window([Int(lay[0][index]), top - 4, Int(lay[1][index]), 4])
+        left = conf["position"] == "left"
+        call gtk.menu_popup_at_rect_gravity(menu["menu"], window, r[0], r[1], r[2], r[3], 6 if left else 4, 4 if left else 6)
+    else:
+        call gtk.menu_popup_above_rect(menu["menu"], window, Int(lay[0][index]), top, Int(lay[1][index]), 4)
+    end
     call queue_redraw()
     return 0
 end
@@ -1710,7 +1859,7 @@ call apply_menu_css()
 call layer.init_for_window(window)
 call layer.set_namespace(window, tokens.namespace("luxos-dock", "dock"))
 call layer.set_layer(window, layer.LAYER_TOP)
-call layer.set_anchors(window, [layer.EDGE_BOTTOM])
+call layer.set_anchors(window, [edge_anchor()])
 call layer.set_keyboard_mode(window, layer.KEYBOARD_NONE)
 screens = layer.monitors()
 if len(screens) > 0:
@@ -1738,7 +1887,10 @@ call update_geometry()
 if want_hidden():
     anims["hide"] = [1.0, 1.0, 1.0, 0, 1]
 end
-call gtk.widget_show_all(window)
+view["shown"] = True
+if conf["hide"] != "off":
+    call gtk.widget_show_all(window)
+end
 call update_region(current_layout())
 call send_rects()
 call watch_launcher_entries()

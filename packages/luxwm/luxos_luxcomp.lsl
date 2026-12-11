@@ -10,7 +10,7 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 19
+API_VERSION = 20
 CAPTURE = 2
 CLIPBOARD = 4
 WINDOWS = 8
@@ -197,6 +197,8 @@ THEME_ACCENT = 29
 THEME_BORDER = 30
 THEME_SHADOW_ACTIVE_OFFSET = 31
 THEME_SHADOW_INACTIVE_OFFSET = 32
+THEME_BUTTON_SIDE = 33
+THEME_BUTTON_STYLE = 34
 
 function ptr(value):
     unsafe:

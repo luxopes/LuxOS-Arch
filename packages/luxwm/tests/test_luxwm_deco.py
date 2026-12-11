@@ -236,6 +236,77 @@ class LuxwmDeco(unittest.TestCase):
         img = grab(s)
         self.assertTrue(near(img.px(centres[2], cy), idle[2], 3), "glyph stays after the pointer left")
 
+    def buttons_conf(self, name, side, style):
+        conf = os.path.join(RESULTS, name)
+        os.makedirs(os.path.join(conf, "luxos"), exist_ok=True)
+        with open(os.path.join(conf, "luxos", "appearance.conf"), "w") as f:
+            f.write("WM_BUTTON_SIDE=%s\nWM_BUTTON_STYLE=%s\n" % (side, style))
+        return conf
+
+    def test_buttons_right_lights(self):
+        """LuxOS Studio > Tlacitka vpravo: semafor u praveho okraje v poradi minimalizovat, maximalizovat,
+        zavrit (jako Windows); vlevo nic, klik tam okno nezavre."""
+        s = self.start(env="XDG_CONFIG_HOME=" + self.buttons_conf("buttons-right-lights", "right", "lights"))
+        s.client("A", size="400x300")
+        v = s.state()["views"]["A"]
+        right, cy = v["x"] + v["w"], v["y"] - TITLE // 2
+        img = grab(s)
+        s.shot("deco-buttons-right-lights.png")
+        close, maxi, mini = (right - INSET - i * (BUTTON + SPACING) for i in range(3))
+        # aktivni okno: barevny semafor vpravo, vlevo jednolite zahlavi
+        for cx in (close, maxi, mini):
+            c = img.px(cx, cy)
+            self.assertGreater(max(c) - min(c), 60, f"no light at {cx}: {c}")
+        left = img.px(v["x"] + INSET, cy)
+        self.assertLess(max(left) - min(left), 12, f"left side should be empty: {left}")
+        s.input("move %d %d" % (v["x"] + INSET, cy), "click", wait=0.4)
+        self.assertIn("A", s.state()["views"], "click where the lights used to be does nothing")
+        s.input("move %d %d" % (maxi, cy), "click", wait=0.6)
+        self.assertEqual(s.state()["views"]["A"]["maximized"], 1)
+        s.input("move %d %d" % (W - INSET - (BUTTON + SPACING), TITLE // 2), "click", wait=0.6)
+        self.assertEqual(s.state()["views"]["A"]["maximized"], 0, "maximized window: button at the screen edge")
+        v = s.state()["views"]["A"]
+        s.input("move %d %d" % (v["x"] + v["w"] - INSET, v["y"] - TITLE // 2), "click", wait=0.6)
+        self.assertNotIn("A", s.state()["views"])
+
+    def test_buttons_icons(self):
+        """Tlacitka jako ve Windows: cela vyska zahlavi u praveho okraje, pod ukazatelem cervene zavrit;
+        zmena v appearance.conf plati po reloadu (Studio posila reload)."""
+        conf = self.buttons_conf("buttons-icons", "right", "icons")
+        s = self.start(env="XDG_CONFIG_HOME=" + conf)
+        s.client("A", size="400x300")
+        s.client("B", size="400x300")
+        v = s.state()["views"]["B"]
+        cell = 46                       # max(button 12 * 3,8, vyska zahlavi)
+        right, top = v["x"] + v["w"], v["y"] - TITLE
+        close, maxi, mini = (right - cell // 2 - i * cell for i in range(3))
+        s.input("move %d %d" % (close, top + TITLE // 2), wait=0.4)
+        img = grab(s)
+        s.shot("deco-buttons-icons-hover.png")
+        # cervene pozadi pres celou vysku zahlavi (dole i nahore, mimo zaobleny roh)
+        for y in (top + TITLE - 3, top + 4):
+            red = img.px(close - cell // 2 + 4, y)
+            self.assertGreater(red[0] - red[2], 80, f"close cell not red at y {y}: {red}")
+        self.assertTrue(near(img.px(maxi + 15, top + TITLE // 2), img.px(v["x"] + 100, top + TITLE // 2), 4),
+                        "neighbour cell without hover stays flat")
+        # minimalizovat
+        s.input("move %d %d" % (mini, top + TITLE // 2), "click", wait=0.6)
+        self.assertEqual(s.state()["views"]["B"]["visible"], 0)
+        s.input("key alt+Tab", wait=0.6)
+        self.assertEqual(s.state()["views"]["B"]["visible"], 1)
+        s.input("move %d %d" % (close + 10, top + TITLE - 4), "click", wait=0.6)
+        self.assertNotIn("B", s.state()["views"])
+        # zpet na semafor vlevo za behu
+        with open(os.path.join(conf, "luxos", "appearance.conf"), "w") as f:
+            f.write("WM_BUTTON_SIDE=left\nWM_BUTTON_STYLE=lights\n")
+        os.kill(s.pid, signal.SIGHUP)
+        time.sleep(0.6)
+        a = s.state()["views"]["A"]
+        s.input("move %d %d" % (a["x"] + a["w"] - cell // 2, a["y"] - TITLE // 2), "click", wait=0.6)
+        self.assertIn("A", s.state()["views"], "icons are gone after reload")
+        s.input("move %d %d" % (a["x"] + INSET, a["y"] - TITLE // 2), "click", wait=0.6)
+        self.assertNotIn("A", s.state()["views"])
+
     def test_double_click_title_maximizes(self):
         s = self.start()
         s.client("D", size="400x300")

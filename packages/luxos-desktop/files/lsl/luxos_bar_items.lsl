@@ -2,6 +2,7 @@
 ITEMS = [
     ["app", "BAR_SHOW_APP", "Application Name", True],
     ["workspaces", "BAR_SHOW_WORKSPACES", "Workspaces", True],
+    ["tasks", "BAR_SHOW_TASKS", "Open Windows", False],
     ["cpu", "BAR_SHOW_CPU", "CPU", False],
     ["memory", "BAR_SHOW_MEMORY", "Memory", False],
     ["traffic", "BAR_SHOW_TRAFFIC", "Network Activity", False],

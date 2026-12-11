@@ -183,6 +183,15 @@ class SettingsAppsWayland(unittest.TestCase):
         self.app.ask("page windows")
         self.app.ask("combo Window shadows = 150")
         self.assertIn("window_shadow = 150", wm.read_text())
+        # tlacitka oken vpravo jako ve Windows: luxwm (appearance.conf), GTK s vlastnim zahlavim (xsettings) i xfwm4
+        self.app.ask("combo Button position = right")
+        self.app.ask("combo Button style = icons")
+        self.assertIn("WM_BUTTON_SIDE=right", appearance.read_text())
+        self.assertIn("WM_BUTTON_STYLE=icons", appearance.read_text())
+        xml = config / "xfce4/xfconf/xfce-perchannel-xml"
+        self.assertTrue(self.app.wait(lambda: ":minimize,maximize,close" in (xml / "xsettings.xml").read_text()))
+        self.assertIn('"|HMC"', (xml / "xfwm4.xml").read_text())
+        self.assertEqual((values()["WM_BUTTON_SIDE"], values()["WM_BUTTON_STYLE"]), ("right", "icons"))
         self.shot("studio-windows")
         # vlastni vzhled
         self.app.ask("page looks")
@@ -197,6 +206,7 @@ class SettingsAppsWayland(unittest.TestCase):
         self.assertEqual(dock.read_text(), 'ITEMS="firefox.desktop luxos-terminal.desktop trash"\nSPACING=109\n')
         self.assertNotIn("blur", wm.read_text())
         self.assertNotIn("window_shadow", wm.read_text())
+        self.assertIn("close,minimize,maximize:", (xml / "xsettings.xml").read_text(), "GTK buttons back on the left")
         self.assertEqual(self.app.ask("undo-state", "undo "), "off")
         # vlastni vzhled se vrati cely (byl ulozen nad vzhledem Vykon: bez rozmazani), pripnute aplikace zustanou
         self.app.ask("profile Work")
@@ -204,6 +214,36 @@ class SettingsAppsWayland(unittest.TestCase):
         self.assertEqual((v["ICON_SIZE"], v["BAR_SHOW_MEMORY"], v["window_shadow"], v["blur"]), ("64", "1", "150", "no"))
         self.assertEqual(v["ITEMS"], "firefox.desktop luxos-terminal.desktop trash")
         self.assertEqual(v["SPACING"], "100", "profil nese i mezeru z doby ulozeni")
+
+    def test_studio_windows_preset(self):
+        """Hotovy vzhled Styl Windows: lista dole se Startem a seznamem oken, Dock vypnuty, tlacitka oken vpravo
+        jako ve Windows; vzhled LuxOS vrati vychozi rozvrzeni (lista nahore, nazev aplikace, Dock dole)."""
+        config = Path(self.env["XDG_CONFIG_HOME"])
+        (config / "luxos").mkdir(parents=True, exist_ok=True)
+        appearance = config / "luxos/appearance.conf"
+        appearance.write_text("WALLPAPER=keep.png\n")
+        dock = config / "luxos/dock.conf"
+        dock.write_text('ITEMS="firefox.desktop trash"\nPOSITION=left\n')
+        self.open("luxos-studio", "looks", LANGUAGE="en", LANG="C.UTF-8")
+        self.check_window("luxos-studio", "Looks")
+        self.app.ask("preset windows")
+        text = appearance.read_text()
+        for line in ("BAR_POSITION=bottom", "BAR_START=launchpad", "BAR_SHOW_TASKS=1", "BAR_SHOW_APP=0", "BAR_CLOCK=right",
+                     "WM_BUTTON_SIDE=right", "WM_BUTTON_STYLE=icons", "WALLPAPER=keep.png"):
+            self.assertIn(line, text)
+        self.assertIn("HIDE=off", dock.read_text())
+        self.assertIn("POSITION=bottom", dock.read_text(), "vychozi okraj Docku z hotoveho vzhledu")
+        self.assertIn('ITEMS="firefox.desktop trash"', dock.read_text())
+        xml = config / "xfce4/xfconf/xfce-perchannel-xml"
+        self.assertTrue(self.app.wait(lambda: ":minimize,maximize,close" in (xml / "xsettings.xml").read_text()))
+        self.shot("studio-windows-preset")
+        self.app.ask("preset luxos")
+        text = appearance.read_text()
+        for line in ("BAR_POSITION=top", "BAR_START=menu", "BAR_SHOW_TASKS=0", "BAR_SHOW_APP=1", "WM_BUTTON_SIDE=left",
+                     "WM_BUTTON_STYLE=lights"):
+            self.assertIn(line, text)
+        self.assertIn("HIDE=dodge", dock.read_text())
+        self.assertIn("close,minimize,maximize:", (xml / "xsettings.xml").read_text())
 
     def test_studio_pins_add_and_remove(self):
         config = Path(self.env["XDG_CONFIG_HOME"]) / "luxos"

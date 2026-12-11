@@ -163,8 +163,9 @@ function window_for(kind):
     call layer.init_for_window(win)
     call layer.set_namespace(win, tokens.namespace("luxos-bar-popup", "popup"))
     call layer.set_layer(win, layer.LAYER_OVERLAY)
-    call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_LEFT])
+    call layer.set_anchors(win, [hub_popup.bar_edge(), layer.EDGE_LEFT])
     call layer.set_margin(win, layer.EDGE_TOP, GAP)
+    call layer.set_margin(win, layer.EDGE_BOTTOM, GAP)
     call layer.set_keyboard_mode(win, layer.KEYBOARD_ON_DEMAND)
     call luxos_gtk.window_set_rgba(win)
     call gtk.widget_add_class(win, "lx")
@@ -252,6 +253,8 @@ function toggle(kind, monitor, output, out_w, out_h, scale, center_x, button, ev
     x = max(EDGE, min(center_x - width // 2, out_w - width - EDGE))
     P["place"][kind] = [output, out_w, out_h, scale, x]
     call layer.set_monitor(win, monitor)
+    # lista se mohla presunout (Studio): okno u ni
+    call layer.set_anchors(win, [hub_popup.bar_edge(), layer.EDGE_LEFT])
     call layer.set_margin(win, layer.EDGE_LEFT, x)
     if kind == "system":
         call face_update()
@@ -339,7 +342,8 @@ function on_draw(kind, cr, window):
     call cairo.restore(cr)
     place = P["place"].get(kind)
     if place != None:
-        call hub_popup.paint_glass(cr, P["boxes"][kind], place[0], place[1], place[2], place[4], tokens.BAR["height"] + GAP)
+        y = hub_popup.top_of(place[2], gtk.widget_get_allocated_height(window))
+        call hub_popup.paint_glass(cr, P["boxes"][kind], place[0], place[1], place[2], place[4], y)
     end
     return False
 end

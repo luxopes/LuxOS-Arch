@@ -10,6 +10,7 @@
 #   look.iface()                                  GSettings org.gnome.desktop.interface nebo 0
 #   look.wm_conf() -> {klic: hodnota}             luxwm.conf (system + uzivatel)
 #   look.wm_save({klic: hodnota nebo None})       uzivatelsky luxwm.conf a reload bezicimu luxwm
+#   look.set_button_layout("close,minimize,maximize:")   rozlozeni tlacitek GTK (xsettings + GSettings)
 #   look.set_cursor(tema, velikost)               kurzor v obou relacich i v luxwm
 #   look.TEXT_SIZES, look.text_size(), look.set_text_size(index)   velikost textu jako v Displejich (Xft/DPI)
 load env
@@ -155,6 +156,18 @@ function wm_request(message):
         return wm.request(message, None)
     end
     return False
+end
+
+# Rozlozeni tlacitek oken s vlastnim zahlavim (GTK): xsettings pro obe relace a pristi prihlaseni,
+# na Waylandu hned i GSettings (GTK tam xsettings necte)
+function set_button_layout(layout):
+    call xf_set("xsettings", "/Gtk/DecorationLayout", "string", layout)
+    # ramecky xfwm4 v relaci X11 (C zavrit, H minimalizovat, M maximalizovat, | nazev; vychozi LuxOS "CHM|")
+    call xf_set("xfwm4", "/general/button_layout", "string", "|HMC" if layout.startswith(":") else "CHM|")
+    if wayland():
+        call glib.spawn_quiet(["gsettings", "set", "org.gnome.desktop.wm.preferences", "button-layout", layout])
+    end
+    return 0
 end
 
 # ---- kurzor a velikost textu (sdili Vzhled a Zpristupneni) --------------------------------------------------

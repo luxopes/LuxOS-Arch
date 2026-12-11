@@ -6007,3 +6007,15 @@ System protection was not changed.	De systeembeveiliging is niet gewijzigd.
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Updatekanaal: "stable" = uitgaven, "staging" = testversies vóór een uitgave (voor testers), "development" = ontwikkelversies (het minst stabiel)
 must be "stable", "staging" or "development"	moet "stable", "staging" of "development" zijn
 development builds, the least stable - for developers	ontwikkelversies, het minst stabiel – voor ontwikkelaars
+Button position	Positie van knoppen
+Button style	Stijl van knoppen
+Colored circles	Gekleurde cirkels
+Icons, like in Windows	Pictogrammen, zoals in Windows
+Close, minimize and maximize on the left or the right of the title bar.	Sluiten, minimaliseren en maximaliseren links of rechts in de titelbalk.
+Open Windows	Geopende vensters
+Top	Boven
+Logo opens Launchpad	Logo opent Launchpad
+Like the Start button. The system menu is on the right mouse button.	Zoals de Start-knop. Het systeemmenu zit onder de rechtermuisknop.
+Only at the screen edge	Alleen aan de schermrand
+Windows Style	Windows-stijl
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Taakbalk onderaan met Start, geopende vensters, systeemvak en klok. Vensterknoppen rechts.

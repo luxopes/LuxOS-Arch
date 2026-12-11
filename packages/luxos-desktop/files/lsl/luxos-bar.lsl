@@ -2,15 +2,17 @@
 # nahore/vlevo/vpravo, vyhradni zona), pozadi z matneho skla tapety (luxos_material). Nahrazuje xfce4-panel
 # s pluginem luxos-bar.c, genmon skripty (hodiny, baterie, sit, nazev aplikace) a systray.
 #
-#   vlevo     logo LuxOS (nabidka systemu, luxos_bar_popup) a nazev aktivni aplikace (wlr-foreign-toplevel,
-#             stav activated)
+#   vlevo     logo LuxOS (nabidka systemu, luxos_bar_popup; BAR_START=launchpad = tlacitko Start: Launchpad, prave
+#             tlacitko nabidka systemu) a nazev aktivni aplikace (wlr-foreign-toplevel, stav activated);
+#             BAR_SHOW_TASKS=1 = seznam oken jako hlavni panel Windows (ikona a nazev, klik aktivuje/minimalizuje)
 #   uprostred hodiny jako luxos-clock (datum podle jazyka plochy), klik = kalendar; BAR_CLOCK=right je da vpravo
 #   vpravo    oznamovaci oblast (StatusNotifierItem), rozlozeni klavesnice jako tucny kod (US, CZ; z luxwm): klik
 #             prepne na dalsi rozlozeni, prave tlacitko nebo podrzeni = nabidka rozlozeni; zvuk, Wi-Fi/sit, baterie,
 #             zvonek s historii oznameni (luxos-notify) a Ovladaci centrum (luxos-cc-toggle)
 #
 # Spodni rohy zaoblene jako lista verze 1.0.5 (luxos-appearance, border-radius 0 0 10px 10px); BAR_STYLE=classic
-# v appearance.conf = rovne.
+# v appearance.conf = rovne. BAR_POSITION=bottom (LuxOS Studio, styl Windows) da listu dolu: zaoblene horni rohy,
+# zavoj a tapeta pod ni od spodniho okraje, vyskakovaci okna nad ni.
 # Pismo listy: v tmavem rezimu bile, ve svetlem podle tapety pod listou (kontrast WCAG s hysterezi,
 # tokens.want_dark_ink jako luxos-bar.c); BAR_TEXT=white|dark v appearance.conf ho pevne nastavi. Pod bilym
 # pismem na svetle tapete zavoj (scrim) - samostatna plocha na vrstve BOTTOM bez vstupu (DESKTOP_SCRIM=0 vypne).
@@ -143,6 +145,12 @@ function bar_css():
         + ".luxos-bar .lb-app { " + tokens.type_css("body_strong") + " }\n"
         + ".luxos-bar .lb-clock { " + tokens.type_css("body_strong") + " font-feature-settings: \"tnum\"; }\n"
         + ".luxos-bar .lb-cpu { min-width: 66px; font-feature-settings: \"tnum\"; }\n"
+        # seznam oken (styl Windows): aktivni okno podbarvene a podtrzene barvou zvyrazneni
+        + ".luxos-bar button.lb.lb-task { padding: 0 8px; }\n"
+        + ".luxos-bar button.lb.lb-task.active { box-shadow: inset 0 -2px " + tokens.css_color(tokens.COLORS["accent"]) + "; }\n"
+        + ".luxos-bar.ink-white button.lb.lb-task.active { background-color: alpha(" + white + ", 0.14); }\n"
+        + ".luxos-bar.ink-dark button.lb.lb-task.active { background-color: alpha(" + dark + ", 0.14); }\n"
+        + ".luxos-bar button.lb.lb-task.minimized label { opacity: 0.6; }\n"
         + ".luxos-bar button.lb {" + plain + " padding: 0 5px; margin: 3px 1px; min-height: 0; min-width: 0; border-radius: "
         + String(tokens.RADIUS["xs"]) + "px; }\n"
         # rozlozeni klavesnice jako text verze 1.1.1 (luxos-xkb.c): tucny kod barvou pisma listy, bez ramecku
@@ -178,6 +186,7 @@ function on_conf_changed(path, event, other):
         return 0
     end
     was_clear = ui.get("clear", False)
+    was_bottom = bottom()
     call read_conf()
     call update_cpu_timer()
     call update_meters_timer()
@@ -185,8 +194,9 @@ function on_conf_changed(path, event, other):
     ui["thumbs"] = {}
     call apply_css()
     call popup.set_dark(ui["dark"])
-    if ui["clear"] != was_clear:
-        # jmenny prostor plochy (rozmazani v kompozitoru ano/ne) se po namapovani nemeni
+    if ui["clear"] != was_clear or bottom() != was_bottom:
+        # jmenny prostor plochy (rozmazani v kompozitoru ano/ne) se po namapovani nemeni; presunuta lista (Studio)
+        # znovu, at kompozitor prepocita vyhradne zony
         for bar in List(bars):
             monitor = bar["monitor"]
             call remove_bar(monitor)
@@ -234,8 +244,8 @@ function thumb(path):
     return hit
 end
 
-# Prumerny linearni jas pasu 0..band px nahore na vystupu out_w x out_h; ton [r, g, b, a] se primicha v sRGB
-# (luxos-bar.c white_contrast)
+# Prumerny linearni jas pasu 0..band px nahore (lista dole: dole) na vystupu out_w x out_h; ton [r, g, b, a]
+# se primicha v sRGB (luxos-bar.c white_contrast)
 function top_lum(th, out_w, out_h, band, tint):
     IntArray(pixels) = th[0]
     pw = Float(th[1])
@@ -246,7 +256,10 @@ function top_lum(th, out_w, out_h, band, tint):
     x0 = Int(ox)
     x1 = max(x0 + 1, Int(ox + Float(out_w) * sc))
     y0 = Int(oy)
-    y1 = max(y0 + 1, Int(oy + Float(band) * sc + 0.5))
+    if bottom():
+        y0 = Int(oy + Float(out_h - band) * sc)
+    end
+    y1 = max(y0 + 1, Int(oy + Float(band) * sc + 0.5) + (y0 - Int(oy)))
     a = Float(tint[3])
     total = 0.0
     count = 0
@@ -377,7 +390,7 @@ function sharp_strip(bar, w):
     path = material.wallpaper_path(bar["output"])
     mode = material.wallpaper_mode(bar["output"])
     s = bar["scale"]
-    key = path + "|" + String(lglib.stat(path)) + "|" + mode + "|" + String([bar["out_w"], bar["out_h"], w, s])
+    key = path + "|" + String(lglib.stat(path)) + "|" + mode + "|" + String([bar["out_w"], bar["out_h"], w, s, bottom()])
     if bar.get("sharp_key", "") == key:
         return bar["sharp"]
     end
@@ -403,6 +416,9 @@ function sharp_strip(bar, w):
         if pb != 0:
             m = material.map_mode([0, 0, gtk.pixbuf_get_width(pb), gtk.pixbuf_get_height(pb), dims[0], dims[1]],
                                   bar["out_w"], bar["out_h"], mode)
+            if bottom():
+                call cairo.translate(cr, 0.0, Float(HEIGHT - bar["out_h"]))
+            end
             call cairo.scale(cr, 1.0 / m[2], 1.0 / m[2])
             call gtk.cairo_set_source_pixbuf(cr, pb, -m[3], -m[4])
             call cairo.paint(cr)
@@ -419,12 +435,26 @@ function rounded():
     return conf("BAR_STYLE", "rounded") != "classic"
 end
 
+function bottom():
+    return conf("BAR_POSITION", "top") == "bottom"
+end
+
+# Lista dole: kresleni u okraje obrazovky (zavoj, ztmaveni, vlasova cara) prevracene, okraj obrazovky je dole
+function flip(cr, height):
+    if bottom():
+        call cairo.translate(cr, 0.0, Float(height))
+        call cairo.scale(cr, 1.0, -1.0)
+    end
+    return 0
+end
+
 function on_bar_draw(bar, cr, widget):
     w = gtk.widget_get_allocated_width(widget)
     call cairo.save(cr)
     if rounded():
-        # horni rohy mimo plochu: zaoblene jen spodni
-        call material.rounded_path(cr, 0.0, Float(-RADIUS), Float(w), Float(HEIGHT + RADIUS), Float(RADIUS))
+        # rohy u okraje obrazovky mimo plochu: zaoblene jen ty u plochy
+        top = 0.0 if bottom() else Float(-RADIUS)
+        call material.rounded_path(cr, 0.0, top, Float(w), Float(HEIGHT + RADIUS), Float(RADIUS))
         call cairo.clip(cr)
     end
     call paint_bar(bar, cr, w)
@@ -439,7 +469,10 @@ function paint_bar(bar, cr, w):
         call cairo.set_source_surface(cr, sharp_strip(bar, w), 0.0, 0.0)
         call cairo.paint(cr)
         call cairo.restore(cr)
+        call cairo.save(cr)
+        call flip(cr, HEIGHT)
         call paint_shade(cr, bar["scrim"], HEIGHT)
+        call cairo.restore(cr)
         if not bar["drawn"]:
             bar["drawn"] = True
             call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT) + " clear")
@@ -455,7 +488,7 @@ function paint_bar(bar, cr, w):
         call cairo.paint(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_OVER)
         call material.set_rgba(cr, [255, 255, 255, 0.08] if ui["dark"] else [0, 0, 0, 0.10])
-        call cairo.rectangle(cr, 0.0, Float(HEIGHT - 1), Float(w), 1.0)
+        call cairo.rectangle(cr, 0.0, 0.0 if bottom() else Float(HEIGHT - 1), Float(w), 1.0)
         call cairo.fill(cr)
         call cairo.restore(cr)
         if not bar["drawn"]:
@@ -468,7 +501,8 @@ function paint_bar(bar, cr, w):
     if bar["dark_ink"]:
         ink = 1
     end
-    hit = material.strip(bar["output"], bar["out_w"], bar["out_h"], 0, 0, w, HEIGHT, 0, ink, bar["scale"])
+    hit = material.strip(bar["output"], bar["out_w"], bar["out_h"], 0, bar["out_h"] - HEIGHT if bottom() else 0, w, HEIGHT, 0, ink,
+                         bar["scale"])
     call cairo.save(cr)
     call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
     if hit != None:
@@ -479,7 +513,10 @@ function paint_bar(bar, cr, w):
     end
     call cairo.paint_with_alpha(cr, material.adjusted_alpha(1.0, ui["opacity"], 62))
     call cairo.restore(cr)
+    call cairo.save(cr)
+    call flip(cr, HEIGHT)
     call paint_scrim(cr, bar["scrim"], HEIGHT)
+    call cairo.restore(cr)
     if not bar["drawn"]:
         bar["drawn"] = True
         call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT))
@@ -492,6 +529,7 @@ function on_scrim_draw(bar, cr, widget):
     call cairo.set_source_rgba(cr, 0.0, 0.0, 0.0, 0.0)
     call cairo.paint(cr)
     call cairo.set_operator(cr, cairo.OPERATOR_OVER)
+    call flip(cr, gtk.widget_get_allocated_height(widget))
     if ui["clear"]:
         call paint_shade(cr, bar["scrim"], HEIGHT + SHADE_EXTRA)
     else:
@@ -520,8 +558,8 @@ function update_scrim(bar):
         call layer.set_namespace(win, "luxos-bar-scrim")
         call layer.set_layer(win, layer.LAYER_BOTTOM)
         call layer.set_monitor(win, bar["monitor"])
-        call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
-        # -1: az k hornimu okraji, pod vyhradnou zonou listy
+        call layer.set_anchors(win, [layer.EDGE_BOTTOM if bottom() else layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
+        # -1: az k okraji obrazovky, pod vyhradnou zonou listy
         call layer.set_exclusive_zone(win, -1)
         call layer.set_keyboard_mode(win, layer.KEYBOARD_NONE)
         call gtk.widget_set_size_request(win, -1, tokens.INK["scrim_height"])
@@ -976,6 +1014,11 @@ function build_bar(bar):
     call connect(bar, pager, "button-press-event", 1, on_ws_press, bar)
     call gtk.box_pack_start(left, pager, False, False, 0)
     bar["pager"] = pager
+    tasks = gtk.box_new(0, 2)
+    call gtk.widget_set_margins(tasks, 6, 0, 0, 0)
+    call gtk.box_pack_start(left, tasks, False, False, 0)
+    bar["tasks"] = tasks
+    bar["task_buttons"] = {}
     clock = gtk.label_new(ui["clock"])
     call gtk.widget_add_class(clock, "lb-clock")
     b = bar_button(bar, clock, ui["clock_tip"], on_item_press, "calendar")
@@ -1221,7 +1264,7 @@ function add_bar(monitor):
     end
     call layer.set_layer(win, layer.LAYER_TOP)
     call layer.set_monitor(win, monitor)
-    call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
+    call layer.set_anchors(win, [layer.EDGE_BOTTOM if bottom() else layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
     call layer.set_keyboard_mode(win, layer.KEYBOARD_NONE)
     call layer.auto_exclusive_zone_enable(win)
     call gtk.widget_set_size_request(win, -1, HEIGHT)
@@ -1415,9 +1458,99 @@ function update_app():
     return 0
 end
 
+# ---- seznam oken (BAR_SHOW_TASKS, styl Windows) --------------------------------------------------------
+
+TASK_ICON = 16
+
+function task_icon(app_id):
+    path = desktop_file(app_id) if app_id != "" else ""
+    name = desktop_entry(path).get("Icon", "") if path != "" else ""
+    if name.startswith("/"):
+        pb = gtk.pixbuf_new_from_file_at_scale(name, TASK_ICON, TASK_ICON, True)
+        if pb != 0:
+            image = gtk.image_new_from_pixbuf(pb)
+            call glib.object_unref(pb)
+            return image
+        end
+        name = ""
+    end
+    image = gtk.image_new_from_icon_name(name if name != "" else "application-x-executable", 1)
+    call gtk.image_set_pixel_size(image, TASK_ICON)
+    return image
+end
+
+function task_title(t):
+    title = wl.toplevel_title(t)
+    if title == "" or title.startswith("Xwayland on "):
+        title = window_name(wl.toplevel_app_id(t), "")
+    end
+    return title
+end
+
+function update_tasks():
+    shown = item_enabled("tasks") and wl.available()
+    handles = wl.toplevels() if shown else []
+    for bar in bars:
+        buttons = bar["task_buttons"]
+        for h in List(buttons):
+            if not (h in handles):
+                call gtk.widget_destroy(buttons[h][0])
+                call buttons.pop(h)
+            end
+        end
+        for h in handles:
+            if not (h in buttons):
+                box = gtk.box_new(0, 6)
+                image = task_icon(wl.toplevel_app_id(h))
+                label = gtk.label_new("")
+                call gtk.label_set_ellipsize(label, 3)
+                call gtk.label_set_max_width_chars(label, 20)
+                call gtk.box_pack_start(box, image, False, False, 0)
+                call gtk.box_pack_start(box, label, False, False, 0)
+                b = bar_button(bar, box, "", on_task_press, h)
+                call gtk.widget_add_class(b, "lb-task")
+                call gtk.box_pack_start(bar["tasks"], b, False, False, 0)
+                buttons[h] = [b, label]
+                if ui["trace"]:
+                    call lglib.connect_data(b, "size-allocate", 1, on_task_allocate, wl.toplevel_app_id(h))
+                end
+                call gtk.widget_show_all(b)
+            end
+            state = wl.toplevel_state(h)
+            title = task_title(h)
+            if gtk.label_get_text(buttons[h][1]) != title:
+                call gtk.label_set_text(buttons[h][1], title)
+                call gtk.widget_set_tooltip(buttons[h][0], title)
+            end
+            active = (state & wl.STATE_ACTIVATED) != 0 and (state & wl.STATE_MINIMIZED) == 0
+            call luxos_gtk.widget_set_class(buttons[h][0], "active", active)
+            call luxos_gtk.widget_set_class(buttons[h][0], "minimized", (state & wl.STATE_MINIMIZED) != 0)
+        end
+        call gtk.widget_set_visible(bar["tasks"], shown)
+    end
+    return 0
+end
+
+# Klik na okno v seznamu: aktivni okno minimalizuje, jine (i minimalizovane) aktivuje - jako hlavni panel Windows
+function on_task_press(handle, event, widget):
+    if gtk.event_button(event) != 1 or plain_press(event) == False:
+        return True
+    end
+    state = wl.toplevel_state(handle)
+    if (state & wl.STATE_ACTIVATED) != 0 and (state & wl.STATE_MINIMIZED) == 0:
+        call trace("task minimize " + wl.toplevel_app_id(handle))
+        call wl.minimize(handle, True)
+    else:
+        call trace("task activate " + wl.toplevel_app_id(handle))
+        call wl.activate(handle)
+    end
+    return True
+end
+
 function on_wl(kind, handle, a, b):
     if kind == wl.TOPLEVEL_NEW or kind == wl.TOPLEVEL_CHANGED or kind == wl.TOPLEVEL_CLOSED:
         call update_app()
+        call update_tasks()
     elif kind == wl.OUTPUT_NEW or kind == wl.HEAD_NEW or kind == wl.HEAD_CHANGED:
         # vystup Waylandu muze prijit az po monitoru GDK: nazev pro tapetu doplnit
         for bar in bars:
@@ -1558,6 +1691,7 @@ function apply_status(bar):
     notes = s["notifications"]
     call gtk.image_set_from_icon_name(bar["items"]["notifications"][1], notes["icon"], 1)
     call gtk.widget_set_visible(bar["app"], item_enabled("app"))
+    call update_tasks()
     call gtk.widget_set_visible(bar["pager"], item_enabled("workspaces") and ws_state["count"] > 1)
     call gtk.widget_set_visible(bar["tray"], item_enabled("tray"))
     for kind in ["cpu", "memory", "traffic", "search", "control-center", "notifications"]:
@@ -1700,6 +1834,22 @@ function on_badge_allocate(allocation, widget):
     return 0
 end
 
+# testy: poloha tlacitka okna v liste
+function on_task_allocate(app_id, allocation, widget):
+    a = gtk.widget_get_allocation(widget)
+    if a[2] <= 1:
+        return 0
+    end
+    unsafe:
+        xy = __lsl_byte_zeros(8)
+        base = lglib.data(xy)
+        call __lsl_qbe_call6(__lsl_symbol("gtk_widget_translate_coordinates"), ptr(widget), ptr(gtk.widget_get_toplevel(widget)), 0, 0, base, base + 4)
+        x = __lsl_qbe_s32(__lsl_qbe_load32(base))
+    end
+    call trace("task at " + app_id + " " + String(x) + " " + String(a[2]))
+    return 0
+end
+
 function on_layout_item(index, item):
     # zaskrtnuti nastavi i program (set_active), prepina jen klik na neaktivni rozlozeni
     if index != status.state["keyboard"]["current"] and luxos_gtk.check_menu_item_get_active(item):
@@ -1747,6 +1897,15 @@ function on_item_press(kind, event, widget):
         return True
     end
     # jen prvni stisk: rychly druhy klik posle navic GDK_2BUTTON_PRESS (prepnuti by se vratilo)
+    if gtk.event_button(event) == 3 and plain_press(event) and kind == "menu" and conf("BAR_START", "menu") == "launchpad":
+        # tlacitko Start: prave tlacitko = nabidka systemu (napajeni), jako ve Windows
+        bar = bar_of(widget)
+        if bar != None:
+            ui["last_bar"] = bar
+            call open_popup(bar, "system", widget, gtk.event_time(event))
+        end
+        return True
+    end
     if gtk.event_button(event) == 3 and plain_press(event):
         return show_ctx_menu(kind, event)
     end
@@ -1758,7 +1917,12 @@ function on_item_press(kind, event, widget):
         return False
     end
     ui["last_bar"] = bar
-    if kind == "menu":
+    if kind == "menu" and conf("BAR_START", "menu") == "launchpad":
+        # tlacitko Start (styl Windows): Launchpad; nabidka systemu je na pravem tlacitku
+        call popup.close_all()
+        call trace("start launchpad")
+        call glib.spawn_quiet(["luxos-launchpad"])
+    elif kind == "menu":
         call open_popup(bar, "system", widget, gtk.event_time(event))
     elif kind in ["cpu", "memory", "traffic"]:
         call popup.close_all()

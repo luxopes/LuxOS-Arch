@@ -401,16 +401,28 @@ end
 # Velikost tlacitek oken jako na X11 (Nastaveni > Monitory > Tlacitka oken, luxos-appearance wm-buttons):
 # WM_BUTTONS v ~/.config/luxos/appearance.conf - standard 1x, large 1,5x, larger 2x; auto = na dotykove
 # obrazovce (luxos-touch: touch-state "touchscreen=1") 1,5x, jinak 1x. Meritko vystupu resi jadro samo.
-function button_factor():
-    choice = "auto"
+function appearance_value(key, fallback):
+    value = fallback
     safe:
         for raw in readfile(glib.user_config_dir() + "/luxos/appearance.conf").split(chr(10)):
             line = raw.strip()
-            if line.startswith("WM_BUTTONS="):
-                choice = line[11:].strip().strip("\"'")
+            if line.startswith(key + "="):
+                value = line[len(key) + 1:].strip().strip("\"'")
             end
         end
     end
+    return value
+end
+
+# Tlacitka oken (LuxOS Studio): WM_BUTTON_SIDE left/right, WM_BUTTON_STYLE lights/icons (jako ve Windows)
+function button_layout():
+    side = 1 if appearance_value("WM_BUTTON_SIDE", "left") == "right" else 0
+    style = 1 if appearance_value("WM_BUTTON_STYLE", "lights") == "icons" else 0
+    return [side, style]
+end
+
+function button_factor():
+    choice = appearance_value("WM_BUTTONS", "auto")
     if choice == "larger":
         return 2.0
     elif choice == "large":
@@ -465,6 +477,9 @@ function apply_theme(dark):
     call lc.theme_set(lc.THEME_BUTTON_SPACING, t["pitch"] - t["light"])
     call lc.theme_set(lc.THEME_BUTTON_INSET, t["inset"])
     call lc.theme_set(lc.THEME_BUTTON_INSET_COMPACT, t["inset_compact"])
+    layout = button_layout()
+    call lc.theme_set(lc.THEME_BUTTON_SIDE, layout[0])
+    call lc.theme_set(lc.THEME_BUTTON_STYLE, layout[1])
     call lc.theme_set(lc.THEME_BG_ACTIVE, argb(window))
     call lc.theme_set(lc.THEME_BG_INACTIVE, argb(window))
     call lc.theme_set(lc.THEME_BG_LIGHT, argb(tokens.color("window", False)))
@@ -957,7 +972,18 @@ end
 function place_area(out):
     u = usable(out)
     zone = dock_zones.get(lc.output_name(out))
-    if zone != None:
+    if zone != None and zone[2] == "left":
+        # Dock u leveho okraje (LuxOS Studio)
+        left = max(u[0], lc.output_get(out, lc.OUT_X) + zone[1])
+        if u[0] + u[2] - left >= u[2] // 2:
+            u = [left, u[1], u[0] + u[2] - left, u[3]]
+        end
+    elif zone != None and zone[2] == "right":
+        right = min(u[0] + u[2], lc.output_get(out, lc.OUT_X) + lc.output_get(out, lc.OUT_W) - zone[1])
+        if right - u[0] >= u[2] // 2:
+            u = [u[0], u[1], right - u[0], u[3]]
+        end
+    elif zone != None:
         bottom = min(u[1] + u[3], lc.output_get(out, lc.OUT_Y) + lc.output_get(out, lc.OUT_H) - zone[1])
         if bottom - u[1] >= u[3] // 2:
             u = [u[0], u[1], u[2], bottom - u[1]]
@@ -3243,7 +3269,9 @@ function ipc_command(client, request):
     elif cmd == "dock_zone":
         name = request.get("output", "")
         height = request.get("height", 0)
-        if type(name) != "String" or type(height) != "Int" or height < 0 or height > 1000:
+        # okraj Docku (bottom, left, right); starsi Dock ho neposila
+        edge = request.get("edge", "bottom")
+        if type(name) != "String" or type(height) != "Int" or height < 0 or height > 1000 or not (edge in ["bottom", "left", "right"]):
             return {"ok": False, "error": "bad request"}
         end
         for key in List(dock_zones):
@@ -3252,9 +3280,9 @@ function ipc_command(client, request):
             end
         end
         if height > 0 and name != "":
-            dock_zones[name] = [client, height]
+            dock_zones[name] = [client, height, edge]
         end
-        call note("dock zone " + name + " " + String(height))
+        call note("dock zone " + name + " " + String(height) + " " + edge)
         call intro_check()
         return {"ok": True}
     elif cmd == "sandbox_window":

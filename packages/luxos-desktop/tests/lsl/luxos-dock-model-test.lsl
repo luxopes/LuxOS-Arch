@@ -25,6 +25,12 @@ conf["hide"] = "autohide"
 again = model.parse_conf(model.conf_text(conf))
 call expect("roundtrip", [again["items"], again["icon_size"], again["zoom"], again["hide"]], [conf["items"], 128, 150, "autohide"])
 call expect("empty-items", model.parse_conf("ITEMS=\"\"")["items"], [])
+# okraj obrazovky a vypnuty Dock (styl Windows); neplatna hodnota = dole
+call expect("position-default", model.parse_conf("")["position"], "bottom")
+conf = model.parse_conf("POSITION=left\nHIDE=off\n")
+call expect("position-left", [conf["position"], conf["hide"]], ["left", "off"])
+call expect("position-roundtrip", model.parse_conf(model.conf_text(conf))["position"], "left")
+call expect("position-bogus", model.parse_conf("POSITION=top\n")["position"], "bottom")
 # Spravce nastaveni Xfce z drivejsiho Docku -> Nastaveni LuxOS (na Waylandu Xfce nebezi)
 call expect("xfce-settings", model.parse_conf("ITEMS=\"a.desktop xfce-settings-manager.desktop\"")["items"], ["a.desktop", "luxos-settings.desktop"])
 call expect("item-xfce-settings", model.item_for_launcher("file:///var/lib/luxos/apps/applications/xfce-settings-manager.desktop"), "luxos-settings.desktop")

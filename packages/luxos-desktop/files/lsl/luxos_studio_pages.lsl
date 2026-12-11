@@ -21,6 +21,7 @@ load luxos_sys as lsys
 load luxos_settings_ui as ui
 
 BAR_ICONS = {"app": "preferences-desktop-apps-symbolic", "workspaces": "view-grid-symbolic", "tray": "view-more-symbolic",
+    "tasks": "focus-windows-symbolic",
     "cpu": "utilities-system-monitor-symbolic", "memory": "media-flash-symbolic", "traffic": "network-transmit-receive-symbolic",
     "keyboard": "input-keyboard-symbolic", "network": "network-wireless-signal-excellent-symbolic",
     "sound": "audio-volume-high-symbolic", "battery": "battery-good-symbolic", "search": "system-search-symbolic",
@@ -296,15 +297,31 @@ function draw_look(values, cr, area):
         call cairo.set_source_rgb(cr, 0.20, 0.33, 0.62)
         call cairo.paint(cr)
     end
-    # lista
+    # lista (nahore, nebo dole jako hlavni panel Windows)
     bar_h = 7.0
+    bar_y = h - bar_h if values.get("BAR_POSITION", "top") == "bottom" else 0.0
     call cairo.set_source_rgba(cr, 0.96, 0.97, 0.99, 0.18 + 0.75 * number(values, "BAR_OPACITY") / 100.0)
-    call cairo.rectangle(cr, 0.0, 0.0, w, bar_h)
+    call cairo.rectangle(cr, 0.0, bar_y, w, bar_h)
     call cairo.fill(cr)
     call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.8)
     clock_x = w / 2.0 - 6.0 if values["BAR_CLOCK"] == "center" else w - 18.0
-    call cairo.rectangle(cr, clock_x, 2.5, 12.0, 2.0)
+    call cairo.rectangle(cr, clock_x, bar_y + 2.5, 12.0, 2.0)
     call cairo.fill(cr)
+    if values.get("BAR_SHOW_TASKS", "0") == "1":
+        # seznam oken: tlacitka s ikonou a nazvem, prvni aktivni
+        for i in range(3):
+            tx = 10.0 + Float(i) * 22.0
+            call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.25 if i == 0 else 0.0)
+            call cairo.rectangle(cr, tx - 1.0, bar_y + 0.5, 20.0, bar_h - 1.0)
+            call cairo.fill(cr)
+            call cairo.set_source_rgba(cr, 0.24, 0.48, 1.0, 1.0)
+            call cairo.rectangle(cr, tx, bar_y + 2.0, 3.0, 3.0)
+            call cairo.fill(cr)
+            call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.7)
+            call cairo.rectangle(cr, tx + 5.0, bar_y + 3.0, 12.0, 1.0)
+            call cairo.fill(cr)
+        end
+    end
     # okno se stinem
     shadow = number(values, "window_shadow") / 100.0
     wx = w * 0.16
@@ -322,13 +339,48 @@ function draw_look(values, cr, area):
     call cairo.fill(cr)
     lights = [[1.0, 0.37, 0.34], [1.0, 0.74, 0.18], [0.16, 0.78, 0.25]]
     light = 2.0 if values["WM_BUTTONS"] in ["auto", "standard"] else 3.0
+    right = values.get("WM_BUTTON_SIDE", "left") == "right"
     for i in range(3):
-        c = lights[i]
-        call cairo.set_source_rgb(cr, c[0], c[1], c[2])
-        call cairo.arc(cr, wx + 6.0 + Float(i) * (light * 2.0 + 2.0), wy + 5.0, light, 0.0, 6.2832)
-        call cairo.fill(cr)
+        step = Float(i) * (light * 2.0 + 2.0)
+        x = wx + ww - 6.0 - step if right else wx + 6.0 + step
+        if values.get("WM_BUTTON_STYLE", "lights") == "icons":
+            # tlacitka jako ve Windows: tmave znaky (x vpravo)
+            call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.75)
+            call cairo.rectangle(cr, x - light, wy + 5.0 - 0.5, light * 2.0, 1.0)
+            call cairo.fill(cr)
+        else:
+            c = lights[2 - i if right else i]
+            call cairo.set_source_rgb(cr, c[0], c[1], c[2])
+            call cairo.arc(cr, x, wy + 5.0, light, 0.0, 6.2832)
+            call cairo.fill(cr)
+        end
     end
     # Dock
+    if values["HIDE"] == "off":
+        call cairo.restore(cr)
+        return False
+    end
+    if values.get("POSITION", "bottom") != "bottom":
+        # svisly Dock u okraje
+        icon = 4.0 + number(values, "ICON_SIZE") / 10.0
+        count = 5
+        dh = Float(count) * (icon + 2.0) + 2.0
+        dw = icon * 1.45
+        dx = 1.0 if values["POSITION"] == "left" else w - dw - 1.0
+        dy = (h - dh) / 2.0
+        call cairo.set_source_rgba(cr, 0.95, 0.96, 0.99, 0.15 + 0.75 * number(values, "DOCK_OPACITY") / 100.0)
+        call rounded(cr, dx, dy, dw, dh, min(dw / 2.0, 5.0))
+        call cairo.fill(cr)
+        colors = [[0.24, 0.48, 1.0], [0.36, 0.78, 0.38], [1.0, 0.58, 0.0], [0.69, 0.32, 0.87], [1.0, 0.23, 0.19]]
+        for i in range(count):
+            c = colors[i]
+            call cairo.set_source_rgb(cr, c[0], c[1], c[2])
+            call rounded(cr, dx + (dw - icon) / 2.0, dy + 2.0 + Float(i) * (icon + 2.0), icon, icon, icon * 0.24)
+            call cairo.fill(cr)
+        end
+        call cairo.restore(cr)
+        return False
+    end
     if values["HIDE"] == "autohide":
         call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, 0.7)
         call rounded(cr, w / 2.0 - 16.0, h - 3.0, 32.0, 2.0, 1.0)
@@ -481,7 +533,7 @@ end
 function fill_bar(box):
     values = model.read()
     g = ui.group(box, i18n.T("Left Side"))
-    for id in ["app", "workspaces"]:
+    for id in ["app", "workspaces", "tasks"]:
         item = bar_item(id)
         sw = ui.switch(values[item[1]] == "1", on_switch_value, [item[1], "1", "0"])
         call icon_row(g, icon_image(BAR_ICONS[id], 16), i18n.T(item[2]), "", sw)
@@ -511,6 +563,9 @@ function fill_bar(box):
     call gtk.widget_set_margins(hint, 16, 16, 8, 0)
     call gtk.box_pack_start(box, hint, False, False, 0)
     g = ui.group(box, i18n.T("Look"))
+    call combo_row(g, i18n.T("Position on screen"), "", values, "BAR_POSITION", [["top", "Top"], ["bottom", "Bottom"]], "")
+    call switch_row(g, i18n.T("Logo opens Launchpad"), i18n.T("Like the Start button. The system menu is on the right mouse button."),
+                    values, "BAR_START", "launchpad", "menu")
     call slider_row(g, i18n.T("Opacity"), i18n.T("0 % lets the wallpaper show through completely."), values, "BAR_OPACITY", 0, 100)
     call switch_row(g, i18n.T("Rounded corners"), "", values, "BAR_STYLE", "rounded", "classic")
     call switch_row(g, i18n.T("Clock in the middle"), "", values, "BAR_CLOCK", "center", "right")
@@ -596,8 +651,10 @@ function fill_dock(box):
     call slider_row(g, i18n.T("Space between icons"), "", values, "SPACING", 50, 180)
     call slider_row(g, i18n.T("Opacity"), "", values, "DOCK_OPACITY", 0, 100)
     g = ui.group(box, i18n.T("Behavior"))
+    call combo_row(g, i18n.T("Position on screen"), "", values, "POSITION", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]], "")
     call combo_row(g, i18n.T("Show the Dock"), "", values, "HIDE",
-                   [["none", "Always"], ["dodge", "When no window covers it"], ["autohide", "Only at the bottom edge"]], "")
+                   [["none", "Always"], ["dodge", "When no window covers it"], ["autohide", "Only at the screen edge"],
+                    ["off", "Never"]], "")
     call combo_row(g, i18n.T("Dots under open apps"), "", values, "INDICATOR",
                    [["windows", "One dot per window"], ["running", "One dot per app"], ["off", "No dots"]], "")
     call combo_row(g, i18n.T("Moving icons"), i18n.T("Animation when an icon is added, removed or moved."), values, "MOVE_MS",
@@ -620,6 +677,10 @@ function fill_windows(box):
     g = ui.group(box, i18n.T("Windows"))
     call combo_row(g, i18n.T("Window buttons"), i18n.T("Automatic makes them larger on touch screens."), values, "WM_BUTTONS",
                    [["auto", "Automatic"], ["standard", "Standard"], ["large", "Large"], ["larger", "Larger"]], "")
+    call combo_row(g, i18n.T("Button position"), i18n.T("Close, minimize and maximize on the left or the right of the title bar."), values,
+                   "WM_BUTTON_SIDE", [["left", "Left"], ["right", "Right"]], "")
+    call combo_row(g, i18n.T("Button style"), "", values, "WM_BUTTON_STYLE",
+                   [["lights", "Colored circles"], ["icons", "Icons, like in Windows"]], "")
     call combo_row(g, i18n.T("Window shadows"), "", values, "window_shadow",
                    [["0", "Off"], ["50", "Subtle"], ["100", "Normal"], ["150", "Strong"], ["200", "Very strong"]], "%s %")
     g = ui.group(box, i18n.T("Animations"))

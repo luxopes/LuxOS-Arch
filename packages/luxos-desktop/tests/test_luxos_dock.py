@@ -503,6 +503,72 @@ class Dock(DockBase):
         i, _ = self.wait_line(self.dock, r"^closed$", start=n)
         self.wait_line(self.dock, r"^closed$", start=i + 1)
 
+    def side_strip(self, x0, x1):
+        """Pocet bodu Docku ve svislem pasu x0..x1 (proti pozadi v rohu)."""
+        w, h, buf = self.shot(y0=0)
+        bg = px(buf, w, W // 2, 2)
+        return sum(1 for y in range(H // 4, 3 * H // 4, 4) for x in range(x0, x1, 2) if differs(px(buf, w, x, y), bg))
+
+    def test_left_and_right_positions(self):
+        """POSITION=left|right (LuxOS Studio > Dock): svisly Dock u okraje, ikony shora dolu, klik, misto ikony
+        pro minimalizaci a nabidka vedle ikony; zmena okraje za behu bez restartu."""
+        self.conf()
+        conf = self.cfg / "luxos/dock.conf"
+        conf.write_text(conf.read_text() + "POSITION=left\n")
+        self.start_dock()
+        line = [ln for ln in self.dock.lines if " slots " in ln][-1].split()
+        along, centers = int(line[2]), [int(c) for c in line[4:]]
+        top = (H - along) // 2
+        self.assertEqual(self.height(), 0, "nothing at the bottom")
+        self.assertGreater(self.side_strip(4, 60), 40, "dock at the left edge")
+        self.assertEqual(self.side_strip(W - 60, W - 4), 0)
+        self.shot("dock-left")
+        # prvni ikona nahore: klik spusti aplikaci, obdelnik pro minimalizaci u leveho okraje
+        n = len(self.dock.lines)
+        y = top + centers[0]
+        self.input(f"move 30 {y}", "click")
+        self.wait_line(self.dock, r"^(\d+) launch .*test-alpha.desktop", start=n)
+        _, m = self.wait_line(self.dock, r" window (\d+) cz\.test\.alpha ", start=n)
+        _, m = self.wait_line(self.dock, rf" rect {m.group(1)} (\d+) (\d+) (\d+) (\d+)$", start=n)
+        rx, ry, size = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        self.assertLess(rx, 20)
+        self.assertLessEqual(abs(top + ry + size // 2 - y), 1)
+        # nabidka vedle ikony (vpravo od ni), Escape ji zavre
+        n = len(self.dock.lines)
+        self.input("click right", "sleep 0.6")
+        self.wait_line(self.dock, r" menu 1 ", start=n)
+        self.shot("dock-left-menu")
+        self.input("key Escape")
+        self.wait_line(self.dock, r" menu 0", start=n)
+        # vpravo za behu
+        n = len(self.dock.lines)
+        conf.write_text(conf.read_text().replace("POSITION=left", "POSITION=right"))
+        self.wait_line(self.dock, r" slots ", start=n)
+        time.sleep(0.6)
+        self.assertEqual(self.side_strip(4, 60), 0, "left edge empty again")
+        self.assertGreater(self.side_strip(W - 60, W - 4), 40, "dock at the right edge")
+        self.shot("dock-right")
+        n = len(self.dock.lines)
+        self.input(f"move {W - 30} {y}", "click")
+        self.wait_line(self.dock, r" (minimize|activate) .*test-alpha", start=n)
+        # zpet dolu
+        n = len(self.dock.lines)
+        conf.write_text(conf.read_text().replace("POSITION=right", "POSITION=bottom"))
+        self.wait_line(self.dock, r" slots ", start=n)
+        self.assertGreater(self.wait_height(lambda v: v > 40, 2.0), 40)
+
+    def test_hide_off(self):
+        """HIDE=off (styl Windows): Dock neni videt a nevyhrazuje misto; po zmene nastaveni se vrati."""
+        self.conf(hide="off")
+        self.start_dock()
+        self.assertEqual(self.height(), 0)
+        self.assertEqual(self.side_strip(4, 60), 0)
+        n = len(self.dock.lines)
+        conf = self.cfg / "luxos/dock.conf"
+        conf.write_text(conf.read_text().replace("HIDE=off", "HIDE=none"))
+        self.wait_line(self.dock, r" slots ", start=n)
+        self.assertGreater(self.wait_height(lambda v: v > 40, 2.0), 40)
+
     def test_running_unpinned_and_pin(self):
         self.conf(items=["test-alpha.desktop", "trash"])
         self.start_dock()

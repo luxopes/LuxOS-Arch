@@ -1236,6 +1236,19 @@ function menu_popup_above_rect(menu, widget, x, y, width, height):
     end
 end
 
+# Nabidka u obdelniku s volbou stran (GdkGravity: 2 sever, 4 zapad, 6 vychod, 8 jih): svisly Dock ji otevre vedle ikony
+function menu_popup_at_rect_gravity(menu, widget, x, y, width, height, rect_anchor, menu_anchor):
+    unsafe:
+        rect = __lsl_byte_zeros(16)
+        call __lsl_qbe_store32(data(rect), ptr(x))
+        call __lsl_qbe_store32(data(rect) + 4, ptr(y))
+        call __lsl_qbe_store32(data(rect) + 8, ptr(width))
+        call __lsl_qbe_store32(data(rect) + 12, ptr(height))
+        window = __lsl_qbe_call1(__lsl_symbol("gtk_widget_get_window"), ptr(widget))
+        return __lsl_qbe_call6(__lsl_symbol("gtk_menu_popup_at_rect"), ptr(menu), window, data(rect), ptr(rect_anchor), ptr(menu_anchor), 0)
+    end
+end
+
 # ---- Kamera ---------------------------------------------------------------------------------------------------
 
 MESSAGE_WARNING = 1

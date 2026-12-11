@@ -6007,3 +6007,15 @@ System protection was not changed.	A rendszervédelem nem változott.
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Frissítési csatorna: "stable" = kiadások, "staging" = tesztváltozatok a kiadás előtt (tesztelőknek), "development" = fejlesztői változatok (a legkevésbé stabil)
 must be "stable", "staging" or "development"	"stable", "staging" vagy "development" lehet
 development builds, the least stable - for developers	fejlesztői változatok, a legkevésbé stabil – fejlesztőknek
+Button position	Gombok helye
+Button style	Gombok stílusa
+Colored circles	Színes körök
+Icons, like in Windows	Ikonok, mint a Windowsban
+Close, minimize and maximize on the left or the right of the title bar.	Bezárás, kis méret és teljes méret a címsor bal vagy jobb oldalán.
+Open Windows	Megnyitott ablakok
+Top	Fent
+Logo opens Launchpad	A logó megnyitja a Launchpadet
+Like the Start button. The system menu is on the right mouse button.	Mint a Start gomb. A rendszermenü a jobb egérgombon van.
+Only at the screen edge	Csak a képernyő szélén
+Windows Style	Windows-stílus
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Tálca alul Start gombbal, megnyitott ablakokkal, értesítési területtel és órával. Ablakgombok jobb oldalt.

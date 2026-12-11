@@ -6007,3 +6007,15 @@ System protection was not changed.	Ochrana systému sa nezmenila.
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Kanál aktualizácií: "stable" = vydané verzie, "staging" = testovacie zostavenia pred vydaním (pre testerov), "development" = vývojové zostavenia (najmenej stabilné)
 must be "stable", "staging" or "development"	musí byť "stable", "staging" alebo "development"
 development builds, the least stable - for developers	vývojové zostavenia, najmenej stabilné – pre vývojárov
+Button position	Umiestnenie tlačidiel
+Button style	Vzhľad tlačidiel
+Colored circles	Farebné krúžky
+Icons, like in Windows	Ikony ako vo Windows
+Close, minimize and maximize on the left or the right of the title bar.	Zavrieť, minimalizovať a maximalizovať vľavo alebo vpravo v záhlaví okna.
+Open Windows	Otvorené okná
+Top	Hore
+Logo opens Launchpad	Logo otvorí Launchpad
+Like the Start button. The system menu is on the right mouse button.	Ako tlačidlo Štart. Systémová ponuka je na pravom tlačidle myši.
+Only at the screen edge	Len pri okraji obrazovky
+Windows Style	Štýl Windows
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Panel úloh dole so Štartom, otvorenými oknami, oznamovacou oblasťou a hodinami. Tlačidlá okien vpravo.

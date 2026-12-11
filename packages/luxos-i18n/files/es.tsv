@@ -6007,3 +6007,15 @@ System protection was not changed.	La protección del sistema no se ha cambiado.
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Canal de actualizaciones: "stable" = versiones publicadas, "staging" = versiones de prueba antes de publicarse (para probadores), "development" = versiones de desarrollo (las menos estables)
 must be "stable", "staging" or "development"	debe ser "stable", "staging" o "development"
 development builds, the least stable - for developers	versiones de desarrollo, las menos estables: para desarrolladores
+Button position	Posición de los botones
+Button style	Estilo de los botones
+Colored circles	Círculos de colores
+Icons, like in Windows	Iconos, como en Windows
+Close, minimize and maximize on the left or the right of the title bar.	Cerrar, minimizar y maximizar a la izquierda o a la derecha de la barra de título.
+Open Windows	Ventanas abiertas
+Top	Arriba
+Logo opens Launchpad	El logotipo abre Launchpad
+Like the Start button. The system menu is on the right mouse button.	Como el botón Inicio. El menú del sistema está en el botón derecho del ratón.
+Only at the screen edge	Solo en el borde de la pantalla
+Windows Style	Estilo Windows
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Barra de tareas abajo con Inicio, ventanas abiertas, bandeja y reloj. Botones de ventana a la derecha.

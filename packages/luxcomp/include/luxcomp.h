@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 19
+#define LUXCOMP_API_VERSION 20
 
 #pragma GCC visibility push(default)
 
@@ -240,6 +240,9 @@ enum luxcomp_theme_prop {
 	LUXCOMP_THEME_BORDER,			/* 1 px line for server-decorated windows, 0 = none */
 	LUXCOMP_THEME_SHADOW_ACTIVE_OFFSET,	/* px the shadow is moved down, -1 = size / 4 */
 	LUXCOMP_THEME_SHADOW_INACTIVE_OFFSET,
+	/* API 20 */
+	LUXCOMP_THEME_BUTTON_SIDE,		/* 0 = left (close, minimize, maximize), 1 = right (minimize, maximize, close) */
+	LUXCOMP_THEME_BUTTON_STYLE,		/* 0 = traffic lights, 1 = icon buttons as wide as the bar is high (-, square, x) */
 };
 
 /* Lifecycle and event loop */

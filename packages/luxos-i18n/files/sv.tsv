@@ -6007,3 +6007,15 @@ System protection was not changed.	Systemskyddet ändrades inte.
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Uppdateringskanal: "stable" = utgåvor, "staging" = testversioner före en utgåva (för testare), "development" = utvecklingsversioner (minst stabila)
 must be "stable", "staging" or "development"	måste vara "stable", "staging" eller "development"
 development builds, the least stable - for developers	utvecklingsversioner, minst stabila – för utvecklare
+Button position	Knapparnas placering
+Button style	Knapparnas stil
+Colored circles	Färgade cirklar
+Icons, like in Windows	Ikoner, som i Windows
+Close, minimize and maximize on the left or the right of the title bar.	Stäng, minimera och maximera till vänster eller höger i namnlisten.
+Open Windows	Öppna fönster
+Top	Överst
+Logo opens Launchpad	Logotypen öppnar Launchpad
+Like the Start button. The system menu is on the right mouse button.	Som Start-knappen. Systemmenyn finns på höger musknapp.
+Only at the screen edge	Bara vid skärmkanten
+Windows Style	Windows-stil
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Aktivitetsfält längst ned med Start, öppna fönster, meddelandefält och klocka. Fönsterknappar till höger.

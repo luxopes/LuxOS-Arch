@@ -4,7 +4,9 @@
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
 knihovnou: `luxwm` v LSL. Hlavička je v balíku `packages/luxcomp` na cestě `include/luxcomp.h`.
-API 18 přidává `luxcomp_dock_watch_close()`. Kompozitor přiřazuje požadavek k objektu
+API 20 přidává vlastnosti záhlaví `LUXCOMP_THEME_BUTTON_SIDE` (0 tlačítka vlevo: zavřít, minimalizovat,
+maximalizovat; 1 vpravo: minimalizovat, maximalizovat, zavřít) a `LUXCOMP_THEME_BUTTON_STYLE` (0 semafor,
+1 tlačítka jako ve Windows přes celou výšku záhlaví, zavřít pod ukazatelem červeně). API 18 přidává `luxcomp_dock_watch_close()`. Kompozitor přiřazuje požadavek k objektu
 foreign-toplevel spojenému s procesem Docku. Po běžném požadavku na zavření zjišťuje, zda klient
 stále odpovídá.
 

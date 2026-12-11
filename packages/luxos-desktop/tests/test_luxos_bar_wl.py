@@ -508,6 +508,110 @@ class WaylandBar(unittest.TestCase):
         self.assertNotEqual(pixel(image, 0, BAR - 1), "000000")
         self.assertNotEqual(pixel(image, 1279, BAR - 1), "000000")
 
+    def test_bar_at_bottom_and_popups_above(self):
+        """BAR_POSITION=bottom (LuxOS Studio, styl Windows): lista se za behu presune dolu, horni rohy zaoblene,
+        nabidka systemu se otevre nad listou; zpet nahoru bez restartu."""
+        self.start()
+        bar = self.bar()
+        bar.wait(r"^drawn ")
+        conf = self.session / "config/luxos/appearance.conf"
+        original = conf.read_text()
+        mark = bar.mark()
+        tmp = conf.with_suffix(".new")
+        tmp.write_text(original + "BAR_POSITION=bottom\n")
+        tmp.rename(conf)
+        bar.wait(r"^bar added ", start=mark)
+        bar.wait(r"^drawn ", start=mark)
+        time.sleep(0.5)
+        image = self.shot()
+        bottom = 800 - BAR
+        self.assertEqual(pixel(image, 640, 4), "000000", "nothing left at the top")
+        self.assertNotEqual(pixel(image, 640, 799 - 4), "000000", "bar at the bottom")
+        # zaoblene rohy nahore (u plochy), dole az k okraji
+        self.assertEqual(pixel(image, 0, bottom), "000000")
+        self.assertEqual(pixel(image, 1279, bottom), "000000")
+        self.assertNotEqual(pixel(image, 0, 797), "000000")
+        mark = bar.mark()
+        self.input("move 14 %d" % (800 - 14), "click")
+        bar.wait(r"^popup system shown", start=mark)
+        time.sleep(0.3)
+        image = self.shot()
+        # nabidka ze skla nad listou, mezera nad vyhradnou zonou
+        self.assertNotEqual(pixel(image, 60, bottom - 40), "000000")
+        self.assertEqual(pixel(image, 60, bottom - 2), "000000")
+        self.assertEqual(pixel(image, 60, 40), "000000", "the menu does not open at the top")
+        mark = bar.mark()
+        self.input("key Escape")
+        bar.wait(r"^popup system hidden", start=mark)
+        # zpet nahoru
+        mark = bar.mark()
+        tmp.write_text(original)
+        tmp.rename(conf)
+        bar.wait(r"^bar added ", start=mark)
+        time.sleep(0.5)
+        image = self.shot()
+        self.assertNotEqual(pixel(image, 640, 4), "000000")
+        self.assertEqual(pixel(image, 640, 799 - 4), "000000")
+
+    def test_tasks_list_and_start_button(self):
+        """Styl Windows: BAR_SHOW_TASKS=1 = tlacitka otevrenych oken (klik na aktivni minimalizuje, jinak aktivuje),
+        BAR_START=launchpad = logo jako Start (Launchpad), prave tlacitko na nem = nabidka systemu."""
+        self.start()
+        conf = self.session / "config/luxos/appearance.conf"
+        conf.write_text(conf.read_text() + "BAR_SHOW_TASKS=1\nBAR_SHOW_APP=0\nBAR_START=launchpad\n")
+        fake = self.session / "fakebin"
+        fake.mkdir()
+        started = self.session / "launchpad-started"
+        (fake / "luxos-launchpad").write_text(f"#!/bin/sh\ntouch {started}\n")
+        (fake / "luxos-launchpad").chmod(0o755)
+        bar = self.bar(dict(self.env, PATH=f"{fake}:{self.env['PATH']}"))
+        bar.wait(r"^drawn ")
+        wins = {}
+        for app, title, color in (("one", "First Window", "#ff0000"), ("two", "Second Window", "#00ff00")):
+            p = subprocess.Popen([str(self.tmp / "luxos-wl-window"), f"luxos.test.{app}", title, color],
+                                 env=self.env, stdout=subprocess.PIPE)
+            self.procs.append(p)
+            Bar(p).wait(r"^shown$")
+            wins[app] = p
+        _, m1 = bar.wait(r"^task at luxos\.test\.one (\d+) (\d+)")
+        _, m2 = bar.wait(r"^task at luxos\.test\.two (\d+) (\d+)")
+        x1, w1, x2, w2 = int(m1.group(1)), int(m1.group(2)), int(m2.group(1)), int(m2.group(2))
+        self.assertLess(x1 + w1, x2 + 1, "windows in the order they were opened")
+        self.assertGreater(w1, 60, "icon and title")
+        time.sleep(0.4)
+        self.shot()
+        # druhe okno je aktivni: klik ho minimalizuje, dalsi klik ho vrati
+        mark = bar.mark()
+        self.input(f"move {x2 + w2 // 2} 14", "click")
+        bar.wait(r"^task minimize luxos\.test\.two", start=mark)
+        time.sleep(0.4)
+        mark = bar.mark()
+        self.input("click")
+        bar.wait(r"^task activate luxos\.test\.two", start=mark)
+        # neaktivni prvni okno: aktivovat
+        mark = bar.mark()
+        self.input(f"move {x1 + w1 // 2} 14", "click")
+        bar.wait(r"^task activate luxos\.test\.one", start=mark)
+        # Start: Launchpad; prave tlacitko: nabidka systemu
+        mark = bar.mark()
+        self.input("move 14 14", "click")
+        bar.wait(r"^start launchpad", start=mark)
+        for _ in range(50):
+            if started.exists():
+                break
+            time.sleep(0.1)
+        self.assertTrue(started.exists())
+        mark = bar.mark()
+        self.input("click right")
+        bar.wait(r"^popup system shown", start=mark)
+        # zavrene okno zmizi ze seznamu
+        mark = bar.mark()
+        wins["one"].terminate()
+        wins["one"].wait(5)
+        time.sleep(0.6)
+        self.input(f"move {x1 + w1 // 2} 14", "key Escape")
+        self.assertIsNone(bar.proc.poll())
+
     def test_clock_seconds_and_date_options(self):
         # prave tlacitko na hodinach / Nastaveni > Datum a cas: BAR_SECONDS=yes prida sekundy, BAR_DATE=no skryje
         # datum; lista je prekresli bez restartu (appearance.conf sleduje)

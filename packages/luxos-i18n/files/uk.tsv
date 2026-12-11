@@ -6008,3 +6008,15 @@ System protection was not changed.	Захист системи не змінен
 Update channel: "stable" = releases, "staging" = test builds before a release (for testers), "development" = development builds (the least stable)	Канал оновлень: "stable" = випуски, "staging" = тестові збірки перед випуском (для тестувальників), "development" = збірки для розробки (найменш стабільні)
 must be "stable", "staging" or "development"	має бути "stable", "staging" або "development"
 development builds, the least stable - for developers	збірки для розробки, найменш стабільні – для розробників
+Button position	Розташування кнопок
+Button style	Стиль кнопок
+Colored circles	Кольорові кружечки
+Icons, like in Windows	Значки, як у Windows
+Close, minimize and maximize on the left or the right of the title bar.	Закрити, згорнути й розгорнути ліворуч або праворуч у заголовку вікна.
+Open Windows	Відкриті вікна
+Top	Угорі
+Logo opens Launchpad	Логотип відкриває Launchpad
+Like the Start button. The system menu is on the right mouse button.	Як кнопка «Пуск». Системне меню — на правій кнопці миші.
+Only at the screen edge	Лише біля краю екрана
+Windows Style	Стиль Windows
+Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Панель завдань унизу з «Пуском», відкритими вікнами, треєм і годинником. Кнопки вікон праворуч.

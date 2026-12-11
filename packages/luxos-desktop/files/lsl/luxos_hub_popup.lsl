@@ -19,6 +19,8 @@
 #                                         poloha okna z popup.place, bez tapety plati material z CSS; zmena tapety
 #                                         nebo rezimu (appearance.conf, appearance) sklo hned prekresli
 #   popup.paint_glass(cr, karta, vystup, out_w, out_h, x, y)   totez pro okna listy (x, y = roh okna na vystupu)
+#   popup.bar_bottom(), popup.bar_edge()  lista dole (BAR_POSITION=bottom v appearance.conf): okna nad ni
+#   popup.top_of(out_h, vyska)            horni okraj okna u listy na vystupu (pro sklo z tapety)
 #   popup.output_for(monitor)             nazev vystupu Waylandu pro monitor GDK (tapeta muze byt pro kazdy vystup)
 #   popup.colors(predpona, tmavy)         @define-color predpona_bg/border/border_top/border_bottom/highlight/fg/dim/faint/
 #                                         tile/tile_hover/bubble/trough/fill/accent z tokenu (material popup; rozmazani pod nim
@@ -39,6 +41,28 @@ WALLGLASS = "lx-wallglass"
 FRESH_MS = 2000
 GAP = 6
 EDGE = 8
+
+# Lista dole (LuxOS Studio > Lista, styl Windows): vyskakovaci okna jsou nad ni u spodniho okraje
+function bar_bottom():
+    for line in glib.read_text(glib.user_config_dir() + "/luxos/appearance.conf").split("\n"):
+        if line.strip().startswith("BAR_POSITION="):
+            return line.strip()[13:].strip().strip("\"'") == "bottom"
+        end
+    end
+    return False
+end
+
+function bar_edge():
+    return layer.EDGE_BOTTOM if bar_bottom() else layer.EDGE_TOP
+end
+
+# Horni okraj okna vysokeho height u listy (pod ni, nebo nad ni, kdyz je dole) na vystupu vysokem out_h
+function top_of(out_h, height):
+    if bar_bottom():
+        return out_h - tokens.BAR["height"] - GAP - height
+    end
+    return tokens.BAR["height"] + GAP
+end
 
 function runtime_file(name):
     dir = env.get("XDG_RUNTIME_DIR", "")
@@ -245,8 +269,9 @@ function on_glass_draw(win, cr, widget):
     elif info["align"] == "center":
         x = (geo[2] - w) // 2
     end
-    # pod vyhradnou zonou listy
-    call paint_glass_radius(cr, info["box"], output_for(monitor), geo[2], geo[3], x, tokens.BAR["height"] + GAP, info["radius"])
+    # u vyhradne zony listy (pod ni, nebo nad ni)
+    y = top_of(geo[3], gtk.widget_get_allocated_height(win))
+    call paint_glass_radius(cr, info["box"], output_for(monitor), geo[2], geo[3], x, y, info["radius"])
     return False
 end
 
@@ -273,7 +298,9 @@ function setup_radius(win, name, radius):
     call layer.set_namespace(win, name + "@popup:" + String(radius))
     call layer.set_layer(win, layer.LAYER_OVERLAY)
     call layer.set_keyboard_mode(win, layer.KEYBOARD_ON_DEMAND)
+    # okraj od listy; plati jen u ukotveneho okraje (lista nahore nebo dole)
     call layer.set_margin(win, layer.EDGE_TOP, GAP)
+    call layer.set_margin(win, layer.EDGE_BOTTOM, GAP)
     return 0
 end
 
@@ -325,7 +352,7 @@ function place(win, width, align):
         geo = layer.monitor_geometry(hit[0])
         x = max(EDGE, min(hit[2] - width // 2, hit[1] - width - EDGE))
         call layer.set_monitor(win, hit[0])
-        call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_LEFT])
+        call layer.set_anchors(win, [bar_edge(), layer.EDGE_LEFT])
         call layer.set_margin(win, layer.EDGE_LEFT, x)
         call glass_place(win, hit[0], "left", x)
         return "anchor " + String(geo[0]) + " " + String(geo[0] + x)
@@ -335,9 +362,9 @@ function place(win, width, align):
     monitors = layer.monitors()
     call glass_place(win, monitors[0] if len(monitors) > 0 else None, align, 0)
     if align == "center":
-        call layer.set_anchors(win, [layer.EDGE_TOP])
+        call layer.set_anchors(win, [bar_edge()])
     else:
-        call layer.set_anchors(win, [layer.EDGE_TOP, layer.EDGE_RIGHT])
+        call layer.set_anchors(win, [bar_edge(), layer.EDGE_RIGHT])
         call layer.set_margin(win, layer.EDGE_RIGHT, EDGE)
     end
     return "default " + align
