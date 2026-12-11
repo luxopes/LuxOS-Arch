@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=203
+pkgrel=204
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -75,7 +75,7 @@ depends=(
     xorg-setxkbmap xorg-xprop xorg-xauth libxi libxtst libxrandr
     # moduly v Pythonu presunute z luxos-desktop (1.1.0-102): luxos_wm_icon.py do luxos-i18n, luxos_calendar_ics.py
     # do luxos-companion, fotka uctu primo v luxos-account - aktualizace je musi stahnout spolu s nim
-    brightnessctl 'luxos-i18n>=1.0.0-135' luxos-store 'luxos-account>=1.0.0-13'
+    brightnessctl 'luxos-i18n>=1.0.0-136' luxos-store 'luxos-account>=1.0.0-13'
     playerctl wl-clipboard
     # Lux Guard: kontrola stazenych programu a snimky /home (i u starsich instalaci pres lux update)
     luxos-guard

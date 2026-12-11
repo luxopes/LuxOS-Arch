@@ -6019,3 +6019,5 @@ Like the Start button. The system menu is on the right mouse button.	Como el bot
 Only at the screen edge	Solo en el borde de la pantalla
 Windows Style	Estilo Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Barra de tareas abajo con Inicio, ventanas abiertas, bandeja y reloj. Botones de ventana a la derecha.
+Turn on Data Saver	Activar Ahorro de datos
+Data Saver turns on by itself when you connect to this network and off when you leave it.	El Ahorro de datos se activa solo al conectarse a esta red y se desactiva al salir de ella.

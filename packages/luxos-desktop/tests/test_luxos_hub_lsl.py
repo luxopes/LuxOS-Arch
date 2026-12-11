@@ -862,10 +862,12 @@ class Hub(unittest.TestCase):
         # upozorneni portalu zavrene, stav pro listu smazany
         self.assertTrue(self.wait_for(lambda: any(c[0] == "CloseNotification" for c in notifier.calls), 5), notifier.calls)
         self.assertFalse(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
-        # nove pripojeni -> Sporic dat znovu (jen s priznakem datasaver)
+        # po prihlaseni jednou, nove pripojeni -> Sporic dat znovu (jen s priznakem datasaver)
+        reapplied = lambda: self.calls().count("luxos-datasaver reapply")  # noqa: E731
+        self.assertTrue(self.wait_for(lambda: reapplied() == 1, 5), self.calls())
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
                 GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"ActiveConnections": GLib.Variant("ao", [])}, [])))
-        self.assertTrue(self.wait_for(lambda: "luxos-datasaver reapply" in self.calls(), 5))
+        self.assertTrue(self.wait_for(lambda: reapplied() == 2, 5))
 
     def test_portal_behind_vpn_dns(self):
         """NM hlasi jen omezene pripojeni (Tailscale DNS za portalem): portal najde luxos-portal-check."""

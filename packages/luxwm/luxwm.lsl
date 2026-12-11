@@ -333,6 +333,9 @@ function known_action(action):
     return action.startswith("workspace_") or action.startswith("move_window_workspace_")
 end
 
+REPEAT_ACTIONS = ["left_workspace_key", "right_workspace_key", "cycle_windows_key", "cycle_reverse_windows_key",
+                  "cycle_app_windows_key", "cycle_reverse_app_windows_key", "switch_window_key"]
+
 function bind_keys():
     for id in binds.keys():
         call lc.unbind_key(id)
@@ -352,7 +355,8 @@ function bind_keys():
         parsed = parse_accel(accel)
         id = 0
         if len(parsed) == 2:
-            if action == "left_workspace_key" or action == "right_workspace_key":
+            # drzeni zkratky opakuje: plochy a prepinani oken (drzeny Alt+Tab jde dal, jako ve Windows)
+            if action in REPEAT_ACTIONS:
                 id = lc.bind_key_repeat(parsed[0], parsed[1])
             else:
                 id = lc.bind_key(parsed[0], parsed[1])

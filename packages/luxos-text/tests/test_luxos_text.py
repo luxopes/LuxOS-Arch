@@ -440,6 +440,18 @@ class GuiTest(unittest.TestCase):
         s = ed.wait(lambda s: s["outline_label"] == "Build")
         self.assertEqual(s["position"], "5:1")
 
+    def test_outline_popover_shows_titles(self):
+        """Osnova (nabidka nadpisu): nazvy jsou citelne, ne jen "..." (popisky se zkracovaly na minimum)."""
+        heads = ["# Support sync - navrh", "## 1. Endpoint", "### Telo pozadavku", "## 2. Format CSV",
+                 "### Sloupce a kodovani", "## 3. Odpovedi a chyby", "## 4. Bezpecnost", "### Tokeny a rotace",
+                 "## 5. Velmi dlouhy nadpis, ktery se do nabidky urcite nevejde cely, protoze ma pres osmdesat znaku"]
+        p = self.write("outline.md", "\n\n".join(h + "\nText." for h in heads) + "\n")
+        ed = self.start(p)
+        ed.wait(lambda s: s.get("path") == p and len(s.get("outline", [])) == len(heads))
+        ed.call("test-outline")
+        # jen nadpis delsi nez 50 znaku smi byt zkraceny (cekani: nabidka se rozmeri az po otevreni)
+        ed.wait(lambda s: 0 <= s.get("outline_cut", -1) <= 1)
+
     def test_language_detection(self):
         p = self.write("tool", "#!/usr/bin/env python3\nclass A:\n    def run(self):\n        pass\n")
         ed = self.start(p)

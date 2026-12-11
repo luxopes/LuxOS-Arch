@@ -78,6 +78,33 @@ class SavedNetworks(unittest.TestCase):
         self.assertFalse(Path(up[0].split("passwd-file ")[1]).exists(), "soubor s heslem po pripojeni smazany")
         self.assertIn("nmcli connection delete uuid u3", log)
 
+    def test_details_data_saver_on_network(self):
+        """Podrobnosti site: Zapnout Sporic dat -> luxos-datasaver network on UUID; zapnuty stav se pri dalsim
+        otevreni ukaze a Ulozit beze zmeny nic nevola."""
+        tmp = Path(tempfile.mkdtemp(prefix="settings-conn-", dir=h.private_dir()))
+        env = h.base_env(tmp, "en_US.UTF-8")
+        fake = tmp / "nmcli"
+        fake.write_text(FAKE_NMCLI)
+        fake.chmod(0o755)
+        saver = tmp / "luxos-datasaver"
+        saver.write_text('#!/bin/sh\nprintf \'%s\\n\' "luxos-datasaver $*" >>"$FAKE_LOG"\n'
+                         'mkdir -p "$XDG_CONFIG_HOME/luxos"\n'
+                         '[ "$2" = on ] && echo "$3" >>"$XDG_CONFIG_HOME/luxos/datasaver-networks"\nexit 0\n')
+        saver.chmod(0o755)
+        env.update(LUXOS_NMCLI=str(fake), LUXOS_DATASAVER=str(saver))
+        app = h.X11App([str(h.build("luxos-settings")), "connections"], env, [
+            "wait 800", "details u1", "wait 800", "details-saver on", "details-save", "wait 800",
+            "details u1", "wait 800", "details-save", "wait 800",
+            "details u3", "wait 800", "details-save", "wait 800", "quit"], tmp=tmp)
+        self.addCleanup(app.close)
+        app.wait_exit(40)
+        log = (tmp / "fake.log").read_text().splitlines()
+        saver_calls = [ln for ln in log if ln.startswith("luxos-datasaver")]
+        self.assertEqual(saver_calls, ["luxos-datasaver network on u1"], log)
+        modify = [ln for ln in log if " connection modify uuid " in ln]
+        self.assertEqual([m.split()[4] for m in modify], ["u1", "u1", "u3"], log)
+        self.assertEqual((tmp / "config/luxos/datasaver-networks").read_text().split(), ["u1"])
+
 
 if __name__ == "__main__":
     unittest.main()

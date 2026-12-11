@@ -2346,6 +2346,8 @@ static void on_outline_popover_show(GtkWidget *pop, Win *w)
     gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(sw), 420);
     gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(sw), TRUE);
     gtk_scrolled_window_set_min_content_width(GTK_SCROLLED_WINDOW(sw), 240);
+    /* sirka podle nazvu (az 50 znaku); bez toho dostane seznam jen minimalni sirku a z nadpisu zbyde "..." */
+    gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(sw), TRUE);
     GtkWidget *lb = gtk_list_box_new();
     gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(lb), TRUE);
     g_signal_connect(lb, "row-activated", G_CALLBACK(on_outline_row), w);
@@ -2366,6 +2368,7 @@ static void on_outline_popover_show(GtkWidget *pop, Win *w)
     }
     gtk_container_add(GTK_CONTAINER(sw), lb);
     gtk_container_add(GTK_CONTAINER(pop), sw);
+    w->outline_list = lb;
     gtk_widget_show_all(sw);
     if (sel) gtk_list_box_select_row(GTK_LIST_BOX(lb), sel);
 }
@@ -3010,6 +3013,18 @@ static void act_test_dump(GSimpleAction *a, GVariant *v, gpointer p)
             json_str(s, ((TxSymbol *)d->outline->pdata[i])->title);
         }
         g_string_append(s, "],");
+        /* otevrena Osnova: radky, jejichz nazev se nevesel (zkraceny na ...) */
+        int cut = -1;
+        if (w->outline_list && gtk_widget_get_mapped(w->outline_list)) {
+            cut = 0;
+            GList *rows = gtk_container_get_children(GTK_CONTAINER(w->outline_list));
+            for (GList *r = rows; r; r = r->next) {
+                GtkWidget *l = gtk_bin_get_child(GTK_BIN(r->data));
+                if (GTK_IS_LABEL(l) && pango_layout_is_ellipsized(gtk_label_get_layout(GTK_LABEL(l)))) cut++;
+            }
+            g_list_free(rows);
+        }
+        g_string_append_printf(s, "\"outline_cut\":%d,", cut);
         json_kb(s, "modified", gtk_text_buffer_get_modified(GTK_TEXT_BUFFER(d->buf)));
         json_kb(s, "infobar", d->infobar && gtk_widget_get_visible(d->infobar));
         json_kb(s, "find_visible", gtk_revealer_get_reveal_child(GTK_REVEALER(w->find_rev)));
@@ -3066,6 +3081,13 @@ static void act_test_goto(GSimpleAction *a, GVariant *v, gpointer p)
     if (w && w->cur) jump_to_line(w->cur, g_variant_get_int32(v), 0);
 }
 
+/* otevre Osnovu (nabidku nadpisu) jako klik na tlacitko */
+static void act_test_outline(GSimpleAction *a, GVariant *v, gpointer p)
+{
+    Win *w = active_win();
+    if (w) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->outline_btn), TRUE);
+}
+
 /* fokus do postranniho stromu (testy hledani; v testu nelze spolehlive kliknout do radku) */
 static void act_test_focus_tree(GSimpleAction *a, GVariant *v, gpointer p)
 {
@@ -3091,6 +3113,7 @@ static void act_test_action(GSimpleAction *a, GVariant *v, gpointer p)
 static const GActionEntry test_actions[] = {
     {"test-dump", act_test_dump, "s"}, {"test-shot", act_test_shot, "s"}, {"test-type", act_test_type, "s"},
     {"test-goto", act_test_goto, "i"}, {"test-action", act_test_action, "s"}, {"test-focus-tree", act_test_focus_tree},
+    {"test-outline", act_test_outline},
 };
 
 static void add_toggle(const char *name, gboolean state)

@@ -312,6 +312,20 @@ class LuxwmHeadless(unittest.TestCase):
         self.assertEqual(s.focused(), ["C"])
         self.assertEqual(s.state()["mru"], ["C", "A", "B"])
 
+    def test_alt_tab_held_repeats(self):
+        """Drzeny Alt+Tab prepina dal (opakovani jako u ploch), po pusteni Tab vyber stoji, Alt ho potvrdi."""
+        s = self.s
+        for t in ("A", "B", "C", "D", "E", "F"):
+            s.client(t)
+        self.assertEqual(s.state()["mru"], ["F", "E", "D", "C", "B", "A"])
+        s.input("keydown alt", "keydown Tab", "sleep 1.6", "keyup Tab", "sleep 0.8", "keyup alt", wait=0.6)
+        mru = s.state()["mru"]
+        steps = ["F", "E", "D", "C", "B", "A"].index(mru[0])
+        self.assertGreaterEqual(steps, 2, f"held Tab must step more than once: {mru}")
+        # bez drzeni dal jeden krok (zpet na F)
+        s.input("key alt+Tab")
+        self.assertEqual(s.focused(), ["F"])
+
     def test_alt_grave_within_app(self):
         s = self.s
         s.client("T1", app="term")

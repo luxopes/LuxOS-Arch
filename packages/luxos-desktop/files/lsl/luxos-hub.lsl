@@ -673,6 +673,8 @@ function watch_connectivity():
     global connectivity_refresh, networks_reapply
     connectivity_refresh = debounce_new(1000, connectivity_update)
     networks_reapply = debounce_new(2000, reapply_datasaver)
+    # po prihlaseni (na Waylandu to jinak nikdo nespusti; X11 navic luxos-session)
+    call debounce_trigger(networks_reapply)
     call glib.timeout_add_seconds(text.to_int(env.get("LUXOS_HUB_NETCHECK_DELAY", ""), 8), connectivity_update)   # po prihlaseni (panel uz bezi)
     call gio.subscribe_values(hub["system"], NM, "org.freedesktop.DBus.Properties", "PropertiesChanged", NM_PATH, on_nm_props)
     if hub["session"] != 0:
@@ -682,12 +684,13 @@ function watch_connectivity():
     return 0
 end
 
-# ---- Sporic dat: merene pripojeni i pro nove pripojene site ---------------------------------------------
+# ---- Sporic dat: merene pripojeni i pro nove site, zapnuti a vypnuti podle site -----------------------------
 
 networks_reapply = None
 
+# i se seznamem siti, na kterych se Sporic dat zapne sam (luxos-datasaver network on UUID)
 function reapply_datasaver():
-    if exists(config_dir() + "/datasaver"):
+    if exists(config_dir() + "/datasaver") or exists(config_dir() + "/datasaver-networks"):
         call glib.spawn(["luxos-datasaver", "reapply"])
     end
     return False

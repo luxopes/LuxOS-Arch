@@ -1,11 +1,19 @@
 #!/bin/bash
-# LuxOS - Spořič dat: luxos-datasaver [on|off|toggle|status]
+# LuxOS - Spořič dat: luxos-datasaver [on|off|toggle|status|network on|off|status UUID]
 # Aktivni pripojeni oznaci jako merene (i nove pripojene site - luxos-hub). Na merenem
 # pripojeni pak na pozadi nic nestahuje: LuxOS Care (aktualizace a kontroly), Obchod, lux,
 # systemove sluzby reflector a archlinux-keyring-wkd-sync (luxos-unmetered v luxos-tweaks)
 # a aplikace, ktere merene pripojeni respektuji (NetworkManager Metered).
+#
+# Site se Sporicem dat (Nastaveni > Ulozene site > Podrobnosti): UUID pripojeni v datasaver-networks.
+# Po pripojeni k takove siti se Sporic dat zapne sam (soubor datasaver obsahuje "auto") a po odpojeni
+# se zase vypne; rucne zapnuty Sporic (prazdny soubor) zustava. Vypne-li ho uzivatel na takove siti,
+# zustane vypnuty do jejiho odpojeni (datasaver-paused = UUID site).
 . /usr/lib/luxos/i18n.sh
-state="${XDG_CONFIG_HOME:-$HOME/.config}/luxos/datasaver"
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/luxos"
+state="$dir/datasaver"
+networks="$dir/datasaver-networks"
+paused="$dir/datasaver-paused"
 
 apply() {  # apply yes|no - merene pripojeni na vsech aktivnich zarizenich
     local dev
@@ -18,12 +26,61 @@ apply() {  # apply yes|no - merene pripojeni na vsech aktivnich zarizenich
     done < <(LC_ALL=C nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null)
 }
 
+# UUID aktivnich pripojeni ze seznamu datasaver-networks (prvni na radek)
+listed_active() {
+    [[ -s $networks ]] || return 0
+    local uuid
+    while IFS=: read -r uuid _; do
+        grep -qxF -- "$uuid" "$networks" && echo "$uuid"
+    done < <(LC_ALL=C nmcli -t -f UUID,TYPE connection show --active 2>/dev/null)
+}
+
+# po prihlaseni / zmene site: zapnout ci vypnout podle site, merene pripojeni i pro nove pripojene site
+auto() {
+    local on
+    on=$(listed_active | head -n 1)
+    # pozastaveni plati jen do odpojeni site, na ktere uzivatel Sporic vypnul
+    if [[ -e $paused ]] && ! listed_active | grep -qxF -- "$(cat "$paused")"; then
+        rm -f "$paused"
+    fi
+    if [[ -n $on && ! -e $state && ! -e $paused ]]; then
+        mkdir -p "$dir"; echo auto >"$state"
+        T "Data Saver is on\n"
+    elif [[ -z $on && $(cat "$state" 2>/dev/null) == auto ]]; then
+        rm -f "$state"; apply no
+        T "Data Saver is off\n"
+    fi
+    [[ -e $state ]] && apply yes
+    return 0
+}
+
+network() {  # network on|off|status UUID
+    local uuid=$2
+    [[ $uuid =~ ^[A-Za-z0-9-]+$ ]] || { echo "$(T "Usage:") luxos-datasaver network on|off|status UUID" >&2; return 2; }
+    case $1 in
+        on)  mkdir -p "$dir"
+             grep -qxF -- "$uuid" "$networks" 2>/dev/null || echo "$uuid" >>"$networks"
+             rm -f "$paused"; auto ;;
+        off) if [[ -e $networks ]]; then
+                 grep -vxF -- "$uuid" "$networks" >"$networks.tmp"; mv -f "$networks.tmp" "$networks"
+                 [[ -s $networks ]] || rm -f "$networks"
+             fi
+             auto ;;
+        status) if grep -qxF -- "$uuid" "$networks" 2>/dev/null; then echo on; else echo off; fi ;;
+        *) echo "$(T "Usage:") luxos-datasaver network on|off|status UUID" >&2; return 2 ;;
+    esac
+}
+
 case ${1:-status} in
-    on)     mkdir -p "${state%/*}"; : >"$state"; apply yes; T "Data Saver is on\n" ;;
-    off)    rm -f "$state"; apply no; T "Data Saver is off\n" ;;
+    on)     mkdir -p "$dir"; : >"$state"; rm -f "$paused"; apply yes; T "Data Saver is on\n" ;;
+    off)    # vypnuti na siti se Sporicem dat: znovu az po dalsim pripojeni k ni
+            on=$(listed_active | head -n 1)
+            if [[ -n $on ]]; then echo "$on" >"$paused"; else rm -f "$paused"; fi
+            rm -f "$state"; apply no; T "Data Saver is off\n" ;;
     toggle) if [[ -e $state ]]; then "$0" off; else "$0" on; fi ;;
     status) if [[ -e $state ]]; then echo on; else echo off; fi ;;
-    reapply) [[ -e $state ]] && apply yes ;;   # po prihlaseni / zmene site
-    -h|--help) echo "$(T "Usage:") luxos-datasaver [on|off|toggle|status]"; exit 0 ;;
-    *) echo "$(T "Usage:") luxos-datasaver [on|off|toggle|status]" >&2; exit 2 ;;
+    reapply) auto ;;
+    network) shift; network "$@" ;;
+    -h|--help) echo "$(T "Usage:") luxos-datasaver [on|off|toggle|status|network on|off|status UUID]"; exit 0 ;;
+    *) echo "$(T "Usage:") luxos-datasaver [on|off|toggle|status|network on|off|status UUID]" >&2; exit 2 ;;
 esac

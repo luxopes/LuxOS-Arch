@@ -1,7 +1,7 @@
 # LuxOS - Nastaveni > Ulozene site: vlastni sprava pripojeni NetworkManageru misto nm-connection-editor (okno
 # GNOME "Network Connections" v cizim vzhledu). Seznam ulozenych pripojeni (Wi-Fi, Ethernet, VPN, ostatni) s casem
-# posledniho pouziti, Pripojit/Odpojit, Podrobnosti (pripojovat automaticky, merene pripojeni, IPv4 automaticky
-# nebo rucne, vlastni DNS, zapomenout sit) a Pripojit k jine siti (skryta sit, WPA Personal, podnikova 802.1X
+# posledniho pouziti, Pripojit/Odpojit, Podrobnosti (pripojovat automaticky, merene pripojeni, Sporic dat v teto
+# siti, IPv4 automaticky nebo rucne, vlastni DNS, zapomenout sit) a Pripojit k jine siti (skryta sit, WPA Personal, podnikova 802.1X
 # PEAP/TTLS - lista ji otevira pro site 802.1X: luxos-settings connections --join SSID).
 #
 # Vse pres nmcli (LUXOS_NMCLI pro testy) asynchronne; zmena systemoveho pripojeni muze pozadat o heslo spravce
@@ -15,7 +15,8 @@ load luxos_text as text
 load luxos_settings_ui as ui
 
 # on_change: volani po kazde zmene (stranka Wi-Fi pouziva stejne dialogy a obnovi si seznam sama)
-app = {"window": 0, "list": 0, "job": 0, "conns": [], "status": 0, "join": False, "join_ssid": "", "on_change": None}
+app = {"window": 0, "list": 0, "job": 0, "conns": [], "status": 0, "join": False, "join_ssid": "", "on_change": None,
+       "details": None}
 
 function changed():
     f = app["on_change"]
@@ -272,6 +273,36 @@ function dns_list(value):
     return out
 end
 
+# ---- Sporic dat v teto siti (luxos-datasaver network on|off UUID, seznam v ~/.config/luxos/datasaver-networks) ----
+
+function datasaver_networks_path():
+    base = env.get("XDG_CONFIG_HOME", "")
+    if base == None or base == "":
+        base = glib.home_dir() + "/.config"
+    end
+    return base + "/luxos/datasaver-networks"
+end
+
+function datasaver_on(uuid):
+    path = datasaver_networks_path()
+    if not exists(path):
+        return False
+    end
+    for line in glib.read_text(path).split("\n"):
+        if line.strip() == uuid:
+            return True
+        end
+    end
+    return False
+end
+
+function set_datasaver(uuid, on):
+    if on != datasaver_on(uuid):
+        call glib.spawn_quiet([env.get("LUXOS_DATASAVER", "luxos-datasaver"), "network", "on" if on else "off", uuid])
+    end
+    return 0
+end
+
 function field_row(grid, row, title, widget):
     l = gtk.label_new(title)
     call gtk.label_set_xalign(l, 0)
@@ -324,20 +355,29 @@ function details_dialog(c, values):
     call field_row(grid, 1, i18n.T("Metered connection"), metered)
     hint = ui.label(i18n.T("Limits background downloads and updates on this network."), "dim")
     call gtk.grid_attach(grid, hint, 1, 2, 1, 1)
+    saver = gtk.switch_new()
+    call gtk.switch_set_active(saver, datasaver_on(c["uuid"]))
+    call gtk.widget_set_halign(saver, gtk.ALIGN_START)
+    call field_row(grid, 3, i18n.T("Turn on Data Saver"), saver)
+    saver_hint = ui.label(i18n.T("Data Saver turns on by itself when you connect to this network and off when you leave it."), "dim")
+    call gtk.label_set_line_wrap(saver_hint, True)
+    call gtk.label_set_max_width_chars(saver_hint, 40)
+    call gtk.grid_attach(grid, saver_hint, 1, 4, 1, 1)
     method = values.get("ipv4.method", "auto")
     combo = gtk.combo_box_text_new()
     call gtk.combo_box_text_append(combo, "auto", i18n.T("Automatic (DHCP)"))
     call gtk.combo_box_text_append(combo, "manual", i18n.T("Manual"))
     call ui.combo_set_active_id(combo, "manual" if method == "manual" else "auto")
-    call field_row(grid, 3, i18n.T("IP address"), combo)
-    address = field_row(grid, 4, "", entry_with(values.get("ipv4.addresses", "").split(",")[0], "192.168.1.20/24"))
-    gateway = field_row(grid, 5, i18n.T("Gateway"), entry_with(values.get("ipv4.gateway", ""), "192.168.1.1"))
-    dns = field_row(grid, 6, i18n.T("DNS servers"), entry_with(values.get("ipv4.dns", "").replace(",", ", "), i18n.T("Automatic")))
+    call field_row(grid, 5, i18n.T("IP address"), combo)
+    address = field_row(grid, 6, "", entry_with(values.get("ipv4.addresses", "").split(",")[0], "192.168.1.20/24"))
+    gateway = field_row(grid, 7, i18n.T("Gateway"), entry_with(values.get("ipv4.gateway", ""), "192.168.1.1"))
+    dns = field_row(grid, 8, i18n.T("DNS servers"), entry_with(values.get("ipv4.dns", "").replace(",", ", "), i18n.T("Automatic")))
     error = ui.label("", "dim")
     call gtk.box_pack_start(area, error, False, False, 0)
     call glib.connect_data(combo, "changed", 0, on_method_changed, [address, gateway])
     call on_method_changed([address, gateway], combo)
     call gtk.widget_show_all(dialog)
+    app["details"] = {"dialog": dialog, "saver": saver}
     while True:
         answer = gtk.dialog_run(dialog)
         if answer == 2:
@@ -372,9 +412,11 @@ function details_dialog(c, values):
         else:
             args = args + ["ipv4.dns", "", "ipv4.ignore-auto-dns", "no"]
         end
+        call set_datasaver(c["uuid"], gtk.switch_get_active(saver))
         call run_nmcli(args, on_modified, c)
         break
     end
+    app["details"] = None
     call gtk.widget_destroy(dialog)
     return 0
 end
@@ -615,8 +657,24 @@ function leave(host):
     return 0
 end
 
-# Testy: "join SSID|psk|heslo", "forget UUID", "toggle UUID"
+# Testy: "join SSID|psk|heslo", "forget UUID", "toggle UUID", "details UUID" (Podrobnosti; dialog bezi ve vlastni
+# smycce, dalsi prikazy skriptu v ni pokracuji), "details-saver on|off", "details-save"
 function test(command, rest):
+    d = app["details"]
+    if command == "details-saver" and d != None:
+        call gtk.switch_set_active(d["saver"], rest.strip() == "on")
+        return True
+    elif command == "details-save" and d != None:
+        call gtk.dialog_response(d["dialog"], 1)
+        return True
+    elif command == "details":
+        for c in app["conns"]:
+            if c["uuid"] == rest.strip():
+                call on_details(c, 0)
+            end
+        end
+        return True
+    end
     if command == "join":
         p = rest.split("|")
         call add_wifi({"ssid": p[0], "kind": p[1], "hidden": False, "method": "peap", "identity": p[3] if len(p) > 3 else "",
