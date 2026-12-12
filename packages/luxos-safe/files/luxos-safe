@@ -784,7 +784,7 @@ def check():
     else:
         res.append((True, _("The Safe is locked: its contents are stored only encrypted.")))
     scope = _read("/proc/sys/kernel/yama/ptrace_scope")
-    if scope.isdigit() and int(scope) >= 2:
+    if scope.isdigit() and int(scope) >= 1:
         res.append((True, _("Other programs cannot read the memory of the Safe process (ptrace_scope %s).") % scope))
     else:
         res.append((False, _("Programs of your account can read the memory of the Safe process (ptrace_scope %s).") % (scope or "?")))

@@ -36,7 +36,7 @@ login password). It is meant for sensitive files such as documents, exports and 
   ciphertext and the scrypt-wrapped key are on the disk. With a good password (12+ characters, not
   common) guessing is impractical; scrypt 2^18 makes every guess cost ~0.7 s of CPU and 256 MiB.
 - **other local users** – the vault is `0700`, the mounted folder has no `allow_other`, and
-  `kernel.yama.ptrace_scope = 2` stops them from reading the gocryptfs process memory.
+  the kernel does not let them read the gocryptfs process memory.
 - **other programs of your own account while the Safe is locked** – they see only ciphertext.
 - **backups** – backups contain only the encrypted vault; a stolen backup disk is like a stolen disk.
 - **accidental leaks to the disk** – nothing can be saved into a locked Safe, no core dumps of
@@ -217,8 +217,8 @@ deleted) to `/safe/.recovered/<user>/<time>` and offered for import on the next 
 `/usr/lib/luxos/luxos-safe-helper` (root): `pkexec … create` (directories and protection for the
 calling user), `pkexec … protect` (only protection), `guard` (boot, refused through pkexec). Only
 regular users (UID ≥ 1000) are accepted. `/usr/lib/sysctl.d/60-luxos-safe.conf` sets
-`kernel.yama.ptrace_scope = 2` (no process may read another process' memory without
-`CAP_SYS_PTRACE` – also processes of the same user) and `fs.suid_dumpable = 0`.
+`kernel.yama.ptrace_scope = 1` (a process may read only the memory of programs it started itself or that
+allow it – also among processes of the same user; 2 broke Roblox (Sober), gdb and strace) and `fs.suid_dumpable = 0`.
 
 ## Limits and caveats
 
