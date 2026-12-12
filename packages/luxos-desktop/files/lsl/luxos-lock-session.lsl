@@ -14,6 +14,9 @@
 #               vstup ji zapne), po inactivity-on-battery / inactivity-on-ac (14 = nikdy) uspi pres logind,
 #               jen kdyz idle neblokuje inhibitor logind (prehravani: luxos-hub) ani kompozitoru (video, hra);
 #               zdroj napajeni kontroluje jednou za minutu
+#   aplikace    org.freedesktop.ScreenSaver na sbernici relace (hry, prehravace a portal bez idle-inhibit Waylandu):
+#               dokud nejaka drzi Inhibit, obrazovka se nevypne a pocitac neuspi; konci s UnInhibit nebo odpojenim.
+#               Zamek bezi dal (viz necinnost)
 #
 # Testy: LUXOS_LOCK_PROGRAM (jiny luxos-lock a jeho argumenty oddelene mezerou), LUXOS_LOCK_IDLE_MS (pevna
 # necinnost v ms), LUXOS_SCREEN_OFF_MS a LUXOS_SUSPEND_MS (pevne casy napajeni), LUXOS_LUXWM_MSG (jiny luxwm-msg),
@@ -37,9 +40,13 @@ trace = env.get("LUXOS_LOCK_TRACE", "") == "1"
 state = {"locker": 0, "ready": False, "watch": 0, "idle_ms": 0, "system": 0, "session": "", "inhibitor": -1,
          "sleeping": False, "sleep_lock": True, "crashes": [], "monitor": 0, "pm_monitor": 0,
          "cover_pending": False, "lock_after_sleep": False, "retry": 0,
-         "screen_watch": 0, "screen_ms": 0, "suspend_watch": 0, "suspend_ms": 0}
+         "screen_watch": 0, "screen_ms": 0, "suspend_watch": 0, "suspend_ms": 0, "cookie": 0}
 PM = "xfce4-power-manager"
 IDLE_NEVER = 14
+SAVER = "org.freedesktop.ScreenSaver"
+SAVER_XML = "<node><interface name='org.freedesktop.ScreenSaver'><method name='Inhibit'><arg name='application_name' type='s' direction='in'/><arg name='reason' type='s' direction='in'/><arg name='cookie' type='u' direction='out'/></method><method name='UnInhibit'><arg name='cookie' type='u' direction='in'/></method><method name='GetActive'><arg name='active' type='b' direction='out'/></method><method name='Lock'/><method name='SimulateUserActivity'/></interface></node>"
+# cookie -> jmeno klienta na sbernici (":1.42")
+holders = {}
 
 
 function log(line):
@@ -133,6 +140,11 @@ function rewatch(key, ms):
 end
 
 function apply_power():
+    if len(holders) > 0:
+        call rewatch("screen", 0)
+        call rewatch("suspend", 0)
+        return 0
+    end
     conf = xfconf.channel(PM)
     side = "battery" if on_battery() else "ac"
     screen = 0
@@ -151,6 +163,13 @@ function apply_power():
         call rewatch("suspend", 0 if sleep <= IDLE_NEVER else sleep * 60000)
     end
     return 0
+end
+
+# Casy vypnuti obrazovky a uspani znovu od nuly
+function restart_power():
+    call rewatch("screen", 0)
+    call rewatch("suspend", 0)
+    return apply_power()
 end
 
 function power_tick():
@@ -420,6 +439,66 @@ function logind_start():
     return 0
 end
 
+# ---- org.freedesktop.ScreenSaver ----
+
+function on_saver(sender, path, interface, method, values, invocation):
+    if method == "Inhibit":
+        state["cookie"] = state["cookie"] + 1
+        holders[state["cookie"]] = sender
+        call gio.return_value(invocation, [state["cookie"]], "(u)")
+        call log("inhibited " + String(len(holders)))
+        return apply_power()
+    elif method == "UnInhibit":
+        # cizi cookie nikdo neuvolni
+        if holders.get(values[0], "") == sender:
+            call holders.pop(values[0])
+            call log("inhibited " + String(len(holders)))
+            call apply_power()
+        end
+    elif method == "GetActive":
+        call gio.return_value(invocation, [state["locker"] != 0], "(b)")
+        return 0
+    elif method == "Lock":
+        call lock_now("application")
+    elif method == "SimulateUserActivity":
+        call restart_power()
+    end
+    call gio.return_value(invocation, [], "")
+    return 0
+end
+
+# Klient skoncil bez UnInhibit
+function on_owner_changed(sender, path, interface, signal, values):
+    if len(holders) == 0 or len(values) < 3 or values[2] != "":
+        return 0
+    end
+    gone = [c for c in holders.keys() if holders[c] == values[0]]
+    if len(gone) == 0:
+        return 0
+    end
+    for c in gone:
+        call holders.pop(c)
+    end
+    call log("inhibited " + String(len(holders)))
+    return apply_power()
+end
+
+function saver_start():
+    try:
+        bus = gio.session_bus()
+        call gio.register_object(bus, "/org/freedesktop/ScreenSaver", SAVER_XML, on_saver)
+        call gio.register_object(bus, "/ScreenSaver", SAVER_XML, on_saver)
+        call gio.subscribe_values(bus, "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged", "/org/freedesktop/DBus", on_owner_changed)
+        if not gio.own_name(bus, SAVER):
+            call luxos_sys.eprint("luxos-lock-session: " + SAVER + " is owned by another program")
+        end
+    else:
+        # bez sbernice relace zamek funguje dal
+        call log("no session bus " + String(last_error()))
+    end
+    return 0
+end
+
 # ---- Wayland ----
 
 function event(kind, handle, a, b):
@@ -458,6 +537,7 @@ function main():
     end
     call glib.timeout_add(60000, power_tick)
     call logind_start()
+    call saver_start()
     call log("started")
     call glib.main()
     return 0

@@ -1031,6 +1031,44 @@ class Session(LockBase):
         self.drain(self.logind, 0.5)
         self.assertNotIn("suspend", [line.split()[0] for line in self.lines(self.logind)])
 
+    def test_screensaver_bus_name_holds_screen_and_suspend(self):
+        """org.freedesktop.ScreenSaver: Inhibit drzi obrazovku a uspani do UnInhibit nebo odpojeni klienta."""
+        self.start()
+        # stejna soukroma sbernice i jako sbernice relace
+        w = self.watcher(LUXOS_SCREEN_OFF_MS="2000", LUXOS_SUSPEND_MS="3000", LUXOS_LUXWM_MSG="/bin/true",
+                         LUXOS_LOCK_IDLE_MS="0", DBUS_SESSION_BUS_ADDRESS=self.address)
+
+        def client():
+            bus = dbus.bus.BusConnection(self.address)
+            return bus, dbus.Interface(bus.get_object("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver"),
+                                       "org.freedesktop.ScreenSaver")
+        first, saver = client()
+        second, other = client()
+        self.assertFalse(saver.GetActive())
+        cookie = saver.Inhibit("game", "playing")
+        self.assertGreater(int(cookie), 0)
+        self.drain(w, 4.5)
+        self.assertNotIn("screen off", self.lines(w))
+        self.assertNotIn("suspend idle", self.lines(w))
+        # cizi klient ho neuvolni
+        other.UnInhibit(cookie)
+        other.Inhibit("player", "video")
+        self.drain(w, 0.3)
+        self.assertEqual([x for x in self.lines(w) if x.startswith("inhibited")], ["inhibited 1", "inhibited 2"])
+        saver.UnInhibit(cookie)
+        self.drain(w, 3.5)
+        self.assertNotIn("screen off", self.lines(w))
+        # druhy klient skoncil bez UnInhibit
+        second.close()
+        self.wait_line(w, "inhibited 0")
+        self.wait_line(w, "screen off", timeout=10)
+        self.wait_line(w, "suspend idle", timeout=10)
+        saver.Lock()
+        self.wait_line(w, "lock application")
+        self.wait_line(w, "locker ready")
+        self.assertTrue(saver.GetActive())
+        first.close()
+
     def test_power_settings_from_xfce4_power_manager(self):
         self.start()
         supply = self.tmp / "supply"
