@@ -647,6 +647,11 @@ if len(args) > 1:
 end
 if first == "--send-outbox":
     print String(fb.flush_outbox())
+elif first == "--auto":
+    # casovac: bez vystupu a vzdy s uspechem (neodeslane hlaseni se zkusi priste)
+    print "problem reports: " + fb.send_auto(fb.context())
+elif first == "--auto-preview":
+    print fb.pretty(fb.auto_payload(fb.context()))
 elif first == "--collect":
     print json.encode(fb.collect_system(fb.context()))
 elif first == "--send" and len(args) > 2:

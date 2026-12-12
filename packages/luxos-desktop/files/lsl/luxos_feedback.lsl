@@ -8,6 +8,8 @@
 #
 #   context() -> udaje pro redact (domov, uzivatel, pocitac, site Wi-Fi)
 #   redact(text, ctx), collect_system(ctx) -> slovnik toho, co se odesle, pretty(hodnota) -> JSON s odsazenim
+#   auto_enabled(), auto_payload(ctx), send_auto(ctx) -> anonymni hlaseni potizi na pozadi (Nastaveni > Soukromi
+#   a zabezpeceni, ve vychozim stavu vypnuto)
 #   send(payload) -> {"id"} nebo {"error": kod, "status": HTTP}; save_outbox(payload), flush_outbox() -> pocet
 load env, json, http, process, random, time
 load luxos_glib, glib as glib
@@ -15,7 +17,9 @@ load luxos_regex as re
 load luxos_sys as sys
 load luxos_text as txt
 
-ENDPOINT = "/api/feedback"
+AUTO_ENDPOINT = "/api/feedback/auto"
+AUTO_INTERVAL = 7 * 86400      # nejvys jedno hlaseni za tyden
+AUTO_FIELDS = ["os", "osVersion", "osBuild", "kernel", "computer", "cpu", "gpu", "memoryGB", "session", "packages"]
 APP = "luxos-feedback"
 DEFAULT_ORIGIN = "https://lux-ai.cz"
 COOKIE = "lux_account_session"
@@ -459,7 +463,7 @@ function origin_from(value):
 end
 
 # Jeden pozadavek: {"data": slovnik} nebo {"error": kod, "status": HTTP}
-function request(payload, token, origin):
+function request(payload, token, origin, endpoint="/api/feedback"):
     headers = {"X-Lux-Client": "luxos", "Accept": "application/json", "Content-Type": "application/json"}
     if token != "":
         headers["Cookie"] = COOKIE + "=" + token
@@ -468,7 +472,7 @@ function request(payload, token, origin):
     for attempt in range(NET_RETRIES):
         r = None
         safe:
-            r = http.post(origin + ENDPOINT, body, headers, 45)
+            r = http.post(origin + endpoint, body, headers, 45)
         end
         if r == None:
             return {"error": "network", "status": 0}
@@ -532,6 +536,107 @@ function send(payload):
         end
         call time.sleep(2)
     end
+end
+
+# ---- anonymni hlaseni potizi na pozadi ------------------------------------------------------------------------
+# Spousti casovac luxos-problem-reports.timer (luxos-feedback --auto). Zapnuto = existuje soubor auto_flag().
+# Odesle se jen verze systemu, hardware a seznam potizi: bez uctu LuxAI, kontaktu, jazyka a logu, a jen
+# kdyz pribylo neco, co jeste odeslano nebylo.
+
+function auto_flag():
+    return config_dir() + "/luxos/problem-reports"
+end
+
+function auto_enabled():
+    return exists(auto_flag())
+end
+
+function auto_state_path():
+    dir = outbox()
+    return dir[:txt.rfind(dir, "/")] + "/problem-reports.json"
+end
+
+function auto_state():
+    data = None
+    safe:
+        data = json.decode(glib.read_text(auto_state_path()))
+    end
+    if data == None or type(data) != "Dictionary" or type(data.get("known", None)) != "List" or type(data.get("sent", None)) != "Int":
+        return {"sent": 0, "known": []}
+    end
+    return data
+end
+
+# Stejna potiz bez ohledu na pocet opakovani a cisla
+function problem_key(line):
+    return re.sub("0x[0-9a-fA-F]+|[0-9]+", re.sub(" \\([0-9]+x\\)$", line, ""), "#")
+end
+
+function auto_payload(ctx):
+    info = collect_system(ctx)
+    system = {}
+    for key in AUTO_FIELDS:
+        system[key] = info[key]
+    end
+    problems = []
+    for line in info["silentProblems"]:
+        # jednotky app-* nesou nazvy programu, ktere uzivatel spousti (i vlastnich)
+        if not line.startswith("service: app-"):
+            problems.append(line)
+        end
+    end
+    system["silentProblems"] = problems
+    return {"app": APP, "version": app_version(), "system": system}
+end
+
+function metered():
+    # NMMetered: 1 = ano, 3 = nejspis ano (telefon jako hotspot)
+    out = command(["busctl", "--system", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager",
+        "org.freedesktop.NetworkManager", "Metered"], 8)
+    return out == "u 1" or out == "u 3"
+end
+
+# "off", "recent" (tyden jeste neuplynul), "metered", "nothing" (nic noveho), "sent" nebo "error"
+function send_auto(ctx):
+    if not auto_enabled():
+        return "off"
+    end
+    state = auto_state()
+    now = Int(time.time())
+    if state["sent"] <= now and now - state["sent"] < AUTO_INTERVAL:
+        return "recent"
+    end
+    if metered():
+        return "metered"
+    end
+    payload = auto_payload(ctx)
+    known = state["known"]
+    fresh = False
+    for line in payload["system"]["silentProblems"]:
+        key = problem_key(line)
+        if not (key in known):
+            fresh = True
+            known.append(key)
+        end
+    end
+    if not fresh:
+        return "nothing"
+    end
+    # vypnuto behem sberu udaju: nic neodesilat
+    if not auto_enabled():
+        return "off"
+    end
+    # origin jen z prostredi (vyvoj, testy), nikdy z ulozeneho uctu; bez cookie
+    if request(payload, "", default_origin(), AUTO_ENDPOINT).get("data", None) == None:
+        return "error"
+    end
+    if len(known) > 300:
+        known = known[len(known) - 300:]
+    end
+    path = auto_state_path()
+    call sys.mkdir_p(path[:txt.rfind(path, "/")])
+    call writefile(path, json.encode({"sent": now, "known": known}))
+    return "sent"
 end
 
 function outbox():

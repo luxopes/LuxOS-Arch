@@ -6038,3 +6038,10 @@ This file or folder doesn't exist.	Ten plik lub folder nie istnieje.
 Name of the new folder:	Nazwa nowego folderu:
 This name can't be used. A name can't contain a slash.	Nie można użyć tej nazwy. Nazwa nie może zawierać ukośnika.
 “%s” already exists. Replacing it overwrites its content.	„%s” już istnieje. Zastąpienie nadpisze jego zawartość.
+Problem Reports	Raporty o problemach
+Send anonymous problem reports	Wysyłaj anonimowe raporty o problemach
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Pomaga naprawiać problemy, których możesz nawet nie zauważyć, na przykład błędy sterowników. Najwyżej raz w tygodniu, bez konta, imienia i plików.
+Show Report	Pokaż raport
+What is sent	Co jest wysyłane
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Model komputera, wersje LuxOS, błędy sterowników, usługi, które zawiodły, i programy, które uległy awarii.
+Could not read the system information.	Nie udało się odczytać informacji o systemie.

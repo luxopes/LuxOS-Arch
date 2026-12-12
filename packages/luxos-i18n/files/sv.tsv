@@ -6037,3 +6037,10 @@ This file or folder doesn't exist.	Filen eller mappen finns inte.
 Name of the new folder:	Namn på den nya mappen:
 This name can't be used. A name can't contain a slash.	Namnet kan inte användas. Ett namn får inte innehålla ett snedstreck.
 “%s” already exists. Replacing it overwrites its content.	”%s” finns redan. Om du ersätter den skrivs innehållet över.
+Problem Reports	Problemrapporter
+Send anonymous problem reports	Skicka anonyma problemrapporter
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Hjälper till att åtgärda problem som du kanske inte ens märker, till exempel drivrutinsfel. Högst en gång i veckan, utan ditt konto, namn eller dina filer.
+Show Report	Visa rapport
+What is sent	Vad som skickas
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Datormodell, LuxOS-versioner, drivrutinsfel, tjänster som misslyckats och program som kraschat.
+Could not read the system information.	Det gick inte att läsa systeminformationen.

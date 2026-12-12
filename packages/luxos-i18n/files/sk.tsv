@@ -6037,3 +6037,10 @@ This file or folder doesn't exist.	Tento súbor alebo priečinok neexistuje.
 Name of the new folder:	Názov nového priečinka:
 This name can't be used. A name can't contain a slash.	Tento názov sa nedá použiť. Názov nesmie obsahovať lomku.
 “%s” already exists. Replacing it overwrites its content.	„%s“ už existuje. Nahradením sa prepíše jeho obsah.
+Problem Reports	Hlásenia o problémoch
+Send anonymous problem reports	Posielať anonymne hlásenia o problémoch
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Pomáha opraviť aj problémy, ktoré si nemusíte všimnúť, napríklad chyby ovládačov. Najviac raz za týždeň, bez vášho účtu, mena a súborov.
+Show Report	Zobraziť hlásenie
+What is sent	Čo sa posiela
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Model počítača, verzie LuxOS, chyby ovládačov, služby, ktoré zlyhali, a programy, ktoré spadli.
+Could not read the system information.	Systémové údaje sa nepodarilo načítať.

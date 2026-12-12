@@ -45,6 +45,7 @@ account's monthly credits. Without the account Lux Code can use an API key (`LUX
 |---|---|
 | `/help` | all commands |
 | `/model flash`, `/model lite` | choose LuxAI Flash or Lite |
+| `/thinking [low\|high\|max]` | how much Flash thinks before it answers; Low is the default, higher levels use noticeably more credits |
 | `/usage` | LuxAI credits this month (bar, credits left, renewal date) |
 | `/luxai`, `/luxai login` | account status and personalization; sign in |
 | `/cd DIR` | change the working directory (`/cd` = home, `/cd -` = previous, Tab completes) |

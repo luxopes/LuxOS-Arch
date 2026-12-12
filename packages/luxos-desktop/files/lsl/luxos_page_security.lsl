@@ -4,17 +4,19 @@
 #   kontrola slozky Stazene hned (luxos-guard scan, asynchronne, vysledek pod tlacitkem),
 # - karantena (luxos-guard quarantine --json): soubory s virem, Obnovit / Smazat,
 # - obnova souboru ze snimku domova (okno Lux Guard),
+# - anonymni hlaseni potizi (luxos-feedback --auto, ve vychozim stavu vypnuto) a ukazka toho, co se posila,
 # - ochrana systemu (/usr jen pro cteni - LuxOS Care), brana firewall (odkaz na jeji stranku).
 # Stav se cte z `luxos-guard status --json` (sluzba Lux Guard na soketu) pri kazdem zobrazeni stranky.
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
+load luxos_feedback as feedback
 load luxos_i18n as i18n
 load luxos_settings_ui as ui
 load luxos_sys as lsys
 load json
 
 app = {"page": 0, "status": {}, "guard_row": 0, "av": 0, "db": 0, "scan": 0, "scan_result": 0, "q_group": 0,
-       "snap": 0, "protect": 0, "note": 0, "busy": False}
+       "snap": 0, "protect": 0, "reports": 0, "preview_button": 0, "preview": 0, "note": 0, "busy": False}
 
 function run_json(argv, default):
     out = ui.run(argv)
@@ -155,6 +157,35 @@ function fill_quarantine():
     return 0
 end
 
+# ---- hlaseni potizi ---------------------------------------------------------------------------------------
+
+function on_reports(unused, on):
+    if on:
+        call ui.touch(feedback.auto_flag())
+    else:
+        call ui.remove(feedback.auto_flag())
+    end
+    return 0
+end
+
+function on_preview_done(unused, output, status):
+    call gtk.widget_set_sensitive(app["preview_button"], True)
+    call gtk.label_set_text(app["preview"], output.strip() if status == 0 else i18n.T("Could not read the system information."))
+    return 0
+end
+
+function on_preview(unused):
+    if gtk.widget_get_visible(app["preview"]):
+        call gtk.widget_set_visible(app["preview"], False)
+        return 0
+    end
+    call gtk.widget_set_sensitive(app["preview_button"], False)
+    call gtk.label_set_text(app["preview"], i18n.T("Collecting…"))
+    call gtk.widget_set_visible(app["preview"], True)
+    call glib.spawn_capture(["luxos-feedback", "--auto-preview"], on_preview_done, 0)
+    return 0
+end
+
 # ---- ostatni ----------------------------------------------------------------------------------------------
 
 function on_guard_window(unused):
@@ -180,6 +211,7 @@ function refresh():
     end
     ui.state["quiet"] = True
     call ui.switch_set(app["av"], st.get("antivirus_conf", False))
+    call ui.switch_set(app["reports"], feedback.auto_enabled())
     ui.state["quiet"] = False
     call gtk.widget_set_sensitive(app["av"], not app["busy"])
     call gtk.label_set_text(app["db"], when(st.get("database", 0)))
@@ -236,6 +268,18 @@ function build(host):
     fw = gtk.button_new(i18n.T("Firewall…"))
     call gtk.connect(fw, "clicked", on_firewall)
     call ui.row(g4, i18n.T("Firewall"), i18n.T("Blocks connections from the network you did not allow."), fw)
+
+    g5 = ui.group(page, i18n.T("Problem Reports"))
+    app["reports"] = ui.switch(False, on_reports, 0)
+    call ui.row(g5, i18n.T("Send anonymous problem reports"),
+        i18n.T("Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files."), app["reports"])
+    app["preview_button"] = gtk.button_new(i18n.T("Show Report"))
+    call gtk.connect(app["preview_button"], "clicked", on_preview)
+    call ui.row(g5, i18n.T("What is sent"), i18n.T("Computer model, LuxOS versions, driver errors, failed services and crashed programs."), app["preview_button"])
+    app["preview"] = ui.label("", "hint")
+    call gtk.label_set_selectable(app["preview"], True)
+    call gtk.box_pack_start(page, app["preview"], False, False, 6)
+    call gtk.widget_set_no_show_all(app["preview"], True)
     call refresh()
     return page
 end

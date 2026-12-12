@@ -6037,3 +6037,10 @@ This file or folder doesn't exist.	Ez a fájl vagy mappa nem létezik.
 Name of the new folder:	Az új mappa neve:
 This name can't be used. A name can't contain a slash.	Ez a név nem használható. A név nem tartalmazhat perjelet.
 “%s” already exists. Replacing it overwrites its content.	A(z) „%s” már létezik. A csere felülírja a tartalmát.
+Problem Reports	Problémajelentések
+Send anonymous problem reports	Névtelen problémajelentések küldése
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Segít kijavítani azokat a hibákat is, amelyeket talán észre sem vesz, például az illesztőprogramok hibáit. Legfeljebb hetente egyszer, az Ön fiókja, neve és fájljai nélkül.
+Show Report	Jelentés megjelenítése
+What is sent	Mi kerül elküldésre
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	A számítógép típusa, LuxOS-verziók, illesztőprogram-hibák, sikertelen szolgáltatások és összeomlott programok.
+Could not read the system information.	A rendszerinformációk nem olvashatók.

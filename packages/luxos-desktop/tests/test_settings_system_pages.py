@@ -190,6 +190,22 @@ class SystemPages(unittest.TestCase):
         self.assertIn("luxos-guard quarantine restore 1795710361323-8d2b8ea5", log)
         self.assertIn("pkexec luxos-guard set-antivirus no", calls(tmp, "pkexec"))
 
+    def test_problem_reports_off_until_allowed(self):
+        tmp, env = make_env()
+        flag = os.path.join(env["XDG_CONFIG_HOME"], "luxos", "problem-reports")
+        app = self.run_app("security", ["wait 500", "dump", "switch Send anonymous problem reports on", "wait 300", "quit"],
+                           tmp, env)
+        d = app.wait_dump(1)
+        app.wait_exit()
+        self.assertEqual(find(d, "GtkSwitch", "Send anonymous problem reports"), ["off"])
+        self.assertTrue(os.path.exists(flag))
+        app = self.run_app("security", ["wait 500", "dump", "switch Send anonymous problem reports off", "wait 300", "quit"],
+                           tmp, env)
+        app.wait_exit()
+        # vystup obou spusteni je v jednom souboru
+        self.assertEqual(find(app.dumps()[-1], "GtkSwitch", "Send anonymous problem reports"), ["on"])
+        self.assertFalse(os.path.exists(flag))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -204,6 +204,105 @@ class Outbox(unittest.TestCase):
         self.assertGreater(time.monotonic() - start, 15)
 
 
+class AutoReport(unittest.TestCase):
+    """Anonymni hlaseni potizi (luxos-feedback --auto): jen po zapnuti, bez uctu, jednou tydne a jen s novinkou."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(dir=TMP)
+        self.server = FakeServer()
+        self.addCleanup(self.server.close)
+        self.env = home_env(self.root, self.server.origin)
+        tools = os.path.join(self.root, "tools")
+        os.makedirs(tools)
+        self.kernel = os.path.join(self.root, "kernel")
+        self.metered = os.path.join(self.root, "metered")
+        self.write(self.kernel, "nvidia 0000:01:00.0: out of memory 1\nnvidia 0000:01:00.0: out of memory 2\n")
+        self.write(self.metered, "u 4\n")
+        for name, text in (("journalctl", f"""case " $* " in
+*" _TRANSPORT=kernel "*) cat '{self.kernel}' ;;
+*" _PID=1 "*) echo "bluetooth.service: Failed with result 'timeout'." ;;
+*" --user "*Failed*) echo "app-muj-tajny-program.service: Failed with result 'signal'." ;;
+*) echo "tajny radek logu" ;;
+esac"""), ("coredumpctl", "echo '[]'"), ("busctl", f"cat '{self.metered}'")):
+            path = os.path.join(tools, name)
+            self.write(path, "#!/bin/sh\n" + text + "\n")
+            os.chmod(path, 0o755)
+        self.env["PATH"] = tools + ":" + os.environ["PATH"]
+        # prihlaseny ucet se nesmi pouzit
+        os.makedirs(os.path.join(self.env["XDG_CONFIG_HOME"], "luxai"))
+        self.write(os.path.join(self.env["XDG_CONFIG_HOME"], "luxai", "account.json"),
+                   json.dumps({"version": 1, "origin": "http://127.0.0.1:9", "sessionToken": "tok-123", "user": {}}))
+        self.flag = os.path.join(self.env["XDG_CONFIG_HOME"], "luxos", "problem-reports")
+        self.state = os.path.join(self.env["XDG_DATA_HOME"], "luxos", "problem-reports.json")
+
+    def write(self, path, text):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def enable(self):
+        os.makedirs(os.path.dirname(self.flag), exist_ok=True)
+        self.write(self.flag, "")
+
+    def auto(self):
+        r = subprocess.run([BIN["app"], "--auto"], env=self.env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.strip().split(": ")[1]
+
+    def week_later(self):
+        with open(self.state, encoding="utf-8") as f:
+            state = json.load(f)
+        state["sent"] -= 8 * 86400
+        self.write(self.state, json.dumps(state))
+
+    def test_off_by_default(self):
+        self.assertEqual(self.auto(), "off")
+        self.assertEqual(self.server.requests, [])
+
+    def test_anonymous_and_only_listed_data(self):
+        self.enable()
+        self.assertEqual(self.auto(), "sent")
+        self.assertEqual(len(self.server.requests), 1)
+        q = self.server.requests[0]
+        self.assertEqual(q["path"], "/api/feedback/auto")
+        self.assertNotIn("Cookie", q["headers"])
+        self.assertEqual(sorted(q["body"]), ["app", "system", "version"])
+        system = q["body"]["system"]
+        self.assertEqual(sorted(system), sorted(["os", "osVersion", "osBuild", "kernel", "computer", "cpu", "gpu",
+                                                 "memoryGB", "session", "packages", "silentProblems"]))
+        self.assertEqual(system["silentProblems"], ["service: bluetooth.service: Failed with result 'timeout'.",
+                                                    "kernel: nvidia 0000:01:00.0: out of memory 1 (2x)"])
+        self.assertNotIn("tajny", json.dumps(q["body"]))
+
+    def test_weekly_and_only_new_problems(self):
+        self.enable()
+        self.assertEqual(self.auto(), "sent")
+        self.assertEqual(self.auto(), "recent")
+        self.week_later()
+        self.write(self.kernel, "nvidia 0000:01:00.0: out of memory 77\n")
+        self.assertEqual(self.auto(), "nothing")
+        self.write(self.kernel, "nvidia 0000:01:00.0: out of memory 77\nmt7921e: driver own failed\n")
+        self.assertEqual(self.auto(), "sent")
+        self.assertEqual(len(self.server.requests), 2)
+
+    def test_metered_and_error_try_again(self):
+        self.enable()
+        self.write(self.metered, "u 3\n")
+        self.assertEqual(self.auto(), "metered")
+        self.write(self.metered, "u 2\n")
+        self.server.reply = (500, {})
+        self.assertEqual(self.auto(), "error")
+        self.assertFalse(os.path.exists(self.state))
+        self.server.reply = (200, {"ok": True, "id": "x"})
+        self.assertEqual(self.auto(), "sent")
+
+    def test_preview_is_what_is_sent(self):
+        r = subprocess.run([BIN["app"], "--auto-preview"], env=self.env, capture_output=True, text=True, timeout=120)
+        self.enable()
+        self.auto()
+        shown, sent = json.loads(r.stdout), self.server.requests[0]["body"]
+        self.assertEqual(shown, sent)
+
+
 class Window(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

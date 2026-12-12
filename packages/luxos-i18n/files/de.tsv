@@ -6037,3 +6037,10 @@ This file or folder doesn't exist.	Diese Datei oder dieser Ordner existiert nich
 Name of the new folder:	Name des neuen Ordners:
 This name can't be used. A name can't contain a slash.	Dieser Name ist nicht möglich. Ein Name darf keinen Schrägstrich enthalten.
 “%s” already exists. Replacing it overwrites its content.	„%s“ ist bereits vorhanden. Beim Ersetzen wird der Inhalt überschrieben.
+Problem Reports	Problemberichte
+Send anonymous problem reports	Anonyme Problemberichte senden
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Hilft, auch Probleme zu beheben, die Ihnen vielleicht gar nicht auffallen, etwa Treiberfehler. Höchstens einmal pro Woche, ohne Ihr Konto, Ihren Namen oder Ihre Dateien.
+Show Report	Bericht anzeigen
+What is sent	Was gesendet wird
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Computermodell, LuxOS-Versionen, Treiberfehler, fehlgeschlagene Dienste und abgestürzte Programme.
+Could not read the system information.	Die Systeminformationen konnten nicht gelesen werden.

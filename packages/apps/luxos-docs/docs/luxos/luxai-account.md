@@ -71,6 +71,11 @@ month**, shared by all models (Flash, Lite and any other) and by all apps that u
 (LuxAI, Lux Code, LSL IDE). A request costs credits according to what it really costs to run, so a
 smarter model or a long answer uses more of them. Some accounts are unlimited.
 
+**Thinking** uses credits too. With Flash, LuxAI answers without thinking in Chat and with Low thinking in
+Agent mode (two separate settings: the list in the title bar, or Settings). Lux Code also starts at Low
+(`/thinking`). Higher levels show a notice that they take longer and use noticeably more credits. In the web
+chat thinking is off until you press Think.
+
 The real numbers are delivered by the server in `GET /api/me`: `usage.credits` (used this month),
 `usage.creditsLimit`, `usage.unlimited`, plus `usage.week` and `usage.month`. The LuxAI Account
 window shows one bar under **AI usage this month** – "X of 20 000 credits this month" with the

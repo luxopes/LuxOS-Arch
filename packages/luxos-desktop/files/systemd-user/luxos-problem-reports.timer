@@ -1,0 +1,11 @@
+# LuxOS - kdy zkusit odeslat anonymni hlaseni potizi: chvili po prihlaseni a pak kazdych 6 hodin
+[Unit]
+Description=LuxOS anonymous problem report
+
+[Timer]
+OnStartupSec=10min
+OnCalendar=*-*-* 00/6:17:00
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

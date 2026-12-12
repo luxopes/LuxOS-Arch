@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=207
+pkgrel=208
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -317,6 +317,10 @@ package() {
     install -Dm755 luxos-memory "$pkgdir/usr/lib/luxos/luxos-memory"
     install -Dm644 "$f/systemd-user/luxos-memory.service" "$pkgdir/usr/lib/systemd/user/luxos-memory.service"
     install -Dm755 luxos-backdrop "$pkgdir/usr/bin/luxos-backdrop"
+    # Anonymni hlaseni potizi (Nastaveni > Soukromi a zabezpeceni): casovac bezi vzdy, sluzba jen kdyz je zapnuto
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$f"/systemd-user/luxos-problem-reports.{service,timer}
+    install -dm755 "$pkgdir/usr/lib/systemd/user/timers.target.wants"
+    ln -s ../luxos-problem-reports.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/luxos-problem-reports.timer"
     # Stare programy nastaveni = stranky okna Nastaveni (luxos-settings vybere stranku podle jmena)
     local alias
     for alias in luxos-power luxos-lock-settings luxos-bluetooth luxos-fingerprint luxos-profile-picture luxos-wifi-qr \

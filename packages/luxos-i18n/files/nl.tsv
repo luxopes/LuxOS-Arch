@@ -6037,3 +6037,10 @@ This file or folder doesn't exist.	Dit bestand of deze map bestaat niet.
 Name of the new folder:	Naam van de nieuwe map:
 This name can't be used. A name can't contain a slash.	Deze naam kan niet worden gebruikt. Een naam mag geen schuine streep bevatten.
 “%s” already exists. Replacing it overwrites its content.	‘%s’ bestaat al. Bij vervangen wordt de inhoud overschreven.
+Problem Reports	Probleemrapporten
+Send anonymous problem reports	Anonieme probleemrapporten verzenden
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Helpt problemen op te lossen die je misschien niet eens merkt, zoals stuurprogrammafouten. Hooguit één keer per week, zonder je account, naam of bestanden.
+Show Report	Rapport tonen
+What is sent	Wat wordt verzonden
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Computermodel, LuxOS-versies, stuurprogrammafouten, mislukte services en vastgelopen programma’s.
+Could not read the system information.	De systeeminformatie kon niet worden gelezen.

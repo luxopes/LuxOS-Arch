@@ -70,7 +70,8 @@ function all():
     out.append(page("firewall", "Firewall", "security-high-symbolic", "#ff9500", 0, ["ports", "ssh", "block", "allow", "security"],
              ["luxos-firewall-settings"], {"build": firewall.build, "show": firewall.show, "test": firewall.test}))
     out.append(page("security", "Privacy & Security", "security-medium-symbolic", "#34c759", 0,
-             ["antivirus", "virus", "quarantine", "lux guard", "malware", "ransomware", "snapshots", "protection"],
+             ["antivirus", "virus", "quarantine", "lux guard", "malware", "ransomware", "snapshots", "protection",
+              "problem reports", "telemetry", "anonymous"],
              ["luxos-guard-settings"], {"build": security.build, "show": security.show, "test": security.test}))
     out.append(page("notifications", "Notifications", "preferences-system-notifications-symbolic", "#ff3b30", 1,
              ["do not disturb", "banners", "alerts", "sounds", "history"], [], {"build": notifications.build, "test": notifications.test}))

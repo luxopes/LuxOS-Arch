@@ -1,0 +1,13 @@
+# LuxOS - anonymni hlaseni potizi (luxos-feedback --auto). Bez zapnuti v Nastaveni > Soukromi a zabezpeceni
+# (soubor ~/.config/luxos/problem-reports) se nespusti. Nejvys jedno hlaseni tydne hlida sam program.
+[Unit]
+Description=LuxOS anonymous problem report
+ConditionPathExists=%E/luxos/problem-reports
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/luxos-feedback --auto
+TimeoutStartSec=5min
+Nice=19
+IOSchedulingClass=idle
+Slice=background.slice

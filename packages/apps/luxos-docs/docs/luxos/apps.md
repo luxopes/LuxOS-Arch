@@ -270,6 +270,20 @@ Feedback…. The report goes **directly to the author of LuxOS**: `POST https://
   (`luxos-feedback --send-outbox`).
 - After sending, you get a Report ID.
 
+### Anonymous problem reports (off by default)
+
+Settings › Privacy & Security › Problem Reports › **Send anonymous problem reports**. It is off until
+you turn it on. **Show Report** displays exactly what would be sent.
+
+- Sent at most once a week, and only when a problem appeared that was not sent before; never on a
+  metered connection. The user timer `luxos-problem-reports.timer` runs `luxos-feedback --auto`.
+- Contains: computer model, CPU, GPU, memory, session type, LuxOS, kernel and LuxOS package versions,
+  and the 7-day list of driver warnings, failed services and crashed system programs.
+- Does not contain the LuxAI account, e-mail, language, logs or files. The server does not save the IP
+  address with the report and deletes reports after 90 days (`POST https://lux-ai.cz/api/feedback/auto`).
+- The switch is the file `~/.config/luxos/problem-reports`. Show the report in a terminal:
+  `luxos-feedback --auto-preview`.
+
 ## Network warning (luxos-netcheck)
 
 `luxos-netcheck` is not a window. It is the "!" icon in the top bar, shown when NetworkManager

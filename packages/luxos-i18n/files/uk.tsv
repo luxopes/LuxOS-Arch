@@ -6038,3 +6038,10 @@ This file or folder doesn't exist.	Цей файл або папка не існ
 Name of the new folder:	Назва нової папки:
 This name can't be used. A name can't contain a slash.	Цю назву не можна використати. Назва не може містити скісну риску.
 “%s” already exists. Replacing it overwrites its content.	«%s» уже існує. Заміна перезапише його вміст.
+Problem Reports	Звіти про проблеми
+Send anonymous problem reports	Надсилати анонімні звіти про проблеми
+Helps fix problems you may not even notice, such as driver errors. At most once a week, without your account, name or files.	Допомагає виправляти проблеми, яких ви можете навіть не помітити, наприклад помилки драйверів. Не частіше ніж раз на тиждень, без вашого облікового запису, імені та файлів.
+Show Report	Показати звіт
+What is sent	Що надсилається
+Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Модель комп’ютера, версії LuxOS, помилки драйверів, служби, що зазнали збою, і програми, які аварійно завершилися.
+Could not read the system information.	Не вдалося прочитати відомості про систему.
