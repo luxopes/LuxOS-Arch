@@ -138,3 +138,10 @@ element-text {
     text-color:       inherit;
     cursor:           inherit;
 }
+
+/* mensi obrazovky (1366x768): sirsi panel, jinak se nazvy aplikaci zkracuji, i kdyz je kolem misto */
+@media (max-width: 1600) {
+    window {
+        width: 82%;
+    }
+}

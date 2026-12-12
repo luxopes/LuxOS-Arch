@@ -1228,7 +1228,8 @@ cmd_doctor() {
     local own upstream
     own=$("$LUX_ENGINE" -Q lux-engine 2>/dev/null | awk '{print $2}')
     upstream=$(LC_ALL=C "$LUX_ENGINE" -Si core/pacman 2>/dev/null | awk -F': ' '/^Version/ {print $2; exit}')
-    if [[ -n $own && -n $upstream ]] && (($(vercmp "$upstream" "$own" 2>/dev/null || echo 0) > 0)); then
+    # jen pkgver: pkgrel si LuxOS a Arch cisluji kazdy po svem (3.11 proti 4 neni starsi jadro)
+    if [[ -n $own && -n $upstream ]] && (($(vercmp "${upstream%-*}" "${own%-*}" 2>/dev/null || echo 0) > 0)); then
         warn "$(T "The package manager core %s is older than the one in Arch Linux (%s); a LuxOS update will follow" "$own" "$upstream")"
         ((++notes))
     fi
