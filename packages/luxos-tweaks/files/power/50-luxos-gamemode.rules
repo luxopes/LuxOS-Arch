@@ -1,0 +1,21 @@
+// GameMode (balik gamemode z Archu): jeho pomocne programy smi bez hesla jen clenove skupiny gamemode, do ktere
+// uzivatele nikdo nezaradi, takze gamemoderun jen tise nic nenastavil ("Not authorized" v zurnalu).
+// Prihlaseny mistni uzivatel je smi spustit; co presne smi nastavit, hlida kazdy z nich sam.
+// Navrat puvodniho nastaveni po hre projde i po prepnuti na jineho uzivatele nebo pri odhlaseni, kdy uz relace
+// neni aktivni - jinak by procesor zustal na plnem vykonu.
+polkit.addRule(function(action, subject) {
+    var helper = {
+        "com.feralinteractive.GameMode.governor-helper": /^\/usr\/lib\/gamemode\/cpugovctl set (?!performance$)[a-z_]+$/,
+        "com.feralinteractive.GameMode.procsys-helper": /^\/usr\/lib\/gamemode\/procsysctl split_lock_mitigate 1$/,
+        "com.feralinteractive.GameMode.cpu-helper": /^\/usr\/lib\/gamemode\/cpucorectl online [0-9,-]+$/,
+        "com.feralinteractive.GameMode.gpu-helper": null
+    };
+    if (!helper.hasOwnProperty(action.id))
+        return polkit.Result.NOT_HANDLED;
+    if (subject.local && subject.active)
+        return polkit.Result.YES;
+    var restore = helper[action.id];
+    if (restore && restore.test(String(action.lookup("command_line"))))
+        return polkit.Result.YES;
+    return polkit.Result.NOT_HANDLED;
+});

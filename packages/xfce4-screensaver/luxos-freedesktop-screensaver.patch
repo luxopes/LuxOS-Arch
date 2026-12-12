@@ -1,0 +1,277 @@
+diff --git a/src/gs-listener-dbus.c b/src/gs-listener-dbus.c
+index d12fca5..a9993fd 100644
+--- a/src/gs-listener-dbus.c
++++ b/src/gs-listener-dbus.c
+@@ -60,6 +60,17 @@ gs_listener_dbus_message_handler (DBusConnection *connection,
+ #define GS_LISTENER_DBUS_PATH "/org/xfce/ScreenSaver"
+ #define GS_LISTENER_DBUS_INTERFACE "org.xfce.ScreenSaver"
+ 
++/* LuxOS: the standard name used by applications (browsers, players, games)
++ * and by xdg-desktop-portal-gtk to keep the screen on. Interface and name are
++ * the same string. */
++#define GS_LISTENER_FDO_SERVICE "org.freedesktop.ScreenSaver"
++#define GS_LISTENER_FDO_PATH "/org/freedesktop/ScreenSaver"
++
++/* xfce4-power-manager: turns the display off and suspends when idle */
++#define POWER_SERVICE "org.freedesktop.PowerManagement"
++#define POWER_INHIBIT_PATH "/org/freedesktop/PowerManagement/Inhibit"
++#define POWER_INHIBIT_INTERFACE "org.freedesktop.PowerManagement.Inhibit"
++
+ #define HAL_DEVICE_INTERFACE "org.freedesktop.Hal.Device"
+ 
+ /* systemd logind */
+@@ -98,6 +109,12 @@ struct GSListenerDBusPrivate {
+ 
+     guint32 ck_throttle_cookie;
+     int sleep_inhibitor;
++
++    /* inhibitor passed on to the power manager */
++    gboolean power_wanted;
++    gboolean power_pending;
++    gboolean power_held;
++    guint32 power_cookie;
+ };
+ 
+ typedef struct {
+@@ -105,6 +122,7 @@ typedef struct {
+     char *application;
+     char *reason;
+     char *connection;
++    gboolean fdo; /* came through org.freedesktop.ScreenSaver */
+     guint32 cookie;
+     gint32 fd;
+     GDateTime *since;
+@@ -214,6 +232,14 @@ send_dbus_boolean_signal (GSListenerDBus *listener,
+     }
+ 
+     dbus_message_unref (message);
++
++    message = dbus_message_new_signal (GS_LISTENER_FDO_PATH,
++                                       GS_LISTENER_FDO_SERVICE,
++                                       name);
++    dbus_message_iter_init_append (message, &iter);
++    dbus_message_iter_append_basic (&iter, DBUS_TYPE_BOOLEAN, &value);
++    send_dbus_message (listener->priv->connection, message);
++    dbus_message_unref (message);
+ }
+ 
+ static void
+@@ -853,6 +879,95 @@ listener_dbus_confirm (DBusConnection *connection,
+     return DBUS_HANDLER_RESULT_HANDLED;
+ }
+ 
++static void
++power_inhibit_update (GSListenerDBus *listener);
++
++static void
++power_uninhibit (GSListenerDBus *listener,
++                 guint32 cookie) {
++    DBusMessage *message;
++
++    message = dbus_message_new_method_call (POWER_SERVICE, POWER_INHIBIT_PATH,
++                                            POWER_INHIBIT_INTERFACE, "UnInhibit");
++    dbus_message_set_auto_start (message, FALSE);
++    dbus_message_set_no_reply (message, TRUE);
++    dbus_message_append_args (message, DBUS_TYPE_UINT32, &cookie, DBUS_TYPE_INVALID);
++    send_dbus_message (listener->priv->connection, message);
++    dbus_message_unref (message);
++}
++
++static void
++power_inhibit_reply (DBusPendingCall *pending,
++                     void *user_data) {
++    GSListenerDBus *listener = GS_LISTENER_DBUS (user_data);
++    DBusMessage *reply;
++    dbus_uint32_t cookie;
++
++    listener->priv->power_pending = FALSE;
++    reply = dbus_pending_call_steal_reply (pending);
++    if (reply != NULL) {
++        if (dbus_message_get_type (reply) == DBUS_MESSAGE_TYPE_METHOD_RETURN
++            && dbus_message_get_args (reply, NULL, DBUS_TYPE_UINT32, &cookie, DBUS_TYPE_INVALID)) {
++            listener->priv->power_held = TRUE;
++            listener->priv->power_cookie = cookie;
++            /* released in the meantime? */
++            power_inhibit_update (listener);
++        } else {
++            gs_debug ("The power manager did not accept the inhibitor");
++        }
++        dbus_message_unref (reply);
++    }
++}
++
++/* The power manager inhibits the display and idle sleep. The call is
++ * asynchronous: the power manager itself calls Inhibit on org.xfce.ScreenSaver
++ * and waits. Its own inhibitor is not passed back (it is not an fdo entry). */
++static void
++power_inhibit_update (GSListenerDBus *listener) {
++    GSListenerDBusRefEntry *entry;
++    GHashTableIter iter;
++    DBusMessage *message;
++    DBusPendingCall *pending = NULL;
++    const char *application = NULL;
++    const char *reason = NULL;
++
++    g_hash_table_iter_init (&iter, listener->priv->inhibitors);
++    while (application == NULL && g_hash_table_iter_next (&iter, NULL, (gpointer *) &entry)) {
++        if (entry->fdo) {
++            application = entry->application;
++            reason = entry->reason;
++        }
++    }
++    listener->priv->power_wanted = application != NULL;
++
++    if (listener->priv->connection == NULL || listener->priv->power_pending
++        || listener->priv->power_wanted == listener->priv->power_held) {
++        return;
++    }
++
++    if (!listener->priv->power_wanted) {
++        listener->priv->power_held = FALSE;
++        power_uninhibit (listener, listener->priv->power_cookie);
++        return;
++    }
++
++    message = dbus_message_new_method_call (POWER_SERVICE, POWER_INHIBIT_PATH,
++                                            POWER_INHIBIT_INTERFACE, "Inhibit");
++    dbus_message_set_auto_start (message, FALSE);
++    dbus_message_append_args (message,
++                              DBUS_TYPE_STRING, &application,
++                              DBUS_TYPE_STRING, &reason,
++                              DBUS_TYPE_INVALID);
++    if (dbus_connection_send_with_reply (listener->priv->connection, message, &pending, -1)
++        && pending != NULL) {
++        listener->priv->power_pending = TRUE;
++        dbus_pending_call_set_notify (pending, power_inhibit_reply,
++                                      g_object_ref (listener), g_object_unref);
++        dbus_pending_call_unref (pending);
++    }
++    dbus_message_unref (message);
++}
++
+ static DBusHandlerResult
+ listener_dbus_add_ref_entry (GSListenerDBus *listener,
+                              int entry_type,
+@@ -891,10 +1006,14 @@ listener_dbus_add_ref_entry (GSListenerDBus *listener,
+     entry->connection = g_strdup (dbus_message_get_sender (message));
+     entry->cookie = listener_generate_unique_key (listener, entry_type);
+     entry->application = g_strdup (application);
++    entry->fd = -1;
++    entry->fdo = entry_type == REF_ENTRY_TYPE_INHIBIT
++                 && dbus_message_has_interface (message, GS_LISTENER_FDO_SERVICE);
+     entry->reason = g_strdup (reason);
+     entry->since = g_date_time_new_now_local ();
+ 
+     listener_add_ref_entry (listener, entry_type, entry);
++    power_inhibit_update (listener);
+ 
+     dbus_message_iter_init_append (reply, &iter);
+     dbus_message_iter_append_basic (&iter, DBUS_TYPE_UINT32, &entry->cookie);
+@@ -940,6 +1059,7 @@ listener_dbus_remove_ref_entry (GSListenerDBus *listener,
+     dbus_message_get_sender (message);
+ 
+     listener_remove_ref_entry (listener, entry_type, cookie);
++    power_inhibit_update (listener);
+ 
+     /* FIXME:  Pointless? */
+     if (!dbus_connection_send (connection, reply, NULL)) {
+@@ -1003,6 +1123,12 @@ listener_service_deleted (GSListenerDBus *listener,
+         return;
+     }
+ 
++    /* power manager (re)started: its inhibitors are gone */
++    if (strcmp (old_service_name, POWER_SERVICE) == 0) {
++        listener->priv->power_held = FALSE;
++        power_inhibit_update (listener);
++    }
++
+     removed = listener_ref_entry_remove_for_connection (listener, REF_ENTRY_TYPE_THROTTLE, new_service_name);
+     if (removed) {
+         listener_ref_entry_check (listener, REF_ENTRY_TYPE_THROTTLE);
+@@ -1011,6 +1137,7 @@ listener_service_deleted (GSListenerDBus *listener,
+     removed = listener_ref_entry_remove_for_connection (listener, REF_ENTRY_TYPE_INHIBIT, new_service_name);
+     if (removed) {
+         listener_ref_entry_check (listener, REF_ENTRY_TYPE_INHIBIT);
++        power_inhibit_update (listener);
+     }
+ }
+ 
+@@ -1279,6 +1406,31 @@ do_introspect (DBusConnection *connection,
+                            "    </signal>\n"
+                            "  </interface>\n");
+ 
++    xml = g_string_append (xml,
++                           "  <interface name=\"" GS_LISTENER_FDO_SERVICE "\">\n"
++                           "    <method name=\"Lock\">\n"
++                           "    </method>\n"
++                           "    <method name=\"SimulateUserActivity\">\n"
++                           "    </method>\n"
++                           "    <method name=\"Inhibit\">\n"
++                           "      <arg name=\"application_name\" direction=\"in\" type=\"s\"/>\n"
++                           "      <arg name=\"reason\" direction=\"in\" type=\"s\"/>\n"
++                           "      <arg name=\"cookie\" direction=\"out\" type=\"u\"/>\n"
++                           "    </method>\n"
++                           "    <method name=\"UnInhibit\">\n"
++                           "      <arg name=\"cookie\" direction=\"in\" type=\"u\"/>\n"
++                           "    </method>\n"
++                           "    <method name=\"GetActive\">\n"
++                           "      <arg name=\"value\" direction=\"out\" type=\"b\"/>\n"
++                           "    </method>\n"
++                           "    <method name=\"GetActiveTime\">\n"
++                           "      <arg name=\"seconds\" direction=\"out\" type=\"u\"/>\n"
++                           "    </method>\n"
++                           "    <signal name=\"ActiveChanged\">\n"
++                           "      <arg name=\"new_value\" type=\"b\"/>\n"
++                           "    </signal>\n"
++                           "  </interface>\n");
++
+     reply = dbus_message_new_method_return (message);
+ 
+     xml = g_string_append (xml, "</node>\n");
+@@ -1364,6 +1516,28 @@ listener_dbus_handle_session_message (DBusConnection *connection,
+         g_signal_emit (listener, signals[SIMULATE_USER_ACTIVITY], 0);
+         return listener_dbus_confirm (connection, message);
+     }
++    /* LuxOS: sandboxed apps may talk to org.freedesktop.ScreenSaver, so it has no
++     * Quit, SetActive, Cycle or ShowMessage */
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "Inhibit")) {
++        return listener_dbus_add_ref_entry (listener, REF_ENTRY_TYPE_INHIBIT, connection, message);
++    }
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "UnInhibit")) {
++        return listener_dbus_remove_ref_entry (listener, REF_ENTRY_TYPE_INHIBIT, connection, message);
++    }
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "GetActive")) {
++        return listener_get_property (listener, connection, message, PROP_ACTIVE);
++    }
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "GetActiveTime")) {
++        return listener_get_active_time (listener, connection, message);
++    }
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "Lock")) {
++        g_signal_emit (listener, signals[LOCK], 0);
++        return listener_dbus_confirm (connection, message);
++    }
++    if (dbus_message_is_method_call (message, GS_LISTENER_FDO_SERVICE, "SimulateUserActivity")) {
++        g_signal_emit (listener, signals[SIMULATE_USER_ACTIVITY], 0);
++        return listener_dbus_confirm (connection, message);
++    }
+     if (dbus_message_is_method_call (message, "org.freedesktop.DBus.Introspectable", "Introspect")) {
+         return do_introspect (connection, message, local_interface);
+     }
+@@ -2019,6 +2193,17 @@ gs_listener_dbus_acquire (GSListenerDBus *listener,
+ 
+     dbus_error_free (&buserror);
+ 
++    /* LuxOS: second name; another owner is not an error, the lock works without it */
++    dbus_connection_register_object_path (listener->priv->connection, GS_LISTENER_FDO_PATH,
++                                          &gs_listener_dbus_vtable, listener);
++    dbus_connection_register_object_path (listener->priv->connection, "/ScreenSaver",
++                                          &gs_listener_dbus_vtable, listener);
++    if (dbus_bus_request_name (listener->priv->connection, GS_LISTENER_FDO_SERVICE,
++                               DBUS_NAME_FLAG_DO_NOT_QUEUE, NULL)
++        != DBUS_REQUEST_NAME_REPLY_PRIMARY_OWNER) {
++        g_warning ("%s is owned by another program", GS_LISTENER_FDO_SERVICE);
++    }
++
+     dbus_connection_add_filter (listener->priv->connection, listener_dbus_filter_function, listener, NULL);
+ 
+     dbus_bus_add_match (listener->priv->connection,
