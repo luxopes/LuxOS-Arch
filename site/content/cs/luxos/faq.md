@@ -7,7 +7,7 @@ s prostředím ve stylu macOS (pod ním je Xfce). Ovladače se nastaví samy, do
 a aktualizace jdou vrátit. Aplikace jsou z repozitářů Arch Linuxu a z Flathubu – přes Obchod LuxOS
 nebo příkaz `lux` (nahrazuje `pacman`). Používá vlastní sestavení jádra `linux-luxos`; volitelné
 doplňky jsou AI asistent LuxAI, terminálový programovací agent Lux Code a programovací jazyk LSL. Je to průběžně aktualizovaný systém (rolling release); aktuální verze
-je 1.0.5 „Sirius“ (první stabilní verze byla 1.0.3).
+je 1.0.6 „Sirius“ (první stabilní verze byla 1.0.3).
 
 ## Hodí se LuxOS pro začátečníky?
 

@@ -6,7 +6,7 @@ LuxOS is a free, plug-and-play Linux distribution based on Arch Linux with a mac
 underneath). Drivers set themselves up, touch screens work and updates can be undone. Apps come from
 the Arch Linux repositories and Flathub through the LuxOS Store or the `lux` command (which replaces
 `pacman`). It uses its own kernel build `linux-luxos`; optional extras are the AI assistant LuxAI, the
-terminal coding agent Lux Code and the programming language LSL. It is a rolling release; the current version is 1.0.5
+terminal coding agent Lux Code and the programming language LSL. It is a rolling release; the current version is 1.0.6
 "Sirius" (the first stable release was 1.0.3).
 
 ## Is LuxOS good for beginners?

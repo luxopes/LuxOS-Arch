@@ -1,0 +1,138 @@
+{
+ "version": "1.0.6",
+ "codename": "Sirius",
+ "items": [
+  {
+   "icon": "applications-games-symbolic",
+   "title": {
+    "en": "Games run without interruptions",
+    "cs": "Hry běží bez vyrušení",
+    "sk": "Hry bežia bez vyrušenia",
+    "pl": "Gry bez przerw",
+    "uk": "Ігри без перешкод",
+    "hu": "Játék megszakítások nélkül",
+    "de": "Spielen ohne Unterbrechungen",
+    "fr": "Jouer sans interruption",
+    "es": "Juega sin interrupciones",
+    "it": "Giocare senza interruzioni",
+    "pt": "Jogos sem interrupções",
+    "nl": "Spelen zonder onderbrekingen",
+    "sv": "Spela utan avbrott"
+   },
+   "text": {
+    "en": "Moving the mouse into a corner no longer minimises a fullscreen game, the screen stays on during games and videos, and GameMode really gives a game the full speed of the processor. Roblox through the Sober app starts again.",
+    "cs": "Myš v rohu obrazovky už neminimalizuje hru přes celou obrazovku, při hře a videu obrazovka nezhasne a GameMode dá hře opravdu plný výkon procesoru. Roblox přes aplikaci Sober se zase spustí.",
+    "sk": "Myš v rohu obrazovky už neminimalizuje hru na celú obrazovku, pri hre a videu obrazovka nezhasne a GameMode dá hre naozaj plný výkon procesora. Roblox cez aplikáciu Sober sa opäť spustí.",
+    "pl": "Mysz w rogu ekranu nie minimalizuje już gry pełnoekranowej, ekran nie gaśnie podczas gier i filmów, a GameMode naprawdę daje grze pełną moc procesora. Roblox przez aplikację Sober znów się uruchamia.",
+    "uk": "Миша в куті екрана більше не згортає повноекранну гру, екран не гасне під час ігор і відео, а GameMode справді дає грі повну швидкість процесора. Roblox через застосунок Sober знову запускається.",
+    "hu": "A képernyő sarkába vitt egér már nem kicsinyíti le a teljes képernyős játékot, játék és videó közben a képernyő bekapcsolva marad, a GameMode pedig valóban a processzor teljes sebességét adja a játéknak. A Roblox a Sober alkalmazással újra elindul.",
+    "de": "Die Maus in einer Bildschirmecke minimiert kein Vollbildspiel mehr, der Bildschirm bleibt bei Spielen und Videos an, und GameMode gibt dem Spiel wirklich die volle Prozessorleistung. Roblox über die App Sober startet wieder.",
+    "fr": "La souris dans un coin de l’écran ne réduit plus un jeu en plein écran, l’écran reste allumé pendant les jeux et les vidéos, et GameMode donne vraiment au jeu toute la vitesse du processeur. Roblox avec l’application Sober démarre de nouveau.",
+    "es": "Llevar el ratón a una esquina ya no minimiza un juego a pantalla completa, la pantalla sigue encendida durante juegos y vídeos, y GameMode da de verdad al juego toda la velocidad del procesador. Roblox con la aplicación Sober vuelve a iniciarse.",
+    "it": "Il mouse in un angolo dello schermo non riduce più a icona un gioco a schermo intero, lo schermo resta acceso durante giochi e video e GameMode dà davvero al gioco tutta la velocità del processore. Roblox con l’app Sober si avvia di nuovo.",
+    "pt": "O mouse no canto da tela não minimiza mais um jogo em tela cheia, a tela fica ligada durante jogos e vídeos, e o GameMode dá mesmo ao jogo toda a velocidade do processador. O Roblox pelo aplicativo Sober volta a abrir.",
+    "nl": "De muis in een hoek van het scherm minimaliseert een spel op volledig scherm niet meer, het scherm blijft aan tijdens spellen en video’s, en GameMode geeft het spel echt de volle snelheid van de processor. Roblox via de app Sober start weer.",
+    "sv": "Musen i ett skärmhörn minimerar inte längre ett spel i helskärm, skärmen förblir tänd under spel och video, och GameMode ger verkligen spelet processorns fulla hastighet. Roblox via appen Sober startar igen."
+   }
+  },
+  {
+   "icon": "network-wireless-symbolic",
+   "title": {
+    "en": "Wi-Fi and Bluetooth",
+    "cs": "Wi-Fi a Bluetooth",
+    "sk": "Wi-Fi a Bluetooth",
+    "pl": "Wi-Fi i Bluetooth",
+    "uk": "Wi-Fi і Bluetooth",
+    "hu": "Wi-Fi és Bluetooth",
+    "de": "WLAN und Bluetooth",
+    "fr": "Wi-Fi et Bluetooth",
+    "es": "Wi-Fi y Bluetooth",
+    "it": "Wi-Fi e Bluetooth",
+    "pt": "Wi-Fi e Bluetooth",
+    "nl": "Wifi en bluetooth",
+    "sv": "Wi-Fi och Bluetooth"
+   },
+   "text": {
+    "en": "More Wi-Fi cards now see 5 GHz networks, and Bluetooth that you turn off stays off after a restart.",
+    "cs": "Sítě 5 GHz teď vidí i další Wi-Fi karty a vypnutý Bluetooth zůstane vypnutý i po restartu.",
+    "sk": "Siete 5 GHz teraz vidia aj ďalšie Wi-Fi karty a vypnutý Bluetooth zostane vypnutý aj po reštarte.",
+    "pl": "Więcej kart Wi-Fi widzi teraz sieci 5 GHz, a wyłączony Bluetooth pozostaje wyłączony po ponownym uruchomieniu.",
+    "uk": "Більше карт Wi-Fi тепер бачать мережі 5 ГГц, а вимкнений Bluetooth залишається вимкненим після перезапуску.",
+    "hu": "Több Wi-Fi-kártya látja az 5 GHz-es hálózatokat, és a kikapcsolt Bluetooth újraindítás után is kikapcsolva marad.",
+    "de": "Mehr WLAN-Karten sehen jetzt 5-GHz-Netze, und ausgeschaltetes Bluetooth bleibt nach einem Neustart aus.",
+    "fr": "Davantage de cartes Wi-Fi voient les réseaux 5 GHz, et le Bluetooth désactivé le reste après un redémarrage.",
+    "es": "Más tarjetas Wi-Fi ven ahora las redes de 5 GHz, y el Bluetooth desactivado sigue desactivado después de reiniciar.",
+    "it": "Più schede Wi-Fi vedono ora le reti a 5 GHz e il Bluetooth disattivato resta disattivato dopo il riavvio.",
+    "pt": "Mais placas Wi-Fi agora veem redes de 5 GHz, e o Bluetooth desligado continua desligado após reiniciar.",
+    "nl": "Meer wifikaarten zien nu 5GHz-netwerken en uitgeschakelde bluetooth blijft uit na opnieuw opstarten.",
+    "sv": "Fler Wi-Fi-kort ser nu 5 GHz-nätverk, och avstängt Bluetooth förblir avstängt efter en omstart."
+   }
+  },
+  {
+   "icon": "system-software-install-symbolic",
+   "title": {
+    "en": "Store and updates",
+    "cs": "Obchod a aktualizace",
+    "sk": "Obchod a aktualizácie",
+    "pl": "Sklep i aktualizacje",
+    "uk": "Магазин і оновлення",
+    "hu": "Áruház és frissítések",
+    "de": "Store und Updates",
+    "fr": "Store et mises à jour",
+    "es": "Tienda y actualizaciones",
+    "it": "Store e aggiornamenti",
+    "pt": "Loja e atualizações",
+    "nl": "Store en updates",
+    "sv": "Butik och uppdateringar"
+   },
+   "text": {
+    "en": "Apps in the Store have their icons, descriptions and screenshots, and results from Flathub are among the others. Updates work again on computers that share the EFI partition with Windows.",
+    "cs": "Aplikace v Obchodu mají ikony, popisy a snímky a výsledky z Flathubu jsou mezi ostatními. Aktualizace zase fungují na počítačích, kde LuxOS sdílí oddíl EFI s Windows.",
+    "sk": "Aplikácie v Obchode majú ikony, popisy a snímky a výsledky z Flathubu sú medzi ostatnými. Aktualizácie opäť fungujú na počítačoch, kde LuxOS zdieľa oddiel EFI s Windows.",
+    "pl": "Aplikacje w Sklepie mają ikony, opisy i zrzuty ekranu, a wyniki z Flathuba są wśród pozostałych. Aktualizacje znów działają na komputerach, które dzielą partycję EFI z Windows.",
+    "uk": "Застосунки в Магазині мають значки, описи та знімки, а результати з Flathub показано серед інших. Оновлення знову працюють на комп’ютерах, які мають спільний розділ EFI з Windows.",
+    "hu": "Az Áruház alkalmazásainak van ikonja, leírása és képernyőképe, a Flathub találatai pedig a többi között jelennek meg. A frissítések újra működnek azokon a gépeken, amelyek a Windowszal közös EFI-partíciót használnak.",
+    "de": "Apps im Store haben ihre Symbole, Beschreibungen und Bildschirmfotos, und Ergebnisse von Flathub stehen zwischen den anderen. Updates funktionieren wieder auf Computern, die die EFI-Partition mit Windows teilen.",
+    "fr": "Les applications du Store ont leurs icônes, descriptions et captures d’écran, et les résultats de Flathub sont parmi les autres. Les mises à jour refonctionnent sur les ordinateurs qui partagent la partition EFI avec Windows.",
+    "es": "Las aplicaciones de la Tienda tienen sus iconos, descripciones y capturas, y los resultados de Flathub están entre los demás. Las actualizaciones vuelven a funcionar en equipos que comparten la partición EFI con Windows.",
+    "it": "Le app nello Store hanno icone, descrizioni e schermate, e i risultati di Flathub sono tra gli altri. Gli aggiornamenti funzionano di nuovo sui computer che condividono la partizione EFI con Windows.",
+    "pt": "Os aplicativos da Loja têm ícones, descrições e capturas de tela, e os resultados do Flathub aparecem entre os demais. As atualizações voltam a funcionar em computadores que dividem a partição EFI com o Windows.",
+    "nl": "Apps in de Store hebben hun pictogrammen, beschrijvingen en schermafbeeldingen, en resultaten van Flathub staan tussen de andere. Updates werken weer op computers die de EFI-partitie met Windows delen.",
+    "sv": "Appar i Butik har ikoner, beskrivningar och skärmbilder, och resultat från Flathub finns bland de andra. Uppdateringar fungerar igen på datorer som delar EFI-partitionen med Windows."
+   }
+  },
+  {
+   "icon": "preferences-system-symbolic",
+   "title": {
+    "en": "LuxAI can work without asking",
+    "cs": "LuxAI umí pracovat bez ptaní",
+    "sk": "LuxAI vie pracovať bez pýtania",
+    "pl": "LuxAI może pracować bez pytania",
+    "uk": "LuxAI може працювати без запитань",
+    "hu": "A LuxAI kérdezés nélkül is dolgozhat",
+    "de": "LuxAI kann ohne Nachfragen arbeiten",
+    "fr": "LuxAI peut travailler sans demander",
+    "es": "LuxAI puede trabajar sin preguntar",
+    "it": "LuxAI può lavorare senza chiedere",
+    "pt": "O LuxAI pode trabalhar sem perguntar",
+    "nl": "LuxAI kan werken zonder te vragen",
+    "sv": "LuxAI kan arbeta utan att fråga"
+   },
+   "text": {
+    "en": "A new switch in LuxAI settings, off by default. LuxAI still asks before dangerous actions and private files, and the administrator password is still needed.",
+    "cs": "Nový přepínač v nastavení LuxAI, výchozí vypnutý. Na nebezpečné akce a soukromé soubory se LuxAI ptá dál a heslo správce zůstává potřeba.",
+    "sk": "Nový prepínač v nastaveniach LuxAI, predvolene vypnutý. Na nebezpečné akcie a súkromné súbory sa LuxAI pýta ďalej a heslo správcu je stále potrebné.",
+    "pl": "Nowy przełącznik w ustawieniach LuxAI, domyślnie wyłączony. LuxAI nadal pyta przed niebezpiecznymi działaniami i prywatnymi plikami, a hasło administratora wciąż jest potrzebne.",
+    "uk": "Новий перемикач у налаштуваннях LuxAI, типово вимкнений. LuxAI й надалі запитує перед небезпечними діями та приватними файлами, а пароль адміністратора все ще потрібен.",
+    "hu": "Új kapcsoló a LuxAI beállításaiban, alapból kikapcsolva. Veszélyes műveletek és privát fájlok előtt a LuxAI továbbra is kérdez, és a rendszergazdai jelszó is szükséges marad.",
+    "de": "Ein neuer Schalter in den LuxAI-Einstellungen, standardmäßig aus. Vor gefährlichen Aktionen und privaten Dateien fragt LuxAI weiterhin, und das Administratorpasswort bleibt nötig.",
+    "fr": "Un nouvel interrupteur dans les réglages de LuxAI, désactivé par défaut. LuxAI demande toujours avant les actions dangereuses et les fichiers privés, et le mot de passe administrateur reste nécessaire.",
+    "es": "Un nuevo interruptor en los ajustes de LuxAI, desactivado de forma predeterminada. LuxAI sigue preguntando antes de acciones peligrosas y archivos privados, y la contraseña de administrador sigue siendo necesaria.",
+    "it": "Un nuovo interruttore nelle impostazioni di LuxAI, disattivato di norma. LuxAI chiede ancora prima di azioni pericolose e file privati, e la password di amministratore resta necessaria.",
+    "pt": "Uma nova chave nos ajustes do LuxAI, desligada por padrão. O LuxAI ainda pergunta antes de ações perigosas e arquivos privados, e a senha de administrador continua necessária.",
+    "nl": "Een nieuwe schakelaar in de LuxAI-instellingen, standaard uit. LuxAI vraagt nog steeds om toestemming bij gevaarlijke acties en privébestanden, en het beheerderswachtwoord blijft nodig.",
+    "sv": "En ny brytare i LuxAI:s inställningar, avstängd från början. LuxAI frågar fortfarande före farliga åtgärder och privata filer, och administratörslösenordet behövs fortfarande."
+   }
+  }
+ ]
+}
