@@ -222,7 +222,7 @@ class CheckReport(Base):
             json.dump({"ScryptObject": {"N": 1 << 16}}, f)
         with mock.patch.object(safe, "CONF_FILE", conf), mock.patch.object(safe, "state", lambda: "locked"), \
                 mock.patch.object(safe, "swap_report", lambda: [("/dev/zram0", True)]), \
-                mock.patch.object(safe, "_read", lambda p, d="": "2"):
+                mock.patch.object(safe, "_read", lambda p, d="": "1"):     # hodnota LuxOS
             res = safe.check()
         self.assertFalse(res[0][0])                       # scrypt 2^16 < 2^18
         self.assertTrue(all(ok for ok, _t in res[1:]))
@@ -233,11 +233,11 @@ class CheckReport(Base):
         with mock.patch.object(safe, "CONF_FILE", conf), mock.patch.object(safe, "state", lambda: "unlocked"), \
                 mock.patch.object(safe, "swap_report", lambda: [("/dev/sda3", False)]), \
                 mock.patch.object(safe, "_gocryptfs_pids", lambda: [1]), mock.patch.object(safe, "core_limit", lambda p: "0"), \
-                mock.patch.object(safe, "_read", lambda p, d="": "1"):
+                mock.patch.object(safe, "_read", lambda p, d="": "0"):
             res = dict((t, ok) for ok, t in safe.check())
         self.assertTrue(res["Mounted with nosuid, nodev and noexec."])
         self.assertTrue(res["Core dumps of the Safe process are disabled."])
-        self.assertFalse([ok for t, ok in res.items() if "ptrace_scope 1" in t][0])
+        self.assertFalse([ok for t, ok in res.items() if "ptrace_scope 0" in t][0])
         self.assertFalse([ok for t, ok in res.items() if "/dev/sda3" in t][0])
 
     def test_cli_check_exit_code(self):

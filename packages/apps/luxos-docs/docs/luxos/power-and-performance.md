@@ -224,7 +224,7 @@ Compressed swap in RAM, half of RAM up to 8 GiB.
 | `net.ipv4.tcp_fastopen` | 3 | |
 | `fs.inotify.max_user_watches` | 524288 | IDEs, file sync |
 
-`luxos-safe` adds `kernel.yama.ptrace_scope = 2` and `fs.suid_dumpable = 0` (see [Safe](safe.md)).
+`luxos-safe` adds `kernel.yama.ptrace_scope = 1` and `fs.suid_dumpable = 0` (see [Safe](safe.md)).
 
 ## I/O schedulers
 

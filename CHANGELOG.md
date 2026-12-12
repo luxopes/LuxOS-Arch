@@ -48,6 +48,7 @@ Vydání 1.0.5 „Sirius“: LuxOS plně funguje na dotykových obrazovkách –
 - **Měřítko obrazovky 100–200 %** (Monitory › Měřítko, jako ve Windows; přání téhož testera): 125 a 150 % zvětší text, horní lištu, ikony Docku, kurzor a záhlaví oken včetně tlačítek (rámečky WhiteSur `-hdpi`, lépe se trefují prstem), 175 a 200 % přepnou GTK na 2×; Velikost textu se počítá vůči měřítku, vlastní výška lišty a velikost Docku zůstávají.
 
 ### Opraveno – aktualizace 2026-12-12
+- **Roblox (Sober) se spustí** (`luxos-safe` 1.0.0-13): LuxOS zakazoval čtení paměti i vlastních spuštěných programů (`kernel.yama.ptrace_scope = 2`), takže Sober nenastartoval a nefungovaly nástroje gdb a strace. Teď platí hodnota 1: paměť Trezoru a ostatních programů cizí program dál nepřečte.
 - **Aktivní rohy při hře mlčí** (`luxos-desktop` 1.1.0-113.2): při hře na celou obrazovku otevřel ukazatel v levém horním rohu Launchpad a hra se minimalizovala. Rohy teď nic nespustí nad oknem přes celou obrazovku ani ve chvíli, kdy ukazatel drží program, a po skončení hry až po odjetí z rohu.
 - **Vypnutý Bluetooth zůstane vypnutý i po restartu** (`luxos-desktop` 1.1.0-113.1): po každém startu se Bluetooth sám zapnul. Vypnutí v okně Bluetooth teď zablokuje i rádio adaptéru a systém si to pamatuje; zapnutí ho zase odblokuje.
 - **Aktualizace a instalace na počítačích se společným EFI oddílem (LuxOS vedle Windows)** (`lux` 0.3.0-33.1): `lux update`, Obchod i Ovladače končily chybou „pyalpm does not support: HookDir“. Jednou aktualizujte příkazem `LUX_BACKEND=engine lux update`, dál už vše funguje samo.
