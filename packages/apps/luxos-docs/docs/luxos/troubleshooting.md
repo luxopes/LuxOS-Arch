@@ -170,10 +170,6 @@ See [settings-apps.md](settings-apps.md#displays).
 ## Bluetooth
 
 - Use **Bluetooth** (`luxos-bluetooth`): turn on, then **Connect** pairs, trusts and connects.
-- Bluetooth stays off after a restart when you turn it off in Settings › Bluetooth or Control Center
-  (the adapter's radio is blocked with `rfkill` and systemd restores that at start). Turning it on there
-  unblocks it. Turning it off with `bluetoothctl power off` lasts only until the restart. On LuxOS before
-  1.1 run `rfkill block bluetooth` once.
 - A phone does not find the computer: the computer is visible only while the Bluetooth window is
   open (or for 3 minutes after Settings › Phone › **Pair a Phone…**).
 - "No Bluetooth adapter was found" – no adapter or it is blocked; check `rfkill list` and

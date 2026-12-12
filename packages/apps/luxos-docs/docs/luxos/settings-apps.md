@@ -145,6 +145,11 @@ BlueZ over D-Bus.
 If connecting fails, the app says "Make sure the device is on, close by and in pairing mode." With
 no adapter, it says "No Bluetooth adapter was found on this computer."
 
+**Off stays off after a restart:** turning Bluetooth off here or in Control Center also blocks the
+adapter's radio (`rfkill`), which systemd restores at start; turning it on unblocks it.
+`bluetoothctl power off` lasts only until the restart. On LuxOS before 1.1 run
+`rfkill block bluetooth` once (undo: `rfkill unblock bluetooth`).
+
 ## Sound output switching
 
 Newly connected sound devices become the output right away and playing sound moves to them; after
