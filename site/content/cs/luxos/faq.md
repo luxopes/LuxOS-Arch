@@ -86,7 +86,7 @@ Wi-Fi, zvuku, kamer a virtuálních počítačů se rozpoznají automaticky. Viz
 [Podporovaný hardware](hardware.html).
 
 Na starším nebo slabším počítači zvolte v LuxOS Studiu (LuxOS 1.1) vzhled **Výkon**: bez rozmazání a animací.
-Viz [Starší a slabší počítače](hardware.html#starsi-a-slabsi-pocitace).
+Viz [Starší a slabší počítače](hardware.html#starší-a-slabší-počítače).
 
 ## Jak LuxOS nainstaluji?
 
