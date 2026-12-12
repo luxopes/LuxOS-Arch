@@ -7,6 +7,8 @@
 #   ./build.sh iso        jen ISO z jiz sestavenych baliku
 #   ./build.sh one BALIK..  baliky do out/single (na zkousku, repozitar beze zmeny); v poradi
 #                         zavislosti, pozdejsi se stavi proti drive sestavenym (wlroots0.20 luxcomp luxwm)
+#                         LUXOS_REPO_URL=https://luxos.lux-ai.cz/development bere zavislosti z vyvojoveho kanalu
+#                         (baliky 1.1 proti stabilnimu repozitari nejdou sestavit: starsi lsl a luxcomp)
 #   ./build.sh iso-test   baliky + TEST ISO podepsane jednorazovym klicem (nikdy klicem LuxOS):
 #                         out/luxos-VERZE-TEST-COMMIT-x86_64.iso, verejny testovaci klic out/luxos-test-key.asc
 #   LUXOS_CHANNEL=staging ./build.sh iso   ISO s kanalem aktualizaci staging (live i nainstalovany system,
@@ -101,4 +103,5 @@ mkdir -p out/pkgcache
     "${signing[@]}" \
     "${private[@]}" \
     ${LUXOS_CHANNEL:+-e "LUXOS_CHANNEL=$LUXOS_CHANNEL"} \
+    ${LUXOS_REPO_URL:+-e "LUXOS_REPO_URL=$LUXOS_REPO_URL"} \
     luxos-builder /luxos/scripts/container-build.sh "${@:-all}"
