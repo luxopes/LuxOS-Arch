@@ -189,8 +189,8 @@ echo "==> Switching $LINK -> $release"
 ssh "$HOST" "set -e
     cd '$BASE'
     ln -sfn 'releases/$release' '$LINK.new' && mv -T '$LINK.new' '$LINK'
-    # stara vydani pryc: krome $KEEP nejnovejsich a tech, na ktera ukazuji current a staging
-    keep=\$(for l in current staging; do [ -L \"\$l\" ] && readlink \"\$l\"; done; true)
+    # stara vydani pryc: krome $KEEP nejnovejsich a tech, na ktera ukazuji current, staging a development
+    keep=\$(for l in current staging development; do [ -L \"\$l\" ] && readlink \"\$l\"; done; true)
     ls -1d releases/* | sort | head -n -$KEEP | while read -r r; do
         case \" \$(echo \$keep) \" in *\" \$r \"*) continue ;; esac
         rm -rf \"\$r\"
