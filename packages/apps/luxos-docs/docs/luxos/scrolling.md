@@ -61,7 +61,9 @@ A missing file or key means "on".
 
 `/etc/X11/xorg.conf.d/30-luxos-touchpad.conf` (libinput): tap to click, two-finger tap for the right
 button, tap-and-drag, scrolling by dragging along the right (and bottom) edge, click-finger method,
-touchpad off while typing, adaptive acceleration. Edge scrolling and two-finger scrolling both scroll
+touchpad off while typing, adaptive acceleration. Wayland has the same defaults
+(`touchpad_*` in `/usr/share/luxwm/luxwm.conf`), and changes made in LuxOS 1.0 are taken over at the first
+Wayland login. Edge scrolling and two-finger scrolling both scroll
 by pixels with inertia; switch between them in Mouse and Touchpad settings.
 
 ## How it works

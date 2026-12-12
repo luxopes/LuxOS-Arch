@@ -14,8 +14,16 @@ _agent_perms() {
     fi
 }
 
+# clamav se poprve instaluje ve stejne transakci: ucet jinak vytvori az hook po vsech balicich a freshclam by
+# skoncil chybou "Failed to get information about user clamav"
+# (casovac ho po instalaci spousti hned)
+_clamav_user() {
+    systemd-sysusers clamav.conf >/dev/null 2>&1 || true
+}
+
 post_install() {
     _agent_perms
+    _clamav_user
     # shellcheck disable=SC2086  # seznam jednotek se zamerne rozdeli na slova
     systemctl enable $_units >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then
@@ -34,6 +42,7 @@ _first_database() {
 
 post_upgrade() {
     _agent_perms
+    _clamav_user
     # shellcheck disable=SC2086
     systemctl enable $_units >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then

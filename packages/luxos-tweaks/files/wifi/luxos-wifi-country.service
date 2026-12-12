@@ -1,0 +1,8 @@
+[Unit]
+Description=LuxOS - Wi-Fi country from the time zone
+Documentation=file:///usr/share/luxos/docs/luxos/settings-apps.md
+ConditionPathExists=/sys/module/cfg80211
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/luxos/luxos-wifi-country

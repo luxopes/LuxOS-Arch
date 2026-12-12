@@ -106,6 +106,10 @@ battery." Demo data: `LUXOS_POWER_DEMO=1 luxos-power`. See also
 Networks** in range (lock for secured ones; an open one connects at once, WPA asks for the password, 802.1X for
 user name and password - the same dialogs as Saved Networks). Below is **Share This Network** (QR code).
 
+**Country:** LuxOS sets the Wi-Fi country (allowed channels) from the time zone
+(`luxos-wifi-country`); without it some cards see no 5 GHz networks. Another country: set
+`WIRELESS_REGDOM="XX"` in `/etc/conf.d/wireless-regdom` and restart. Check: `iw reg get`.
+
 ## Saved Networks
 
 **Settings › Saved Networks** (`luxos-settings connections`, page `luxos_page_connections.lsl`) replaces the GNOME

@@ -9,6 +9,10 @@ if cmd == "overrides":
     print json.encode({"keys": result[0], "skipped": result[1]})
 elif cmd == "import":
     print cfg.import_xfce()
+elif cmd == "pointers":
+    print json.encode(cfg.pointer_overrides(readfile(args[2])))
+elif cmd == "import-pointers":
+    print cfg.import_pointers()
 elif cmd == "save":
     call cfg.save(json.decode(args[2]), json.decode(args[3]))
 elif cmd == "normalize":

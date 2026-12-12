@@ -5,7 +5,7 @@
 # X11: hned xinput (vlastnosti xf86-input-libinput) a trvale kanal xfconf pointers po zarizenich jako dialog Xfce;
 # xfsettingsd ho pouzije po prihlaseni i po znovupripojeni zarizeni a zadny dalsi proces relace neni potreba.
 # luxwm.conf se zapise i na X11, aby relace na Waylandu mela stejne nastaveni.
-# Hodnota, ktera v luxwm.conf neni, se ukaze podle prvniho zarizeni toho druhu (jinak vychozi libinput).
+# Hodnota, ktera v luxwm.conf neni, se ukaze podle prvniho zarizeni toho druhu (jinak vychozi LuxOS).
 # Posouvani: ~/.config/luxos/scrolling.conf ([scrolling] smooth_wheel, kinetic) pro modul GTK luxos-scroll,
 # aplikace soubor sleduji a zmena plati hned i v otevrenych oknech.
 #
@@ -23,9 +23,9 @@ load luxos_settings_ui as ui
 load luxos_sys as sys
 
 SCROLL_KEYS = ["smooth_wheel", "kinetic"]
-# Vychozi hodnoty libinput pro zarizeni, ktere volbu nema nebo jeste neodpovedelo
+# Vychozi hodnoty LuxOS (luxwm.conf, 30-luxos-touchpad.conf) pro zarizeni, ktere volbu nema nebo jeste neodpovedelo
 DEFAULTS = {"speed": 0, "accel": "adaptive", "natural_scroll": False, "left_handed": False, "middle_emulation": False,
-            "tap": False, "tap_drag": True, "disable_while_typing": True, "click_method": "areas", "scroll_method": "two_finger"}
+            "tap": True, "tap_drag": True, "disable_while_typing": True, "click_method": "clickfinger", "scroll_method": "edge"}
 # Vlastnosti xf86-input-libinput; vice hodnot = jedna z voleb v tomto poradi
 XPROPS = {"speed": "libinput Accel Speed", "accel": "libinput Accel Profile Enabled",
           "natural_scroll": "libinput Natural Scrolling Enabled", "left_handed": "libinput Left Handed Enabled",
@@ -138,7 +138,8 @@ function current(kind, option):
 end
 
 function load_conf():
-    conf = cfg.system_conf()["general"]
+    # systemovy luxwm.conf plati jen na Waylandu, na X11 rozhoduje ovladac (xorg.conf.d, xfconf pointers)
+    conf = cfg.system_conf()["general"] if P["wayland"] else {}
     conf.update(cfg.user_conf()["general"])
     P["conf"] = conf
 end

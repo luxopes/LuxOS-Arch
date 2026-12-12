@@ -8,6 +8,7 @@
 #                                (vrati systemovou), ostatni radky a komentare zustanou
 #   normalize(zkratka)           "<Super><Primary>Left" -> "<Primary><Super>Left" ("" = spatny zapis)
 #   import_xfce()                zkratky uzivatele z Xfce -> luxwm.conf, jen jednou; vraci pocet
+#   import_pointers()            mys a touchpad uzivatele z Xfce (xfconf pointers) -> luxwm.conf, jen jednou
 #   xfce_overrides(user_xml, default_xml, system_keys) -> {zkratka: hodnota luxwm}, [preskocene prikazy]
 load env, glib
 load luxos_glib as lglib
@@ -18,6 +19,16 @@ MOD_ALIASES = {"primary": "primary", "control": "primary", "ctrl": "primary", "s
                "mod1": "alt", "super": "super", "mod4": "super"}
 XFCE_FILE = "/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
 XFCE_DEFAULTS = "/etc/xdg/luxos" + XFCE_FILE
+POINTERS_FILE = "/xfce4/xfconf/xfce-perchannel-xml/pointers.xml"
+# Vlastnosti libinput v kanalu pointers (dialog Xfce i Nastaveni na X11) -> volby luxwm
+POINTER_PROPS = {"libinput_Tapping_Enabled": "tap", "libinput_Tapping_Drag_Enabled": "tap_drag",
+                 "libinput_Natural_Scrolling_Enabled": "natural_scroll", "libinput_Left_Handed_Enabled": "left_handed",
+                 "libinput_Middle_Emulation_Enabled": "middle_emulation", "libinput_Accel_Speed": "speed",
+                 "libinput_Accel_Profile_Enabled": "accel", "libinput_Click_Method_Enabled": "click_method",
+                 "libinput_Scroll_Method_Enabled": "scroll_method", "libinput_Disable_While_Typing_Enabled": "disable_while_typing"}
+# Vlastnosti s vice cisly: jedna z voleb v tomto poradi
+POINTER_CHOICES = {"accel": ["adaptive", "flat"], "click_method": ["areas", "clickfinger"],
+                   "scroll_method": ["two_finger", "edge", "button"]}
 # Prikazy Xfce a jejich nahrada na Waylandu
 COMMANDS = {"xflock4": "loginctl lock-session", "xfce4-settings-manager": "luxos-settings",
             "luxos-spotlight": "luxos-search", "xfce4-taskmanager": "luxos-monitor",
@@ -383,6 +394,155 @@ function import_xfce():
         for item in found[1]:
             call glib.report("luxos-keyboard: shortcut not imported (X11 only): " + item + "\n")
         end
+    end
+    call lglib.mkdir_p(config_home() + "/luxwm")
+    call lglib.write_atomic(marker, String(count) + "\n")
+    return count
+end
+
+# ---- prevod nastaveni mysi a touchpadu z Xfce ----------------------------------------------------------
+
+# Kanal pointers: {zarizeni: {"Acceleration": ["5.0"], "Properties/libinput_...": ["0", "1"]}}
+function parse_pointers(text):
+    devices = {}
+    stack = []
+    pos = 0
+    while True:
+        start = text.find("<", pos)
+        if start < 0:
+            break
+        end
+        stop = text.find(">", start)
+        if stop < 0:
+            break
+        end
+        tag = text[start:stop + 1]
+        pos = stop + 1
+        if tag.startswith("</property"):
+            if len(stack) > 0:
+                call stack.pop()
+            end
+            continue
+        end
+        name = ""
+        if tag.startswith("<property"):
+            name = attribute(tag, "name")
+            if name == None:
+                name = ""
+            end
+            stack.append(name)
+        elif not tag.startswith("<value"):
+            continue
+        end
+        value = attribute(tag, "value")
+        if value != None and len(stack) > 1:
+            device = devices.setdefault(stack[0], {})
+            key = "/".join(stack[1:])
+            device[key] = device.get(key, []) + [value.strip()]
+        end
+        if tag.startswith("<property") and tag.endswith("/>"):
+            call stack.pop()
+        end
+    end
+    return devices
+end
+
+function pointer_is_touchpad(name, props):
+    low = name.lower()
+    for word in ["touchpad", "trackpad", "synaptics", "glidepoint", "clickpad"]:
+        if low.find(word) >= 0:
+            return True
+        end
+    end
+    return "Properties/libinput_Tapping_Enabled" in props
+end
+
+# Desetinny text -> rychlost luxwm -100..100 (None = neni cislo)
+function pointer_speed(text, xfce_scale):
+    value = None
+    safe:
+        f = Float(text)
+        # Acceleration dialogu Xfce 0..10 prevadi xfsettingsd na -1..1 (zaporne = nenastaveno)
+        if xfce_scale and f >= 0.0:
+            f = f / 5.0 - 1.0
+            value = f
+        elif not xfce_scale:
+            value = f
+        end
+    end
+    if value == None:
+        return None
+    end
+    f = max(-1.0, min(1.0, value)) * 100
+    return String(Int(f - 0.5) if f < 0 else Int(f + 0.5))
+end
+
+# Nastaveni uzivatele jako polozky luxwm.conf {"touchpad_tap": "no", ...}
+function pointer_overrides(text):
+    result = {}
+    devices = parse_pointers(text)
+    for name in devices.keys():
+        props = devices[name]
+        kind = "touchpad_" if pointer_is_touchpad(name, props) else "mouse_"
+        if "Acceleration" in props:
+            speed = pointer_speed(props["Acceleration"][0], True)
+            if speed != None:
+                result[kind + "speed"] = speed
+            end
+        end
+        if "ReverseScrolling" in props:
+            result[kind + "natural_scroll"] = "yes" if props["ReverseScrolling"][0] == "true" else "no"
+        end
+        if "RightHanded" in props:
+            result[kind + "left_handed"] = "no" if props["RightHanded"][0] == "true" else "yes"
+        end
+        for prop in POINTER_PROPS.keys():
+            values = props.get("Properties/" + prop, [])
+            if len(values) == 0:
+                continue
+            end
+            option = POINTER_PROPS[prop]
+            if option == "speed":
+                speed = pointer_speed(values[0], False)
+                if speed != None:
+                    result[kind + option] = speed
+                end
+            elif option in POINTER_CHOICES:
+                for i in range(min(len(values), len(POINTER_CHOICES[option]))):
+                    if values[i] == "1":
+                        result[kind + option] = POINTER_CHOICES[option][i]
+                        break
+                    end
+                end
+            else:
+                result[kind + option] = "yes" if values[0] == "1" else "no"
+            end
+        end
+    end
+    return result
+end
+
+# Jednou na uzivatele (znacka ~/.config/luxwm/xfce-pointers-imported). Co uz je v luxwm.conf, ma prednost.
+function import_pointers():
+    marker = config_home() + "/luxwm/xfce-pointers-imported"
+    if len(lglib.stat(marker)) > 0:
+        return 0
+    end
+    found = pointer_overrides(lglib.read_text(config_home() + POINTERS_FILE))
+    current = user_conf()["general"]
+    defaults = system_conf()["general"]
+    # polozky bez radku v systemovem luxwm.conf: vychozi hodnoty libinput
+    base = {"speed": "0", "accel": "adaptive"}
+    changes = {}
+    for key in found.keys():
+        default = defaults.get(key, base.get(key[key.find("_") + 1:], "no"))
+        if not (key in current) and found[key] != default:
+            changes[key] = found[key]
+        end
+    end
+    count = 0
+    if len(changes) > 0 and save(changes, {}):
+        count = len(changes)
     end
     call lglib.mkdir_p(config_home() + "/luxwm")
     call lglib.write_atomic(marker, String(count) + "\n")

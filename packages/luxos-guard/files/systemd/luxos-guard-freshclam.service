@@ -4,6 +4,8 @@ Documentation=file:///usr/share/luxos/docs/luxos/guard.md
 ConditionPathExists=!/run/archiso
 Wants=network-online.target
 After=network-online.target
+StartLimitIntervalSec=1h
+StartLimitBurst=4
 
 [Service]
 Type=oneshot
@@ -13,4 +15,7 @@ Nice=19
 IOSchedulingClass=idle
 # po aktualizaci bezici clamd (kontrola prave probiha) nacte novou databazi sam (SelfCheck)
 SuccessExitStatus=1
+# jednorazovy vypadek (sit, rozbehnuta instalace) se srovna sam, ne az za den
+Restart=on-failure
+RestartSec=2min
 TimeoutStartSec=30min

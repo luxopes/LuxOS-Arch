@@ -124,7 +124,9 @@ device that can tap). Options: `speed` (-100 slow .. 100 fast, libinput accel sp
 (`adaptive`/`flat`), `natural_scroll`, `left_handed`, `middle_emulation`, `tap`, `tap_drag`,
 `disable_while_typing` (yes/no), `click_method` (`areas`/`clickfinger`/`none`), `scroll_method`
 (`two_finger`/`edge`/`button`/`none`). A missing or empty entry is the libinput default of the device,
-also after `reload`; an option the device lacks is ignored. IPC `get_input` returns the configured values
+also after `reload`; an option the device lacks is ignored. The shipped `luxwm.conf` sets the touchpad like
+LuxOS 1.0 and the X11 session (`30-luxos-touchpad.conf` of luxos-desktop): tap to click, tap and drag, edge
+scrolling, two-finger click. Change both files together. IPC `get_input` returns the configured values
 and what libinput really has on each device.
 
 Displays: windows whose centre is on no enabled output (unplugged or turned off) move to the main
@@ -171,7 +173,8 @@ Key repeat comes from `repeat_rate` (characters per second, 0-100, 0 turns repea
 keyboard at start and on reload and reported in the `keyboard` event (`repeat`); Settings > Keyboard
 writes them and sends `reload`.
 Shortcuts in `[keys]` are compared in canonical form (`<Primary><Shift><Alt><Super>key`). The Xfce
-shortcuts of a user are imported once (`luxos-keyboard-settings --import-shortcuts`).
+shortcuts of a user and their mouse and touchpad settings (xfconf `pointers`) are imported once
+(`luxos-keyboard-settings --import-shortcuts`).
 
 ## Robustness
 

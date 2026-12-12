@@ -181,6 +181,11 @@ class MouseWayland(Page, unittest.TestCase):
         self.app.ask("switch Natural scrolling = on")
         self.assertTrue(wait_for(lambda: self.configured("touchpad", "natural_scroll") is True), self.conf())
         self.assertIsNone(self.configured("mouse", "natural_scroll"), "touchpad option does not touch mice")
+        # klepnuti je ve vychozim stavu zapnute jako v LuxOS 1.0
+        self.assertIs(st["values"]["touchpad_tap"], True)
+        self.assertEqual((st["values"]["touchpad_scroll_method"], st["values"]["touchpad_click_method"]), ("edge", "clickfinger"))
+        self.app.ask("switch Tap to click = off")
+        self.assertTrue(wait_for(lambda: self.configured("touchpad", "tap") is False), self.conf())
         self.app.ask("switch Tap to click = on")
         self.assertTrue(wait_for(lambda: self.configured("touchpad", "tap") is True), self.conf())
         self.app.ask("switch Natural wheel direction = on")
@@ -189,12 +194,12 @@ class MouseWayland(Page, unittest.TestCase):
         self.assertTrue(wait_for(lambda: self.configured("mouse", "left_handed") is True))
         self.app.ask("switch Pointer acceleration = off")
         self.assertTrue(wait_for(lambda: self.configured("mouse", "accel") == "flat"))
-        self.app.ask("combo Scroll with = edge")
-        self.app.ask("combo Right click = clickfinger")
+        self.app.ask("combo Scroll with = two_finger")
+        self.app.ask("combo Right click = areas")
         self.app.ask("slider Tracking speed = 60")
         self.assertTrue(wait_for(lambda: self.configured("touchpad", "speed") == 60))
         config = self.luxwm_input()["config"]["touchpad"]
-        self.assertEqual((config["scroll_method"], config["click_method"]), ("edge", "clickfinger"))
+        self.assertEqual((config["scroll_method"], config["click_method"]), ("two_finger", "areas"))
         self.app.ask("switch Tap to click = off")
         self.assertTrue(wait_for(lambda: self.configured("touchpad", "tap") is False))
         self.app.ask("switch Inertia on the touchpad = off")
@@ -209,7 +214,7 @@ class MouseWayland(Page, unittest.TestCase):
         self.assertIs(values["touchpad_tap"], False)
         self.assertIs(values["mouse_left_handed"], True)
         self.assertEqual(values["mouse_accel"], "flat")
-        self.assertEqual(values["touchpad_scroll_method"], "edge")
+        self.assertEqual(values["touchpad_scroll_method"], "two_finger")
 
 
 class MouseX11(Page, unittest.TestCase):

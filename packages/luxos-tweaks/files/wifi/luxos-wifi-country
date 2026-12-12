@@ -1,0 +1,36 @@
+#!/bin/bash
+# LuxOS - zeme pro Wi-Fi (regulacni domena) podle casoveho pasma.
+#
+# Bez zeme jadro zna jen "svet" (country 00): karty, ktere si pravidla hlidaji samy (MediaTek MT7922), pak nevidi
+# site 5 a 6 GHz vubec. Balicek wireless-regdb ma vsechny zeme zakomentovane. Vlastni volba uzivatele
+# (WIRELESS_REGDOM v /etc/conf.d/wireless-regdom) ma vzdy prednost.
+#
+#   luxos-wifi-country          nastavi zemi (udev pri pridani karty, zmena casoveho pasma)
+#   luxos-wifi-country --print  jen vypise zemi ("" = nezname)
+# Testy: LUXOS_WIFI_ROOT (koren souboru), iw z PATH.
+set -u
+R=${LUXOS_WIFI_ROOT-}
+Z=$R/usr/share/zoneinfo
+
+country() {
+    local zone link
+    link=$(readlink "$R/etc/localtime") || return 0
+    zone=${link#*zoneinfo/}
+    # stare nazvy pasem (US/Eastern, Europe/Kiev) jsou v tzdata jen odkazy: "L cil nazev"
+    local target
+    target=$(awk -v z="$zone" '$1 == "L" && $3 == z { print $2; exit }' "$Z/tzdata.zi" 2>/dev/null)
+    awk -F'\t' -v z="$zone" -v t="$target" '
+        /^#/ { next }
+        $3 == z { best = $1; exit }
+        t != "" && $3 == t { best = $1 }
+        END { print best }' "$Z/zone.tab" 2>/dev/null
+}
+
+WIRELESS_REGDOM=
+[[ -r $R/etc/conf.d/wireless-regdom ]] && . "$R/etc/conf.d/wireless-regdom"
+cc=${WIRELESS_REGDOM:-$(country)}
+[[ $cc =~ ^[A-Z]{2}$ ]] || cc=
+if [[ ${1-} == --print ]]; then echo "$cc"; exit 0; fi
+[[ -n $cc && -d $R/sys/module/cfg80211 ]] || exit 0
+now=$(iw reg get 2>/dev/null | awk '/^global/ { g = 1 } g && /^country/ { print substr($2, 1, 2); exit }')
+[[ $now == "$cc" ]] || exec iw reg set "$cc"

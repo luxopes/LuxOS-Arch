@@ -3,7 +3,7 @@
 # a Zkratky. Na X11 karty z luxos_keyboard_x11.lsl (localectl/setxkbmap a xfconf), na Waylandu (luxwm) nize.
 #
 #   luxos-keyboard-settings [--shortcuts]       stranka (s --shortcuts karta Zkratky)
-#   luxos-keyboard-settings --import-shortcuts  jen jednou prevede zkratky Xfce do ~/.config/luxwm/luxwm.conf
+#   luxos-keyboard-settings --import-shortcuts  jen jednou prevede zkratky, mys a touchpad z Xfce do ~/.config/luxwm/luxwm.conf
 #   luxos-keyboard-settings --migrate-switch    jednou za zivot systemu stare vychozi prepinani Alt+Shift ->
 #                                               obe klavesy Shift (luxos-desktop.install, jako root)
 #
@@ -798,7 +798,8 @@ function cli(args):
         return 0
     end
     if "--import-shortcuts" in args:
-        count = cfg.import_xfce()
+        # i mys a touchpad (Nastaveni > Mys a touchpad), at prechod z Xfce nic nezmeni
+        count = cfg.import_xfce() + cfg.import_pointers()
         print "imported " + String(count)
         if count > 0:
             call wm.connect(None)

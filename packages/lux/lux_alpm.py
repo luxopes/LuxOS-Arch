@@ -36,6 +36,7 @@ import re
 import shutil
 import signal
 import stat
+import struct
 import subprocess
 import sys
 import time
@@ -559,6 +560,51 @@ def _try_set(obj, name, value):
         return False
 
 
+def _libalpm_handle(h):
+    """(knihovna, alpm_handle_t *) objektu pyalpm.Handle, nebo None. pyalpm 0.12 nema hookdirs; Handle je
+    hlavicka objektu a hned za ni ukazatel. Ukazatel se nejdriv vyzkousi v potomkovi: kdyby nova verze
+    pyalpm mela jine usporadani, spadne potomek a lux pouzije lux-engine."""
+    t = type(h)
+    head = object.__basicsize__
+    if t.__module__ not in ("alpm", "pyalpm") or t.__basicsize__ != head + struct.calcsize("P"):
+        return None
+    try:
+        import ctypes  # noqa: PLC0415
+        with open("/proc/self/maps") as f:
+            paths = {ln.split(None, 5)[5].strip() for ln in f if "/libalpm.so" in ln}
+        if len(paths) != 1:
+            return None
+        lib = ctypes.CDLL(paths.pop())
+        ptr = ctypes.c_void_p.from_address(id(h) + head).value
+        if not ptr:
+            return None
+        for name in ("alpm_option_get_root", "alpm_option_get_dbpath"):
+            getattr(lib, name).argtypes = [ctypes.c_void_p]
+            getattr(lib, name).restype = ctypes.c_char_p
+        lib.alpm_option_add_hookdir.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+        lib.alpm_option_add_hookdir.restype = ctypes.c_int
+        pid = os.fork()
+        if pid == 0:
+            ok = False
+            try:
+                ok = (lib.alpm_option_get_root(ptr) == os.fsencode(h.root)
+                      and lib.alpm_option_get_dbpath(ptr) == os.fsencode(h.dbpath))
+            finally:
+                os._exit(0 if ok else 1)
+        return (lib, ptr) if os.waitpid(pid, 0)[1] == 0 else None
+    except (OSError, AttributeError, IndexError, ValueError, ImportError):
+        return None
+
+
+def _add_hookdirs(h, dirs):
+    """HookDir pres libalpm primo, kdyz ho pyalpm nenabizi. True = pridane vsechny."""
+    found = _libalpm_handle(h)
+    if found is None:
+        return False
+    lib, ptr = found
+    return all(lib.alpm_option_add_hookdir(ptr, os.fsencode(d)) == 0 for d in dirs)
+
+
 def build_handle(api, conf):
     """pyalpm.Handle nastaveny jako jadro. Co pyalpm neumi a v konfiguraci se pouziva, je chyba
     (vyjimka s rc 3) - lux pak radeji pouzije lux-engine, nez aby se choval jinak."""
@@ -602,7 +648,8 @@ def build_handle(api, conf):
             except AttributeError:
                 cur = []
         if not _try_set(h, attr, cur + [v for v in vals if v not in cur]) and needed:
-            missing.append(opt)
+            if attr != "hookdirs" or not _add_hookdirs(h, vals):
+                missing.append(opt)
 
     for opt, attr in (("GPGDir", "gpgdir"), ("LogFile", "logfile")):
         v = conf.get(opt)
@@ -2762,7 +2809,7 @@ def cmd_migrate(lux, args):
 
 
 ROOT_CMDS = {"sync", "install", "reinstall", "remove", "autoremove", "upgrade", "update", "clean"}
-TRANSACTION = True      # main(): False pro prikazy bez zmen systemu (hooky se nespousti)
+TRANSACTION = True      # main(): False pro prikazy bez zmen systemu (hooky se nespousti), krome available
 
 
 def build_parser():
@@ -2858,7 +2905,9 @@ def main(argv=None, api=None, conf=None, out=None, inp=None):
         maybe_migrate(ui)
         wait_live_keyring(ui)
     global TRANSACTION
-    TRANSACTION = args.cmd in ROOT_CMDS
+    # available rozhoduje i o instalaci a aktualizaci: co by transakce odmitla, musi odmitnout uz tady,
+    # jinak lux nepouzije lux-engine a "lux update" skonci chybou
+    TRANSACTION = args.cmd in ROOT_CMDS or args.cmd == "available"
     try:
         rc = args.fn(lux, args) or 0
     except LuxError as e:

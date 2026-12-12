@@ -11,6 +11,7 @@ podman unshare + setpriv (subuid); kdyz neni k dispozici, test se preskoci.
 """
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -466,7 +467,11 @@ class LuxwmIpc(unittest.TestCase):
         info = json.loads(s.msg("get-input").stdout)
         self.assertEqual(info["devices"], [])
         self.assertEqual(set(info["config"]), {"mouse", "touchpad"})
-        self.assertTrue(all(v is None for kind in info["config"].values() for v in kind.values()), "bez polozek = vychozi zarizeni")
+        self.assertTrue(all(v is None for v in info["config"]["mouse"].values()), "bez polozek = vychozi zarizeni")
+        # touchpad jako LuxOS 1.0: prechod na Wayland nic nezmeni (klepnuti, okraj, klik dvema prsty)
+        self.assertEqual(info["config"]["touchpad"], {
+            "speed": None, "accel": "adaptive", "natural_scroll": False, "left_handed": None, "middle_emulation": None,
+            "tap": True, "tap_drag": True, "disable_while_typing": True, "click_method": "clickfinger", "scroll_method": "edge"})
         s.write_user_conf("mouse_speed = -40\nmouse_accel = flat\nmouse_natural_scroll = yes\ntouchpad_speed = 250\n"
                           "touchpad_tap = yes\ntouchpad_tap_drag = no\ntouchpad_scroll_method = edge\n"
                           "touchpad_click_method = clickfinger\ntouchpad_disable_while_typing = maybe\n")
@@ -686,6 +691,61 @@ class LuxwmIpc(unittest.TestCase):
         s.msg("switch-workspace", "1")
         s.input("keydown super", "key l", "keyup super")
         self.assertNotIn("exec loginctl", s.log().split("configuration reloaded")[-1], "Super+L vypnuta")
+
+    def test_touchpad_defaults_match_x11(self):
+        """Wayland (luxwm.conf) a X11 (30-luxos-touchpad.conf) maji stejne vychozi hodnoty touchpadu."""
+        x11 = dict(re.findall(r'^\s*Option "(\w+)" "(\w+)"', open(os.path.join(
+            DESKTOP, "files", "xorg", "30-luxos-touchpad.conf")).read(), re.M))
+        wl = dict(re.findall(r"^touchpad_(\w+) = (\w+)$", open(CONF).read(), re.M))
+        bools = {"on": "yes", "true": "yes", "off": "no", "false": "no"}
+        self.assertEqual({k: bools.get(v, v) for k, v in {
+            "tap": x11["Tapping"], "tap_drag": x11["TappingDrag"], "natural_scroll": x11["NaturalScrolling"],
+            "disable_while_typing": x11["DisableWhileTyping"], "click_method": x11["ClickMethod"],
+            "scroll_method": x11["ScrollMethod"], "accel": x11["AccelProfile"]}.items()}, wl)
+
+    def test_pointer_settings_from_xfce(self):
+        """Mys a touchpad zmenene v 1.0 (xfconf pointers) -> luxwm.conf, jednou a jen rozdily od vychozich."""
+        s = self.session()
+        d = s.path("xfce4/xfconf/xfce-perchannel-xml")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "pointers.xml"), "w") as f:
+            f.write("""<?xml version="1.0" encoding="UTF-8"?>
+<channel name="pointers" version="1.0">
+  <property name="ELAN0501_00_04F3_3060_Touchpad" type="empty">
+    <property name="RightHanded" type="bool" value="true"/>
+    <property name="ReverseScrolling" type="bool" value="true"/>
+    <property name="Properties" type="empty">
+      <property name="libinput_Tapping_Enabled" type="int" value="0"/>
+      <property name="libinput_Scroll_Method_Enabled" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="0"/>
+        <value type="int" value="0"/>
+      </property>
+      <property name="Device_Enabled" type="int" value="1"/>
+    </property>
+  </property>
+  <property name="Logitech_USB_Mouse" type="empty">
+    <property name="RightHanded" type="bool" value="false"/>
+    <property name="Acceleration" type="double" value="3.000000"/>
+    <property name="Threshold" type="int" value="1"/>
+  </property>
+</channel>
+""")
+        self.assertEqual(json.loads(self.probe(s, "pointers", os.path.join(d, "pointers.xml"))), {
+            "touchpad_left_handed": "no", "touchpad_natural_scroll": "yes", "touchpad_tap": "no",
+            "touchpad_scroll_method": "two_finger", "mouse_left_handed": "yes", "mouse_speed": "-40"})
+        s.write_user_conf("# moje\ntouchpad_natural_scroll = no\n")
+        self.assertEqual(self.probe(s, "import-pointers").strip(), "4")
+        text = open(s.path("luxwm", "luxwm.conf")).read()
+        self.assertIn("touchpad_natural_scroll = no\n", text, "vlastni hodnota luxwm ma prednost")
+        self.assertNotIn("touchpad_left_handed", text, "vychozi hodnota se nepise")
+        s.msg("reload")
+        config = json.loads(s.msg("get-input").stdout)["config"]
+        self.assertIs(config["touchpad"]["tap"], False)
+        self.assertEqual(config["touchpad"]["scroll_method"], "two_finger")
+        self.assertEqual((config["mouse"]["speed"], config["mouse"]["left_handed"]), (-40, True))
+        self.assertEqual(self.probe(s, "import-pointers").strip(), "0", "podruhe nic")
+        self.assertEqual(text, open(s.path("luxwm", "luxwm.conf")).read())
 
     def test_config_save_keeps_other_lines(self):
         s = self.session()
