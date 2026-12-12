@@ -1,0 +1,8 @@
+[Unit]
+Description=LuxOS - Wi-Fi country after a time zone change
+
+[Path]
+PathChanged=/etc/localtime
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BIN = os.path.normpath(os.path.join(HERE, "..", "files", "bin"))
@@ -412,6 +413,18 @@ class Window(BusFixture):
 
     def test_power_off_hides(self):
         win = self.make()
+        # falesny rfkill a radia: skutecne se nesmi zmenit; vypinac notebooku se neblokuje, jen adapter
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base, True)
+        for entry, name in (("rfkill1", "acer-bluetooth"), ("rfkill11", "hci0")):
+            os.mkdir(os.path.join(base, entry))
+            with open(os.path.join(base, entry, "name"), "w") as f:
+                f.write(name + "\n")
+        ran = []
+        for patch in (mock.patch.dict(os.environ, LUXOS_RFKILL_DIR=base),
+                      mock.patch.object(bt.subprocess, "run", lambda argv, **kw: ran.append(argv))):
+            patch.start()
+            self.addCleanup(patch.stop)
         self.assertTrue(self.wait(lambda: self.adapter().get("Discoverable")))
         open(self.log, "w").close()
         win.power.set_active(False)
@@ -419,8 +432,11 @@ class Window(BusFixture):
         self.assertEqual(self.sets()[:2], [("Discoverable", False), ("Powered", False)])
         self.assertTrue(self.wait(lambda: win.hint.get_text().startswith("Turn on Bluetooth")))
         self.assertFalse(self.adapter().get("Discoverable"))
+        self.assertTrue(self.wait(lambda: ran))
+        self.assertEqual(ran, [["rfkill", "block", "11"]])   # vydrzi restart (systemd-rfkill)
         open(self.log, "w").close()
         win.power.set_active(True)
+        self.assertEqual(ran[1:], [["rfkill", "unblock", "bluetooth"]])
         self.assertTrue(self.wait(lambda: self.adapter().get("Discoverable"), 5))
         self.assertIn(("Discoverable", True), self.sets())
         win.destroy()

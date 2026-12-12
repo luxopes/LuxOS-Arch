@@ -1,0 +1,2 @@
+# LuxOS - zeme pro Wi-Fi podle casoveho pasma, jakmile se objevi karta (luxos-wifi-country.service)
+ACTION=="add", SUBSYSTEM=="ieee80211", TAG+="systemd", ENV{SYSTEMD_WANTS}+="luxos-wifi-country.service"

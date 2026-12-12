@@ -435,6 +435,59 @@ class Config(unittest.TestCase):
             lux_alpm.TRANSACTION = saved
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_available_checks_hookdir(self):
+        """"available" hlasi nepodporovany HookDir stejne jako transakce: lux pak pouzije lux-engine."""
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        os.makedirs(os.path.join(root, "etc/lux/hooks"))
+        with open(os.path.join(root, "etc/lux/hooks/99-luxos-esp-sync.hook"), "w") as f:
+            f.write("[Trigger]\n")
+        conf = CONF.replace("RootDir = /", "RootDir = " + root)
+        api = make_api()
+
+        class NoHooks(api.Handle):
+            def __setattr__(self, name, value):
+                if name == "hookdirs" and "hookdirs" in self.__dict__:
+                    raise AttributeError(name)
+                object.__setattr__(self, name, value)
+        api.Handle = NoHooks
+        saved = sys.modules.get("pyalpm"), lux_alpm.TRANSACTION
+        sys.modules["pyalpm"] = api
+        try:
+            self.assertEqual(lux_alpm.main(["available"], conf=lux_alpm.EngineConf(conf), out=io.StringIO()), 3)
+            self.assertTrue(lux_alpm.TRANSACTION)
+        finally:
+            lux_alpm.TRANSACTION = saved[1]
+            if saved[0] is None:
+                sys.modules.pop("pyalpm", None)
+            else:
+                sys.modules["pyalpm"] = saved[0]
+
+    def test_hookdir_through_libalpm(self):
+        """Skutecny pyalpm bez hookdirs: HookDir se nastavi primo v libalpm."""
+        try:
+            import pyalpm
+        except ImportError:
+            self.skipTest("pyalpm neni k dispozici")
+        import ctypes
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        os.makedirs(os.path.join(root, "var/lib/pacman"))
+        h = pyalpm.Handle(root, os.path.join(root, "var/lib/pacman"))
+        self.assertTrue(lux_alpm._add_hookdirs(h, ["/etc/lux/hooks/", root + "/dalsi"]))
+        lib, ptr = lux_alpm._libalpm_handle(h)
+
+        class Node(ctypes.Structure):
+            _fields_ = [("data", ctypes.c_char_p), ("prev", ctypes.c_void_p), ("next", ctypes.c_void_p)]
+        lib.alpm_option_get_hookdirs.argtypes, lib.alpm_option_get_hookdirs.restype = [ctypes.c_void_p], ctypes.c_void_p
+        node, dirs = lib.alpm_option_get_hookdirs(ptr), []
+        while node:
+            item = Node.from_address(node)
+            dirs.append(item.data.decode())
+            node = item.next
+        self.assertEqual(dirs[-2:], ["/etc/lux/hooks/", root + "/dalsi/"])
+        self.assertIsNone(lux_alpm._libalpm_handle(object()))
+
     def test_available_without_pyalpm(self):
         saved = sys.modules.get("pyalpm")
         sys.modules["pyalpm"] = None          # import selze

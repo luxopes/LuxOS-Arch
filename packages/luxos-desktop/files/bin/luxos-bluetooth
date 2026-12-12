@@ -11,6 +11,8 @@ Jmeno pocitace viditelne pro ostatni zarizeni = vlastnost Alias adapteru (org.bl
 prazdny Alias vrati vychozi jmeno systemu (pretty hostname). Zapis povoluje politika D-Bus BlueZ
 (send_destination org.bluez pro vsechny), polkit neni potreba.
 """
+import glob
+import os
 import subprocess
 import sys
 
@@ -564,9 +566,25 @@ class BluetoothWindow(Gtk.Window):
             self.visible_failed = False
         if switch.get_active():
             subprocess.run(["rfkill", "unblock", "bluetooth"], capture_output=True)
-        self.bz.set_prop(self.apath, "org.bluez.Adapter1", "Powered", GLib.Variant("b", switch.get_active()))
+        self.bz.set_prop(self.apath, "org.bluez.Adapter1", "Powered", GLib.Variant("b", switch.get_active()),
+                         done=None if switch.get_active() else lambda err: self.keep_off(switch, err))
         if switch.get_active():
             GLib.timeout_add(800, lambda: self.start_scan() and False)
+
+    def keep_off(self, switch, err):
+        """Vypnuty Bluetooth zustane vypnuty i po restartu: BlueZ pri startu zapne kazdy adapter, stav rfkill si ale
+        pamatuje systemd-rfkill. Blokuje se jen radio adapteru (hciN), ne vypinac notebooku (ten by ho odpojil)."""
+        if err or switch.get_active():
+            return
+        base = os.environ.get("LUXOS_RFKILL_DIR", "/sys/class/rfkill")      # promenna jen pro testy
+        for entry in glob.glob(base + "/rfkill*"):
+            try:
+                with open(entry + "/name") as f:
+                    if f.read().strip() != os.path.basename(self.apath):
+                        continue
+            except OSError:
+                continue
+            subprocess.run(["rfkill", "block", os.path.basename(entry)[len("rfkill"):]], capture_output=True)
 
     def start_scan(self):
         if self.apath:
