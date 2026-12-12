@@ -4,6 +4,7 @@
 # a kurzor mysi (XFixes).
 #
 #   atom(name), window_list() -> [[x, y, w, h], ...] od nejvyssiho (viditelna okna aplikaci na aktivni plose)
+#   fullscreen_at(x, y), pointer_grabbed()   okno pres celou obrazovku pod bodem, ukazatel drzi program (horke rohy)
 #   grab_key(keysym, mods) / ungrab_key(keysym, mods)   klavesa na korenovem okne (vcetne NumLock/CapsLock)
 #   root_filter(f, data)       f(data, typ udalosti, okno, atom/keycode, stav) pro udalosti korenoveho okna;
 #                              filtr se pridava jen jednou, root_watch(True/False) zapne/vypne sledovani,
@@ -174,6 +175,70 @@ function window_list(skip):
     end
     call trap_pop()
     return out
+end
+
+# Lezi bod (pixely zarizeni) na okne pres celou obrazovku? Rozhoduje nejvyssi viditelne okno pod bodem (listy
+# a plocha se nepocitaji): hra zakryta jinym oknem uz nebrani.
+function fullscreen_at(x, y):
+    found = False
+    call trap_push()
+    root = root_xid()
+    stack = cardinals(root, "_NET_CLIENT_LIST_STACKING")
+    current = cardinals(root, "_NET_CURRENT_DESKTOP")
+    skip_types = [atom("_NET_WM_WINDOW_TYPE_DOCK"), atom("_NET_WM_WINDOW_TYPE_DESKTOP")]
+    if len(stack) == 0:
+        # xfwm4 poradi oken zverejni az po prvnim preskladani (jedina spustena hra by jinak chybela)
+        stack = cardinals(root, "_NET_CLIENT_LIST")
+    end
+    # aktivni okno ma prednost pred poradim
+    active = cardinals(root, "_NET_ACTIVE_WINDOW")
+    if len(active) > 0 and active[0] != 0:
+        stack.append(active[0])
+    end
+    index = len(stack) - 1
+    while index >= 0:
+        window = stack[index]
+        index -= 1
+        types = cardinals(window, "_NET_WM_WINDOW_TYPE")
+        wm_state = cardinals(window, "_NET_WM_STATE")
+        if (len(types) > 0 and types[0] in skip_types) or atom("_NET_WM_STATE_HIDDEN") in wm_state:
+            continue
+        end
+        desktop = cardinals(window, "_NET_WM_DESKTOP")
+        if len(desktop) > 0 and len(current) > 0 and desktop[0] != current[0] and desktop[0] != 4294967295:
+            continue
+        end
+        geo = client_geometry(window)
+        if len(geo) == 0 or x < geo[0] or y < geo[1] or x >= geo[0] + geo[2] or y >= geo[1] + geo[3]:
+            continue
+        end
+        found = atom("_NET_WM_STATE_FULLSCREEN") in wm_state
+        break
+    end
+    call trap_pop()
+    return found
+end
+
+# Drzi ukazatel nejaky program (hra pri rozhlizeni mysi, otevrena nabidka, tazeni)? X to prozradi jen pokusem
+# o vlastni zabrani, ktere se hned pusti; vlastni zabrani (nabidka hubu) pozna GDK, jinak by ho pokus prepsal.
+function pointer_grabbed():
+    unsafe:
+        display = __lsl_qbe_call0(__lsl_symbol("gdk_display_get_default"))
+        seat = __lsl_qbe_call1(__lsl_symbol("gdk_display_get_default_seat"), display)
+        pointer = __lsl_qbe_call1(__lsl_symbol("gdk_seat_get_pointer"), seat)
+        if pointer != 0:
+            if __lsl_qbe_s32(__lsl_qbe_call2(__lsl_symbol("gdk_display_device_is_grabbed"), display, pointer)) != 0:
+                return True
+            end
+        end
+        # owner_events 0, zadne udalosti, GrabModeAsync 1 pro mys i klavesnici, CurrentTime
+        status = __lsl_qbe_s32(__lsl_qbe_call9(__lsl_symbol("XGrabPointer"), xdisplay(), root_xid(), 0, 0, 1, 1, 0, 0, 0))
+        if status == 0:
+            call __lsl_qbe_call2(__lsl_symbol("XUngrabPointer"), xdisplay(), 0)
+            call __lsl_qbe_call1(__lsl_symbol("XFlush"), xdisplay())
+        end
+        return status != 0
+    end
 end
 
 # ---- globalni klavesy -----------------------------------------------------------------------------------------

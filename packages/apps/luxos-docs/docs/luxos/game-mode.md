@@ -7,7 +7,7 @@ the processes every 2 s.
 ## What counts as a game
 
  a game started by Steam (`SteamGameId`/`SteamAppId`, not the Steam client),
-a Windows program under Wine/Proton (`*.exe`, not Wine's helpers), `gamescope`, programs listed in
+a Windows program under Wine/Proton (`*.exe`, not Wine's helpers), `gamescope`, Roblox (Sober from Flathub), programs listed in
 `GAMES=` and anything started with `luxos-game run PROGRAM` (in Steam: launch option
 `luxos-game run %command%`). The game includes all its child processes.
 

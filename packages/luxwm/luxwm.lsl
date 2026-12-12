@@ -1781,7 +1781,7 @@ end
 # ~/.config/luxos/hotcorners radky "tl=launchpad" (Nastaveni > Plocha a Dock), vychozi jen levy horni Launchpad.
 # Ukazatel musi v rohu zustat ~0,3 s (3 tiky po 100 ms), roh se znovu nabije az po odjeti dal nez 24 px.
 # Rohy cele plochy (pri vice monitorech vnejsi rohy). Ne v prihlasovaci obrazovce, pri zamcene obrazovce,
-# nad oknem na celou obrazovku (hry) ani na tabletu bez klavesnice (touch-state touchscreen=1 keyboard=0).
+# nad oknem na celou obrazovku (hry), kdyz hra drzi ukazatel (pointer-constraints), ani na tabletu bez klavesnice (touch-state touchscreen=1 keyboard=0).
 HOT_DEFAULTS = {"tl": "launchpad", "tr": "none", "bl": "none", "br": "none"}
 HOT_ACTIONS = ["none", "launchpad", "desktop", "control-center", "lock", "screensaver"]
 hot = {"conf": {}, "ticks": 0, "corner": "", "dwell": 0, "armed": True, "disabled": False}
@@ -1885,7 +1885,9 @@ function hot_tick():
         return True
     end
     out = lc.output_at(x, y)
-    if out != 0 and lc.output_get(out, lc.OUT_FULLSCREEN) != 0:
+    if (out != 0 and lc.output_get(out, lc.OUT_FULLSCREEN) != 0) or lc.pointer_constraint() != 0:
+        # nabije se az po odjeti z rohu: po skonceni hry by jinak Launchpad vyskocil sam
+        hot["armed"] = False
         return True
     end
     if hot["corner"] != c:

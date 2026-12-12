@@ -17,6 +17,9 @@ right corner is easy to hit on the way to the Dock.
 A corner runs again only after the pointer leaves it. Passing through the top left corner on the way
 to the LuxOS menu does not open Launchpad.
 
+Hot corners stay quiet while a fullscreen window (a game, a video) covers the corner and while a program
+holds the pointer (mouse look, dragging). After the game ends, move the pointer out of the corner first.
+
 ## Changing the corners
 
 Open **Desktop & Dock › Hot Corners** (Control Center › Desktop & Dock…). Each corner can be set to

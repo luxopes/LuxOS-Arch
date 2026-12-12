@@ -381,6 +381,12 @@ class GameModeTest(unittest.TestCase):
         roots, _ = self.m.find_games(self.m.all_procs(), {"com.valvesoftware.steam"})
         self.assertEqual(roots, [94], "jen hra (SteamAppId), ne klient Steamu")
 
+    def test_sober_is_a_game_without_settings(self):
+        """Roblox (Sober z Flathubu) je hra i bez pridani do seznamu her."""
+        self.w.add(95, "sober", env={"FLATPAK_ID": "org.vinegarhq.Sober"})
+        roots, _ = self.m.find_games(self.m.all_procs(), set())
+        self.assertEqual(roots, [95])
+
     def test_user_reclaim_target(self):
         """"Co nejvic pameti" v aplikaci Herni rezim = RECLAIM_TARGET=70 hrace, jinak systemovych 50 %."""
         self.desktop()

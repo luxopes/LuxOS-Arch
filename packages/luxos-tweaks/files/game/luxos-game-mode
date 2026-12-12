@@ -4,7 +4,7 @@
 # Hra se pozna sama (jako Herni rezim ve Windows, bez gamemoderun):
 #   - proces hry ze Steamu (promenna SteamGameId/SteamAppId != 0; klient Steamu ji nema),
 #   - program Windows pod Wine/Proton (*.exe krome pomocnych programu Wine),
-#   - gamescope, programy z GAMES= v /etc/luxos/game-mode.conf, `luxos-game run PROGRAM` (LUXOS_GAME=1).
+#   - Roblox (Sober z Flathubu), gamescope, programy z GAMES= v /etc/luxos/game-mode.conf, `luxos-game run PROGRAM` (LUXOS_GAME=1).
 # Hra = tyto procesy a vsichni jejich potomci.
 #
 # Behem hry (vse se po konci hry vrati, i po padu sluzby - stav v /run/luxos/game-mode.json):
@@ -67,6 +67,8 @@ STEAM_CLIENT = {"steam", "steamwebhelper", "steam-runtime-launcher-service", "sr
 STEAM_CLIENT_COMM = {n[:15] for n in STEAM_CLIENT}
 # Steam z Flatpaku: vsechny jeho procesy (i klient) maji FLATPAK_ID; hry v nem pozna SteamAppId, Steam sam hra neni
 STEAM_FLATPAK = {"com.valvesoftware.steam"}
+# Hry z Flatpaku, ktere jsou samy hrou (zadny launcher pro vic her): Sober = Roblox, jako Roblox na Windows
+GAME_FLATPAK = {"org.vinegarhq.sober"}
 # Nezpomalovat: zvuk, kompozitor a jeho pomocnici, D-Bus, portaly, vstup
 PROTECTED = {"pipewire", "pipewire-pulse", "wireplumber", "pulseaudio", "jackd", "luxwm", "Xwayland",
              "dbus-daemon", "dbus-broker", "xdg-desktop-portal", "xdg-desktop-por", "fcitx5", "ibus-daemon",
@@ -278,7 +280,7 @@ def is_game(p, extra):
         return True
     # hra z Flatpaku: v GAMES jeji id (aplikace Herni rezim), proces v sandboxu ma FLATPAK_ID
     flatpak = env.get("FLATPAK_ID", "").lower()
-    if flatpak and flatpak in extra and flatpak not in STEAM_FLATPAK:
+    if flatpak in GAME_FLATPAK or (flatpak and flatpak in extra and flatpak not in STEAM_FLATPAK):
         return True
     return p.comm in extra or name in extra
 

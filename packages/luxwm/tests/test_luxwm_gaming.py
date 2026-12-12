@@ -171,6 +171,33 @@ class Gaming(unittest.TestCase):
         self.assertIn("injected", out)
         time.sleep(0.2)
 
+    # ---- horke rohy ----
+
+    def test_hot_corner_quiet_for_games(self):
+        """Hra pres celou obrazovku: levy horni roh nespusti Launchpad, ani hned po skonceni hry"""
+        fake = os.path.join(self.tmp, "bin")
+        os.makedirs(fake, exist_ok=True)
+        log = os.path.join(self.tmp, "launchpad.log")
+        with open(os.path.join(fake, "luxos-launchpad"), "w") as f:
+            f.write(f"#!/bin/sh\necho open >>{log}\n")
+        os.chmod(os.path.join(fake, "luxos-launchpad"), 0o755)
+        s = self.session(env=f"PATH={fake}:/usr/bin:/bin")
+
+        def opened():
+            return open(log).read().count("open") if os.path.exists(log) else 0
+
+        s.input("move 640 400", wait=0.3)
+        game = self.game(s, "--fullscreen")
+        s.input("move 300 300", "move 0 0", wait=1.0)
+        self.assertEqual(opened(), 0)
+        kill_tree(game.p.pid)
+        game.p.wait(5)
+        time.sleep(1.0)
+        self.assertEqual(opened(), 0, "ukazatel zustal v rohu po skonceni hry")
+        s.input("move 640 400", wait=0.4)
+        s.input("move 0 0", wait=1.0)
+        self.assertEqual(opened(), 1)
+
     # ---- globaly ----
 
     def globals_of(self, s):
