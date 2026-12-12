@@ -12,6 +12,7 @@ load luxos_gtk, gtk as gtk
 load luxos_gio, gio as gio
 load luxos_i18n as i18n
 load luxos_bt_agent as agent
+load luxos_bt_power as bt_power
 load luxos_text as text
 load luxos_settings_ui as ui
 load json
@@ -561,19 +562,27 @@ end
 
 # ---- akce --------------------------------------------------------------------------------------------------------
 
+# Vypnuto: zablokovat i radio, at zustane vypnute po restartu (mezitim znovu zapnute se neblokuje)
+function on_powered_off(path, reply, error):
+    if error == "" and not gtk.switch_get_active(bt["power"]):
+        call bt_power.block(path.split("/")[-1])
+    end
+    return 0
+end
+
 function on_power(unused, pspec, switch):
     if bt["syncing"] or bt["apath"] == "":
         return 0
     end
     on = gtk.switch_get_active(switch)
     if on:
-        call glib.spawn_sync_quiet(["rfkill", "unblock", "bluetooth"])
+        call bt_power.unblock()
     else:
         # po zapnuti ji refresh zapne znovu
         call hide_visible(False)
         bt["visible_failed"] = False
     end
-    call set_prop(bt["apath"], ADAPTER, "Powered", "b", on, ignore_reply, 0)
+    call set_prop(bt["apath"], ADAPTER, "Powered", "b", on, ignore_reply if on else on_powered_off, bt["apath"])
     if on:
         call glib.timeout_add_data(800, start_scan, 0)
     end

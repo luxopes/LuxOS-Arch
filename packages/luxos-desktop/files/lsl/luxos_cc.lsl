@@ -11,12 +11,13 @@
 #   call cc.toggle()      ukaze/skryje okno (klik v liste)
 #   cc.panel_text()       vystup pro plugin genmon (--panel)
 # Stav drzi slovnik `cc` (zadne tridy: obsluhy signalu jsou funkce modulu s vazanymi daty).
-load env, json
+load env, json, time
 load luxos_glib, glib as glib
 load luxos_gio, gio as gio
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_layer as layer
+load luxos_bt_power as bt_power
 load luxos_mpris as mpris
 load luxos_text as text
 load luxos_wl as wl
@@ -1838,7 +1839,7 @@ function toggle_bt():
     return 0
 end
 
-# Bublina Bluetooth na Waylandu: zapnout/vypnout adapter (BlueZ Powered, zablokovany rfkill odblokuje);
+# Bublina Bluetooth na Waylandu: zapnout/vypnout adapter (BlueZ Powered) i s radiem, at vypnuti vydrzi restart;
 # bez Bluetooth nebo pri chybe okno Bluetooth
 function toggle_bt_power():
     state = bluetooth_state()
@@ -1846,17 +1847,22 @@ function toggle_bt_power():
         return toggle_bt()
     end
     ok = False
-    try:
-        call gio.set_property(gio.system_bus(), "org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1", "Powered", not state[0], "b")
-        ok = True
-    else:
-        if not state[0]:
-            call glib.spawn_sync_quiet(["rfkill", "unblock", "bluetooth"])
-            safe:
-                call gio.set_property(gio.system_bus(), "org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1", "Powered", True, "b")
-                ok = True
-            end
+    if not state[0]:
+        call bt_power.unblock()
+    end
+    # po odblokovani muze BlueZ chvili hlasit, ze je radio jeste blokovane
+    for attempt in range(4):
+        safe:
+            call gio.set_property(gio.system_bus(), "org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1", "Powered", not state[0], "b")
+            ok = True
         end
+        if ok:
+            break
+        end
+        call time.sleep(0.1)
+    end
+    if ok and state[0]:
+        call bt_power.block("hci0")
     end
     if not ok:
         return toggle_bt()

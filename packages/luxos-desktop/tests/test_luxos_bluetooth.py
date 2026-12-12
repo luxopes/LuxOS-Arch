@@ -69,6 +69,12 @@ class Fixture(unittest.TestCase):
         with open(os.path.join(self.bin, "rfkill"), "w") as f:
             f.write('#!/bin/sh\necho "$*" >> "%s/rfkill.log"\n' % self.dir)
         os.chmod(os.path.join(self.bin, "rfkill"), 0o755)
+        # radia: vypinac notebooku (neblokovat) a samotny adapter
+        self.rfkill = os.path.join(self.dir, "rfkill")
+        for entry, name in (("rfkill1", "acer-bluetooth"), ("rfkill3", "phy0"), ("rfkill11", "hci0")):
+            os.makedirs(os.path.join(self.rfkill, entry))
+            with open(os.path.join(self.rfkill, entry, "name"), "w") as f:
+                f.write(name + "\n")
         self.bus = lsl_app.Bus()
         self.fake = None
         self.app = None
@@ -90,7 +96,7 @@ class Fixture(unittest.TestCase):
         if fake:
             self.start_fake(**fake_env)
         env = dict(os.environ, DISPLAY=self.x.display, DBUS_SYSTEM_BUS_ADDRESS=self.bus.address, LANG=lang,
-                   LC_ALL=lang, PATH=self.bin + os.pathsep + os.environ["PATH"])
+                   LC_ALL=lang, PATH=self.bin + os.pathsep + os.environ["PATH"], LUXOS_RFKILL_DIR=self.rfkill)
         luxos_testguard.check_env(env)
         self.app = lsl_app.App([BINARY], env)
         self.assertTrue(self.app.wait(lambda: self.hint() != ""), self.app.stderr())
@@ -383,7 +389,12 @@ class Window(Fixture):
         self.assertFalse(lsl_app.find(d, name="list-nearby")["vis"])
         self.assertFalse(lsl_app.find(d, name="head-paired")["vis"])
         self.assertTrue(lsl_app.find(d, name="name-group")["vis"])
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "rfkill.log")))
+        # vypnuti vydrzi restart: zablokovane jen radio adapteru (systemd-rfkill si to pamatuje)
+        log = os.path.join(self.dir, "rfkill.log")
+        self.assertTrue(self.wait_for(lambda: os.path.exists(log)))
+        with open(log) as f:
+            self.assertEqual(f.read(), "block 11\n")
+        os.unlink(log)
         self.clear_log()
         self.app.ask("switch 1")
         self.assertTrue(self.wait_for(lambda: self.adapter().get("Discoverable") is True))

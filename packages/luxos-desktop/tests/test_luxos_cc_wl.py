@@ -183,6 +183,9 @@ class ControlCenter:
             (cls.bin / name).write_text(f'#!/bin/sh\necho "{name} $*" >>"$FAKE_CALLS"\n')
         for name in [*FAKE_BIN, *LAUNCHED]:
             (cls.bin / name).chmod(0o755)
+        for entry, name in (("rfkill1", "acer-bluetooth"), ("rfkill11", "hci0")):
+            (cls.tmp / "rfkill" / entry).mkdir(parents=True)
+            (cls.tmp / "rfkill" / entry / "name").write_text(name + "\n")
         # symbolicke ikony balicku (QR, rezimy obrazovek) jako v /usr/share/icons/hicolor
         icons = cls.tmp / "data/icons/hicolor/scalable/apps"
         icons.mkdir(parents=True)
@@ -317,7 +320,8 @@ class ControlCenter:
                         XDG_DATA_DIRS=f"{self.tmp}/data:/usr/share", FAKE_STATE=str(state), FAKE_CALLS=str(self.calls),
                         GSETTINGS_BACKEND="keyfile",
                         LUXOS_HUB_PREBUILD_DELAY="1", LUXOS_HUB_NEWS_DELAY="100000", LUXOS_HUB_NO_PORTAL="1",
-                        LUXOS_CC_TEST_LOG=str(self.cc.path), LUXOS_BACKLIGHT=str(backlight.parent),
+                        LUXOS_CC_TEST_LOG=str(self.cc.path), LUXOS_RFKILL_DIR=str(self.tmp / "rfkill"),
+                        LUXOS_BACKLIGHT=str(backlight.parent),
                         LUXOS_POWER_SUPPLY=str(bat.parent), LUXOS_CALENDAR_DIR=str(self.session / "calendar"),
                         LANG="cs_CZ.UTF-8" if lang == "cs" else "C.UTF-8", LUXOS_I18N_DIR=str(REPO / "packages/luxos-i18n/files"))
         hub = subprocess.Popen([str(self.bin / "luxos-hub")], env=self.env, stdout=subprocess.DEVNULL,
@@ -549,6 +553,11 @@ class Interaction:
         self.click("bt-bubble")
         self.wait_call("bluez Powered False")
         self.assert_bubble("bt-bubble", False)
+        self.wait_call("rfkill block 11")
+        self.click("bt-bubble")
+        self.wait_call("rfkill unblock bluetooth")
+        self.wait_call("bluez Powered True")
+        self.assert_bubble("bt-bubble", True)
         # Nerusit pres historii oznameni, sporice pres luxos-datasaver/-powersaver
         self.click("dnd")
         self.wait_call("dnd True")
