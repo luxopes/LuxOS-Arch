@@ -35,6 +35,7 @@
 #include <wlr/interfaces/wlr_buffer.h>
 #include <wlr/types/wlr_buffer.h>
 #include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_linux_drm_syncobj_v1.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
@@ -578,8 +579,14 @@ walk_buffer(struct walk *w, struct wlr_scene_buffer *sb, int x, int y)
 		return;
 	}
 	float alpha = sb->opacity;
+	/* Explicitni synchronizace: pockat, az klient obraz dokresli, stejne jako scena. Bez toho sklo listy a Docku
+	 * cetlo nedokresleny buffer (na AMD zelene bliknuti). */
+	struct wlr_linux_drm_syncobj_surface_v1_state *sync =
+		ss ? wlr_linux_drm_syncobj_v1_get_surface_state(ss->surface) : NULL;
 	wlr_render_pass_add_texture(w->pass, &(struct wlr_render_texture_options){
 		.texture = tex,
+		.wait_timeline = sync ? sync->acquire_timeline : NULL,
+		.wait_point = sync ? sync->acquire_point : 0,
 		.src_box = sb->src_box,
 		.dst_box = scaled(w, x, y, width, height),
 		.alpha = &alpha,

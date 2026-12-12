@@ -1,0 +1,38 @@
+--- a/types/wlr_xdg_activation_v1.c
++++ b/types/wlr_xdg_activation_v1.c
+@@ -90,6 +90,25 @@
+ 	return true;
+ }
+ 
++static pid_t surface_pid(struct wlr_surface *surface) {
++	pid_t pid = 0;
++	if (surface != NULL) {
++		wl_client_get_credentials(wl_resource_get_client(surface->resource),
++			&pid, NULL, NULL);
++	}
++	return pid;
++}
++
++// The process of the surface has focus with another of its surfaces, possibly
++// on another connection (e.g. a native GTK dialog of an Electron app).
++static bool surface_process_has_focus(struct wlr_surface *surface,
++		struct wlr_seat *seat) {
++	pid_t pid = surface_pid(surface);
++	return pid > 0 &&
++		(pid == surface_pid(seat->keyboard_state.focused_surface) ||
++		pid == surface_pid(seat->pointer_state.focused_surface));
++}
++
+ static void token_handle_commit(struct wl_client *client,
+ 		struct wl_resource *token_resource) {
+ 	struct wlr_xdg_activation_token_v1 *token =
+@@ -117,7 +136,8 @@
+ 
+ 		if (token->surface != NULL &&
+ 				token->surface != token->seat->keyboard_state.focused_surface &&
+-				token->surface != token->seat->pointer_state.focused_surface) {
++				token->surface != token->seat->pointer_state.focused_surface &&
++				!surface_process_has_focus(token->surface, token->seat)) {
+ 			wlr_log(WLR_DEBUG, "Rejecting token commit request: "
+ 				"surface doesn't have focus");
+ 			goto error;

@@ -7,7 +7,10 @@
  *   wl-probe --bind JMENO CISLO   zkusi global bindnout i bez nabidky (cislo z neomezeneho
  *                        spojeni); "bound" nebo "refused" (chyba protokolu)
  *   wl-probe --window APP MS   okno 200x150; po MS ms se zada o aktivaci tokenem
- *                        z XDG_ACTIVATION_TOKEN (spusteni shellem), jinak vlastnim tokenem bez vstupu
+ *                        z XDG_ACTIVATION_TOKEN (spusteni shellem), jinak vlastnim tokenem bez vstupu;
+ *                        s PROBE_TOKEN_FILE ceka na token v souboru (bezici prohlizec)
+ *   wl-probe --link APP MS   jako odkaz z Electronu pod jeho nativnim dialogem: po kliknuti do okna APP otevre
+ *                        z druheho spojeni dialog bez app_id a po MS ms vypise "token T" (serial kliknuti, okno APP)
  */
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -28,6 +31,7 @@ static struct wl_compositor *compositor;
 static struct wl_shm *shm;
 static struct xdg_wm_base *wm_base;
 static struct xdg_activation_v1 *activation;
+static struct wl_seat *seat;
 static const char *prefix = "global";
 static const char *wanted;
 static uint32_t wanted_name, wanted_version;
@@ -48,6 +52,9 @@ global(void *data, struct wl_registry *registry, uint32_t name, const char *inte
 		wm_base = wl_registry_bind(registry, name, &xdg_wm_base_interface, 1);
 	} else if (!strcmp(interface, xdg_activation_v1_interface.name)) {
 		activation = wl_registry_bind(registry, name, &xdg_activation_v1_interface, 1);
+	}
+	if (!strcmp(interface, wl_seat_interface.name)) {
+		seat = wl_registry_bind(registry, name, &wl_seat_interface, 1);
 	}
 	if (wanted && !strcmp(interface, wanted)) {
 		wanted_name = name;
@@ -143,29 +150,117 @@ dispatch_for(struct wl_display *d, int ms)
 	}
 }
 
-static int
-window(const char *app, int delay)
+/* Namapuje okno a vrati jeho plochu; app NULL = bez app_id */
+static struct wl_surface *
+map_window(struct wl_display *d, const char *app, const char *title)
 {
-	struct wl_display *d = list(NULL);
 	if (!compositor || !shm || !wm_base || !activation) {
 		printf("missing-globals\n");
-		return 2;
+		exit(2);
 	}
 	xdg_wm_base_add_listener(wm_base, &wm_listener, NULL);
 	struct wl_surface *surface = wl_compositor_create_surface(compositor);
 	struct xdg_surface *xs = xdg_wm_base_get_xdg_surface(wm_base, surface);
 	xdg_surface_add_listener(xs, &surface_listener, NULL);
 	struct xdg_toplevel *top = xdg_surface_get_toplevel(xs);
-	xdg_toplevel_set_app_id(top, app);
-	xdg_toplevel_set_title(top, app);
+	if (app) {
+		xdg_toplevel_set_app_id(top, app);
+	}
+	xdg_toplevel_set_title(top, title);
 	wl_surface_commit(surface);
+	configured = false;
 	while (!configured && wl_display_dispatch(d) >= 0) {
 	}
 	wl_surface_attach(surface, make_buffer(200, 150, 0xffff8000), 0, 0);
 	wl_surface_commit(surface);
 	printf("mapped\n");
 	fflush(stdout);
+	return surface;
+}
+
+static uint32_t click_serial;
+
+static void
+pointer_enter(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *s, wl_fixed_t x, wl_fixed_t y)
+{
+}
+
+static void
+pointer_leave(void *data, struct wl_pointer *p, uint32_t serial, struct wl_surface *s)
+{
+}
+
+static void
+pointer_motion(void *data, struct wl_pointer *p, uint32_t time, wl_fixed_t x, wl_fixed_t y)
+{
+}
+
+static void
+pointer_button(void *data, struct wl_pointer *p, uint32_t serial, uint32_t time, uint32_t button, uint32_t state)
+{
+	if (state) {
+		click_serial = serial;
+	}
+}
+
+static void
+pointer_axis(void *data, struct wl_pointer *p, uint32_t time, uint32_t axis, wl_fixed_t value)
+{
+}
+
+static const struct wl_pointer_listener pointer_listener = {
+	pointer_enter, pointer_leave, pointer_motion, pointer_button, pointer_axis,
+};
+
+static int
+link_under_dialog(const char *app, int delay)
+{
+	struct wl_display *d = list(NULL);
+	struct wl_surface *surface = map_window(d, app, app);
+	struct wl_seat *own_seat = seat;
+	struct xdg_activation_v1 *own_activation = activation;
+	wl_pointer_add_listener(wl_seat_get_pointer(own_seat), &pointer_listener, NULL);
+	while (!click_serial && wl_display_dispatch(d) >= 0) {
+	}
+	struct wl_display *d2 = list(NULL);
+	map_window(d2, NULL, "dialog");
+	for (int64_t end = now_ms() + delay; now_ms() < end;) {
+		dispatch_for(d, 20);
+		dispatch_for(d2, 20);
+	}
+	struct xdg_activation_token_v1 *t = xdg_activation_v1_get_activation_token(own_activation);
+	xdg_activation_token_v1_add_listener(t, &token_listener, NULL);
+	xdg_activation_token_v1_set_serial(t, click_serial, own_seat);
+	xdg_activation_token_v1_set_surface(t, surface);
+	xdg_activation_token_v1_commit(t);
+	while (!token[0] && wl_display_dispatch(d) >= 0) {
+	}
+	printf("token %s\n", token);
+	fflush(stdout);
+	for (int64_t end = now_ms() + 5000; now_ms() < end;) {
+		dispatch_for(d, 20);
+		dispatch_for(d2, 20);
+	}
+	return 0;
+}
+
+static int
+window(const char *app, int delay)
+{
+	struct wl_display *d = list(NULL);
+	struct wl_surface *surface = map_window(d, app, app);
 	dispatch_for(d, delay);
+	const char *file = getenv("PROBE_TOKEN_FILE");
+	while (file && access(file, R_OK) < 0) {
+		dispatch_for(d, 50);
+	}
+	FILE *f = file ? fopen(file, "r") : NULL;
+	if (f && fscanf(f, "%255s", token) == 1) {
+		setenv("XDG_ACTIVATION_TOKEN", token, 1);
+	}
+	if (f) {
+		fclose(f);
+	}
 	const char *env = getenv("XDG_ACTIVATION_TOKEN");
 	if (env && *env) {
 		snprintf(token, sizeof(token), "%s", env);
@@ -192,6 +287,9 @@ main(int argc, char *argv[])
 {
 	if (argc > 3 && !strcmp(argv[1], "--window")) {
 		return window(argv[2], atoi(argv[3]));
+	}
+	if (argc > 3 && !strcmp(argv[1], "--link")) {
+		return link_under_dialog(argv[2], atoi(argv[3]));
 	}
 	bool sandbox = argc > 1 && !strcmp(argv[1], "--sandbox");
 	if (argc > 2 && !strcmp(argv[1], "--bind")) {

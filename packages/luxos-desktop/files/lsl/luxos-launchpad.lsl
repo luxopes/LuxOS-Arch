@@ -74,7 +74,6 @@ S = {"shadow": None, "open": False, "mode": "launchpad", "shortcut": False, "sor
     "fade": 0, "tick": 0, "animate": True, "luxai": "", "labels": [], "folder": ""}
 window = 0
 entry = 0
-fixed = 0
 css = 0
 tick_record = 0
 
@@ -486,19 +485,53 @@ function update_geometry():
         g["tile_w"] = (g["w"] - 2 * PAD) // g["cols"]
         g["sort_y"] = g["y"] + g["h"] - PAD - SORT_H
     end
-    if S["geo"].get("w") != g["w"] or S["geo"].get("h") != g["h"] or S["geo"].get("x") != g["x"]:
+    # vyrez tapety pod panelem zavisi i na rozliseni obrazovky
+    cut = [S["size"][0], S["size"][1], g["x"], g["y"], g["w"], g["h"]]
+    if S.get("cut") != cut:
+        S["cut"] = cut
         S["strip"] = None
     end
     S["geo"] = g
-    # pole se posune jen pri zmene (fixed_move jinak znovu pocita rozlozeni okna)
     f = g["field"]
-    place = [f[0] + 40, f[1] + (FIELD_H - 30) // 2, f[2] - 52]
+    place = [f[0] + 40, f[1] + (FIELD_H - 30) // 2, f[2] - 52, 30]
     if entry != 0 and place != S.get("entry_at"):
         S["entry_at"] = place
-        call gtk.fixed_move(fixed, entry, place[0], place[1])
-        call gtk.widget_set_size_request(entry, place[2], 30)
+        # pri prepoctu z rozlozeni okna (entry_place) se misto pouzije hned, jinak nove rozlozeni
+        if not S.get("placing", False):
+            unsafe:
+                call __lsl_qbe_call1(__lsl_symbol("gtk_widget_queue_resize"), __lsl_unbox_int(entry))
+            end
+        end
     end
     return 0
+end
+
+function overlay_new():
+    unsafe:
+        return __lsl_qbe_call0(__lsl_symbol("gtk_overlay_new"))
+    end
+end
+
+# Misto vstupniho pole si GtkOverlay bere pri kazdem rozlozeni okna z aktualni velikosti (zmena rozliseni) a do
+# minimalni velikosti okna ho nepocita: pole z vetsiho rozliseni by jinak okno drzelo sirsi nez obrazovka
+function entry_place(unused, widget, allocation, overlay):
+    S["placing"] = True
+    call update_size()
+    if S.get("entry_at") == None:
+        call update_geometry()
+    end
+    S["placing"] = False
+    place = S.get("entry_at")
+    if place == None:
+        return False
+    end
+    unsafe:
+        at = __lsl_unbox_int(allocation)
+        for k in range(4):
+            call __lsl_qbe_store32(at + k * 4, __lsl_unbox_int(place[k]))
+        end
+    end
+    return True
 end
 
 # radek a sloupec polozky; vypocet zabira cely prvni radek mrizky
@@ -1682,12 +1715,15 @@ call layer.set_exclusive_zone(window, -1)
 call layer.set_keyboard_mode(window, layer.KEYBOARD_EXCLUSIVE)
 # 512 = GDK_BUTTON_RELEASE_MASK (spusteni polozky az po uvolneni, tah posouva)
 call gtk.widget_add_events(window, gtk.POINTER_MOTION_MASK + gtk.BUTTON_PRESS_MASK + 512 + gtk.SCROLL_MASK + gtk.SMOOTH_SCROLL_MASK)
-fixed = gtk.fixed_new()
-call gtk.container_add(window, fixed)
+overlay = overlay_new()
+call gtk.container_add(window, overlay)
 entry = gtk.entry_new()
 call gtk.widget_set_name(entry, "luxos-launchpad-entry")
 call gtk.entry_set_max_length(entry, 200)
-call gtk.fixed_put(fixed, entry, 0, 0)
+unsafe:
+    call __lsl_qbe_call2(__lsl_symbol("gtk_overlay_add_overlay"), __lsl_unbox_int(overlay), __lsl_unbox_int(entry))
+end
+call glib.connect_data(overlay, "get-child-position", 2, entry_place, 0)
 css = gtk.css_load("")
 call apply_css()
 S["animate"] = gtk.object_get_bool(gtk.settings_get_default(), "gtk-enable-animations")

@@ -22,6 +22,7 @@
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/render/wlr_texture.h>
 #include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_linux_drm_syncobj_v1.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
@@ -569,7 +570,7 @@ corner_changed(struct deco *d, int i, struct corner_list *c)
  * SIGBUS a s nim cely kompozitor. Proto nejdriv kopie na GPU do vlastniho maleho bufferu (LINEAR, alokator
  * kompozitoru) a cte se az ten. Bez bufferu nebo pruchodu = false (volajici se bez vzorku obejde). */
 static bool
-read_client_pixels(struct wlr_texture *tex, struct wlr_box box, uint32_t *data)
+read_client_pixels(struct wlr_surface *s, struct wlr_texture *tex, struct wlr_box box, uint32_t *data)
 {
 	if (!comp.allocator || box.width <= 0 || box.height <= 0) {
 		return false;
@@ -583,8 +584,12 @@ read_client_pixels(struct wlr_texture *tex, struct wlr_box box, uint32_t *data)
 	bool ok = false;
 	struct wlr_render_pass *pass = wlr_renderer_begin_buffer_pass(comp.renderer, own, NULL);
 	if (pass) {
+		/* explicitni synchronizace: nedokresleny buffer by dal spatnou barvu zahlavi a rohu */
+		struct wlr_linux_drm_syncobj_surface_v1_state *sync = wlr_linux_drm_syncobj_v1_get_surface_state(s);
 		wlr_render_pass_add_texture(pass, &(struct wlr_render_texture_options){
 			.texture = tex,
+			.wait_timeline = sync ? sync->acquire_timeline : NULL,
+			.wait_point = sync ? sync->acquire_point : 0,
 			.src_box = { box.x, box.y, box.width, box.height },
 			.dst_box = { 0, 0, box.width, box.height },
 			.filter_mode = WLR_SCALE_FILTER_NEAREST,
@@ -635,7 +640,7 @@ corner_read(struct deco *d, int i, struct corner_list *c, double f, int n)
 		if (!wlr_box_intersection(&valid, &valid, &whole) || !wlr_box_intersection(&hit, &want, &valid)) {
 			continue;
 		}
-		ok = read_client_pixels(tex, hit, tmp);
+		ok = read_client_pixels(s, tex, hit, tmp);
 		if (!ok) {
 			break;
 		}
@@ -789,7 +794,7 @@ sample_client(struct deco *d, struct wlr_texture *tex, struct wlr_surface *s, st
 		return 0;
 	}
 	uint32_t *row = malloc(n * 4);
-	bool ok = read_client_pixels(tex, (struct wlr_box){ x0, y, n, 1 }, row);
+	bool ok = read_client_pixels(s, tex, (struct wlr_box){ x0, y, n, 1 }, row);
 	/* nepravidelne rozestupy: pravidelny vzor (pruhy, mrizka) nesmi vyjit jako jedna barva */
 	static const int at[SAMPLE_POINTS] = { 7, 23, 51, 68, 89 };
 	uint32_t px[SAMPLE_POINTS];

@@ -783,6 +783,49 @@ class WaylandLaunchpad(unittest.TestCase):
         lp.wait(r" sort category$", start=mark)
         self.assertFalse(any(" launch" in l or " activate" in l for l in lp.lines[mark:]), "tah nic nespusti")
 
+    def test_resolution_change_moves_search_field(self):
+        """Zmena rozliseni za behu (bezici Launchpad, skryty i otevreny): okno vypada presne jako po novem startu,
+        hlavne vstupni pole (kurzor, psany text) sedi v nakreslenem poli a ne na miste ze stareho rozliseni."""
+        self.start()
+        lp = self.resident()
+        self.open_by_key(lp)
+        self.close_by_key(lp)
+
+        def mode(size):
+            self.wlt("run", str(self.session), "wlr-randr", "--output", "HEADLESS-1", "--custom-mode", size)
+            time.sleep(0.6)
+
+        def picture():
+            time.sleep(0.5)
+            return self.shot()
+
+        shots = {}
+        mode("1024x768")
+        self.open_by_key(lp)
+        shots["1024x768"] = picture()
+        # otevreny Launchpad a dalsi zmena
+        mode("1366x768")
+        shots["1366x768"] = picture()
+        self.close_by_key(lp)
+        mode("800x600")
+        self.open_by_key(lp)
+        shots["800x600"] = picture()
+        self.close_by_key(lp)
+        self.assertEqual(self.procs[-1].poll(), None)
+        self.procs[-1].terminate()
+        self.procs[-1].wait(5)
+        for size, seen in shots.items():
+            mode(size)
+            fresh = self.resident()
+            self.open_by_key(fresh)
+            image = picture()
+            self.assertEqual(image[:2], seen[:2], size)
+            w = image[0]
+            wrong = [i // 3 for i in range(0, len(image[2]), 3) if max(abs(image[2][i + c] - seen[2][i + c]) for c in range(3)) > 24]
+            self.assertLess(len(wrong), 8, (size, [(k % w, k // w) for k in wrong[:5]]))
+            self.procs[-1].terminate()
+            self.procs[-1].wait(5)
+
     def test_panel_moves_above_onscreen_keyboard(self):
         """luxos-touch zapise vysku klavesnice na obrazovce (na sirku, na vysku) do XDG_RUNTIME_DIR/luxos-osk-visible:
         panel se vejde nad ni, po schovani klavesnice je zase uprostred."""

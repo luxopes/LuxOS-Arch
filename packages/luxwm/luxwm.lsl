@@ -1309,6 +1309,12 @@ function same_app(a, b):
     return app != "" and lc.view_app_id(b) == app and sandbox_id(a) == sandbox_id(b)
 end
 
+# Okna jednoho procesu: nativni dialog Electronu a Chromia (GTK) ma vlastni spojeni a prazdne app_id
+function same_process(a, b):
+    pid = vget(a, lc.VIEW_PID)
+    return pid > 0 and vget(b, lc.VIEW_PID) == pid and sandbox_id(a) == sandbox_id(b)
+end
+
 # Okno ze sandboxu ma vzdy zahlavi kompozitoru se znackou (nejde vypnout ani podvrhnout z aplikace)
 function sandbox_window(v):
     if vget(v, lc.VIEW_SANDBOXED) != 1:
@@ -2465,7 +2471,8 @@ function activate(v, origin, source):
     current = focused()
     allowed = origin == lc.ORIGIN_SHELL or origin == lc.ORIGIN_TASKBAR
     if origin == lc.ORIGIN_VIEW and current != 0 and source != 0:
-        allowed = source == current or same_app(source, current)
+        # same_process: odkaz z VS Code, zatimco je nad nim otevreny jeho dialog
+        allowed = source == current or same_app(source, current) or same_process(source, current)
     elif origin == lc.ORIGIN_CLIENT:
         # bez tokenu jen okna aplikace, ktera ma zamereni (zadne kradeze)
         allowed = (current != 0 and on_current(v) and sandbox_id(current) == sandbox_id(v)

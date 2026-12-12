@@ -235,6 +235,44 @@ class Protocols(unittest.TestCase):
         self.assertEqual(s.focused(), ["spusteny"])
         self.assertIn(f"activate {v['id']} origin 2", s.log())
 
+    def link_under_dialog(self, pointer_on_window):
+        """VS Code: odkaz se otevre az po chvili, kdyz ma zamereni nativni dialog stejneho procesu (vlastni spojeni,
+        bez app_id). Bezici prohlizec s tokenem z okna aplikace prijde dopredu."""
+        s = self.session()
+        path = os.path.join(s.dir, "token")
+        wlt("run", s.dir, "--bg", "env", "PROBE_TOKEN_FILE=" + path, self.probe, "--window", "prohlizec", "0")
+        browser = self.wait_view(s, "prohlizec")
+        # dele nez ACTIVATE_AFTER_INPUT_MS: o aktivaci rozhoduje jen token, ne nedavny vstup
+        link = self.spawn_in(s, self.probe, "--link", "editor", "4500")
+        v = self.wait_view(s, "editor")
+        s.input(f"move {v['x'] + 20} {v['y'] + 20}", "click", wait=0.3)
+        if not pointer_on_window:
+            s.input("move 1270 600", wait=0.1)
+        self.wait_view(s, "dialog")
+        self.assertEqual(s.focused(), ["dialog"])
+        for line in link.stdout:
+            if line.startswith("token "):
+                with open(path + ".new", "w") as f:
+                    f.write(line.split()[1])
+                os.rename(path + ".new", path)
+                break
+        time.sleep(0.8)
+        self.assertEqual(s.focused(), ["prohlizec"])
+        self.assertIn(f"activate {browser['id']} origin 1", s.log())
+        link.terminate()
+        link.wait(10)
+        link.stdout.close()
+
+    def test_link_under_own_dialog_raises_browser(self):
+        self.link_under_dialog(True)
+
+    def test_link_under_own_dialog_with_pointer_elsewhere(self):
+        # potrebuje wlroots0.20 s activation-same-process.patch; pripnuty sysroot harnessu je z Archu
+        lib = os.environ.get("LUXWM_PATCHED_WLROOTS")
+        if not lib:
+            self.skipTest("LUXWM_PATCHED_WLROOTS neni nastaveno (stavba wlroots0.20 s patchi)")
+        self.link_under_dialog(False)
+
     # ---- zamek ----
 
     def test_onscreen_keyboard_above_lock_only_from_allowlist(self):

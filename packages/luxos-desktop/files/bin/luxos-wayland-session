@@ -18,7 +18,7 @@ fi
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}/luxos
 # promenne, ktere potrebuji uzivatelske jednotky a aktivace pres D-Bus (na konci relace se zase smazou,
 # jinak by je dalsi prihlaseni do X11 nebo nova relace zdedily se starym socketem)
-VARS=(WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_ID
+VARS=(WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_ID DESKTOP_SESSION
       GDK_BACKEND QT_QPA_PLATFORM MOZ_ENABLE_WAYLAND SDL_VIDEODRIVER ELECTRON_OZONE_PLATFORM_HINT
       _JAVA_AWT_WM_NONREPARENTING XCURSOR_THEME XCURSOR_SIZE
       GTK_IM_MODULE QT_IM_MODULE XMODIFIERS SDL_IM_MODULE)
@@ -112,6 +112,10 @@ fi
 . /etc/profile
 set -u
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=LuxOS XDG_SESSION_DESKTOP=luxos
+# Chromium a Electron (VS Code, Discord) ukladaji hesla do klicenky jen v prostredi, ktere znaji; jinak VS Code hlasi
+# "An OS keyring couldn't be identified". Staci jim "xfce" v DESKTOP_SESSION. XDG_CURRENT_DESKTOP zustava LuxOS
+# (s XFCE by se spoustely polozky OnlyShowIn=XFCE).
+export DESKTOP_SESSION=luxos-xfce
 export GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM='wayland;xcb' MOZ_ENABLE_WAYLAND=1 SDL_VIDEODRIVER=wayland,x11
 export _JAVA_AWT_WM_NONREPARENTING=1
 # psani vietnamsky (fcitx5): stejne promenne jako na X11 (luxwm nema text-input-v3, GTK a Qt jdou pres D-Bus fcitx5);
