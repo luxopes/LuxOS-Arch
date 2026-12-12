@@ -380,6 +380,26 @@ function duration(seconds):
     return String(mins) + " min"
 end
 
+# Automaticky Sporic baterie pri 20 % (zapina Baterie a napajeni), jako luxos-battery na X11; po pripojeni
+# nabijecky ho vypne, ale jen kdyz ho zapnul on (znacka v XDG_RUNTIME_DIR, cte ji i luxos_lid_saver)
+function auto_saver(cap, code):
+    dir = glib.user_config_dir() + "/luxos"
+    if not exists(dir + "/powersaver-auto"):
+        return 0
+    end
+    mark = runtime_dir() + "/luxos-powersaver-auto-on"
+    if code == 2 and cap <= 20 and not exists(mark) and not exists(dir + "/powersaver"):
+        call writefile(mark, "")
+        call glib.spawn_quiet(["luxos-powersaver", "on"])
+        call glib.spawn_quiet(["notify-send", "-i", "battery-caution", "-a", "LuxOS", i18n.T("Battery Saver is on"),
+                               i18n.TF("Battery is at %s %%. Connect the charger.", [String(cap)])])
+    elif code != 2 and code != 0 and exists(mark):
+        call unlink(mark)
+        call glib.spawn_quiet(["luxos-powersaver", "off"])
+    end
+    return 0
+end
+
 # Ikona, text a popis jako luxos-battery (genmon); UPower State: 1 nabiji, 2 vybiji, 4 nabito, 5 ceka na nabijeni
 function render_battery(unused):
     bat = state["battery"]
@@ -392,6 +412,9 @@ function render_battery(unused):
     else:
         cap = Int(p.get("Percentage", 0.0) + 0.5)
         st_code = p.get("State", 0)
+        if "Percentage" in p:
+            call auto_saver(cap, st_code)
+        end
         icon = "battery-level-" + String((cap + 5) // 10 * 10)
         if st_code == 1:
             icon = icon + "-charging"

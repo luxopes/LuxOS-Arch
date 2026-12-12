@@ -3,8 +3,10 @@
  * dialog "xdialog" (WM_TRANSIENT_FOR) a pevna velikost (WM_NORMAL_HINTS min = max). Vypisuje "mapped JMENO",
  * "key JMENO KEYSYM" pro kazdy stisk (i autorepeat X serveru) a "closed JMENO" pro WM_DELETE_WINDOW; se
  * zavrenim hlavniho okna skonci. Vlastni kurzor nema, okna ukazuji kurzor korenoveho okna.
+ * Klavesa g v hlavnim okne pozada o polohu a velikost 70,90 320x240 (XMoveResizeWindow jako editor Godot s
+ * vlozenou hrou); --bare = okno bez zahlavi (_MOTIF_WM_HINTS).
  *
- *   x11-probe [--dialog] [--fixed WxH] [--title JMENO]
+ *   x11-probe [--dialog] [--bare] [--fixed WxH] [--title JMENO]
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,11 +44,13 @@ make(const char *name, int w, int h, int fixed)
 int
 main(int argc, char **argv)
 {
-	int dialog = 0, fixed = 0, w = 400, h = 300;
+	int dialog = 0, bare = 0, fixed = 0, w = 400, h = 300;
 	const char *title = "xmain";
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--dialog")) {
 			dialog = 1;
+		} else if (!strcmp(argv[i], "--bare")) {
+			bare = 1;
 		} else if (!strcmp(argv[i], "--fixed") && i + 1 < argc) {
 			fixed = sscanf(argv[++i], "%dx%d", &w, &h) == 2;
 		} else if (!strcmp(argv[i], "--title") && i + 1 < argc) {
@@ -60,6 +64,11 @@ main(int argc, char **argv)
 	}
 	wm_delete = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
 	Window main_win = make(title, w, h, fixed);
+	if (bare) {
+		long hints[5] = { 2, 0, 0, 0, 0 };	/* MWM_HINTS_DECORATIONS, zadna */
+		Atom motif = XInternAtom(dpy, "_MOTIF_WM_HINTS", False);
+		XChangeProperty(dpy, main_win, motif, motif, 32, PropModeReplace, (unsigned char *)hints, 5);
+	}
 	XMapWindow(dpy, main_win);
 	Window dlg = 0;
 	if (dialog) {
@@ -78,6 +87,9 @@ main(int argc, char **argv)
 			KeySym sym = XLookupKeysym(&e.xkey, 0);
 			const char *s = XKeysymToString(sym);
 			printf("key %s %s\n", name, s ? s : "?");
+			if (sym == XK_g) {
+				XMoveResizeWindow(dpy, main_win, 70, 90, 320, 240);
+			}
 		} else if (e.type == ClientMessage && (Atom)e.xclient.data.l[0] == wm_delete) {
 			printf("closed %s\n", name);
 			if (e.xany.window == main_win) {

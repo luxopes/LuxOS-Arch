@@ -82,6 +82,9 @@ if [[ ${1-} == --started ]]; then
     # bez dotykove obrazovky luxos-touch hned skonci
     [[ -x /usr/bin/luxos-touch ]] && systemd-run --user --quiet --collect --no-block -p PartOf=graphical-session.target \
         --unit=luxos-touch -- /usr/bin/luxos-touch session 2>/dev/null
+    # Sporic baterie: systemova cast, vykonovy profil a 60 Hz restart neprezije - obnovit jako v X11 (luxos-session);
+    # jinak prepinac ukazuje zapnuto, ale nic nesetri
+    [[ -x /usr/bin/luxos-powersaver ]] && /usr/bin/luxos-powersaver reapply >/dev/null 2>&1 &
     # zkratky z X11 relace (xfconf) jednou do ~/.config/luxwm/luxwm.conf; luxwm uz bezi a nacte je pres IPC
     timeout 10 /usr/lib/luxos/luxos-keyboard-settings --import-shortcuts >/dev/null 2>&1
     # Prvni prihlaseni: Prohlidka, pak Uvitani; po aktualizaci Co je noveho (jako v X11, luxos-session). Bezi jako

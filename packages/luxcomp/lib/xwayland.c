@@ -117,14 +117,22 @@ x_dissociate(struct wl_listener *listener, void *data)
 	}
 }
 
-/* Velikost si X klient urci sam, polohu az politika pri VIEW_MAP */
+/* Velikost si X klient urci sam, polohu az politika pri VIEW_MAP. Namapovane okno bez naseho zahlavi se smi i
+ * posunout (hra vlozena do editoru Godot, kterou editor drzi nad svym panelem). Okno na celou obrazovku nebo
+ * maximalizovane drzi rozmery od nas: editor Godot po Alt+Tab zada puvodni velikost a hra by zustala mala v rohu */
 static void
 x_configure(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, x_configure);
 	struct wlr_xwayland_surface_configure_event *e = data;
-	if (v->mapped) {
-		wlr_xwayland_surface_configure(v->xsurface, v->x, v->y, e->width, e->height);
+	struct wlr_xwayland_surface *xs = v->xsurface;
+	if (v->mapped && (xs->fullscreen || (xs->maximized_horz && xs->maximized_vert))) {
+		wlr_xwayland_surface_configure(xs, v->x, v->y, xs->width, xs->height);
+	} else if (v->mapped) {
+		if (!v->decorated && (e->mask & (XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y))) {
+			luxcomp_view_move(v->id, e->x, e->y);
+		}
+		wlr_xwayland_surface_configure(xs, v->x, v->y, e->width, e->height);
 	} else {
 		v->x = e->x;
 		v->y = e->y;

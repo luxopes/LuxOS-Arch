@@ -999,8 +999,18 @@ esac
         (flags / "cz.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="15">'
                                       '<rect width="20" height="15" fill="#d7141a"/><rect width="20" height="7.5" fill="#fff"/>'
                                       '<path d="M0 0L10 7.5L0 15Z" fill="#11457e"/></svg>')
+        # Sporic baterie pri 20 %: falesny luxos-powersaver jen zapisuje, cim ho lista zavolala
+        tools = self.session / "fake-saver"
+        tools.mkdir()
+        saver_log = tools / "log"
+        for name in ("luxos-powersaver", "notify-send"):
+            (tools / name).write_text(f'#!/bin/sh\necho "{name} $1" >> "{saver_log}"\n')
+            (tools / name).chmod(0o755)
+        saver_calls = lambda: [x for x in (saver_log.read_text() if saver_log.exists() else "").splitlines()  # noqa: E731
+                               if x.startswith("luxos-powersaver")]
+        auto = self.session / "config/luxos/powersaver-auto"
         env = dict(self.env, DBUS_SYSTEM_BUS_ADDRESS=addrs["system"], DBUS_SESSION_BUS_ADDRESS=addrs["session"],
-                   LUXOS_XKB_FLAGS=str(flags), LUXOS_BAR_NET_GRACE="1")
+                   LUXOS_XKB_FLAGS=str(flags), LUXOS_BAR_NET_GRACE="1", PATH=f"{tools}:{self.env['PATH']}")
         bar = self.bar(env)
         bar.wait(r"^status network network-wireless-signal-excellent-symbolic$")
         bar.wait(r"^status battery battery-level-80-symbolic 76 %$")
@@ -1028,6 +1038,17 @@ esac
         def send(line):
             fake.stdin.write(line.encode() + b"\n")
             fake.stdin.flush()
+        # bez volby se Sporic sam nezapne; s volbou jednou pri 20 %, po pripojeni nabijecky se vypne
+        for percent, code, on, want in ((19, 2, False, []), (18, 2, True, ["luxos-powersaver on"]),
+                                        (17, 2, True, ["luxos-powersaver on"]),
+                                        (17, 1, True, ["luxos-powersaver on", "luxos-powersaver off"]),
+                                        (60, 2, True, ["luxos-powersaver on", "luxos-powersaver off"])):
+            if on:
+                auto.touch()
+            send(f"battery {percent} {code}")
+            time.sleep(0.6)
+            self.assertEqual(saver_calls(), want, (percent, code))
+        auto.unlink()
         mark = bar.mark()
         send("battery 15 1")
         bar.wait(r"^status battery battery-level-20-charging-symbolic 15 %$", start=mark)

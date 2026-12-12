@@ -129,6 +129,39 @@ class X11Windows(unittest.TestCase):
         self.assertEqual(self.s.state()["views"]["xfree"]["maximized"], 1)
 
     @unittest.skipUnless(os.path.exists(GRIM), "grim not in the sysroot")
+    def geometry(self, title="xmain"):
+        v = self.s.state()["views"][title]
+        return v["x"], v["y"], v["w"], v["h"]
+
+    def test_client_resize_does_not_shrink_fullscreen_or_maximized_window(self):
+        # editor Godot po Alt+Tab zada vlozene hre puvodni velikost: hra na cele obrazovce by zustala mala v rohu
+        self.start("--bare")
+        self.wait("mapped xmain")
+        self.view("xmain")
+        time.sleep(0.5)
+        for keys in (("key F11",), ("keydown super", "key Up", "keyup super")):
+            self.s.input(*keys, wait=0.6)
+            big = self.geometry()
+            self.assertGreater(big[2], 1000, keys)
+            self.s.input("key g", wait=0.6)
+            self.assertEqual(self.geometry(), big, keys)
+            self.s.input(*keys, wait=0.6)
+            self.assertLess(self.geometry()[2], 1000, keys)
+
+    def test_client_may_move_only_window_without_our_titlebar(self):
+        self.start("--bare")
+        self.wait("mapped xmain")
+        self.view("xmain")
+        time.sleep(0.5)
+        self.s.input("key g", wait=0.6)
+        self.assertEqual(self.geometry(), (70, 90, 320, 240))
+        self.start("--title", "xframed")
+        self.wait("mapped xframed")
+        before = self.view("xframed")
+        time.sleep(0.5)
+        self.s.input("key g", wait=0.6)
+        self.assertEqual(self.geometry("xframed"), (before["x"], before["y"], 320, 240))
+
     def test_x11_window_shows_theme_cursor(self):
         # X11 okno bez vlastniho kurzoru ukazuje kurzor korenoveho okna: bez nastaveni od kompozitoru krizek
         # X serveru. Kurzor "default" ma hotspot ve spicce vlevo nahore, krizek kolem stredu.

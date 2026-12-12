@@ -1717,7 +1717,8 @@ end
 legacy_full = {}
 
 function covers_output(v):
-    if vget(v, lc.VIEW_X11) != 1 or vget(v, lc.VIEW_PARENT) != 0 or vget(v, lc.VIEW_DECO_TOP) != 0:
+    # maximalizovane okno bez zahlavi na plose bez listy (skryvana lista) ma taky rozmery monitoru, ale hra neni
+    if v in maxed or vget(v, lc.VIEW_X11) != 1 or vget(v, lc.VIEW_PARENT) != 0 or vget(v, lc.VIEW_DECO_TOP) != 0:
         return False
     end
     out = output_of(v)

@@ -45,6 +45,9 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno
 - **Obrazovka při videu a hře nezhasne** (`luxos-desktop` 1.1.0-211, v relaci X11 `xfce4-screensaver` 4.20.2-1.9): aplikace, které o to žádají přes `org.freedesktop.ScreenSaver` nebo portál (hry, přehrávače, aplikace z Flathubu), neměly komu říct, že má obrazovka zůstat zapnutá. Teď se při tom obrazovka nevypne a počítač neuspí; skončí to samo, když se aplikace zavře. Automatické zamykání na Waylandu běží dál.
+- **Spořič baterie na Waylandu opravdu šetří i po novém přihlášení** (`luxos-desktop` 1.1.0-212): přepínač ukazoval zapnuto, ale po restartu nebo odhlášení se úsporný profil, omezení procesoru ani 60 Hz nenastavily. Na Waylandu teď funguje i volba „Zapnout automaticky při 20 %“.
+- **Okno X11 bez záhlaví jde po maximalizaci zase zmenšit i se skrytou lištou** (`luxwm` 0.1.0-60): bralo se omylem jako hra přes celou obrazovku.
+- **Hra spuštěná z editoru Godot zůstane na celé obrazovce** (`luxcomp` 0.1.0-55): po Alt+Tab a návratu se zmenšila do levého horního rohu a pod ní byl vidět editor. Hra vložená v okně editoru už také nesedí příliš vysoko a nezakrývá jeho tlačítka. Týká se i dalších aplikací X11, které samy mění velikost okna.
 - **Launchpad (relace X11) nespadne při rychlém zavření a na menších obrazovkách ukáže delší názvy** (`rofi` 2.0.0-1.6, `luxos-desktop` 1.1.0-210): když se zavřel dřív, než se načetly ikony, občas skončil chybou. Na obrazovkách do šířky 1600 px je teď panel širší, takže se názvy méně zkracují.
 - **LuxAI umí pracovat bez ptaní** (`luxai` 2.1.0-5): nová volba v Nastavení › Oprávnění agenta, výchozí vypnutá a s varováním při zapnutí. LuxAI se pak neptá před běžnými akcemi. Na nebezpečné akce a soukromé soubory se ptá dál a heslo správce zůstává potřeba.
 - **Potvrzení v oknech LuxAI funguje** (`luxai` 2.1.0-5): smazání konverzace, odhlášení nebo výběr souboru se braly jako zrušení.
