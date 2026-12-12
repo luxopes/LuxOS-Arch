@@ -27,6 +27,7 @@ PROFILES = DIR + "/studio-profiles.json"
 # Stylove volby: [soubor, klic, vychozi hodnota]
 STYLE = [
     ["appearance", "BAR_OPACITY", "62"],
+    ["appearance", "BAR_COVER", "wallpaper"],
     ["appearance", "BAR_STYLE", "rounded"],
     ["appearance", "BAR_CLOCK", "center"],
     ["appearance", "BAR_SECONDS", "no"],
@@ -54,7 +55,8 @@ STYLE = [
 RANGES = {"BAR_OPACITY": [0, 100], "DOCK_OPACITY": [0, 100], "ICON_SIZE": [24, 128], "ZOOM": [100, 200],
     "SPACING": [50, 180], "MOVE_MS": [0, 400], "window_shadow": [0, 200], "window_animations": [0, 300],
     "slide_ms": [0, 2000], "blur_radius": [8, 64]}
-CHOICES = {"BAR_STYLE": ["rounded", "classic"], "BAR_CLOCK": ["center", "right"], "BAR_SECONDS": ["yes", "no"],
+# BAR_COVER: clear = bez pozadi (vychozi LuxOS, skel), wallpaper = sklo, material = plocha jako panel Windows
+CHOICES = {"BAR_COVER": ["wallpaper", "clear", "material"], "BAR_STYLE": ["rounded", "classic"], "BAR_CLOCK": ["center", "right"], "BAR_SECONDS": ["yes", "no"],
     "BAR_DATE": ["yes", "no"], "WM_BUTTONS": ["auto", "standard", "large", "larger"],
     "WM_BUTTON_SIDE": ["left", "right"], "WM_BUTTON_STYLE": ["lights", "icons"], "HIDE": dock.HIDE_MODES,
     "INDICATOR": dock.INDICATORS, "blur": ["yes", "no"], "BAR_POSITION": ["top", "bottom"], "BAR_START": ["menu", "launchpad"],
@@ -65,18 +67,18 @@ BUTTON_LAYOUTS = {"left": "close,minimize,maximize:", "right": ":minimize,maximi
 
 # Hotove vzhledy: jen odchylky od vychozich hodnot. Polozky listy meni jen ty, ktere je uvadeji.
 PRESETS = [
-    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "values": {"BAR_SHOW_APP": "1", "BAR_SHOW_TASKS": "0"}},
+    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "values": {"BAR_COVER": "clear", "BAR_SHOW_APP": "1", "BAR_SHOW_TASKS": "0"}},
     {"id": "glass", "title": "Glass", "hint": "See-through menu bar and Dock, stronger blur and shadows.",
      "values": {"BAR_OPACITY": "15", "DOCK_OPACITY": "35", "blur_radius": "48", "window_shadow": "140"}},
     {"id": "minimal", "title": "Minimal", "hint": "Fewer items in the menu bar, the Dock appears at the bottom edge.",
-     "values": {"BAR_OPACITY": "0", "BAR_DATE": "no", "HIDE": "autohide", "ICON_SIZE": "44", "ZOOM": "100",
+     "values": {"BAR_COVER": "clear", "BAR_OPACITY": "0", "BAR_DATE": "no", "HIDE": "autohide", "ICON_SIZE": "44", "ZOOM": "100",
                 "INDICATOR": "running", "BAR_SHOW_WORKSPACES": "0", "BAR_SHOW_KEYBOARD": "0", "BAR_SHOW_SEARCH": "0"}},
     {"id": "compact", "title": "Compact", "hint": "Smaller Dock and lighter shadows for small screens.",
-     "values": {"BAR_STYLE": "classic", "ICON_SIZE": "36", "ZOOM": "130", "SPACING": "70", "window_shadow": "60"}},
+     "values": {"BAR_COVER": "clear", "BAR_STYLE": "classic", "ICON_SIZE": "36", "ZOOM": "130", "SPACING": "70", "window_shadow": "60"}},
     {"id": "touch", "title": "Large Controls", "hint": "Big Dock icons and window buttons for touch screens.",
-     "values": {"ICON_SIZE": "72", "ZOOM": "100", "SPACING": "120", "WM_BUTTONS": "large"}},
+     "values": {"BAR_COVER": "clear", "ICON_SIZE": "72", "ZOOM": "100", "SPACING": "120", "WM_BUTTONS": "large"}},
     {"id": "windows", "title": "Windows Style", "hint": "Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.",
-     "values": {"BAR_POSITION": "bottom", "BAR_START": "launchpad", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
+     "values": {"BAR_COVER": "material", "BAR_POSITION": "bottom", "BAR_START": "launchpad", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
                 "BAR_OPACITY": "90", "BAR_SHOW_APP": "0", "BAR_SHOW_TASKS": "1", "HIDE": "off",
                 "WM_BUTTON_SIDE": "right", "WM_BUTTON_STYLE": "icons"}},
     {"id": "saver", "title": "Performance", "hint": "No blur and animations. Saves battery and helps in games.",

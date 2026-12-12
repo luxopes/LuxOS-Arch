@@ -209,7 +209,10 @@ cleanup() {
 trap 'kill -TERM "$wm" 2>/dev/null' TERM HUP INT
 
 # --intro: plocha se po prihlaseni objevi az nakreslena (prolnuti z cerne jako luxos-session-cover na X11)
-/usr/bin/luxwm --intro "$0 --started" >"$log" 2>&1 &
+# s prednosti na procesoru, at se plocha neseka pod zatezi; kdyz spoustec nejde, luxwm primo
+rt=(/usr/lib/luxos/luxos-realtime)
+"${rt[@]}" --check 2>/dev/null || rt=()
+"${rt[@]}" /usr/bin/luxwm --intro "$0 --started" >"$log" 2>&1 &
 wm=$!
 wait "$wm"
 rc=$?

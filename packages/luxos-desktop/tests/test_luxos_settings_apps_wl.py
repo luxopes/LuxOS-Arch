@@ -221,14 +221,15 @@ class SettingsAppsWayland(unittest.TestCase):
         config = Path(self.env["XDG_CONFIG_HOME"])
         (config / "luxos").mkdir(parents=True, exist_ok=True)
         appearance = config / "luxos/appearance.conf"
-        appearance.write_text("WALLPAPER=keep.png\n")
+        # jako novy ucet (skel): lista bez pozadi s bilym pismem
+        appearance.write_text("WALLPAPER=keep.png\nBAR_COVER=clear\nBAR_TEXT=white\n")
         dock = config / "luxos/dock.conf"
         dock.write_text('ITEMS="firefox.desktop trash"\nPOSITION=left\n')
         self.open("luxos-studio", "looks", LANGUAGE="en", LANG="C.UTF-8")
         self.check_window("luxos-studio", "Looks")
         self.app.ask("preset windows")
         text = appearance.read_text()
-        for line in ("BAR_POSITION=bottom", "BAR_START=launchpad", "BAR_SHOW_TASKS=1", "BAR_SHOW_APP=0", "BAR_CLOCK=right",
+        for line in ("BAR_COVER=material", "BAR_POSITION=bottom", "BAR_START=launchpad", "BAR_SHOW_TASKS=1", "BAR_SHOW_APP=0", "BAR_CLOCK=right",
                      "WM_BUTTON_SIDE=right", "WM_BUTTON_STYLE=icons", "WALLPAPER=keep.png"):
             self.assertIn(line, text)
         self.assertIn("HIDE=off", dock.read_text())
@@ -239,7 +240,7 @@ class SettingsAppsWayland(unittest.TestCase):
         self.shot("studio-windows-preset")
         self.app.ask("preset luxos")
         text = appearance.read_text()
-        for line in ("BAR_POSITION=top", "BAR_START=menu", "BAR_SHOW_TASKS=0", "BAR_SHOW_APP=1", "WM_BUTTON_SIDE=left",
+        for line in ("BAR_COVER=clear", "BAR_POSITION=top", "BAR_START=menu", "BAR_SHOW_TASKS=0", "BAR_SHOW_APP=1", "WM_BUTTON_SIDE=left",
                      "WM_BUTTON_STYLE=lights"):
             self.assertIn(line, text)
         self.assertIn("HIDE=dodge", dock.read_text())

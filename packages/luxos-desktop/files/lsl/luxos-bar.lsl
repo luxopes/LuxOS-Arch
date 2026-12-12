@@ -111,6 +111,9 @@ function read_conf():
     ui["dark"] = lglib.read_text(config_dir() + "/appearance").strip() == "dark"
     ui["blur"] = material.compositor_blur()
     ui["clear"] = conf("BAR_COVER", "") == "clear"
+    # hlavni panel jako ve Windows (Studio, Styl Windows): plna bila (v tmavem rezimu tmava) plocha, jen mirne
+    # pruhledna podle BAR_OPACITY, pismo podle rezimu i bez rozmazani v kompozitoru (bez vyrezu tapety)
+    ui["material"] = conf("BAR_COVER", "") == "material"
     shade = conf("BAR_SHADE", "35")
     ui["shade"] = min(100, Int(shade)) if text.is_digits(shade) else 35
     ui["opacity"] = panel_values.number(conf("BAR_OPACITY", ""), 62, 0, 100)
@@ -289,7 +292,7 @@ function decide_look(bar):
         end
         return 0
     end
-    if ui["blur"]:
+    if ui["blur"] or ui["material"]:
         # material listy ma kontrast 4,5:1 pro pismo rezimu nad cimkoli (tokens MATERIAL thin), bez zavoje
         changed = bar["dark_ink"] == ui["dark"] or bar["scrim"] != 0.0
         bar["dark_ink"] = not ui["dark"]
@@ -479,11 +482,14 @@ function paint_bar(bar, cr, w):
         end
         return 0
     end
-    if ui["blur"]:
+    if ui["blur"] or ui["material"]:
         # rozmazane pozadi kresli kompozitor; tonovani a vlasova cara dole (svetla lista nad svetlym oknem)
         call cairo.save(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
-        fill = tokens.material("bar", ui["dark"], True)
+        fill = tokens.material("bar", ui["dark"], ui["blur"])
+        if ui["material"] and not ui["dark"]:
+            fill = [255, 255, 255, fill[3]]
+        end
         call material.set_rgba(cr, [fill[0], fill[1], fill[2], material.adjusted_alpha(Float(fill[3]), ui["opacity"], 62)])
         call cairo.paint(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_OVER)
@@ -894,16 +900,21 @@ function on_ws_draw(bar, cr, area):
     total = Float(count * WS_BOX_W + (count - 1) * WS_GAP)
     sx = (w - total) / 2.0
     sy = (h - Float(WS_BOX_H)) / 2.0
+    # barva pisma listy: na bile liste (styl Windows) tmave
+    ink = [255, 255, 255]
+    if bar["dark_ink"]:
+        ink = tokens.COLORS["on_glass_light"]
+    end
     index = 0
     while index < count:
         bx = sx + Float(index) * Float(WS_BOX_W + WS_GAP)
         active = index == ws_state["current"] - 1
         call cairo.rounded_rectangle(cr, bx, sy, Float(WS_BOX_W), Float(WS_BOX_H), WS_R)
         if active:
-            call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, 0.85)
+            call material.set_rgba(cr, [ink[0], ink[1], ink[2], 0.85])
             call cairo.fill(cr)
         else:
-            call cairo.set_source_rgba(cr, 1.0, 1.0, 1.0, 0.3)
+            call material.set_rgba(cr, [ink[0], ink[1], ink[2], 0.3])
             call cairo.fill(cr)
         end
         index += 1

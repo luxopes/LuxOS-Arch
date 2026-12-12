@@ -320,6 +320,45 @@ class WaylandBar(unittest.TestCase):
         # pod listou nic (zadna plocha zavoje, okno listy presne 28 px)
         self.assertEqual(pixel(image, 640, BAR + 2), "000000")
 
+    def test_no_internet_icon_waits_for_rechecks(self):
+        # po probuzeni hlasi NetworkManager chvili "bez internetu" (dalsi kontrola az za desitky sekund): lista si
+        # o kontrolu rika sama a "!" ukaze, az kdyz internet nejde NET_GRACE s
+        self.start()
+        addrs = self.private_buses()
+        fake = subprocess.Popen(["python3", "-I", str(HERE / "fake_bar_services.py"), addrs["system"], addrs["session"]],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.procs.append(fake)
+        services = Bar(fake)
+        services.wait(r"^ready$")
+        bar = self.bar(dict(self.env, DBUS_SYSTEM_BUS_ADDRESS=addrs["system"], DBUS_SESSION_BUS_ADDRESS=addrs["session"],
+                            LUXOS_BAR_NET_GRACE="5"))
+        bar.wait(r"^status network network-wireless-signal-excellent-symbolic$")
+
+        def send(line):
+            fake.stdin.write(line.encode() + b"\n")
+            fake.stdin.flush()
+        warning = r"^status network luxos-network-no-internet-symbolic$"
+        # kratky vypadek: zadny "!", ale lista o kontrolu pozadala
+        mark = bar.mark()
+        send("connectivity 3")
+        services.wait(r"^check-connectivity$", timeout=4)
+        send("connectivity 4")
+        time.sleep(6)
+        self.assertFalse([x for x in bar.lines[mark:] if re.search(warning, x)], "! during a short outage")
+        # internet opravdu nejde: "!" az po cekani, po navratu hned pryc
+        mark = bar.mark()
+        started = time.monotonic()
+        send("connectivity 3")
+        bar.wait(warning, start=mark, timeout=12)
+        self.assertGreater(time.monotonic() - started, 4)
+        mark = bar.mark()
+        send("connectivity 4")
+        bar.wait(r"^status network network-wireless-signal-excellent-symbolic$", start=mark, timeout=3)
+        # prihlaseni do site (portal) bez cekani
+        mark = bar.mark()
+        send("connectivity 2")
+        bar.wait(warning, start=mark, timeout=3)
+
     def test_exits_after_update_replaced_binary(self):
         # aktualizace baliku nahradi /usr/bin/luxos-bar (/proc/self/exe "(deleted)"): lista skonci a systemd
         # spusti novou verzi; dokud soubor existuje, bezi dal
@@ -568,6 +607,31 @@ class WaylandBar(unittest.TestCase):
         image = self.shot()
         self.assertNotEqual(pixel(image, 640, 4), "000000")
         self.assertEqual(pixel(image, 640, 799 - 4), "000000")
+
+    def test_windows_look_is_a_light_solid_bar(self):
+        """Styl Windows nad vychozim uctem (BAR_COVER=clear, BAR_TEXT=white ze skel): ve svetlem rezimu bila, jen
+        mirne pruhledna lista s tmavym pismem i nad tmavou tapetou, v tmavem rezimu tmava."""
+        self.start(wallpaper="dark")
+        bar = self.bar()
+        bar.wait(r"^drawn ")
+        conf = self.session / "config/luxos/appearance.conf"
+        mark = bar.mark()
+        tmp = conf.with_suffix(".new")
+        tmp.write_text(conf.read_text() + "BAR_TEXT=white\nBAR_COVER=material\nBAR_POSITION=bottom\nBAR_STYLE=classic\n"
+                       "BAR_OPACITY=90\nBAR_CLOCK=right\n")
+        tmp.rename(conf)
+        bar.wait(r"^look \S+ ink=dark material$", start=mark)
+        bar.wait(r"^drawn ", start=mark)
+        time.sleep(0.5)
+        image = self.shot()
+        color = pixel(image, 640, 800 - BAR // 2)
+        self.assertGreater(min(int(color[i:i + 2], 16) for i in (0, 2, 4)), 215, color)
+        mark = bar.mark()
+        (conf.parent / "appearance").write_text("dark\n")
+        bar.wait(r"^look \S+ ink=white material$", start=mark)
+        time.sleep(0.5)
+        color = pixel(self.shot(), 640, 800 - BAR // 2)
+        self.assertLess(max(int(color[i:i + 2], 16) for i in (0, 2, 4)), 70, color)
 
     def test_tasks_list_and_start_button(self):
         """Styl Windows: BAR_SHOW_TASKS=1 = tlacitka otevrenych oken (klik na aktivni minimalizuje, jinak aktivuje),
@@ -892,7 +956,7 @@ esac
                                       '<rect width="20" height="15" fill="#d7141a"/><rect width="20" height="7.5" fill="#fff"/>'
                                       '<path d="M0 0L10 7.5L0 15Z" fill="#11457e"/></svg>')
         env = dict(self.env, DBUS_SYSTEM_BUS_ADDRESS=addrs["system"], DBUS_SESSION_BUS_ADDRESS=addrs["session"],
-                   LUXOS_XKB_FLAGS=str(flags))
+                   LUXOS_XKB_FLAGS=str(flags), LUXOS_BAR_NET_GRACE="1")
         bar = self.bar(env)
         bar.wait(r"^status network network-wireless-signal-excellent-symbolic$")
         bar.wait(r"^status battery battery-level-80-symbolic 76 %$")

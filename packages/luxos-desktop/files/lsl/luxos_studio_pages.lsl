@@ -28,7 +28,7 @@ BAR_ICONS = {"app": "preferences-desktop-apps-symbolic", "workspaces": "view-gri
     "control-center": "preferences-system-symbolic", "notifications": "preferences-system-notifications-symbolic"}
 
 S = {"start": {}, "undo": 0, "boxes": {}, "stale": [], "current": "", "wallpaper": 0, "wallpaper_read": False,
-     "cards": {}, "profile_entry": 0, "pin_combo": 0, "fill": {}, "blur_strength": 0, "raw": {}}
+     "cards": {}, "profile_entry": 0, "pin_combo": 0, "fill": {}, "blur_strength": 0, "bar_opacity": 0, "raw": {}}
 
 function ptr(value):
     unsafe:
@@ -182,6 +182,8 @@ function on_switch_value(spec, on):
     call set_value(spec[0], spec[1] if on else spec[2])
     if spec[0] == "blur" and S["blur_strength"] != 0:
         call gtk.widget_set_sensitive(S["blur_strength"], on)
+    elif spec[0] == "BAR_COVER" and S["bar_opacity"] != 0:
+        call gtk.widget_set_sensitive(S["bar_opacity"], not on)
     end
     return 0
 end
@@ -300,7 +302,8 @@ function draw_look(values, cr, area):
     # lista (nahore, nebo dole jako hlavni panel Windows)
     bar_h = 7.0
     bar_y = h - bar_h if values.get("BAR_POSITION", "top") == "bottom" else 0.0
-    call cairo.set_source_rgba(cr, 0.96, 0.97, 0.99, 0.18 + 0.75 * number(values, "BAR_OPACITY") / 100.0)
+    cover = 0.0 if values.get("BAR_COVER", "") == "clear" else 0.75 * number(values, "BAR_OPACITY") / 100.0
+    call cairo.set_source_rgba(cr, 0.96, 0.97, 0.99, 0.18 + cover)
     call cairo.rectangle(cr, 0.0, bar_y, w, bar_h)
     call cairo.fill(cr)
     call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.8)
@@ -566,7 +569,12 @@ function fill_bar(box):
     call combo_row(g, i18n.T("Position on screen"), "", values, "BAR_POSITION", [["top", "Top"], ["bottom", "Bottom"]], "")
     call switch_row(g, i18n.T("Logo opens Launchpad"), i18n.T("Like the Start button. The system menu is on the right mouse button."),
                     values, "BAR_START", "launchpad", "menu")
-    call slider_row(g, i18n.T("Opacity"), i18n.T("0 % lets the wallpaper show through completely."), values, "BAR_OPACITY", 0, 100)
+    # bez pozadi (vychozi) kryti nic nemeni; pozadi listy dole je plocha jako hlavni panel Windows
+    call switch_row(g, i18n.T("Menu bar without background"), i18n.T("Like the lock screen: only the wallpaper and white icons."),
+                    values, "BAR_COVER", "clear", "material" if values["BAR_POSITION"] == "bottom" else "wallpaper")
+    S["bar_opacity"] = ui.slider(0, 100, Int(values["BAR_OPACITY"]), 220, on_slider_value, "BAR_OPACITY")
+    call gtk.widget_set_sensitive(S["bar_opacity"], values["BAR_COVER"] != "clear")
+    call ui.row(g, i18n.T("Opacity"), i18n.T("0 % lets the wallpaper show through completely."), S["bar_opacity"])
     call switch_row(g, i18n.T("Rounded corners"), "", values, "BAR_STYLE", "rounded", "classic")
     call switch_row(g, i18n.T("Clock in the middle"), "", values, "BAR_CLOCK", "center", "right")
     call switch_row(g, i18n.T("Show Date"), "", values, "BAR_DATE", "yes", "no")

@@ -10,7 +10,8 @@ StartLimitBurst=10
 
 [Service]
 Type=exec
-ExecStart=/usr/lib/luxos/luxos-dock
+# prednost na procesoru pro animace (bez opravneni bezi normalne)
+ExecStart=/usr/lib/luxos/luxos-realtime /usr/lib/luxos/luxos-dock
 Restart=always
 RestartSec=200ms
 RestartPreventExitStatus=2

@@ -1152,6 +1152,7 @@ function on_draw(cr, widget):
         call draw_label(cr, items[hover]["name"], lay[0][hover] + lay[1][hover] / 2.0, base - lay[1][hover])
     end
     call update_region(lay)
+    call debug("paint " + String(now() - started))
     if timers["tick"] != 0 and anims["zoom"][3] != 0:
         cost = now() - started
         call debug("frame " + String(cost) + " " + String(anims["zoom"][0]))

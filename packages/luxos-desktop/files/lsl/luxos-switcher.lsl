@@ -22,7 +22,10 @@ ICON_BORDER = 5
 MAX_RATIO = 0.8
 STATE_CHECKED = 2048
 GRIM = "/usr/bin/grim"
-SHOW_WAIT_MS = 250
+SHOW_WAIT_MS = 120
+# Panel s nahledy z minula se ukaze hned a okna se prefoti, az kdyz zustane otevreny: snimani (proces grim na okno
+# a cteni z GPU v kompozitoru) by jinak brzdilo prave prvni snimky panelu a rychle tuknuti Alt+Tab ho nepotrebuje
+REFRESH_MS = 250
 # Nahledy oken se pamatuji i mezi plochami (nejvys tolik); po prepnuti plochy se nove viditelna okna
 # nasnimaji predem (PREFETCH_MS, az se vykresli), takze Alt+Tab hned ukaze nahledy, ne ikony
 SHOT_CACHE = 32
@@ -36,7 +39,7 @@ WINDOW_RADIUS = 12.0
 
 S = {"visible": False, "items": [], "pos": 0, "win": 0, "vbox": 0, "grid": 0, "label": 0, "buttons": [],
      "size": PREVIEW_SIZE, "preview": True, "icons": {}, "shots": {}, "busy": {}, "dir": "",
-     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0, "mode": "windows", "prefetch": 0,
+     "wanted": [], "pending": 0, "waiting": False, "timer": 0, "watch": 0, "mode": "windows", "prefetch": 0, "refresh": 0,
      "sizes": {}}
 
 function app_icon(app_id, size, scale):
@@ -186,7 +189,28 @@ function request_shots():
     if not S["preview"]:
         return 0
     end
+    call stop_refresh()
+    if all_shots():
+        S["refresh"] = glib.timeout_add_data(REFRESH_MS, refresh_now, 0)
+        return 0
+    end
     call capture_items(S["items"])
+    return 0
+end
+
+function refresh_now(unused):
+    S["refresh"] = 0
+    if S["visible"]:
+        call capture_items(S["items"])
+    end
+    return False
+end
+
+function stop_refresh():
+    if S["refresh"] != 0:
+        call glib.source_remove(S["refresh"])
+        S["refresh"] = 0
+    end
     return 0
 end
 
@@ -496,6 +520,7 @@ end
 
 function hide_switcher():
     call stop_timer()
+    call stop_refresh()
     if S["watch"] != 0:
         call glib.source_remove(S["watch"])
         S["watch"] = 0

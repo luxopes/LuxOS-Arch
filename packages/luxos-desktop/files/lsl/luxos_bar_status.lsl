@@ -27,6 +27,13 @@ PROPS = "org.freedesktop.DBus.Properties"
 # NMState: CONNECTING 40, CONNECTED_SITE 60 (luxos-netcheck); NMConnectivityState: 1 none, 2 portal, 3 limited
 NM_CONNECTING = 40
 NM_CONNECTED_SITE = 60
+# Po pripojeni (probuzeni, jina sit) hlasi NetworkManager chvili "bez internetu", nez probehne jeho kontrola; kdyz
+# prvni pokus nevyjde (DNS Tailscale jeste nebezi), dalsi dela az za desitky sekund a "!" svitil i minutu zbytecne.
+# Lista si proto o kontrolu rika sama a "!" ukaze, az kdyz internet nejde NET_GRACE s (portal hned).
+NET_GRACE = env.get("LUXOS_BAR_NET_GRACE", "15")
+NET_RECHECK = 2         # s mezi kontrolami behem cekani
+NET_RECHECK_SLOW = 10   # s potom, dal uz staci kontrola NetworkManageru
+NET_RECHECK_LIMIT = 180
 
 state = {
     "network": {"icon": "", "tip": "", "portal": False, "props": {}, "ap": {}, "id": ""},
@@ -37,7 +44,7 @@ state = {
 }
 st = {"changed": None, "system": 0, "session": 0, "ap_path": "", "ap_sub": 0,
       "active_path": "", "active_sub": 0, "active_props": {}, "device_path": "", "device_sub": 0,
-      "device_props": {}, "pactl_started": 0,
+      "device_props": {}, "pactl_started": 0, "limited_since": 0, "limited_primary": "", "recheck": 0,
       "sound_armed": False, "sound_busy": False, "sound_again": False, "wm_keyboard": False}
 
 function emit(kind):
@@ -243,6 +250,47 @@ function signal_icon(strength):
     return "network-wireless-signal-none-symbolic"
 end
 
+function on_connectivity_checked(unused, value, message):
+    return 0
+end
+
+function limited_for():
+    return (glib.monotonic_time() - st["limited_since"]) // 1000000
+end
+
+function recheck_network(step):
+    st["recheck"] = 0
+    if st["limited_since"] == 0:
+        return False
+    end
+    # vysledek prijde jako zmena Connectivity; chyba (bez opravneni) nevadi, zbyva kontrola NetworkManageru
+    call lgio.call_async(st["system"], NM, NM_PATH, NM, "CheckConnectivity", [], "", 10000, on_connectivity_checked, 0)
+    call render_network()
+    if limited_for() < NET_RECHECK_LIMIT:
+        step = NET_RECHECK if limited_for() < Int(NET_GRACE) else NET_RECHECK_SLOW
+        st["recheck"] = lglib.timeout_add_seconds_data(step, recheck_network, 0)
+    end
+    return False
+end
+
+# Pripojeno bez internetu; True = uz dost dlouho na "!" v liste
+function no_internet(limited, primary):
+    if not limited or st["limited_primary"] != primary:
+        st["limited_since"] = 0
+        st["limited_primary"] = primary
+    end
+    if not limited:
+        return False
+    end
+    if st["limited_since"] == 0:
+        st["limited_since"] = glib.monotonic_time()
+        if st["recheck"] == 0:
+            st["recheck"] = lglib.timeout_add_seconds_data(1, recheck_network, 0)
+        end
+    end
+    return limited_for() >= Int(NET_GRACE)
+end
+
 function render_network():
     net = state["network"]
     p = net["props"]
@@ -250,6 +298,7 @@ function render_network():
     net["context"] = [p.get("PrimaryConnection", "/"), st["ap_path"], p.get("WirelessEnabled", True)]
     net["portal"] = False
     if len(p) == 0:
+        call no_internet(False, "")
         net["icon"] = ""
         net["tip"] = ""
     else:
@@ -257,9 +306,12 @@ function render_network():
         connectivity = p.get("Connectivity", 0)
         kind = p.get("PrimaryConnectionType", "")
         wifi = kind == "802-11-wireless"
-        if nm_state >= NM_CONNECTED_SITE and (connectivity == 1 or connectivity == 2 or connectivity == 3):
-            # jako luxos-netcheck: pripojeno, ale internet neni; portal hlasi NetworkManager nebo luxos-hub
-            net["portal"] = connectivity == 2 or exists(runtime_dir() + "/luxos-portal")
+        limited = nm_state >= NM_CONNECTED_SITE and (connectivity == 1 or connectivity == 2 or connectivity == 3)
+        # portal hlasi NetworkManager nebo luxos-hub
+        portal = limited and (connectivity == 2 or exists(runtime_dir() + "/luxos-portal"))
+        if no_internet(limited, p.get("PrimaryConnection", "/")) or portal:
+            # jako luxos-netcheck: pripojeno, ale internet neni
+            net["portal"] = portal
             net["icon"] = "luxos-network-no-internet-symbolic"
             if net["portal"]:
                 net["tip"] = i18n.T("Sign in to the network to use the internet (click to open the sign-in page)")

@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=205
+pkgrel=206
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -163,6 +163,8 @@ build() {
     make -s -C "$startdir/files/src/luxos-wl" OUT="$PWD/luxos-wl"
     # Overeni hesla a otisku pro zamek na Waylandu mimo proces zamku (PAM jen tady)
     gcc $CFLAGS $LDFLAGS -o luxos-auth "$startdir/files/src/luxos-auth.c" -lpam
+    # prednost na procesoru pro kompozitor, Dock a prepinac oken (cap_sys_nice nastavi luxos-desktop.install)
+    gcc $CFLAGS $LDFLAGS -o luxos-realtime "$startdir/files/src/luxos-realtime.c"
     strip --strip-all luxos-menubar luxos-session-cover luxos-forkguard luxos-auth
     strip --strip-unneeded libluxos-lock-fix.so libluxos-panel-menus.so libluxos-desktop-menu.so libluxos-bar.so \
         libluxos-scroll.so luxos-wl/libluxos-wl.so.0
@@ -302,6 +304,7 @@ package() {
     install -Dm755 luxos-lock "$pkgdir/usr/bin/luxos-lock"
     install -Dm755 luxos-lock-session "$pkgdir/usr/lib/luxos/luxos-lock-session"
     install -Dm755 luxos-auth "$pkgdir/usr/lib/luxos/luxos-auth"
+    install -Dm755 luxos-realtime "$pkgdir/usr/lib/luxos/luxos-realtime"
     install -Dm644 "$f/systemd-user/luxos-lock.service" "$pkgdir/usr/lib/systemd/user/luxos-lock.service"
     install -Dm644 -t "$pkgdir/usr/lib/pam.d" "$f/pam.d/luxos-lock" "$f/pam.d/luxos-lock-fingerprint"
     install -Dm755 luxos-launchpad-wayland "$pkgdir/usr/lib/luxos/luxos-launchpad"

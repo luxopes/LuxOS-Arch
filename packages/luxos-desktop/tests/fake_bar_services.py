@@ -72,10 +72,15 @@ def main():
         sys.argv[1], Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION)
     session = Gio.DBusConnection.new_for_address_sync(
         sys.argv[2], Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION)
+    def check_connectivity():
+        say("check-connectivity")
+        return GLib.Variant("(u)", (nm.props["Connectivity"].unpack(),))
     nm = Object(system, NM_PATH, "org.freedesktop.NetworkManager", {
         "State": GLib.Variant("u", 70), "Connectivity": GLib.Variant("u", 4),
         "PrimaryConnection": GLib.Variant("o", AC_PATH), "PrimaryConnectionType": GLib.Variant("s", "802-11-wireless"),
-        "WirelessEnabled": GLib.Variant("b", True)})
+        "WirelessEnabled": GLib.Variant("b", True)},
+        "<method name='CheckConnectivity'><arg type='u' direction='out'/></method>",
+        {"CheckConnectivity": check_connectivity})
     Object(system, AC_PATH, "org.freedesktop.NetworkManager.Connection.Active", {
         "Id": GLib.Variant("s", "LuxNet"), "Type": GLib.Variant("s", "802-11-wireless"),
         "SpecificObject": GLib.Variant("o", AP_PATH)})

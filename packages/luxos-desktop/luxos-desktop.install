@@ -2,6 +2,11 @@ _luxos_dconf() {
     dconf update 2>/dev/null || true
     fc-cache -s >/dev/null 2>&1 || true
 }
+# Prednost na procesoru pro animace (files/src/luxos-realtime.c); jen permitted, spoustec jde spustit i tam, kde
+# opravneni neni (kontejner). Bez setcap nebo xattr bezi plocha dal, jen bez prednosti.
+_luxos_realtime() {
+    setcap cap_sys_nice=p /usr/lib/luxos/luxos-realtime 2>/dev/null || true
+}
 # Relace "LuxOS" misto "xfce" (i u starsich instalaci s automatickym prihlasenim)
 _luxos_session() {
     rm -f /usr/share/xsessions/xfce.desktop
@@ -94,7 +99,7 @@ _luxos_touch() {
     udevadm control --reload >/dev/null 2>&1 || true
     systemctl start touchegg.service >/dev/null 2>&1 || true
 }
-post_install() { _luxos_dconf; _luxos_session; _luxos_keyboard; _luxos_forkguard; _luxos_touch; }
-post_upgrade() { _luxos_dconf; _luxos_session; _luxos_keyboard; _luxos_lock_now; _luxos_dock_zoom; _luxos_forkguard; _luxos_xauth_now; _luxos_touch; }
+post_install() { _luxos_dconf; _luxos_realtime; _luxos_session; _luxos_keyboard; _luxos_forkguard; _luxos_touch; }
+post_upgrade() { _luxos_dconf; _luxos_realtime; _luxos_session; _luxos_keyboard; _luxos_lock_now; _luxos_dock_zoom; _luxos_forkguard; _luxos_xauth_now; _luxos_touch; }
 # Otisk prstu: pred odinstalaci vratit PAM sluzby do puvodni podoby (hook uz pak nepobezi)
 pre_remove() { /usr/lib/luxos/luxos-fingerprint-pam remove || true; }
