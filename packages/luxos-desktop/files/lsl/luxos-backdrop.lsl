@@ -395,6 +395,11 @@ function reload_conf(unused):
     for b in backdrops:
         call refresh(b)
     end
+    # vyssi lista posune mrizku ikon
+    if icons["conf"] != None and icons["conf"]["top"] != desk.settings()["top"]:
+        icons["conf"] = desk.settings()
+        call layout_icons()
+    end
     if is_dark() != icons["dark"]:
         icons["dark"] = is_dark()
         call icons_changed()

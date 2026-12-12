@@ -608,6 +608,50 @@ class WaylandBar(unittest.TestCase):
         self.assertNotEqual(pixel(image, 640, 4), "000000")
         self.assertEqual(pixel(image, 640, 799 - 4), "000000")
 
+    def test_bar_height_setting_grows_bar_and_text(self):
+        """BAR_HEIGHT: lista se za behu zvetsi i s vyhradnou zonou, ikony a pismo s ni; nabidka se otevre pod ni,
+        neplatna hodnota = vychozi vyska."""
+        self.start()
+        bar = self.bar()
+        bar.wait(r"^drawn \S+ 1280x28")
+        conf = self.session / "config/luxos/appearance.conf"
+        original = conf.read_text()
+        tmp = conf.with_suffix(".new")
+
+        def ink(height):
+            # svisly rozsah pisma hodin uprostred (bile pismo s kontrastem)
+            image = self.shot()
+            column = [max(int(pixel(image, x, y)[:2], 16) for x in range(590, 690)) for y in range(2, height - 2)]
+            lit = [y for y, v in enumerate(column) if v > 230]
+            return (lit[-1] - lit[0] + 1 if lit else 0), image
+
+        def use(text, height):
+            mark = bar.mark()
+            tmp.write_text(original + text)
+            tmp.rename(conf)
+            bar.wait(r"^drawn \S+ 1280x%d" % height, start=mark)
+            time.sleep(0.6)
+
+        use("BAR_TEXT=white\nBAR_STYLE=classic\nBAR_HEIGHT=48\n", 48)
+        big, image = ink(48)
+        self.assertNotEqual(pixel(image, 300, 45), "000000", "bar reaches 48 px")
+        self.assertEqual(pixel(image, 300, 50), "000000", "and not further")
+        mark = bar.mark()
+        self.input("move 18 24", "click")
+        bar.wait(r"^popup system shown", start=mark)
+        time.sleep(0.3)
+        image = self.shot()
+        self.assertEqual(pixel(image, 60, 50), "000000", "gap under the bar")
+        self.assertNotEqual(pixel(image, 60, 48 + 40), "000000")
+        mark = bar.mark()
+        self.input("key Escape")
+        bar.wait(r"^popup system hidden", start=mark)
+        use("BAR_TEXT=white\nBAR_STYLE=classic\nBAR_HEIGHT=500\n", 28)
+        small, image = ink(28)
+        self.assertEqual(pixel(image, 300, 30), "000000")
+        self.assertGreater(small, 5)
+        self.assertGreater(big, small * 1.2, (big, small))
+
     def test_windows_look_is_a_light_solid_bar(self):
         """Styl Windows nad vychozim uctem (BAR_COVER=clear, BAR_TEXT=white ze skel): ve svetlem rezimu bila, jen
         mirne pruhledna lista s tmavym pismem i nad tmavou tapetou, v tmavem rezimu tmava."""

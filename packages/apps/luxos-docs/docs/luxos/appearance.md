@@ -18,6 +18,7 @@ luxos-appearance wallpaper FILE [OUTPUT] # wallpaper on all monitors and workspa
 luxos-appearance wallpaper-mode fill|fit|center|tile [OUTPUT]   # how the wallpaper is shown (Wayland)
 luxos-appearance bar-opacity 0-100       # top bar opacity (default 62)
 luxos-appearance bar-style|bar-text|desktop-scrim ...  # bar-widgets.md
+luxos-appearance bar-size 24-56          # menu bar height in px (Wayland, default 28), see studio.md
 luxos-appearance dock-opacity 0-100|default
 luxos-appearance greeter-sync            # same wallpaper on the login screen (done automatically)
 ```

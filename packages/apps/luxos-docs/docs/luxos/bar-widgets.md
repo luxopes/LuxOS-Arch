@@ -5,7 +5,8 @@ weather, month, computer usage and music in the corner of the desktop. Everythin
 `luxos-appearance` and `luxos-widgets` and applies right away.
 
 In the Wayland session (`luxos-bar`) the bar has rounded corners and the clock in the middle unless
-`appearance.conf` says `BAR_STYLE=classic` or `BAR_CLOCK=right`.
+`appearance.conf` says `BAR_STYLE=classic` or `BAR_CLOCK=right`. Its size is adjustable
+(`luxos-appearance bar-size 24-56`, see [LuxOS Studio](studio.md#menu-bar-size)).
 
 ## The luxos-bar plugin
 

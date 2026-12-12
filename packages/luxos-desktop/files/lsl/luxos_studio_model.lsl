@@ -29,6 +29,7 @@ STYLE = [
     ["appearance", "BAR_OPACITY", "62"],
     ["appearance", "BAR_COVER", "wallpaper"],
     ["appearance", "BAR_STYLE", "rounded"],
+    ["appearance", "BAR_HEIGHT", String(bar.HEIGHT)],
     ["appearance", "BAR_CLOCK", "center"],
     ["appearance", "BAR_SECONDS", "no"],
     ["appearance", "BAR_DATE", "yes"],
@@ -52,7 +53,7 @@ STYLE = [
     ["wm", "blur_radius", "32"]
 ]
 # Ciselne volby: rozsah, mimo nej plati vychozi hodnota
-RANGES = {"BAR_OPACITY": [0, 100], "DOCK_OPACITY": [0, 100], "ICON_SIZE": [24, 128], "ZOOM": [100, 200],
+RANGES = {"BAR_OPACITY": [0, 100], "BAR_HEIGHT": [bar.HEIGHT_MIN, bar.HEIGHT_MAX], "DOCK_OPACITY": [0, 100], "ICON_SIZE": [24, 128], "ZOOM": [100, 200],
     "SPACING": [50, 180], "MOVE_MS": [0, 400], "window_shadow": [0, 200], "window_animations": [0, 300],
     "slide_ms": [0, 2000], "blur_radius": [8, 64]}
 # BAR_COVER: clear = bez pozadi (vychozi LuxOS, skel), wallpaper = sklo, material = plocha jako panel Windows
@@ -65,23 +66,29 @@ CHOICES = {"BAR_COVER": ["wallpaper", "clear", "material"], "BAR_STYLE": ["round
 # gtk-decoration-layout podle strany tlacitek (vychozi LuxOS v xdg/gtk-3.0/settings.ini)
 BUTTON_LAYOUTS = {"left": "close,minimize,maximize:", "right": ":minimize,maximize,close"}
 
-# Hotove vzhledy: jen odchylky od vychozich hodnot. Polozky listy meni jen ty, ktere je uvadeji.
+# Polozky listy, ktere nektery vzhled schovava nebo pridava: kazdy vzhled je nejdriv vrati na vychozi, jinak by po
+# Minimal nebo Windows zustaly v dalsim vzhledu chybet. Ostatni (CPU, pamet..) a poradi zustanou, jak je clovek
+# nastavil; vychozi vzhled LuxOS ("items": "default") vrati celou listu.
+PRESET_ITEMS = ["BAR_SHOW_APP", "BAR_SHOW_TASKS", "BAR_SHOW_WORKSPACES", "BAR_SHOW_KEYBOARD", "BAR_SHOW_SEARCH"]
+
+# Hotove vzhledy: jen odchylky od vychozich hodnot. LuxOS = lista jako v /etc/skel (bez pozadi, se sekundami).
 PRESETS = [
-    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "values": {"BAR_COVER": "clear", "BAR_SHOW_APP": "1", "BAR_SHOW_TASKS": "0"}},
+    {"id": "luxos", "title": "LuxOS", "hint": "The default look.", "items": "default",
+     "values": {"BAR_COVER": "clear", "BAR_SECONDS": "yes"}},
     {"id": "glass", "title": "Glass", "hint": "See-through menu bar and Dock, stronger blur and shadows.",
-     "values": {"BAR_OPACITY": "15", "DOCK_OPACITY": "35", "blur_radius": "48", "window_shadow": "140"}},
+     "values": {"BAR_SECONDS": "yes", "BAR_OPACITY": "15", "DOCK_OPACITY": "35", "blur_radius": "48", "window_shadow": "140"}},
     {"id": "minimal", "title": "Minimal", "hint": "Fewer items in the menu bar, the Dock appears at the bottom edge.",
      "values": {"BAR_COVER": "clear", "BAR_OPACITY": "0", "BAR_DATE": "no", "HIDE": "autohide", "ICON_SIZE": "44", "ZOOM": "100",
                 "INDICATOR": "running", "BAR_SHOW_WORKSPACES": "0", "BAR_SHOW_KEYBOARD": "0", "BAR_SHOW_SEARCH": "0"}},
     {"id": "compact", "title": "Compact", "hint": "Smaller Dock and lighter shadows for small screens.",
-     "values": {"BAR_COVER": "clear", "BAR_STYLE": "classic", "ICON_SIZE": "36", "ZOOM": "130", "SPACING": "70", "window_shadow": "60"}},
-    {"id": "touch", "title": "Large Controls", "hint": "Big Dock icons and window buttons for touch screens.",
-     "values": {"BAR_COVER": "clear", "ICON_SIZE": "72", "ZOOM": "100", "SPACING": "120", "WM_BUTTONS": "large"}},
+     "values": {"BAR_COVER": "clear", "BAR_SECONDS": "yes", "BAR_STYLE": "classic", "ICON_SIZE": "36", "ZOOM": "130", "SPACING": "70", "window_shadow": "60"}},
+    {"id": "touch", "title": "Large Controls", "hint": "Larger menu bar, Dock icons and window buttons. Easier to read and to touch.",
+     "values": {"BAR_COVER": "clear", "BAR_SECONDS": "yes", "BAR_HEIGHT": "40", "ICON_SIZE": "72", "ZOOM": "100", "SPACING": "120", "WM_BUTTONS": "large"}},
     {"id": "windows", "title": "Windows Style", "hint": "Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.",
-     "values": {"BAR_COVER": "material", "BAR_POSITION": "bottom", "BAR_START": "launchpad", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
+     "values": {"BAR_COVER": "material", "BAR_POSITION": "bottom", "BAR_HEIGHT": "40", "BAR_START": "launchpad", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
                 "BAR_OPACITY": "90", "BAR_SHOW_APP": "0", "BAR_SHOW_TASKS": "1", "HIDE": "off",
                 "WM_BUTTON_SIDE": "right", "WM_BUTTON_STYLE": "icons"}},
-    {"id": "saver", "title": "Performance", "hint": "No blur and animations. Saves battery and helps in games.",
+    {"id": "saver", "title": "Performance", "hint": "No blur and animations. Best for older and slower computers, saves battery and helps in games.",
      "values": {"blur": "no", "window_animations": "0", "slide_ms": "0", "MOVE_MS": "0", "ZOOM": "100",
                 "window_shadow": "50", "BAR_OPACITY": "100", "DOCK_OPACITY": "100"}}
 ]
@@ -278,14 +285,14 @@ function preset(id):
     return None
 end
 
-# Kompletni hodnoty hotoveho vzhledu nad aktualnimi (polozky listy jen uvedene)
+# Kompletni hodnoty hotoveho vzhledu nad aktualnimi (polozky listy podle PRESET_ITEMS)
 function preset_values(p, now):
     out = {}
     for key in style_keys():
         out[key] = default_of(key)
     end
     for key in item_keys():
-        out[key] = now[key]
+        out[key] = default_of(key) if key in PRESET_ITEMS or p.get("items", "") == "default" else now[key]
     end
     for key in p["values"]:
         out[key] = p["values"][key]

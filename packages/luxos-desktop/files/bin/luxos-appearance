@@ -607,7 +607,7 @@ apply() {
 usage() {  # usage [SYNTAXE] - napoveda/chyba pouziti; preklady az tady (bezne volani zustava rychle)
     . /usr/lib/luxos/i18n.sh 2>/dev/null || T() { local f=$1; shift; printf -- "$f" "$@"; }
     if [[ -n ${1-} ]]; then echo "$(T "Usage:") luxos-appearance $1" >&2; exit 2; fi
-    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE [OUTPUT]|greeter-sync|wm-theme|wm-buttons [auto|standard|large|larger]|wallpaper-mode fill|fit|center|tile [OUTPUT]|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white|desktop-scrim on|off|bar-cover wallpaper|clear|bar-shade N]"
+    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE [OUTPUT]|greeter-sync|wm-theme|wm-buttons [auto|standard|large|larger]|wallpaper-mode fill|fit|center|tile [OUTPUT]|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white|desktop-scrim on|off|bar-cover wallpaper|clear|bar-shade N|bar-size 24-56]"
 }
 
 case ${1:-status} in
@@ -629,6 +629,9 @@ case ${1:-status} in
                 set_pref BAR_COVER "$2" ;;
     bar-shade)  [[ ${2-} =~ ^[0-9]+$ && ${2-} -le 100 ]] || usage "bar-shade 0-100"
                 set_pref BAR_SHADE "$2" ;;
+    # Vyska listy v px (vychozi 28), pismo a ikony rostou s ni; jen lista na Waylandu (luxos-bar.lsl)
+    bar-size)   [[ ${2-} =~ ^[0-9]{2}$ && $2 -ge 24 && $2 -le 56 ]] || usage "bar-size 24-56"
+                set_pref BAR_HEIGHT "$2" ;;
     # Hodiny: plugin luxos-bar si zmenu nacte sam (bez restartu), Kalendar se otevre pod nimi
     bar-clock)  [[ ${2-} == @(right|center) ]] || usage "bar-clock right|center"
                 BAR_CLOCK=$2

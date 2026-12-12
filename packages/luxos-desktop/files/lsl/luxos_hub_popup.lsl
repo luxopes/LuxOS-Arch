@@ -35,6 +35,7 @@ load luxos_wl as wl
 load luxos_text as text
 load luxos_tokens as tokens
 load luxos_material as material
+load luxos_bar_items as bar_items
 
 ANCHOR = "luxos-popup-anchor"
 WALLGLASS = "lx-wallglass"
@@ -58,10 +59,11 @@ end
 
 # Horni okraj okna vysokeho height u listy (pod ni, nebo nad ni, kdyz je dole) na vystupu vysokem out_h
 function top_of(out_h, height):
+    bar_height = bar_items.height(text.parse_kv(glib.read_text(glib.user_config_dir() + "/luxos/appearance.conf")))
     if bar_bottom():
-        return out_h - tokens.BAR["height"] - GAP - height
+        return out_h - bar_height - GAP - height
     end
-    return tokens.BAR["height"] + GAP
+    return bar_height + GAP
 end
 
 function runtime_file(name):

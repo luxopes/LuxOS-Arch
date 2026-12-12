@@ -28,6 +28,14 @@ počítačů nepotřebuje žádné ruční nastavení. Tato stránka shrnuje pod
 | Mikrokód CPU | `intel-ucode` nebo `amd-ucode`; `thermald` u notebooků s Intelem |
 | Tiskárny a skenery | tisk bez ovladačů (IPP Everywhere) a ověřené ovladače výrobců Brother, Canon, Epson, Kyocera, Ricoh, Samsung a Xerox |
 
+## Starší a slabší počítače
+
+LuxOS je lehký sám o sobě a LuxOS 1.1 přidává vzhled přímo pro slabší počítače. Otevřete
+**LuxOS Studio › Vzhledy** a zvolte **Výkon**: vypne rozmazání a animace, takže grafická karta kreslí mnohem méně a
+plocha reaguje rychleji. Šetří také baterii. Je-li vám písmo v horní liště malé, vzhled **Velké ovládání** zvětší
+horní lištu, ikony Docku i tlačítka oken. Zpět vás vrátí vzhled **LuxOS**.
+Viz [LuxOS Studio](studio.html) (anglicky).
+
 ## Virtuální počítače
 
 Nástroje pro hosta se instalují automaticky pro **VirtualBox**, **VMware**, **QEMU/KVM** (guest agent

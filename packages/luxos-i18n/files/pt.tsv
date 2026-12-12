@@ -5939,7 +5939,7 @@ Animation when an icon is added, removed or moved.	Animação ao adicionar, remo
 Animations	Animações
 Automatic makes them larger on touch screens.	Automático os aumenta em telas sensíveis ao toque.
 Behavior	Comportamento
-Big Dock icons and window buttons for touch screens.	Ícones grandes no Dock e botões de janela para telas sensíveis ao toque.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Barra de menus, ícones do Dock e botões das janelas maiores. Mais fáceis de ler e de tocar.
 Blur behind the menu bar and Dock	Desfoque atrás da barra de menus e do Dock
 Blur strength	Intensidade do desfoque
 Built-in Looks	Visuais incluídos
@@ -5967,7 +5967,7 @@ Moving icons	Movimento dos ícones
 My Looks	Meus visuais
 Network Activity	Atividade de rede
 No animation	Sem animação
-No blur and animations. Saves battery and helps in games.	Sem desfoque nem animações. Economiza bateria e ajuda nos jogos.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Sem desfoque nem animações. Ideal para computadores antigos e lentos, poupa bateria e ajuda nos jogos.
 No dots	Sem pontos
 Normal	Normal
 One dot per app	Um ponto por app
@@ -6044,3 +6044,6 @@ Show Report	Mostrar relatório
 What is sent	O que é enviado
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Modelo do computador, versões do LuxOS, erros de controladores, serviços que falharam e programas que bloquearam.
 Could not read the system information.	Não foi possível ler as informações do sistema.
+Small	Pequeno
+Menu bar size	Tamanho da barra de menus
+Text and icons grow with it.	O texto e os ícones crescem com ela.

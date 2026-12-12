@@ -27,6 +27,13 @@ WATCHER_XML = ("<node><interface name='org.kde.StatusNotifierWatcher'>"
     + "</interface></node>")
 SIZE = 16
 
+# Velikost ikon podle vysky listy; ikony na listach prekresli attach nebo dalsi zmena polozky
+function set_size(size):
+    global SIZE
+    SIZE = size
+    return 0
+end
+
 S = {"bus": 0, "own": False, "items": {}, "order": [], "boxes": [], "menu": 0, "theme_paths": [], "trace": None}
 
 function trace(message):

@@ -5939,7 +5939,7 @@ Animation when an icon is added, removed or moved.	Animatie bij het toevoegen, v
 Animations	Animaties
 Automatic makes them larger on touch screens.	Automatisch maakt ze groter op aanraakschermen.
 Behavior	Gedrag
-Big Dock icons and window buttons for touch screens.	Grote Dock-pictogrammen en vensterknoppen voor aanraakschermen.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Grotere menubalk, Dock-pictogrammen en vensterknoppen. Makkelijker te lezen en aan te raken.
 Blur behind the menu bar and Dock	Vervaging achter de menubalk en het Dock
 Blur strength	Sterkte van vervaging
 Built-in Looks	Ingebouwde stijlen
@@ -5967,7 +5967,7 @@ Moving icons	Pictogrammen verplaatsen
 My Looks	Mijn stijlen
 Network Activity	Netwerkactiviteit
 No animation	Geen animatie
-No blur and animations. Saves battery and helps in games.	Geen vervaging en animaties. Spaart de batterij en helpt bij games.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Geen vervaging en animaties. Het beste voor oudere en tragere computers, spaart de batterij en helpt bij games.
 No dots	Geen stippen
 Normal	Normaal
 One dot per app	Eén stip per app
@@ -6044,3 +6044,6 @@ Show Report	Rapport tonen
 What is sent	Wat wordt verzonden
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Computermodel, LuxOS-versies, stuurprogrammafouten, mislukte services en vastgelopen programma’s.
 Could not read the system information.	De systeeminformatie kon niet worden gelezen.
+Small	Klein
+Menu bar size	Grootte van de menubalk
+Text and icons grow with it.	Tekst en pictogrammen groeien mee.

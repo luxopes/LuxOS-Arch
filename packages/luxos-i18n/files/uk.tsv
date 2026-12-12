@@ -5940,7 +5940,7 @@ Animation when an icon is added, removed or moved.	Анімація під ча�
 Animations	Анімації
 Automatic makes them larger on touch screens.	Автоматично збільшує їх на сенсорних екранах.
 Behavior	Поведінка
-Big Dock icons and window buttons for touch screens.	Великі значки Dock і кнопки вікон для сенсорних екранів.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Більша смуга меню, значки Dock і кнопки вікон. Легше читати й торкатися.
 Blur behind the menu bar and Dock	Розмиття під верхньою панеллю та Dock
 Blur strength	Сила розмиття
 Built-in Looks	Готові вигляди
@@ -5968,7 +5968,7 @@ Moving icons	Переміщення значків
 My Looks	Мої вигляди
 Network Activity	Мережевий трафік
 No animation	Без анімації
-No blur and animations. Saves battery and helps in games.	Без розмиття й анімацій. Заощаджує батарею та допомагає в іграх.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Без розмиття й анімацій. Найкраще для старіших і повільніших комп’ютерів, заощаджує батарею та допомагає в іграх.
 No dots	Без крапок
 Normal	Звичайний
 One dot per app	Одна крапка на застосунок
@@ -6045,3 +6045,6 @@ Show Report	Показати звіт
 What is sent	Що надсилається
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Модель комп’ютера, версії LuxOS, помилки драйверів, служби, що зазнали збою, і програми, які аварійно завершилися.
 Could not read the system information.	Не вдалося прочитати відомості про систему.
+Small	Малий
+Menu bar size	Розмір смуги меню
+Text and icons grow with it.	Текст і значки збільшуються разом із нею.

@@ -5938,7 +5938,7 @@ Animation when an icon is added, removed or moved.	Animace při přidání, odeb
 Animations	Animace
 Automatic makes them larger on touch screens.	Automaticky je zvětší na dotykových obrazovkách.
 Behavior	Chování
-Big Dock icons and window buttons for touch screens.	Velké ikony v Docku a tlačítka oken pro dotykové obrazovky.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Větší horní lišta, ikony Docku a tlačítka oken. Lépe se čtou i ovládají dotykem.
 Blur behind the menu bar and Dock	Rozmazání pod horní lištou a Dockem
 Blur strength	Síla rozmazání
 Built-in Looks	Hotové vzhledy
@@ -5966,7 +5966,7 @@ Moving icons	Přesun ikon
 My Looks	Moje vzhledy
 Network Activity	Síťový provoz
 No animation	Bez animace
-No blur and animations. Saves battery and helps in games.	Bez rozmazání a animací. Šetří baterii a pomáhá ve hrách.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Bez rozmazání a animací. Nejlepší pro starší a slabší počítače, šetří baterii a pomáhá ve hrách.
 No dots	Bez teček
 Normal	Normální
 One dot per app	Jedna tečka na aplikaci
@@ -6043,3 +6043,6 @@ Show Report	Zobrazit hlášení
 What is sent	Co se posílá
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Model počítače, verze LuxOS, chyby ovladačů, služby, které selhaly, a programy, které spadly.
 Could not read the system information.	Systémové údaje se nepodařilo načíst.
+Small	Malá
+Menu bar size	Velikost horní lišty
+Text and icons grow with it.	Písmo a ikony rostou s ní.

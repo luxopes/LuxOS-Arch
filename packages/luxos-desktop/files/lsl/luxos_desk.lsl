@@ -22,6 +22,7 @@ load luxos_apps as apps
 load luxos_tokens as tokens
 load luxos_xfconf as xfconf
 load luxos_material as material
+load luxos_bar_items as bar_items
 
 ATTRS = "standard::display-name,standard::icon,standard::type,standard::is-hidden,standard::is-backup,standard::name,access::can-execute"
 BOTTOM = 88         # Dock (vyska + okraj), ikony pod nej nepatri
@@ -65,7 +66,13 @@ function settings():
     conf = xfconf.channel("xfce4-desktop")
     icons = "/desktop-icons/"
     files = icons + "file-icons/"
-    return {"enabled": conf.get(icons + "style", "2") == "2", "icon": number(conf, icons + "icon-size", 56, 16, 256),
+    # nahore pod listou podle jeji vysky; s listou dole zustane nahore vychozi misto
+    bar = text.parse_kv(lglib.read_text(glib.user_config_dir() + "/luxos/appearance.conf"))
+    top = bar_items.HEIGHT
+    if bar.get("BAR_POSITION", "").strip().strip("\"'") != "bottom":
+        top = bar_items.height(bar)
+    end
+    return {"enabled": conf.get(icons + "style", "2") == "2", "top": top, "icon": number(conf, icons + "icon-size", 56, 16, 256),
             "font": number(conf, icons + "font-size", 10, 6, 32),
             "home": flag(conf, files + "show-home", False), "filesystem": flag(conf, files + "show-filesystem", False),
             "trash": flag(conf, files + "show-trash", False), "removable": flag(conf, files + "show-removable", True)}
@@ -230,7 +237,7 @@ function grid(conf, w, h):
     line = Int(font_px(conf) * 1.3 + 0.5)
     cell_w = max(icon + 44, Int(font_px(conf) * 7.0))
     cell_h = PAD + icon + 4 + 2 * line + 8
-    top = tokens.BAR["height"] + 8
+    top = conf.get("top", bar_items.HEIGHT) + 8
     cols = max(1, (w - 16) // cell_w)
     rows = max(1, (h - top - BOTTOM) // cell_h)
     return {"cell_w": cell_w, "cell_h": cell_h, "x": 8, "y": top, "cols": cols, "rows": rows, "icon": icon, "line": line,

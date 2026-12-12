@@ -215,6 +215,48 @@ class SettingsAppsWayland(unittest.TestCase):
         self.assertEqual(v["ITEMS"], "firefox.desktop luxos-terminal.desktop trash")
         self.assertEqual(v["SPACING"], "100", "profil nese i mezeru z doby ulozeni")
 
+    def test_studio_looks_restore_the_whole_bar(self):
+        """Navrat na LuxOS z kterehokoli vzhledu da celou listu (sekundy, datum, plochy, hledani..) jako u noveho uctu;
+        mezi ostatnimi vzhledy nezustane nic schovaneho po Minimal a vlastni CPU v liste vydrzi."""
+        config = Path(self.env["XDG_CONFIG_HOME"])
+        (config / "luxos").mkdir(parents=True, exist_ok=True)
+        appearance = config / "luxos/appearance.conf"
+        skel = (PKG / "files/skel/.config/luxos/appearance.conf").read_text()
+        appearance.write_text(skel)
+        self.open("luxos-studio", "looks", LANGUAGE="en", LANG="C.UTF-8")
+        self.check_window("luxos-studio", "Looks")
+
+        def values():
+            return json.loads(self.app.ask("values", "values "))
+
+        fresh = values()
+        for look in ("glass", "minimal", "compact", "touch", "windows", "saver"):
+            self.app.ask("preset " + look)
+            self.assertNotEqual(values(), fresh, look)
+            self.app.ask("preset luxos")
+            self.assertEqual(values(), fresh, "LuxOS after " + look)
+        for line in skel.split():
+            self.assertIn(line, appearance.read_text())
+        # Minimal schova plochy, klavesnici a hledani, Glass je vrati; polozka zapnuta clovekem zustane
+        self.app.ask("page bar")
+        self.app.ask("switch CPU = on")
+        self.assertTrue(self.app.wait(lambda: "BAR_SHOW_CPU=1" in appearance.read_text()), appearance.read_text())
+        self.app.ask("page looks")
+        self.app.ask("preset minimal")
+        v = values()
+        self.assertEqual((v["BAR_SHOW_WORKSPACES"], v["BAR_SECONDS"], v["BAR_SHOW_CPU"]), ("0", "no", "1"))
+        self.app.ask("preset glass")
+        v = values()
+        self.assertEqual([v[k] for k in ("BAR_SHOW_WORKSPACES", "BAR_SHOW_KEYBOARD", "BAR_SHOW_SEARCH", "BAR_SECONDS", "BAR_SHOW_CPU")],
+                         ["1", "1", "1", "yes", "1"])
+        self.app.ask("preset luxos")
+        self.assertEqual(values()["BAR_SHOW_CPU"], "0")
+        # velikost listy v nabidce a v hotovych vzhledech
+        self.app.ask("page bar")
+        self.app.ask("combo Menu bar size = 48")
+        self.assertTrue(self.app.wait(lambda: "BAR_HEIGHT=48" in appearance.read_text()), appearance.read_text())
+        self.shot("studio-bar-size")
+
     def test_studio_windows_preset(self):
         """Hotovy vzhled Styl Windows: lista dole se Startem a seznamem oken, Dock vypnuty, tlacitka oken vpravo
         jako ve Windows; vzhled LuxOS vrati vychozi rozvrzeni (lista nahore, nazev aplikace, Dock dole)."""
@@ -229,7 +271,7 @@ class SettingsAppsWayland(unittest.TestCase):
         self.check_window("luxos-studio", "Looks")
         self.app.ask("preset windows")
         text = appearance.read_text()
-        for line in ("BAR_COVER=material", "BAR_POSITION=bottom", "BAR_START=launchpad", "BAR_SHOW_TASKS=1", "BAR_SHOW_APP=0", "BAR_CLOCK=right",
+        for line in ("BAR_COVER=material", "BAR_POSITION=bottom", "BAR_START=launchpad", "BAR_SHOW_TASKS=1", "BAR_SHOW_APP=0", "BAR_CLOCK=right", "BAR_HEIGHT=40",
                      "WM_BUTTON_SIDE=right", "WM_BUTTON_STYLE=icons", "WALLPAPER=keep.png"):
             self.assertIn(line, text)
         self.assertIn("HIDE=off", dock.read_text())
@@ -240,7 +282,7 @@ class SettingsAppsWayland(unittest.TestCase):
         self.shot("studio-windows-preset")
         self.app.ask("preset luxos")
         text = appearance.read_text()
-        for line in ("BAR_COVER=clear", "BAR_POSITION=top", "BAR_START=menu", "BAR_SHOW_TASKS=0", "BAR_SHOW_APP=1", "WM_BUTTON_SIDE=left",
+        for line in ("BAR_COVER=clear", "BAR_POSITION=top", "BAR_START=menu", "BAR_SHOW_TASKS=0", "BAR_SHOW_APP=1", "BAR_HEIGHT=28", "WM_BUTTON_SIDE=left",
                      "WM_BUTTON_STYLE=lights"):
             self.assertIn(line, text)
         self.assertIn("HIDE=dodge", dock.read_text())

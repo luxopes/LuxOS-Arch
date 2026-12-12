@@ -300,7 +300,7 @@ function draw_look(values, cr, area):
         call cairo.paint(cr)
     end
     # lista (nahore, nebo dole jako hlavni panel Windows)
-    bar_h = 7.0
+    bar_h = 7.0 * number(values, "BAR_HEIGHT") / 28.0
     bar_y = h - bar_h if values.get("BAR_POSITION", "top") == "bottom" else 0.0
     cover = 0.0 if values.get("BAR_COVER", "") == "clear" else 0.75 * number(values, "BAR_OPACITY") / 100.0
     call cairo.set_source_rgba(cr, 0.96, 0.97, 0.99, 0.18 + cover)
@@ -308,7 +308,7 @@ function draw_look(values, cr, area):
     call cairo.fill(cr)
     call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.8)
     clock_x = w / 2.0 - 6.0 if values["BAR_CLOCK"] == "center" else w - 18.0
-    call cairo.rectangle(cr, clock_x, bar_y + 2.5, 12.0, 2.0)
+    call cairo.rectangle(cr, clock_x, bar_y + bar_h / 2.0 - 1.0, 12.0, 2.0)
     call cairo.fill(cr)
     if values.get("BAR_SHOW_TASKS", "0") == "1":
         # seznam oken: tlacitka s ikonou a nazvem, prvni aktivni
@@ -318,10 +318,10 @@ function draw_look(values, cr, area):
             call cairo.rectangle(cr, tx - 1.0, bar_y + 0.5, 20.0, bar_h - 1.0)
             call cairo.fill(cr)
             call cairo.set_source_rgba(cr, 0.24, 0.48, 1.0, 1.0)
-            call cairo.rectangle(cr, tx, bar_y + 2.0, 3.0, 3.0)
+            call cairo.rectangle(cr, tx, bar_y + bar_h / 2.0 - 1.5, 3.0, 3.0)
             call cairo.fill(cr)
             call cairo.set_source_rgba(cr, 0.1, 0.1, 0.15, 0.7)
-            call cairo.rectangle(cr, tx + 5.0, bar_y + 3.0, 12.0, 1.0)
+            call cairo.rectangle(cr, tx + 5.0, bar_y + bar_h / 2.0 - 0.5, 12.0, 1.0)
             call cairo.fill(cr)
         end
     end
@@ -535,6 +535,22 @@ end
 
 function fill_bar(box):
     values = model.read()
+    g = ui.group(box, i18n.T("Look"))
+    call combo_row(g, i18n.T("Position on screen"), "", values, "BAR_POSITION", [["top", "Top"], ["bottom", "Bottom"]], "")
+    call combo_row(g, i18n.T("Menu bar size"), i18n.T("Text and icons grow with it."), values, "BAR_HEIGHT", bar.SIZES,
+                   values["BAR_HEIGHT"] + " px")
+    call switch_row(g, i18n.T("Logo opens Launchpad"), i18n.T("Like the Start button. The system menu is on the right mouse button."),
+                    values, "BAR_START", "launchpad", "menu")
+    # bez pozadi (vychozi) kryti nic nemeni; pozadi listy dole je plocha jako hlavni panel Windows
+    call switch_row(g, i18n.T("Menu bar without background"), i18n.T("Like the lock screen: only the wallpaper and white icons."),
+                    values, "BAR_COVER", "clear", "material" if values["BAR_POSITION"] == "bottom" else "wallpaper")
+    S["bar_opacity"] = ui.slider(0, 100, Int(values["BAR_OPACITY"]), 220, on_slider_value, "BAR_OPACITY")
+    call gtk.widget_set_sensitive(S["bar_opacity"], values["BAR_COVER"] != "clear")
+    call ui.row(g, i18n.T("Opacity"), i18n.T("0 % lets the wallpaper show through completely."), S["bar_opacity"])
+    call switch_row(g, i18n.T("Rounded corners"), "", values, "BAR_STYLE", "rounded", "classic")
+    call switch_row(g, i18n.T("Clock in the middle"), "", values, "BAR_CLOCK", "center", "right")
+    call switch_row(g, i18n.T("Show Date"), "", values, "BAR_DATE", "yes", "no")
+    call switch_row(g, i18n.T("Show Seconds"), "", values, "BAR_SECONDS", "yes", "no")
     g = ui.group(box, i18n.T("Left Side"))
     for id in ["app", "workspaces", "tasks"]:
         item = bar_item(id)
@@ -565,20 +581,6 @@ function fill_bar(box):
     hint = ui.label(i18n.T("Items are listed from left to right as they appear in the menu bar."), "hint")
     call gtk.widget_set_margins(hint, 16, 16, 8, 0)
     call gtk.box_pack_start(box, hint, False, False, 0)
-    g = ui.group(box, i18n.T("Look"))
-    call combo_row(g, i18n.T("Position on screen"), "", values, "BAR_POSITION", [["top", "Top"], ["bottom", "Bottom"]], "")
-    call switch_row(g, i18n.T("Logo opens Launchpad"), i18n.T("Like the Start button. The system menu is on the right mouse button."),
-                    values, "BAR_START", "launchpad", "menu")
-    # bez pozadi (vychozi) kryti nic nemeni; pozadi listy dole je plocha jako hlavni panel Windows
-    call switch_row(g, i18n.T("Menu bar without background"), i18n.T("Like the lock screen: only the wallpaper and white icons."),
-                    values, "BAR_COVER", "clear", "material" if values["BAR_POSITION"] == "bottom" else "wallpaper")
-    S["bar_opacity"] = ui.slider(0, 100, Int(values["BAR_OPACITY"]), 220, on_slider_value, "BAR_OPACITY")
-    call gtk.widget_set_sensitive(S["bar_opacity"], values["BAR_COVER"] != "clear")
-    call ui.row(g, i18n.T("Opacity"), i18n.T("0 % lets the wallpaper show through completely."), S["bar_opacity"])
-    call switch_row(g, i18n.T("Rounded corners"), "", values, "BAR_STYLE", "rounded", "classic")
-    call switch_row(g, i18n.T("Clock in the middle"), "", values, "BAR_CLOCK", "center", "right")
-    call switch_row(g, i18n.T("Show Date"), "", values, "BAR_DATE", "yes", "no")
-    call switch_row(g, i18n.T("Show Seconds"), "", values, "BAR_SECONDS", "yes", "no")
     return 0
 end
 

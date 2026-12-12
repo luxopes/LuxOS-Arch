@@ -609,7 +609,38 @@
             "white wallpaper",
             "bright wallpaper",
             "shade under the menu bar",
-            "android widgets"
+            "android widgets",
+            "bar-size",
+            "BAR_HEIGHT",
+            "bigger menu bar"
+          ]
+        },
+        {
+          "path": "luxos/studio.md",
+          "title": "LuxOS Studio: looks, menu bar, Dock and windows",
+          "summary": "LuxOS Studio (1.1): built-in looks (LuxOS, Glass, Minimal, Windows Style, Performance for older and slower computers), menu bar size, Dock and window effects, own looks, Revert.",
+          "keywords": [
+            "luxos studio",
+            "studio",
+            "looks",
+            "presets",
+            "windows style",
+            "taskbar",
+            "performance look",
+            "old computer",
+            "slow computer",
+            "weak computer",
+            "turn off blur",
+            "turn off animations",
+            "menu bar size",
+            "bigger menu bar",
+            "larger text in the menu bar",
+            "older people",
+            "bar-size",
+            "BAR_HEIGHT",
+            "minimal look",
+            "restore default look",
+            "my looks"
           ]
         },
         {

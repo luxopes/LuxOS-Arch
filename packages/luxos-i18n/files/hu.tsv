@@ -5939,7 +5939,7 @@ Animation when an icon is added, removed or moved.	Animáció ikon hozzáadásak
 Animations	Animációk
 Automatic makes them larger on touch screens.	Az Automatikus érintőképernyőn nagyobbra veszi őket.
 Behavior	Viselkedés
-Big Dock icons and window buttons for touch screens.	Nagy Dock-ikonok és ablakgombok érintőképernyőhöz.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Nagyobb menüsor, Dock-ikonok és ablakgombok. Könnyebben olvasható és érinthető.
 Blur behind the menu bar and Dock	Elmosás a menüsor és a Dock mögött
 Blur strength	Elmosás erőssége
 Built-in Looks	Beépített megjelenések
@@ -5967,7 +5967,7 @@ Moving icons	Ikonok mozgása
 My Looks	Saját megjelenések
 Network Activity	Hálózati forgalom
 No animation	Nincs animáció
-No blur and animations. Saves battery and helps in games.	Elmosás és animációk nélkül. Kíméli az akkumulátort és segít a játékokban.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Nincs elmosás és animáció. Régebbi és lassabb számítógépekhez a legjobb, kíméli az akkumulátort és segít a játékokban.
 No dots	Nincs pötty
 Normal	Normál
 One dot per app	Alkalmazásonként egy pötty
@@ -6044,3 +6044,6 @@ Show Report	Jelentés megjelenítése
 What is sent	Mi kerül elküldésre
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	A számítógép típusa, LuxOS-verziók, illesztőprogram-hibák, sikertelen szolgáltatások és összeomlott programok.
 Could not read the system information.	A rendszerinformációk nem olvashatók.
+Small	Kicsi
+Menu bar size	A menüsor mérete
+Text and icons grow with it.	A szöveg és az ikonok vele együtt nőnek.

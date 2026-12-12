@@ -12,7 +12,8 @@
 #
 # Spodni rohy zaoblene jako lista verze 1.0.5 (luxos-appearance, border-radius 0 0 10px 10px); BAR_STYLE=classic
 # v appearance.conf = rovne. BAR_POSITION=bottom (LuxOS Studio, styl Windows) da listu dolu: zaoblene horni rohy,
-# zavoj a tapeta pod ni od spodniho okraje, vyskakovaci okna nad ni.
+# zavoj a tapeta pod ni od spodniho okraje, vyskakovaci okna nad ni. BAR_HEIGHT = vyska listy v px (vychozi 28),
+# pismo a ikony rostou s ni (bar_items.scaled).
 # Pismo listy: v tmavem rezimu bile, ve svetlem podle tapety pod listou (kontrast WCAG s hysterezi,
 # tokens.want_dark_ink jako luxos-bar.c); BAR_TEXT=white|dark v appearance.conf ho pevne nastavi. Pod bilym
 # pismem na svetle tapete zavoj (scrim) - samostatna plocha na vrstve BOTTOM bez vstupu (DESKTOP_SCRIM=0 vypne).
@@ -42,7 +43,6 @@ load luxos_hub_popup as hub_popup
 load luxos_sni as sni
 load luxos_luxwm as wm
 
-HEIGHT = tokens.BAR["height"]
 RADIUS = 10
 # Lista bez pozadi (BAR_COVER=clear, jako zamykaci obrazovka; luxos-bar.c verze 1.1.1): ostra tapeta, bile pismo
 # se stinem a ztmaveni shora BAR_SHADE (0-100, vychozi 35): plna sila SHADE_MAX do 35 % vysky listy, do ztracena
@@ -68,7 +68,7 @@ bars = []
 ui = {"provider": 0, "app": "", "app_names": {}, "wm_classes": None, "clock": "", "clock_tip": "", "conf": {},
       "dark": False, "trace": env.get("LUXOS_BAR_TRACE", "") == "1", "layout_menu": 0, "layout_items": [],
       "layout_names": [], "thumbs": {}, "flags": {}, "kb_press": 0, "kb_held": False, "kb_widget": 0,
-      "last_bar": None}
+      "last_bar": None, "height": bar_items.HEIGHT}
 ws_state = {"current": 1, "count": 4}
 cpu = {"enabled": False, "timer": 0, "sample": [0, 0], "text": "CPU —"}
 meters = {"timer": 0, "net": [], "time": 0, "memory": "RAM —", "traffic": "↓ — · ↑ —"}
@@ -122,7 +122,20 @@ function read_conf():
         visible[item[0]] = bar_items.enabled(ui["conf"], item)
     end
     ui["items_visible"] = visible
+    ui["height"] = bar_items.height(ui["conf"])
+    call sni.set_size(sz(16))
     return 0
+end
+
+# Rozmer pro vychozi listu prepocteny na nastavenou vysku
+function sz(size):
+    return bar_items.scaled(size, ui["height"])
+end
+
+# Pismo listy role TYPE v nastavene velikosti
+function bar_font(role):
+    t = tokens.TYPE[role]
+    return "font-size: " + String(sz(t[0])) + "px; font-weight: " + String(t[2]) + ";"
 end
 
 function item_enabled(kind):
@@ -144,17 +157,17 @@ function bar_css():
     # nazev aplikace a hodiny body_strong (hodiny s cislicemi stejne siroke), stisknuta polozka ink 0,14, najeti 0,08
     return (tokens.gtk3_css(ui["dark"], ui["blur"])
         + "window.luxos-bar { background: transparent; }\n"
-        + ".luxos-bar label { font-size: " + String(tokens.TYPE["body"][0]) + "px; }\n"
-        + ".luxos-bar .lb-app { " + tokens.type_css("body_strong") + " }\n"
-        + ".luxos-bar .lb-clock { " + tokens.type_css("body_strong") + " font-feature-settings: \"tnum\"; }\n"
-        + ".luxos-bar .lb-cpu { min-width: 66px; font-feature-settings: \"tnum\"; }\n"
+        + ".luxos-bar label { font-size: " + String(sz(tokens.TYPE["body"][0])) + "px; }\n"
+        + ".luxos-bar .lb-app { " + bar_font("body_strong") + " }\n"
+        + ".luxos-bar .lb-clock { " + bar_font("body_strong") + " font-feature-settings: \"tnum\"; }\n"
+        + ".luxos-bar .lb-cpu { min-width: " + String(sz(66)) + "px; font-feature-settings: \"tnum\"; }\n"
         # seznam oken (styl Windows): aktivni okno podbarvene a podtrzene barvou zvyrazneni
-        + ".luxos-bar button.lb.lb-task { padding: 0 8px; }\n"
+        + ".luxos-bar button.lb.lb-task { padding: 0 " + String(sz(8)) + "px; }\n"
         + ".luxos-bar button.lb.lb-task.active { box-shadow: inset 0 -2px " + tokens.css_color(tokens.COLORS["accent"]) + "; }\n"
         + ".luxos-bar.ink-white button.lb.lb-task.active { background-color: alpha(" + white + ", 0.14); }\n"
         + ".luxos-bar.ink-dark button.lb.lb-task.active { background-color: alpha(" + dark + ", 0.14); }\n"
         + ".luxos-bar button.lb.lb-task.minimized label { opacity: 0.6; }\n"
-        + ".luxos-bar button.lb {" + plain + " padding: 0 5px; margin: 3px 1px; min-height: 0; min-width: 0; border-radius: "
+        + ".luxos-bar button.lb {" + plain + " padding: 0 " + String(sz(5)) + "px; margin: 3px 1px; min-height: 0; min-width: 0; border-radius: "
         + String(tokens.RADIUS["xs"]) + "px; }\n"
         # rozlozeni klavesnice jako text verze 1.1.1 (luxos-xkb.c): tucny kod barvou pisma listy, bez ramecku
         + ".luxos-bar .lb-badge { font-weight: " + String(tokens.WEIGHT["bold"]) + "; letter-spacing: 0.4px; padding: 0 2px; }\n"
@@ -190,6 +203,7 @@ function on_conf_changed(path, event, other):
     end
     was_clear = ui.get("clear", False)
     was_bottom = bottom()
+    was_height = ui["height"]
     call read_conf()
     call update_cpu_timer()
     call update_meters_timer()
@@ -197,9 +211,9 @@ function on_conf_changed(path, event, other):
     ui["thumbs"] = {}
     call apply_css()
     call popup.set_dark(ui["dark"])
-    if ui["clear"] != was_clear or bottom() != was_bottom:
+    if ui["clear"] != was_clear or bottom() != was_bottom or ui["height"] != was_height:
         # jmenny prostor plochy (rozmazani v kompozitoru ano/ne) se po namapovani nemeni; presunuta lista (Studio)
-        # znovu, at kompozitor prepocita vyhradne zony
+        # znovu, at kompozitor prepocita vyhradne zony; jina vyska meni i velikost ikon
         for bar in List(bars):
             monitor = bar["monitor"]
             call remove_bar(monitor)
@@ -316,7 +330,7 @@ function decide_look(bar):
         elif forced != "white" and th != None:
             # tapeta sama (bez kouroveho tonu listy z X11: pod pismem je sklo se zavojem); prahy INK odpovidaji
             # namerenym tapetam (bila ~1,0, bezova ~1,2, Citrus ~1,5, Sunrise ~2,4)
-            c = tokens.white_contrast(top_lum(th, bar["out_w"], bar["out_h"], HEIGHT, [0.0, 0.0, 0.0, 0.0]))
+            c = tokens.white_contrast(top_lum(th, bar["out_w"], bar["out_h"], ui["height"], [0.0, 0.0, 0.0, 0.0]))
             dark_ink = tokens.want_dark_ink(c, bar["dark_ink"])
         end
     end
@@ -375,7 +389,7 @@ function paint_shade(cr, strength, height):
     if top <= 0.0:
         return 0
     end
-    pattern = cairo.pattern_create_linear(0.0, 0.35 * Float(HEIGHT), 0.0, Float(HEIGHT + SHADE_EXTRA - 1))
+    pattern = cairo.pattern_create_linear(0.0, 0.35 * Float(ui["height"]), 0.0, Float(ui["height"] + SHADE_EXTRA - 1))
     for i in range(9):
         t = Float(i) / 8.0
         call cairo.pattern_add_color_stop_rgba(pattern, t, 0.0, 0.0, 0.0, top * (1.0 - t * t * (3.0 - 2.0 * t)))
@@ -393,14 +407,14 @@ function sharp_strip(bar, w):
     path = material.wallpaper_path(bar["output"])
     mode = material.wallpaper_mode(bar["output"])
     s = bar["scale"]
-    key = path + "|" + String(lglib.stat(path)) + "|" + mode + "|" + String([bar["out_w"], bar["out_h"], w, s, bottom()])
+    key = path + "|" + String(lglib.stat(path)) + "|" + mode + "|" + String([bar["out_w"], bar["out_h"], w, s, bottom(), ui["height"]])
     if bar.get("sharp_key", "") == key:
         return bar["sharp"]
     end
     if bar.get("sharp", 0) != 0:
         call cairo.surface_destroy(bar["sharp"])
     end
-    surface = cairo.image_surface_create(cairo.FORMAT_RGB24, w * s, HEIGHT * s)
+    surface = cairo.image_surface_create(cairo.FORMAT_RGB24, w * s, ui["height"] * s)
     call material.set_device_scale(surface, s)
     cr = cairo.create(surface)
     c = material.wallpaper_color()
@@ -420,7 +434,7 @@ function sharp_strip(bar, w):
             m = material.map_mode([0, 0, gtk.pixbuf_get_width(pb), gtk.pixbuf_get_height(pb), dims[0], dims[1]],
                                   bar["out_w"], bar["out_h"], mode)
             if bottom():
-                call cairo.translate(cr, 0.0, Float(HEIGHT - bar["out_h"]))
+                call cairo.translate(cr, 0.0, Float(ui["height"] - bar["out_h"]))
             end
             call cairo.scale(cr, 1.0 / m[2], 1.0 / m[2])
             call gtk.cairo_set_source_pixbuf(cr, pb, -m[3], -m[4])
@@ -457,7 +471,7 @@ function on_bar_draw(bar, cr, widget):
     if rounded():
         # rohy u okraje obrazovky mimo plochu: zaoblene jen ty u plochy
         top = 0.0 if bottom() else Float(-RADIUS)
-        call material.rounded_path(cr, 0.0, top, Float(w), Float(HEIGHT + RADIUS), Float(RADIUS))
+        call material.rounded_path(cr, 0.0, top, Float(w), Float(ui["height"] + RADIUS), Float(RADIUS))
         call cairo.clip(cr)
     end
     call paint_bar(bar, cr, w)
@@ -473,12 +487,12 @@ function paint_bar(bar, cr, w):
         call cairo.paint(cr)
         call cairo.restore(cr)
         call cairo.save(cr)
-        call flip(cr, HEIGHT)
-        call paint_shade(cr, bar["scrim"], HEIGHT)
+        call flip(cr, ui["height"])
+        call paint_shade(cr, bar["scrim"], ui["height"])
         call cairo.restore(cr)
         if not bar["drawn"]:
             bar["drawn"] = True
-            call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT) + " clear")
+            call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(ui["height"]) + " clear")
         end
         return 0
     end
@@ -494,12 +508,12 @@ function paint_bar(bar, cr, w):
         call cairo.paint(cr)
         call cairo.set_operator(cr, cairo.OPERATOR_OVER)
         call material.set_rgba(cr, [255, 255, 255, 0.08] if ui["dark"] else [0, 0, 0, 0.10])
-        call cairo.rectangle(cr, 0.0, 0.0 if bottom() else Float(HEIGHT - 1), Float(w), 1.0)
+        call cairo.rectangle(cr, 0.0, 0.0 if bottom() else Float(ui["height"] - 1), Float(w), 1.0)
         call cairo.fill(cr)
         call cairo.restore(cr)
         if not bar["drawn"]:
             bar["drawn"] = True
-            call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT) + " material")
+            call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(ui["height"]) + " material")
         end
         return 0
     end
@@ -507,7 +521,7 @@ function paint_bar(bar, cr, w):
     if bar["dark_ink"]:
         ink = 1
     end
-    hit = material.strip(bar["output"], bar["out_w"], bar["out_h"], 0, bar["out_h"] - HEIGHT if bottom() else 0, w, HEIGHT, 0, ink,
+    hit = material.strip(bar["output"], bar["out_w"], bar["out_h"], 0, bar["out_h"] - ui["height"] if bottom() else 0, w, ui["height"], 0, ink,
                          bar["scale"])
     call cairo.save(cr)
     call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
@@ -520,12 +534,12 @@ function paint_bar(bar, cr, w):
     call cairo.paint_with_alpha(cr, material.adjusted_alpha(1.0, ui["opacity"], 62))
     call cairo.restore(cr)
     call cairo.save(cr)
-    call flip(cr, HEIGHT)
-    call paint_scrim(cr, bar["scrim"], HEIGHT)
+    call flip(cr, ui["height"])
+    call paint_scrim(cr, bar["scrim"], ui["height"])
     call cairo.restore(cr)
     if not bar["drawn"]:
         bar["drawn"] = True
-        call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(HEIGHT))
+        call trace("drawn " + bar["output"] + " " + String(w) + "x" + String(ui["height"]))
     end
     return 0
 end
@@ -537,7 +551,7 @@ function on_scrim_draw(bar, cr, widget):
     call cairo.set_operator(cr, cairo.OPERATOR_OVER)
     call flip(cr, gtk.widget_get_allocated_height(widget))
     if ui["clear"]:
-        call paint_shade(cr, bar["scrim"], HEIGHT + SHADE_EXTRA)
+        call paint_shade(cr, bar["scrim"], ui["height"] + SHADE_EXTRA)
     else:
         call paint_scrim(cr, bar["scrim"], tokens.INK["scrim_height"])
     end
@@ -602,7 +616,7 @@ end
 
 function icon(name):
     image = gtk.image_new_from_icon_name(name, 1)
-    call gtk.image_set_pixel_size(image, 16)
+    call gtk.image_set_pixel_size(image, sz(16))
     return image
 end
 
@@ -887,7 +901,7 @@ function ws_width():
     if count <= 1:
         return 0
     end
-    return count * WS_BOX_W + (count - 1) * WS_GAP + WS_MARGIN * 2
+    return count * sz(WS_BOX_W) + (count - 1) * sz(WS_GAP) + sz(WS_MARGIN) * 2
 end
 
 function on_ws_draw(bar, cr, area):
@@ -897,9 +911,9 @@ function on_ws_draw(bar, cr, area):
     end
     w = Float(gtk.widget_get_allocated_width(area))
     h = Float(gtk.widget_get_allocated_height(area))
-    total = Float(count * WS_BOX_W + (count - 1) * WS_GAP)
+    total = Float(count * sz(WS_BOX_W) + (count - 1) * sz(WS_GAP))
     sx = (w - total) / 2.0
-    sy = (h - Float(WS_BOX_H)) / 2.0
+    sy = (h - Float(sz(WS_BOX_H))) / 2.0
     # barva pisma listy: na bile liste (styl Windows) tmave
     ink = [255, 255, 255]
     if bar["dark_ink"]:
@@ -907,9 +921,9 @@ function on_ws_draw(bar, cr, area):
     end
     index = 0
     while index < count:
-        bx = sx + Float(index) * Float(WS_BOX_W + WS_GAP)
+        bx = sx + Float(index) * Float(sz(WS_BOX_W) + sz(WS_GAP))
         active = index == ws_state["current"] - 1
-        call cairo.rounded_rectangle(cr, bx, sy, Float(WS_BOX_W), Float(WS_BOX_H), WS_R)
+        call cairo.rounded_rectangle(cr, bx, sy, Float(sz(WS_BOX_W)), Float(sz(WS_BOX_H)), WS_R)
         if active:
             call material.set_rgba(cr, [ink[0], ink[1], ink[2], 0.85])
             call cairo.fill(cr)
@@ -934,13 +948,13 @@ function on_ws_press(bar, event, area):
         return True
     end
     w = Float(gtk.widget_get_allocated_width(area))
-    total = Float(count * WS_BOX_W + (count - 1) * WS_GAP)
+    total = Float(count * sz(WS_BOX_W) + (count - 1) * sz(WS_GAP))
     sx = (w - total) / 2.0
     px = Float(Int(gtk.event_x(event)))
     index = 0
     while index < count:
-        bx = sx + Float(index) * Float(WS_BOX_W + WS_GAP)
-        if px >= bx and px < bx + Float(WS_BOX_W):
+        bx = sx + Float(index) * Float(sz(WS_BOX_W) + sz(WS_GAP))
+        if px >= bx and px < bx + Float(sz(WS_BOX_W)):
             call wm.request({"cmd": "switch_workspace", "number": index + 1}, None)
             return True
         end
@@ -1278,7 +1292,7 @@ function add_bar(monitor):
     call layer.set_anchors(win, [layer.EDGE_BOTTOM if bottom() else layer.EDGE_TOP, layer.EDGE_LEFT, layer.EDGE_RIGHT])
     call layer.set_keyboard_mode(win, layer.KEYBOARD_NONE)
     call layer.auto_exclusive_zone_enable(win)
-    call gtk.widget_set_size_request(win, -1, HEIGHT)
+    call gtk.widget_set_size_request(win, -1, ui["height"])
     call luxos_gtk.window_set_rgba(win)
     call gtk.widget_add_class(win, "luxos-bar")
     call build_bar(bar)
@@ -1471,13 +1485,11 @@ end
 
 # ---- seznam oken (BAR_SHOW_TASKS, styl Windows) --------------------------------------------------------
 
-TASK_ICON = 16
-
 function task_icon(app_id):
     path = desktop_file(app_id) if app_id != "" else ""
     name = desktop_entry(path).get("Icon", "") if path != "" else ""
     if name.startswith("/"):
-        pb = gtk.pixbuf_new_from_file_at_scale(name, TASK_ICON, TASK_ICON, True)
+        pb = gtk.pixbuf_new_from_file_at_scale(name, sz(16), sz(16), True)
         if pb != 0:
             image = gtk.image_new_from_pixbuf(pb)
             call glib.object_unref(pb)
@@ -1486,7 +1498,7 @@ function task_icon(app_id):
         name = ""
     end
     image = gtk.image_new_from_icon_name(name if name != "" else "application-x-executable", 1)
-    call gtk.image_set_pixel_size(image, TASK_ICON)
+    call gtk.image_set_pixel_size(image, sz(16))
     return image
 end
 
@@ -1733,17 +1745,18 @@ function flag_pixbuf(code):
     if code == "":
         return 0
     end
-    if code not in ui["flags"]:
-        ui["flags"][code] = 0
+    key = code + String(ui["height"])
+    if key not in ui["flags"]:
+        ui["flags"][key] = 0
         path = FLAGS + "/" + code + ".svg"
         if exists(path):
             safe:
-                ui["flags"][code] = gtk.pixbuf_new_from_file_at_scale(path, FLAG_W, FLAG_H, 1)
+                ui["flags"][key] = gtk.pixbuf_new_from_file_at_scale(path, sz(FLAG_W), sz(FLAG_H), 1)
             end
-            call trace("flag " + code + (" " + path if ui["flags"][code] != 0 else " failed"))
+            call trace("flag " + code + (" " + path if ui["flags"][key] != 0 else " failed"))
         end
     end
-    return ui["flags"][code]
+    return ui["flags"][key]
 end
 
 function on_status(kind):

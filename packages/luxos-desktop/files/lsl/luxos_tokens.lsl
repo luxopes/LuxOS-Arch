@@ -239,6 +239,7 @@ INK = {
     "scrim_c_none": 2.0,
     "scrim_c_full": 1.3
 }
+# vychozi vyska; nastavena je BAR_HEIGHT v appearance.conf (luxos_bar_items.height)
 BAR = {"height": 28}
 
 # ---- LOCK/LOGIN: zamek a prihlasovaci obrazovka ------------------------------------------------

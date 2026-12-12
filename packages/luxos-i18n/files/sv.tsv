@@ -5939,7 +5939,7 @@ Animation when an icon is added, removed or moved.	Animering när en symbol läg
 Animations	Animeringar
 Automatic makes them larger on touch screens.	Automatiskt gör dem större på pekskärmar.
 Behavior	Beteende
-Big Dock icons and window buttons for touch screens.	Stora Dock-symboler och fönsterknappar för pekskärmar.
+Larger menu bar, Dock icons and window buttons. Easier to read and to touch.	Större menyrad, Dock-symboler och fönsterknappar. Lättare att läsa och att trycka på.
 Blur behind the menu bar and Dock	Oskärpa bakom menyraden och Dock
 Blur strength	Oskärpans styrka
 Built-in Looks	Inbyggda utseenden
@@ -5967,7 +5967,7 @@ Moving icons	Flytta symboler
 My Looks	Mina utseenden
 Network Activity	Nätverksaktivitet
 No animation	Ingen animering
-No blur and animations. Saves battery and helps in games.	Ingen oskärpa eller animeringar. Sparar batteri och hjälper i spel.
+No blur and animations. Best for older and slower computers, saves battery and helps in games.	Ingen oskärpa och inga animationer. Bäst för äldre och långsammare datorer, sparar batteri och hjälper i spel.
 No dots	Inga punkter
 Normal	Normal
 One dot per app	En punkt per app
@@ -6044,3 +6044,6 @@ Show Report	Visa rapport
 What is sent	Vad som skickas
 Computer model, LuxOS versions, driver errors, failed services and crashed programs.	Datormodell, LuxOS-versioner, drivrutinsfel, tjänster som misslyckats och program som kraschat.
 Could not read the system information.	Det gick inte att läsa systeminformationen.
+Small	Liten
+Menu bar size	Menyradens storlek
+Text and icons grow with it.	Text och symboler växer med den.

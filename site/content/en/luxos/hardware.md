@@ -28,6 +28,14 @@ computers need no manual setup. This page summarises what is supported; details 
 | CPU microcode | `intel-ucode` or `amd-ucode`; `thermald` on Intel laptops |
 | Printers and scanners | driverless printing (IPP Everywhere) by default, plus verified vendor drivers for Brother, Canon, Epson, Kyocera, Ricoh, Samsung and Xerox |
 
+## Older and slower computers
+
+LuxOS is light by itself, and LuxOS 1.1 adds a look made for weak computers. Open
+**LuxOS Studio › Looks** and choose **Performance**: it turns off blur and animations, so the graphics card has much
+less to draw and the desktop feels quicker. It also saves battery. If the text in the menu bar is small for you,
+**Large Controls** makes the menu bar, the Dock icons and the window buttons larger. The **LuxOS** look takes you back.
+See [LuxOS Studio](studio.html).
+
 ## Virtual machines
 
 Guest tools are installed automatically for **VirtualBox**, **VMware**, **QEMU/KVM** (guest agent

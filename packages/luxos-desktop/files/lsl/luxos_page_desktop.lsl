@@ -35,7 +35,7 @@ end
 
 function read_prefs():
     prefs = {"BAR_OPACITY": "62", "DOCK_OPACITY": "", "DESKTOP_SCRIM": "1", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
-             "BAR_COVER": "wallpaper", "BAR_SHADE": "35"}
+             "BAR_COVER": "wallpaper", "BAR_SHADE": "35", "BAR_HEIGHT": ""}
     # lista na Waylandu (luxos-bar.lsl) ma bez nastaveni zaoblene rohy a hodiny uprostred
     if wayland():
         prefs["BAR_STYLE"] = "rounded"
@@ -498,6 +498,12 @@ end
 
 function build_bar(page, prefs):
     g = ui.group(page, i18n.T("Menu Bar"))
+    # vysku umi jen lista na Waylandu (luxos-bar.lsl)
+    if wayland():
+        size = String(bar_items.height(prefs))
+        call ui.row(g, i18n.T("Menu bar size"), i18n.T("Text and icons grow with it."),
+                    ui.combo([[o[0], i18n.T(o[1])] for o in bar_items.SIZES], size, size + " px", on_bar_size, 0))
+    end
     call ui.row(g, i18n.T("Menu bar opacity"), "", ui.slider(0, 100, number(prefs["BAR_OPACITY"], 62), 220, on_opacity, "bar-opacity"))
     call ui.row(g, i18n.T("Clock in the middle"), "", ui.switch(prefs["BAR_CLOCK"] == "center", on_appearance_switch, ["bar-clock", "center", "right"]))
     call ui.row(g, i18n.T("Rounded corners"), "", ui.switch(prefs["BAR_STYLE"] == "rounded", on_appearance_switch, ["bar-style", "rounded", "classic"]))
@@ -511,6 +517,13 @@ function build_bar(page, prefs):
         call ui.row(g, i18n.T("Shadow under the menu bar"),
                     i18n.T("Darkens the top edge so white icons stay readable on light wallpapers."), shade)
     end
+end
+
+function on_bar_size(unused, value):
+    if value != "":
+        return ui.launch(["luxos-appearance", "bar-size", value])
+    end
+    return 0
 end
 
 function on_bar_cover(shade, on):

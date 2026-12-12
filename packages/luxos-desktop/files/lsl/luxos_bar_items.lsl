@@ -1,3 +1,13 @@
+# Vyska listy (BAR_HEIGHT v appearance.conf, px): pismo a ikony rostou pomaleji nez lista (scaled), na 40 px jako
+# hlavni panel Windows je ikona 20 px a pismo 16 px.
+load luxos_text as text
+
+HEIGHT = 28
+HEIGHT_MIN = 24
+HEIGHT_MAX = 56
+# Nabidka velikosti v Nastaveni a ve Studiu
+SIZES = [["24", "Small"], ["28", "Standard"], ["34", "Large"], ["40", "Larger"], ["48", "Largest"]]
+
 # Polozky horni listy na Waylandu: [id widgetu, klic nastaveni, popisek, vychozi viditelnost].
 ITEMS = [
     ["app", "BAR_SHOW_APP", "Application Name", True],
@@ -27,6 +37,20 @@ function right_order(value):
         end
     end
     return order + [id for id in RIGHT_ORDER if id not in order]
+end
+
+# Vyska listy z hodnot appearance.conf (chybejici nebo mimo rozsah = vychozi)
+function height(conf):
+    value = conf.get("BAR_HEIGHT", "").strip().strip("\"'")
+    if not text.is_digits(value) or len(value) > 3 or Int(value) < HEIGHT_MIN or Int(value) > HEIGHT_MAX:
+        return HEIGHT
+    end
+    return Int(value)
+end
+
+# Rozmer navrzeny pro vychozi listu na liste vysoke bar_height
+function scaled(size, bar_height):
+    return Int(Float(size) * (1.0 + 0.6 * (Float(bar_height) / Float(HEIGHT) - 1.0)) + 0.5)
 end
 
 function enabled(conf, item):
