@@ -91,6 +91,36 @@ SHOT = ("import sys, gi\ngi.require_version('Gdk', '3.0')\nfrom gi.repository im
         "r = Gdk.get_default_root_window()\n"
         "Gdk.pixbuf_get_from_window(r, 0, 0, r.get_width(), r.get_height()).savev(sys.argv[1], 'png', [], [])\n")
 
+# Okno v roli hry: prikazy na stdin
+GAME = r"""
+import sys, gi
+gi.require_version('Gdk', '3.0')
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gdk, GLib, Gtk
+w = Gtk.Window(title='hra')
+w.set_default_size(300, 200)
+w.show_all()
+seat = Gdk.Display.get_default().get_default_seat()
+def command(*_a):
+    c = sys.stdin.readline().strip()
+    ok = True
+    if c == 'full':
+        w.fullscreen()
+    elif c == 'unfull':
+        w.unfullscreen()
+    elif c == 'grab':
+        ok = seat.grab(w.get_window(), Gdk.SeatCapabilities.ALL_POINTING, True, None, None, None) == Gdk.GrabStatus.SUCCESS
+    elif c == 'ungrab':
+        seat.ungrab()
+    else:
+        Gtk.main_quit()
+    Gdk.Display.get_default().sync()
+    print('ok' if ok else 'chyba', flush=True)
+    return True
+GLib.io_add_watch(0, GLib.IO_IN | GLib.IO_HUP, command)
+Gtk.main()
+"""
+
 NM_XML = """<node><interface name="org.freedesktop.NetworkManager">
   <property name="State" type="u" access="read"/><property name="Connectivity" type="u" access="read"/>
 </interface></node>"""
@@ -332,6 +362,61 @@ class Hub(unittest.TestCase):
         move(w - 1, 0)
         time.sleep(1.2)
         self.assertEqual(actions(), ["launchpad", "lock", "desktop"])
+
+    def test_hot_corner_quiet_in_fullscreen_and_grab(self):
+        """Hra pres celou obrazovku nebo program, ktery drzi ukazatel: horky roh nic nespusti (ani hned po skonceni hry,
+        dokud ukazatel z rohu neodjede); v obycejnem okne funguje dal."""
+        log = os.path.join(self.home, "corners.log")
+        xenv = {"DISPLAY": DISPLAY, "PATH": "/usr/bin:/bin", "HOME": self.home, "XDG_RUNTIME_DIR": self.runtime,
+                "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent", "GDK_BACKEND": "x11"}
+        if "XAUTHORITY" in os.environ:
+            xenv["XAUTHORITY"] = os.environ["XAUTHORITY"]
+        # xfwm4 potrebuje xfconf: vlastni sbernice jen pro nej (na sbernici testu je falesny xfconf)
+        wm = subprocess.Popen(["dbus-run-session", "--", "xfwm4", "--compositor=off", "--sm-client-disable"], env=xenv,
+                              stderr=subprocess.DEVNULL, start_new_session=True)
+        self.addCleanup(lambda: (os.killpg(wm.pid, signal.SIGTERM), wm.wait(5)))
+        self.assertTrue(self.wait_for(lambda: "window id" in subprocess.run(
+            ["xprop", "-root", "_NET_SUPPORTING_WM_CHECK"], env=xenv, capture_output=True, text=True).stdout, 10), "xfwm4")
+        w, h = (int(v) for v in subprocess.run(["xdotool", "getdisplaygeometry"], env=xenv, capture_output=True,
+                                                 text=True).stdout.split())
+
+        def move(x, y):
+            subprocess.run(["xdotool", "mousemove", str(x), str(y)], env=xenv)
+
+        def actions():
+            return open(log).read().split() if os.path.exists(log) else []
+
+        # okno: prikazy full / unfull / grab / ungrab / quit na stdin, odpoved "ok"
+        game = subprocess.Popen([sys.executable, "-c", GAME], env=xenv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                text=True)
+        self.addCleanup(lambda: (game.stdin.close(), game.stdout.close(), game.kill(), game.wait(5)))
+
+        def tell(command):
+            game.stdin.write(command + "\n")
+            game.stdin.flush()
+            self.assertEqual(game.stdout.readline().strip(), "ok", command)
+            time.sleep(0.5)
+
+        move(w // 2, h // 2)
+        self.start_hub(LUXOS_HOTCORNERS_DWELL="3")
+        tell("full")
+        move(0, 0)
+        time.sleep(1.2)
+        self.assertEqual(actions(), [], "okno pres celou obrazovku")
+        tell("unfull")
+        time.sleep(0.8)
+        self.assertEqual(actions(), [], "konec cele obrazovky s ukazatelem v rohu")
+        move(w // 2, h // 2)
+        time.sleep(0.4)
+        tell("grab")
+        move(0, 0)
+        time.sleep(1.2)
+        self.assertEqual(actions(), [], "ukazatel drzi program")
+        tell("ungrab")
+        move(w // 2, h // 2)
+        time.sleep(0.4)
+        move(0, 0)
+        self.assertTrue(self.wait_for(lambda: actions() == ["launchpad"], 3), actions())
 
     def hub_err(self):
         with open(self.err_path) as f:

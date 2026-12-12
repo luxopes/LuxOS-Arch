@@ -7,10 +7,12 @@
 #   k logu LuxOS v levem hornim rohu se Launchpad nespusti) a znovu se roh spusti az po odjeti z rohu.
 #   Rohy cele obrazovky X (pri vice monitorech vnejsi rohy). Na tabletu bez klavesnice (luxos-touch:
 #   touchscreen=1 keyboard=0) vypnute - klepnuti do rohu by je spoustelo.
+#   Nad oknem pres celou obrazovku (hra, video) a kdyz ukazatel drzi program (rozhlizeni mysi, tazeni) nic.
 #   Testy: LUXOS_HOTCORNERS_LOG=soubor (akce se jen zapisou), LUXOS_HOTCORNERS_DWELL (tiky po 100 ms).
 load env
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
+load luxos_x11 as x11
 
 DEFAULTS = {"tl": "launchpad", "tr": "none", "bl": "none", "br": "none"}
 ACTIONS = ["none", "launchpad", "desktop", "control-center", "lock", "screensaver"]
@@ -132,8 +134,12 @@ function tick():
     end
     state["in_corner"] += 1
     if state["in_corner"] >= state["dwell"]:
+        # i bez akce se roh nabije az po odjeti: po skonceni hry by jinak Launchpad vyskocil sam
         state["armed"] = False
-        call run_action(action)
+        scale = gtk.root_scale()
+        if not x11.fullscreen_at(p[0] * scale, p[1] * scale) and not x11.pointer_grabbed():
+            call run_action(action)
+        end
     end
     return True
 end
