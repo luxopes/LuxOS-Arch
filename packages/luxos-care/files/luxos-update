@@ -243,6 +243,9 @@ def change_text(c):
     return f"{old} → {new}" if old and new else ""
 
 
+CHECK_UNIT = "luxos-care-check-now.service"
+
+
 class App:
     def __init__(self, latest=""):
         self.win = Gtk.Window(title=_("Software Update"))
@@ -343,9 +346,17 @@ class App:
         # -- zdravi systemu --
         head = Gtk.Box()
         head.pack_start(self.group_title(_("System health")), False, False, 0)
-        self.check_btn = Gtk.Button(label=_("Check for Problems Now"))
+        # pri kontrole se v tlacitku toci kolecko a popisek se zmeni (kontrola trva i desitky sekund)
+        self.check_btn = Gtk.Button()
+        box = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        self.check_spin = Gtk.Spinner(no_show_all=True)
+        self.check_label = Gtk.Label(label=_("Check for Problems Now"))
+        box.pack_start(self.check_spin, False, False, 0)
+        box.pack_start(self.check_label, False, False, 0)
+        self.check_btn.add(box)
+        self.checking = False
         self.check_btn.set_valign(Gtk.Align.END)
-        self.check_btn.connect("clicked", lambda _b: self.start_unit("luxos-care-check-now.service"))
+        self.check_btn.connect("clicked", lambda _b: self.check_now())
         head.pack_end(self.check_btn, False, False, 0)
         outer.pack_start(head, False, False, 0)
         self.health_group = self.group()
@@ -480,7 +491,7 @@ class App:
         self.update_btn.set_visible(not prog and not reboot)
         self.update_btn.set_sensitive(not prog)
         self.restart_btn.set_visible(reboot and not prog)
-        self.check_btn.set_sensitive(not prog)
+        self.check_btn.set_sensitive(not prog and not self.checking)
         self.show_progress(prog)
 
         # aktualizace
@@ -509,7 +520,9 @@ class App:
         # zdravi
         self.clear(self.health_group)
         probs = st.get("problems", [])
-        if not probs:
+        if self.checking:
+            self.row(self.health_group, _("Checking…"))
+        elif not probs:
             self.row(self.health_group, _("No problems found"), _("Last check: %s") % when(st.get("last_check")),
                      status="ok")
         for p in probs:
@@ -788,6 +801,64 @@ class App:
         self.verify_poll = None
         self.refresh()
         return False
+
+    # -- kontrola problemu na vyzadani --
+    def check_now(self):
+        if self.checking:
+            return
+        self.set_checking(True)
+        self.start_unit_async(CHECK_UNIT, self.check_started)
+
+    def check_started(self, error):
+        if error:
+            self.set_checking(False)
+            self.error(error)
+        else:
+            GLib.timeout_add(500, self.poll_check)
+
+    def poll_check(self):
+        if self.unit_running(CHECK_UNIT):
+            return True
+        self.set_checking(False)
+        return False
+
+    def set_checking(self, on):
+        self.checking = on
+        self.check_label.set_text(_("Checking…") if on else _("Check for Problems Now"))
+        self.check_spin.set_visible(on)
+        (self.check_spin.start if on else self.check_spin.stop)()
+        self.refresh()
+
+    def start_unit_async(self, unit, done):
+        """Spustit sluzbu bez zamrznuti okna (i kdyz se system pta na heslo); done(text chyby nebo "")."""
+        if self.sysbus is None:
+            done(_("The system service is not available."))
+            return
+
+        def finished(bus, result):
+            try:
+                bus.call_finish(result)
+            except GLib.Error as e:
+                done(_("Could not start: %s") % e.message)
+            else:
+                done("")
+        self.sysbus.call("org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                         "org.freedesktop.systemd1.Manager", "StartUnit",
+                         GLib.Variant("(ss)", (unit, "replace")), None,
+                         Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION, 120000, None, finished)
+
+    def unit_running(self, unit):
+        try:
+            path = self.sysbus.call_sync("org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                                         "org.freedesktop.systemd1.Manager", "LoadUnit",
+                                         GLib.Variant("(s)", (unit,)), None, Gio.DBusCallFlags.NONE, 2000,
+                                         None).unpack()[0]
+            state = self.sysbus.call_sync("org.freedesktop.systemd1", path, "org.freedesktop.DBus.Properties", "Get",
+                                          GLib.Variant("(ss)", ("org.freedesktop.systemd1.Unit", "ActiveState")),
+                                          None, Gio.DBusCallFlags.NONE, 2000, None).unpack()[0]
+        except GLib.Error:
+            return False
+        return state in ("activating", "active", "reloading")
 
     def verify_now(self):
         self.start_unit("luxos-care-verify-now.service")

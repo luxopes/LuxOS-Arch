@@ -246,6 +246,36 @@ class HistoryRows(unittest.TestCase):
         self.assertTrue(rows["Reinstalled a package (gtk3)"].get_expanded())
         self.assertFalse(rows["Updated 24 packages"].get_expanded())
 
+    def test_check_now_shows_progress(self):
+        """Kontrola problemu: po kliknuti kolecko a "Checking…", po skonceni sluzby zpet; chyba spusteni se ukaze."""
+        app = self.make()
+        app.sysbus = mock.Mock()                                            # nikdy skutecna systemova sbernice
+        running, started, errors = [True], [], []
+        app.unit_running = lambda unit: running[0]
+        app.start_unit_async = lambda unit, done: started.append((unit, done))
+        app.error = errors.append
+        self.assertFalse(app.check_spin.get_visible())
+        app.check_btn.clicked()
+        self.assertTrue(app.check_spin.get_visible() and app.check_spin.get_property("active"))
+        self.assertFalse(app.check_btn.get_sensitive())
+        self.assertIn("Checking…", texts(app.check_btn))
+        self.assertIn("Checking…", texts(app.health_group))
+        self.assertNotIn("No problems found", texts(app.health_group))
+        self.assertEqual(started[0][0], "luxos-care-check-now.service")
+        started[0][1]("")
+        pump(1.2)
+        self.assertTrue(app.checking)                                       # sluzba porad bezi
+        running[0] = False
+        pump(0.8)
+        self.assertFalse(app.checking or app.check_spin.get_visible())
+        self.assertTrue(app.check_btn.get_sensitive())
+        self.assertIn("Check for Problems Now", texts(app.check_btn))
+        self.assertIn("No problems found", texts(app.health_group))
+        app.check_btn.clicked()
+        started[1][1]("Could not start: x")
+        self.assertFalse(app.checking)
+        self.assertEqual(errors, ["Could not start: x"])
+
     def test_command_line(self):
         """luxos-hub spousti "luxos-update --latest update"; jine argumenty okno jen otevrou."""
         seen = []
