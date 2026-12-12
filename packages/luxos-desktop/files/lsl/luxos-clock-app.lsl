@@ -9,6 +9,7 @@
 # hned skonci). Jedna instance na uzivatele a displej: dalsi spusteni jen ukaze okno (abstraktni socket).
 # Data: ~/.local/share/luxos/clock/clock.json {"alarms": [...], "cities": ["Europe/London", ...]}.
 # Vzhled: matne sklo podle motivu GTK. Luxwm rozmazava obsah za oknem, jinak kreslime vyrez tapety.
+load luxos_choose as choose
 load env, json
 load luxos_glass as glass
 load luxos_luxwm as wm
@@ -348,6 +349,10 @@ function on_sound_changed(combo):
         call sound_chosen(combo)
         return 0
     end
+    picked = choose.open(ui["win"], i18n.T("Choose File…"), i18n.T("Sound"), [[1, "audio/*"]], glib.user_special_dir(3))
+    if picked != None:
+        return sound_file(combo, picked)
+    end
     dlg = gtk.file_chooser_new(i18n.T("Choose File…"), gtk.FILE_CHOOSER_OPEN)
     call gtk.dialog_add_button(dlg, i18n.T("Cancel"), gtk.RESPONSE_CANCEL)
     call gtk.dialog_add_button(dlg, i18n.T("Open"), gtk.RESPONSE_ACCEPT)
@@ -370,6 +375,10 @@ function on_sound_file(combo, response, dlg):
         path = gtk.file_chooser_get_filename(dlg)
     end
     call gtk.widget_destroy(dlg)
+    return sound_file(combo, path)
+end
+
+function sound_file(combo, path):
     if path == "" or path == None or not exists(path):
         call gtk.combo_box_set_active(combo, sound_combos[combo]["last"])
         return 0

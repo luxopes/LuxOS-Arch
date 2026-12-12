@@ -1,0 +1,12 @@
+# LuxOS - okno pro vyber souboru relace na Waylandu (luxos-file-chooser, LSL): sluzba portalu FileChooser
+# (files/xdg-desktop-portal). Spusti ji D-Bus, kdyz aplikace chce vybrat soubor; po minute bez okna skonci sama.
+[Unit]
+Description=LuxOS file chooser
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.luxos
+ExecStart=/usr/lib/luxos/luxos-file-chooser
+Slice=session.slice

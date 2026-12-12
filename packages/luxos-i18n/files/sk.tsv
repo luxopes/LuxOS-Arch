@@ -6021,3 +6021,19 @@ Windows Style	Štýl Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Panel úloh dole so Štartom, otvorenými oknami, oznamovacou oblasťou a hodinami. Tlačidlá okien vpravo.
 Turn on Data Saver	Zapnúť Šetrič dát
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Šetrič dát sa sám zapne po pripojení k tejto sieti a po odpojení sa zase vypne.
+Recent	Nedávne
+Show Hidden Files	Zobraziť skryté súbory
+Files and folders whose name starts with a dot (Ctrl+H)	Súbory a priečinky, ktorých názov sa začína bodkou (Ctrl+H)
+Choose File	Vybrať súbor
+Choose Folder	Vybrať priečinok
+Search in This Folder	Hľadať v tomto priečinku
+File type	Typ súboru
+This folder is empty.	Tento priečinok je prázdny.
+Nothing found.	Nič sa nenašlo.
+No matching files.	Žiadne zodpovedajúce súbory.
+There are only hidden files here.	Sú tu iba skryté súbory.
+This folder can't be opened.	Tento priečinok sa nedá otvoriť.
+This file or folder doesn't exist.	Tento súbor alebo priečinok neexistuje.
+Name of the new folder:	Názov nového priečinka:
+This name can't be used. A name can't contain a slash.	Tento názov sa nedá použiť. Názov nesmie obsahovať lomku.
+“%s” already exists. Replacing it overwrites its content.	„%s“ už existuje. Nahradením sa prepíše jeho obsah.

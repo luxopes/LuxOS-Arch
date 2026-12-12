@@ -103,7 +103,30 @@ def home_env(root, origin):
 
 class Unit(unittest.TestCase):
     def test_redact_pretty_origin(self):
-        r = subprocess.run([BIN["unit"]], capture_output=True, text=True, timeout=60)
+        tools = os.path.join(TMP, "tools")
+        os.makedirs(tools, exist_ok=True)
+        # falesny zurnal: opakovana varovani, znamy sum, disk uzivatele a pad programu z jeho slozky
+        for name, text in (("journalctl", """case " $* " in
+*" _TRANSPORT=kernel "*) cat <<'E'
+mt7921e 0000:04:00.0: Message 00020007 (seq 2) timeout
+mt7921e 0000:04:00.0: Message 00020007 (seq 15) timeout
+overlayfs: failed to resolve 'x'
+mt7921e 0000:04:00.0: Message 00020008 (seq 3) timeout
+usb 1-2: device descriptor read error for novak-pc
+E
+;;
+*" _PID=1 "*) echo "wpa_supplicant.service: Failed with result 'exit-code'."
+    echo "run-media-novak-FOTKY.mount: Failed with result 'exit-code'." ;;
+*" --user "*) echo "novak.service: Failed with result 'signal'." ;;
+esac
+"""), ("coredumpctl", """echo '[{"exe":"/usr/bin/luxos-dock","sig":11},{"exe":"/home/novak/muj-program","sig":6},{"exe":null,"sig":6},{"exe":"/usr/bin/luxos-dock","sig":11}]'
+""")):
+            path = os.path.join(tools, name)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("#!/bin/sh\n" + text)
+            os.chmod(path, 0o755)
+        env = dict(os.environ, FB_FAKE_TOOLS="1", PATH=tools + ":" + os.environ["PATH"])
+        r = subprocess.run([BIN["unit"]], capture_output=True, text=True, timeout=60, env=env)
         fails = [line for line in r.stdout.splitlines() if not line.startswith("ok ")]
         self.assertEqual((r.returncode, fails), (0, []), r.stderr)
         self.assertGreater(len(r.stdout.splitlines()), 20)

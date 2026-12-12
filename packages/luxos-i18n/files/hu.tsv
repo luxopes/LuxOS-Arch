@@ -6021,3 +6021,19 @@ Windows Style	Windows-stílus
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Tálca alul Start gombbal, megnyitott ablakokkal, értesítési területtel és órával. Ablakgombok jobb oldalt.
 Turn on Data Saver	Adattakarékos mód bekapcsolása
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Az Adattakarékos mód magától bekapcsol, amikor ehhez a hálózathoz csatlakozik, és kikapcsol, amikor lecsatlakozik róla.
+Recent	Legutóbbiak
+Show Hidden Files	Rejtett fájlok megjelenítése
+Files and folders whose name starts with a dot (Ctrl+H)	Ponttal kezdődő nevű fájlok és mappák (Ctrl+H)
+Choose File	Fájl kiválasztása
+Choose Folder	Mappa kiválasztása
+Search in This Folder	Keresés ebben a mappában
+File type	Fájltípus
+This folder is empty.	Ez a mappa üres.
+Nothing found.	Nincs találat.
+No matching files.	Nincsenek megfelelő fájlok.
+There are only hidden files here.	Itt csak rejtett fájlok vannak.
+This folder can't be opened.	Ez a mappa nem nyitható meg.
+This file or folder doesn't exist.	Ez a fájl vagy mappa nem létezik.
+Name of the new folder:	Az új mappa neve:
+This name can't be used. A name can't contain a slash.	Ez a név nem használható. A név nem tartalmazhat perjelet.
+“%s” already exists. Replacing it overwrites its content.	A(z) „%s” már létezik. A csere felülírja a tartalmát.

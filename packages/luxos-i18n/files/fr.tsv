@@ -6021,3 +6021,19 @@ Windows Style	Style Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Barre des tâches en bas avec Démarrer, fenêtres ouvertes, zone de notification et horloge. Boutons des fenêtres à droite.
 Turn on Data Saver	Activer l’Économie de données
 Data Saver turns on by itself when you connect to this network and off when you leave it.	L’Économie de données s’active d’elle-même lorsque vous vous connectez à ce réseau et se désactive quand vous le quittez.
+Recent	Récents
+Show Hidden Files	Afficher les fichiers cachés
+Files and folders whose name starts with a dot (Ctrl+H)	Fichiers et dossiers dont le nom commence par un point (Ctrl+H)
+Choose File	Choisir un fichier
+Choose Folder	Choisir un dossier
+Search in This Folder	Rechercher dans ce dossier
+File type	Type de fichier
+This folder is empty.	Ce dossier est vide.
+Nothing found.	Aucun résultat.
+No matching files.	Aucun fichier correspondant.
+There are only hidden files here.	Il n’y a que des fichiers cachés ici.
+This folder can't be opened.	Impossible d’ouvrir ce dossier.
+This file or folder doesn't exist.	Ce fichier ou dossier n’existe pas.
+Name of the new folder:	Nom du nouveau dossier :
+This name can't be used. A name can't contain a slash.	Ce nom ne peut pas être utilisé. Un nom ne peut pas contenir de barre oblique.
+“%s” already exists. Replacing it overwrites its content.	« %s » existe déjà. Le remplacer écrasera son contenu.

@@ -8,6 +8,7 @@
 # luxos_avatar - ~/.face a AccountsService). Kamera jako aplikace Kamera (luxos_camera: v4l2src, MJPEG ->
 # jpegdec, zrcadleny nahled; snimky vyzvedava casovac hlavni smycky a kresli cairo). Kamera bezi jen na strance:
 # odchod ze stranky i zavreni okna ji zastavi.
+load luxos_choose as choose
 load cairo, math, json
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
@@ -152,11 +153,18 @@ function say(text, error):
 end
 
 function on_choose(unused, b):
+    # G_USER_DIRECTORY_PICTURES
+    pictures = glib.user_special_dir(4)
+    picked = choose.open(V["window"], i18n.T("Choose Photo"), i18n.T("Images"), [[1, "image/*"]], pictures)
+    if picked != None:
+        if picked != "":
+            call open_file(picked)
+        end
+        return 0
+    end
     # GTK_FILE_CHOOSER_ACTION_OPEN
     dialog = gtk.file_chooser_native_new(i18n.T("Choose Photo"), V["window"], 0, i18n.T("Open"), i18n.T("Cancel"))
     call gtk.file_chooser_add_image_filter(dialog, i18n.T("Images"))
-    # G_USER_DIRECTORY_PICTURES
-    pictures = glib.user_special_dir(4)
     if pictures != "" and glib.is_dir(pictures):
         call gtk.file_chooser_set_folder(dialog, pictures)
     end

@@ -142,7 +142,8 @@ class Protocols(unittest.TestCase):
         for name in SANDBOX_DENIED:
             self.assertIn(name, plain)
             self.assertNotIn(name, sandboxed)
-        for name in ("wl_compositor", "xdg_wm_base", "wl_seat", "xdg_activation_v1", "zwp_idle_inhibit_manager_v1"):
+        for name in ("wl_compositor", "xdg_wm_base", "wl_seat", "xdg_activation_v1", "zwp_idle_inhibit_manager_v1",
+                     "zxdg_exporter_v2", "zxdg_importer_v2"):
             self.assertIn(name, sandboxed)
         # bind skryteho globalu podle cisla (z duveryhodneho spojeni) knihovna odmitne chybou protokolu
         for name in ("zwlr_screencopy_manager_v1", "ext_session_lock_manager_v1", "zwlr_foreign_toplevel_manager_v1"):

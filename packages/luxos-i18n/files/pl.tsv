@@ -6022,3 +6022,19 @@ Windows Style	Styl Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Pasek zadań na dole ze Startem, otwartymi oknami, zasobnikiem i zegarem. Przyciski okien po prawej.
 Turn on Data Saver	Włącz Oszczędzanie danych
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Oszczędzanie danych włącza się samo po połączeniu z tą siecią i wyłącza po jej opuszczeniu.
+Recent	Ostatnie
+Show Hidden Files	Pokaż ukryte pliki
+Files and folders whose name starts with a dot (Ctrl+H)	Pliki i foldery, których nazwa zaczyna się od kropki (Ctrl+H)
+Choose File	Wybierz plik
+Choose Folder	Wybierz folder
+Search in This Folder	Szukaj w tym folderze
+File type	Typ pliku
+This folder is empty.	Ten folder jest pusty.
+Nothing found.	Nic nie znaleziono.
+No matching files.	Brak pasujących plików.
+There are only hidden files here.	Są tu tylko ukryte pliki.
+This folder can't be opened.	Nie można otworzyć tego folderu.
+This file or folder doesn't exist.	Ten plik lub folder nie istnieje.
+Name of the new folder:	Nazwa nowego folderu:
+This name can't be used. A name can't contain a slash.	Nie można użyć tej nazwy. Nazwa nie może zawierać ukośnika.
+“%s” already exists. Replacing it overwrites its content.	„%s” już istnieje. Zastąpienie nadpisze jego zawartość.

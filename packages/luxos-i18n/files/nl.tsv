@@ -6021,3 +6021,19 @@ Windows Style	Windows-stijl
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Taakbalk onderaan met Start, geopende vensters, systeemvak en klok. Vensterknoppen rechts.
 Turn on Data Saver	Databesparing inschakelen
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Databesparing gaat vanzelf aan als je verbinding maakt met dit netwerk en weer uit als je het verlaat.
+Recent	Recent
+Show Hidden Files	Verborgen bestanden tonen
+Files and folders whose name starts with a dot (Ctrl+H)	Bestanden en mappen waarvan de naam met een punt begint (Ctrl+H)
+Choose File	Bestand kiezen
+Choose Folder	Map kiezen
+Search in This Folder	Zoeken in deze map
+File type	Bestandstype
+This folder is empty.	Deze map is leeg.
+Nothing found.	Niets gevonden.
+No matching files.	Geen overeenkomende bestanden.
+There are only hidden files here.	Hier staan alleen verborgen bestanden.
+This folder can't be opened.	Deze map kan niet worden geopend.
+This file or folder doesn't exist.	Dit bestand of deze map bestaat niet.
+Name of the new folder:	Naam van de nieuwe map:
+This name can't be used. A name can't contain a slash.	Deze naam kan niet worden gebruikt. Een naam mag geen schuine streep bevatten.
+“%s” already exists. Replacing it overwrites its content.	‘%s’ bestaat al. Bij vervangen wordt de inhoud overschreven.

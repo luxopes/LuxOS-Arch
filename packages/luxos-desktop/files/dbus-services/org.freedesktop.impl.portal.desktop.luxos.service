@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.luxos
+Exec=/usr/lib/luxos/luxos-file-chooser
+SystemdService=luxos-file-chooser.service

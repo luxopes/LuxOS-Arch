@@ -23,6 +23,7 @@
 # Testy: LUXOS_UI_TEST=soubor s prikazy (po radcich, po zobrazeni okna): dump (viditelne prvky do souboru.out),
 # click POPISEK, switch RADEK on|off, combo RADEK ID, slider RADEK N, wait MS, quit. RADEK = titulek radku.
 load env, process
+load luxos_choose as choose
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_text as text
@@ -373,8 +374,12 @@ function flow_box(per_line, spacing):
     end
 end
 
-# Vyber obrazku pres portal / GTK (GtkFileChooserNative); "" = zruseno
+# Vyber obrazku oknem LuxOS, bez nej GTK (GtkFileChooserNative); "" = zruseno
 function choose_picture(parent, title, filter_name):
+    picked = choose.open(parent, title, filter_name, [[1, "image/*"]], "")
+    if picked != None:
+        return picked
+    end
     unsafe:
         dlg = __lsl_qbe_call5(__lsl_symbol("gtk_file_chooser_native_new"), cstr(title), ptr(parent), 0, 0, 0)
         call gtk.file_chooser_add_filter(dlg, filter_name, ["image/*"])
@@ -389,6 +394,10 @@ end
 
 # Vyber souboru podle pripon (patterns napr. ["*.conf", "*.ovpn"]); "" = zruseno
 function choose_file(parent, title, filter_name, patterns):
+    picked = choose.open(parent, title, filter_name, [[0, p] for p in patterns], "")
+    if picked != None:
+        return picked
+    end
     unsafe:
         dlg = __lsl_qbe_call5(__lsl_symbol("gtk_file_chooser_native_new"), cstr(title), ptr(parent), 0, 0, 0)
         filter = __lsl_qbe_call0(__lsl_symbol("gtk_file_filter_new"))

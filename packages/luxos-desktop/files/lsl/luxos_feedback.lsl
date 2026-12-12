@@ -48,6 +48,9 @@ RE_MAC = "\\b[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}\\b"
 # IPv6: plnych 8 skupin nebo zkraceny zapis s "::" (casy jako 08:25:26 tim neprojdou)
 RE_IP6 = "(?<![\\w:.])(?:(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4})*)?::(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4})*)?)(?:%[\\w.-]+)?(?![\\w:])"
 RE_SSID = "(?i)\\b(e?ssid)(\\s*[=:]?\\s*)(['\"])(.+?)\\3"
+# Varovani jadra, ktera ukazuji na potize s konkretnim hardwarem, a znamy nevinny sum
+HW_PROBLEM = "fail|error|time(d )?out|hang|hung|reset|xid|machine check|mce:|throttl|out of memory|corrupt|unable to|not respond|firmware bug|call trace|lockup|WARNING:|BUG:"
+HW_NOISE = "overlayfs|integrity: |X\\.509|tdx|sgx|kvm|audit|podman|veth|br-[0-9a-f]"
 PACKAGES = "^(luxos|lux$|lux-|luxai|lsl|linux$|linux-lts$|linux-zen$|mesa$|xorg-server$|xfce4-session$)"
 
 function ptr(value):
@@ -252,6 +255,7 @@ function collect_system(ctx):
         "language": env.get("LANG", ""),
         "uptimeMin": up,
         "packages": pkgs,
+        "silentProblems": silent_problems(ctx),
         "userErrors": log_lines(command(["journalctl", "--user", "-b", "-p", "err", "-n", "50", "--no-pager", "-o", "short"], 10), ctx, 50),
         "systemErrors": log_lines(command(["journalctl", "-b", "-p", "err", "-n", "50", "--no-pager", "-o", "short"], 10), ctx, 50),
         "xsessionErrors": log_lines(read(home() + "/.xsession-errors"), ctx, 50)}
@@ -282,6 +286,82 @@ function collect_system(ctx):
         info[longest] = items[len(items) // 2 + 1:]
     end
     return info
+end
+
+# ---- potize, kterych si uzivatel nemusel vsimnout -------------------------------------------------------------
+
+# Radky z poslednich 7 dni (i z drivejsich startu) sloucene podle textu bez cisel: [["jadro: text", pocet], ...]
+function count_line(groups, source, line):
+    line = line.strip()
+    if line == "":
+        return None
+    end
+    key = source + re.sub("0x[0-9a-fA-F]+|[0-9]+", line, "#")
+    if key in groups:
+        groups[key][1] = groups[key][1] + 1
+    else:
+        groups[key] = [source + ": " + line, 1]
+    end
+    return None
+end
+
+# Osobni udaje se odstrani az z vybranych radku (redact je drahy), surovy text se odsud nikam nedostane
+function most_frequent(groups, n, ctx):
+    items = []
+    for key in groups:
+        items.append(groups[key])
+    end
+    out = []
+    while len(items) > 0 and len(out) < n:
+        best = 0
+        for i in range(len(items)):
+            if items[i][1] > items[best][1]:
+                best = i
+            end
+        end
+        item = items[best]
+        text = redact(item[0], ctx)
+        if len(text) > 220:
+            text = text[:220]
+        end
+        out.append(text + (" (" + String(item[1]) + "x)" if item[1] > 1 else ""))
+        items = items[:best] + items[best + 1:]
+    end
+    return out
+end
+
+# Varovani ovladacu a hardwaru, sluzby, ktere selhaly (i kdyz se samy obnovily), a pady programu systemu.
+# Programy mimo /usr a /opt a pripojene disky se vynechavaji - jejich nazvy jsou vec uzivatele.
+function silent_problems(ctx):
+    since = "--since=-7d"
+    kernel = {}
+    for line in txt.lines(command(["journalctl", "_TRANSPORT=kernel", since, "-p", "warning", "-q", "-n", "600", "--no-pager", "-o", "cat", "--case-sensitive=no", "-g", HW_PROBLEM], 10)):
+        if re.search(HW_NOISE, line, False) == None:
+            call count_line(kernel, "kernel", line)
+        end
+    end
+    services = {}
+    for scope in [["_PID=1"], ["--user"]]:
+        for line in txt.lines(command(["journalctl"] + scope + [since, "-q", "-n", "200", "--no-pager", "-o", "cat", "-g", "Failed with result"], 10)):
+            if not line.startswith("run-media") and not line.startswith("media-"):
+                call count_line(services, "service", line)
+            end
+        end
+    end
+    crashes = {}
+    dumps = None
+    safe:
+        dumps = json.decode(command(["coredumpctl", "list", since, "-q", "--no-pager", "--json=short"], 10))
+    end
+    if dumps != None and type(dumps) == "List":
+        for d in dumps:
+            exe = String(d.get("exe", ""))
+            if exe.startswith("/usr/") or exe.startswith("/opt/"):
+                call count_line(crashes, "crash", exe + " signal " + String(d.get("sig", "")))
+            end
+        end
+    end
+    return most_frequent(crashes, 10, ctx) + most_frequent(services, 10, ctx) + most_frequent(kernel, 20, ctx)
 end
 
 function app_version():

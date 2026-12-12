@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=206
+pkgrel=207
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -75,7 +75,7 @@ depends=(
     xorg-setxkbmap xorg-xprop xorg-xauth libxi libxtst libxrandr
     # moduly v Pythonu presunute z luxos-desktop (1.1.0-102): luxos_wm_icon.py do luxos-i18n, luxos_calendar_ics.py
     # do luxos-companion, fotka uctu primo v luxos-account - aktualizace je musi stahnout spolu s nim
-    brightnessctl 'luxos-i18n>=1.0.0-136' luxos-store 'luxos-account>=1.0.0-13'
+    brightnessctl 'luxos-i18n>=1.0.0-137' luxos-store 'luxos-account>=1.0.0-13'
     playerctl wl-clipboard
     # Lux Guard: kontrola stazenych programu a snimky /home (i u starsich instalaci pres lux update)
     luxos-guard
@@ -229,6 +229,8 @@ build() {
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-displays.lsl" luxos-displays-wayland
     # Agent polkitu relace na Waylandu (okno s heslem pro pkexec a Nastaveni); X11 relace dal polkit-gnome
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-polkit.lsl" luxos-polkit
+    # Okno pro vyber souboru (portal FileChooser) relace na Waylandu
+    lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-file-chooser.lsl" luxos-file-chooser
     # Nastaveni: jedno okno se strankami (luxos_page_*.lsl, drive samostatne programy - jejich jmena jsou odkazy
     # na luxos-settings), Co je noveho, Prohlidka (X11 i Wayland)
     for p in luxos-settings luxos-whats-new luxos-tour; do
@@ -333,6 +335,11 @@ package() {
     install -Dm644 -t "$pkgdir/usr/lib/lsl/system" "$f"/lsl/luxos_{apps,gio,glib,gtk,layer,lock_sys,material,notify_sys,sni,sys,text,tokens,wl,x11}.lsl
     install -Dm755 luxos-polkit "$pkgdir/usr/lib/luxos/luxos-polkit"
     install -Dm644 "$f/systemd-user/luxos-polkit.service" "$pkgdir/usr/lib/systemd/user/luxos-polkit.service"
+    install -Dm755 luxos-file-chooser "$pkgdir/usr/lib/luxos/luxos-file-chooser"
+    install -Dm644 "$f/systemd-user/luxos-file-chooser.service" "$pkgdir/usr/lib/systemd/user/luxos-file-chooser.service"
+    install -Dm644 "$f/dbus-services/org.freedesktop.impl.portal.desktop.luxos.service" \
+        "$pkgdir/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.luxos.service"
+    install -Dm644 "$f/xdg-desktop-portal/luxos.portal" "$pkgdir/usr/share/xdg-desktop-portal/portals/luxos.portal"
     # Relace na Waylandu: cil shellu, Dock a widgety jako jednotky, polozka pro greetd, portaly (bin/luxos-wayland-session)
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$f/systemd-user/luxos-session.target" \
         "$f/systemd-user/luxos-dock.service" "$f/systemd-user/luxos-widgets.service" \

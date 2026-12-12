@@ -6021,3 +6021,19 @@ Windows Style	Windows-stil
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Aktivitetsfält längst ned med Start, öppna fönster, meddelandefält och klocka. Fönsterknappar till höger.
 Turn on Data Saver	Slå på Datasparläge
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Datasparläget slås på av sig självt när du ansluter till det här nätverket och av när du lämnar det.
+Recent	Senaste
+Show Hidden Files	Visa dolda filer
+Files and folders whose name starts with a dot (Ctrl+H)	Filer och mappar vars namn börjar med en punkt (Ctrl+H)
+Choose File	Välj fil
+Choose Folder	Välj mapp
+Search in This Folder	Sök i den här mappen
+File type	Filtyp
+This folder is empty.	Den här mappen är tom.
+Nothing found.	Inget hittades.
+No matching files.	Inga matchande filer.
+There are only hidden files here.	Här finns bara dolda filer.
+This folder can't be opened.	Den här mappen kan inte öppnas.
+This file or folder doesn't exist.	Filen eller mappen finns inte.
+Name of the new folder:	Namn på den nya mappen:
+This name can't be used. A name can't contain a slash.	Namnet kan inte användas. Ett namn får inte innehålla ett snedstreck.
+“%s” already exists. Replacing it overwrites its content.	”%s” finns redan. Om du ersätter den skrivs innehållet över.

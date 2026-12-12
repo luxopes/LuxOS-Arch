@@ -46,6 +46,15 @@ call expect("unicode-user", r("čnovak novak"), "čnovak <user>")
 lines = fb.log_lines("-- Boot 1 --\n\nline 1 /home/novak\n" + "y " * 200 + "\n", ctx, 50)
 call expect("log-lines", [lines[0], len(lines[1])], ["line 1 ~", 300])
 call expect("log-tail", len(fb.log_lines("a\nb\nc\n", ctx, 2)), 2)
+# potize, kterych si uzivatel nemusel vsimnout: falesne journalctl/coredumpctl z testu (PATH)
+if env.get("FB_FAKE_TOOLS", "") == "1":
+    call expect("silent", fb.silent_problems(ctx), [
+        "crash: /usr/bin/luxos-dock signal 11 (2x)",
+        "service: wpa_supplicant.service: Failed with result 'exit-code'.",
+        "service: <user>.service: Failed with result 'signal'.",
+        "kernel: mt7921e 0000:04:00.0: Message 00020007 (seq 2) timeout (3x)",
+        "kernel: usb 1-2: device descriptor read error for <host>"])
+end
 # okno ukazuje presne odesilany JSON (jako json.dumps(indent=2, ensure_ascii=False))
 call expect("pretty", fb.pretty({"os": "LuxOS", "gpu": ["A"], "memoryGB": 15.5, "packages": {}, "e": [], "n": 3}), "{\n  \"os\": \"LuxOS\",\n  \"gpu\": [\n    \"A\"\n  ],\n  \"memoryGB\": 15.5,\n  \"packages\": {},\n  \"e\": [],\n  \"n\": 3\n}")
 # server: https kamkoli, http jen na tento pocitac

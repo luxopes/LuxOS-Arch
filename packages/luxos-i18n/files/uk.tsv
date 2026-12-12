@@ -6022,3 +6022,19 @@ Windows Style	Стиль Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Панель завдань унизу з «Пуском», відкритими вікнами, треєм і годинником. Кнопки вікон праворуч.
 Turn on Data Saver	Вмикати Економію даних
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Економія даних вмикається сама після підключення до цієї мережі й вимикається, коли ви від неї відключаєтеся.
+Recent	Нещодавні
+Show Hidden Files	Показати приховані файли
+Files and folders whose name starts with a dot (Ctrl+H)	Файли й папки, назва яких починається з крапки (Ctrl+H)
+Choose File	Вибрати файл
+Choose Folder	Вибрати папку
+Search in This Folder	Шукати в цій папці
+File type	Тип файлу
+This folder is empty.	Ця папка порожня.
+Nothing found.	Нічого не знайдено.
+No matching files.	Немає відповідних файлів.
+There are only hidden files here.	Тут лише приховані файли.
+This folder can't be opened.	Цю папку неможливо відкрити.
+This file or folder doesn't exist.	Цей файл або папка не існує.
+Name of the new folder:	Назва нової папки:
+This name can't be used. A name can't contain a slash.	Цю назву не можна використати. Назва не може містити скісну риску.
+“%s” already exists. Replacing it overwrites its content.	«%s» уже існує. Заміна перезапише його вміст.

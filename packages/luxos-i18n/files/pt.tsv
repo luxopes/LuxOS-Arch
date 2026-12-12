@@ -6021,3 +6021,19 @@ Windows Style	Estilo Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Barra de tarefas em baixo com Iniciar, janelas abertas, área de notificação e relógio. Botões das janelas à direita.
 Turn on Data Saver	Ativar a Economia de Dados
 Data Saver turns on by itself when you connect to this network and off when you leave it.	A Economia de Dados liga-se sozinha quando se liga a esta rede e desliga-se quando sai dela.
+Recent	Recentes
+Show Hidden Files	Mostrar ficheiros ocultos
+Files and folders whose name starts with a dot (Ctrl+H)	Ficheiros e pastas cujo nome começa por um ponto (Ctrl+H)
+Choose File	Escolher ficheiro
+Choose Folder	Escolher pasta
+Search in This Folder	Procurar nesta pasta
+File type	Tipo de ficheiro
+This folder is empty.	Esta pasta está vazia.
+Nothing found.	Nada encontrado.
+No matching files.	Nenhum ficheiro correspondente.
+There are only hidden files here.	Aqui só há ficheiros ocultos.
+This folder can't be opened.	Não é possível abrir esta pasta.
+This file or folder doesn't exist.	Este ficheiro ou pasta não existe.
+Name of the new folder:	Nome da nova pasta:
+This name can't be used. A name can't contain a slash.	Este nome não pode ser usado. Um nome não pode conter uma barra.
+“%s” already exists. Replacing it overwrites its content.	«%s» já existe. Ao substituí-lo, o conteúdo é sobrescrito.

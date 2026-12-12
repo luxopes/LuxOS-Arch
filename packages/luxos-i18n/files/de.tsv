@@ -6021,3 +6021,19 @@ Windows Style	Windows-Stil
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Taskleiste unten mit Start, geöffneten Fenstern, Infobereich und Uhr. Fensterschaltflächen rechts.
 Turn on Data Saver	Datensparmodus einschalten
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Der Datensparmodus schaltet sich in diesem Netzwerk von selbst ein und beim Verlassen wieder aus.
+Recent	Zuletzt verwendet
+Show Hidden Files	Versteckte Dateien anzeigen
+Files and folders whose name starts with a dot (Ctrl+H)	Dateien und Ordner, deren Name mit einem Punkt beginnt (Strg+H)
+Choose File	Datei auswählen
+Choose Folder	Ordner auswählen
+Search in This Folder	In diesem Ordner suchen
+File type	Dateityp
+This folder is empty.	Dieser Ordner ist leer.
+Nothing found.	Nichts gefunden.
+No matching files.	Keine passenden Dateien.
+There are only hidden files here.	Hier gibt es nur versteckte Dateien.
+This folder can't be opened.	Dieser Ordner kann nicht geöffnet werden.
+This file or folder doesn't exist.	Diese Datei oder dieser Ordner existiert nicht.
+Name of the new folder:	Name des neuen Ordners:
+This name can't be used. A name can't contain a slash.	Dieser Name ist nicht möglich. Ein Name darf keinen Schrägstrich enthalten.
+“%s” already exists. Replacing it overwrites its content.	„%s“ ist bereits vorhanden. Beim Ersetzen wird der Inhalt überschrieben.

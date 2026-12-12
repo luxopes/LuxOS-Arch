@@ -6021,3 +6021,19 @@ Windows Style	Estilo Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Barra de tareas abajo con Inicio, ventanas abiertas, bandeja y reloj. Botones de ventana a la derecha.
 Turn on Data Saver	Activar Ahorro de datos
 Data Saver turns on by itself when you connect to this network and off when you leave it.	El Ahorro de datos se activa solo al conectarse a esta red y se desactiva al salir de ella.
+Recent	Recientes
+Show Hidden Files	Mostrar archivos ocultos
+Files and folders whose name starts with a dot (Ctrl+H)	Archivos y carpetas cuyo nombre empieza por un punto (Ctrl+H)
+Choose File	Elegir archivo
+Choose Folder	Elegir carpeta
+Search in This Folder	Buscar en esta carpeta
+File type	Tipo de archivo
+This folder is empty.	Esta carpeta está vacía.
+Nothing found.	No se encontró nada.
+No matching files.	No hay archivos que coincidan.
+There are only hidden files here.	Aquí solo hay archivos ocultos.
+This folder can't be opened.	No se puede abrir esta carpeta.
+This file or folder doesn't exist.	Este archivo o carpeta no existe.
+Name of the new folder:	Nombre de la carpeta nueva:
+This name can't be used. A name can't contain a slash.	No se puede usar este nombre. Un nombre no puede contener una barra.
+“%s” already exists. Replacing it overwrites its content.	«%s» ya existe. Al reemplazarlo se sobrescribe su contenido.

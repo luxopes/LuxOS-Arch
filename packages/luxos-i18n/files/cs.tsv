@@ -6020,3 +6020,19 @@ Windows Style	Styl Windows
 Taskbar at the bottom with Start, open windows, tray and clock. Window buttons on the right.	Hlavní panel dole se Startem, otevřenými okny, oznamovací oblastí a hodinami. Tlačítka oken vpravo.
 Turn on Data Saver	Zapnout Spořič dat
 Data Saver turns on by itself when you connect to this network and off when you leave it.	Spořič dat se sám zapne po připojení k této síti a po odpojení se zase vypne.
+Recent	Nedávné
+Show Hidden Files	Zobrazit skryté soubory
+Files and folders whose name starts with a dot (Ctrl+H)	Soubory a složky, jejichž název začíná tečkou (Ctrl+H)
+Choose File	Vybrat soubor
+Choose Folder	Vybrat složku
+Search in This Folder	Hledat v této složce
+File type	Typ souboru
+This folder is empty.	Tato složka je prázdná.
+Nothing found.	Nic se nenašlo.
+No matching files.	Žádné odpovídající soubory.
+There are only hidden files here.	Jsou tu jen skryté soubory.
+This folder can't be opened.	Tuto složku nelze otevřít.
+This file or folder doesn't exist.	Tento soubor nebo složka neexistuje.
+Name of the new folder:	Název nové složky:
+This name can't be used. A name can't contain a slash.	Tento název nejde použít. Název nesmí obsahovat lomítko.
+“%s” already exists. Replacing it overwrites its content.	„%s“ už existuje. Nahrazením se přepíše jeho obsah.

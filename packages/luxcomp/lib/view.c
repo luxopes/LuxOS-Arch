@@ -11,6 +11,9 @@
 #include <wlr/types/wlr_server_decoration.h>
 #include <wlr/types/wlr_security_context_v1.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
+#include <wlr/types/wlr_xdg_foreign_registry.h>
+#include <wlr/types/wlr_xdg_foreign_v1.h>
+#include <wlr/types/wlr_xdg_foreign_v2.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/edges.h>
 #include <wlr/util/log.h>
@@ -705,6 +708,12 @@ views_init(void)
 	comp.new_kde_decoration.notify = new_kde_decoration;
 	wl_signal_add(&comp.kde_deco_mgr->events.new_decoration, &comp.new_kde_decoration);
 	comp.deco_mgr = wlr_xdg_decoration_manager_v1_create(comp.display);
+	/* Dialog of another process (portal file chooser) attached to the window of the app */
+	struct wlr_xdg_foreign_registry *foreign = wlr_xdg_foreign_registry_create(comp.display);
+	if (foreign) {
+		wlr_xdg_foreign_v1_create(comp.display, foreign);
+		wlr_xdg_foreign_v2_create(comp.display, foreign);
+	}
 	comp.new_decoration.notify = new_decoration;
 	wl_signal_add(&comp.deco_mgr->events.new_toplevel_decoration, &comp.new_decoration);
 }

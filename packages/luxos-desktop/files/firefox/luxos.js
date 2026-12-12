@@ -9,6 +9,8 @@ pref("browser.sessionstore.interval", 60000);
 // Prekryvne posuvniky a plynule posouvani jako v macOS
 pref("widget.gtk.overlay-scrollbars.enabled", true);
 pref("general.smoothScroll", true);
+// Vyber souboru pres portal: v LuxOS vlastni okno (luxos-file-chooser), v relaci X11 okno GTK
+pref("widget.use-xdg-desktop-portal.file-picker", 1);
 pref("general.smoothScroll.msdPhysics.enabled", true);
 // Touchpad po pixelech se setrvacnosti po zvednuti prstu: gesto posunu z XInput2 (MOZ_USE_XINPUT2=1 nastavuje
 // /etc/X11/xinit/xinitrc.d/50-luxos-firefox-xinput2.sh), konec gesta posila xf86-input-libinput po zvednuti

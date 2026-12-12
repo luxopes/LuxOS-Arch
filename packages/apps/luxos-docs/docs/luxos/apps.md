@@ -259,6 +259,8 @@ Feedback…. The report goes **directly to the author of LuxOS**: `POST https://
   - session type, language, uptime;
   - versions of LuxOS-related packages (`luxos*`, `lux`, `lux-*`, `luxai`, `lsl`, kernels, mesa,
     xorg-server, xfce4-session);
+  - problems from the last 7 days that you may not have noticed: hardware and driver warnings of the
+    kernel, services that failed and crashed system programs (`/usr`, `/opt`), each line once with a count;
   - the last 50 error lines of the user and system journal of this boot, and `~/.xsession-errors`.
 
   Personal files, tokens, e-mail addresses and the home path are not included.
