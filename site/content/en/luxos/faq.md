@@ -87,6 +87,9 @@ zram swap) and has been tested in virtual machines with 3 GB of RAM. Drivers for
 and NVIDIA graphics, Wi-Fi, audio, cameras and virtual machines are detected automatically. See
 [Hardware support](hardware.html).
 
+On an older or weaker computer use the **Performance** look in LuxOS Studio (LuxOS 1.1): no blur and no
+animations. See [Older and slower computers](hardware.html#older-and-slower-computers).
+
 ## How do I install LuxOS?
 
 Download the ISO from the home page, verify it, write it to a USB drive (4 GB or more) with Fedora
