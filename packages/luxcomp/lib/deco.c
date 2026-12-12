@@ -1131,9 +1131,13 @@ deco_redraw(struct deco *d)
 	deco_update(d);
 }
 
+static struct wl_event_source *redraw_idle;
+
 static void
-redraw_all(void)
+redraw_now(void *data)
 {
+	(void)data;
+	redraw_idle = NULL;
 	struct view *v;
 	wl_list_for_each(v, &comp.views_list, link) {
 		if (v->deco) {
@@ -1145,10 +1149,28 @@ redraw_all(void)
 	}
 }
 
+/* Prekresleni vsech zahlavi az po davce nastaveni: luxwm pri nacteni konfigurace nastavi desitky
+ * vlastnosti motivu za sebou a kazda z nich prekreslovala vsechna okna (na slabsim PC zamrznuti) */
+static void
+redraw_all(void)
+{
+	if (redraw_idle) {
+		return;
+	}
+	if (!comp.loop) {
+		redraw_now(NULL);
+		return;
+	}
+	redraw_idle = wl_event_loop_add_idle(comp.loop, redraw_now, NULL);
+}
+
 void
 luxcomp_theme_set(int64_t prop, int64_t value)
 {
 	uint32_t c = value;
+	/* stejna hodnota nic neprekresluje (nacteni konfigurace posila cely motiv znovu) */
+	__typeof__(theme) before;
+	memcpy(&before, &theme, sizeof(theme));
 	switch (prop) {
 	case LUXCOMP_THEME_TITLE_HEIGHT: theme.title_height[0] = value; break;
 	case LUXCOMP_THEME_TITLE_HEIGHT_COMPACT: theme.title_height[1] = value; break;
@@ -1186,12 +1208,18 @@ luxcomp_theme_set(int64_t prop, int64_t value)
 	case LUXCOMP_THEME_BUTTON_STYLE: theme.style = value != 0; break;
 	default: return;
 	}
-	redraw_all();
+	if (memcmp(&before, &theme, sizeof(theme)) != 0) {
+		redraw_all();
+	}
 }
 
 void
 luxcomp_theme_set_font(const char *font)
 {
+	const char *now = theme.font ? theme.font : "";
+	if (strcmp(now, font ? font : "") == 0) {
+		return;
+	}
 	free(theme.font);
 	theme.font = font && *font ? strdup(font) : NULL;
 	redraw_all();

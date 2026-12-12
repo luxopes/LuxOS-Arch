@@ -22,6 +22,7 @@ import shutil
 import signal
 import struct
 import subprocess
+import tempfile
 import time
 import unittest
 import zlib
@@ -318,6 +319,21 @@ class DockBase(unittest.TestCase):
 
 
 class Dock(DockBase):
+    def test_exits_after_update_replaced_binary(self):
+        # aktualizace nahradi /usr/lib/luxos/luxos-dock (/proc/self/exe "(deleted)"): Dock skonci a systemd
+        # spusti novou verzi; dokud soubor existuje, bezi dal
+        self.conf()
+        exe = Path(tempfile.mkdtemp(dir=OUT)) / "luxos-dock"
+        shutil.copy(self.bin / "luxos-dock", exe)
+        self.dock = self.spawn([str(exe)], dict(self.env, LUXOS_DOCK_UPDATE_CHECK="1"))
+        self.wait_line(self.dock, r" ready ")
+        self.pump(self.dock, 3)
+        self.assertIsNone(self.dock.poll(), "beze zmeny programu Dock bezi")
+        exe.unlink()
+        self.wait_line(self.dock, r" new version installed, restarting$", timeout=8)
+        self.assertEqual(self.dock.wait(10), 0)
+        shutil.rmtree(exe.parent, True)
+
     def test_model(self):
         r = subprocess.run([str(self.bin / "luxos-dock-model-test")], capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

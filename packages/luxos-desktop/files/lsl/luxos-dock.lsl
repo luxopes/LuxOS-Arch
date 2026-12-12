@@ -1896,4 +1896,24 @@ call send_rects()
 call watch_launcher_entries()
 call watch_files()
 call debug("ready " + String(geo["width"]) + " " + String(geo["height"]))
+# Aktualizace nahradila /usr/lib/luxos/luxos-dock: skoncit, systemd (Restart=always) spusti novou verzi a nove volby
+# (napr. styl Windows z LuxOS Studia) plati bez odhlaseni. Az pri druhe kontrole po sobe, at se nekonci
+# uprostred instalace baliku. LUXOS_DOCK_UPDATE_CHECK jen pro testy (sekundy).
+update_seen = [0]
+
+function update_check(unused):
+    if glib.self_replaced():
+        update_seen[0] = update_seen[0] + 1
+        if update_seen[0] >= 2:
+            call debug("new version installed, restarting")
+            call gtk.main_quit()
+            return False
+        end
+    else:
+        update_seen[0] = 0
+    end
+    return True
+end
+
+call glib.timeout_add_seconds_data(text.to_int(env.get("LUXOS_DOCK_UPDATE_CHECK", ""), 60), update_check, 0)
 call gtk.main()

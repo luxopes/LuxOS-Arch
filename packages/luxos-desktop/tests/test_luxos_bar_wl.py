@@ -320,6 +320,22 @@ class WaylandBar(unittest.TestCase):
         # pod listou nic (zadna plocha zavoje, okno listy presne 28 px)
         self.assertEqual(pixel(image, 640, BAR + 2), "000000")
 
+    def test_exits_after_update_replaced_binary(self):
+        # aktualizace baliku nahradi /usr/bin/luxos-bar (/proc/self/exe "(deleted)"): lista skonci a systemd
+        # spusti novou verzi; dokud soubor existuje, bezi dal
+        self.start()
+        exe = self.session / "luxos-bar"
+        shutil.copy(self.tmp / "luxos-bar", exe)
+        p = subprocess.Popen([str(exe)], env={**self.env, "LUXOS_BAR_UPDATE_CHECK": "1"}, stdout=subprocess.PIPE)
+        self.procs.append(p)
+        bar = Bar(p)
+        bar.wait(r"^ready$")
+        time.sleep(3)
+        self.assertIsNone(p.poll(), "beze zmeny programu lista bezi")
+        exe.unlink()
+        bar.wait(r"^new version installed, restarting$", timeout=8)
+        self.assertEqual(p.wait(timeout=10), 0)
+
     def test_golden_light(self):
         self.golden_case(False, "light", "dark", "bar-light")
 

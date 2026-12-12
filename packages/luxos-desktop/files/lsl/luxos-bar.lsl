@@ -2110,4 +2110,24 @@ call wm.subscribe(["workspace"])
 call wm.subscribe(["media"])
 call lglib.spawn_capture(["brightnessctl", "-m"], on_brightness_read, 0)
 call trace("ready")
+# Aktualizace nahradila /usr/bin/luxos-bar: skoncit, systemd (Restart=always) spusti novou verzi a nove volby
+# (napr. styl Windows z LuxOS Studia) plati bez odhlaseni. Az pri druhe kontrole po sobe, at se nekonci
+# uprostred instalace baliku. LUXOS_BAR_UPDATE_CHECK jen pro testy (sekundy).
+update_seen = [0]
+
+function update_check(unused):
+    if lglib.self_replaced():
+        update_seen[0] = update_seen[0] + 1
+        if update_seen[0] >= 2:
+            call trace("new version installed, restarting")
+            call gtk.main_quit()
+            return False
+        end
+    else:
+        update_seen[0] = 0
+    end
+    return True
+end
+
+call lglib.timeout_add_seconds_data(text.to_int(env.get("LUXOS_BAR_UPDATE_CHECK", ""), 60), update_check, 0)
 call gtk.main()

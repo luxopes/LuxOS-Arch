@@ -1557,6 +1557,17 @@ void
 luxcomp_set_cursor(const char *theme, int64_t size)
 {
 	size = size > 0 ? size : 24;
+	/* stejne tema a velikost: manazer se znovu nenacita z disku (luxwm ho nastavuje pri kazdem nacteni
+	 * konfigurace) */
+	static char *loaded;
+	static int64_t loaded_size;
+	const char *name = theme && *theme ? theme : "";
+	if (comp.cursor_mgr && loaded && loaded_size == size && strcmp(loaded, name) == 0) {
+		return;
+	}
+	free(loaded);
+	loaded = strdup(name);
+	loaded_size = size;
 	struct wlr_xcursor_manager *mgr =
 		wlr_xcursor_manager_create(theme && *theme ? theme : NULL, size);
 	/* Vlastni nebo skryty kurzor klienta nezavisi na manazeru tematu.

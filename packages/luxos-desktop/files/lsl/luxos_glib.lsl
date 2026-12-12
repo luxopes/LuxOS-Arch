@@ -488,6 +488,11 @@ function readlink(path):
     end
 end
 
+# Bezici program nahradila aktualizace baliku: /proc/self/exe ukazuje na "... (deleted)"
+function self_replaced():
+    return readlink("/proc/self/exe").endswith(" (deleted)")
+end
+
 # [velikost, cas zmeny v ns] nebo [] kdyz soubor neexistuje
 function stat(path):
     unsafe:
