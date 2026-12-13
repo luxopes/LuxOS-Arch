@@ -6047,3 +6047,4 @@ Could not read the system information.	Det gick inte att läsa systeminformation
 Small	Liten
 Menu bar size	Menyradens storlek
 Text and icons grow with it.	Text och symboler växer med den.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s finns fortfarande i %s, så "lux system apply" skulle installera det igen. Ta bort det där för att det ska förbli borttaget: lux system edit

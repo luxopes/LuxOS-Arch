@@ -6047,3 +6047,4 @@ Could not read the system information.	No se pudo leer la información del siste
 Small	Pequeño
 Menu bar size	Tamaño de la barra de menús
 Text and icons grow with it.	El texto y los iconos crecen con ella.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s sigue en %s, así que «lux system apply» lo volvería a instalar. Para que no vuelva, elimínalo de ahí: lux system edit

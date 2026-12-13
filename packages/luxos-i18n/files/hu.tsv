@@ -6047,3 +6047,4 @@ Could not read the system information.	A rendszerinformációk nem olvashatók.
 Small	Kicsi
 Menu bar size	A menüsor mérete
 Text and icons grow with it.	A szöveg és az ikonok vele együtt nőnek.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s továbbra is szerepel itt: %s, ezért a „lux system apply” újra telepítené. Hogy eltávolítva maradjon, törölje onnan: lux system edit

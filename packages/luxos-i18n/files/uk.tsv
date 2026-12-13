@@ -6048,3 +6048,4 @@ Could not read the system information.	Не вдалося прочитати в
 Small	Малий
 Menu bar size	Розмір смуги меню
 Text and icons grow with it.	Текст і значки збільшуються разом із нею.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s досі вказано в %s, тому «lux system apply» встановить його знову. Щоб він залишився видаленим, видаліть його там: lux system edit

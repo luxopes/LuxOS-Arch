@@ -6046,3 +6046,4 @@ Could not read the system information.	Systémové údaje se nepodařilo načís
 Small	Malá
 Menu bar size	Velikost horní lišty
 Text and icons grow with it.	Písmo a ikony rostou s ní.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s je stále uvedený v %s, takže „lux system apply“ by ho znovu nainstaloval. Aby zůstal odebraný, smažte ho tam: lux system edit

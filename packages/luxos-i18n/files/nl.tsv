@@ -6047,3 +6047,4 @@ Could not read the system information.	De systeeminformatie kon niet worden gele
 Small	Klein
 Menu bar size	Grootte van de menubalk
 Text and icons grow with it.	Tekst en pictogrammen groeien mee.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s staat nog in %s, dus "lux system apply" zou het opnieuw installeren. Verwijder het daar om het weg te houden: lux system edit
