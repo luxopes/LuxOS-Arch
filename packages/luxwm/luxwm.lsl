@@ -104,6 +104,7 @@ IPC_TOPICS = ["window", "workspace", "keyboard", "modifiers", "output", "theme",
 # informace o cizich oknech a jejich ovladani jen pro allowlist (jako wlr-foreign-toplevel)
 PRIVILEGED_TOPICS = ["window", "cycle"]
 COMMAND_PERMISSIONS = {"list_windows": lc.IPC_WINDOWS, "focus_window": lc.IPC_WINDOWS,
+                       "close_window": lc.IPC_WINDOWS, "hide_windows": lc.IPC_WINDOWS,
                        "cycle_pick": lc.IPC_WINDOWS, "dock_zone": lc.IPC_WINDOWS, "set_primary": lc.OUTPUTS,
                        "dock_watch_close": lc.IPC_DOCK_QUIT,
                        "suspend_shortcuts": lc.IPC_SHORTCUTS, "lock_begin": lc.IPC_LOCK,
@@ -2707,6 +2708,9 @@ function handle(event, id, a, b, c):
     elif event == lc.EV_VIEW_SIZE:
         call view_resized(id)
     elif event == lc.EV_VIEW_DESTROY:
+        if id in capture_hidden:
+            call capture_hidden.pop(id)
+        end
         call forget(id)
     elif event == lc.EV_BUTTON:
         call button(id, b == 1, c)
@@ -2912,6 +2916,7 @@ end
 
 function drop_client(client):
     if client in ipc:
+        call show_hidden_windows(client)
         if "material" in ipc[client]:
             call apply_window_material(client, None)
         end
@@ -2995,11 +3000,69 @@ function window_info(v):
     return {"id": v, "app_id": lc.view_app_id(v), "title": lc.view_title(v),
             "frame": frame(v) if on_current(v) and vget(v, lc.VIEW_VISIBLE) == 1 else [],
             "workspace": ws.index(space) + 1 if space in ws else 0, "focused": vget(v, lc.VIEW_FOCUSED) == 1,
-            "minimized": vget(v, lc.VIEW_VISIBLE) == 0, "fullscreen": v in full, "maximized": v in maxed,
+            "minimized": vget(v, lc.VIEW_VISIBLE) == 0 and v not in capture_hidden, "fullscreen": v in full, "maximized": v in maxed,
             "sandbox": lc.view_sandbox_app_id(v) if vget(v, lc.VIEW_SANDBOXED) == 1 else "",
             # nahled (grim -T) jen u oken, ktera jsou videt: luxos-switcher si je predem nacte po prepnuti plochy
             "capture": lc.view_capture_id(v) if on_current(v) and vget(v, lc.VIEW_VISIBLE) == 1 else "",
             "w": vget(v, lc.VIEW_W), "h": vget(v, lc.VIEW_H)}
+end
+
+# ---- skryti oken procesu pro snimek obrazovky (hide_windows) -------------------------------------
+# LuxAI (pres luxos-input screenshot) nechce mit na snimku obrazovky sve okno: okna procesu pid se na chvili
+# skryji bez animace a bez zmeny zamereni. Vrati je "hidden": false, odpojeni klienta nebo nejpozdeji
+# HIDE_SECONDS (pomocnik, ktery spadne, okno LuxAI nikdy neschova natrvalo). Okna ze sandboxu se neskryvaji.
+# Dock a lista je dal vidi jako otevrena (window_info: minimized jen bez capture_hidden).
+HIDE_SECONDS = 5
+capture_hidden = {}   # pohled -> klient IPC
+
+function hide_process_windows(client, pid):
+    views = []
+    o = lc.view_next(0)
+    while o != 0:
+        if (vget(o, lc.VIEW_MAPPED) == 1 and vget(o, lc.VIEW_VISIBLE) == 1 and vget(o, lc.VIEW_PID) == pid
+                and vget(o, lc.VIEW_SANDBOXED) != 1 and o not in capture_hidden):
+            views.append(o)
+        end
+        o = lc.view_next(o)
+    end
+    for v in views:
+        capture_hidden[v] = client
+        call lc.view_set_visible(v, 0)
+    end
+    if len(views) > 0:
+        ipc[client]["hide_timer"] = lglib.timeout_add_seconds_data(HIDE_SECONDS, expire_hidden, client)
+    end
+    return len(views)
+end
+
+function show_hidden_windows(client):
+    count = 0
+    for v in List(capture_hidden):
+        if capture_hidden[v] == client:
+            call capture_hidden.pop(v)
+            if vget(v, lc.VIEW_MAPPED) == 1:
+                call lc.view_set_visible(v, 1)
+                count += 1
+            end
+        end
+    end
+    if client in ipc:
+        timer = ipc[client].get("hide_timer", 0)
+        if timer != 0:
+            call glib.source_remove(timer)
+        end
+        ipc[client]["hide_timer"] = 0
+    end
+    return count
+end
+
+function expire_hidden(client):
+    if client in ipc:
+        ipc[client]["hide_timer"] = 0
+    end
+    call show_hidden_windows(client)
+    call window_changed()
+    return False
 end
 
 function list_windows():
@@ -3271,6 +3334,24 @@ function ipc_command(client, request):
         end
         call activate(v, lc.ORIGIN_TASKBAR, 0)
         return {"ok": True}
+    elif cmd == "close_window":
+        # jako zavreni v Docku nebo Alt+F4: okno se zepta na neulozenou praci samo
+        v = request.get("window", 0)
+        if type(v) != "Int" or v <= 0 or vget(v, lc.VIEW_MAPPED) != 1:
+            return {"ok": False, "error": "no such window"}
+        end
+        call lc.view_close(v)
+        return {"ok": True}
+    elif cmd == "hide_windows":
+        pid = request.get("pid", 0)
+        if request.get("hidden", True) == False:
+            return {"ok": True, "windows": show_hidden_windows(client)}
+        end
+        if type(pid) != "Int" or pid <= 1:
+            return {"ok": False, "error": "bad request"}
+        end
+        call show_hidden_windows(client)
+        return {"ok": True, "windows": hide_process_windows(client, pid)}
     elif cmd == "set_primary":
         name = request.get("output", "")
         if type(name) != "String":

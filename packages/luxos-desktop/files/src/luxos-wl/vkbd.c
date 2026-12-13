@@ -105,6 +105,119 @@ LWL_EXPORT int lwl_type(const char *text)
 	return ok;
 }
 
+/* ---- klavesove zkratky (luxos-input key) ---- */
+
+static const struct { const char *name; uint32_t mask; } MODIFIERS[] = {
+	{"shift", 1}, {"ctrl", 4}, {"control", 4}, {"alt", 8}, {"super", 64}, {"meta", 64}, {"win", 64},
+};
+
+/* Bezne prezdivky klaves (agent je zna z xdotool i z beznych zkratek) */
+static const struct { const char *alias; const char *sym; } ALIASES[] = {
+	{"enter", "Return"}, {"return", "Return"}, {"esc", "Escape"}, {"escape", "Escape"}, {"del", "Delete"},
+	{"delete", "Delete"}, {"backspace", "BackSpace"}, {"tab", "Tab"}, {"space", "space"}, {"pgup", "Prior"},
+	{"pageup", "Prior"}, {"pgdn", "Next"}, {"pagedown", "Next"}, {"up", "Up"}, {"down", "Down"},
+	{"left", "Left"}, {"right", "Right"}, {"home", "Home"}, {"end", "End"}, {"insert", "Insert"},
+	{"plus", "plus"}, {"minus", "minus"},
+};
+
+static xkb_keysym_t key_sym(const char *name)
+{
+	for (size_t i = 0; i < sizeof ALIASES / sizeof *ALIASES; i++)
+		if (g_ascii_strcasecmp(name, ALIASES[i].alias) == 0)
+			name = ALIASES[i].sym;
+	xkb_keysym_t sym = xkb_keysym_from_name(name, XKB_KEYSYM_NO_FLAGS);
+	if (sym == XKB_KEY_NoSymbol)
+		sym = xkb_keysym_from_name(name, XKB_KEYSYM_CASE_INSENSITIVE);
+	if (sym == XKB_KEY_NoSymbol && g_utf8_validate(name, -1, NULL) && g_utf8_strlen(name, -1) == 1)
+		sym = xkb_utf32_to_keysym(g_utf8_get_char(name));
+	return sym;
+}
+
+/* Keymapa: <K0>..<K3> modifikatory (Shift, Control, Alt, Super), <K4> klavesa zkratky */
+LWL_EXPORT int lwl_key(const char *combo)
+{
+	if (!combo || !*combo || strlen(combo) > 200 || !g_utf8_validate(combo, -1, NULL))
+		return 0;
+	if (!keyboard) {
+		if (!lwl.vk_manager || !lwl.seat)
+			return 0;
+		keyboard = zwp_virtual_keyboard_manager_v1_create_virtual_keyboard(lwl.vk_manager, lwl.seat);
+	}
+	/* "ctrl++" = Ctrl a plus: posledni cast muze byt i samotne "+" */
+	gchar **parts = g_strsplit(combo, "+", -1);
+	int count = (int)g_strv_length(parts);
+	if (count >= 2 && parts[count - 1][0] == 0 && parts[count - 2][0] == 0) {
+		g_free(parts[count - 2]);
+		parts[count - 2] = g_strdup("plus");
+		g_free(parts[count - 1]);
+		parts[count - 1] = NULL;
+		count--;
+	}
+	bool used[4] = {false, false, false, false};
+	static const char *mod_syms[4] = {"Shift_L", "Control_L", "Alt_L", "Super_L"};
+	static const uint32_t mod_masks[4] = {1, 4, 8, 64};
+	static const char *mod_maps[4] = {"Shift", "Control", "Mod1", "Mod4"};
+	xkb_keysym_t sym = XKB_KEY_NoSymbol;
+	int ok = count > 0;
+	for (int i = 0; ok && i < count; i++) {
+		const char *part = parts[i];
+		uint32_t modifier = 0;
+		for (size_t m = 0; m < sizeof MODIFIERS / sizeof *MODIFIERS; m++)
+			if (g_ascii_strcasecmp(part, MODIFIERS[m].name) == 0)
+				modifier = MODIFIERS[m].mask;
+		if (modifier && i < count - 1) {
+			for (int k = 0; k < 4; k++)
+				if (mod_masks[k] == modifier)
+					used[k] = true;
+			continue;
+		}
+		if (i != count - 1 || !*part) {
+			ok = 0;
+			break;
+		}
+		/* posledni cast je klavesa, i kdyz je to modifikator ("super" = samotny Super) */
+		sym = key_sym(part);
+		ok = sym != XKB_KEY_NoSymbol;
+	}
+	g_strfreev(parts);
+	if (!ok)
+		return 0;
+	char name[64];
+	if (xkb_keysym_get_name(sym, name, sizeof name) < 0)
+		return 0;
+	GString *map = g_string_new("xkb_keymap {\nxkb_keycodes \"luxos\" {\nminimum = 8;\nmaximum = 14;\n"
+		"<K0> = 9;\n<K1> = 10;\n<K2> = 11;\n<K3> = 12;\n<K4> = 13;\n};\n"
+		"xkb_types \"luxos\" { include \"complete\" };\n"
+		"xkb_compatibility \"luxos\" { include \"complete\" };\nxkb_symbols \"luxos\" {\n");
+	for (int k = 0; k < 4; k++)
+		g_string_append_printf(map, "key <K%d> {[ %s ]};\nmodifier_map %s { <K%d> };\n", k, mod_syms[k], mod_maps[k], k);
+	g_string_append_printf(map, "key <K4> {[ %s ]};\n};\n};\n", name);
+	ok = upload(map);
+	g_string_free(map, TRUE);
+	if (!ok)
+		return 0;
+	/* Keycode Waylandu = keycode xkb - 8 */
+	uint32_t t = lwl_now_ms();
+	uint32_t held = 0;
+	zwp_virtual_keyboard_v1_modifiers(keyboard, 0, 0, 0, 0);
+	for (int k = 0; k < 4; k++)
+		if (used[k]) {
+			zwp_virtual_keyboard_v1_key(keyboard, t, (uint32_t)(9 + k - 8), WL_KEYBOARD_KEY_STATE_PRESSED);
+			held |= mod_masks[k];
+			zwp_virtual_keyboard_v1_modifiers(keyboard, held, 0, 0, 0);
+		}
+	zwp_virtual_keyboard_v1_key(keyboard, t, 13 - 8, WL_KEYBOARD_KEY_STATE_PRESSED);
+	zwp_virtual_keyboard_v1_key(keyboard, t, 13 - 8, WL_KEYBOARD_KEY_STATE_RELEASED);
+	for (int k = 3; k >= 0; k--)
+		if (held & mod_masks[k]) {
+			zwp_virtual_keyboard_v1_key(keyboard, t, (uint32_t)(9 + k - 8), WL_KEYBOARD_KEY_STATE_RELEASED);
+			held &= ~mod_masks[k];
+			zwp_virtual_keyboard_v1_modifiers(keyboard, held, 0, 0, 0);
+		}
+	wl_display_flush(lwl.display);
+	return 1;
+}
+
 bool lwl_vkbd_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version)
 {
 	(void)version;

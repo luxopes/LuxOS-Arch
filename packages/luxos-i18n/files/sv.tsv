@@ -6048,3 +6048,8 @@ Small	Liten
 Menu bar size	Menyradens storlek
 Text and icons grow with it.	Text och symboler växer med den.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s finns fortfarande i %s, så "lux system apply" skulle installera det igen. Ta bort det där för att det ska förbli borttaget: lux system edit
+This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.	Den här datorn är ganska långsam (%s). Utseendet Prestanda stänger av oskärpa och animationer, så att skrivbordet svarar snabbare och batteriet räcker längre. Du kan ändra det när som helst i LuxOS Studio.
+Use Performance Look	Använd utseendet Prestanda
+Performance Look Is On	Utseendet Prestanda är på
+%s, %s threads, %s GB RAM	%s, %s trådar, %s GB RAM
+processor	processor

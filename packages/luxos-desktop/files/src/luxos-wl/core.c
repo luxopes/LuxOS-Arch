@@ -370,6 +370,7 @@ static void global_add(void *data, struct wl_registry *registry, uint32_t name, 
 		!lwl_capture_bind(registry, name, interface, version) &&
 		!lwl_clipboard_bind(registry, name, interface, version) &&
 		!lwl_vkbd_bind(registry, name, interface, version) &&
+		!lwl_vptr_bind(registry, name, interface, version) &&
 		!lwl_heads_bind(registry, name, interface, version)) {
 		lwl_idle_bind(registry, name, interface, version);
 	}
@@ -546,6 +547,7 @@ LWL_EXPORT void lwl_disconnect(void)
 	lwl_idle_reset();
 	lwl_heads_reset();
 	lwl_vkbd_reset();
+	lwl_vptr_reset();
 	lwl_clipboard_reset();
 	lwl_capture_reset();
 	lwl_lock_reset();
@@ -589,6 +591,7 @@ LWL_EXPORT int lwl_has(const char *interface)
 		{"ext_image_copy_capture_manager_v1", lwl.copy_capture},
 		{"ext_data_control_manager_v1", lwl.data_control},
 		{"zwp_virtual_keyboard_manager_v1", lwl.vk_manager},
+		{"zwlr_virtual_pointer_manager_v1", lwl.vp_manager},
 		{"zwlr_output_manager_v1", lwl.output_manager},
 		{"ext_idle_notifier_v1", lwl.idle_notifier},
 		{"zxdg_output_manager_v1", lwl.xdg_outputs},

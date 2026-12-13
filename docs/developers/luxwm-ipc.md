@@ -61,6 +61,8 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | `cycle_pick` | `window`: ID okna | `ipc-windows` | potvrdí výběr v právě probíhajícím Alt+Tab |
 | `list_windows` | – | ano | `{"ok": true, "windows": [okno, ...]}` v pořadí od naposledy zaměřeného |
 | `focus_window` | `window` (id okna) | ano | zaměří okno (i na jiné ploše, obnoví minimalizované) |
+| `close_window` | `window` (id okna) | `ipc-windows` | zavře okno jako Alt+F4 (aplikace se sama zeptá na neuloženou práci) |
+| `hide_windows` | `pid`, `hidden`: `true` / `false` | `ipc-windows` | snímek obrazovky bez okna agenta (`luxos-input screenshot`): okna procesu `pid` (mimo sandbox) se bez animace a bez změny zaměření skryjí, `{"windows": počet}`. Vrátí je `hidden: false`, odpojení klienta nebo nejpozději 5 s; v `list_windows` zůstávají jako neminimalizovaná |
 | `set_primary` | `output`: název výstupu | ano | hlavní monitor (viz níže); odpověď `"primary"` = skutečně použitý |
 | `test_output` | `add`: `"WxH"` nebo `remove`: název | ano | jen testy: připojí/odpojí headless výstup (na skutečném backendu `"no headless backend"`) |
 | `test_touch` | `touch`: `"down ID X Y"`, `"move ID X Y"`, `"up ID"` nebo `"cancel ID"` | ano | jen testy: prst na dotykové obrazovce bez zařízení (stejná cesta jako dotyk z libinput) |

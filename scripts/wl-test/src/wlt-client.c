@@ -235,7 +235,7 @@ static void p_axis(void *d, struct wl_pointer *p, uint32_t t, uint32_t a, wl_fix
 static void p_frame(void *d, struct wl_pointer *p) {}
 static void p_axis_source(void *d, struct wl_pointer *p, uint32_t s) {}
 static void p_axis_stop(void *d, struct wl_pointer *p, uint32_t t, uint32_t a) {}
-static void p_axis_discrete(void *d, struct wl_pointer *p, uint32_t a, int32_t v) {}
+static void p_axis_discrete(void *d, struct wl_pointer *p, uint32_t a, int32_t v) { say("axis %u %d", a, v); }
 
 static const struct wl_pointer_listener pointer_listener = {
 	.enter = p_enter, .leave = p_leave, .motion = p_motion, .button = p_button, .axis = p_axis,
@@ -276,6 +276,12 @@ static void k_mods(void *d, struct wl_keyboard *k, uint32_t s, uint32_t dep, uin
 {
 	if (xkb_state)
 		xkb_state_update_mask(xkb_state, dep, lat, lock, 0, 0, grp);
+	/* aktivni modifikatory (Ctrl, Shift ...) pro zkratky z virtualni klavesnice */
+	if (xkb_state && dep)
+		say("mods%s%s%s%s", xkb_state_mod_name_is_active(xkb_state, XKB_MOD_NAME_SHIFT, XKB_STATE_MODS_EFFECTIVE) > 0 ? " shift" : "",
+			xkb_state_mod_name_is_active(xkb_state, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0 ? " ctrl" : "",
+			xkb_state_mod_name_is_active(xkb_state, XKB_MOD_NAME_ALT, XKB_STATE_MODS_EFFECTIVE) > 0 ? " alt" : "",
+			xkb_state_mod_name_is_active(xkb_state, XKB_MOD_NAME_LOGO, XKB_STATE_MODS_EFFECTIVE) > 0 ? " super" : "");
 }
 static void k_repeat(void *d, struct wl_keyboard *k, int32_t rate, int32_t delay) {}
 

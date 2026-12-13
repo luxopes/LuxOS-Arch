@@ -6048,3 +6048,8 @@ Small	Klein
 Menu bar size	Grootte van de menubalk
 Text and icons grow with it.	Tekst en pictogrammen groeien mee.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s staat nog in %s, dus "lux system apply" zou het opnieuw installeren. Verwijder het daar om het weg te houden: lux system edit
+This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.	Deze computer is eerder traag (%s). De stijl Prestaties zet vervaging en animaties uit, zodat het bureaublad sneller reageert en de batterij langer meegaat. Je kunt dit altijd wijzigen in LuxOS Studio.
+Use Performance Look	Stijl Prestaties gebruiken
+Performance Look Is On	Stijl Prestaties staat aan
+%s, %s threads, %s GB RAM	%s, %s threads, %s GB RAM
+processor	processor

@@ -131,6 +131,14 @@ const char *lwl_clipboard_data(int request);
 void lwl_clipboard_free(int request);
 
 int lwl_type(const char *text);
+/* Klavesova zkratka jako u xdotool key: "ctrl+shift+t", "Return", "alt+F4", "super" (modifikatory ctrl, shift,
+ * alt, super; klavesa jmenem keysymu nebo jednim znakem); 1 hotovo, 0 neznama klavesa nebo chybi protokol */
+int lwl_key(const char *combo);
+
+/* Virtualni mys (luxos-input): logicke souradnice rozvrzeni, tlacitko 1/2/3, kolecko po krocich */
+int lwl_pointer_move(int x, int y);
+int lwl_pointer_button(int button, int state);
+int lwl_pointer_scroll(int steps, int horizontal);
 
 int lwl_head_count(void);
 int lwl_head_at(int index);

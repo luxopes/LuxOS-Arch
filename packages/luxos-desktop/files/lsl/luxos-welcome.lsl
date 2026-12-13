@@ -2,18 +2,121 @@
 # Obchod, Aktualizovat, Prihlasit se k LuxAI, Prohlidka, Zkratky a Zavrit (na live ISO Nainstalovat LuxOS). Drive
 # yad (bash): sedm tlacitek v jedne rade roztahlo okno na Waylandu pres 1260 px; tady dve rady jako v okne
 # O tomto pocitaci. Po zavreni ~/.config/luxos/welcome-done (relace ho pak znovu neotevre).
-# Testy: LUXOS_UI_TEST (luxos_settings_ui), LUXOS_WELCOME_LIVE=1 jako na live ISO.
+# Na pomalejsim pocitaci (Wayland, 1.1) navic doporuci vzhled Vykon ze Studia: bez rozmazani a animaci.
+# Testy: LUXOS_UI_TEST (luxos_settings_ui), LUXOS_WELCOME_LIVE=1 jako na live ISO, LUXOS_WELCOME_CPUINFO
+# a LUXOS_WELCOME_MEMINFO misto /proc/cpuinfo a /proc/meminfo.
 load env
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_settings_ui as ui
+load luxos_studio_model as studio
 
 CSS = ".welcome-title { font-size: 24px; font-weight: 700; }\n.welcome-dim { opacity: 0.7; }\n.welcome-warn { color: #c2410c; }\n"
 COLUMNS = 4
 
 cfg = glib.user_config_dir() + "/luxos"
-state = {"window": 0, "dark": False, "theme": 0, "luxai": 0}
+state = {"window": 0, "dark": False, "theme": 0, "luxai": 0, "saver": 0}
+
+# Pomaly pocitac: malo pameti, nejvys dve vlakna procesoru nebo usporny procesor (Celeron, Atom, Pentium
+# Silver, AMD A4/A6/E, Athlon Silver/Gold) s nejvys ctyrmi vlakny. Na takovem pocitaci rozmazani a animace
+# luxwm berou grafice i procesoru citelne vykonu.
+SLOW_MEMORY_KB = 3670016
+LOW_POWER = ["celeron", "atom", "pentium(r) silver", "pentium silver", "pentium(r) cpu n", "amd a4", "amd a6",
+             "amd e1", "amd e2", "athlon silver", "athlon gold", "athlon(tm) silver", "athlon(tm) gold"]
+
+function file_or(variable, path):
+    other = env.get(variable, "")
+    return glib.read_text(other if other != "" else path)
+end
+
+function digits(text):
+    for c in text:
+        if not (c in "0123456789"):
+            return False
+        end
+    end
+    return text != ""
+end
+
+# "Intel N4020" ve tvaru z /proc/cpuinfo bez znacek (R), (TM) a "CPU @ ..."
+function cpu_name(model):
+    name = model.replace("(R)", "").replace("(TM)", "").replace("(tm)", "").replace("(r)", "")
+    at = name.find(" @ ")
+    if at > 0:
+        name = name[:at]
+    end
+    name = name.replace(" CPU", "").replace(" Processor", "")
+    while "  " in name:
+        name = name.replace("  ", " ")
+    end
+    return name.strip()
+end
+
+# Popis slabeho pocitace ("Intel Celeron N4020, 2 threads, 4 GB RAM") nebo "" (pocitac je dost rychly)
+function slow_machine():
+    model = ""
+    threads = 0
+    for line in file_or("LUXOS_WELCOME_CPUINFO", "/proc/cpuinfo").split(chr(10)):
+        if line.startswith("processor"):
+            threads += 1
+        elif line.startswith("model name") and model == "":
+            model = line[line.find(":") + 1:].strip()
+        end
+    end
+    memory = 0
+    for line in file_or("LUXOS_WELCOME_MEMINFO", "/proc/meminfo").split(chr(10)):
+        if line.startswith("MemTotal:"):
+            safe:
+                memory = Int(line[9:].strip().split(" ")[0])
+            end
+        end
+    end
+    if threads == 0 or memory == 0:
+        return ""
+    end
+    lower = model.lower()
+    low_power = False
+    for word in LOW_POWER:
+        if word in lower:
+            low_power = True
+        end
+    end
+    # Intel N100, N4020, N5000 ... (Pentium/Celeron bez nazvu v novejsich procesorech)
+    for token in lower.replace("-", " ").split(" "):
+        if len(token) >= 4 and len(token) <= 5 and token.startswith("n") and digits(token[1:]):
+            low_power = True
+        end
+    end
+    if not (memory < SLOW_MEMORY_KB or threads <= 2 or (low_power and threads <= 4)):
+        return ""
+    end
+    # GB nahoru: MemTotal je o rezervu firmwaru a jadra mensi nez osazena pamet (4 GB = asi 3,7 GiB)
+    size = String(max(1, (memory + 1048575) // 1048576))
+    return i18n.TF("%s, %s threads, %s GB RAM", [cpu_name(model) if model != "" else i18n.T("processor"), String(threads), size])
+end
+
+# Doporuceni plati jen na Waylandu (vzhled Studia ridi luxwm, lista a Dock z 1.1) a jen kdyz jeste neni zapnuty
+function recommend_saver():
+    if not ui.wayland():
+        return ""
+    end
+    saver = studio.preset("saver")
+    if saver == None or studio.matches(studio.read(), saver):
+        return ""
+    end
+    return slow_machine()
+end
+
+function on_saver(button):
+    saver = studio.preset("saver")
+    now = studio.read()
+    if studio.write(studio.changes(now, studio.preset_values(saver, now))):
+        call gtk.button_set_label(button, i18n.T("Performance Look Is On"))
+        call gtk.widget_set_sensitive(button, False)
+    end
+    return 0
+end
 
 function live():
     return exists("/run/archiso") or env.get("LUXOS_WELCOME_LIVE", "") == "1"
@@ -172,12 +275,24 @@ function welcome():
         call gtk.label_set_xalign(warn, 0.0)
         call gtk.box_pack_start(texts, warn, False, False, 4)
     end
+    machine = recommend_saver()
+    if machine != "":
+        hint = ui.label(i18n.TF("This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.", [machine]), "welcome-dim")
+        call gtk.label_set_line_wrap(hint, True)
+        call gtk.label_set_max_width_chars(hint, 52)
+        call gtk.label_set_xalign(hint, 0.0)
+        call gtk.box_pack_start(texts, hint, False, False, 4)
+    end
     call gtk.box_pack_start(head, texts, True, True, 0)
     call gtk.box_pack_start(page, head, False, False, 0)
 
     buttons = []
     if live():
         buttons.append(button(i18n.T("Install LuxOS"), "luxos-installer", on_install))
+    end
+    if machine != "":
+        state["saver"] = button(i18n.T("Use Performance Look"), "speedometer", on_saver)
+        buttons.append(state["saver"])
     end
     state["theme"] = button(theme_text(), "preferences-desktop-theme", on_theme)
     buttons.append(state["theme"])

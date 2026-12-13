@@ -6049,3 +6049,8 @@ Small	Малий
 Menu bar size	Розмір смуги меню
 Text and icons grow with it.	Текст і значки збільшуються разом із нею.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s досі вказано в %s, тому «lux system apply» встановить його знову. Щоб він залишився видаленим, видаліть його там: lux system edit
+This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.	Цей комп’ютер радше повільний (%s). Вигляд «Продуктивність» вимикає розмиття й анімації, тож стільниця реагує швидше, а батарея працює довше. Його можна будь-коли змінити в LuxOS Studio.
+Use Performance Look	Увімкнути вигляд «Продуктивність»
+Performance Look Is On	Вигляд «Продуктивність» увімкнено
+%s, %s threads, %s GB RAM	%s, потоків: %s, %s ГБ ОЗП
+processor	процесор

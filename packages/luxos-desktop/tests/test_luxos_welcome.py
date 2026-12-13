@@ -18,6 +18,15 @@ from pathlib import Path
 
 import lsl_app_harness as h
 
+FAST_CPU = "".join(f"processor\t: {i}\nmodel name\t: AMD Ryzen 7 5800H with Radeon Graphics\n\n" for i in range(16))
+SLOW_CPU = "".join(f"processor\t: {i}\nmodel name\t: Intel(R) Celeron(R) N4020 CPU @ 1.10GHz\n\n" for i in range(2))
+N100_CPU = "".join(f"processor\t: {i}\nmodel name\t: Intel(R) N100\n\n" for i in range(4))
+I5_CPU = "".join(f"processor\t: {i}\nmodel name\t: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz\n\n" for i in range(8))
+MEM_16 = "MemTotal:       16145020 kB\nMemFree:         1000000 kB\n"
+MEM_4 = "MemTotal:        3842120 kB\nMemFree:          500000 kB\n"
+MEM_3 = "MemTotal:        2931008 kB\n"
+SAVER_HINT = "This computer is on the slower side"
+
 COMMANDS = ["luxos-appearance", "luxos-update", "luxos-terminal", "luxos-store", "luxos-tour", "luxos-shortcuts",
             "luxos-account", "luxos-install-gui"]
 
@@ -46,6 +55,14 @@ class Base(unittest.TestCase):
         self.env["INVOCATION_ID"] = "0123456789abcdef0123456789abcdef"
         self.env["FAKE_OUT_luxos_appearance"] = "light"
         self.done = self.tmp / "config/luxos/welcome-done"
+        # vychozi rychly pocitac (test nesmi zaviset na procesoru hostitele)
+        self.machine(FAST_CPU, MEM_16)
+
+    def machine(self, cpuinfo, meminfo):
+        (self.tmp / "cpuinfo").write_text(cpuinfo)
+        (self.tmp / "meminfo").write_text(meminfo)
+        self.env["LUXOS_WELCOME_CPUINFO"] = str(self.tmp / "cpuinfo")
+        self.env["LUXOS_WELCOME_MEMINFO"] = str(self.tmp / "meminfo")
 
     def run_app(self, script):
         app = self.backend([str(h.build("luxos-welcome"))], self.env, script, tmp=self.tmp)
@@ -126,6 +143,14 @@ class X11(Base):
         self.assertIn("GtkLabel\tWelcome to LuxOS", dump)
         self.assertFalse(any("without acceleration" in line for line in dump), "jen na zivem ISO")
 
+    def test_slow_machine_no_hint_on_x11(self):
+        """Vzhled Vykon je ze Studia (Wayland): v relaci X11 se nedoporucuje"""
+        self.machine(SLOW_CPU, MEM_4)
+        app = self.run_app(["dump"])
+        dump = app.wait_dump()
+        self.assertNotIn("Use Performance Look", self.buttons(dump))
+        self.assertFalse(any(SAVER_HINT in line for line in dump))
+
     def test_czech_width(self):
         self.env["LANG"] = "cs_CZ.UTF-8"
         app = self.run_app(["dump"])
@@ -149,6 +174,61 @@ class Wayland(Base):
         app.wait_exit()
         self.assertIn("luxos-tour", self.calls())
         self.assertTrue(self.done.exists())
+
+    def no_hint(self, cpu, mem):
+        self.machine(cpu, mem)
+        app = self.run_app(["dump", "click Close"])
+        dump = app.wait_dump()
+        self.assertNotIn("Use Performance Look", self.buttons(dump))
+        self.assertFalse(any(SAVER_HINT in line for line in dump))
+        app.wait_exit()
+
+    def test_fast_machine_no_hint(self):
+        self.no_hint(FAST_CPU, MEM_16)
+
+    def test_ordinary_laptop_no_hint(self):
+        self.no_hint(I5_CPU, MEM_16)
+
+    def test_slow_machine_recommends_performance_look(self):
+        self.machine(SLOW_CPU, MEM_4)
+        app = self.run_app(["dump", "click Use Performance Look", "wait 500", "dump", "click Close"])
+        first = app.wait_dump(1)
+        self.assertEqual(self.buttons(first)[0], "Use Performance Look")
+        hint = [line for line in first if SAVER_HINT in line]
+        self.assertTrue(hint, first)
+        self.assertIn("Intel Celeron N4020, 2 threads, 4 GB RAM", hint[0])
+        time.sleep(0.5)
+        app.shot(shots() / "welcome-slow-wayland.png")
+        self.assertIn("Performance Look Is On", self.buttons(app.wait_dump(2)))
+        app.wait_exit()
+        appearance = (self.tmp / "config/luxos/appearance.conf").read_text()
+        wm = (self.tmp / "config/luxwm/luxwm.conf").read_text()
+        self.assertIn("BAR_OPACITY=100", appearance)
+        self.assertIn("DOCK_OPACITY=100", appearance)
+        for line in ("blur = no", "window_animations = 0", "slide_ms = 0"):
+            self.assertIn(line, wm)
+        # uz zapnuty vzhled Vykon: znovu se nedoporucuje (novy vypis, stary smazat)
+        self.done.unlink()
+        (self.tmp / "ui-test.out").unlink()
+        app = self.run_app(["dump", "click Close"])
+        dump = app.wait_dump()
+        self.assertNotIn("Use Performance Look", self.buttons(dump))
+        self.assertFalse(any(SAVER_HINT in line for line in dump))
+        app.wait_exit()
+
+    def hint(self, cpu, mem, text):
+        self.machine(cpu, mem)
+        app = self.run_app(["dump", "click Close"])
+        dump = app.wait_dump()
+        self.assertIn("Use Performance Look", self.buttons(dump))
+        self.assertTrue(any(text in line for line in dump), (text, [l for l in dump if SAVER_HINT in l]))
+        app.wait_exit()
+
+    def test_low_power_processor(self):
+        self.hint(N100_CPU, MEM_16, "Intel N100, 4 threads, 16 GB RAM")
+
+    def test_little_memory(self):
+        self.hint(FAST_CPU, MEM_3, "AMD Ryzen 7 5800H with Radeon Graphics, 16 threads, 3 GB RAM")
 
 
 if __name__ == "__main__":

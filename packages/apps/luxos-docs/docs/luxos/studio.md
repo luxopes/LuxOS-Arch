@@ -29,6 +29,11 @@ memory. It turns off the blur behind the menu bar and Dock, the window and works
 magnification, makes the menu bar and Dock opaque and the shadows lighter. The graphics card then has much
 less to draw, so the desktop feels quicker, and a laptop runs longer on battery. Apps and files stay the same.
 
+On the first start, the **Welcome** window checks the computer. With little memory (under about 3.5 GB),
+at most two processor threads, or a low-power processor (Celeron, Atom, Pentium Silver, Intel N series,
+AMD A4/A6/E, Athlon Silver/Gold) with at most four threads, it shows what it found and offers
+**Use Performance Look**. One click turns it on; Studio can change it back any time.
+
 To keep some of the effects, start with Performance and turn single ones back on in **Windows & Effects**. Blur
 costs the most. For the power modes, memory and background services see
 [Power, performance and memory](power-and-performance.md).

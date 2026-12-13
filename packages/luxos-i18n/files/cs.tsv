@@ -6047,3 +6047,8 @@ Small	Malá
 Menu bar size	Velikost horní lišty
 Text and icons grow with it.	Písmo a ikony rostou s ní.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s je stále uvedený v %s, takže „lux system apply“ by ho znovu nainstaloval. Aby zůstal odebraný, smažte ho tam: lux system edit
+This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.	Tento počítač je spíš pomalejší (%s). Vzhled Výkon vypne rozmazání a animace, takže plocha reaguje rychleji a baterie vydrží déle. Kdykoli ho změníte v LuxOS Studiu.
+Use Performance Look	Zapnout vzhled Výkon
+Performance Look Is On	Vzhled Výkon je zapnutý
+%s, %s threads, %s GB RAM	%s, %s vláken, %s GB RAM
+processor	procesor

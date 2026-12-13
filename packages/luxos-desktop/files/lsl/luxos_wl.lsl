@@ -28,6 +28,8 @@
 #            clipboard_types(primarni) -> [mime..], CLIPBOARD_CHANGED(0, primarni, text),
 #            clipboard_request(mime, primarni) -> CLIPBOARD_DATA(r, delka, chyba), clipboard_text(r), clipboard_free(r)
 # Emoji:     type_text(text) napise text do okna s fokusem (virtualni klavesnice)
+# Agent:     key(zkratka), pointer_move(x, y), pointer_button(tlacitko, stisk), pointer_scroll(kroky, vodorovne)
+#            (luxos-input; kompozitor je da jen programum s opravnenim input)
 # Monitory:  heads(), head_info(h) -> [jmeno, popis, zapnuto, x, y, w, h, mHz, meritko/1000, otoceni],
 #            head_modes(h) -> [[w, h, mHz, preferovany, aktualni]..], output_config_begin(),
 #            output_config_head(h, zapnuto, w, h, mHz, x, y, otoceni, meritko/1000), output_config_apply(test)
@@ -82,7 +84,8 @@ NAMES = ["lwl_set_handler", "lwl_bind_only", "lwl_connect", "lwl_attach", "lwl_d
     "lwl_lock_surface", "lwl_unlock", "lwl_surface_width", "lwl_surface_height", "lwl_surface_begin",
     "lwl_surface_commit", "lwl_capture_output", "lwl_capture_toplevel", "lwl_capture_data", "lwl_capture_stride",
     "lwl_capture_format", "lwl_capture_free", "lwl_clipboard_set", "lwl_clipboard_set_file", "lwl_clipboard_mime_types",
-    "lwl_clipboard_request", "lwl_clipboard_data", "lwl_clipboard_free", "lwl_type", "lwl_head_count",
+    "lwl_clipboard_request", "lwl_clipboard_data", "lwl_clipboard_free", "lwl_type", "lwl_key", "lwl_pointer_move", "lwl_pointer_button",
+    "lwl_pointer_scroll", "lwl_head_count",
     "lwl_head_at", "lwl_head_name", "lwl_head_description", "lwl_head_enabled", "lwl_head_x", "lwl_head_y",
     "lwl_head_width", "lwl_head_height", "lwl_head_refresh", "lwl_head_scale", "lwl_head_transform",
     "lwl_head_mode_count", "lwl_head_mode", "lwl_output_config_begin", "lwl_output_config_head",
@@ -573,6 +576,30 @@ function type_text(text):
     unsafe:
         return __lsl_qbe_icall1(sym("lwl_type"), cstr(text)) == 1
     end
+end
+
+# ---- agent (luxos-input): klavesove zkratky a virtualni mys ----
+
+# "ctrl+shift+t", "Return", "alt+F4", "super"
+function key(combo):
+    unsafe:
+        return __lsl_qbe_icall1(sym("lwl_key"), cstr(combo)) == 1
+    end
+end
+
+# logicke souradnice rozvrzeni monitoru (jako snimek grim -s 1)
+function pointer_move(x, y):
+    return call2("lwl_pointer_move", x, y) == 1
+end
+
+# tlacitko 1 leve, 2 prostredni, 3 prave; pressed True/False
+function pointer_button(button, pressed):
+    return call2("lwl_pointer_button", button, flag(pressed)) == 1
+end
+
+# kroky kolecka: kladne dolu (vpravo)
+function pointer_scroll(steps, horizontal):
+    return call2("lwl_pointer_scroll", steps, flag(horizontal)) == 1
 end
 
 # ---- monitory ----

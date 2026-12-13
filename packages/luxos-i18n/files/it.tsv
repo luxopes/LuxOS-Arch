@@ -6048,3 +6048,8 @@ Small	Piccola
 Menu bar size	Dimensione della barra dei menu
 Text and icons grow with it.	Testo e icone crescono con la barra.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s è ancora elencato in %s, quindi «lux system apply» lo reinstallerebbe. Per mantenerlo rimosso, eliminalo da lì: lux system edit
+This computer is on the slower side (%s). The Performance look turns off blur and animations, so the desktop reacts faster and the battery lasts longer. You can change it any time in LuxOS Studio.	Questo computer è piuttosto lento (%s). Lo stile Prestazioni disattiva sfocatura e animazioni, così il desktop risponde più rapidamente e la batteria dura di più. Puoi cambiarlo in qualsiasi momento in LuxOS Studio.
+Use Performance Look	Usa lo stile Prestazioni
+Performance Look Is On	Stile Prestazioni attivo
+%s, %s threads, %s GB RAM	%s, %s thread, %s GB di RAM
+processor	processore

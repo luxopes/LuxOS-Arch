@@ -40,6 +40,7 @@ struct lwl_state {
 	struct ext_image_copy_capture_manager_v1 *copy_capture;
 	struct ext_data_control_manager_v1 *data_control;
 	struct zwp_virtual_keyboard_manager_v1 *vk_manager;
+	struct zwlr_virtual_pointer_manager_v1 *vp_manager;
 	struct zwlr_output_manager_v1 *output_manager;
 	struct ext_idle_notifier_v1 *idle_notifier;
 	uint32_t idle_notifier_version;
@@ -62,6 +63,7 @@ bool lwl_toplevel_bind(struct wl_registry *registry, uint32_t name, const char *
 bool lwl_lock_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 bool lwl_capture_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 bool lwl_clipboard_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
+bool lwl_vptr_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 bool lwl_vkbd_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 bool lwl_heads_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
 bool lwl_idle_bind(struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version);
@@ -78,6 +80,7 @@ void lwl_lock_reset(void);
 void lwl_capture_reset(void);
 void lwl_clipboard_reset(void);
 void lwl_vkbd_reset(void);
+void lwl_vptr_reset(void);
 void lwl_heads_reset(void);
 void lwl_idle_reset(void);
 
