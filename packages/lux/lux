@@ -671,11 +671,29 @@ cmd_remove() {
     fi
     ((${#pac[@]})) || return 0
     # Zmenene konfiguracni soubory zustanou jako *.luxsave (jako pacman -Rs), -n/--nosave je smaze
+    local rc
     if alpm_ok; then
         if ((NOSAVE)); then alpm_root remove --nosave -- "${pac[@]}"
         else alpm_root remove -- "${pac[@]}"; fi
     elif ((NOSAVE)); then as_root "$LUX_ENGINE" -Rns $(pac_yes) "${pac[@]}"
     else as_root "$LUX_ENGINE" -Rs $(pac_yes) "${pac[@]}"; fi
+    rc=$?
+    ((rc == 0)) && system_file_note "${pac[@]}"
+    return "$rc"
+}
+
+# Balik odebrany prikazem lux remove, ale porad uvedeny v /etc/luxos/system.lsl: "lux system apply"
+# (a "lux system diff") by ho chtel vratit. Soubor se sam nemeni - jen upozorneni (komentare se nepocitaji).
+system_file_note() {
+    [[ -r $LUX_SYSTEM_FILE ]] || return 0
+    local p text listed=()
+    text=$(sed 's/#.*//' "$LUX_SYSTEM_FILE" 2>/dev/null) || return 0
+    for p in "$@"; do
+        "$LUX_ENGINE" -Q -- "$p" &>/dev/null && continue      # neodebral se (napr. zruseno)
+        [[ $text == *"\"$p\""* ]] && listed+=("$p")
+    done
+    ((${#listed[@]})) || return 0
+    warn "$(T "%s is still listed in %s, so \"lux system apply\" would install it again. To keep it removed, delete it there: lux system edit" "${B}${listed[*]}${R}" "$LUX_SYSTEM_FILE")"
 }
 
 cmd_reinstall() {
@@ -1204,6 +1222,10 @@ cmd_check() {  # lux check: dostupne aktualizace (cerstve seznamy, bez prav root
     fi
 }
 
+# Chybove hlasky, ktere na beznem hardwaru nic neznamenaji a uzivatel s nimi nic neudela (BIOS bez SGX/TDX,
+# Intel grafika a ukradena pamet, Wi-Fi bez multicastu, klicenka pri automatickem prihlaseni) - lux doctor je nepocita
+DOCTOR_LOG_NOISE='SGX disabled|TDX not supported|conflict detected with stolen region|multicast RX registrations are not supported|gkr-pam: couldn.t unlock the login keyring'
+
 cmd_doctor() {
     local issues=0 notes=0 n   # issues = problem (navratovy kod 1), notes = jen upozorneni
     say "$(T "LuxOS system check")"
@@ -1234,7 +1256,7 @@ cmd_doctor() {
         ((++notes))
     fi
     [[ -d /usr/lib/modules/$(uname -r) ]] || { warn "$(T "Running kernel was replaced - restart")"; ((++issues)); }
-    n=$(journalctl -b -p err --no-pager -q 2>/dev/null | wc -l)
+    n=$(journalctl -b -p err --no-pager -q -o cat 2>/dev/null | grep -cvE "$DOCTOR_LOG_NOISE")
     ((n)) && { warn "$(T "%s error message(s) in this boot's log (journalctl -b -p err)" "$n")"; ((++notes)); }
     ((issues)) && return 1
     # po upozornenich ne "Vse vypada v poradku" (protimluv pod vykricniky)

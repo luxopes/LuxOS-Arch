@@ -5424,3 +5424,4 @@ Searching Flathub…	A pesquisar no Flathub…
 Apps marked Flathub run isolated from the system (Flatpak).	As aplicações marcadas como Flathub correm isoladas do sistema (Flatpak).
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	A sua placa gráfica NVIDIA funciona sem aceleração na sessão live, por isso os jogos e o 3D são lentos. Depois de instalar o LuxOS, a aplicação Drivers instala o controlador NVIDIA.
 Screenshots are not available.	As capturas de ecrã não estão disponíveis.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s ainda está listado em %s, então "lux system apply" o instalaria de novo. Para que continue removido, apague-o lá: lux system edit

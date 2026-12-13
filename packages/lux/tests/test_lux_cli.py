@@ -707,5 +707,62 @@ class AurDiffBase(unittest.TestCase):
         self.assertEqual(fetch(), v1)           # dalsi rozdil zase od v1, v2 se neschova
 
 
+
+class TestRemoveSystemFileNote(unittest.TestCase):
+    """lux remove: balik porad v /etc/luxos/system.lsl -> upozorneni (hlaseni 2026-12-12: Thunderbird
+    odebrany rucne, lux system diff ho chtel vratit)."""
+
+    def note(self, lsl, removed, still_installed=()):
+        src = open(LUX).read()
+        start = src.index("\nsystem_file_note() {") + 1
+        func = src[start:src.index("\n}\n", start) + 3]
+        d = tempfile.mkdtemp(prefix="lux-note-test-")
+        self.addCleanup(shutil.rmtree, d, True)
+        conf = os.path.join(d, "system.lsl")
+        with open(conf, "w") as f:
+            f.write(lsl)
+        engine = os.path.join(d, "engine")
+        with open(engine, "w") as f:
+            f.write("#!/bin/sh\ncase \" %s \" in *\" $3 \"*) exit 0;; esac\nexit 1\n" % " ".join(still_installed))
+        os.chmod(engine, 0o755)
+        snippet = ('T() { local f=$1; shift; printf "$f" "$@"; }; warn() { echo "W: $*"; }\n'
+                   "B= R= LUX_ENGINE=%s LUX_SYSTEM_FILE=%s\n%s\nsystem_file_note \"$@\"\n" % (engine, conf, func))
+        r = subprocess.run(["bash", "-c", snippet, "_", *removed], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    LSL = ('{\n  "packages": [\n    "firefox",\n    "thunderbird",\n    "thunderbird-i18n-pt-br",\n  ],\n'
+           '  # "mail": "evolution"\n}\n')
+
+    def test_listed_package_warns(self):
+        out = self.note(self.LSL, ["thunderbird", "thunderbird-i18n-pt-br"])
+        self.assertIn("W: thunderbird thunderbird-i18n-pt-br is still listed in", out)
+        self.assertIn("lux system edit", out)
+
+    def test_unlisted_commented_or_prefix_is_quiet(self):
+        self.assertEqual(self.note(self.LSL, ["htop"]), "")
+        self.assertEqual(self.note(self.LSL, ["evolution"]), "")      # jen v komentari
+        self.assertEqual(self.note(self.LSL, ["thunder"]), "")        # jen cast jmena
+
+    def test_not_removed_or_no_file_is_quiet(self):
+        self.assertEqual(self.note(self.LSL, ["thunderbird"], still_installed=["thunderbird"]), "")
+        src = open(LUX).read()
+        self.assertIn('[[ -r $LUX_SYSTEM_FILE ]] || return 0', src)
+
+
+class TestDoctorLogNoise(unittest.TestCase):
+    def test_known_firmware_noise_not_counted(self):
+        """Hlaseni 2026-12-12 (Celeron N4020): 5 hlasek BIOSu/ovladacu = "! 5 error messages"; ted 0, jina chyba se pocita."""
+        src = open(LUX).read()
+        line = next(l for l in src.splitlines() if l.startswith("DOCTOR_LOG_NOISE="))
+        log = ("x86/cpu: SGX disabled or unsupported by BIOS.\nvirt/tdx: TDX not supported by the host platform\n"
+               "i915 0000:00:02.0: [drm] *ERROR* conflict detected with stolen region: [mem 0x7c000000-0x7fffffff]\n"
+               "wlo1: nl80211: kernel reports: multicast RX registrations are not supported\n"
+               "gkr-pam: couldn't unlock the login keyring.\n")
+        run = lambda text: subprocess.run(["bash", "-c", line + '\nprintf %s "$1" | grep -cvE "$DOCTOR_LOG_NOISE"', "_", text],
+                                          capture_output=True, text=True).stdout.strip()
+        self.assertEqual(run(log), "0")
+        self.assertEqual(run(log + "ext4-fs error (device sda2): bad block\n"), "1")
+
 if __name__ == "__main__":
     unittest.main()

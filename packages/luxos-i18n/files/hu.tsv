@@ -5424,3 +5424,4 @@ Searching Flathub…	Keresés a Flathubon…
 Apps marked Flathub run isolated from the system (Flatpak).	A Flathub jelölésű alkalmazások a rendszertől elkülönítve futnak (Flatpak).
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Az NVIDIA videokártya az élő rendszerben gyorsítás nélkül fut, ezért a játékok és a 3D lassúak. A LuxOS telepítése után az Illesztőprogramok alkalmazás telepíti az NVIDIA illesztőprogramot.
 Screenshots are not available.	A képernyőképek nem érhetők el.
+%s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s továbbra is szerepel itt: %s, ezért a „lux system apply” újra telepítené. Hogy eltávolítva maradjon, törölje onnan: lux system edit

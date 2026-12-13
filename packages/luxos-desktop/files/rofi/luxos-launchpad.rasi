@@ -145,3 +145,14 @@ element-text {
         width: 82%;
     }
 }
+
+/* notebooky 1366x768 a 1280x800: v 7 sloupcich (~150 px) se zkracuji i bezne nazvy
+   ("Atualização de Software", "Configuração avançada"); 5 sloupcu = ~200 px na nazev */
+@media (max-width: 1440) {
+    window {
+        width: 86%;
+    }
+    listview {
+        columns: 5;
+    }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LuxOS - testy Launchpadu (luxos-launchpad + rofi z [luxos] s volbou -hover-no-scroll).
 
-  env -u DISPLAY xvfb-run -a -s "-screen 0 1280x800x24" python3 -m unittest packages/luxos-desktop/tests/test_luxos_launchpad.py -v
+  env -u DISPLAY xvfb-run -a -s "-screen 0 1600x900x24" python3 -m unittest packages/luxos-desktop/tests/test_luxos_launchpad.py -v
 
 Spousti skutecny skript luxos-launchpad nad 60 falesnymi aplikacemi (App00..App59, mrizka 7x4,
 9 radku) a ovlada ho pres xdotool; spustena aplikace zapise sve jmeno do souboru, takze test
@@ -34,7 +34,9 @@ LAUNCHPAD = os.path.join(FILES, "bin", "luxos-launchpad")
 PY = os.path.join(FILES, "python", "luxos_launchpad.py")
 DESKTOP = os.path.join(FILES, "applications", "luxos-launchpad.desktop")
 ROFI = os.environ.get("LUXOS_ROFI") or shutil.which("rofi")
-COLS, ROWS, APPS = 7, 4, 60
+ROWS, APPS = 4, 60
+# luxos-launchpad.rasi: do sirky 1440 px 5 sloupcu, jinak 7
+COLS = 7
 
 UNDER_XVFB = bool(os.environ.get("DISPLAY")) and "xvfb-run" in os.environ.get("XAUTHORITY", "")
 
