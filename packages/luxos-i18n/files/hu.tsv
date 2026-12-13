@@ -6053,3 +6053,5 @@ Use Performance Look	Teljesítmény megjelenés bekapcsolása
 Performance Look Is On	A Teljesítmény megjelenés be van kapcsolva
 %s, %s threads, %s GB RAM	%s, %s szál, %s GB RAM
 processor	processzor
+%s of original capacity	az eredeti kapacitás %s-a
+%s of original capacity – the battery is worn	az eredeti kapacitás %s-a – az akkumulátor elhasználódott
