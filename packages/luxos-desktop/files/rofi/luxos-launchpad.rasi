@@ -128,7 +128,9 @@ element selected.normal, element selected.active {
 }
 
 element-icon {
-    size:             60px;
+    /* 64 px = mrizka ikon WhiteSur (SVG 64x64): pri 60 px padaji hrany mezi pixely a ikony
+       jsou mekke (asi 3x vic polovicatych pixelu na okrajich) */
+    size:             64px;
     horizontal-align: 0.5;
     cursor:           inherit;
 }
