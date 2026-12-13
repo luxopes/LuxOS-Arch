@@ -4,7 +4,7 @@
 const http = require("http");
 const net = require("net");
 const { WebSocketServer } = require("ws");
-const { KEYWORDS_PROMPT, BUG_PROMPT } = require("../src/assistant");
+const { KEYWORDS_PROMPT, BUG_PROMPT, CHAT_PROMPT } = require("../src/assistant");
 const { MODERATION_PROMPT } = require("../src/moderation");
 
 let nextId = 100000000000000000n;
@@ -337,6 +337,8 @@ class FakeLuxApi {
     this.keywords = (text) => text;
     this.bugRequests = []; // posouzeni hlaseni chyb (BUG_PROMPT)
     this.moderationRequests = []; // moderace hlidanych uctu (MODERATION_PROMPT)
+    this.chatRequests = []; // kratka konverzace v #general a DM (CHAT_PROMPT)
+    this.chat = () => "Ha, 19! (Or 21, if you ask the internet.)";
     this.moderationVerdict = (text) => JSON.stringify({ violation: /idiot|kokot|debil|rm -rf/i.test(text), reason: "insult", lang: /kokot|debil/i.test(text) ? "cs" : "en" });
     this.bugVerdict = () => JSON.stringify({ clear: true, summary: "Bug", version: "", lang: "en", question: "" });
     this.reply = () => "An answer.\nMETA {\"confident\": true, \"handoff\": false, \"lang\": \"en\", \"summary\": \"x\"}";
@@ -358,6 +360,9 @@ class FakeLuxApi {
       } else if (body.messages[0].content === BUG_PROMPT) {
         this.bugRequests.push(body);
         content = this.bugVerdict(body.messages[1].content, body);
+      } else if (body.messages[0].content === CHAT_PROMPT) {
+        this.chatRequests.push(body);
+        content = this.chat(body.messages[1].content, body);
       } else if (body.messages[0].content === KEYWORDS_PROMPT) {
         this.keywordRequests.push(body);
         content = this.keywords(body.messages[1].content, body);

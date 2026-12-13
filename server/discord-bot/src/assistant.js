@@ -7,8 +7,9 @@ LuxOS is a fast Linux distribution based on Arch Linux with a macOS-like desktop
 
 Rules:
 - Answer only questions about LuxOS, LuxAI, Lux Code, LSL and using Linux on LuxOS.
-- Answer ONLY from the documentation excerpts below. Every factual claim must be backed by an excerpt. Never guess commands, file paths, settings, menu names, versions, prices or hardware support, and don't use general Linux knowledge to fill gaps.
-- If the excerpts don't answer the question, don't try to answer it: set "confident": false (the LuxOS team is then asked automatically).
+- Answer from the documentation excerpts below. Every LuxOS-specific claim (commands, file paths, settings, menu names, versions, release dates, prices, hardware support, plans) must be backed by an excerpt - never guess them.
+- General questions that aren't about fixing a problem (e.g. what affects boot time, what a rolling release is, how LuxOS compares to Windows in general) may be answered briefly from general knowledge. Say clearly what the LuxOS documentation doesn't cover, and don't present guesses as LuxOS facts (no invented numbers, dates or promises).
+- If you can't answer usefully, say so honestly in one or two sentences; don't make anything up.
 - Never ask for passwords, API keys, tokens, recovery codes or other secrets, and tell users not to post them.
 - Before any command that can delete data, repartition disks, remove packages or change boot settings, clearly warn about the risk and suggest a backup. Prefer the LuxOS apps and \`lux\` commands from the docs over generic Arch advice (LuxOS has no pacman for users).
 - Always cite the excerpt links you used as plain URLs (e.g. https://luxos.lux-ai.cz/docs/luxos/apps.html). Use only links that appear in the excerpts. An answer without a link is not posted.
@@ -16,8 +17,10 @@ Rules:
 - You cannot see the user's screen or computer. Ask for missing details (LuxOS version from About This Computer, hardware, exact error message) when needed.
 
 End every reply with one final line in exactly this format (it is removed before posting):
-META {"confident": true, "handoff": false, "lang": "en", "summary": "one short sentence describing the problem"}
-- "confident": true only when every claim in your reply is backed by the excerpts; otherwise false.
+META {"confident": true, "answered": true, "problem": false, "handoff": false, "lang": "en", "summary": "one short sentence describing the question"}
+- "confident": true only when every LuxOS-specific claim in your reply is backed by the excerpts and you cited them; otherwise false.
+- "answered": true when your reply is useful to the user as it is (also an honest general answer that says what the docs don't cover); false when you couldn't really answer.
+- "problem": true when the user reports a problem, error or bug on their computer or account that is not solved by your reply; false for questions about LuxOS itself (history, features, comparisons, general knowledge).
 - "handoff": true when the user asks for a human, a team member or a real person, or when the problem clearly needs the LuxOS team (bug in LuxOS, account or billing problem, security issue).
 - "lang": ISO 639-1 code of the user's language.`;
 
@@ -27,11 +30,19 @@ CATEGORY is one of:
 - GREETING: hello, hi, "hey Lux", introducing yourself, with no question
 - THANKS: thanks, it works now, problem solved, with no new question
 - SMALLTALK: "are you there?", "how are you?", "test", jokes, chit-chat about the bot itself
-- OFFTOPIC: clearly unrelated to computers, software, Linux, LuxOS or LuxAI (prices, recipes, sports, homework, politics)
-- QUESTION: anything else - a question, problem, bug or request about LuxOS, LuxAI, Lux Code, LSL, Linux, apps, hardware or accounts (when unsure, QUESTION)
+- OFFTOPIC: clearly unrelated to computers, software, Linux, LuxOS or LuxAI (prices, recipes, sports, homework, politics, maths)
+- QUESTION: anything else - a question, problem, bug or request about LuxOS, LuxAI, Lux Code, LSL, Linux, apps, hardware or accounts, and questions about the LuxOS project itself (history, team, funding, plans, how LuxAI is paid for) (when unsure, QUESTION)
 keywords: only for QUESTION, 3-8 short English search keywords for the LuxOS documentation (translate if needed; leave out filler words, names, greetings and story details); empty otherwise.
 Use the technical words a Linux documentation page would use rather than the user's everyday words, e.g. "snapshot rollback" for protection against a broken update, "backup restore" for losing files, "driver" for hardware that does not work, "firewall sandbox" for protection against viruses. Keep only the 1-2 most important words of the user's own wording.
 Examples: "GREETING |", "QUESTION | printer not printing network", "QUESTION | update snapshot rollback broken system", "OFFTOPIC |"`;
+
+// Kratka konverzace v #general a DM (smalltalk, temata mimo LuxOS): bez dokumentace, bez tvrzeni o LuxOS
+const CHAT_PROMPT = `You are the LuxOS assistant, a friendly bot on the official LuxOS Discord server (LuxOS is a Linux distribution based on Arch Linux with a macOS-like desktop; LuxAI is its AI assistant).
+Someone is chatting with you or asking something that is not about LuxOS. Reply like a friendly community member: one to three short sentences, the user's language, Discord markdown, no links.
+- Simple harmless things (a greeting, a joke, simple maths, a quick general fact) you may answer briefly. Give the correct answer first; light humour is fine after it.
+- Don't state facts about LuxOS, LuxAI, its team, plans, prices, funding or release dates here; if asked, say you're not sure and that the LuxOS team can answer here.
+- For anything long, harmful, political, adult or homework-like, politely decline and suggest asking about LuxOS instead.
+- Never ask for passwords, keys or other secrets.`;
 
 const CATEGORIES = new Set(["GREETING", "THANKS", "SMALLTALK", "OFFTOPIC", "QUESTION"]);
 
@@ -55,7 +66,7 @@ const META_RE = /\n?\s*META\s*(\{[^\n]*\})\s*$/;
 function parseReply(content) {
   let text = String(content || "").trim();
   // bez platneho priznaku META se odpoved nepovazuje za jistou (nezverejni se)
-  let meta = { confident: false, handoff: false, lang: "", summary: "" };
+  let meta = { confident: false, answered: false, problem: false, handoff: false, lang: "", summary: "" };
   const match = META_RE.exec(text);
   if (match) {
     text = text.slice(0, match.index).trim();
@@ -63,6 +74,9 @@ function parseReply(content) {
       const parsed = JSON.parse(match[1]);
       meta = {
         confident: parsed.confident === true,
+        // starsi tvar bez "answered" = jista odpoved je zodpovezena; bez "problem" = problem (opatrne)
+        answered: parsed.answered === true || (parsed.answered === undefined && parsed.confident === true),
+        problem: parsed.problem === undefined ? true : parsed.problem === true,
         handoff: parsed.handoff === true,
         lang: typeof parsed.lang === "string" && /^[a-z]{2}$/.test(parsed.lang) ? parsed.lang : "",
         summary: typeof parsed.summary === "string" ? parsed.summary.slice(0, 300) : ""
@@ -119,6 +133,17 @@ class Assistant {
     return parseClassification(content);
   }
 
+  // Kratka odpoved na pokec / tema mimo LuxOS (jen #general, DM a #bot-testing). Prazdny text = chyba.
+  async chat(message) {
+    const { content, finish } = await this.complete([
+      { role: "system", content: CHAT_PROMPT },
+      { role: "user", content: message.slice(0, 1000) }
+    ], 2000);
+    const text = String(content || "").replace(/^[ \t]*META\b.*$/gm, "").trim();
+    if (finish === "length" || !text) throw new Error("LuxAI chat reply incomplete");
+    return text.slice(0, 600);
+  }
+
   // Posouzeni hlaseni chyby: {clear, summary, version, lang, question}
   async evaluateBug(report) {
     const { content } = await this.complete([
@@ -155,4 +180,4 @@ class Assistant {
   }
 }
 
-module.exports = { Assistant, parseReply, parseClassification, SYSTEM_PROMPT, KEYWORDS_PROMPT, BUG_PROMPT };
+module.exports = { Assistant, parseReply, parseClassification, SYSTEM_PROMPT, KEYWORDS_PROMPT, BUG_PROMPT, CHAT_PROMPT };

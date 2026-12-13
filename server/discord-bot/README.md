@@ -192,35 +192,48 @@ delete them; it deletes only empty default Discord channels and only with `--cle
 - **Greetings, thanks, small talk, off-topic: never escalated.** Short messages like "Hey Lux",
   "ahoj", "thanks!", "díky" or "are you there?" are recognised without the model. Everything
   else is classified by LuxAI first (GREETING / THANKS / SMALLTALK / OFFTOPIC / QUESTION, looking
-  at the latest message). Greetings and small talk get a short intro ("Hi! I'm the LuxOS
-  assistant. Ask me anything about LuxOS..."), thanks a short "You're welcome", topics clearly
-  unrelated to LuxOS (prices, recipes, sports) a polite "I can only help with LuxOS and LuxAI" -
-  in English or Czech, with no e-mail, tag or rename. The next real question in the same thread
-  is handled normally.
+  at the latest message). Greetings get a short intro ("Hi! I'm the LuxOS assistant. Ask me
+  anything about LuxOS..."), thanks a short "You're welcome". Small talk and off-topic messages
+  (maths, jokes, homework) get a short reply from LuxAI (`CHAT_PROMPT`: one to three sentences, no
+  claims about LuxOS, declines homework and anything harmful) in `#general`, DMs and
+  `#bot-testing`; in `#support`, or if LuxAI fails, the fixed "Hi! I'm the LuxOS assistant..." /
+  "I can only help with LuxOS and LuxAI". Never an e-mail, tag or rename. The next real question
+  in the same thread is handled normally. Questions about the LuxOS project itself (history, team,
+  funding, plans) are real questions.
 - **Mention only** ("@LuxOS Support", also with "?", "pls", "help"): the bot answers the author's
   last unanswered message(s) in that channel or thread from the last 10 minutes; with nothing to
   answer it asks "What would you like to know?".
-- **No made-up answers.** For real questions LuxAI also returns short English topic keywords
-  (translating other languages; the docs are in English). If the docs, FAQ or changelog don't match those keywords well
-  (BM25 score below `MIN_MATCH_SCORE` or less than `MIN_MATCH_COVERAGE` of the keyword weight
-  found in one passage; tuned on the real index so that e.g. "printer not printing" passes and
-  "goulash recipe" does not), the model is not asked at all. The bot replies "I couldn't find
-  this in the LuxOS documentation, so I've passed your question to the LuxOS team (they'll reply
-  here)." and e-mails the team. After the model answers, the answer is posted only if its META
-  says `confident: true` and it cites at least one of the provided doc links; otherwise it is
-  discarded and the same reply + e-mail follow. In `#general` the e-mail has the message link; in
-  DMs the bot points to `#support` instead, because the team can't answer there.
+- **No made-up answers, but no needless hand-offs.** For real questions LuxAI also returns short
+  English topic keywords (translating other languages; the docs are in English); the 5 best
+  passages go to the model even when the match is weak (BM25 score below `MIN_MATCH_SCORE` or
+  coverage below `MIN_MATCH_COVERAGE` is only logged as `weak docs match`). Until 2026-12-13 a weak
+  match skipped the model and handed the question off, so "when was LuxOS created?" and "what is
+  the boot time?" in `#general` got only "passed to the team" and an e-mail. The model's META says
+  `confident` (LuxOS-specific claims backed by cited excerpts), `answered` (the reply is useful as
+  it is) and `problem` (an unsolved problem on the user's computer or account). Posted: confident
+  answers citing a provided doc link, and honest general answers (`answered`, no `problem`, no
+  `handoff`; e.g. "the docs don't give a boot time, it depends mainly on the disk") without an
+  e-mail. Otherwise the text is discarded and the bot replies "I couldn't find this in the LuxOS
+  documentation, so I've passed your question to the LuxOS team (they'll reply here)." and e-mails
+  the team. A posted answer with `handoff`, or with `problem` and not `answered`, also goes to the
+  team (support thread: tag + e-mail; `#general`: the support hint + an e-mail with the message
+  link). In DMs the bot points to `#support` instead, because the team can't answer there.
 - Replies in the language of the question (English if unclear).
 - **Knowledge**: `knowledge.json`, built by `deploy.sh` from `packages/apps/luxos-docs/docs/**/*.md`,
-  the website's extra docs (FAQ, LuxAI, hardware ...), the landing and home pages, and the latest
-  release + "Coming soon" sections of the English changelog. The 5 best passages (BM25) go into
+  the website's extra docs (FAQ, LuxAI, hardware ...), the landing and home pages, the latest
+  release + "Coming soon" sections of the English changelog, and a release timeline (every
+  version and date from the changelog file headings, plus the newest beta ISO from
+  `site/beta-iso.json`). The 5 best passages (BM25) go into
   the prompt with their `https://luxos.lux-ai.cz/...` links. Redeploy after docs changes.
 - **Model**: `lux-api` `/v1/chat/completions`, `model: "flash"`, `reasoning_effort: "low"`,
   `max_tokens: 4000` (Flash always thinks and the thinking counts toward `max_tokens`), with its
-  own key (`Authorization: Bearer lux-...`). The system prompt: answer only from the provided
-  passages, every claim backed by them, never guess commands, paths, versions or hardware
-  support, never ask for secrets, warn before destructive commands, always cite links. The model
-  ends each reply with a hidden `META {...}` line (`confident`, `handoff`, `lang`, `summary`).
+  own key (`Authorization: Bearer lux-...`). The system prompt: every LuxOS-specific claim backed
+  by the provided passages, never guess commands, paths, versions, dates, prices or hardware
+  support; general non-troubleshooting questions may be answered briefly from general knowledge,
+  saying what the docs don't cover; never ask for secrets, warn before destructive commands,
+  cite links. The model ends each reply with a hidden `META {...}` line (`confident`, `answered`,
+  `problem`, `handoff`, `lang`, `summary`; an older reply without `answered` counts as answered
+  when confident, without `problem` as a problem).
   Every line starting with `META` is removed before posting, even a cut-off one. A reply cut off
   by the token limit (`finish_reason: "length"`) is retried once with twice the budget; if it is
   still cut off, or META is missing or can't be parsed, the answer counts as not confident.
@@ -277,8 +290,8 @@ Optional, in `/etc/luxos-discord/bot.env` (no secrets there), then `systemctl re
 | `DISCORD_GUILD_ID` | the only server the bot is in |
 | `SUPPORT_CHANNEL`, `GENERAL_CHANNEL`, `ANNOUNCEMENTS_CHANNEL` | `support`, `general`, `announcements` |
 | `BOT_TESTING_CHANNEL`, `BUG_REPORTS_CHANNEL` | `bot-testing`, `bug-reports` |
-| `MIN_MATCH_SCORE`, `MIN_MATCH_COVERAGE` | `4`, `0.6` (below = no model answer, passed to the team) |
-| `USER_ANSWERS_PER_10MIN`, `USER_ANSWERS_PER_DAY` | `4`, `25` |
+| `MIN_MATCH_SCORE`, `MIN_MATCH_COVERAGE` | `4`, `0.6` (below = logged as a weak match; the model still answers) |
+| `USER_ANSWERS_PER_10MIN`, `USER_ANSWERS_PER_DAY` | `8`, `60` (small talk counts too) |
 | `DAILY_ANSWER_CAP` | `400` (all users, UTC day) |
 | `THREAD_REPLY_CAP` | `8` |
 | `MAX_QUESTION_CHARS` | `3000` |

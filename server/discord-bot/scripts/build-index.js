@@ -143,6 +143,26 @@ function addChanges(passages, file, heading) {
   }
 }
 
+// Historie vydani z nadpisu souboru se zmenami: "kdy LuxOS vznikl", "kolik verzi uz vyslo"
+function addHistory(passages, changes, releases, beta) {
+  const lines = [];
+  for (const name of releases) {
+    const head = /^## (.+)$/m.exec(fs.readFileSync(path.join(changes, name), "utf8"));
+    if (head) lines.push(`- ${head[1].replace(/\s+/g, " ").trim()}`);
+  }
+  if (!lines.length) return;
+  const first = lines[0].slice(2);
+  let text = `LuxOS release history. The first numbered version of LuxOS was ${first}. ` +
+    `All releases so far (version, codename, date YYYY-MM-DD):\n${lines.join("\n")}`;
+  if (beta && beta.version) text += `\n\nThe newest public beta ISO is LuxOS ${beta.version}${beta.date ? ` (${beta.date})` : ""}, the next version with the Wayland desktop: https://luxos.lux-ai.cz/beta/`;
+  passages.push({
+    title: "LuxOS history › Release timeline",
+    url: `${SITE}/changes/`,
+    keywords: "history timeline created started began first release when date age versions beta",
+    text
+  });
+}
+
 function readKv(file) {
   const out = {};
   for (const line of fs.readFileSync(file, "utf8").split("\n")) {
@@ -210,6 +230,9 @@ function main() {
     const releases = fs.readdirSync(changes).filter((name) => versionKey(name)).sort((a, b) => compareKeys(versionKey(a), versionKey(b)));
     if (releases.length) addChanges(passages, path.join(changes, releases[releases.length - 1]), "Changelog, latest release");
     if (fs.existsSync(path.join(changes, "unreleased.md"))) addChanges(passages, path.join(changes, "unreleased.md"), "Changelog, coming soon (staging)");
+    let beta = null;
+    try { beta = JSON.parse(fs.readFileSync(path.join(repo, "site", "beta-iso.json"), "utf8")); } catch { /* bez bety */ }
+    addHistory(passages, changes, releases, beta);
   }
 
   const out = {

@@ -28,7 +28,8 @@ test("answers every new post in the #support forum: docs in the prompt, cited an
   assert.equal(request.model, "flash");
   assert.equal(request.reasoning_effort, "low");
   assert.equal(request.max_tokens, 4000, "room for Flash's thinking");
-  assert.match(request.messages[0].content, /Answer ONLY from the documentation excerpts/);
+  assert.match(request.messages[0].content, /Answer from the documentation excerpts/);
+  assert.match(request.messages[0].content, /never guess them/);
   assert.match(request.messages[0].content, /docs\/luxos\/apps\.html/, "top passage in the prompt");
   assert.match(request.messages.at(-1).content, /How do I install apps\?\n\nWhere do I get new apps\?/);
 
@@ -50,13 +51,54 @@ test("answers every new post in the #support forum: docs in the prompt, cited an
   assert.equal(h.smtp.mails.length, 0, "confident cited answers send no mail");
 });
 
-test("weak documentation match: no model answer, honest reply and a mail with the passages found", async (t) => {
+// Ziva chyba (#general, 2026-12-13): "when was LuxOS created?" a "estimated boot time?" skoncily bez
+// odpovedi modelu jen jako "predal jsem tymu" + e-mail, protoze klicova slova slabe sedela s dokumentaci.
+test("weak documentation match: the model still answers general questions honestly, without a mail", async (t) => {
   const h = await startBot();
   t.after(() => h.stop());
-  h.luxapi.keywords = () => "goulash recipe dumplings";
+  h.luxapi.keywords = () => "QUESTION | boot time startup duration";
+  h.luxapi.reply = () => `The docs don't give a boot time - it depends mostly on your disk (SSD vs. HDD).\n${meta({ confident: false, answered: true, problem: false })}`;
+  const q = h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> what is the estimated boot time of LuxOS?`, { mentions: [h.discord.bot] });
+  await waitFor(() => h.discord.posted(h.general.id).length === 1, 3000, "answer");
+  const [reply] = h.discord.posted(h.general.id);
+  assert.equal(reply.message_reference.message_id, q.id);
+  assert.match(reply.content, /depends mostly on your disk/);
+  assert.doesNotMatch(reply.content, /META|passed your question/);
+  assert.equal(h.luxapi.requests.length, 1, "the model was asked");
+  await h.settle();
+  assert.equal(h.smtp.mails.length, 0, "no mail for a general question");
+  assert.ok(h.lines.some((l) => /weak docs match/.test(l)) && h.lines.some((l) => /answered \(general\)/.test(l)));
+});
+
+test("#general: a cited answer that does not solve a problem is posted and mailed with the message link", async (t) => {
+  const h = await startBot();
+  t.after(() => h.stop());
+  h.luxapi.keywords = () => "QUESTION | printer driver";
+  h.luxapi.reply = () => `Printers are added in Printers and Scanners: https://luxos.lux-ai.cz/docs/luxos/printing-scanning.html - which model is it?\n${meta({ answered: false, problem: true })}`;
+  const q = h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> my printer stopped printing after the update`, { mentions: [h.discord.bot] });
+  await waitFor(() => h.smtp.mails.length === 1, 3000, "mail");
+  const [reply] = h.discord.posted(h.general.id);
+  assert.match(reply.content, /which model is it\?/);
+  assert.match(reply.content, new RegExp(`open a post in <#${h.support.id}>`));
+  assert.match(h.smtp.mails[0].data, new RegExp(`discord\\.com/channels/${h.discord.guild.id}/${h.general.id}/${q.id}`));
+
+  // vyresena otazka (answered) bez problemu: zadny e-mail
+  h.luxapi.reply = () => `Printers are added in Printers and Scanners: https://luxos.lux-ai.cz/docs/luxos/printing-scanning.html\n${meta({ answered: true, problem: false })}`;
+  h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> how do I add a printer?`, { mentions: [h.discord.bot] });
+  await waitFor(() => h.discord.posted(h.general.id).length === 2);
+  await h.settle();
+  assert.equal(h.smtp.mails.length, 1);
+  assert.doesNotMatch(h.discord.posted(h.general.id)[1].content, /open a post/);
+});
+
+test("weak documentation match with an unsolved problem: honest reply and a mail with the passages found", async (t) => {
+  const h = await startBot();
+  t.after(() => h.stop());
+  h.luxapi.keywords = () => "QUESTION | goulash recipe dumplings";
+  h.luxapi.reply = () => `I don't know.\n${meta({ confident: false, answered: false, problem: true })}`;
   const thread = h.discord.forumPost(h.support.id, user("cook"), "Recipe", "Hello, can somebody share a good goulash recipe?");
   await waitFor(() => h.smtp.mails.length === 1, 3000, "mail");
-  assert.equal(h.luxapi.requests.length, 0, "the model is not asked to answer");
+  assert.equal(h.luxapi.requests.length, 1);
   const posted = h.discord.posted(thread.id);
   assert.equal(posted.length, 1);
   assert.match(posted[0].content, NOT_FOUND);

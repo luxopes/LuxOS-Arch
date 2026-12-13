@@ -80,8 +80,8 @@ function load() {
       releases: str("ANNOUNCE_RELEASES", "1") !== "0"
     },
     limits: {
-      userPer10Min: int("USER_ANSWERS_PER_10MIN", 4, 1, 1000),
-      userPerDay: int("USER_ANSWERS_PER_DAY", 25, 1, 10000),
+      userPer10Min: int("USER_ANSWERS_PER_10MIN", 8, 1, 1000),
+      userPerDay: int("USER_ANSWERS_PER_DAY", 60, 1, 10000),
       dailyCap: int("DAILY_ANSWER_CAP", 400, 0, 1_000_000),
       threadReplies: int("THREAD_REPLY_CAP", 8, 1, 1000),
       questionChars: int("MAX_QUESTION_CHARS", 3000, 200, 20000),

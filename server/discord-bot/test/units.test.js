@@ -54,10 +54,19 @@ test("splitMessage keeps messages under 2000 chars and code blocks closed", () =
   assert.deepEqual(splitMessage("short"), ["short"]);
 });
 
+const plainMeta = () => parseReply("Just an answer").meta;
+
 test("parseReply reads and strips the META flag", () => {
   const r = parseReply('Answer text.\nMETA {"confident": false, "handoff": true, "lang": "cs", "summary": "s"}');
   assert.equal(r.text, "Answer text.");
-  assert.deepEqual(r.meta, { confident: false, handoff: true, lang: "cs", summary: "s" });
+  assert.deepEqual(r.meta, { confident: false, answered: false, problem: true, handoff: true, lang: "cs", summary: "s" });
+  // novy tvar: obecna odpoved bez problemu; starsi tvar bez "answered": jista = zodpovezena, problem opatrne true
+  assert.deepEqual(parseReply('A\nMETA {"confident": false, "answered": true, "problem": false}').meta,
+    { confident: false, answered: true, problem: false, handoff: false, lang: "", summary: "" });
+  const old = parseReply('A\nMETA {"confident": true, "handoff": false}').meta;
+  assert.equal(old.answered, true);
+  assert.equal(old.problem, true);
+  assert.equal(plainMeta().answered, false);
   // bez platneho META = nejiste; kazdy radek META se odstrani, i useknuty
   const plain = parseReply("Just an answer");
   assert.equal(plain.meta.confident, false);

@@ -223,7 +223,7 @@ class Bot {
 
     const inGeneral = general && (channel.id === general.id || (THREAD_TYPES.has(channel.type) && channel.parent_id === general.id));
     if (inGeneral && this.mentioned(msg)) {
-      await this.respond({ msg, channelId: channel.id, replyTo: msg.id, fresh: true });
+      await this.respond({ msg, channelId: channel.id, replyTo: msg.id, fresh: true, chatty: true });
     }
   }
 
@@ -235,7 +235,7 @@ class Bot {
       }
       return;
     }
-    await this.respond({ msg, channelId: msg.channel_id, dm: true, fresh: false });
+    await this.respond({ msg, channelId: msg.channel_id, dm: true, fresh: false, chatty: true });
   }
 
   async isMember(userId) {
@@ -371,6 +371,16 @@ class Bot {
         return;
       }
       if (kind.category !== "QUESTION") {
+        // v #general, DM a #bot-testing na pokec a temata mimo LuxOS kratce odpovi model
+        if ((ctx.chatty || ctx.test) && (kind.category === "SMALLTALK" || kind.category === "OFFTOPIC")) {
+          try {
+            await this.send(ctx.channelId, await this.assistant.chat(question), ctx.replyTo);
+            this.log(`chat reply channel=${ctx.channelId}`);
+            return;
+          } catch (error) {
+            this.log(`luxai chat error: ${error.message}`);
+          }
+        }
         await this.casual(ctx, kind.category, lang);
         return;
       }
@@ -378,13 +388,10 @@ class Bot {
       const noTopic = !tokenize(terms).length;
       const passages = this.knowledge ? this.knowledge.search(`${terms} ${ctx.title || ""} ${question}`, 5) : [];
 
-      // 2) slaba shoda s dokumentaci: model se na odpoved vubec nepta, otazka jde tymu
+      // 2) slaba shoda s dokumentaci: model odpovi i tak (obecne otazky, poctive "v dokumentaci neni");
+      // tymu jde jen nevyreseny problem (viz kontrola odpovedi nize)
       const match = noTopic ? null : this.matchQuality(terms);
-      if (!match) {
-        this.log(`no docs match channel=${ctx.channelId}`);
-        await this.notFound(ctx, lang, "no good match in the LuxOS documentation", "", passages);
-        return;
-      }
+      if (!match) this.log(`weak docs match channel=${ctx.channelId}`);
 
       const history = await this.history(ctx, question);
       let reply;
@@ -399,22 +406,32 @@ class Bot {
       if (meta.lang) lang = meta.lang;
       const tt = texts(lang);
 
-      // 3) kontrola odpovedi: musi byt jista a citovat aspon jeden z dodanych zdroju, jinak se zahodi
+      // 3) kontrola odpovedi: jista s citaci dokumentace se zverejni. Bez citace / nejista jen jako
+      // obecna odpoved (zodpovezeno, zadny nevyreseny problem, silna shoda neni nutna) - bez e-mailu.
+      // Nevyreseny problem nebo nezodpovezeno: text se zahodi a otazka jde tymu.
       const cited = passages.some((p) => DOCS_URL_RE.test(p.url) && reply.text.includes(baseUrl(p.url)));
-      if (!reply.text || !meta.confident || !cited) {
-        const reason = !meta.confident ? "the assistant was not confident" : "the answer cited no documentation link";
+      const grounded = reply.text && meta.confident && cited;
+      const general = reply.text && meta.answered && !meta.problem && !meta.handoff;
+      if (!grounded && !general) {
+        const reason = !match && !cited ? "no good match in the LuxOS documentation"
+          : !meta.confident ? "the assistant was not confident" : "the answer cited no documentation link";
         this.log(`answer discarded (${reason}) channel=${ctx.channelId}`);
         await this.notFound(ctx, lang, reason, meta.summary, passages);
         return;
       }
       let text = reply.text;
       if (truncated) text = `${tt.tooLong(limits.questionChars)}\n\n${text}`;
-      if (meta.handoff && !ctx.threadId) text += `\n\n${tt.elsewhere(this.supportMention(), mail)}`;
+      // tym: o cloveka zada model, nebo jde o problem, ktery odpoved nevyresila
+      const needsTeam = meta.handoff || (meta.problem && !meta.answered);
+      if (needsTeam && !ctx.threadId) text += `\n\n${tt.elsewhere(this.supportMention(), mail)}`;
       await this.send(ctx.channelId, text, ctx.replyTo);
       if (ctx.threadId) this.state.setThread(ctx.threadId, { replies: ((this.state.thread(ctx.threadId) || {}).replies || 0) + 1 });
-      this.log(`answered channel=${ctx.channelId} passages=${passages.length} handoff=${meta.handoff}`);
-      if (meta.handoff && ctx.threadId) {
+      this.log(`answered${grounded ? "" : " (general)"} channel=${ctx.channelId} passages=${passages.length} handoff=${meta.handoff}`);
+      if (needsTeam && ctx.threadId) {
         await this.handoff(ctx, lang, "the assistant suggests the LuxOS team", meta.summary, false, passages);
+      } else if (needsTeam && !ctx.dm) {
+        // #general: e-mail s odkazem na zpravu, tym odpovi tam
+        await this.escalate(ctx, "the assistant suggests the LuxOS team", meta.summary, passages);
       }
     });
     if (!started) await this.send(ctx.channelId, t.busy, ctx.replyTo);

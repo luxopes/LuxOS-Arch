@@ -40,11 +40,12 @@ test("'ahoj' as a forum post gets a Czech greeting; the next real question in th
 
   // skutecna otazka, na kterou dokumentace nestaci -> predani tymu je ted spravne
   h.luxapi.keywords = () => "QUESTION | fingerprint reader elan driver";
+  h.luxapi.reply = () => `Nevím.\n${meta({ confident: false, answered: false, problem: true, lang: "cs" })}`;
   h.discord.userMessage(thread.id, alice, "Funguje ve LuxOS čtečka otisků prstů Elan 04f3?");
   await waitFor(() => h.smtp.mails.length === 1, 3000, "escalation mail");
   assert.match(h.discord.posted(thread.id)[1].content, /V dokumentaci LuxOS jsem to nenašel/);
+  assert.doesNotMatch(h.discord.posted(thread.id)[1].content, /Nevím/, "unsure model text not posted");
   assert.ok(h.discord.channels.find((c) => c.id === thread.id).applied_tags.includes(h.tagNeeds.id));
-  assert.equal(h.luxapi.requests.length, 0, "weak match: no model answer");
 });
 
 test("'thanks!' and 'díky' get a short 'you're welcome' and nothing else", async (t) => {
@@ -77,11 +78,45 @@ test("'bitcoin price?' is off-topic: polite 'only LuxOS', no mail", async (t) =>
   assert.equal(h.luxapi.requests.length, 0);
   noEscalation(h, thread.id);
 
-  // v #general po zmince taky, jako odpoved na zpravu
-  const q = h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> whats the best pizza in Prague`, { mentions: [h.discord.bot] });
+  assert.equal(h.luxapi.chatRequests.length, 0, "#support keeps the fixed text");
+
+  // ziva chyba: v #general na "whats 9+10?" jen pevna veta / limit; ted kratka odpoved modelu
+  h.luxapi.keywords = () => "OFFTOPIC |";
+  const q = h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> whats 9+10?`, { mentions: [h.discord.bot] });
   await waitFor(() => h.discord.posted(h.general.id).length === 1);
-  assert.equal(h.discord.posted(h.general.id)[0].message_reference.message_id, q.id);
+  const [reply] = h.discord.posted(h.general.id);
+  assert.equal(reply.message_reference.message_id, q.id);
+  assert.match(reply.content, /19/);
+  assert.equal(h.luxapi.chatRequests.length, 1);
+  assert.match(h.luxapi.chatRequests[0].messages[1].content, /^whats 9\+10\?$/, "mention stripped");
+  assert.match(h.luxapi.chatRequests[0].messages[0].content, /Don't state facts about LuxOS/);
+  assert.equal(h.luxapi.requests.length, 0, "no documentation answer");
   noEscalation(h);
+
+  // chyba modelu pri pokecu: pevna veta jako drive
+  h.luxapi.chat = () => "";
+  h.discord.userMessage(h.general.id, user(), `<@${h.discord.bot.id}> best pizza in Prague?`, { mentions: [h.discord.bot] });
+  await waitFor(() => h.discord.posted(h.general.id).length === 2);
+  assert.match(h.discord.posted(h.general.id)[1].content, /I can only help with LuxOS and LuxAI/);
+  noEscalation(h);
+});
+
+// Ziva chyba (#general, 2026-12-13): po peti zpravach za 4 minuty "try again in about 7 min"
+test("#general: eight questions in ten minutes are fine, the ninth hits the limit", async (t) => {
+  // vychozi limity z konfigurace (harness je jinak zvysuje)
+  const { userPer10Min, userPerDay } = require("../src/config").load().limits;
+  assert.deepEqual([userPer10Min, userPerDay], [8, 60]);
+  const h = await startBot({ limits: { userPer10Min, userPerDay } });
+  t.after(() => h.stop());
+  h.luxapi.keywords = () => "SMALLTALK |";
+  const chatter = user();
+  for (let i = 1; i <= 9; i++) {
+    h.discord.userMessage(h.general.id, chatter, `<@${h.discord.bot.id}> random question number ${i}`, { mentions: [h.discord.bot] });
+    await waitFor(() => h.discord.posted(h.general.id).length === i, 3000, `reply ${i}`);
+  }
+  const posted = h.discord.posted(h.general.id);
+  assert.equal(h.luxapi.chatRequests.length, 8);
+  assert.match(posted[8].content, /faster than I can keep up/);
 });
 
 test("longer greetings and small talk classified by the model never escalate", async (t) => {
