@@ -5425,3 +5425,5 @@ Apps marked Flathub run isolated from the system (Flatpak).	Las aplicaciones mar
 Your NVIDIA graphics card runs without acceleration in the live session, so games and 3D are slow. After you install LuxOS, the Drivers app installs the NVIDIA driver.	Tu tarjeta gráfica NVIDIA funciona sin aceleración en la sesión en vivo, por lo que los juegos y el 3D van lentos. Después de instalar LuxOS, la aplicación Controladores instala el controlador de NVIDIA.
 Screenshots are not available.	Las capturas de pantalla no están disponibles.
 %s is still listed in %s, so "lux system apply" would install it again. To keep it removed, delete it there: lux system edit	%s sigue en %s, así que «lux system apply» lo volvería a instalar. Para que no vuelva, elimínalo de ahí: lux system edit
+%s of original capacity	%s de la capacidad original
+%s of original capacity – the battery is worn	%s de la capacidad original: la batería está desgastada

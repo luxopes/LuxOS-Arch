@@ -140,6 +140,31 @@ class Info(unittest.TestCase):
             with self.subTest(kb=kb):
                 self.assertEqual(info(fake_root(mem_kb=kb), LC_ALL="C")["Memory"], want)
 
+    def test_battery_health(self):
+        # hlaseni z ASUS X515MA: 21,95 Wh z 37,13 Wh -> 59 %, opotrebena
+        root = fake_root()
+        write(root + "/sys/class/power_supply/BAT0/energy_full", "21950000\n")
+        write(root + "/sys/class/power_supply/BAT0/energy_full_design", "37130000\n")
+        self.assertEqual(info(root, LC_ALL="C")["Battery health"], "59 % of original capacity – the battery is worn")
+        # charge_* (mAh) a zdrava baterie; vic nez puvodni kapacita se ukaze jako 100 %
+        for full, want in (("4200000", "93 % of original capacity"), ("4600000", "100 % of original capacity")):
+            root = fake_root()
+            write(root + "/sys/class/power_supply/BAT0/charge_full", full + "\n")
+            write(root + "/sys/class/power_supply/BAT0/charge_full_design", "4500000\n")
+            self.assertEqual(info(root, LC_ALL="C")["Battery health"], want)
+        # bez udaju, nulova nebo nesmyslna puvodni kapacita: radek chybi
+        self.assertNotIn("Battery health", info(fake_root(), LC_ALL="C"))
+        root = fake_root()
+        write(root + "/sys/class/power_supply/BAT0/energy_full", "100\n")
+        write(root + "/sys/class/power_supply/BAT0/energy_full_design", "0\n")
+        self.assertNotIn("Battery health", info(root, LC_ALL="C"))
+        # cesky
+        root = fake_root()
+        write(root + "/sys/class/power_supply/BAT0/energy_full", "21950000\n")
+        write(root + "/sys/class/power_supply/BAT0/energy_full_design", "37130000\n")
+        rows = info(root, LANG="cs_CZ.UTF-8")
+        self.assertIn("59 % původní kapacity", "\n".join(rows.values()))
+
     def test_no_battery(self):
         rows = info(fake_root(battery=None), LC_ALL="C")
         self.assertNotIn("Battery", rows)

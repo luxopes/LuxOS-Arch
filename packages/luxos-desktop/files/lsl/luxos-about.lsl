@@ -10,6 +10,7 @@ load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_sys as sys
+load luxos_text as luxtext
 
 CSS = ".group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }\n.about-grid { padding: 12px 16px; }\n.about-name { font-size: 26px; font-weight: 800; }\n.dim { opacity: 0.6; }\n.about-key { font-weight: 600; }\n"
 
@@ -190,6 +191,30 @@ function battery_text():
     return ""
 end
 
+# Stav baterie: aktualni plna kapacita proti puvodni (energy_full/energy_full_design, nekdy charge_*).
+# O tomto pocitaci drive ukazovalo jen nabiti ("100 %") a o opotrebene baterii neupozornilo
+# (hlaseni z ASUS X515MA: 21,95 Wh z 37,13 Wh). Pod 80 % se dopise, ze je baterie opotrebena.
+function battery_health_text():
+    base = sys_path("/sys/class/power_supply")
+    for name in glib.list_dir(base):
+        if not name.startswith("BAT"):
+            continue
+        end
+        for kind in ["energy", "charge"]:
+            full = glib.read_text(base + "/" + name + "/" + kind + "_full").strip()
+            design = glib.read_text(base + "/" + name + "/" + kind + "_full_design").strip()
+            if luxtext.is_digits(full) and luxtext.is_digits(design) and Int(design) > 0 and Int(full) > 0:
+                percent = min(100, (Int(full) * 100 + Int(design) // 2) // Int(design))
+                if percent < 80:
+                    return i18n.TF("%s of original capacity – the battery is worn", [String(percent) + " %"])
+                end
+                return i18n.TF("%s of original capacity", [String(percent) + " %"])
+            end
+        end
+    end
+    return ""
+end
+
 function computer_text():
     vendor = glib.read_text(sys_path("/sys/class/dmi/id/sys_vendor")).strip()
     model = glib.read_text(sys_path("/sys/class/dmi/id/product_name")).strip()
@@ -214,6 +239,10 @@ function info_rows():
     battery = battery_text()
     if battery != "":
         rows.append([i18n.T("Battery"), battery])
+        health = battery_health_text()
+        if health != "":
+            rows.append([i18n.T("Battery health"), health])
+        end
     end
     rows.append([i18n.T("Linux kernel"), kernel_text()])
     return rows
