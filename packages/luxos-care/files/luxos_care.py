@@ -1829,6 +1829,45 @@ def add_kernel_param(text, param):
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
+def add_boot_params(params):
+    """Doplnit parametry jadra do polozek LuxOS (systemd-boot) nebo GRUB_CMDLINE_LINUX_DEFAULT
+    (kazdy jen jednou; plati od dalsiho startu). -> seznam zmenenych polozek."""
+    lay = detect_layout()
+    changed = []
+    if lay["kind"] == "sdboot" and lay.get("main"):
+        entries = P(lay["entries"])
+        for f in sorted(os.listdir(entries)):
+            if not (f.startswith(lay["name"]) and f.endswith(".conf")):
+                continue
+            path = os.path.join(entries, f)
+            with open(path) as fh:
+                text = fh.read()
+            new = text
+            for param in params:
+                new = add_kernel_param(new, param)
+            if new != text:
+                atomic_write(path, new)
+                changed.append(f)
+    elif lay["kind"] == "grub":
+        path = P("/etc/default/grub")
+        try:
+            with open(path) as fh:
+                text = fh.read()
+        except OSError:
+            return []
+
+        def extend(m):
+            words = m.group(2).split()
+            missing = [p for p in params if p not in words]
+            return m.group(0) if not missing else f'{m.group(1)}{" ".join(words + missing)}"'
+        new = re.sub(r'^(GRUB_CMDLINE_LINUX_DEFAULT=")([^"]*)"', extend, text, flags=re.M)
+        if new != text:
+            atomic_write(path, new)
+            update_grub(force=True)
+            changed.append("grub")
+    return changed
+
+
 def tsc_fix():
     """Po startu: pri planem poplachu TSC jednou doplnit tsc=nowatchdog do polozek LuxOS
     (plati od dalsiho startu, puvodni hodnota v historii). -> True, kdyz se neco zmenilo."""
@@ -1844,37 +1883,66 @@ def tsc_fix():
     rc, klog = run(["journalctl", "-k", "-b", "0", "-o", "cat", "--no-pager", "-g", "clocksource"], timeout=60)
     if rc != 0 or not tsc_false_alarm(klog, cpuinfo, cmdline, clocksource):
         return False
-    lay = detect_layout()
-    changed = []
-    if lay["kind"] == "sdboot" and lay.get("main"):
-        entries = P(lay["entries"])
-        for f in sorted(os.listdir(entries)):
-            if not (f.startswith(lay["name"]) and f.endswith(".conf")):
-                continue
-            path = os.path.join(entries, f)
-            with open(path) as fh:
-                text = fh.read()
-            new = add_kernel_param(text, TSC_PARAM)
-            if new != text:
-                atomic_write(path, new)
-                changed.append(f)
-    elif lay["kind"] == "grub":
-        path = P("/etc/default/grub")
-        try:
-            with open(path) as fh:
-                text = fh.read()
-        except OSError:
-            return False
-        new = re.sub(r'^(GRUB_CMDLINE_LINUX_DEFAULT=")([^"]*)"',
-                     lambda m: m.group(0) if TSC_PARAM in m.group(2).split()
-                     else f'{m.group(1)}{(m.group(2) + " " + TSC_PARAM).strip()}"', text, flags=re.M)
-        if new != text:
-            atomic_write(path, new)
-            update_grub(force=True)
-            changed.append("grub")
+    changed = add_boot_params([TSC_PARAM])
     if changed:
         log(f"TSC falsely marked unstable (clocksource {clocksource.strip()}): added {TSC_PARAM} to {' '.join(changed)}")
         history("tsc_fix", ok=True, entries=changed, clocksource=clocksource.strip())
+    return bool(changed)
+
+
+# -- Intel Gemini Lake + zaznam kernel panicu --
+# Gemini Lake (Celeron/Pentium N4000, N4020, N4100, N5000, J4105 ...; Intel rodina 6, model 122):
+# uzivatele hlasi tvrde zamrznuti (MCE bank 0, "Not all CPUs entered broadcast exception handler").
+# i915.enable_dc=0 vypina usporne stavy displeje (DC states), znamou pricinu zamrznuti grafiky
+# Goldmont/Gemini Lake; planovac sched_ext tam nespousti luxos-scheduler (balik luxos-tweaks).
+GLK_PARAMS = ("i915.enable_dc=0",)
+# EFI pstore: pri panicu jadro ulozi konec zaznamu do promenne UEFI, systemd-pstore ho po startu
+# presune do /var/lib/systemd/pstore a promennou smaze. Jadro Arch/LuxOS ma ukladani vypnute
+# (EFI_VARS_PSTORE_DEFAULT_DISABLE) -> bez toho se pricina zamrznuti nikdy nedozvime.
+PSTORE_PARAM = "efi_pstore.pstore_disable=0"
+
+
+def gemini_lake(cpuinfo):
+    """Prvni procesor v /proc/cpuinfo je Intel rodina 6, model 122 (Gemini Lake)."""
+    info = {}
+    for line in cpuinfo.splitlines():
+        if not line.strip():
+            if info:
+                break
+            continue
+        k, _sep, v = line.partition(":")
+        info.setdefault(k.strip(), v.strip())
+    return (info.get("vendor_id") == "GenuineIntel" and info.get("cpu family") == "6"
+            and info.get("model") == "122")
+
+
+def crash_safety_params(cpuinfo, cmdline, uefi):
+    """Parametry jadra, ktere tomuto pocitaci chybi (uzivatelova vlastni hodnota ma prednost)."""
+    have = {w.split("=", 1)[0] for w in cmdline.split()}
+    want = []
+    if uefi:
+        want.append(PSTORE_PARAM)
+    if gemini_lake(cpuinfo):
+        want.extend(GLK_PARAMS)
+    return [p for p in want if p.split("=", 1)[0] not in have]
+
+
+def crash_safety_fix():
+    """Po startu: doplnit chybejici parametry (zaznam panicu, Gemini Lake). -> True pri zmene."""
+    try:
+        with open(P("/proc/cpuinfo")) as f:
+            cpuinfo = f.read()
+        with open(P("/proc/cmdline")) as f:
+            cmdline = f.read()
+    except OSError:
+        return False
+    params = crash_safety_params(cpuinfo, cmdline, os.path.isdir(P("/sys/firmware/efi")))
+    if not params:
+        return False
+    changed = add_boot_params(params)
+    if changed:
+        log(f"kernel parameters for crash safety: added {' '.join(params)} to {' '.join(changed)}")
+        history("crash_safety", ok=True, entries=changed, params=params)
     return bool(changed)
 
 

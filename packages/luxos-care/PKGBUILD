@@ -7,7 +7,7 @@
 
 pkgname=luxos-care
 pkgver=1.0.0
-pkgrel=28
+pkgrel=29
 pkgdesc="LuxOS Care - automatic updates, previous kernel fallback, self-repair, system snapshots, recovery and system protection"
 arch=(any)
 url="https://luxos.lux-ai.cz/repo/"
@@ -42,6 +42,9 @@ package() {
     install -dm755 "$pkgdir/usr/lib/systemd/system/sysinit.target.wants" "$pkgdir/usr/lib/systemd/system/emergency.target.wants"
     ln -s ../luxos-care-boot-menu.service "$pkgdir/usr/lib/systemd/system/sysinit.target.wants/luxos-care-boot-menu.service"
     ln -s ../luxos-care-boot-menu.service "$pkgdir/usr/lib/systemd/system/emergency.target.wants/luxos-care-boot-menu.service"
+    # Ulozeny kernel panic (EFI pstore, luxos-care doplni efi_pstore.pstore_disable=0) -> po startu
+    # do /var/lib/systemd/pstore a smazat z NVRAM; v Arch je sluzba vypnuta
+    ln -s ../systemd-pstore.service "$pkgdir/usr/lib/systemd/system/sysinit.target.wants/systemd-pstore.service"
     install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" "$f"/hooks/*.hook
     install -Dm755 "$f/grub/11_luxos_previous" "$pkgdir/etc/grub.d/11_luxos_previous"
     # Snimky systemu: start z nabidky zavadece (hook initramfs, drop-in kopiruje luxos-care.install)
