@@ -148,6 +148,15 @@ class Bot {
     }
   }
 
+  // Vlakno vypnute tymem (soubor mutedThreadsFile, id po radcich, # komentar): bot mlci i po zmince
+  muted(channelId) {
+    const file = this.config.mutedThreadsFile;
+    if (!file) return false;
+    let text = "";
+    try { text = require("fs").readFileSync(file, "utf8"); } catch { return false; }
+    return text.split("\n").some((line) => line.replace(/#.*/, "").trim() === channelId);
+  }
+
   mentioned(msg) {
     if (!this.user) return false;
     if ((msg.mentions || []).some((u) => u.id === this.user.id)) return true;
@@ -172,6 +181,7 @@ class Bot {
     if (msg.guild_id !== this.guildId) return;
     const channel = await this.channel(msg.channel_id);
     if (!channel) return;
+    if (this.muted(channel.id)) return;
     const general = this.findChannel(this.config.channels.general);
     const testing = this.findChannel(this.config.channels.botTesting);
 

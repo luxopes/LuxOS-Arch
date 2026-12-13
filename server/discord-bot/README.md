@@ -304,6 +304,7 @@ Optional, in `/etc/luxos-discord/bot.env` (no secrets there), then `systemctl re
 | `WATCH_USERS` (usernames or ids, comma separated; empty = off; only in `bot.env`, not in git) | empty |
 | `MOD_STRIKE_DAYS`, `MOD_TIMEOUT_HOURS`, `MOD_REPORT_CHANNEL` | `30`, `24`, `team` |
 | `DISCORD_TOKEN_FILE`, `LUXAI_KEY_FILE` | `$CREDENTIALS_DIRECTORY/...`, else `/etc/luxos-discord/token`, `/etc/luxos-discord/luxai-key` |
+| `MUTED_THREADS_FILE` (thread ids, one per line, `#` comments; the bot says nothing there, not even after a mention, while the team handles the case; read on every message, no restart) | `/etc/luxos-discord-muted-threads` |
 
 ## Privacy note for the website
 

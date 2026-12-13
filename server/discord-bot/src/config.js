@@ -37,6 +37,9 @@ function str(name, fallback) {
 function load() {
   return {
     tokenFile: secretPath("DISCORD_TOKEN_FILE", "discord-token", "/etc/luxos-discord/token"),
+    // vlakna (id po radcich), kde bot vubec neodpovida - pripad resi clovek; cte se pri kazde zprave
+    // (mimo /etc/luxos-discord: ta slozka s tajnymi udaji je jen pro roota)
+    mutedThreadsFile: str("MUTED_THREADS_FILE", "/etc/luxos-discord-muted-threads"),
     luxaiKeyFile: secretPath("LUXAI_KEY_FILE", "luxai-key", "/etc/luxos-discord/luxai-key"),
     discordApi: str("DISCORD_API", "https://discord.com/api/v10").replace(/\/$/, ""),
     guildId: str("DISCORD_GUILD_ID", ""),

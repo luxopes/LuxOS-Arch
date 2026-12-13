@@ -413,3 +413,27 @@ test("gateway resumes after a dropped connection", async (t) => {
   const thread = h.discord.forumPost(h.support.id, user(), "After resume", "printer question");
   await waitFor(() => h.discord.posted(thread.id).length === 1);
 });
+
+test("muted thread (team handles the case): no answer, not even after a mention; other threads still answered", async (t) => {
+  const h = await startBot();
+  t.after(() => h.stop());
+  const alice = user("alice");
+  h.luxapi.reply = () => `Open the **Store** and click Install.\nSee ${APPS}\n${meta({})}`;
+  const fs = require("fs");
+  const file = require("path").join(h.dir, "muted-threads");
+  h.bot.config.mutedThreadsFile = file;
+  // soubor zatim chybi: normalni odpoved
+  const open = h.discord.forumPost(h.support.id, alice, "Apps", "Where do I get new apps?");
+  await waitFor(() => h.discord.posted(open.id).length === 1, 3000, "answer without the file");
+  const thread = h.discord.forumPost(h.support.id, alice, "Kernel panic", "my laptop froze");
+  fs.writeFileSync(file, `# pripad resi tym\n${thread.id}  # kernel panic\n`);
+  await h.settle(300);
+  h.discord.userMessage(thread.id, alice, `<@${h.bot.user.id}> please help, it happened again`);
+  h.discord.userMessage(thread.id, alice, "anyone?");
+  await h.settle(400);
+  assert.equal(h.discord.posted(thread.id).length, 0, "muted thread gets no bot message");
+  assert.equal(h.luxapi.requests.filter((r) => /froze|happened again|anyone/.test(JSON.stringify(r.messages))).length, 0, "model not asked");
+  // jine vlakno dal funguje
+  h.discord.userMessage(open.id, alice, "And how do I remove one?");
+  await waitFor(() => h.discord.posted(open.id).length === 2, 3000, "other thread still answered");
+});
