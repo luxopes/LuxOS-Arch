@@ -1207,6 +1207,89 @@ class TscFix(Root):
         self.assertIn("tsc=nowatchdog", text)
 
 
+class CrashSafety(Root):
+    """Zaznam kernel panicu (EFI pstore) na UEFI a i915.enable_dc=0 na Intel Gemini Lake (N4020):
+    jen chybejici parametry, jen polozky LuxOS, jednou; vlastni hodnota uzivatele ma prednost."""
+    GLK = ("processor\t: 0\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 122\n"
+           "model name\t: Intel(R) Celeron(R) N4020 CPU @ 1.10GHz\n\n"
+           "processor\t: 1\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 122\n\n")
+    OTHER = GLK.replace("122", "140")
+
+    def setUp(self):
+        super().setUp()
+        self.w("/proc/cpuinfo", self.GLK)
+        self.w("/proc/cmdline", "root=UUID=1234 rw quiet splash\n")
+        os.makedirs(self.root + "/sys/firmware/efi", exist_ok=True)
+        self.w("/boot/loader/loader.conf", ERASE_LOADER)
+        self.w("/boot/loader/entries/luxos.conf", MAIN_ENTRY)
+        self.w("/boot/loader/entries/windows.conf", "title Windows\nefi /EFI/x.efi\noptions keep\n")
+
+    def test_gemini_lake_detection(self):
+        self.assertTrue(care.gemini_lake(self.GLK))
+        self.assertFalse(care.gemini_lake(self.OTHER))                              # jiny Intel
+        self.assertFalse(care.gemini_lake(self.GLK.replace("GenuineIntel", "AuthenticAMD")))
+        self.assertFalse(care.gemini_lake(self.GLK.replace("cpu family\t: 6", "cpu family\t: 23")))
+        self.assertFalse(care.gemini_lake(""))
+
+    def test_params(self):
+        f = care.crash_safety_params
+        self.assertEqual(f(self.GLK, "quiet", True), ["efi_pstore.pstore_disable=0", "i915.enable_dc=0"])
+        self.assertEqual(f(self.GLK, "quiet", False), ["i915.enable_dc=0"])             # BIOS: bez EFI pstore
+        self.assertEqual(f(self.OTHER, "quiet", True), ["efi_pstore.pstore_disable=0"])
+        self.assertEqual(f(self.OTHER, "quiet", False), [])
+        # vlastni hodnoty uzivatele se neprepisuji
+        self.assertEqual(f(self.GLK, "quiet i915.enable_dc=2 efi_pstore.pstore_disable=1", True), [])
+
+    def test_sdboot(self):
+        self.assertTrue(care.crash_safety_fix())
+        self.assertIn("options root=UUID=1234 rw rootflags=subvol=@ quiet splash efi_pstore.pstore_disable=0 "
+                      "i915.enable_dc=0\n", self.r("/boot/loader/entries/luxos.conf"))
+        self.assertEqual(self.r("/boot/loader/entries/windows.conf"), "title Windows\nefi /EFI/x.efi\noptions keep\n")
+        before = self.r("/boot/loader/entries/luxos.conf")
+        self.assertFalse(care.crash_safety_fix())                         # podruhe nic (uz v polozce)
+        self.assertEqual(self.r("/boot/loader/entries/luxos.conf"), before)
+
+    def test_already_on_cmdline(self):
+        self.w("/proc/cmdline", "root=UUID=1234 rw efi_pstore.pstore_disable=0 i915.enable_dc=0\n")
+        self.assertFalse(care.crash_safety_fix())
+        self.assertEqual(self.r("/boot/loader/entries/luxos.conf"), MAIN_ENTRY)
+
+    def test_other_cpu_only_pstore(self):
+        self.w("/proc/cpuinfo", self.OTHER)
+        self.assertTrue(care.crash_safety_fix())
+        text = self.r("/boot/loader/entries/luxos.conf")
+        self.assertIn("efi_pstore.pstore_disable=0", text)
+        self.assertNotIn("i915", text)
+
+    def test_tsc_fix_still_works_with_shared_writer(self):
+        with mock.patch.object(care, "run", return_value=(0, "clocksource: Marking clocksource tsc-early unstable\n")):
+            self.w("/proc/cpuinfo", "processor\t: 0\nflags\t\t: fpu tsc constant_tsc nonstop_tsc\n")
+            self.w("/sys/devices/system/clocksource/clocksource0/current_clocksource", "hpet\n")
+            self.assertTrue(care.tsc_fix())
+        self.assertTrue(care.crash_safety_fix())
+        line = [l for l in self.r("/boot/loader/entries/luxos.conf").splitlines() if l.startswith("options")][0]
+        self.assertEqual(line.split().count("tsc=nowatchdog"), 1)
+        self.assertEqual(line.split().count("efi_pstore.pstore_disable=0"), 1)
+
+    def test_grub(self):
+        for f in ("/boot/loader/loader.conf", "/boot/loader/entries/luxos.conf", "/boot/loader/entries/windows.conf"):
+            os.remove(self.root + f)
+        self.w("/boot/grub/grub.cfg", "### BEGIN /etc/grub.d/10_linux ###\n")
+        self.w("/etc/default/grub", GRUB_LUXOS)
+        with mock.patch.object(care, "detect_layout", return_value={"kind": "grub"}), \
+                mock.patch.object(care, "update_grub") as upd:
+            self.assertTrue(care.crash_safety_fix())
+            self.assertIn('GRUB_CMDLINE_LINUX_DEFAULT="quiet splash efi_pstore.pstore_disable=0 i915.enable_dc=0"\n',
+                          self.r("/etc/default/grub"))
+            self.assertEqual(upd.call_count, 1)
+            self.assertFalse(care.crash_safety_fix())                     # podruhe nic
+            self.assertEqual(upd.call_count, 1)
+
+    def test_no_boot_files_no_crash(self):
+        with mock.patch.object(care, "detect_layout", return_value={"kind": "unknown"}):
+            self.assertFalse(care.crash_safety_fix())
+
+
 # ---- nabidka zavadece po nepovedenem startu --------------------------------------------------
 class RescueMenu(Root):
     """Prvni start po zmene systemu zapne nabidku systemd-boot pro pristi start (LoaderConfigTimeout),

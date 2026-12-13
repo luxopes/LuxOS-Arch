@@ -9,6 +9,10 @@
 # souvislych stranek pameti, napr. pri velkem zatizeni a zaplnenem zram); scx_lavd tuto chybu bere
 # jako konecnou. Po FALLBACK_CRASHES padech za 24 h zustava planovac jadra a v zaznamu je klidna
 # zprava; novy pokus po 24 h, po restartu se zmenenou konfiguraci nebo po aktualizaci scx_lavd.
+# Gemini Lake (Celeron/Pentium N4000, N4020, N4100, N4120, N5000, N5030, J4005, J4105, J4125: Intel
+# rodina 6, model 122): planovac sched_ext se nespousti. Na techto procesorech hlasi uzivatele tvrde
+# zamrznuti s chybou procesoru (MCE bank 0, "Not all CPUs entered broadcast exception handler")
+# pri bezicim scx_lavd; planovac jadra je tam bezpecna volba. FORCE=yes v konfiguraci ho presto spusti.
 # LUXOS_SCHEDULER_CONF, LUXOS_SYSROOT, LUXOS_SCX_BIN, LUXOS_SCHEDULER_STATE, LUXOS_SCHEDULER_RUN
 # a LUXOS_NOW = jine cesty a cas pro testy.
 set -u
@@ -23,6 +27,8 @@ FALLBACK_CRASHES=3
 WINDOW=86400
 sched=lavd
 args=""
+force=""
+cpuinfo=${LUXOS_SYSROOT:-}/proc/cpuinfo
 
 now() { echo "${LUXOS_NOW:-$(date +%s)}"; }
 mtime() { stat -c %Y "$1" 2>/dev/null || echo 0; }
@@ -46,14 +52,18 @@ recent_crashes() {
 
 if [[ -r $conf ]]; then
     while IFS= read -r line; do
-        [[ $line =~ ^[[:space:]]*(SCHEDULER|ARGS)[[:space:]]*=(.*)$ ]] || continue
+        [[ $line =~ ^[[:space:]]*(SCHEDULER|ARGS|FORCE)[[:space:]]*=(.*)$ ]] || continue
         key=${BASH_REMATCH[1]}
         v=${BASH_REMATCH[2]}
         v=${v#"${v%%[![:space:]]*}"}
         v=${v%"${v##*[![:space:]]}"}
         v=${v#[\"\']}
         v=${v%[\"\']}
-        if [[ $key == SCHEDULER ]]; then sched=${v,,}; else args=$v; fi
+        case $key in
+            SCHEDULER) sched=${v,,} ;;
+            ARGS) args=$v ;;
+            FORCE) force=${v,,} ;;
+        esac
     done <"$conf"
 fi
 
@@ -65,6 +75,27 @@ case $sched in
 esac
 if [[ ! $sched =~ ^[a-z0-9_]{1,32}$ ]]; then
     echo "luxos-scheduler: invalid SCHEDULER=$sched, keeping the kernel scheduler" >&2
+    exit 0
+fi
+# Intel Gemini Lake (rodina 6, model 122) -> planovac jadra, pokud uzivatel nechce jinak
+gemini_lake() {
+    local vendor="" family="" model="" k v
+    [[ -r $cpuinfo ]] || return 1
+    while IFS=: read -r k v; do
+        k=${k%"${k##*[![:space:]]}"}
+        v=${v#"${v%%[![:space:]]*}"}
+        case $k in
+            vendor_id) vendor=$v ;;
+            "cpu family") family=$v ;;
+            model) model=$v ;;
+            "") [[ -n $vendor ]] && break ;;
+        esac
+    done <"$cpuinfo"
+    [[ $vendor == GenuineIntel && $family == 6 && $model == 122 ]]
+}
+if gemini_lake && [[ $force != yes && $force != 1 && $force != true ]]; then
+    echo "luxos-scheduler: Intel Gemini Lake processor - keeping the kernel scheduler" \
+        "(scx_$sched can freeze these CPUs; FORCE=yes in $conf starts it anyway)"
     exit 0
 fi
 if [[ ! -r $sys/state ]]; then

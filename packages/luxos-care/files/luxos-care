@@ -599,6 +599,10 @@ def main(argv):
             with care.CareLock(wait=True):
                 if rc == 0:
                     care.tsc_fix()
+                    try:
+                        care.crash_safety_fix()
+                    except Exception as e:  # noqa: BLE001 - nikdy nebrani kontrole po startu
+                        care.log(f"crash safety parameters: {e}")
                 care.do_check(boot=True)
         except Exception as e:  # noqa: BLE001 - vysledek startu rozhoduje boot_check
             care.log(f"check after boot failed: {e}")
