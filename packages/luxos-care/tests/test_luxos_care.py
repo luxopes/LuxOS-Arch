@@ -1297,6 +1297,45 @@ class CrashSafety(Root):
                MAIN_ENTRY.rstrip() + " nowatchdog intel_idle.max_cstate=1 i915.enable_dc=0 "
                "efi_pstore.pstore_disable=0\n")
 
+    def asus_idle_fixture(self):
+        self.idle_test_fixture()
+        self.w("/sys/class/dmi/id/sys_vendor", "ASUSTeK COMPUTER INC.\n")
+        self.w("/sys/class/dmi/id/product_name", "VivoBook_ASUSLaptop X515MA_X515MA\n")
+
+    def test_asus_idle_migrates_only_normal_entry_once(self):
+        self.asus_idle_fixture()
+        self.w("/proc/cmdline", "quiet i915.enable_dc=0 efi_pstore.pstore_disable=0")
+        main = "/boot/loader/entries/luxos.conf"
+        fallback = "/boot/loader/entries/luxos-fallback.conf"
+        original = self.r(main).rstrip() + ' extra="two  spaces" -- processor.max_cstate=7\n'
+        self.w(main, original)
+        self.w(fallback, original)
+        self.assertTrue(care.crash_safety_fix())
+        self.assertIn('extra="two  spaces" intel_idle.max_cstate=0 processor.max_cstate=1 -- processor.max_cstate=7',
+                      self.r(main))
+        self.assertNotIn("intel_idle.max_cstate=1", self.r(main))
+        self.assertEqual(self.r(fallback), original)
+        self.assertEqual(self.r("/boot/loader/entries/windows.conf"), "title Windows\nefi /EFI/x.efi\noptions keep\n")
+        self.w(main, original)
+        self.assertFalse(care.crash_safety_fix())
+        self.assertEqual(self.r(main), original)
+
+    def test_asus_idle_preserves_custom_limits_and_other_hardware(self):
+        self.asus_idle_fixture()
+        main = "/boot/loader/entries/luxos.conf"
+        original = self.r(main)
+        for value in ("intel_idle.max_cstate=3", "intel_idle.max_cstate=1 idle=poll",
+                      "intel_idle.max_cstate=1 processor.max_cstate=4"):
+            custom = original.replace("intel_idle.max_cstate=1", value)
+            self.w(main, custom)
+            self.assertFalse(care.apply_asus_idle_workaround(self.GLK))
+            self.assertEqual(self.r(main), custom)
+        self.w(main, original)
+        self.assertFalse(care.apply_asus_idle_workaround(self.GLK.replace("N4020", "N4120")))
+        self.w("/sys/class/dmi/id/product_name", "Some other laptop")
+        self.assertFalse(care.apply_asus_idle_workaround(self.GLK))
+        self.assertEqual(self.r(main), original)
+
     @mock.patch.object(care, "have", return_value=True)
     @mock.patch.object(care, "run", return_value=(0, ""))
     def test_idle_oneshot_clones_normal_entry(self, run, _have):
