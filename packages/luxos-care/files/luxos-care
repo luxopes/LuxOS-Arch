@@ -7,6 +7,7 @@
   luxos-care scheduler [lavd|default] [--json]
                                     planovac procesu (sched_ext scx_lavd nebo planovac jadra);
                                     zmena (root) zapise /etc/luxos/scheduler.conf a hned prepne
+  luxos-care gemini-idle-test       (root) jednorazovy start s acpi_idle a omezenim na C1
   luxos-care update [--manual]      (root, luxos-care-update.service)
   luxos-care check [--updates]      (root, luxos-care-check.service)
   luxos-care apply ID-N             (root, luxos-care-apply@ID-N.service: volba LuxAI)
@@ -69,6 +70,7 @@ USAGE = (
     ("history [N]", "recent repairs and updates"),
     ("mode [carefree|classic]", "show or set the update mode (setting it needs root)"),
     ("scheduler [lavd|default] [--json]", "CPU scheduler: LuxOS (sched_ext lavd) or the kernel default"),
+    ("gemini-idle-test", "test ACPI idle on Gemini Lake at the next start (root, systemd-boot)"),
     ("kernel-switch", "switch to the LuxOS kernel, the current one stays as a backup (root)"),
     ("System snapshots", ""),
     ("snapshots [--json]", "list system snapshots (root)"),
@@ -557,6 +559,18 @@ def main(argv):
         return 0
     if cmd == "scheduler":
         return cmd_scheduler(args)
+    if cmd == "gemini-idle-test":
+        need_root()
+        if args:
+            usage_error("luxos-care gemini-idle-test")
+        try:
+            with care.CareLock(wait=True):
+                care.arm_gemini_idle_test()
+        except (OSError, ValueError) as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(_("The next start will run the Gemini Lake CPU idle test. Restart when ready."))
+        return 0
     if cmd == "update":
         need_root()
         return care.do_update(manual="--manual" in args)

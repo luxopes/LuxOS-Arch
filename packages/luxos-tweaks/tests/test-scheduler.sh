@@ -14,7 +14,7 @@ mkdir -p "$T/sys/kernel/sched_ext" "$T/bin"
 printf '#!/bin/bash\necho "scx_lavd $*"\n' >"$T/bin/scx_lavd"
 chmod +x "$T/bin/scx_lavd"
 run() { LUXOS_SCHEDULER_CONF=$T/scheduler.conf LUXOS_SYSROOT=$T LUXOS_SCX_BIN=$T/bin LUXOS_SCHEDULER_STATE=$T/state \
-    LUXOS_SCHEDULER_RUN=$T/run bash "$S/luxos-scheduler" 2>&1; }
+    LUXOS_SCHEDULER_RUN=$T/run bash "$S/luxos-scheduler" "$@" 2>&1; }
 
 echo "## jadro bez sched_ext"
 cp "$S/scheduler.conf" "$T/scheduler.conf"
@@ -140,8 +140,12 @@ glk 122 "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz"
 printf 'SCHEDULER=lavd\n' >"$T/scheduler.conf"
 out=$(run); rc=$?
 DESC="Gemini Lake: scx_lavd se nespusti, konec s 0"; ok test $rc -eq 0 -a "$(grep -c "^scx_lavd" <<<"$out")" = 0 -a "${out/Gemini Lake/}" != "$out"
+out=$(run --needs-gemini-fallback); rc=$?
+DESC="Gemini Lake: aktualizace zastavi stary planovac bez spusteni noveho"; ok test "$rc" -eq 0 -a -z "$out"
 printf 'SCHEDULER=lavd\nFORCE=yes\n' >"$T/scheduler.conf"
 DESC="Gemini Lake + FORCE=yes: scx_lavd bezi"; ok test "$(run)" = "scx_lavd "
+out=$(run --needs-gemini-fallback); rc=$?
+DESC="Gemini Lake + FORCE=yes: aktualizace ponecha bezici planovac"; ok test "$rc" -eq 1 -a -z "$out"
 printf 'SCHEDULER=lavd\nFORCE=no\n' >"$T/scheduler.conf"
 DESC="Gemini Lake + FORCE=no: planovac jadra"; ok test "$(run | grep -c '^scx_lavd')" = 0
 printf 'SCHEDULER=lavd\n' >"$T/scheduler.conf"
@@ -149,6 +153,8 @@ glk 92 "Intel(R) Celeron(R) N3350 CPU @ 1.10GHz"
 DESC="Apollo Lake (model 92): scx_lavd bezi"; ok test "$(run)" = "scx_lavd "
 glk 140 "11th Gen Intel(R) Core(TM) i5-1135G7"
 DESC="jiny Intel: scx_lavd bezi"; ok test "$(run)" = "scx_lavd "
+out=$(run --needs-gemini-fallback); rc=$?
+DESC="jiny Intel: aktualizace ponecha bezici planovac"; ok test "$rc" -eq 1 -a -z "$out"
 printf 'processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 122\n\n' >"$T/proc/cpuinfo"
 DESC="AMD s modelem 122: scx_lavd bezi"; ok test "$(run)" = "scx_lavd "
 rm -f "$T/proc/cpuinfo"

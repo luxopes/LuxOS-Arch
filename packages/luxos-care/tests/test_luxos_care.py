@@ -1289,6 +1289,74 @@ class CrashSafety(Root):
         with mock.patch.object(care, "detect_layout", return_value={"kind": "unknown"}):
             self.assertFalse(care.crash_safety_fix())
 
+    def idle_test_fixture(self):
+        os.makedirs(self.root + care.EFIVARS)
+        self.w("/boot/vmlinuz-linux-zen", "kernel")
+        self.w("/boot/initramfs-linux-zen.img", "initramfs")
+        self.w("/boot/loader/entries/luxos.conf",
+               MAIN_ENTRY.rstrip() + " nowatchdog intel_idle.max_cstate=1 i915.enable_dc=0 "
+               "efi_pstore.pstore_disable=0\n")
+
+    @mock.patch.object(care, "have", return_value=True)
+    @mock.patch.object(care, "run", return_value=(0, ""))
+    def test_idle_oneshot_clones_normal_entry(self, run, _have):
+        self.idle_test_fixture()
+        original = self.snapshot("/boot")
+        care.arm_gemini_idle_test()
+        entry = "0-luxos-gemini-idle-test.conf"
+        test = care.parse_entry(self.r("/boot/loader/entries/" + entry))
+        normal = care.parse_entry(self.r("/boot/loader/entries/luxos.conf"))
+        self.assertEqual(test["linux"], normal["linux"])
+        self.assertEqual(test["initrd"], normal["initrd"])
+        self.assertEqual(test["options"][0].split(),
+                         [word for word in normal["options"][0].split() if word != "intel_idle.max_cstate=1"]
+                         + ["intel_idle.max_cstate=0", "processor.max_cstate=1"])
+        current = self.snapshot("/boot")
+        self.assertEqual({name: current[name] for name in original}, original)
+        run.assert_called_once_with(["bootctl", "set-oneshot", entry], timeout=30)
+
+    @mock.patch.object(care, "have", return_value=True)
+    @mock.patch.object(care, "run", return_value=(0, ""))
+    def test_idle_oneshot_preserves_quotes_and_init_arguments(self, _run, _have):
+        self.idle_test_fixture()
+        main = "/boot/loader/entries/luxos.conf"
+        self.w(main, self.r(main).rstrip() + ' extra="two  spaces" -- processor.max_cstate=7\n')
+        care.arm_gemini_idle_test()
+        options = care.parse_entry(self.r("/boot/loader/entries/0-luxos-gemini-idle-test.conf"))["options"][0]
+        self.assertTrue(options.endswith(
+            'extra="two  spaces" intel_idle.max_cstate=0 processor.max_cstate=1 -- processor.max_cstate=7'))
+
+    @mock.patch.object(care, "have", return_value=True)
+    @mock.patch.object(care, "run", return_value=(1, "EFI write failed"))
+    def test_idle_oneshot_failure_removes_test_entry(self, run, _have):
+        self.idle_test_fixture()
+        original = self.snapshot("/boot")
+        with self.assertRaisesRegex(ValueError, "EFI write failed"):
+            care.arm_gemini_idle_test()
+        self.assertEqual(self.snapshot("/boot"), original)
+        run.assert_called_once()
+
+    @mock.patch.object(care, "have", return_value=True)
+    @mock.patch.object(care, "run")
+    def test_idle_oneshot_preserves_scheduled_boot(self, run, _have):
+        self.idle_test_fixture()
+        var = self.root + care.EFIVARS + "/LoaderEntryOneShot-" + care.LOADER_GUID
+        with open(var, "wb") as stream:
+            stream.write(b"\0" * 4 + "recovery.conf\0".encode("utf-16-le"))
+        original = self.snapshot("/boot")
+        with self.assertRaisesRegex(ValueError, "already scheduled"):
+            care.arm_gemini_idle_test()
+        self.assertEqual(self.snapshot("/boot"), original)
+        run.assert_not_called()
+
+    @mock.patch.object(care, "run")
+    def test_idle_oneshot_on_other_cpu(self, run):
+        self.idle_test_fixture()
+        self.w("/proc/cpuinfo", self.OTHER)
+        with self.assertRaisesRegex(ValueError, "Gemini Lake"):
+            care.arm_gemini_idle_test()
+        run.assert_not_called()
+
 
 # ---- nabidka zavadece po nepovedenem startu --------------------------------------------------
 class RescueMenu(Root):
