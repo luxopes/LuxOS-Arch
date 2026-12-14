@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 20
+#define LUXCOMP_API_VERSION 21
 
 #pragma GCC visibility push(default)
 
@@ -59,8 +59,8 @@ enum luxcomp_event {
 	LUXCOMP_EV_SUPER_ALONE,		/* Super pressed and released without any other key */
 	LUXCOMP_EV_MODIFIERS,		/* a=LUXCOMP_MOD_* held by the active keyboard */
 	LUXCOMP_EV_MOVE_EDGE,		/* id=view being moved a=-1 left, 1 right: the pointer kept pushing at the
-					 * outer edge of the layout (luxcomp_set_wrap_resistance() motion events),
-					 * like xfwm4 wrap_windows; the policy may switch workspace and warp */
+					 * outer edge of the row under the pointer (luxcomp_set_wrap_resistance() motion events),
+					 * b=opposite edge x (inclusive), c=pointer y for warping after a workspace switch */
 	LUXCOMP_EV_GESTURE,		/* a=LUXCOMP_GESTURE_* b=fingers c=LUXCOMP_DIR_*; touch screen (3+ fingers,
 					 * clients get a cancel) or touchpad (3+ fingers), sent when the fingers lift */
 	LUXCOMP_EV_INPUT_KIND,		/* a=LUXCOMP_INPUT_KIND_* now in use (touch, pointer, physical keyboard, pen);

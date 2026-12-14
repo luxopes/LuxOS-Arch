@@ -1,6 +1,7 @@
 /* Vstup: seat, klavesnice a zkratky, kurzor, presun a zmena velikosti oken */
 #define _GNU_SOURCE
 #include <inttypes.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -746,7 +747,7 @@ keep_reachable(struct view *v, int *x, int *y)
 	}
 }
 
-/* Tazeni okna na vnejsi okraj rozlozeni (xfwm4 wrap_windows): ukazatel na okraji tlaci dal
+/* Tazeni okna na volny okraj rozlozeni (xfwm4 wrap_windows): ukazatel na okraji tlaci dal
  * (pohyby, ktere uz kurzor neposunou) -> po wrap_resistance pohybech udalost pro politiku */
 static struct {
 	int resistance;		/* 0 = vypnuto */
@@ -754,12 +755,30 @@ static struct {
 } wrap = { 10, 0, 0 };
 
 static void
-wrap_check(struct view *v, double cx)
+wrap_check(struct view *v, double cx, double cy)
 {
-	struct wlr_box all;
-	wlr_output_layout_get_box(comp.layout, NULL, &all);
-	int dir = cx <= all.x ? -1 : cx >= all.x + all.width - 1 ? 1 : 0;
-	if (!dir || !wrap.resistance) {
+	if (!wrap.resistance) {
+		return;
+	}
+	/* Bereme jen vystupy v radku pod kurzorem. Na spolecne hrane ma prednost sousedni
+	 * monitor, i kdyz jsou oba vystupy vyskově posunute. */
+	int left = INT_MAX, right = INT_MIN;
+	struct wlr_output_layout_output *lo;
+	wl_list_for_each(lo, &comp.layout->outputs, link) {
+		struct wlr_box box;
+		wlr_output_layout_get_box(comp.layout, lo->output, &box);
+		if (!lo->output->enabled || wlr_box_empty(&box) ||
+				cy < box.y || cy >= box.y + box.height) {
+			continue;
+		}
+		if (box.x < left) left = box.x;
+		if (box.x + box.width > right) right = box.x + box.width;
+	}
+	int dir = 0;
+	if (left < right) {
+		dir = cx <= left ? -1 : cx >= right - 1 ? 1 : 0;
+	}
+	if (!dir) {
 		wrap.dir = wrap.count = 0;
 		return;
 	}
@@ -767,7 +786,7 @@ wrap_check(struct view *v, double cx)
 	wrap.dir = dir;
 	if (wrap.count >= wrap.resistance) {
 		wrap.dir = wrap.count = 0;
-		emit(LUXCOMP_EV_MOVE_EDGE, v->id, dir, 0, 0);
+		emit(LUXCOMP_EV_MOVE_EDGE, v->id, dir, dir > 0 ? left : right - 1, (int64_t)floor(cy));
 	}
 }
 
@@ -894,7 +913,7 @@ process_grab(void)
 	double cx = comp.cursor->x, cy = comp.cursor->y;
 	if (comp.grab == GRAB_MOVE) {
 		move_grab(v, lround(cx - comp.grab_x), lround(cy - comp.grab_y));
-		wrap_check(v, cx);
+		wrap_check(v, cx, cy);
 		return;
 	}
 	struct wlr_box b = comp.grab_box;

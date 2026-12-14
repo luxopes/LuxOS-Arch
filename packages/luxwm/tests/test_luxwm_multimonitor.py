@@ -41,6 +41,62 @@ class MultiMonitor(unittest.TestCase):
                         "--size", size, *extra], check=True, capture_output=True, timeout=30)
         time.sleep(0.6)
 
+    def test_drag_crosses_shared_edge_and_wraps_at_outer_edge(self):
+        s = self.s
+        self.client("Move")
+        before = s.state()
+        v = before["views"]["Move"]
+        x, y = v["x"] + 100, v["y"] - TITLE // 2
+        s.input(f"move {x} {y}", "down", *[f"move {W - 1} {y}"] * 12,
+                f"move {W + 240} {y}", "up", wait=0.6)
+        state = s.state()
+        self.assertGreater(state["views"]["Move"]["x"], W)
+        self.assertEqual(state["workspace"], before["workspace"])
+
+        x = state["views"]["Move"]["x"] + 100
+        s.input(f"move {x} {y}", "down", *[f"move {2 * W - 1} {y}"] * 10, "up")
+        state = s.state()
+        self.assertEqual(state["workspace"], before["workspace"] + 1)
+        self.assertLess(state["views"]["Move"]["x"], W)
+
+    def test_outer_edge_opposite_the_second_monitor_wraps(self):
+        s = self.s
+        s.msg("switch-workspace", "2")
+        self.client("Move")
+        v = s.view("Move")
+        x, y = v["x"] + 100, v["y"] - TITLE // 2
+        s.input(f"move {x} {y}", "down", *[f"move 0 {y}"] * 10, "up")
+        state = s.state()
+        self.assertEqual(state["workspace"], 1)
+        self.assertGreater(state["views"]["Move"]["x"], W)
+
+    def test_staggered_displays_wrap_where_they_do_not_share_an_edge(self):
+        s = self.s
+        subprocess.run([ipc.WLT, "run", s.dir, "wlr-randr", "--output", "HEADLESS-2",
+                        "--pos", f"{W},400"], check=True, capture_output=True, timeout=30)
+        with open(os.path.join(s.dir, "layout"), "w") as f:
+            f.write(f"{2 * W}x1200")
+        self.client("Move")
+        v = s.view("Move")
+        x, y = v["x"] + 100, v["y"] - TITLE // 2
+        self.assertLess(y, 400)
+        s.input(f"move {x} {y}", "down", *[f"move {W - 1} {y}"] * 10, "up")
+        state = s.state()
+        self.assertEqual(state["workspace"], 2)
+        self.assertLess(state["views"]["Move"]["x"], W)
+
+    def test_drag_wrap_returns_after_unplugging_second_output(self):
+        s = self.s
+        s.msg("--raw", '{"cmd":"test_output","remove":"HEADLESS-2"}', exe=s.msg_priv)
+        with open(os.path.join(s.dir, "layout"), "w") as f:
+            f.write(f"{W}x800")
+        self.client("Move")
+        before = s.state()
+        v = before["views"]["Move"]
+        x, y = v["x"] + 100, v["y"] - TITLE // 2
+        s.input(f"move {x} {y}", "down", *[f"move {W - 1} {y}"] * 12, "up")
+        self.assertEqual(s.state()["workspace"], before["workspace"] + 1)
+
     def test_popup_on_the_monitor_where_it_opens(self):
         """Okno pres dva monitory: menu otevrene na pravem monitoru se omezuje na nej, ne na monitor s levym
         hornim rohem okna (tam by se zbytecne preklopilo nebo posunulo zpet doleva)."""

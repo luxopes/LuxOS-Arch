@@ -4,6 +4,8 @@
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
 knihovnou: `luxwm` v LSL. Hlavička je v balíku `packages/luxcomp` na cestě `include/luxcomp.h`.
+API 21 bere při `LUXCOMP_EV_MOVE_EDGE` v úvahu monitory ve výšce ukazatele. Do `b` a `c` předává
+souřadnice protějšího okraje, kam se po přechodu na další plochu přesune ukazatel.
 API 20 přidává vlastnosti záhlaví `LUXCOMP_THEME_BUTTON_SIDE` (0 tlačítka vlevo: zavřít, minimalizovat,
 maximalizovat; 1 vpravo: minimalizovat, maximalizovat, zavřít) a `LUXCOMP_THEME_BUTTON_STYLE` (0 semafor,
 1 tlačítka jako ve Windows přes celou výšku záhlaví, zavřít pod ukazatelem červeně). API 18 přidává `luxcomp_dock_watch_close()`. Kompozitor přiřazuje požadavek k objektu

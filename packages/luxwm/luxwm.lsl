@@ -1985,7 +1985,7 @@ end
 # tah pokracuje
 WRAP_INSET = 10
 
-function move_wrap(v, dir):
+function move_wrap(v, dir, opposite_x, y):
     if settings.get("wrap_windows", "yes") != "yes" or len(ws) < 2 or v == 0:
         return
     end
@@ -1993,30 +1993,9 @@ function move_wrap(v, dir):
     if index < 0 or index >= len(ws) or index == cur:
         return
     end
-    left = 0
-    right = 0
-    first = True
-    for out in outputs:
-        w = lc.output_get(out, lc.OUT_W)
-        if w <= 0:
-            continue
-        end
-        x = lc.output_get(out, lc.OUT_X)
-        if first or x < left:
-            left = x
-        end
-        if first or x + w > right:
-            right = x + w
-        end
-        first = False
-    end
-    if first:
-        return
-    end
     call lc.view_set_workspace(v, ws[index])
     call switch_to(index, dir)
-    x = left + WRAP_INSET if dir > 0 else right - 1 - WRAP_INSET
-    call lc.cursor_warp(x, lc.cursor_y())
+    call lc.cursor_warp(opposite_x + dir * WRAP_INSET, y)
     call note("wrap " + String(v) + " workspace " + String(index + 1))
 end
 
@@ -2726,7 +2705,7 @@ function handle(event, id, a, b, c):
     elif event == lc.EV_MODS_RELEASED:
         call cycle_end(False)
     elif event == lc.EV_MOVE_EDGE:
-        call move_wrap(id, a)
+        call move_wrap(id, a, b, c)
     elif event == lc.EV_SUPER_ALONE:
         call note("super alone")
         call lc.spawn("luxos-launchpad")
