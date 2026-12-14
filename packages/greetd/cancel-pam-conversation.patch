@@ -1,0 +1,13 @@
+--- a/greetd/src/session/conv.rs
++++ b/greetd/src/session/conv.rs
+@@ -23,6 +23,9 @@
+         match msg {
+             ParentToSessionChild::PamResponse { resp, .. } => Ok(resp),
+-            ParentToSessionChild::Cancel => Err(()),
++            // This process belongs to the configuring session. End it on explicit
++            // cancellation: unwinding PAM here runs authfail modules as if an
++            // authentication response had been rejected.
++            ParentToSessionChild::Cancel => std::process::exit(0),
+             _ => Err(()),
+         }
+     }
