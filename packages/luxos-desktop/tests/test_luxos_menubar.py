@@ -188,6 +188,35 @@ class Running(unittest.TestCase):
     def xdo(self, *args):
         subprocess.run(["xdotool", *args], check=True)
 
+    def test_autohide_edge_releases_pointer(self):
+        open(os.path.join(self.cfg, "luxos", "dock-autohide"), "w").close()
+        _, height = map(int, subprocess.check_output(["xdotool", "getdisplaygeometry"], text=True).split())
+        edge = height - 1
+        self.start()
+
+        def move_and_check(y, expected):
+            self.xdo("mousemove", "100", str(y))
+            time.sleep(0.08)  # pockat na sloucenou kontrolu RawMotion
+            coords = subprocess.check_output(["xdotool", "getmouselocation", "--shell"], text=True)
+            actual = next(int(line[2:]) for line in coords.splitlines() if line.startswith("Y="))
+            self.assertEqual(actual, expected, f"pointer moved to y={y}")
+
+        move_and_check(edge - 20, edge - 20)
+        move_and_check(edge - 2, edge)      # pri prijezdu Dock vysunout
+        for y in range(edge - 1, edge - 7, -1):
+            move_and_check(y, y)      # pomaly odjezd po jednom pixelu
+        move_and_check(edge, edge)    # i pri primem prijezdu na posledni radek
+        move_and_check(edge - 1, edge - 1)
+        move_and_check(edge - 20, edge - 20)
+        move_and_check(edge - 3, edge)  # po opusteni pasu znovu vysunout
+        move_and_check(edge - 20, edge - 20)
+        self.xdo("mousedown", "1")
+        try:
+            move_and_check(edge - 3, edge - 3)
+        finally:
+            self.xdo("mouseup", "1")
+        move_and_check(edge - 2, edge - 2)
+
     def test_tap_and_combos(self):
         self.start()
         self.xdo("key", "super")

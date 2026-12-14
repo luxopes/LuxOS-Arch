@@ -24,6 +24,8 @@ export XDG_CONFIG_HOME=$HOME/.config XDG_CACHE_HOME=$HOME/.cache XDG_DATA_HOME=$
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME"
 unset DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY SESSION_MANAGER XDG_SESSION_PATH XDG_SEAT_PATH \
     XDG_SESSION_ID GNOME_KEYRING_CONTROL SSH_AUTH_SOCK
+# Plank kontroluje typ relace. Z hostitelskeho Waylandu se nesmi zdedit do testovaciho Xvfb.
+export XDG_SESSION_TYPE=x11 XDG_SESSION_CLASS=user GDK_BACKEND=x11
 Xvfb "$D" -screen 0 1280x800x24 -fbdir "$W/fb" -nolisten tcp +extension Composite >"$W/xvfb.log" 2>&1 &
 xpid=$!
 export DISPLAY=$D

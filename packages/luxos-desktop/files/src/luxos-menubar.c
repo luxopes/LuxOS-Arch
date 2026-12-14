@@ -12,7 +12,7 @@
  * bez nabidek (genmon, systray - viz /usr/lib/luxos/panel).
  *
  * Navic: pri automaticky skryvanem Docku (~/.config/luxos/dock-autohide)
- * dotahne ukazatel z poslednich EDGE pixelu obrazovky na samotny okraj -
+ * pri vjezdu do poslednich EDGE pixelu jednou dotahne ukazatel na samotny okraj -
  * Plank se jinak vysune jen na uplne poslednim radku. Pohyb mysi se sleduje
  * jen pri zapnutem priznaku a dotazy na polohu se slucuji (max. ~60x za s).
  *
@@ -217,6 +217,7 @@ static void handle_event(XEvent *ev);
 
 static char autohide_flag[512];
 static int autohide;            /* Dock se skryva -> sledovat pohyb mysi */
+static int edge_entered;        /* dalsi pritazeni az po opusteni pasu */
 static char super_flag[512];    /* existuje = Super samotna Launchpad neotevira */
 static int super_on = -1;       /* sledovat klavesy kvuli tuknuti na Super */
 static struct super_tap tap;
@@ -226,6 +227,8 @@ static long long flag_due;
 static int rr_event_base = -1;
 static long long hotplug_due;
 static char outputs_last[1024];
+
+static void dock_edge(void);
 
 static void select_xi(void)
 {
@@ -248,7 +251,13 @@ static void check_flag(void)
     int on = access(autohide_flag, F_OK) == 0;
     int super = access(super_flag, F_OK) != 0;
     if (on != autohide || super != super_on) {
-        autohide = on;
+        if (on != autohide) {
+            autohide = on;
+            edge_entered = 1;    /* pokud je mys uz v pasu, pockat na jeho opusteni */
+            edge_due = 0;
+            if (on)
+                dock_edge();
+        }
         if (super != super_on)
             memset(&tap, 0, sizeof tap);
         super_on = super;
@@ -278,10 +287,15 @@ static void dock_edge(void)
     }
     if (!autohide || !XQueryPointer(dpy, root, &r, &c, &rx, &ry, &wx, &wy, &mask))
         return;
-    if (mask & (Button1Mask | Button2Mask | Button3Mask))
-        return;                     /* tazeni mysi nerusit */
     h = height ? height : DisplayHeight(dpy, DefaultScreen(dpy));
-    if (ry >= h - EDGE && ry < h - 1) {
+    if (ry < h - EDGE || ry >= h) {
+        edge_entered = 0;
+        return;
+    }
+    if (edge_entered)
+        return;
+    edge_entered = 1;
+    if (ry < h - 1 && !(mask & (Button1Mask | Button2Mask | Button3Mask))) {
         XWarpPointer(dpy, None, root, 0, 0, 0, 0, rx, h - 1);
         XFlush(dpy);
     }
