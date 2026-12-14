@@ -8,6 +8,12 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno v 1.1.0-x6
+
+- Přepnutí účtu na přihlašovací obrazovce už nezvyšuje počet neúspěšných pokusů o přihlášení. Skutečné chyby hesla dál počítá PAM (`greetd` 0.10.3-2.1).
+- Opravený Dock na X11 i Waylandu a přesun oken mezi externími monitory bez nechtěného přepnutí pracovní plochy.
+- ASUS VivoBook X515MA s Celeronem N4020 přejde při běžném startu přes systemd-boot na `acpi_idle` s limitem C1. LuxOS Care připraví změnu při kontrole po startu a použije ji od dalšího restartu (`luxos-care` 1.0.0-31).
+
 ### Nové
 - **Doporučení vzhledu Výkon na pomalejších počítačích** (`luxos-desktop` 1.1.0-214, `luxos-i18n` 1.0.0-141): uvítací okno při prvním spuštění zhodnotí počítač (paměť, počet vláken, úsporné procesory jako Celeron nebo Atom). Na pomalejším ukáže, co našlo, a nabídne jedním kliknutím vzhled Výkon ze Studia: bez rozmazání a animací, takže plocha reaguje rychleji.
 - **Diktování v LuxAI** (`luxai` 2.1.0-6): tlačítko mikrofonu v poli zprávy; Nastavení LuxAI › Obecné › Diktování: **Online** (přesnější, kredity LuxAI) nebo **Na tomto počítači** (zdarma, model asi 530 MB na požádání). LuxAI v klidu budí procesor asi 30× za sekundu místo 260×.
