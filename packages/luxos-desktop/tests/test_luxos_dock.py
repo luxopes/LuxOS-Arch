@@ -921,6 +921,23 @@ class DockLuxwm(DockBase):
         os.environ.pop("WLT_PRIVILEGED", None)
         super().tearDown()
 
+    def test_autohide_keeps_pointer_when_revealing(self):
+        self.conf(hide="autohide")
+        self.mouse(W // 2, 200)
+        self.start_dock()
+        for x in self.centers[2:7:2]:
+            self.mouse(x, 200)
+            self.assertEqual(self.wait_height(lambda height: height == 0), 0)
+            self.pump(self.dock, 0.05)
+            start = len(self.dock.lines)
+
+            self.mouse(x, H - 1)
+            self.assertGreater(self.wait_height(lambda height: height > 50), 50)
+            self.glide([(x, H - 1), (x, H - 43)], step=3, delay=0.012)
+
+            events = [line.rsplit(" ", 1)[-1] for line in self.lines_since(start) if " hover " in line]
+            self.assertEqual(events, ["1"], f"pointer left the dock while revealing at x={x}")
+
     def test_quit_closes_responsive_and_frozen_windows(self):
         self.conf(items=["test-alpha.desktop", "trash"], zoom=100)
         self.start_dock()

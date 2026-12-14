@@ -561,7 +561,9 @@ end
 # Se zvetsenim panel a nad nim uzsi obdelnik ikon: luxcomp dava sklo jen panelu, ikony vystoupi nad nej (Plank).
 function update_region(lay):
     py = geo["panel_y"] + hide_offset()
-    if anims["hide"][0] >= 1.0 and not view["hovered"]:
+    # Pri prvnich snimcich vysouvani je panel jeste pod okrajem. Aktivacni pruh musi
+    # zustat pod kurzorem, jinak zmena vstupni oblasti vyvola odchod a prerusi animaci.
+    if py >= geo["height"] - 2:
         region = [[geo["x0"], geo["height"] - 2, geo["base_w"], 2]]
     elif anims["zoom"][0] > 0.0 or view["hovered"]:
         r = dock_rect(lay)
