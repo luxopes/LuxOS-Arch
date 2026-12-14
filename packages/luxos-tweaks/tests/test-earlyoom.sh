@@ -47,14 +47,32 @@ for name in steamwebhelper "Web Content" xfce4-notifyd gvfsd; do
     ok bash -c '! { printf "%s\n" "$3" | grep -Eq -- "$1" && printf "%s\n" "$3" | grep -Eq -- "$2"; }' _ "$AVOID" "$PREFER" "$name"
 done
 
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+
+echo "## prahy podle velikosti RAM"
+launcher_args() (
+    printf '%s\n' "$1" >"$T/meminfo"
+    export LUXOS_PROC="$T"
+    exec() { printf '%s\n' "$*"; }
+    source "$HERE/../files/luxos-earlyoom" -r 0 -n
+)
+DESC="3,6 GiB: vetsi rezerva RAM a swapu"
+ok test "$(launcher_args 'MemTotal: 3774873 kB')" = '/usr/bin/earlyoom -m 8,5 -s 15,8 -r 0 -n'
+DESC="4 GiB: stejne jako mensi stroje"
+ok test "$(launcher_args 'MemTotal: 4194304 kB')" = '/usr/bin/earlyoom -m 8,5 -s 15,8 -r 0 -n'
+DESC="nad 4 GiB: dosavadni prahy"
+ok test "$(launcher_args 'MemTotal: 4194305 kB')" = '/usr/bin/earlyoom -m 4,2 -s 8,4 -r 0 -n'
+DESC="neznama velikost RAM: dosavadni prahy"
+ok test "$(launcher_args 'MemTotal: unavailable')" = '/usr/bin/earlyoom -m 4,2 -s 8,4 -r 0 -n'
+
 if command -v systemd-analyze >/dev/null; then
     echo "## drop-in je platny pro systemd"
-    T=$(mktemp -d)
-    trap 'rm -rf "$T"' EXIT
-    printf '[Service]\nExecStart=/usr/bin/earlyoom\n' >"$T/earlyoom.service"
+    printf '[Service]\nExecStart=/bin/true\n' >"$T/earlyoom.service"
     mkdir -p "$T/earlyoom.service.d"
-    cp "$CONF" "$T/earlyoom.service.d/10-luxos.conf"
-    out=$(cd "$T" && SYSTEMD_UNIT_PATH="$T:" systemd-analyze verify earlyoom.service 2>&1 | grep -v "earlyoom.service: Command /usr/bin/earlyoom is not executable")
+    install -m755 "$HERE/../files/luxos-earlyoom" "$T/luxos-earlyoom"
+    sed "s#/usr/lib/luxos/luxos-earlyoom#$T/luxos-earlyoom#" "$CONF" >"$T/earlyoom.service.d/10-luxos.conf"
+    out=$(SYSTEMD_UNIT_PATH="$T:" systemd-analyze verify earlyoom.service 2>&1)
     DESC="systemd-analyze verify bez chyb"; ok test -z "$out"
 fi
 

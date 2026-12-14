@@ -56,6 +56,14 @@ post_upgrade() {
         systemctl stop systemd-oomd.service systemd-oomd.socket >/dev/null 2>&1 || true
         systemctl stop paccache.timer >/dev/null 2>&1 || true
         systemctl restart earlyoom.service >/dev/null 2>&1 || true
+        if [ "$(vercmp "$2" 1.0.0-33)" -lt 0 ]; then
+            # Pri restartu zustanou toky sluzeb otevrene a journald nacte kratsi interval zapisu.
+            systemctl try-restart systemd-journald.service >/dev/null 2>&1 || true
+            # Predchozi instance scx muze bezet i po vymene spousteciho skriptu.
+            if /usr/lib/luxos/luxos-scheduler --needs-gemini-fallback; then
+                systemctl stop luxos-scheduler.service >/dev/null 2>&1 || true
+            fi
+        fi
         # Zeme pro Wi-Fi podle casoveho pasma hned
         systemctl start luxos-wifi-country.path luxos-wifi-country.service >/dev/null 2>&1 || true
         # Nova nastaveni sysctl (kernel.kptr_restrict) hned, bez restartu

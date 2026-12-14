@@ -1,0 +1,17 @@
+#!/bin/bash
+# On small machines, reclaim an application sooner when RAM and swap run low.
+memory=4,2
+swap=8,4
+if [[ -r ${LUXOS_PROC:-/proc}/meminfo ]]; then
+    while read -r key value _; do
+        if [[ $key == MemTotal: ]]; then
+            if [[ $value =~ ^[1-9][0-9]*$ ]] && (( value <= 4 * 1024 * 1024 )); then
+                memory=8,5
+                swap=15,8
+            fi
+            break
+        fi
+    done < "${LUXOS_PROC:-/proc}/meminfo"
+fi
+
+exec /usr/bin/earlyoom -m "$memory" -s "$swap" "$@"

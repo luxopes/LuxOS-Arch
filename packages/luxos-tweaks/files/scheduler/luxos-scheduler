@@ -67,16 +67,6 @@ if [[ -r $conf ]]; then
     done <"$conf"
 fi
 
-case $sched in
-    default | none | off | "")
-        echo "luxos-scheduler: kernel scheduler (SCHEDULER=${sched:-empty})"
-        exit 0
-        ;;
-esac
-if [[ ! $sched =~ ^[a-z0-9_]{1,32}$ ]]; then
-    echo "luxos-scheduler: invalid SCHEDULER=$sched, keeping the kernel scheduler" >&2
-    exit 0
-fi
 # Intel Gemini Lake (rodina 6, model 122) -> planovac jadra, pokud uzivatel nechce jinak
 gemini_lake() {
     local vendor="" family="" model="" k v
@@ -93,7 +83,25 @@ gemini_lake() {
     done <"$cpuinfo"
     [[ $vendor == GenuineIntel && $family == 6 && $model == 122 ]]
 }
-if gemini_lake && [[ $force != yes && $force != 1 && $force != true ]]; then
+gemini_fallback() {
+    [[ $force != yes && $force != 1 && $force != true ]] && gemini_lake
+}
+if [[ ${1:-} == --needs-gemini-fallback ]]; then
+    gemini_fallback
+    exit $?
+fi
+
+case $sched in
+    default | none | off | "")
+        echo "luxos-scheduler: kernel scheduler (SCHEDULER=${sched:-empty})"
+        exit 0
+        ;;
+esac
+if [[ ! $sched =~ ^[a-z0-9_]{1,32}$ ]]; then
+    echo "luxos-scheduler: invalid SCHEDULER=$sched, keeping the kernel scheduler" >&2
+    exit 0
+fi
+if gemini_fallback; then
     echo "luxos-scheduler: Intel Gemini Lake processor - keeping the kernel scheduler" \
         "(scx_$sched can freeze these CPUs; FORCE=yes in $conf starts it anyway)"
     exit 0
