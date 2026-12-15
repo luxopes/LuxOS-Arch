@@ -34,6 +34,9 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ## 1.0.7 „Sirius“ – 2026-12-15
 
+- **Interní mikrofon ASUS VivoBook X515MA.** Jádro `linux-luxos` 7.3.8-6 vybírá zapojený mikrofon kodeku ALC256 místo nezapojeného vstupu.
+- **Stabilita USB a start.** Spořič baterie uspává jen USB zařízení s ověřeným ovladačem na každém rozhraní. LuxOS Care po startu spustí úplnou kontrolu zvlášť, takže potvrzení startu na ni nečeká.
+
 - **Diagnostika zamrzání na Intel Gemini Lake.** `sudo luxos-care gemini-idle-test` zapne `acpi_idle` s limitem C1 na jeden start. Žurnál se zapisuje každých 10 sekund a při nedostatku paměti na strojích do 4 GiB zasáhne earlyoom dřív.
 - **Dock na X11** se po najetí na spodní hranu dál vysune. Kurzorem pak lze odjet i po jednom pixelu (`luxos-desktop` 1.1.0-113.7).
 
