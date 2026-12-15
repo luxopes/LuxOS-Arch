@@ -1297,44 +1297,42 @@ class CrashSafety(Root):
                MAIN_ENTRY.rstrip() + " nowatchdog intel_idle.max_cstate=1 i915.enable_dc=0 "
                "efi_pstore.pstore_disable=0\n")
 
-    def asus_idle_fixture(self):
+    def test_idle_rollback_restores_loaded_options_for_normal_entry(self):
         self.idle_test_fixture()
-        self.w("/sys/class/dmi/id/sys_vendor", "ASUSTeK COMPUTER INC.\n")
-        self.w("/sys/class/dmi/id/product_name", "VivoBook_ASUSLaptop X515MA_X515MA\n")
-
-    def test_asus_idle_migrates_only_normal_entry_once(self):
-        self.asus_idle_fixture()
-        self.w("/proc/cmdline", "quiet i915.enable_dc=0 efi_pstore.pstore_disable=0")
         main = "/boot/loader/entries/luxos.conf"
         fallback = "/boot/loader/entries/luxos-fallback.conf"
-        original = self.r(main).rstrip() + ' extra="two  spaces" -- processor.max_cstate=7\n'
+        original = self.r(main).replace("intel_idle.max_cstate=1 ", "").rstrip() + (
+            ' extra="two  spaces" intel_idle.max_cstate=0 processor.max_cstate=1 -- processor.max_cstate=7\n')
         self.w(main, original)
         self.w(fallback, original)
+        self.w(care.ASUS_IDLE_DONE, "luxos.conf\n")
+        selected = self.root + care.EFIVARS + "/LoaderEntrySelected-" + care.LOADER_GUID
+        with open(selected, "wb") as stream:
+            stream.write(b"\0" * 4 + "luxos.conf\0".encode("utf-16-le"))
+        self.w("/proc/cmdline", "quiet i915.enable_dc=0 efi_pstore.pstore_disable=0 intel_idle.max_cstate=1")
         self.assertTrue(care.crash_safety_fix())
-        self.assertIn('extra="two  spaces" intel_idle.max_cstate=0 processor.max_cstate=1 -- processor.max_cstate=7',
+        self.assertIn('extra="two  spaces" intel_idle.max_cstate=1 -- processor.max_cstate=7',
                       self.r(main))
-        self.assertNotIn("intel_idle.max_cstate=1", self.r(main))
+        self.assertNotIn("intel_idle.max_cstate=0", self.r(main))
         self.assertEqual(self.r(fallback), original)
-        self.assertEqual(self.r("/boot/loader/entries/windows.conf"), "title Windows\nefi /EFI/x.efi\noptions keep\n")
-        self.w(main, original)
         self.assertFalse(care.crash_safety_fix())
-        self.assertEqual(self.r(main), original)
 
-    def test_asus_idle_preserves_custom_limits_and_other_hardware(self):
-        self.asus_idle_fixture()
+    def test_idle_rollback_requires_marker_and_a_known_previous_setting(self):
+        self.idle_test_fixture()
         main = "/boot/loader/entries/luxos.conf"
-        original = self.r(main)
-        for value in ("intel_idle.max_cstate=3", "intel_idle.max_cstate=1 idle=poll",
-                      "intel_idle.max_cstate=1 processor.max_cstate=4"):
-            custom = original.replace("intel_idle.max_cstate=1", value)
-            self.w(main, custom)
-            self.assertFalse(care.apply_asus_idle_workaround(self.GLK))
-            self.assertEqual(self.r(main), custom)
-        self.w(main, original)
-        self.assertFalse(care.apply_asus_idle_workaround(self.GLK.replace("N4020", "N4120")))
-        self.w("/sys/class/dmi/id/product_name", "Some other laptop")
-        self.assertFalse(care.apply_asus_idle_workaround(self.GLK))
-        self.assertEqual(self.r(main), original)
+        current = self.r(main).replace("intel_idle.max_cstate=1 ", "").rstrip() + (
+            " intel_idle.max_cstate=0 processor.max_cstate=1\n")
+        self.w(main, current)
+        self.assertFalse(care.undo_unbooted_idle_workaround("quiet"))
+        self.w(care.ASUS_IDLE_DONE, "luxos.conf\n")
+        selected = self.root + care.EFIVARS + "/LoaderEntrySelected-" + care.LOADER_GUID
+        with open(selected, "wb") as stream:
+            stream.write(b"\0" * 4 + "luxos-fallback.conf\0".encode("utf-16-le"))
+        self.assertFalse(care.undo_unbooted_idle_workaround("quiet"))
+        with open(selected, "wb") as stream:
+            stream.write(b"\0" * 4 + "luxos.conf\0".encode("utf-16-le"))
+        self.assertFalse(care.undo_unbooted_idle_workaround("quiet processor.max_cstate=1 intel_idle.max_cstate=0"))
+        self.assertEqual(self.r(main), current)
 
     @mock.patch.object(care, "have", return_value=True)
     @mock.patch.object(care, "run", return_value=(0, ""))
