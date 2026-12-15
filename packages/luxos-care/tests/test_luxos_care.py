@@ -1254,6 +1254,19 @@ class CrashSafety(Root):
         self.assertFalse(care.crash_safety_fix())
         self.assertEqual(self.r("/boot/loader/entries/luxos.conf"), MAIN_ENTRY)
 
+    def test_update_preserves_pending_boot_options_and_init_args(self):
+        main = "/boot/loader/entries/luxos+3.conf"
+        os.remove(self.root + "/boot/loader/entries/luxos.conf")
+        self.w("/proc/cmdline", "quiet efi_pstore.pstore_disable=0 i915.enable_dc=0\n")
+        self.w(main, MAIN_ENTRY.rstrip() + ' i915.enable_dc=2 quiet -- efi_pstore.pstore_disable=1\n')
+        with mock.patch.object(care, "undo_unbooted_idle_workaround") as undo:
+            self.assertTrue(care.crash_safety_fix(after_update=True))
+            self.assertFalse(care.crash_safety_fix(after_update=True))
+        undo.assert_not_called()
+        self.assertIn("i915.enable_dc=2 quiet efi_pstore.pstore_disable=0 -- efi_pstore.pstore_disable=1\n",
+                      self.r(main))
+        self.assertNotIn("i915.enable_dc=0", self.r(main))
+
     def test_other_cpu_only_pstore(self):
         self.w("/proc/cpuinfo", self.OTHER)
         self.assertTrue(care.crash_safety_fix())
@@ -1284,6 +1297,22 @@ class CrashSafety(Root):
             self.assertEqual(upd.call_count, 1)
             self.assertFalse(care.crash_safety_fix())                     # podruhe nic
             self.assertEqual(upd.call_count, 1)
+
+    def test_failed_grub_update_restores_defaults(self):
+        self.w("/etc/default/grub", GRUB_LUXOS)
+        with mock.patch.object(care, "detect_layout", return_value={"kind": "grub"}), \
+                mock.patch.object(care, "update_grub", return_value=False):
+            with self.assertRaisesRegex(OSError, "regenerate GRUB"):
+                care.crash_safety_fix(after_update=True)
+        self.assertEqual(self.r("/etc/default/grub"), GRUB_LUXOS)
+
+    def test_update_preserves_grub_options_shared_by_all_entries(self):
+        self.w("/etc/default/grub", GRUB_LUXOS + 'GRUB_CMDLINE_LINUX="i915.enable_dc=2"\n')
+        with mock.patch.object(care, "detect_layout", return_value={"kind": "grub"}), \
+                mock.patch.object(care, "update_grub"):
+            self.assertTrue(care.crash_safety_fix(after_update=True))
+        self.assertIn('GRUB_CMDLINE_LINUX="i915.enable_dc=2"\n', self.r("/etc/default/grub"))
+        self.assertNotIn("i915.enable_dc=0", self.r("/etc/default/grub"))
 
     def test_no_boot_files_no_crash(self):
         with mock.patch.object(care, "detect_layout", return_value={"kind": "unknown"}):
