@@ -12,7 +12,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 - Přepnutí účtu na přihlašovací obrazovce už nezvyšuje počet neúspěšných pokusů o přihlášení. Skutečné chyby hesla dál počítá PAM (`greetd` 0.10.3-2.1).
 - Opravený Dock na X11 i Waylandu a přesun oken mezi externími monitory bez nechtěného přepnutí pracovní plochy.
-- ASUS VivoBook X515MA s Celeronem N4020 přejde při běžném startu přes systemd-boot na `acpi_idle` s limitem C1. LuxOS Care připraví změnu při kontrole po startu a použije ji od dalšího restartu (`luxos-care` 1.0.0-31).
+- Diagnostika zamrzání na Intel Gemini Lake zahrnuje častější zápis žurnálu a jednorázový test `luxos-care gemini-idle-test` s `acpi_idle`.
 
 ### Nové
 - **Doporučení vzhledu Výkon na pomalejších počítačích** (`luxos-desktop` 1.1.0-214, `luxos-i18n` 1.0.0-141): uvítací okno při prvním spuštění zhodnotí počítač (paměť, počet vláken, úsporné procesory jako Celeron nebo Atom). Na pomalejším ukáže, co našlo, a nabídne jedním kliknutím vzhled Výkon ze Studia: bez rozmazání a animací, takže plocha reaguje rychleji.

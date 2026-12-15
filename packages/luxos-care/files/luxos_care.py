@@ -1944,59 +1944,57 @@ def crash_safety_fix():
     if changed:
         log(f"kernel parameters for crash safety: added {' '.join(params)} to {' '.join(changed)}")
         history("crash_safety", ok=True, entries=changed, params=params)
-    idle_changed = apply_asus_idle_workaround(cpuinfo)
+    idle_changed = undo_unbooted_idle_workaround(cmdline)
     return bool(changed) or idle_changed
 
 
-def idle_boot_options(options, *, automatic=False):
+def split_boot_options(options):
     """Keep kernel parameters separate from arguments passed to init."""
     words = re.findall(r'(?:"[^"]*"|[^\s"])+', options)
     separator = words.index("--") if "--" in words else len(words)
-    kernel = words[:separator]
-    configured = [word.partition("=") for word in kernel]
-    if any(key in ("idle", "cpuidle.off") for key, _, _ in configured):
-        raise ValueError("The normal boot entry already has a custom CPU idle mode.")
-    if automatic and any(key in GLK_IDLE_PARAMS and value not in (GLK_IDLE_PARAMS[key], "1")
-                         for key, _, value in configured):
-        raise ValueError("The normal boot entry already has a custom CPU idle limit.")
-    kernel = [word for word in kernel if word.split("=", 1)[0] not in GLK_IDLE_PARAMS]
-    kernel.extend(f"{key}={value}" for key, value in GLK_IDLE_PARAMS.items())
-    return " ".join(kernel + words[separator:])
+    return words[:separator], words[separator:]
 
 
-def apply_asus_idle_workaround(cpuinfo):
-    """Set the tested ACPI idle parameters on the reported ASUS X515MA/N4020."""
+def undo_unbooted_idle_workaround(cmdline):
+    """Restore the known settings if the automatic ASUS change has yet to boot."""
     marker = Path(P(ASUS_IDLE_DONE))
-    if (marker.exists() or not gemini_lake(cpuinfo)
-            or not re.search(r"^model name[^:\n]*:[^\n]*\bN4020\b", cpuinfo, re.M)):
+    if not marker.is_file():
         return False
-    try:
-        vendor = Path(P("/sys/class/dmi/id/sys_vendor")).read_text().strip()
-        model = Path(P("/sys/class/dmi/id/product_name")).read_text().strip()
-    except OSError:
-        return False
-    if vendor != "ASUSTeK COMPUTER INC." or model != "VivoBook_ASUSLaptop X515MA_X515MA":
-        return False
-
     layout = detect_layout()
     if layout["kind"] != "sdboot" or not layout.get("main"):
         return False
-    path = Path(P(f"{layout['entries']}/{layout['main']}"))
+    main = layout["main"]
+    if entry_id(marker.read_text().strip()) != entry_id(main):
+        return False
+    selected = Path(P(f"{EFIVARS}/LoaderEntrySelected-{LOADER_GUID}"))
+    try:
+        selected_id = selected.read_bytes()[4:].decode("utf-16-le").rstrip("\0")
+    except (OSError, UnicodeError):
+        return False
+    if entry_id(selected_id) != entry_id(main):
+        return False
+
+    path = Path(P(f"{layout['entries']}/{main}"))
     old = path.read_text()
     options = parse_entry(old).get("options", [])
     if len(options) != 1:
         return False
-    try:
-        new_options = idle_boot_options(options[0], automatic=True)
-    except ValueError:
+    booted, _ = split_boot_options(cmdline)
+    kernel, init = split_boot_options(options[0])
+    idle_keys = set(GLK_IDLE_PARAMS)
+    automatic = [f"{key}={value}" for key, value in GLK_IDLE_PARAMS.items()]
+    recorded = [word for word in kernel if word.split("=", 1)[0] in idle_keys]
+    original = [word for word in booted if word.split("=", 1)[0] in idle_keys]
+    if recorded != automatic or any(word not in ("intel_idle.max_cstate=1", "processor.max_cstate=1")
+                                    for word in original):
         return False
+    kernel = [word for word in kernel if word.split("=", 1)[0] not in idle_keys]
+    new_options = " ".join(kernel + original + init)
     new = re.sub(r"^([ \t]*options[ \t]+)[^\n]*", lambda match: match[1] + new_options, old, flags=re.M)
-    if new != old:
-        atomic_write(path, new)
-        history("crash_safety", ok=True, entries=[layout["main"]],
-                params=[f"{key}={value}" for key, value in GLK_IDLE_PARAMS.items()])
-    atomic_write(marker, f"{layout['main']}\n")
-    return new != old
+    atomic_write(path, new)
+    marker.unlink()
+    history("crash_safety", ok=True, entries=[main], params=original)
+    return True
 
 
 def arm_gemini_idle_test():
@@ -2025,7 +2023,11 @@ def arm_gemini_idle_test():
                for path in fields["linux"] + fields["initrd"]):
         raise ValueError("The kernel or initramfs from the normal LuxOS entry is missing.")
 
-    options = idle_boot_options(fields["options"][0])
+    kernel, init = split_boot_options(fields["options"][0])
+    if any(word.split("=", 1)[0] in ("idle", "cpuidle.off") for word in kernel):
+        raise ValueError("The normal boot entry already has a custom CPU idle mode.")
+    kernel = [word for word in kernel if word.split("=", 1)[0] not in GLK_IDLE_PARAMS]
+    options = " ".join(kernel + [f"{key}={value}" for key, value in GLK_IDLE_PARAMS.items()] + init)
     lines = [line for line in source.splitlines()
              if line.split(None, 1)[0:1] not in (["title"], ["options"], ["sort-key"])]
     marker = "# Generated by luxos-care gemini-idle-test\n"

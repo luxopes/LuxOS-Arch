@@ -6,7 +6,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 - Switching accounts on the sign-in screen no longer registers a failed login. Incorrect passwords still count toward the lockout limit.
 - The Dock reveals smoothly on Wayland, and the pointer can leave the bottom edge on X11. Dragging a window onto a second monitor stays on the current workspace.
-- LuxOS Care sets `acpi_idle` with a C1 limit on the ASUS VivoBook X515MA with Celeron N4020. The boot check prepares the regular systemd-boot entry for the following restart.
+- Gemini Lake freeze diagnostics include more frequent journal writes and the one-boot `luxos-care gemini-idle-test` with `acpi_idle`.
 
 ### New
 - **Performance look recommended on slower computers** (`luxos-desktop` 1.1.0-214, `luxos-i18n` 1.0.0-141): on the first start the Welcome window checks the computer (memory, processor threads, low-power processors such as Celeron or Atom). On a slower one it shows what it found and offers the Studio Performance look in one click: no blur and no animations, so the desktop reacts faster.
