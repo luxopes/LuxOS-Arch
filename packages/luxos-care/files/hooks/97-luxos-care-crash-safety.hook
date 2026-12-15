@@ -1,0 +1,13 @@
+# Apply the Gemini Lake display workaround before the first reboot after updating.
+# Run after the kernel boot entries have been updated.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = luxos-care
+Target = linux-luxos
+
+[Action]
+Description = Applying hardware boot workarounds for the next start...
+When = PostTransaction
+Exec = /usr/bin/luxos-care prepare-crash-safety

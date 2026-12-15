@@ -678,6 +678,19 @@ def main(argv):
     if cmd == "after-rollback":
         need_root()
         return snap.after_rollback()
+    if cmd == "prepare-crash-safety":
+        need_root()
+        if os.path.exists(care.P("/run/archiso")) or snap.in_chroot() or snap.booted_snapshot():
+            return 0
+        # The package transaction serializes this hook with the other boot-file hooks.
+        # An automatic update may already hold CareLock while waiting for the hook.
+        try:
+            care.crash_safety_fix(after_update=True)
+        except OSError as e:
+            care.log(f"crash safety parameters: {e}")
+            print(e, file=sys.stderr)
+            return 1
+        return 0
     handlers = {"snapshots": cmd_snapshots, "snapshot": cmd_snapshot, "rollback": cmd_rollback,
                 "boot-entries": cmd_boot_entries, "disk-check": cmd_disk_check, "reinstall": cmd_reinstall,
                 "protect": cmd_protect, "verify": cmd_verify, "esp-clean": cmd_esp_clean,

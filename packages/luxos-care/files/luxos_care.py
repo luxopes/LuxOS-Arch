@@ -1790,12 +1790,15 @@ def update_grub(force):
         with open(cfg) as f:
             present = "luxos-previous" in f.read()
     except OSError:
-        return
-    if (present and not force) or not have("grub-mkconfig"):
-        return
+        return False
+    if present and not force:
+        return True
+    if not have("grub-mkconfig"):
+        return False
     rc, out = run(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"], timeout=300)
     if rc != 0:
         log(f"grub-mkconfig failed: {out[-500:]}")
+    return rc == 0
 
 
 # -- casovac procesoru (TSC) --
@@ -1819,15 +1822,12 @@ def tsc_false_alarm(kernel_log, cpuinfo, cmdline, clocksource):
     return bool(TSC_UNSTABLE_RE.search(kernel_log))
 
 
-def add_kernel_param(text, param):
-    """options radky polozky systemd-boot: pridat parametr (jen jednou)."""
-    out = []
-    for line in text.splitlines():
-        s = line.strip()
-        if s.split(None, 1)[0:1] == ["options"] and param not in s.split():
-            line = line.rstrip() + " " + param
-        out.append(line)
-    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+def with_kernel_params(options, params):
+    """Add defaults before -- without overriding an option in the boot entry."""
+    kernel, init = split_boot_options(options)
+    keys = {word.partition("=")[0] for word in kernel}
+    missing = [param for param in params if param.partition("=")[0] not in keys]
+    return " ".join(kernel + missing + init) if missing else options
 
 
 def add_boot_params(params):
@@ -1843,28 +1843,33 @@ def add_boot_params(params):
             path = os.path.join(entries, f)
             with open(path) as fh:
                 text = fh.read()
-            new = text
-            for param in params:
-                new = add_kernel_param(new, param)
+            new = re.sub(r"^([ \t]*options[ \t]+)([^\n]*)",
+                         lambda m: m[1] + with_kernel_params(m[2], params), text, flags=re.M)
             if new != text:
                 atomic_write(path, new)
                 changed.append(f)
     elif lay["kind"] == "grub":
-        path = P("/etc/default/grub")
+        path = P(GRUB_DEFAULTS)
         try:
             with open(path) as fh:
                 text = fh.read()
         except OSError:
             return []
 
+        common = re.search(r"""^GRUB_CMDLINE_LINUX=(["'])(.*?)\1""", text, flags=re.M)
+        if common:
+            kernel, _init = split_boot_options(common[2])
+            keys = {word.partition("=")[0] for word in kernel}
+            params = [param for param in params if param.partition("=")[0] not in keys]
+
         def extend(m):
-            words = m.group(2).split()
-            missing = [p for p in params if p not in words]
-            return m.group(0) if not missing else f'{m.group(1)}{" ".join(words + missing)}"'
+            return f'{m[1]}{with_kernel_params(m[2], params)}"'
         new = re.sub(r'^(GRUB_CMDLINE_LINUX_DEFAULT=")([^"]*)"', extend, text, flags=re.M)
         if new != text:
             atomic_write(path, new)
-            update_grub(force=True)
+            if not update_grub(force=True):
+                atomic_write(path, text)
+                raise OSError("Could not regenerate GRUB with the boot workarounds")
             changed.append("grub")
     return changed
 
@@ -1921,7 +1926,8 @@ def gemini_lake(cpuinfo):
 
 def crash_safety_params(cpuinfo, cmdline, uefi):
     """Parametry jadra, ktere tomuto pocitaci chybi (uzivatelova vlastni hodnota ma prednost)."""
-    have = {w.split("=", 1)[0] for w in cmdline.split()}
+    kernel, _init = split_boot_options(cmdline)
+    have = {w.partition("=")[0] for w in kernel}
     want = []
     if uefi:
         want.append(PSTORE_PARAM)
@@ -1930,8 +1936,8 @@ def crash_safety_params(cpuinfo, cmdline, uefi):
     return [p for p in want if p.split("=", 1)[0] not in have]
 
 
-def crash_safety_fix():
-    """Po startu: doplnit chybejici parametry (zaznam panicu, Gemini Lake). -> True pri zmene."""
+def crash_safety_fix(*, after_update=False):
+    """Prepare crash safety parameters for the next boot."""
     try:
         with open(P("/proc/cpuinfo")) as f:
             cpuinfo = f.read()
@@ -1939,11 +1945,14 @@ def crash_safety_fix():
             cmdline = f.read()
     except OSError:
         return False
-    params = crash_safety_params(cpuinfo, cmdline, os.path.isdir(P("/sys/firmware/efi")))
+    # The current boot can have different options from the entry the update just wrote.
+    params = crash_safety_params(cpuinfo, "" if after_update else cmdline, os.path.isdir(P("/sys/firmware/efi")))
     changed = add_boot_params(params) if params else []
     if changed:
         log(f"kernel parameters for crash safety: added {' '.join(params)} to {' '.join(changed)}")
         history("crash_safety", ok=True, entries=changed, params=params)
+    if after_update:
+        return bool(changed)
     idle_changed = undo_unbooted_idle_workaround(cmdline)
     return bool(changed) or idle_changed
 
