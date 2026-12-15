@@ -6,8 +6,8 @@
 #     - procesor bez turbo/boost (intel_pstate no_turbo, cpufreq boost): spicky az o 30-50 % nizsi
 #       spotreby, procesor zustava na zakladni frekvenci (EPP "power" uz nastavil power-profiles-daemon)
 #     - zvukovy kodek HDA se po 1 s ticha vypne (power_save), pokud byl vypnuty uspory
-#     - nepouzivana USB zarizeni s ovladacem, ktery uspavani zvlada (kamera, ctecka karet), nebo
-#       bez ovladace se uspavaji; vstup, zvuk, Bluetooth, sit a disky se nemeni (vypadky, zpozdeni)
+#     - uspava USB zarizeni s overenym ovladacem na kazdem rozhrani (kamera, ctecka karet);
+#       vstup, zvuk, Bluetooth, sit a disky se nemeni (vypadky, zpozdeni)
 #     - zapis na disk po 15 s misto 5 s (disk/NVMe dele v usporem stavu)
 #     - pozastavi tezke ulohy na pozadi (man-db); casovac dobehne po vypnuti sporice.
 #       Kontrola LuxOS Care (luxos-care-check.timer) bezi dal: hlida bezpecnost a aktualizace, sama
@@ -42,16 +42,17 @@ set_value() {  # set_value SOUBOR HODNOTA - zapise a poprve ulozi puvodni hodnot
     recorded "$f" || printf '%s\t%s\n' "$f" "$cur" >>"$saved"
 }
 
-usb_safe() {  # usb_safe ZARIZENI - vsechna rozhrani bez ovladace nebo s ovladacem z USB_SAFE
-    local dev=$1 intf drv
+usb_safe() {  # USB zarizeni musi mit overeny ovladac na kazdem rozhrani
+    local dev=$1 intf drv matched=0
     [[ $(cat "$dev/bDeviceClass" 2>/dev/null) == 09 ]] && return 1      # huby uspava jadro samo
     for intf in "$dev"/"${dev##*/}":*; do
         [[ -d $intf ]] || continue
-        [[ -e $intf/driver ]] || continue
+        [[ -e $intf/driver ]] || return 1
         drv=$(basename "$(readlink "$intf/driver")")
         [[ $USB_SAFE == *" $drv "* ]] || return 1
+        matched=1
     done
-    return 0
+    [[ $matched == 1 ]]
 }
 
 on() {

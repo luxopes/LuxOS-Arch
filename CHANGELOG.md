@@ -10,6 +10,9 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno v 1.1.0-x6
 
+- Interní mikrofon ASUS VivoBook X515MA automaticky používá správný vstup kodeku ALC256 (`linux-luxos` 7.3.8-6).
+- Spořič baterie ponechá napájení USB zařízením, jejichž ovladače se teprve načítají. Potvrzení startu v LuxOS Care už nečeká na úplnou kontrolu problémů.
+
 - Přepnutí účtu na přihlašovací obrazovce už nezvyšuje počet neúspěšných pokusů o přihlášení. Skutečné chyby hesla dál počítá PAM (`greetd` 0.10.3-2.1).
 - Opravený Dock na X11 i Waylandu a přesun oken mezi externími monitory bez nechtěného přepnutí pracovní plochy.
 - Diagnostika zamrzání na Intel Gemini Lake zahrnuje častější zápis žurnálu a jednorázový test `luxos-care gemini-idle-test` s `acpi_idle`.

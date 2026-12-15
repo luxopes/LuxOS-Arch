@@ -41,6 +41,25 @@ run off
 DESC="vypnuti: man-db.timer znovu bezi"; ok active man-db.timer
 DESC="vypnuti: zaznam smazan"; ok test ! -f "$T/root/run/luxos/powersaver.saved"
 
+echo "## USB rozhrani, ktera se jeste inicializuji"
+usb=$T/root/sys/bus/usb/devices
+for n in 1 2 3; do
+    mkdir -p "$usb/1-$n/power"
+    printf '00\n' >"$usb/1-$n/bDeviceClass"
+    printf 'on\n' >"$usb/1-$n/power/control"
+done
+mkdir -p "$usb/1-2/1-2:1.0" "$usb/1-3/1-3:1.0" "$usb/1-3/1-3:1.1" "$T/drivers/uvcvideo"
+ln -s "$T/drivers/uvcvideo" "$usb/1-3/1-3:1.0/driver"
+run on
+DESC="USB bez rozeznanych rozhrani zustane napajene"; ok test "$(cat "$usb/1-1/power/control")" = on
+DESC="USB s nenactenym ovladacem zustane napajene"; ok test "$(cat "$usb/1-2/power/control")" = on
+DESC="USB s castecne prirazenymi ovladaci zustane napajene"; ok test "$(cat "$usb/1-3/power/control")" = on
+ln -s "$T/drivers/uvcvideo" "$usb/1-3/1-3:1.1/driver"
+run on
+DESC="hotova bezpecna USB kamera se uspava"; ok test "$(cat "$usb/1-3/power/control")" = auto
+run off
+DESC="vypnuti sporice vrati puvodni USB nastaveni"; ok test "$(cat "$usb/1-3/power/control")" = on
+
 echo "## prechod ze starsi verze (casovac Care zastaveny sporicem)"
 fresh man-db.timer.enabled luxos-care-check.timer.enabled
 mkdir -p "$T/root/run/luxos"

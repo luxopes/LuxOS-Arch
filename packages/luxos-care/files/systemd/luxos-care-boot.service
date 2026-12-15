@@ -5,6 +5,7 @@ Documentation=https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/
 # Neuspech (napr. graficke prihlaseni nenabehlo) -> po 3 pokusech zavadec pouzije zalozni jadro.
 After=graphical.target multi-user.target display-manager.service
 Before=boot-complete.target
+OnFailure=luxos-care-check.service
 ConditionPathExists=!/run/archiso
 ConditionKernelCommandLine=!luxos.snapshot
 
@@ -14,6 +15,8 @@ RemainAfterExit=yes
 # Bezi ve chvili, kdy startuje prihlasovaci obrazovka: nebrat ji procesor ani disk
 # (kontrola po startu neni naspech)
 ExecStart=/usr/bin/luxos-care boot-check
+# Hledani a opravy problemu bezi mimo potvrzeni startu (bez cekani na jejich dokonceni).
+ExecStartPost=-/usr/bin/systemctl --no-block start luxos-care-check.service
 TimeoutStartSec=30min
 Nice=19
 IOSchedulingClass=idle
