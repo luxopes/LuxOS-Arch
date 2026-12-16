@@ -1597,6 +1597,7 @@ class MapsWindow(Gtk.Window):
 
         header = Gtk.HeaderBar(show_close_button=True)
         self.set_titlebar(header)
+        self.header = header
         self.side_btn = Gtk.ToggleButton(tooltip_text=_("Show Sidebar"), active=True)
         self.side_btn.add(Gtk.Image(icon_name="view-dual-symbolic" if Gtk.IconTheme.get_default().has_icon(
             "view-dual-symbolic") else "sidebar-show-symbolic"))
@@ -1617,10 +1618,17 @@ class MapsWindow(Gtk.Window):
         header.pack_end(self.menu_btn)
         self.fav_btn = icon_button("starred-symbolic", _("Favorites"), lambda: self.show_page("home"))
         header.pack_end(self.fav_btn)
+        # F11 (cela obrazovka): GTK schova titulek okna i s hledanim - tlacitka a hledani se pak
+        # presunou do stejne listy nahore v obsahu okna (set_fullscreen_bar)
+        self.fullscreen = False
+        self.fs_header = Gtk.HeaderBar(show_close_button=False, no_show_all=True)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.pack_start(self.fs_header, False, False, 0)
+        self.add(content)
 
         # postranni panel a mapa v Gtk.Paned: sirka panelu tazenim (280-560 px), pamatuje se v maps.json
         self.paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
-        self.add(self.paned)
+        content.pack_start(self.paned, True, True, 0)
         self.side = Gtk.Box()
         self.side.get_style_context().add_class("maps-sidebar")
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
@@ -3280,7 +3288,29 @@ class MapsWindow(Gtk.Window):
             self.loc_show_position()
         self.nav_start_anim()
 
+    def set_fullscreen_bar(self, on):
+        """Tlacitka a hledani v titulku (okno) nebo v liste v obsahu (cela obrazovka, titulek skryty)."""
+        if on == self.fullscreen:
+            return
+        self.fullscreen = on
+        start = [self.side_btn, self.loc_btn, self.dir_btn]
+        end = [self.menu_btn, self.fav_btn]          # poradi pack_end: menu uplne vpravo
+        source, target = (self.header, self.fs_header) if on else (self.fs_header, self.header)
+        focused = self.search_entry.has_focus()
+        for w in start + end:
+            source.remove(w)
+        source.set_custom_title(None)
+        for w in start:
+            target.pack_start(w)
+        target.set_custom_title(self.search_entry)
+        for w in end:
+            target.pack_end(w)
+        self.fs_header.set_visible(on)
+        if focused:
+            self.search_entry.grab_focus()
+
     def on_window_state(self, _w, event):
+        self.set_fullscreen_bar(bool(event.new_window_state & Gdk.WindowState.FULLSCREEN))
         hidden = bool(event.new_window_state & (Gdk.WindowState.ICONIFIED | Gdk.WindowState.WITHDRAWN))
         if hidden != self.iconified:
             self.iconified = hidden

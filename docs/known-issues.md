@@ -18,11 +18,3 @@ Seznam nalezených chyb, které se zatím neopravují. Po opravě záznam smazat
   ukončí a okno se vrátí do klidu (zaseknuté vlákno opustit); (2) pevný časový limit jednoho nástroje
   (např. 10 min) s chybou „nástroj trval příliš dlouho“; (3) kontroly `cancelled()` ve smyčkách nad výstupem
   (`search_text_grep`, pomalá cesta `search_text`, `common.splitlines`).
-
-## Mapy: ve F11 (celá obrazovka) chybí horní lišta - nejde hledat (2026-12-14)
-
-- **Příznak:** po F11 se aplikace Mapy roztáhne přes celou obrazovku a zmizí i její vlastní horní lišta
-  s hledáním (a dalšími ovládacími prvky v ní). Zůstane jen boční panel místa a mapa; hledat ani jinak
-  ovládat horní lištu nejde, dokud se F11 nevypne.
-- **Očekávané:** v celé obrazovce schovat jen systémovou lištu a dekorace okna, hledání aplikace nechat
-  (nebo ho ukázat po najetí myší nahoru / Ctrl+F).

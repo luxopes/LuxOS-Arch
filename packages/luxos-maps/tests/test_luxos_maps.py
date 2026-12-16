@@ -2377,6 +2377,43 @@ class TestWindow(unittest.TestCase):
                     and win.map.missing_sent == ()
         return ok
 
+    def test_fullscreen_keeps_search_and_buttons(self):
+        # F11: GTK schova titulek okna - hledani a tlacitka musi zustat dostupne (hlaseni 14. 12. 2026)
+        Gdk = self.Gdk
+        win = self.window((50.0875, 14.4208, 14))
+        controls = [win.side_btn, win.loc_btn, win.dir_btn, win.search_entry, win.fav_btn, win.menu_btn]
+        self.assertTrue(all(w.get_parent() is win.header for w in controls))
+        self.assertFalse(win.fs_header.get_visible())
+
+        class State:
+            changed_mask = Gdk.WindowState.FULLSCREEN
+            new_window_state = Gdk.WindowState.FULLSCREEN
+        win.search_entry.grab_focus()
+        win.on_window_state(win, State())
+        self.settle(0.2)
+        self.assertTrue(all(w.get_parent() is win.fs_header for w in controls))
+        self.assertTrue(win.fs_header.get_mapped())
+        self.assertTrue(all(w.get_mapped() for w in controls))
+        self.assertTrue(win.search_entry.has_focus())
+        self.assertEqual(win.fs_header.get_custom_title(), win.search_entry)
+        # hledani funguje i v cele obrazovce
+        win.search_entry.set_text("Praha")
+        win.search_entry.emit("activate")
+        self.assertTrue(self.pump(lambda: SERVER.count("/search") >= 1))
+        # jina zmena stavu (napr. focus) nic nepresune
+        State.changed_mask = Gdk.WindowState.FOCUSED
+        win.on_window_state(win, State())
+        self.assertTrue(win.search_entry.get_parent() is win.fs_header)
+        State.changed_mask = Gdk.WindowState.FULLSCREEN
+        State.new_window_state = Gdk.WindowState(0)
+        win.on_window_state(win, State())
+        self.settle(0.2)
+        self.assertTrue(all(w.get_parent() is win.header for w in controls))
+        self.assertEqual(win.header.get_custom_title(), win.search_entry)
+        self.assertFalse(win.fs_header.get_visible())
+        self.assertEqual([c for c in win.header.get_children() if c is not win.search_entry][:3],
+                         [win.side_btn, win.loc_btn, win.dir_btn])
+
     def test_start_tiles_attribution(self):
         win = self.window((50.0875, 14.4208, 14))
         self.assertTrue(win.get_titlebar().get_visible())
