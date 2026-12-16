@@ -332,13 +332,15 @@ function build(w):
     start = start_folder(w)
     call update_accept(w)
     call go(w, start)
-    call gtk.window_present(win)
     if w["save"]:
         call gtk.widget_grab_focus(w["name"])
         call select_stem(w)
     else:
         call gtk.widget_grab_focus(w["table"]["view"])
     end
+    call gtk.window_present(win)
+    # GTK can select a sidebar row while assigning the initial focus. Start listening after setup.
+    call gtk.connect_data(w["place_list"], "row-selected", 1, on_place, w)
     return 0
 end
 
@@ -402,7 +404,6 @@ function build_places(w):
         call gtk.list_box_add(box, row)
     end
     w["place_list"] = box
-    call gtk.connect_data(box, "row-activated", 1, on_place, w)
     call gtk.container_add(side, box)
     return side
 end
@@ -890,9 +891,16 @@ function on_crumb(target, widget):
 end
 
 function on_place(w, row, box):
+    if row == 0:
+        return 0
+    end
     index = gtk.list_box_row_get_index(row)
     if index >= 0 and index < len(w["places"]):
-        call go(w, w["places"][index][0])
+        uri = w["places"][index][0]
+        # show_path synchronizes the sidebar with the folder that is already open.
+        if uri != w["uri"]:
+            call go(w, uri)
+        end
     end
     return 0
 end

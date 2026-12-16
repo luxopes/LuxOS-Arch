@@ -73,10 +73,13 @@ class FileChooser(unittest.TestCase):
 
     def setUp(self):
         self.home = Path(tempfile.mkdtemp(prefix="home-", dir=self.tmp))
-        for d in ("Documents", "Pictures", ".config/luxos", ".secret"):
+        for d in ("Documents", "Pictures", ".config/luxos", ".secret/Downloads"):
             (self.home / d).mkdir(parents=True)
         for f in ("a10.txt", "a9.txt", "Žába.PNG", "foto.jpg", ".env"):
             (self.home / f).write_text("x")
+        (self.home / ".config/user-dirs.dirs").write_text(
+            'XDG_DOCUMENTS_DIR="$HOME/Documents"\nXDG_DOWNLOAD_DIR="$HOME/.secret/Downloads"\n'
+        )
         self.script = self.home / "script"
         self.calls = []
         self.start()
@@ -158,6 +161,17 @@ class FileChooser(unittest.TestCase):
         lines = [line for line in self.lines.text().splitlines() if line.startswith("list ")]
         self.assertEqual(lines[0], f"list {self.uri('Documents')} smlouva.pdf")
         self.assertIn("foto.jpg", lines[1])
+
+    def test_sidebar_single_click_opens_downloads(self):
+        downloads = self.home / ".secret/Downloads"
+        (downloads / "attachment.txt").write_text("downloaded")
+        p = self.call("OpenFile", ["list", "wait 2500", "list", "select attachment.txt", "click Open", "click Cancel"],
+                      self.folder(self.home / "Documents"), title="Open Files")
+        self.assertEqual(self.listed(), (self.uri("Documents"), []))
+        # Labwc centers the 860x560 chooser on the test output. Downloads follows Recent, Home and Documents.
+        self.wlt("input", str(self.session), "move 270 240", "sleep 0.15", "click left")
+        self.assertEqual(self.result(p)[:2], (0, [(downloads / "attachment.txt").as_uri()]))
+        self.assertIn(f"list {downloads.as_uri()} attachment.txt", self.lines.text())
 
     def test_save_asks_before_overwriting(self):
         p = self.call("SaveFile", ["name a9.txt", "click Save", "wait 300", "dump", "click Replace"],
