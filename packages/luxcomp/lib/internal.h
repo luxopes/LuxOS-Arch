@@ -112,7 +112,8 @@ struct view {
 		request_fullscreen, request_minimize, set_title, set_app_id;
 	struct wl_listener deco_request_mode, deco_destroy;
 	/* xwayland.c */
-	struct wl_listener x_associate, x_dissociate, x_configure, x_activate, x_decorations, x_override;
+	struct wl_listener x_associate, x_dissociate, x_configure, x_activate, x_decorations, x_override,
+		x_map_request;
 	/* foreign.c: handles for the Dock, they exist while the view is mapped */
 	struct wlr_foreign_toplevel_handle_v1 *ftl;
 	struct wlr_ext_foreign_toplevel_handle_v1 *ext;

@@ -6,6 +6,7 @@
  */
 #define _GNU_SOURCE
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <wlr/config.h>
 #include "internal.h"
@@ -236,6 +237,50 @@ x_set_override_redirect(struct wl_listener *listener, void *data)
 	unmanaged(xs, mapped);
 }
 
+/* wlroots cte _NET_WM_STATE az pri pripojeni povrchu, ale uz pri MapNotify (set_withdrawn) do vlastnosti
+ * zapise svuj stav. Kdyz hra (Wine/Proton) nastavi FULLSCREEN pred namapovanim driv, nez xwm zacne sledovat
+ * zmeny vlastnosti okna (vytizeny pocitac), zapis ji prepise a hra zustane v malem okne (issue #7). Stav
+ * se proto precte uz pri zadosti o namapovani, pred timto zapisem; jen se doplni, nic se nerusi. */
+enum { NET_WM_STATE, STATE_FULLSCREEN, STATE_MAX_VERT, STATE_MAX_HORZ, STATE_ATOMS };
+
+static void
+x_map_request(struct wl_listener *listener, void *data)
+{
+	struct view *v = wl_container_of(listener, v, x_map_request);
+	struct wlr_xwayland_surface *xs = v->xsurface;
+	xcb_connection_t *c = wlr_xwayland_get_xwm_connection(comp.xwayland);
+	static xcb_atom_t atoms[STATE_ATOMS];
+	static const char *const names[STATE_ATOMS] = { "_NET_WM_STATE", "_NET_WM_STATE_FULLSCREEN",
+		"_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ" };
+	if (!c) {
+		return;
+	}
+	for (int i = 0; i < STATE_ATOMS && !atoms[STATE_ATOMS - 1]; i++) {
+		xcb_intern_atom_reply_t *r = xcb_intern_atom_reply(c,
+			xcb_intern_atom(c, 0, strlen(names[i]), names[i]), NULL);
+		if (!r) {
+			return;
+		}
+		atoms[i] = r->atom;
+		free(r);
+	}
+	xcb_get_property_reply_t *r = xcb_get_property_reply(c,
+		xcb_get_property(c, 0, xs->window_id, atoms[NET_WM_STATE], XCB_ATOM_ATOM, 0, 64), NULL);
+	if (!r) {
+		return;
+	}
+	if (r->type == XCB_ATOM_ATOM && r->format == 32) {
+		const xcb_atom_t *a = xcb_get_property_value(r);
+		int n = xcb_get_property_value_length(r) / (int)sizeof(*a);
+		for (int i = 0; i < n; i++) {
+			xs->fullscreen |= a[i] == atoms[STATE_FULLSCREEN];
+			xs->maximized_vert |= a[i] == atoms[STATE_MAX_VERT];
+			xs->maximized_horz |= a[i] == atoms[STATE_MAX_HORZ];
+		}
+	}
+	free(r);
+}
+
 static void
 x_destroy(struct wl_listener *listener, void *data)
 {
@@ -246,7 +291,7 @@ x_destroy(struct wl_listener *listener, void *data)
 	struct wl_listener *ls[] = { &v->destroy, &v->x_associate, &v->x_dissociate,
 		&v->x_configure, &v->request_move, &v->request_resize, &v->request_maximize,
 		&v->request_fullscreen, &v->request_minimize, &v->x_activate, &v->set_title,
-		&v->set_app_id, &v->x_decorations, &v->x_override };
+		&v->set_app_id, &v->x_decorations, &v->x_override, &v->x_map_request };
 	for (size_t i = 0; i < sizeof(ls) / sizeof(*ls); i++) {
 		wl_list_remove(&ls[i]->link);
 	}
@@ -279,6 +324,7 @@ manage(struct wlr_xwayland_surface *xs)
 		{ &xs->events.set_class, &v->set_app_id, x_set_class },
 		{ &xs->events.set_decorations, &v->x_decorations, x_set_decorations },
 		{ &xs->events.set_override_redirect, &v->x_override, x_set_override_redirect },
+		{ &xs->events.map_request, &v->x_map_request, x_map_request },
 	};
 	for (size_t i = 0; i < sizeof(ls) / sizeof(*ls); i++) {
 		ls[i].listener->notify = ls[i].fn;
