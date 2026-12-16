@@ -2,7 +2,7 @@
 
 pkgname=luxos-tweaks
 pkgver=1.0.0
-pkgrel=34
+pkgrel=35
 pkgdesc="LuxOS performance defaults: zram, sysctl, I/O schedulers, CPU scheduler (sched_ext scx_lavd), Game Mode, low-memory safeguard (earlyoom), Battery/Data Saver system parts, boot failure reporting, /tmp on disk"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -35,6 +35,9 @@ package() {
     install -Dm755 "$f/luxos-earlyoom"       "$pkgdir/usr/lib/luxos/luxos-earlyoom"
     install -Dm644 "$f/memory-user.conf"     "$pkgdir/usr/lib/systemd/system/user-.slice.d/10-luxos-memory.conf"
     install -Dm644 "$f/memory-display.conf"  "$pkgdir/usr/lib/systemd/system/lightdm.service.d/10-luxos-memory.conf"
+    install -Dm644 "$f/memory-apps.conf"     "$pkgdir/usr/lib/systemd/user/app.slice.d/10-luxos-memory.conf"
+    install -Dm644 "$f/memory-session.conf"  "$pkgdir/usr/lib/systemd/system/session-.scope.d/10-luxos-memory.conf"
+    install -Dm644 "$f/memory-thrash.conf"   "$pkgdir/usr/lib/tmpfiles.d/luxos-memory.conf"
     # Limit procesu podle RAM (fork bomba nevycerpa pamet): uzivatel 8 %, jedna relace 5 % maxima jadra
     install -Dm644 "$f/tasks-user.conf"      "$pkgdir/usr/lib/systemd/system/user-.slice.d/10-luxos-tasks.conf"
     install -Dm644 "$f/tasks-session.conf"   "$pkgdir/usr/lib/systemd/system/session-.scope.d/10-luxos-tasks.conf"
