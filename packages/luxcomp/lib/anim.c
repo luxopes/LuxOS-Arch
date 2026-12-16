@@ -151,9 +151,20 @@ buffer_size(struct wlr_scene_buffer *b, int *w, int *h)
 	}
 }
 
-/* Uzly pod stromem: meritko s, pruhlednost alpha; s = 1, alpha = 1 a restore vrati vychozi hodnoty */
+/* Zmenseny okraj: zaokrouhluji se okraje v souradnicich korene, ne poloha a velikost zvlast. Okno je
+ * slozene z dilu (obsah, dolni pruh, rohy), sousedni dily tak sdileji presne stejny okraj; driv se
+ * prekryvaly o pixel a sev se smichal dvakrat (svetlejsi pruh pri otevirani, issue #1). */
+static int
+scaled(int at, double s)
+{
+	return (int)lround(at * s);
+}
+
+/* Uzly pod stromem: meritko s, pruhlednost alpha; s = 1, alpha = 1 a restore vrati vychozi hodnoty.
+ * ox, oy = puvodni poloha stromu vuci koreni, sx, sy = jeho zmensena poloha vuci koreni */
 static void
-apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, bool restore)
+apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, bool restore,
+	int ox, int oy, int sx, int sy)
 {
 	struct wlr_scene_node *n;
 	wl_list_for_each(n, &tree->children, link) {
@@ -162,11 +173,13 @@ apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, 
 			sv->x = n->x;
 			sv->y = n->y;
 		}
-		sv->ax = restore ? sv->x : lround(sv->x * s);
-		sv->ay = restore ? sv->y : lround(sv->y * s);
+		int x = ox + sv->x, y = oy + sv->y;	/* puvodni poloha vuci koreni */
+		int ax = restore ? x : scaled(x, s), ay = restore ? y : scaled(y, s);
+		sv->ax = ax - sx;
+		sv->ay = ay - sy;
 		wlr_scene_node_set_position(n, sv->ax, sv->ay);
 		if (n->type == WLR_SCENE_NODE_TREE) {
-			apply_tree(a, wlr_scene_tree_from_node(n), s, alpha, restore);
+			apply_tree(a, wlr_scene_tree_from_node(n), s, alpha, restore, x, y, ax, ay);
 		} else if (n->type == WLR_SCENE_NODE_BUFFER) {
 			struct wlr_scene_buffer *b = wlr_scene_buffer_from_node(n);
 			if (b->dst_width != sv->aw || b->dst_height != sv->ah) {
@@ -187,8 +200,8 @@ apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, 
 					buffer_size(b, &w, &h);
 				}
 				/* aspon 1 px: dest size 0 znamena "velikost bufferu" */
-				sv->aw = w > 0 ? fmax(1, lround(w * s)) : 0;
-				sv->ah = h > 0 ? fmax(1, lround(h * s)) : 0;
+				sv->aw = w > 0 ? fmax(1, scaled(x + w, s) - ax) : 0;
+				sv->ah = h > 0 ? fmax(1, scaled(y + h, s) - ay) : 0;
 				sv->a_opacity = sv->opacity * alpha;
 				if (comp.software) {
 					wlr_scene_buffer_set_filter_mode(b, WLR_SCALE_FILTER_NEAREST);
@@ -202,8 +215,8 @@ apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, 
 				sv->w = r->width;
 				sv->h = r->height;
 			}
-			sv->aw = restore ? sv->w : lround(sv->w * s);
-			sv->ah = restore ? sv->h : lround(sv->h * s);
+			sv->aw = restore ? sv->w : scaled(x + sv->w, s) - ax;
+			sv->ah = restore ? sv->h : scaled(y + sv->h, s) - ay;
 			wlr_scene_rect_set_size(r, sv->aw, sv->ah);
 		}
 	}
@@ -239,7 +252,7 @@ anim_finish(struct anim *a)
 		int x, y;
 		root_position(a, &x, &y);
 		wlr_scene_node_set_position(&a->root->node, x, y);
-		apply_tree(a, a->root, 1, 1, true);
+		apply_tree(a, a->root, 1, 1, true, 0, 0, 0, 0);
 	}
 	anim_free(a);
 }
@@ -281,7 +294,7 @@ anim_step(struct anim *a, int64_t now)
 	root_position(a, &x, &y);
 	wlr_scene_node_set_position(&a->root->node,
 		lround(x + a->cx * (1 - s) + a->dx * fx), lround(y + a->cy * (1 - s) + a->dy * fy));
-	apply_tree(a, a->root, s, alpha, false);
+	apply_tree(a, a->root, s, alpha, false, 0, 0, 0, 0);
 }
 
 static struct anim *
