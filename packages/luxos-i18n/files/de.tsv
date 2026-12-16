@@ -6059,3 +6059,4 @@ Performance Look Is On	Look Leistung ist aktiv
 processor	Prozessor
 %s of original capacity	%s der ursprünglichen Kapazität
 %s of original capacity – the battery is worn	%s der ursprünglichen Kapazität – der Akku ist verschlissen
+Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Firewall: %s ist auf diesem Computer erlaubt, steht aber nicht in „firewall.%s“ in der Datei (wahrscheinlich später hinzugefügt, z. B. in den Einstellungen). Um es zu behalten, fügen Sie es dieser Liste hinzu.

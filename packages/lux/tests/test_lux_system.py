@@ -387,6 +387,11 @@ class PlanTest(Base):
         self.assertEqual(self.texts(plan), ["firewall + allow incoming 5432/tcp from everywhere"])
         plan = self.plan({"firewall": {"enable": False, "allow_lan": []}})
         self.assertEqual(self.texts(plan), ["firewall - stop allowing incoming 5432/tcp from this network"])
+        # vyjimka mimo soubor (pridana pozdeji v Nastaveni): plan rekne proc a jak ji ponechat
+        self.assertEqual(plan.notes, ["Firewall: 5432/tcp is allowed on this computer but not listed in "
+                                      "\"firewall.allow_lan\" in the file (probably added later, e.g. in Settings). "
+                                      "To keep it, add it to that list."])
+        self.assertFalse(self.plan({"firewall": {"allow": ["22/tcp", "53"], "allow_lan": ["5432/tcp"]}}).notes)
         plan.changes[0].action()
         with open(self.log) as f:
             self.assertIn("luxos-firewall deny 5432/tcp", f.read())

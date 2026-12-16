@@ -6058,3 +6058,4 @@ Performance Look Is On	Vzhled Výkon je zapnutý
 processor	procesor
 %s of original capacity	%s původní kapacity
 %s of original capacity – the battery is worn	%s původní kapacity – baterie je opotřebovaná
+Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Firewall: %s je na tomto počítači povolen, ale v souboru chybí v seznamu „firewall.%s“ (nejspíš přidán později, např. v Nastavení). Chcete-li ho ponechat, přidejte ho do tohoto seznamu.

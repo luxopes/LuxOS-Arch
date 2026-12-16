@@ -2649,6 +2649,7 @@ def compute_firewall(fw, st, plan):
             spec = f"{port}/{proto}"
             plan.add("firewall", "+", text_add % spec.replace("-", ":"), 70,
                      lambda s=spec, src=source: run([fwtool, "allow", s, "--from", src]), target=spec)
+        extra = []
         for port, proto in sorted(have_now - want):
             spec = f"{port}/{proto}"
             # stejny port v druhem seznamu: "allow" ho uz prepsal, mazat by ho odebralo uplne
@@ -2656,6 +2657,12 @@ def compute_firewall(fw, st, plan):
                 continue
             plan.add("firewall", "-", text_del % spec.replace("-", ":"), 70,
                      lambda s=spec: run([fwtool, "deny", s]), target=spec)
+            extra.append(spec.replace("-", ":"))
+        if extra:
+            # seznam v souboru je uplny: vyjimka pridana pozdeji (Nastaveni, luxos-firewall) by jinak tise zmizela
+            plan.notes.append(_("Firewall: %s is allowed on this computer but not listed in \"firewall.%s\" in the "
+                                "file (probably added later, e.g. in Settings). To keep it, add it to that list.")
+                              % (", ".join(extra), key))
     if "enable" in fw and (fw["enable"] != cur["enable"] or (fw["enable"] and not st.enabled(FIREWALL_UNIT))):
         if fw["enable"]:
             plan.add("firewall", "+", _("turn on the firewall"), 71, lambda: run([fwtool, "on"]), target="luxos-firewall")

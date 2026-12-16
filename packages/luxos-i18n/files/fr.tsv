@@ -6059,3 +6059,4 @@ Performance Look Is On	Style Performances activé
 processor	processeur
 %s of original capacity	%s de la capacité d'origine
 %s of original capacity – the battery is worn	%s de la capacité d'origine – la batterie est usée
+Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Pare-feu : %s est autorisé sur cet ordinateur mais absent de « firewall.%s » dans le fichier (sans doute ajouté plus tard, par ex. dans Réglages). Pour le garder, ajoutez-le à cette liste.

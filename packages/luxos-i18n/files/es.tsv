@@ -6059,3 +6059,4 @@ Performance Look Is On	Aspecto Rendimiento activado
 processor	procesador
 %s of original capacity	%s de la capacidad original
 %s of original capacity – the battery is worn	%s de la capacidad original: la batería está desgastada
+Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Cortafuegos: %s está permitido en este equipo pero no figura en «firewall.%s» en el archivo (probablemente se añadió después, p. ej. en Configuración). Para conservarlo, añádalo a esa lista.

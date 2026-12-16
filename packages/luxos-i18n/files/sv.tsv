@@ -6059,3 +6059,4 @@ Performance Look Is On	Utseendet Prestanda är på
 processor	processor
 %s of original capacity	%s av ursprunglig kapacitet
 %s of original capacity – the battery is worn	%s av ursprunglig kapacitet – batteriet är slitet
+Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Brandvägg: %s är tillåtet på den här datorn men finns inte i "firewall.%s" i filen (troligen tillagt senare, t.ex. i Inställningar). Lägg till det i den listan för att behålla det.
