@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno v 1.1.0-x7
+
+- V živé relaci lze opět instalovat aplikace z LuxOS Store. Systém před přihlášením zaregistruje LSH, aby nástroj pro ověření oprávnění instalaci hned nezrušil.
+
 ### Opraveno v 1.1.0-x6
 
 - Interní mikrofon ASUS VivoBook X515MA automaticky používá správný vstup kodeku ALC256 (`linux-luxos` 7.3.8-6).

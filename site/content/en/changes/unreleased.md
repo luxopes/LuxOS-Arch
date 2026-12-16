@@ -2,6 +2,10 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### Fixed in 1.1.0-x7
+
+- LuxOS Store can install apps in the live session again. Live setup registers LSH before sign-in so the authorization tool can start the installation.
+
 ### Fixed in 1.1.0-x6
 
 - Switching accounts on the sign-in screen no longer registers a failed login. Incorrect passwords still count toward the lockout limit.
