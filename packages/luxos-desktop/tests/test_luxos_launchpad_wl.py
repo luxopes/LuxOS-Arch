@@ -611,6 +611,21 @@ class WaylandLaunchpad(unittest.TestCase):
         lp.wait(r" launch org.example.Covered.desktop$", start=mark)
         self.assertEqual(self.marker(), ["org.example.Covered"])
 
+    def test_system_monitor_replaces_xfce_task_manager(self):
+        applications = self.tmp / "share/applications"
+        for desktop_id, name in (("luxos-monitor", "System Monitor"), ("xfce4-taskmanager", "Task Manager")):
+            entry = applications / f"{desktop_id}.desktop"
+            entry.write_text(f"[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\n")
+            self.addCleanup(entry.unlink)
+        override = self.tmp / "luxos/xdg/applications/xfce4-taskmanager.desktop"
+        override.write_text("[Desktop Entry]\nType=Application\nName=xfce4-taskmanager\nNoDisplay=true\n")
+        self.addCleanup(override.unlink)
+        self.start()
+        lp = self.resident()
+        self.open_by_key(lp)
+        self.assertIn("luxos-monitor.desktop", self.type_query(lp, "system monitor"))
+        self.assertNotIn("xfce4-taskmanager.desktop", self.type_query(lp, "task manager"))
+
     def test_utilities_folder(self):
         """Aplikace skryte v nabidce prekrytim LuxOS jsou ve slozce Nastroje na konci mrizky (hledani je najde)."""
         self.start()

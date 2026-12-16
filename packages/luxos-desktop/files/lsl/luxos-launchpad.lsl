@@ -39,7 +39,8 @@ BUS_NAME = "cz.luxos.Launchpad"
 BUS_PATH = "/cz/luxos/Launchpad"
 BUS_XML = "<node><interface name='cz.luxos.Launchpad'><method name='Toggle'><arg type='s' direction='in'/></method><method name='Show'><arg type='s' direction='in'/></method><method name='Hide'/></interface></node>"
 
-SELF_IDS = ["luxos-launchpad.desktop", "luxos-search.desktop"]
+# Správce úloh Xfce je náhrada pro starší relace. Launchpad nabízí vlastní Monitor systému.
+HIDDEN_IDS = ["luxos-launchpad.desktop", "luxos-search.desktop", "xfce4-taskmanager.desktop"]
 SORT_LABELS = ["Alphabetical", "Recently used", "Most used", "Category"]
 
 ICON = 60
@@ -98,7 +99,7 @@ function launchpad_visible(info):
         return False
     end
     desktop_id = apps.id(info)
-    if desktop_id in SELF_IDS:
+    if desktop_id in HIDDEN_IDS:
         return False
     end
     launchpad_only = "X-LuxOS-Launchpad" in apps.string(info, "OnlyShowIn").split(";")
