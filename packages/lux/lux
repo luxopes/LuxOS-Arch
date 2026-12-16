@@ -126,7 +126,9 @@ lux_load_config() {
             LUX_ENGINE_CONF=*)
                 # uzivatel bez prav k /run/lux: vlastni kopie (nastroje jadra ji dostanou pres --config)
                 [[ ${line#*=} != /run/lux/engine.conf ]] && export LUX_ENGINE_CONF_FILE=${line#*=} ;;
+            LUX_CHANNEL=stable) LUX_CHANNEL=stable ;;
             LUX_CHANNEL=staging|LUX_CHANNEL=development)
+                LUX_CHANNEL=${line#LUX_CHANNEL=}
                 # kanal aktualizaci staging/development: i balicky .lux z testovaciho/vyvojoveho kanalu serveru LuxOS
                 [[ $LUX_INDEX_URL == https://luxos.lux-ai.cz/repo/* ]] &&
                     LUX_INDEX_URL=https://luxos.lux-ai.cz/${line#LUX_CHANNEL=}/${LUX_INDEX_URL#https://luxos.lux-ai.cz/repo/} ;;

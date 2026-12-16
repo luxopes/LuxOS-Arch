@@ -115,8 +115,10 @@ The test ISO has `"staging"` in the live and the installed system. Show the chan
 `sudo lux system apply` (or `lux config channel stable`). The next
 `lux update` (or Software Update) uses the new channel; LuxOS repositories are read from
 `https://luxos.lux-ai.cz/staging/` instead of `…/repo/`, Arch repositories never change. Going
-from staging back to stable never downgrades packages: newer test versions stay until the
-release catches up.
+from staging back to stable aligns installed LuxOS packages with the stable repository on the
+next update, including older stable versions. The desktop and its login manager change together
+in one transaction. If the stable desktop uses LightDM, it takes over on the next restart.
+Apps with no version in stable remain installed.
 
 ## Files
 
