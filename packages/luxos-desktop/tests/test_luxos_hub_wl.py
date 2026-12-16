@@ -109,6 +109,12 @@ class HubWayland:
                 raise RuntimeError(f"{name}: " + r.stdout + r.stderr)
         os.symlink("luxos-hub", cls.bin / "luxos-control-center")
         os.symlink("luxos-hub", cls.bin / "luxos-calendar")
+        # aplikace spoustene z dlazdic jen zapisou spusteni: skutecna aplikace hostitele z /usr/bin by
+        # otevrela okno, to vzalo fokus a Ovladaci centrum otevrene hned potom se zavrelo (issue #3)
+        cls.apps = cls.tmp / "apps.log"
+        for name in ("luxos-bluetooth",):
+            (cls.bin / name).write_text(f"#!/bin/sh\necho {name} >> '{cls.apps}'\n")
+            (cls.bin / name).chmod(0o755)
 
     @classmethod
     def tearDownClass(cls):
@@ -307,6 +313,14 @@ class HubWayland:
         self.assertNotIn("shown", self.cc.lines()[mark:], "klik mimo okno znovu otevrel")
         self.assertIsNone(hub.poll())
 
+    def wait_app(self, name, count, timeout=5):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.apps.exists() and self.apps.read_text().split().count(name) >= count:
+                return True
+            time.sleep(0.05)
+        return False
+
     def test_wifi_and_bluetooth_tiles_toggle_on_bubble_open_on_rest(self):
         # jako verze 1.1.1: bublina s ikonou prepne, zbytek dlazdice otevre okno Wi-Fi z listy / aplikaci Bluetooth
         self.start()
@@ -345,12 +359,14 @@ class HubWayland:
         self.input(pos["bt-title"], "sleep 0.1", "click")
         self.cc.wait("tile Bluetooth settings", mark)
         self.cc.wait("hidden", mark)
+        self.assertTrue(self.wait_app("luxos-bluetooth", 1), "Bluetooth title opens the Bluetooth app")
         pos = open_cc()
         mark = self.cc.mark()
         self.input(pos["bt-bubble"], "sleep 0.1", "click")
         self.cc.wait("tile Bluetooth toggle", mark)
         # bez BlueZ otevre bublina aplikaci Bluetooth a okno zavre
         self.cc.wait("hidden", mark)
+        self.assertTrue(self.wait_app("luxos-bluetooth", 2), "without BlueZ the bubble opens the Bluetooth app")
         # napajeni v nadpisu (One UI): nabidka LuxOS listy pod logem na stejnem vystupu
         time.sleep(0.6)
         pos = open_cc()
