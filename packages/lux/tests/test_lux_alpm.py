@@ -643,6 +643,66 @@ class Transactions(unittest.TestCase):
         self.assertIn("Upgraded 1 package in", out)
         self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
 
+    @staticmethod
+    def stable_transition_world(h):
+        repos = {db.name: db for db in h.sync}
+        repos["luxos"].add(fake.Package("luxos-desktop", "1.1.0-113.7", depends=["lightdm"]))
+        repos["luxos"].add(fake.Package("lsh", "1.0.0-5"))
+        repos["extra"].add(fake.Package("lightdm", "1.32.0-1"))
+        repos["core"].add(fake.Package("bash", "5.3.20-1"))
+        h.local.add(fake.Package("luxos-desktop", "1.1.0-218", depends=["luxos-greetd"]))
+        h.local.add(fake.Package("luxos-greetd", "1.1.0-15", depends=["luxos-desktop", "luxwm"]))
+        h.local.add(fake.Package("luxwm", "0.1.0-62"))
+        h.local.add(fake.Package("lsh", "5.3.20-1.1"))
+        h.local.add(fake.Package("bash", "5.3.20-1.1", depends=["lsh=5.3.20-1.1"]))
+        h.local.get_pkg("htop").version = "9.0.0-1"
+
+    def stable_transition_api(self):
+        api = make_api()
+        register = api.Handle.register_syncdb
+
+        def register_world(handle, name, signature):
+            database = register(handle, name, signature)
+            if name == "extra":
+                self.stable_transition_world(handle)
+            return database
+
+        api.Handle.register_syncdb = register_world
+        return api
+
+    def test_stable_reconciles_desktop_login_manager_and_shell_in_one_transaction(self):
+        conf = CONF.replace("https://lsl.lux-ai.cz/luxos/", "https://luxos.lux-ai.cz/repo/")
+        rc, out, h = run(["-y", "update"], api=self.stable_transition_api(), conf=conf)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Returning LuxOS packages to their stable versions", out)
+        transaction = h.transactions[-1]
+        self.assertEqual({p.name for p in transaction.to_add}, {"luxos-desktop", "lsh", "bash", "lightdm"})
+        self.assertEqual(transaction.to_add[0].name, "bash")
+        self.assertEqual([p.name for p in transaction.to_remove], ["luxos-greetd"])
+        self.assertEqual(h.local.get_pkg("luxos-desktop").version, "1.1.0-113.7")
+        self.assertEqual(h.local.get_pkg("bash").version, "5.3.20-1")
+        self.assertIsNotNone(h.local.get_pkg("lightdm"))
+        self.assertIsNone(h.local.get_pkg("luxos-greetd"))
+        self.assertIsNotNone(h.local.get_pkg("luxwm"))
+        self.assertIsNotNone(h.local.get_pkg("aur-tool"))
+        self.assertEqual(h.local.get_pkg("htop").version, "9.0.0-1")
+
+    def test_staging_keeps_newer_versions(self):
+        conf = CONF.replace("https://lsl.lux-ai.cz/luxos/", "https://luxos.lux-ai.cz/staging/")
+        rc, out, h = run(["-y", "update"], api=self.stable_transition_api(), conf=conf)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(h.local.get_pkg("luxos-desktop").version, "1.1.0-218")
+        self.assertIsNotNone(h.local.get_pkg("luxos-greetd"))
+
+    def test_pinned_greeter_blocks_the_desktop_transition(self):
+        conf = CONF.replace("https://lsl.lux-ai.cz/luxos/", "https://luxos.lux-ai.cz/repo/")
+        conf = conf.replace("CheckSpace", "IgnorePkg = luxos-greetd\nCheckSpace")
+        rc, out, h = run(["-y", "update"], api=self.stable_transition_api(), conf=conf)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("Unpin luxos-greetd", out)
+        self.assertEqual(h.local.get_pkg("luxos-desktop").version, "1.1.0-218")
+        self.assertIsNotNone(h.local.get_pkg("luxos-greetd"))
+
     def test_upgrade_nothing(self):
         def prep(h):
             pass
@@ -785,6 +845,38 @@ class Transactions(unittest.TestCase):
         self.assertIn("Downloaded package htop was damaged, downloading it again", out)
         self.assertFalse(os.path.exists(bad))
         self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
+
+    def test_checksum_error_without_callback_downloads_again(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            bad = Path(directory) / "htop-3.3.0-2-x86_64.pkg.tar.zst"
+            signature = Path(f"{bad}.sig")
+            good = Path(directory) / "archlinux-keyring-2-1-x86_64.pkg.tar.zst"
+            bad.write_bytes(b"old archive with the same version")
+            signature.write_bytes(b"signature of the old archive")
+            good.write_bytes(b"unrelated package")
+
+            api = make_api()
+            register = api.Handle.register_syncdb
+
+            def register_with_checksum(h, name, sig):
+                db = register(h, name, sig)
+                if name == "extra":
+                    db.get_pkg("htop").sha256sum = hashlib.sha256(b"correct archive").hexdigest()
+                    h.commit_errors.append(fake.error("transaction failed", 35, None))
+                return db
+
+            api.Handle.register_syncdb = register_with_checksum
+            conf = CONF.replace("/var/cache/lux/pkg/", directory)
+            rc, out, h = run(["-y", "install", "htop"], api=api, conf=conf)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("Downloaded package htop was damaged, downloading it again", out)
+            self.assertFalse(bad.exists())
+            self.assertFalse(signature.exists())
+            self.assertTrue(good.exists())
+            self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
 
     def test_corrupted_twice_names_package(self):
         def prep(h):

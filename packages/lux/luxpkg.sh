@@ -241,14 +241,18 @@ lp_install_name() {
 
 # Aktualizace nainstalovanych balicku lux podle indexu
 lp_updates() {  # vypise "name stara nova"
-    local f name cur new
+    local f name cur new cmp
     [[ -d $LUX_DB ]] || return 0
     for f in "$LUX_DB"/*.json; do
         [[ -e $f ]] || continue
         name=$(jq -r .name "$f")
         cur=$(lp_installed_version "$name")
         new=$(lp_index_entry "$name" | jq -r '"\(.version)-\(.release // 1)"' 2>/dev/null)
-        [[ -n $new && $new != null-* ]] && (( $(vercmp "$new" "$cur") > 0 )) && echo "$name $cur $new"
+        [[ -n $cur && -n $new && $new != null-* ]] || continue
+        cmp=$(vercmp "$new" "$cur") || continue
+        if ((cmp > 0)) || [[ ${LUX_CHANNEL-} == stable && $cmp == -1 ]]; then
+            echo "$name $cur $new"
+        fi
     done
 }
 

@@ -40,6 +40,11 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - **Diagnostika zamrzání na Intel Gemini Lake.** `sudo luxos-care gemini-idle-test` zapne `acpi_idle` s limitem C1 na jeden start. Žurnál se zapisuje každých 10 sekund a při nedostatku paměti na strojích do 4 GiB zasáhne earlyoom dřív.
 - **Dock na X11** se po najetí na spodní hranu dál vysune. Kurzorem pak lze odjet i po jednom pixelu (`luxos-desktop` 1.1.0-113.7).
 
+### Opraveno – aktualizace 2026-12-16
+
+- **LuxAI: Stop vždy zabere** (`luxai` 2.1.0-3.7): když se nástroj agenta zasekl, zůstalo okno navždy na „Stopping…“. Když agent do 8 s po Stop neskončí, LuxAI krok opustí, konverzaci uloží a další zprávu jde poslat hned.
+- **Návrat ze staging na stable srovná balíčky LuxOS** (`lux` 0.3.0-39): po přepnutí kanálu zpět na stable příští aktualizace nainstaluje stabilní verze balíčků LuxOS, i když jsou starší. Poškozený balíček v cache se pozná podle kontrolního součtu a stáhne znovu.
+
 ## 1.0.6 „Sirius“ – 2026-12-13
 
 Vydání 1.0.6 „Sirius“: opravy z hlášení uživatelů a nové instalační ISO. Obsahuje i všechny opravy, které počítače s 1.0.5 už dostaly aktualizacemi (viz níže). Nainstalované systémy ho dostanou přes `lux update`.

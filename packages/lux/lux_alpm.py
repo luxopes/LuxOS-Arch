@@ -31,6 +31,7 @@ import bisect
 import contextlib
 import fnmatch
 import glob
+import hashlib
 import os
 import re
 import shutil
@@ -213,6 +214,7 @@ def visible_len(s):
 
 
 # ---- chyby srozumitelne ----------------------------------------------------------------------
+ALPM_PKG_INVALID = {35, 36}  # ALPM_ERR_PKG_INVALID, ALPM_ERR_PKG_INVALID_CHECKSUM
 DETAIL_LINES = 6   # radky detailu chyby vypsane i bez --verbose
 
 
@@ -1749,12 +1751,14 @@ class Lux:
             plan = self.plan(to_add, to_remove)
             if not confirmed:
                 self.show_plan(action, plan, to_add, to_remove)
-                if action == "remove":
+                if action == "remove" or remove:
                     self.check_holdpkg(to_remove)
                 if not ui.ask(plan_question(action, plan["count"], plan["download"], plan["delta"])):
                     raise LuxError("cancelled", _("Cancelled"))
             self.cb.reset("commit", plan["download"], plan["ops"], plan.get("sizes"),
                           list(getattr(self.h, "cachedirs", None) or []), self.hook_plan(to_add, to_remove))
+            checksums = {p.filename: p.sha256sum for p in to_add if getattr(p, "sha256sum", None)}
+            cachedirs = list(h.cachedirs or [])
             start = time.time()
             files = not flags.get("downloadonly")
             if files:
@@ -1778,18 +1782,25 @@ class Lux:
                 # nepomuze a "zkontrolujte internet" by bylo zavadejici
                 if kind == "network" and stale_download(text):
                     kind = "outdated"
+                corrupt_files = set(self.cb.corrupted)
+                if _n in ALPM_PKG_INVALID and self.cb.current is None:
+                    # pyalpm can omit the filename and corruption callback from this error.
+                    for path in mismatched_cache_files(cachedirs, checksums):
+                        corrupt_files.update((path, path + ".sig"))
+                    if corrupt_files:
+                        kind = "corrupt"
                 err = LuxError(kind, plain_message(kind), [msg] + det + self.cb.log_errors)
                 # sit: nic se jeste neinstalovalo (stahuje se pred instalaci) -> zopakovat
                 if kind == "network" and self.cb.current is None:
                     raise _Retry(err)
                 # poskozeny balik z mezipameti (kontrola probiha pred instalaci): smazat a stahnout znovu
                 if kind == "corrupt" and self.cb.current is None:
-                    for f in self.cb.corrupted:
+                    for f in corrupt_files:
                         try:
                             os.unlink(f)
                         except OSError:
                             pass
-                    raise _RetryCorrupt(err, sorted({package_from_file(f) for f in self.cb.corrupted}))
+                    raise _RetryCorrupt(err, sorted({package_from_file(f) for f in corrupt_files}))
                 raise err
             if self.interrupted:
                 # libalpm po t.interrupt() skonci po rozdelanem baliku bez chyby - zbytek se nenainstaloval
@@ -2025,6 +2036,22 @@ class _Reprovide(Exception):
         self.extra = extra
 
 
+def mismatched_cache_files(cachedirs, checksums):
+    """Find stale archives by their checksum in the selected repository database."""
+    for filename, expected in checksums.items():
+        for directory in cachedirs:
+            path = os.path.join(directory, filename)
+            try:
+                with open(path, "rb") as archive:
+                    actual = hashlib.file_digest(archive, "sha256").hexdigest()
+            except OSError:
+                continue
+            if actual != expected:
+                yield path
+            # libalpm uses the first cached copy of the archive.
+            break
+
+
 def package_from_file(path):
     """/var/cache/lux/pkg/firefox-132.0-1-x86_64.pkg.tar.zst -> firefox"""
     base = os.path.basename(path)
@@ -2246,6 +2273,52 @@ def newer_keyrings(lux):
     return out
 
 
+def stable_channel_plan(lux):
+    """Align official LuxOS packages with stable without lowering Arch or local packages."""
+    dbs = lux.syncdbs("Upgrade")
+    stable = {repo["name"] for repo in lux.conf.repos
+              if repo["name"] in ("luxos", "luxos-apps", "luxos-drivers")
+              and any(url.startswith("https://luxos.lux-ai.cz/repo/") for url in repo.get("Server", []))}
+    if "luxos" not in stable:
+        return [], []
+    if any(url.startswith(("https://luxos.lux-ai.cz/staging/", "https://luxos.lux-ai.cz/development/"))
+           for repo in lux.conf.repos for url in repo.get("Server", [])):
+        return [], []
+
+    ignore_packages = lux.conf.list("IgnorePkg")
+    ignore_groups = lux.conf.list("IgnoreGroup")
+
+    def ignored(pkg):
+        return (any(fnmatch.fnmatchcase(pkg.name, pattern) for pattern in ignore_packages)
+                or any(fnmatch.fnmatchcase(group, pattern) for pattern in ignore_groups for group in pkg.groups))
+
+    add = []
+    for local in lux.localdb.pkgcache:
+        if ignored(local):
+            continue
+        target = next((pkg for db in dbs if (pkg := db.get_pkg(local.name)) is not None), None)
+        if target is None:
+            continue
+        # Staging's split LSH package owns /usr/bin/bash and requires that exact LSH version.
+        # Restore the Arch Bash package in the same transaction as the stable LSH package.
+        lsh_compat = local.name == "bash" and f"lsh={local.version}" in local.depends
+        if lsh_compat and target.db.name == "core" and f"lsh={target.version}" not in target.depends:
+            # Package hooks invoke Bash. Replace the compatibility symlink before changing LSH.
+            add.insert(0, target)
+        elif target.db.name in stable and lux.api.vercmp(local.version, target.version) > 0:
+            add.append(target)
+
+    remove = []
+    greeter = lux.localdb.get_pkg("luxos-greetd")
+    if greeter is not None and any(pkg.name == "luxos-desktop" for pkg in add):
+        if not any(db.get_pkg(greeter.name) is not None for db in dbs):
+            if ignored(greeter):
+                raise LuxError("deps", _("Stable uses LightDM. Unpin luxos-greetd before returning to stable."))
+            # The package's post_remove restores the LightDM service alias before the next boot.
+            remove.append(greeter)
+    return add, remove
+
+
 def cmd_upgrade(lux, args):
     if args.refresh:
         lux.refresh()
@@ -2262,7 +2335,10 @@ def cmd_upgrade(lux, args):
                 lux.transaction("upgrade", add=keys, flags={"needed": True}, explicit=[k.name for k in keys])
             finally:
                 lux.ui.yes = saved
-    n = lux.transaction(action, sysupgrade=True, flags=flags)
+    add, remove = stable_channel_plan(lux) if args.refresh else ([], [])
+    if add:
+        lux.ui.say(_("Returning LuxOS packages to their stable versions"))
+    n = lux.transaction(action, add=add, remove=remove, sysupgrade=True, flags=flags)
     if not n:
         lux.ui.compat(" there is nothing to do")
         lux.ui.ok(_("System packages are up to date"))
