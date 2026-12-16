@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	Aplikace 
 Removing %s…	Odebírám %s…
 Done.	Hotovo.
 Cancelled.	Zrušeno.
+The password was not accepted or this account is not an administrator.	Heslo nebylo přijato, nebo tento účet není správce.
+Administrator access failed: %s	Přístup správce selhal: %s
 Failed: %s	Nezdařilo se: %s
 interactive app store in the terminal	interaktivní obchod s aplikacemi v terminálu
 install packages (repositories, then AUR / Flathub)	instalovat balíky (repozitáře, pak AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	vyčistit mezipaměť a odebrat nepotř
 detect and install missing drivers	najít a nainstalovat chybějící ovladače
 pick the fastest download mirrors	vybrat nejrychlejší zrcadla pro stahování
 check system health	zkontrolovat stav systému
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	při příštím startu otestovat ACPI idle na Gemini Lake (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	Příští start spustí test nečinnosti procesoru Gemini Lake. Restartujte, až budete připraveni.
 recent package changes	poslední změny balíků
 do not ask for confirmation	neptat se na potvrzení
 only official repositories	jen oficiální repozitáře

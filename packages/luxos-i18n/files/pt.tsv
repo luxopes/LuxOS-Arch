@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	O app ser
 Removing %s…	Removendo %s…
 Done.	Concluído.
 Cancelled.	Cancelado.
+The password was not accepted or this account is not an administrator.	A senha não foi aceita ou esta conta não é de administrador.
+Administrator access failed: %s	Falha no acesso de administrador: %s
 Failed: %s	Falha: %s
 interactive app store in the terminal	loja de apps interativa no terminal
 install packages (repositories, then AUR / Flathub)	instalar pacotes (repositórios, depois AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	limpar o cache e remover pacotes desnec
 detect and install missing drivers	detectar e instalar drivers ausentes
 pick the fastest download mirrors	escolher os espelhos de download mais rápidos
 check system health	verificar a saúde do sistema
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	testar ACPI idle no Gemini Lake no próximo arranque (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	O próximo arranque executará o teste de inatividade da CPU Gemini Lake. Reinicie quando estiver pronto.
 recent package changes	alterações recentes de pacotes
 do not ask for confirmation	não pedir confirmação
 only official repositories	somente repositórios oficiais

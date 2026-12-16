@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	De app wo
 Removing %s…	%s wordt verwijderd…
 Done.	Klaar.
 Cancelled.	Geannuleerd.
+The password was not accepted or this account is not an administrator.	Het wachtwoord is niet geaccepteerd of dit account is geen beheerder.
+Administrator access failed: %s	Beheerderstoegang mislukt: %s
 Failed: %s	Mislukt: %s
 interactive app store in the terminal	interactieve appwinkel in de terminal
 install packages (repositories, then AUR / Flathub)	installeer pakketten (repository’s, daarna AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	schoon cache op en verwijder overbodige
 detect and install missing drivers	detecteer en installeer ontbrekende stuurprogramma’s
 pick the fastest download mirrors	kies de snelste downloadmirrors
 check system health	controleer de systeemgezondheid
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	ACPI-idle op Gemini Lake testen bij de volgende start (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	De volgende start voert de Gemini Lake CPU-idletest uit. Start opnieuw op wanneer u klaar bent.
 recent package changes	recente pakketwijzigingen
 do not ask for confirmation	vraag niet om bevestiging
 only official repositories	alleen officiële repository’s

@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	Appen tas
 Removing %s…	Tar bort %s…
 Done.	Klart.
 Cancelled.	Avbrutet.
+The password was not accepted or this account is not an administrator.	Lösenordet godtogs inte eller så är kontot inte administratör.
+Administrator access failed: %s	Administratörsåtkomst misslyckades: %s
 Failed: %s	Misslyckades: %s
 interactive app store in the terminal	interaktiv appbutik i terminalen
 install packages (repositories, then AUR / Flathub)	installera paket (förråd, sedan AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	rensa cachen och ta bort onödiga paket
 detect and install missing drivers	hitta och installera saknade drivrutiner
 pick the fastest download mirrors	välj de snabbaste nedladdningsspeglarna
 check system health	kontrollera systemets hälsa
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	testa ACPI idle på Gemini Lake vid nästa start (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	Nästa start kör Gemini Lake-processorns vilotest. Starta om när du är redo.
 recent package changes	senaste paketändringar
 do not ask for confirmation	fråga inte om bekräftelse
 only official repositories	endast officiella förråd

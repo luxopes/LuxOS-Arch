@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	Прог�
 Removing %s…	Вилучення %s…
 Done.	Готово.
 Cancelled.	Скасовано.
+The password was not accepted or this account is not an administrator.	Пароль не прийнято, або цей обліковий запис не є адміністратором.
+Administrator access failed: %s	Не вдалося отримати права адміністратора: %s
 Failed: %s	Не вдалося: %s
 interactive app store in the terminal	інтерактивна крамниця програм у терміналі
 install packages (repositories, then AUR / Flathub)	інсталювати пакети (репозиторії, потім AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	очистити кеш і вилучи
 detect and install missing drivers	знайти й інсталювати відсутні драйвери
 pick the fastest download mirrors	вибрати найшвидші дзеркала для завантаження
 check system health	перевірити стан системи
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	перевірити ACPI idle на Gemini Lake під час наступного запуску (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	Під час наступного запуску буде виконано тест простою процесора Gemini Lake. Перезапустіть, коли будете готові.
 recent package changes	останні зміни пакетів
 do not ask for confirmation	не питати підтвердження
 only official repositories	лише офіційні репозиторії

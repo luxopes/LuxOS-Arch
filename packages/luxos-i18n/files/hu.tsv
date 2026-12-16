@@ -201,6 +201,8 @@ The app will be removed from this computer. Your files stay untouched.	Az app t�
 Removing %s…	A(z) %s eltávolítása…
 Done.	Kész.
 Cancelled.	Megszakítva.
+The password was not accepted or this account is not an administrator.	A jelszót nem fogadta el a rendszer, vagy ez a fiók nem rendszergazda.
+Administrator access failed: %s	A rendszergazdai hozzáférés sikertelen: %s
 Failed: %s	Sikertelen: %s
 interactive app store in the terminal	interaktív appáruház a terminálban
 install packages (repositories, then AUR / Flathub)	csomagok telepítése (tárolók, majd AUR / Flathub)
@@ -215,6 +217,8 @@ clean cache and remove unneeded packages	gyorsítótár tisztítása és szüks�
 detect and install missing drivers	hiányzó illesztőprogramok felismerése és telepítése
 pick the fastest download mirrors	a leggyorsabb letöltési tükörszerverek kiválasztása
 check system health	a rendszer állapotának ellenőrzése
+test ACPI idle on Gemini Lake at the next start (root, systemd-boot)	ACPI idle tesztelése Gemini Lake-en a következő indításkor (root, systemd-boot)
+The next start will run the Gemini Lake CPU idle test. Restart when ready.	A következő indítás lefuttatja a Gemini Lake processzor üresjárati tesztjét. Indítsa újra, ha készen áll.
 recent package changes	legutóbbi csomagváltozások
 do not ask for confirmation	ne kérjen megerősítést
 only official repositories	csak a hivatalos tárolók

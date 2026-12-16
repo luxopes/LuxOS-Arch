@@ -811,6 +811,47 @@ class StoreGui(unittest.TestCase):
             self.assertEqual(calls, [("install", "kicad"), ("upgrade",)])
             self.assertFalse(win.catalog.updates)
 
+    def test_pkexec_failure_is_not_reported_as_cancelled(self):
+        """pkexec konci 126/127 i kdyz okno pro heslo vubec neprislo: Store pak psal jen "Zruseno."
+        (hlaseni 16. 12. 2026). Zrusene je jen zavrene okno, jinak se ukaze duvod od pkexec.
+        Texty a kody jsou presne ty, ktere pkexec (polkit 126) vypisuje."""
+        cases = [
+            (126, ["Error executing command as another user: Request dismissed\n"], "Cancelled."),
+            (127, [], "Cancelled."),
+            (127, ["The value for the SHELL variable was not found in the /etc/shells file\n", "\n",
+                   "This incident has been reported.\n"],
+             "Failed: Administrator access failed: The value for the SHELL variable was not found in the /etc/shells file"),
+            (127, ["Error executing command as another user: No authentication agent found.\n"],
+             "Failed: Administrator access failed: No authentication agent found."),
+            (127, ["Error executing command as another user: Not authorized\n", "\n",
+                   "This incident has been reported.\n"],
+             "Failed: The password was not accepted or this account is not an administrator."),
+            # chyba samotne instalace s kodem 127 se nezmeni na pkexec
+            (1, ["error: target not found: nothing\n"], "Failed: target not found: nothing"),
+        ]
+        win = store.Store()
+        self.addCleanup(win.destroy)
+        win.show_all()
+        real_popen = subprocess.Popen
+        for rc, output, expected in cases:
+            class FakeHelper:
+                def __init__(self, cmd, **_kw):
+                    self.stdout = iter(output)
+
+                def wait(self):
+                    return rc
+
+            def fake_popen(cmd, **kwargs):
+                if cmd[:2] == ["pkexec", store.HELPER]:
+                    return FakeHelper(cmd, **kwargs)
+                return real_popen(cmd, **kwargs)
+            with self.subTest(rc=rc, output=output[:1]), patch.object(store.subprocess, "Popen", fake_popen):
+                win.status.set_text("")
+                win.run_helper("install", ["geany"], "Installing Geany…")
+                self.assertTrue(pump(lambda: win.status.get_text() not in ("", "Installing Geany…"), 5))
+                self.assertEqual(win.status.get_text(), expected)
+                self.assertFalse(win.progress.get_mapped())
+
     def test_12b_install_updates_card_in_list(self):
         """Instalace z karty v seznamu: tlacitko ukazuje prubeh a po dokonceni Otevrit (driv se seznam
         karet stranky vymazal hned po vytvoreni a karta zustala na Ziskat). Zadna skutecna instalace:

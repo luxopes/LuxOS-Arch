@@ -587,6 +587,23 @@ def fetch_screenshot(url):
     return fetch_screenshot_status(url)[0]
 
 
+def pkexec_failure(rc, text):
+    """pkexec vraci 126/127 i kdyz okno pro heslo vubec neprislo (chybi agent polkitu, shell uctu
+    neni v /etc/shells) - Store pak hlasil jen "Zruseno" bez duvodu (hlaseni 16. 12. 2026, 1.1.0 beta).
+    Zrusenim je jen zavrene okno -> None (jiny kod), "" (zruseno) nebo duvod pro uzivatele."""
+    if rc not in (126, 127):
+        return None
+    if not text or "dismissed" in text:
+        return ""
+    if "Not authorized" in text:
+        return _("The password was not accepted or this account is not an administrator.")
+    return _("Administrator access failed: %s") % text.replace("Error executing command as another user: ", "")
+
+
+def is_pkexec_error(line):
+    return line.startswith(("Error executing command as another user", "Cannot run program")) or "/etc/shells" in line
+
+
 def follow(proc, on_line, error):
     """Cte vystup operace az do konce a pocka na ni -> (kod, chyba). Chyba pri zpracovani radku
     nesmi ukoncit cteni: operace (lux drzi zamek databaze balicku) by se zasekla na plne roure
@@ -2688,7 +2705,7 @@ class Store(Gtk.Window):
         self.progress.show()
         self.progress_pct.set_text("0 %")
         self.progress_pct.show()
-        prog = {"frac": 0.0, "total": 0, "down": 0, "inst": 0, "err": "", "kind": "", "net": False, "machine": False}
+        prog = {"frac": 0.0, "total": 0, "down": 0, "inst": 0, "err": "", "kind": "", "net": False, "machine": False, "auth": ""}
         errors = {"network": _("The internet connection is too slow or unavailable. Try it again later."),
                   "locked": _("Another app is installing software right now. Try it again in a moment."),
                   "disk": _("Not enough free disk space."),
@@ -2759,6 +2776,9 @@ class Store(Gtk.Window):
                              line)
                 if m:
                     GLib.idle_add(view.package, m.group(1))
+            if not prog["machine"] and is_pkexec_error(line):
+                prog["auth"] = prog["auth"] or line
+                return
             if line.startswith("@@"):
                 prog["machine"] = True
                 parse_machine(line)
@@ -2810,6 +2830,10 @@ class Store(Gtk.Window):
         def done(rc, err):
             self.progress.hide()
             self.progress_pct.hide()
+            auth = pkexec_failure(rc, prog["auth"])
+            if auth:
+                # pkexec se nespustil (ne zruseni): ukazat duvod, jinak nejde chybu nahlasit
+                rc, err = 1, auth
             if view:
                 if rc == 0:
                     self.catalog.updates, self.catalog.update_info = [], {}
