@@ -15,6 +15,26 @@ ok "root: ne prazdne heslo" test -n "$root_hash"
 ok "root: shadow 0400 v profilu" grep -q '\["/etc/shadow"\]="0:0:400"' "$A/../profiledef.sh"
 ok "lux: sudo bez hesla zustava (root pres sudo)" grep -q 'ALL=(ALL:ALL) NOPASSWD: ALL' "$A/usr/local/bin/luxos-live-setup"
 
+check_live_shell() (
+    set -e
+    temp=$(mktemp -d)
+    trap 'rm -rf "$temp"' EXIT
+    # Cesty a spravu uctu nahradit, aby test nemenil ucty ani sudoers hostitele.
+    sed "s|/etc/shells|$temp/shells|g" "$A/usr/local/bin/luxos-live-setup" > "$temp/setup"
+    cat > "$temp/stubs" <<'STUBS'
+getent() { return 0; }
+id() { return 0; }
+install() { cat >/dev/null; }
+STUBS
+    printf '/bin/sh\n/usr/bin/bash\n' > "$temp/shells"
+    cp "$temp/shells" "$temp/expected"
+    printf '/usr/bin/lsh\n' >> "$temp/expected"
+    BASH_ENV="$temp/stubs" bash "$temp/setup" || exit 1
+    BASH_ENV="$temp/stubs" bash "$temp/setup" || exit 1
+    cmp "$temp/expected" "$temp/shells"
+)
+ok "live: shell pro pkexec se doplni jednou a ostatni zustanou" check_live_shell
+
 drop=$A/etc/ssh/sshd_config.d/10-luxos-live.conf
 ok "sshd: PermitRootLogin no" grep -qx 'PermitRootLogin no' "$drop"
 ok "sshd: PermitEmptyPasswords no" grep -qx 'PermitEmptyPasswords no' "$drop"
