@@ -236,12 +236,16 @@ def parse_when(text, names):
         return text
     for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d"):
         try:
-            t = time.mktime(time.strptime(text, fmt))
+            st = time.strptime(text, fmt)
         except ValueError:
             continue
+        # konec zadaneho dne/minuty = zacatek dalsiho; mktime s isdst=-1 zvladne i den s 23 nebo 25 h
+        # (zmena casu) a nazvy zaloh se sekundami (minuta z snap_label vybere zalohu z te minuty)
         if fmt == "%Y-%m-%d":
-            t += 86400 - 1
-        older = [n for n in names if snap_time(n) <= t]
+            end = time.mktime((st.tm_year, st.tm_mon, st.tm_mday + 1, 0, 0, 0, 0, 0, -1))
+        else:
+            end = time.mktime((st.tm_year, st.tm_mon, st.tm_mday, st.tm_hour, st.tm_min + 1, 0, 0, 0, -1))
+        older = [n for n in names if snap_time(n) < end]
         if older:
             return older[-1]
         raise BackupError(_("No backup from %s or earlier.") % text)

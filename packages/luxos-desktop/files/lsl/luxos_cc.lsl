@@ -1813,17 +1813,47 @@ end
 
 # ---- akce ----------------------------------------------------------------------------------------------
 
+# Rychle kliknuti za sebou: kazde kliknuti se pocita (lichy pocet = opak puvodniho stavu), dalsi
+# prikaz pro nmcli se posle az po dokonceni predchoziho - zadne kliknuti se neztrati
 function toggle_wifi():
-    call glib.spawn_capture(["env", "LC_ALL=C", "nmcli", "radio", "wifi"], on_toggle_wifi_state, 0)
+    cc["wifi_flips"] = cc.get("wifi_flips", 0) + 1
+    if cc.get("wifi_busy", False):
+        return 0
+    end
+    cc["wifi_busy"] = True
+    cc["wifi_flips"] = 1
+    if glib.spawn_capture(["env", "LC_ALL=C", "nmcli", "radio", "wifi"], on_toggle_wifi_state, 0) == 0:
+        cc["wifi_busy"] = False
+    end
     return 0
 end
 
-function on_toggle_wifi_state(unused, output, status):
-    target = "on"
-    if status == 0 and output.strip() == "enabled":
-        target = "off"
+function wifi_wanted():
+    on = cc["wifi_was_on"]
+    if cc["wifi_flips"] % 2 == 1:
+        on = not on
     end
-    call glib.spawn_watched_data(["nmcli", "radio", "wifi", target], on_command_done_slow, 0)
+    return "on" if on else "off"
+end
+
+function on_toggle_wifi_state(unused, output, status):
+    cc["wifi_was_on"] = status == 0 and output.strip() == "enabled"
+    cc["wifi_sent"] = wifi_wanted()
+    if glib.spawn_watched_data(["nmcli", "radio", "wifi", cc["wifi_sent"]], on_wifi_done, 0) == 0:
+        cc["wifi_busy"] = False
+    end
+    return 0
+end
+
+function on_wifi_done(unused, pid, status):
+    if wifi_wanted() != cc["wifi_sent"]:
+        cc["wifi_sent"] = wifi_wanted()
+        if glib.spawn_watched_data(["nmcli", "radio", "wifi", cc["wifi_sent"]], on_wifi_done, 0) != 0:
+            return 0
+        end
+    end
+    cc["wifi_busy"] = False
+    call refresh_slow()
     return 0
 end
 

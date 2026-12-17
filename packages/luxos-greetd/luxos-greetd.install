@@ -26,8 +26,18 @@ _autologin_from_lightdm() {
     printf '\n[initial_session]\ncommand = "%s"\nuser = "%s"\n' "$cmd" "$user" >>"$conf"
 }
 
+_keyring_pam() {
+    # klicenka (Posta, prohlizece, VS Code) se odemkne heslem pri prihlaseni; /etc/pam.d/greetd
+    # upraveny (otisk prstu) pacman nenahradi, proto radky doplnit
+    local pam=/etc/pam.d/greetd
+    [ -f "$pam" ] || return 0
+    grep -q pam_gnome_keyring "$pam" && return 0
+    printf -- '-auth      optional     pam_gnome_keyring.so\n-session   optional     pam_gnome_keyring.so auto_start\n' >>"$pam"
+}
+
 post_install() {
     _autologin_from_lightdm
+    _keyring_pam
     # display-manager.service je alias: enable -f ho prepise z lightdm na greetd (projevi se po restartu)
     systemctl disable lightdm.service greetd.service >/dev/null 2>&1
     systemctl enable -f luxos-greetd.service >/dev/null 2>&1
@@ -35,6 +45,7 @@ post_install() {
 }
 
 post_upgrade() {
+    _keyring_pam
     systemctl is-enabled -q luxos-greetd.service 2>/dev/null || post_install
 }
 

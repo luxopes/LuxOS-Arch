@@ -137,6 +137,17 @@ class Window(unittest.TestCase):
         self.keys("=")
         self.assertEqual(self.result(), "35")
 
+    def test_minus_after_operator_is_sign(self):
+        """D-03: 2*-3 = -6, ne 2-3 (minus po operatoru je znamenko)."""
+        self.keys("2*-3=")
+        self.assertEqual(self.result(), "-6")
+        self.keys("(-2)*3=")
+        self.assertEqual(self.result(), "-6")
+        self.keys("5-3=")
+        self.assertEqual(self.result(), "2")
+        self.keys("5+*2=")
+        self.assertEqual(self.result(), "10")
+
     def test_nested_parentheses(self):
         self.keys("2*((1+2)*3)")
         self.act("func sqrt")

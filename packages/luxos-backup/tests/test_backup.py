@@ -496,6 +496,30 @@ class Restore(Env):
             with self.assertRaises(core.BackupError):
                 core.parse_when("2001-01-01", [self.name])
 
+    def test_when_across_dst_and_minutes(self):
+        """D-01: konec dne podle mistniho casu i pri zmene casu; minuta ze snap_label vybere tu zalohu."""
+        old = os.environ.get("TZ")
+        os.environ["TZ"] = "Europe/Prague"
+        time.tzset()
+        try:
+            # jaro 2026-03-29 (den ma 23 h): 23:50 CEST = 21:50 UTC, 30. 3. 00:30 CEST = 22:30 UTC
+            spring = ["2026-03-29-215000", "2026-03-29-223000"]
+            self.assertEqual(core.parse_when("2026-03-29", spring), "2026-03-29-215000")
+            # podzim 2026-10-25 (25 h): 23:30 CET = 22:30 UTC patri jeste do 25. 10.
+            autumn = ["2026-10-24-120000", "2026-10-25-223000", "2026-10-25-233000"]
+            self.assertEqual(core.parse_when("2026-10-25", autumn), "2026-10-25-223000")
+            # zaloha se sekundami: datum a cas z vypisu (snap_label) vybere prave ji
+            names = ["2026-10-26-140000", "2026-10-26-140042", "2026-10-26-140130"]
+            label = core.snap_label("2026-10-26-140042")
+            self.assertEqual(label, "2026-10-26 15:00")
+            self.assertEqual(core.parse_when(label, names), "2026-10-26-140042")
+        finally:
+            if old is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = old
+            time.tzset()
+
     def test_find_machine_root(self):
         self.assertEqual(core.find_machine_root(self.disk), self.root)
         self.assertEqual(core.find_machine_root(os.path.join(self.disk, core.TOP)), self.root)

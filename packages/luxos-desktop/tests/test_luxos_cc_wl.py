@@ -115,8 +115,8 @@ FAKE_BIN = {
     "nmcli": r'''
 case "$*" in
     "radio wifi") cat "$FAKE_STATE/wifi" ;;
-    "radio wifi on") echo enabled >"$FAKE_STATE/wifi" ;;
-    "radio wifi off") echo disabled >"$FAKE_STATE/wifi" ;;
+    "radio wifi on") [ -e "$FAKE_STATE/slow" ] && sleep 1; echo enabled >"$FAKE_STATE/wifi" ;;
+    "radio wifi off") [ -e "$FAKE_STATE/slow" ] && sleep 1; echo disabled >"$FAKE_STATE/wifi" ;;
     "-t -f ACTIVE,SSID device wifi") [ "$(cat "$FAKE_STATE/net")" = wifi ] && echo "yes:Home Network" ;;
     "-t -f CONNECTIVITY general") echo full ;;
     "-t -f TYPE,STATE device") case "$(cat "$FAKE_STATE/net")" in
@@ -537,6 +537,24 @@ class ControlCenterLabwc(ControlCenter, unittest.TestCase):
 
 
 class Interaction:
+    def test_wifi_quick_double_click(self):
+        """D-04: druhe kliknuti behem pomaleho vypnuti se neztrati - Wi-Fi zustane zapnuta."""
+        self.start()
+        (self.session / "state" / "slow").write_text("")
+        self.open()
+        self.click("wifi-bubble")
+        time.sleep(0.2)
+        self.click("wifi-bubble")
+        lines = self.wait_call("nmcli radio wifi on", timeout=8.0)
+        radio = [x for x in lines if x.startswith("nmcli radio wifi ")]
+        self.assertEqual(radio[-2:], ["nmcli radio wifi off", "nmcli radio wifi on"], radio)
+        wifi = self.session / "state" / "wifi"
+        deadline = time.monotonic() + 5.0
+        while wifi.read_text().strip() != "enabled" and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertEqual(wifi.read_text().strip(), "enabled")
+        self.assert_bubble("wifi-bubble", True, timeout=5.0)
+
     def test_tiles_toggle_real_backends(self):
         self.start()
         self.open()

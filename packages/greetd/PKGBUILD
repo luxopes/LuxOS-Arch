@@ -6,7 +6,7 @@
 pkgbase=greetd
 pkgname=($pkgbase $pkgbase-agreety)
 pkgver=0.10.3
-pkgrel=2.1
+pkgrel=2.2
 pkgdesc='Generic greeter daemon'
 arch=(x86_64)
 url="https://git.sr.ht/~kennylevinsen/$pkgbase"
@@ -28,7 +28,7 @@ source=("$_archive.tar.gz::$url/archive/$pkgver.tar.gz"
         cancel-pam-conversation.patch)
 sha256sums=('ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b'
             '896b7c9b5ec9c9c5795842db9b0f0d792b9d0ceda35891c5c169a9150795b8d1'
-            '993a3096c2b113e6800f2abbd5d4233ebf1a97eef423990d3187d665d3490b92'
+            '1eada0f802f3fb79d4ef7b36113f0ae6e618eeb0b7fb8c9733e4c250a5f796cd'
             'e9ae9201bcc05aec578fdece46fe8a36911689386ed3f51ac03292c3c339a83d')
 
 prepare() {

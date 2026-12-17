@@ -1040,6 +1040,17 @@ function is_digit(ch):
     return len(ch) == 1 and ord(ch) >= 48 and ord(ch) <= 57
 end
 
+function typed_operator(ch):
+    # 2*-3 z klavesnice: minus po operatoru nebo zavorce je znamenko dalsiho cisla, ne zmena operatoru
+    if ch == "-" and S["entry"] == "" and len(S["tokens"]) > 0 and (is_op(last()) or last() == "("):
+        S["entry"] = "-0"
+        S["fresh"] = False
+        call refresh()
+        return 0
+    end
+    return operator(ch)
+end
+
 function handle_key(key, ch, ctrl):
     lower = key.lower()
     if ctrl and (key == "1" or key == "2"):
@@ -1053,7 +1064,7 @@ function handle_key(key, ch, ctrl):
     elif ch == "." or ch == ",":
         call point()
     elif ch != "" and "+-*/^".find(ch) >= 0:
-        call operator(ch)
+        call typed_operator(ch)
     elif ch == "(" or ch == ")":
         call paren(ch)
     elif ch == "%":
@@ -1147,7 +1158,7 @@ function on_test(command, rest):
             elif ch == ".":
                 call point()
             else:
-                call operator(ch)
+                call typed_operator(ch)
             end
         end
     elif command == "act":
