@@ -101,6 +101,9 @@ bar_draw(int w, int h, double fw)
 {
 	cairo_surface_t *s;
 	struct wlr_buffer *buffer = cairo_buffer_create(w, h, &s);
+	if (!buffer) {
+		return NULL;
+	}
 	cairo_t *cr = cairo_create(s);
 	cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
 	cairo_set_source_rgba(cr, 0, 0, 0, 0);
@@ -224,8 +227,8 @@ cover_init(double time_scale)
 {
 	cover.time_scale = time_scale;
 	comp.cover = wlr_scene_tree_create(comp.desktop_tree);
-	cover.rect = wlr_scene_rect_create(comp.cover, 32768, 32768, (float[4]){ 0, 0, 0, 1 });
-	wlr_scene_node_set_position(&cover.rect->node, -16384, -16384);
+	cover.rect = wlr_scene_rect_create(comp.cover, 1048576, 1048576, (float[4]){ 0, 0, 0, 1 });
+	wlr_scene_node_set_position(&cover.rect->node, -524288, -524288);
 	wlr_scene_node_set_enabled(&comp.cover->node, false);
 }
 
@@ -301,6 +304,10 @@ luxcomp_cover_frame(const char *path, int64_t max_age_s)
 	}
 	cairo_surface_t *s;
 	struct wlr_buffer *buffer = cairo_buffer_create(w, h, &s);
+	if (!buffer) {
+		fclose(f);
+		return 0;
+	}
 	unsigned char *data = cairo_image_surface_get_data(s);
 	int stride = cairo_image_surface_get_stride(s);
 	bool ok = true;

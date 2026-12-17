@@ -120,7 +120,7 @@ end
 function save_state(extra):
     saved = load_saved()
     saved["last-user"] = current_name()
-    if current_name() != "":
+    if current_name() != "" and len(state["sessions"]) > 0 and state["session"] < len(state["sessions"]):
         saved["session." + current_name()] = state["sessions"][state["session"]]["id"]
     end
     saved.update(extra)
@@ -1089,6 +1089,11 @@ function start_auth():
 end
 
 function start_session():
+    if len(state["sessions"]) == 0:
+        call log("no sessions available")
+        call set_hint(i18n.T("No desktop session is installed."), True)
+        return 0
+    end
     s = state["sessions"][state["session"]]
     state["phase"] = "start"
     call log("start " + s["id"] + " " + " ".join(session_command(s)))
@@ -1099,10 +1104,14 @@ end
 # greetd relaci spusti, az greeter skonci: posledni snimek je tapeta bez formulare (luxwm --greeter pak skonci s nim)
 function leave():
     state["leaving"] = True
-    s = state["sessions"][state["session"]]
     extra = {}
-    if s["type"] == "wayland" and not SWITCH_GREETER:
+    if len(state["sessions"]) > 0 and state["session"] < len(state["sessions"]) and state["sessions"][state["session"]]["type"] == "wayland" and not SWITCH_GREETER:
         extra["wayland-start"] = String(gsys.epoch())
+        # stary marker uspešneho startu nesmi schovat selhani teto relace
+        marker = "/tmp/luxos-wayland-started-" + current_name()
+        if current_name() != "" and exists(marker):
+            call glib.unlink(marker)
+        end
     end
     call save_state(extra)
     if not SWITCH_GREETER:
@@ -1232,7 +1241,7 @@ function select_user(index):
     call pick_session()
     call set_hint("", False)
     call reset_field()
-    call log("user " + current()["name"] + " session " + state["sessions"][state["session"]]["id"])
+    call log("user " + current()["name"] + " session " + (state["sessions"][state["session"]]["id"] if len(state["sessions"]) > 0 else "none"))
     if state["phase"] != "idle":
         call cancel_session()
     elif state["restart_auth"]:
@@ -1246,7 +1255,7 @@ function choose_session(index):
     if not state["leaving"] and state["phase"] != "start" and index >= 0 and index < len(state["sessions"]) and index != state["session"]:
         state["session"] = index
         state["notice"] = ""
-        call log("session " + state["sessions"][state["session"]]["id"])
+        call log("session " + (state["sessions"][state["session"]]["id"] if state["session"] < len(state["sessions"]) else "none"))
     end
     call redraw()
     return 0
@@ -1365,7 +1374,7 @@ function on_key(event, widget):
         call clear_input()
     elif not can_resume() and not live_continue() and (mods & (MOD_CTRL | MOD_ALT)) == 0:
         ch = gtk.event_key_text(event)
-        if ch != "" and ord(ch) >= 32 and len(state["input"]) < 512:
+        if ch != "" and ord(ch) >= 32 and input_fits(ch):
             state["input"].append(ch)
             if ui["error"]:
                 call set_hint("", False)
@@ -1374,6 +1383,15 @@ function on_key(event, widget):
         end
     end
     return True
+end
+
+function input_fits(ch):
+    # luxos-auth prijme nejvyse 1023 bajtu hesla (SECRET_MAX 1024)
+    total = text.utf8_length(ch)
+    for c in state["input"]:
+        total += text.utf8_length(c)
+    end
+    return total <= 1023
 end
 
 function on_key_release(event, widget):
@@ -1500,7 +1518,16 @@ function check_failed_start():
     saved = load_saved()
     started = text.to_int(saved.get("wayland-start", ""), 0)
     if started > 0:
-        if gsys.epoch() - started < 10 and first_of_type("x11") >= 0:
+        marker = "/tmp/luxos-wayland-started-" + saved.get("last-user", current_name())
+        began = 0
+        if exists(marker) and lglib.read_text(marker).strip() != "":
+            began = text.to_int(lglib.read_text(marker).strip(), 0)
+        end
+        if began >= started:
+            # relace se opravdu spustila a uzivatel se jen rychle odhlasil: neni to selhani
+            call log("wayland session started, fast logout")
+            call glib.unlink(marker)
+        elif gsys.epoch() - started < 10 and first_of_type("x11") >= 0:
             state["session"] = first_of_type("x11")
             state["notice"] = i18n.TF("The desktop could not start. %s is selected.", [state["sessions"][state["session"]]["name"]])
             call log("wayland session failed, x11 selected")

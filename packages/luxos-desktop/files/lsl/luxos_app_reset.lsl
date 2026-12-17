@@ -596,11 +596,30 @@ function restore(backup_dir):
     if len(current) > 0:
         saved = reset({"key": String(m.get("key", "")), "name": String(m.get("app", "")), "paths": current})
     end
-    for it in m["items"]:
-        source = backup_dir + "/" + it["backup"]
-        if lexists(source):
-            call move(source, it["path"])
+    restored = []
+    failed = ""
+    try:
+        for it in m["items"]:
+            source = backup_dir + "/" + it["backup"]
+            if lexists(source):
+                call move(source, it["path"])
+                restored.append(it)
+            end
         end
+    else:
+        failed = reason(last_error())
+    end
+    if failed != "":
+        # chyba uprostred: vratit uz obnovene soubory zpet do zalohy, nic nezustane napul
+        for i in range(len(restored)):
+            it = restored[len(restored) - 1 - i]
+            try:
+                call move(it["path"], backup_dir + "/" + it["backup"])
+            else:
+                call eprint("luxos-app-reset: " + String(last_error()))
+            end
+        end
+        Error(OSError: failed)
     end
     call glib.unlink(backup_dir + "/manifest.json")
     call remove_empty(backup_dir)

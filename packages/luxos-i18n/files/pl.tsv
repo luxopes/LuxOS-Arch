@@ -6062,3 +6062,7 @@ processor	procesor
 %s of original capacity – the battery is worn	%s pierwotnej pojemności – bateria jest zużyta
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Zapora: %s jest dozwolony na tym komputerze, ale nie ma go na liście „firewall.%s” w pliku (prawdopodobnie dodany później, np. w Ustawieniach). Aby go zachować, dodaj go do tej listy.
 Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Usunięto na tym komputerze, ale nadal jest w pliku: %s. Aby pozostało usunięte, usuń je z listy w pliku; inaczej lux system fix zainstaluje je ponownie.
+No desktop session is installed.	Nie zainstalowano żadnej sesji pulpitu.
+The check could not be completed.	Nie udało się ukończyć sprawdzania.
+The firewall status could not be read.	Nie udało się odczytać stanu zapory.
+Package name mismatch: %s	Nazwa pakietu się nie zgadza: %s

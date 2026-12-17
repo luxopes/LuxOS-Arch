@@ -228,6 +228,12 @@ luxcomp_material_set(const char *name, int64_t radius, int64_t fallback, int64_t
 	/* zmena rezimu meni barvy vsech materialu: rozmazany obraz na nich nezavisi, prepocet jen pro jednolitou
 	 * barvu (jinak by se po prepnuti pocitaly vsechny plochy naraz) */
 	bool repaint = m->fallback != (uint32_t)fallback;
+	if (radius < 0) {
+		radius = 0;
+	}
+	if (radius > 256) {
+		radius = 256;
+	}
 	m->radius = radius;
 	m->fallback = (uint32_t)fallback;
 	m->shadow = (uint32_t)shadow;
@@ -292,6 +298,9 @@ blur_parse_namespace(const char *ns, char material[16], int *radius)
 	}
 	if (*radius < 0) {
 		*radius = 0;
+	}
+	if (*radius > 256) {
+		*radius = 256;
 	}
 	return true;
 }

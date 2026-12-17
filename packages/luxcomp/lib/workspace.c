@@ -190,7 +190,7 @@ void
 luxcomp_workspace_slide(int64_t from_id, int64_t to_id, int64_t dir, int64_t ms)
 {
 	struct workspace *from = workspace_by_id(from_id), *to = workspace_by_id(to_id);
-	if (!from || !to || from == to) {
+	if (!from || !to || from == to || (slide.to && slide.to == to)) {
 		return;
 	}
 	double from_start = 0, velocity = 0;

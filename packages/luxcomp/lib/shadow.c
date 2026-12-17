@@ -105,6 +105,10 @@ render(int size, int radius, uint32_t argb, int scale, bool blur, int offset)
 
 	cairo_surface_t *img;
 	struct wlr_buffer *buffer = cairo_buffer_create(n, n, &img);
+	if (!buffer) {
+		cairo_surface_destroy(mask);
+		return NULL;
+	}
 	uint32_t *px = (uint32_t *)cairo_image_surface_get_data(img);
 	int pstride = cairo_image_surface_get_stride(img) / 4;
 	uint32_t ca = argb >> 24, cr8 = argb >> 16 & 0xff, cg = argb >> 8 & 0xff, cb = argb & 0xff;
@@ -191,6 +195,11 @@ shadow_update(struct shadow *sh, struct wlr_box f, int size, int offset, int rad
 		return;
 	}
 	struct wlr_buffer *buffer = texture(size, radius, argb, scale, blur, offset);
+	if (!buffer) {
+		/* textura se nevytvorila (velikost, pamet): radeji bez stinu nez pad */
+		wlr_scene_node_set_enabled(&sh->tree->node, false);
+		return;
+	}
 	if (buffer != sh->held) {
 		if (sh->held) {
 			wlr_buffer_unlock(sh->held);

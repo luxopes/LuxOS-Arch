@@ -111,6 +111,9 @@ new_lock_surface(struct wl_listener *listener, void *data)
 {
 	struct wlr_session_lock_surface_v1 *s = data;
 	struct lock_surface *ls = calloc(1, sizeof(*ls));
+	if (!ls) {
+		return;
+	}
 	ls->surface = s;
 	s->data = ls;
 	ls->tree = wlr_scene_subsurface_tree_create(comp.lock_tree, s->surface);
@@ -201,6 +204,7 @@ luxcomp_lock_begin(void)
 	cursor_rebase();
 	touch_cancel_for_lock();
 	tablet_cancel_for_lock();
+	input_emulate_cancel(0);
 	struct output *o;
 	wl_list_for_each(o, &comp.outputs, link) {
 		o->lock_pending = false;
@@ -271,8 +275,8 @@ lock_init(void)
 	comp.layer_osk = wlr_scene_tree_create(&comp.scene->tree);
 	comp.lock_color = 0x1c1c1e;
 	float color[4] = { 0, 0, 0, 1 };
-	comp.lock_cover = wlr_scene_rect_create(comp.lock_tree, 32768, 32768, color);
-	wlr_scene_node_set_position(&comp.lock_cover->node, -16384, -16384);
+	comp.lock_cover = wlr_scene_rect_create(comp.lock_tree, 1048576, 1048576, color);
+	wlr_scene_node_set_position(&comp.lock_cover->node, -524288, -524288);
 	wlr_scene_node_set_enabled(&comp.lock_tree->node, false);
 	layout_change.notify = lock_layout_change;
 	wl_signal_add(&comp.layout->events.change, &layout_change);

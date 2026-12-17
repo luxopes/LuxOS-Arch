@@ -121,7 +121,7 @@ end
 # Klid jako setric xfce4-screensaver: rezim 0 jen cerna, 1 nahodne tema ze seznamu, 2 vybrane tema
 # (LUXOS_LOCK_SAVER = styl primo, testy)
 function load_saver():
-    style = env.get("LUXOS_LOCK_SAVER", "")
+    style = env.get("LUXOS_LOCK_SAVER", "") if trace else ""
     if style == "":
         conf = xfconf.channel("xfce4-screensaver")
         themes = xfconf.array("xfce4-screensaver", "/saver/themes/list")
@@ -143,7 +143,7 @@ function load_saver():
 end
 
 function load_user():
-    name = env.get("LUXOS_LOCK_DEMO_NAME", "")
+    name = env.get("LUXOS_LOCK_DEMO_NAME", "") if trace else ""
     if name == "":
         name = sys.real_name()
     end
@@ -189,7 +189,7 @@ end
 # ---- hodiny a baterie ----
 
 function update_clock():
-    fixed = env.get("LUXOS_LOCK_NOW", "")
+    fixed = env.get("LUXOS_LOCK_NOW", "") if trace else ""
     if fixed.startswith("@"):
         # testy: cas ze souboru, at se muze behem zamceni zmenit
         fixed = lglib.read_text(fixed[1:]).strip()
@@ -204,7 +204,7 @@ function update_clock():
 end
 
 function power_dir():
-    path = env.get("LUXOS_LOCK_POWER_SUPPLY", "")
+    path = env.get("LUXOS_LOCK_POWER_SUPPLY", "") if trace else ""
     if path == "":
         return "/sys/class/power_supply"
     end
@@ -216,7 +216,7 @@ function update_status():
     if not state.get("no_battery", False):
         ui["battery"] = sys.battery(power_dir())
     end
-    net = env.get("LUXOS_LOCK_NET", "")
+    net = env.get("LUXOS_LOCK_NET", "") if trace else ""
     if net == "":
         net = "/sys/class/net"
     end
@@ -475,7 +475,7 @@ function show_prompt():
 end
 
 function idle_check():
-    quiet = (glib.monotonic_time() - state["last_input"]) / 1000 >= text.to_int(env.get("LUXOS_LOCK_PROMPT_MS", ""), tokens.LOCK["idle_after"])
+    quiet = (glib.monotonic_time() - state["last_input"]) / 1000 >= text.to_int(env.get("LUXOS_LOCK_PROMPT_MS", "") if trace else "", tokens.LOCK["idle_after"])
     if quiet and ui["length"] == 0 and not ui["busy"] and ui["rev_to"] > 0.0:
         state["idle_timer"] = 0
         call draw.prompt(ui, False)
@@ -520,7 +520,8 @@ function auth_env():
 end
 
 function auth_program():
-    path = env.get("LUXOS_LOCK_AUTH", "")
+    # Ladicí prepisy (podvrzeny overovac apod.) plati jen s LUXOS_LOCK_TRACE=1 (testy), ne v produkci
+    path = env.get("LUXOS_LOCK_AUTH", "") if trace else ""
     if path == "":
         return AUTH
     end
@@ -531,6 +532,7 @@ function submit():
     if state["switching"] or len(state["auth"]) > 0 or (wl.lock_secret_length() == 0 and not ui["resume"]):
         return 0
     end
+    state["auth_generation"] = state["auth_generation"] + 1
     child = sys.spawn_lines([auth_program(), "password"], auth_env(), on_auth_line, ["password", state["auth_generation"]])
     if len(child) == 0:
         call wl.lock_secret_clear()
@@ -640,6 +642,9 @@ function on_auth_line(attempt, line, status):
             return unlock()
         end
         if not fingerprint:
+            if len(state["auth"]) > 0:
+                call luxos_sys.kill(state["auth"][0], 15)
+            end
             state["auth"] = []
             ui["busy"] = False
             call auth_failed()
@@ -655,7 +660,7 @@ function on_auth_line(attempt, line, status):
 end
 
 function fingerprint_start():
-    module = env.get("LUXOS_LOCK_FPRINT_MODULE", "")
+    module = env.get("LUXOS_LOCK_FPRINT_MODULE", "") if trace else ""
     if module == "":
         module = FPRINT_MODULE
     end
@@ -711,8 +716,28 @@ function ignore_reply(data, reply, error):
 end
 
 function on_unlocked(data, reply, error):
+    # uspech vraci reply (i prazdny seznam) a error ""; chyba vraci reply None
+    if reply == None and data < 20:
+        # relace by zustala v logind oznacena jako zamcena: z greeteru by slo "Obnovit" bez hesla
+        call log("locked hint failed " + String(error))
+        call lglib.timeout_add_data(250, on_unlocked_retry, data + 1)
+        return 0
+    end
+    if reply == None:
+        call log("locked hint still failing, giving up")
+    end
     call quit(0)
     return 0
+end
+
+function on_unlocked_retry(data):
+    if state["system"] != 0 and state["session"] != "":
+        call lgio.call_async(state["system"], LOGIN1, state["session"], "org.freedesktop.login1.Session", "SetLockedHint",
+                             [False], "(b)", 2000, on_unlocked, data)
+    else:
+        call quit(0)
+    end
+    return False
 end
 
 function on_session(data, reply, error):
@@ -837,7 +862,7 @@ function on_can(key, reply, error):
 end
 
 function power_query():
-    if env.get("LUXOS_LOCK_POWER", "") == "fake":
+    if trace and env.get("LUXOS_LOCK_POWER", "") == "fake":
         for p in POWER:
             state["can"][p[0]] = True
         end
@@ -882,7 +907,7 @@ end
 
 function power(key):
     call log("power " + key)
-    if env.get("LUXOS_LOCK_POWER", "") == "fake":
+    if trace and env.get("LUXOS_LOCK_POWER", "") == "fake":
         return 0
     end
     if state["system"] == 0:

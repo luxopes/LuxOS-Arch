@@ -8,7 +8,7 @@ polkit.addRule(function(action, subject) {
         "com.feralinteractive.GameMode.governor-helper": /^\/usr\/lib\/gamemode\/cpugovctl set (?!performance$)[a-z_]+$/,
         "com.feralinteractive.GameMode.procsys-helper": /^\/usr\/lib\/gamemode\/procsysctl split_lock_mitigate 1$/,
         "com.feralinteractive.GameMode.cpu-helper": /^\/usr\/lib\/gamemode\/cpucorectl online [0-9,-]+$/,
-        "com.feralinteractive.GameMode.gpu-helper": null
+        "com.feralinteractive.GameMode.gpu-helper": /^\/usr\/lib\/gamemode\/gpuctl [a-z]+( [a-z0-9._-]+){0,2}$/
     };
     if (!helper.hasOwnProperty(action.id))
         return polkit.Result.NOT_HANDLED;

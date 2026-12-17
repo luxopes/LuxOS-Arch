@@ -157,9 +157,23 @@ static const struct wlr_buffer_impl cbuf_impl = {
 struct wlr_buffer *
 cairo_buffer_create(int w, int h, cairo_surface_t **surface)
 {
+	*surface = NULL;
+	if (w <= 0 || h <= 0 || w > 16384 || h > 16384) {
+		return NULL;
+	}
 	struct cairo_buffer *cb = calloc(1, sizeof(*cb));
-	wlr_buffer_init(&cb->base, &cbuf_impl, w, h);
+	if (!cb) {
+		return NULL;
+	}
 	cb->surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
+	if (!cb->surface || cairo_surface_status(cb->surface) != CAIRO_STATUS_SUCCESS) {
+		if (cb->surface) {
+			cairo_surface_destroy(cb->surface);
+		}
+		free(cb);
+		return NULL;
+	}
+	wlr_buffer_init(&cb->base, &cbuf_impl, w, h);
 	*surface = cb->surface;
 	return &cb->base;
 }
@@ -400,6 +414,9 @@ render(struct deco *d)
 	int bw = MAX(1, (int)lround(w * d->scale / 120.0)), bh = MAX(1, (int)lround(h * d->scale / 120.0));
 	cairo_surface_t *surface;
 	struct wlr_buffer *buffer = cairo_buffer_create(bw, bh, &surface);
+	if (!buffer) {
+		return NULL;
+	}
 	cairo_t *cr = cairo_create(surface);
 	cairo_scale(cr, (double)bw / w, (double)bh / h);
 
@@ -615,11 +632,22 @@ corner_read(struct deco *d, int i, struct corner_list *c, double f, int n)
 {
 	cairo_surface_t *img;
 	struct wlr_buffer *buffer = cairo_buffer_create(n, n, &img);
+	if (!buffer) {
+		return false;
+	}
 	cairo_surface_flush(img);
 	uint8_t *px = cairo_image_surface_get_data(img);
 	int stride = cairo_image_surface_get_stride(img);
 	pixman_image_t *dst = pixman_image_create_bits_no_clear(PIXMAN_a8r8g8b8, n, n, (uint32_t *)px, stride);
 	uint32_t *tmp = malloc((size_t)n * n * 4);
+	if (!dst || !tmp) {
+		if (dst) {
+			pixman_image_unref(dst);
+		}
+		free(tmp);
+		wlr_buffer_drop(buffer);
+		return false;
+	}
 	bool ok = true;
 	for (int k = 0; ok && k < c->n; k++) {
 		struct wlr_surface *s = c->src[k].surface;
@@ -725,7 +753,19 @@ corners_update(struct deco *d)
 	struct wlr_fbox src;
 	wlr_surface_get_buffer_source_box(s, &src);
 	double f = src.width / s->current.width;
+	if (!isfinite(f) || f <= 0 || f > 8.0 || r * f > 2048) {
+		if (d->rounded) {
+			corners_off(d);
+		}
+		return;
+	}
 	int n = lround(r * f);
+	if (n <= 0 || n > 2048) {
+		if (d->rounded) {
+			corners_off(d);
+		}
+		return;
+	}
 	bool moved = !d->rounded || !d->strip || n != d->corner_px
 		|| !wlr_box_equal(&g, &d->corner_geo);
 	for (int i = 0; i < 2; i++) {

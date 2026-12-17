@@ -33,11 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = os.path.join(HERE, "..", "files")
 ROOT = tempfile.mkdtemp(prefix="luxos-update-history-")
 BIN = os.path.join(ROOT, "fake-bin")
-os.environ["LUXOS_CARE_ROOT"] = ROOT
-os.environ["LC_ALL"] = "C"                                 # anglicke texty
-os.environ["GIO_USE_VFS"] = "local"                        # zadny gvfs (nesahat do skutecneho /run/user)
-os.environ["GSETTINGS_BACKEND"] = "memory"
-os.environ["PATH"] = BIN + os.pathsep + os.environ.get("PATH", "")
+# Testy behaji ve stejnem procesu s ostatnimi baliky (unittest discover): prostredi a care.ROOT
+# se meni jen po dobu testu teto tridy a pak vrati (LC_ALL=C by rozbil ostatni testy - ASCII).
+_ENV_SET = {"LUXOS_CARE_ROOT": ROOT, "LC_ALL": "C", "GIO_USE_VFS": "local", "GSETTINGS_BACKEND": "memory",
+            "PATH": BIN + os.pathsep + os.environ.get("PATH", "")}
 # moduly z repozitare (ne nainstalovane v /usr/lib/luxos/python)
 sys.path.insert(0, FILES)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "luxos-i18n", "files"))
@@ -106,10 +105,8 @@ def load_app():
 
 
 HAVE_DISPLAY = bool(os.environ.get("DISPLAY"))
-if HAVE_DISPLAY:
-    setup_root()
-    upd = load_app()
-    from gi.repository import GLib, Gtk  # noqa: E402
+GLib = Gtk = None
+upd = None
 
 
 def pump(sec=0.3):
@@ -140,7 +137,28 @@ def texts(widget):
 @unittest.skipUnless(HAVE_DISPLAY, "needs a virtual display (xvfb-run)")
 class HistoryRows(unittest.TestCase):
     @classmethod
+    def setUpClass(cls):
+        global upd, GLib, Gtk
+        cls._saved_env = {k: os.environ.get(k) for k in _ENV_SET}
+        cls._saved_root = luxos_care.ROOT
+        os.environ.update(_ENV_SET)
+        luxos_care.ROOT = ROOT
+        setup_root()
+        upd = load_app()  # nejdriv Gtk 3.0 (require_version v luxos-update)
+        from gi.repository import GLib as _GLib, Gtk as _Gtk
+        GLib, Gtk = _GLib, _Gtk
+
+    @classmethod
     def tearDownClass(cls):
+        luxos_care.ROOT = cls._saved_root
+        for k, v in cls._saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        # Gtk pri inicializaci vola setlocale(LC_ALL, "") podle LC_ALL=C; zmena env to sama nevrati
+        import locale
+        locale.setlocale(locale.LC_ALL, "")
         shutil.rmtree(ROOT, ignore_errors=True)
 
     def make(self, latest=""):

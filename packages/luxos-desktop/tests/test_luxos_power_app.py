@@ -153,6 +153,9 @@ class Base(unittest.TestCase):
         self.env = h.base_env(self.tmp)
         self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", FAKES)) + ":" + os.environ["PATH"]
         self.env["FAKE_OUT_xfconf_query"] = PM_LIST
+        # prazdny koren: vykon pres governor podle skutecneho /sys a nainstalovaneho helperu by test menil
+        (self.tmp / "root").mkdir()
+        self.env["LUXOS_POWER_ROOT"] = str(self.tmp / "root")
         self.state = self.tmp / "state.json"
         self.log = self.tmp / "bus.log"
         self.config = self.tmp / "config/luxos"

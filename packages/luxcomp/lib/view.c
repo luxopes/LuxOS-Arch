@@ -115,6 +115,9 @@ void
 tree_track(struct wlr_scene_tree **ptr)
 {
 	struct tree_ref *r = calloc(1, sizeof(*r));
+	if (!r) {
+		return;
+	}
 	r->ptr = ptr;
 	r->destroy.notify = tree_ref_destroy;
 	wl_signal_add(&(*ptr)->node.events.destroy, &r->destroy);
@@ -261,6 +264,9 @@ struct view *
 view_create(void)
 {
 	struct view *v = calloc(1, sizeof(*v));
+	if (!v) {
+		return NULL;
+	}
 	v->kind = KIND_VIEW;
 	v->id = ++comp.next_id;
 	v->workspace = comp.default_ws;
@@ -547,6 +553,9 @@ popup_attach(struct wlr_xdg_popup *popup, struct wlr_scene_tree *parent_tree)
 	popup->base->data = wlr_scene_xdg_surface_create(parent_tree, popup->base);
 
 	struct popup *p = calloc(1, sizeof(*p));
+	if (!p) {
+		return;
+	}
 	p->popup = popup;
 	p->commit.notify = popup_commit;
 	wl_signal_add(&popup->base->surface->events.commit, &p->commit);
@@ -637,6 +646,9 @@ static void
 new_kde_decoration(struct wl_listener *listener, void *data)
 {
 	struct kde_deco *k = calloc(1, sizeof(*k));
+	if (!k) {
+		return;
+	}
 	k->d = data;
 	k->mode.notify = kde_mode;
 	wl_signal_add(&k->d->events.mode, &k->mode);

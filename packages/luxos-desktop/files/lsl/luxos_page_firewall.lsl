@@ -14,7 +14,8 @@ CLI = "/usr/bin/luxos-firewall"
 CSS = ".fw-on { color: #2e9d4f; font-weight: 600; }\n.fw-off { color: #c0392b; font-weight: 600; }\n.fw-error { color: #c0392b; }\n"
 
 fw = {"outer": 0, "page": 0, "css": 0, "rows": {}, "building": False, "busy": False, "buttons": {},
-      "combos": {}, "switch": 0, "ts_switch": 0, "port": 0, "proto": 0, "from": 0, "message": "", "timer": 0}
+      "combos": {}, "switch": 0, "ts_switch": 0, "port": 0, "proto": 0, "from": 0, "message": "", "timer": 0,
+      "pending": None}
 
 function cli():
     value = env.get("LUXOS_FIREWALL_CLI", "")
@@ -25,12 +26,23 @@ function cli():
 end
 
 function status():
-    data = None
+    program = cli()
+    # chybi jen kdyz program vubec neni; ostatni chyby cteni nejsou "neni nainstalovan"
+    if glib.find_program_in_path(program) == "" and not exists(program):
+        return {"enable": False, "active": False, "rules": [], "allow": [], "blocked": [], "missing": True}
+    end
+    raw = ""
     safe:
-        data = json.decode(capture(cli(), ["status", "--json"]))
+        raw = capture(program, ["status", "--json"])
+    end
+    data = None
+    try:
+        data = json.decode(raw)
+    else:
+        data = None
     end
     if type(data) != "Dictionary":
-        return {"enable": False, "active": False, "rules": [], "allow": [], "blocked": [], "missing": True}
+        return {"enable": False, "active": False, "rules": [], "allow": [], "blocked": [], "error": True}
     end
     return data
 end
@@ -93,6 +105,12 @@ function build_content():
 
     if st.get("missing") == True:
         call gtk.box_pack_start(page, label(i18n.T("The LuxOS firewall is not installed (lux install luxos-firewall)."), "fw-error"), False, False, 12)
+        call gtk.widget_show_all(page)
+        fw["building"] = False
+        return 0
+    end
+    if st.get("error") == True:
+        call gtk.box_pack_start(page, label(i18n.T("The firewall status could not be read."), "fw-error"), False, False, 12)
         call gtk.widget_show_all(page)
         fw["building"] = False
         return 0
@@ -234,6 +252,8 @@ end
 
 function run_cli(args):
     if fw["busy"]:
+        # klik behem bezici zmeny se neztrati: pocka, az prvni skonci
+        fw["pending"] = args
         return 0
     end
     # chybovy vystup pkexec/luxos-firewall do zpravy v okne
@@ -257,7 +277,12 @@ function on_done(args, output, status):
     if status != 0 and code != 126 and code != 127:
         fw["message"] = i18n.T("The change could not be made.") + " " + output.strip()
     end
+    pending = fw["pending"]
+    fw["pending"] = None
     call rebuild()
+    if pending != None:
+        call run_cli(pending)
+    end
     return 0
 end
 

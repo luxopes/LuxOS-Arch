@@ -57,7 +57,8 @@ close_check(void *data)
 	struct close_watch *watch = data;
 	struct view *v = watch->view;
 	if (v->toplevel && watch->serial != 0 && v->toplevel->base->client->ping_serial == watch->serial) {
-		/* PID převzal kernel z Wayland spojení, pidfd chrání proti opětovnému použití PID. */
+		/* skoro 10 s bez odpovedi na ping: zamrzla aplikace, ne jen chvili zaneprazdnena.
+		 * PID prevzal kernel z Wayland spojeni, pidfd chrani proti opetovnemu pouziti PID. */
 		pidfd_send_signal(watch->pidfd, SIGKILL, NULL, 0);
 	}
 	close_watch_clear(v);
@@ -127,8 +128,9 @@ watch_taskbar_close(struct view *v)
 	}
 	wlr_xdg_surface_ping(surface);
 	watch->serial = surface->client->ping_serial;
-	int delay = comp.xdg_shell->ping_timeout / 2;
-	if (!watch->serial || delay <= 0 || wl_event_source_timer_update(watch->timer, delay < 3500 ? delay : 3500) < 0) {
+	/* wlroots po ping_timeout (vychozi 10 s) serial vynuluje: zkontrolovat chvili pred tim */
+	int delay = comp.xdg_shell->ping_timeout - 1000;
+	if (!watch->serial || delay <= 0 || wl_event_source_timer_update(watch->timer, delay) < 0) {
 		close_watch_clear(v);
 	}
 }

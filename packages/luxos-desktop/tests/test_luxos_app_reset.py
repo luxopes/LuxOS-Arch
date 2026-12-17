@@ -419,7 +419,9 @@ class Window(Home):
         texts = lsl_app.texts(self.app.dump())
         self.assertIn("Apps", texts)
         self.assertIn("Other folders with settings", texts)
-        self.assertNotIn("Backups", texts)
+        # "Backups" je i polozka postranniho panelu (stranka Zalohy): sekce zaloh pribude jako druha
+        sidebar = texts.count("Backups")
+        self.assertLessEqual(sidebar, 1)
         self.assertEqual(self.names()[-1], "someapp")
         self.app.send("reset vlc")
         self.assertTrue(self.app.wait(lambda: "Reset the settings of VLC media player?" in self.dialog_texts()))
@@ -429,7 +431,7 @@ class Window(Home):
         self.app.ask("click OK")
         self.assertTrue(self.app.wait(lambda: "VLC media player" not in self.names()[:4]))
         self.assertFalse(os.path.exists(self.path(".config/vlc")))
-        self.assertIn("Backups", lsl_app.texts(self.app.dump()))
+        self.assertEqual(lsl_app.texts(self.app.dump()).count("Backups"), sidebar + 1)
         self.assertEqual(self.status(), "4 apps with settings")
         # obnova zalohy
         self.app.send("restore 0")

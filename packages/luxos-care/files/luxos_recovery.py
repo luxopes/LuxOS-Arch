@@ -537,7 +537,19 @@ def reinstall(top, out=print, now=None, lay=None):
         mounts.mount(["mount", "--rbind", P("/sys")], os.path.join(new, "sys"))
         mounts.mount(["mount", "--rbind", P("/dev")], os.path.join(new, "dev"))
         mounts.mount(["mount", "-t", "tmpfs", "-o", "mode=0755", "run"], os.path.join(new, "run"))
-        for mp in ("/boot", "/efi", "/var/cache", "/var/log"):
+        # /boot a /efi se zapisuji do docasne kopie: puvodni zavadec se nesmi prepsat drive,
+        # nez se system prepne (vypadek proudu by nechal novy kernel se starymi moduly).
+        boot_stage = {}
+        for mp in ("/boot", "/efi"):
+            if snap.is_mountpoint(mp):
+                stage = os.path.join(top, ".reinstall-boot", mp.strip("/"))
+                if os.path.exists(stage):
+                    shutil.rmtree(stage, ignore_errors=True)
+                os.makedirs(os.path.dirname(stage), exist_ok=True)
+                shutil.copytree(P(mp), stage, symlinks=True)
+                boot_stage[mp] = stage
+                mounts.mount(["mount", "--bind", stage], os.path.join(new, mp.lstrip("/")))
+        for mp in ("/var/cache", "/var/log"):
             if snap.is_mountpoint(mp):
                 mounts.mount(["mount", "--bind", P(mp)], os.path.join(new, mp.lstrip("/")))
         out("Installing %d packages", len(native))
@@ -583,6 +595,10 @@ def reinstall(top, out=print, now=None, lay=None):
         os.rename(old, os.path.join(snap.snap_dir(top), kept))
         os.rename(new, old)
         swapped = True
+        # Zavadec: nova sada jadra/initramfs se na skutecny /boot, /efi dostane az po prepnuti.
+        for mp, stage in boot_stage.items():
+            if os.path.isdir(stage):
+                shutil.copytree(stage, P(mp), symlinks=True, dirs_exist_ok=True)
         snap.write_meta(top, {"name": kept, "time": care.now(), "kind": "before-reinstall", "source": system,
                               "kver": old_ver, "kset": old_kid, "overlay": old_overlay,
                               "recovery": os.path.exists(os.path.join(top, snap.SNAP_SUBVOL, kept,
@@ -590,6 +606,8 @@ def reinstall(top, out=print, now=None, lay=None):
                               "packages": [], "count": 0, "version": ""})
     except BaseException:
         mounts.umount_all()
+        if os.path.isdir(os.path.join(top, ".reinstall-boot")):
+            shutil.rmtree(os.path.join(top, ".reinstall-boot"), ignore_errors=True)
         if not swapped:
             if os.path.lexists(new):
                 try:
@@ -599,6 +617,8 @@ def reinstall(top, out=print, now=None, lay=None):
             if old_kernel and files:
                 snap.copy_boot(files, os.path.join(old_kernel, "vmlinuz"), os.path.join(old_kernel, "initramfs.img"))
         raise
+    if os.path.isdir(os.path.join(top, ".reinstall-boot")):
+        shutil.rmtree(os.path.join(top, ".reinstall-boot"), ignore_errors=True)
     snap.reset_counter(lay)
     snaps = snap.list_snapshots(top)
     snap.gc_kernels(lay, top, snaps)

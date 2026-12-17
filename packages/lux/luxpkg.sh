@@ -140,8 +140,9 @@ lp_install_file() {  # lp_install_file SOUBOR.lux [overeno=1]
     # pre_remove stare verze az po kontrole nove: vadny balik nesmi nechat starou verzi napul vypnutou
     lp_installed "$name" && lp_run_script "$name" pre_remove
     dest=$LUX_ROOT/$name
-    lp_unlink "$name"
-    # vymena: stara verze stranou, nova na jeji misto; kdyz to nejde, stara se vrati
+    # vymena: stara verze stranou, nova na jeji misto; kdyz to nejde, stara se vrati.
+    # Integrovane soubory stare verze se odstranuji az po uspesnem nasazeni nove (pri selhani
+    # zustane stara verze i s ukazateli funkcni).
     local old=
     if [[ -e $dest ]]; then
         old=$(mktemp -u "$LUX_ROOT/.old-XXXXXX")
@@ -152,6 +153,7 @@ lp_install_file() {  # lp_install_file SOUBOR.lux [overeno=1]
         [[ -n $old ]] && mv "$old" "$dest"
         die "$(T "Could not unpack %s" "$file")"
     fi
+    lp_unlink "$name"
     [[ -n $old ]] && rm -rf "$old"
     chmod 755 "$dest"
 
@@ -176,6 +178,16 @@ lp_install_file() {  # lp_install_file SOUBOR.lux [overeno=1]
         while IFS= read -r -d '' f; do
             rel=${f#"$dest/share/"}
             target=$LUX_SHARE/$rel
+            # soubor jiz vlastneny jinym balickem neprepisujeme (patri jemu)
+            owned=0
+            for other in "$LUX_DB"/*.json; do
+                [[ -e $other && $other != "$LUX_DB/$name.json" ]] || continue
+                if jq -e --arg f "$target" '.installed_files // [] | index($f) != null' "$other" >/dev/null 2>&1; then
+                    owned=1
+                    break
+                fi
+            done
+            [[ $owned == 1 ]] && continue
             mkdir -p "$(dirname "$target")"
             cp -f "$f" "$target"
             files+=("$target")
@@ -196,11 +208,20 @@ lp_run_script() {  # lp_run_script NAME post_install|pre_remove
     return 0
 }
 
-lp_unlink() {  # odstrani integrovane soubory podle databaze
-    local f
+lp_unlink() {  # odstrani integrovane soubory podle databaze (jen soubory vlastnene timto balickem)
+    local f other own
     [[ -f $LUX_DB/$1.json ]] || return 0
     while IFS= read -r f; do
-        [[ $f == /usr/local/* ]] && rm -f -- "$f"
+        [[ $f == /usr/local/* ]] || continue
+        own=0
+        for other in "$LUX_DB"/*.json; do
+            [[ -e $other && $other != "$LUX_DB/$1.json" ]] || continue
+            if jq -e --arg f "$f" '.installed_files // [] | index($f) != null' "$other" >/dev/null 2>&1; then
+                own=1
+                break
+            fi
+        done
+        [[ $own == 0 ]] && rm -f -- "$f"
     done < <(jq -r '.installed_files // [] | .[]' "$LUX_DB/$1.json")
 }
 
@@ -235,6 +256,8 @@ lp_install_name() {
         { rm -rf "$tmp"; die "$(T "Download failed: %s" "$url")"; }
     [[ $(sha256sum "$tmp/$file" | cut -d' ' -f1) == "$sha" ]] || { rm -rf "$tmp"; die "$(T "Checksum mismatch: %s" "$file")"; }
     lp_verify "$tmp/$file" "$tmp/$file.sig" || { rm -rf "$tmp"; die "$(T "Bad signature: %s" "$file")"; }
+    got=$(lp_meta "$tmp/$file" | jq -r .name 2>/dev/null)
+    [[ $got == "$1" ]] || { rm -rf "$tmp"; die "$(T "Package name mismatch: %s" "$file")"; }
     lp_install_file "$tmp/$file" 1
     rm -rf "$tmp"
 }

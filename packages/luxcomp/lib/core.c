@@ -505,10 +505,16 @@ vm_resize_check(void *data)
 	struct output *o;
 	wl_list_for_each(o, &comp.outputs, link) {
 		struct wlr_output *wo = o->wlr_output;
-		if (!wo->enabled || !wlr_output_is_drm(wo)) {
+		if (!wo->enabled || !wlr_output_is_drm(wo) || !wo->backend) {
 			continue;
 		}
-		drmModeConnector *conn = drmModeGetConnector(dev->fd, wlr_drm_connector_get_id(wo));
+		/* Konektor cist z DRM zarizeni, ktere vystup opravdu pouziva: ve stroji s vice GPU
+		 * hotplug virtualni grafiky nesmi menit rezim monitoru na jine kartě. */
+		int fd = wlr_backend_get_drm_fd(wo->backend);
+		if (fd < 0 || fd != dev->fd) {
+			continue;
+		}
+		drmModeConnector *conn = drmModeGetConnector(fd, wlr_drm_connector_get_id(wo));
 		if (!conn) {
 			continue;
 		}
@@ -671,6 +677,9 @@ new_output(struct wl_listener *listener, void *data)
 	}
 
 	struct output *o = calloc(1, sizeof(*o));
+	if (!o) {
+		return;
+	}
 	o->id = ++comp.next_id;
 	o->wlr_output = wo;
 	o->held = held;
@@ -801,8 +810,14 @@ void
 luxcomp_hold(int64_t timeout_ms)
 {
 	comp.hold = true;
+	if (comp.hold_timer) {
+		wl_event_source_remove(comp.hold_timer);
+		comp.hold_timer = NULL;
+	}
 	comp.hold_timer = wl_event_loop_add_timer(comp.loop, hold_timeout, NULL);
-	wl_event_source_timer_update(comp.hold_timer, timeout_ms > 0 ? (int)timeout_ms : 1);
+	if (comp.hold_timer) {
+		wl_event_source_timer_update(comp.hold_timer, timeout_ms > 0 ? (int)timeout_ms : 1);
+	}
 }
 
 int64_t
@@ -1202,16 +1217,36 @@ layers_close(struct output *o)
 {
 	struct wlr_scene_tree *trees[] = { comp.layer_osk, comp.layer_overlay, comp.layer_top, comp.layer_bottom,
 		comp.layer_bg, comp.layer_hidden };
+	/* Nejdriv posbirat: zniceni vrstvy zlikviduje i popup holdery v temze scene seznamu, takze
+	 * iterace seznamu za behu by sahla na uvolnenou polozku. */
+	struct layer **found = NULL;
+	size_t n = 0, cap = 0;
 	for (size_t i = 0; i < sizeof(trees) / sizeof(*trees); i++) {
-		struct wlr_scene_node *node, *tmp;
-		wl_list_for_each_safe(node, tmp, &trees[i]->children, link) {
+		struct wlr_scene_node *node;
+		wl_list_for_each(node, &trees[i]->children, link) {
 			struct layer *l = node->data;
-			if (l && l->output == o) {
-				l->output = NULL;
-				wlr_layer_surface_v1_destroy(l->surface);
+			if (!l || l->output != o) {
+				continue;
 			}
+			if (n == cap) {
+				cap = cap ? cap * 2 : 8;
+				struct layer **nf = realloc(found, cap * sizeof(*nf));
+				if (!nf) {
+					break;
+				}
+				found = nf;
+			}
+			found[n++] = l;
 		}
 	}
+	for (size_t i = 0; i < n; i++) {
+		struct layer *l = found[i];
+		if (l->surface) {
+			l->output = NULL;
+			wlr_layer_surface_v1_destroy(l->surface);
+		}
+	}
+	free(found);
 }
 
 void
@@ -1232,7 +1267,7 @@ layer_update_focus(void)
 		struct wlr_scene_node *node;
 		wl_list_for_each_reverse(node, &trees[i]->children, link) {
 			struct layer *l = node->data;
-			if (l && l->surface->surface->mapped
+			if (l && l->surface && l->surface->surface->mapped
 					&& l->surface->current.keyboard_interactive
 					== ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_EXCLUSIVE) {
 				comp.layer_focus = l->surface->surface;

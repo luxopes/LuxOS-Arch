@@ -6061,3 +6061,7 @@ processor	processor
 %s of original capacity – the battery is worn	%s av ursprunglig kapacitet – batteriet är slitet
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Brandvägg: %s är tillåtet på den här datorn men finns inte i "firewall.%s" i filen (troligen tillagt senare, t.ex. i Inställningar). Lägg till det i den listan för att behålla det.
 Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Borttaget på den här datorn men finns fortfarande i filen: %s. Ta bort det från listan i filen för att det ska förbli borttaget; annars installerar lux system fix det igen.
+No desktop session is installed.	Ingen skrivbordssession är installerad.
+The check could not be completed.	Kontrollen kunde inte slutföras.
+The firewall status could not be read.	Brandväggens status kunde inte läsas.
+Package name mismatch: %s	Paketnamnet stämmer inte: %s

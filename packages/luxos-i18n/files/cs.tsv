@@ -6060,3 +6060,7 @@ processor	procesor
 %s of original capacity – the battery is worn	%s původní kapacity – baterie je opotřebovaná
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Firewall: %s je na tomto počítači povolen, ale v souboru chybí v seznamu „firewall.%s“ (nejspíš přidán později, např. v Nastavení). Chcete-li ho ponechat, přidejte ho do tohoto seznamu.
 Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Na tomto počítači odebráno, ale v souboru stále uvedeno: %s. Má-li zůstat odebráno, smažte to ze seznamu v souboru; jinak to lux system fix znovu nainstaluje.
+No desktop session is installed.	Není nainstalovaná žádná relace pracovního prostředí.
+The check could not be completed.	Kontrolu se nepodařilo dokončit.
+The firewall status could not be read.	Stav brány firewall se nepodařilo zjistit.
+Package name mismatch: %s	Název balíčku nesouhlasí: %s

@@ -151,7 +151,28 @@ end
 
 function build_wayland(page):
     g = ui.group(page, i18n.T("Lock"))
-    combo = ui.combo(minute_options("Never"), String(idle_lock_minutes()), i18n.T("%d min").replace("%d", "%s"), on_idle_lock, 0)
+    current = idle_lock_minutes()
+    options = minute_options("Never")
+    # hodnota mimo bezne nabidky (napr. 12 nebo 20 minut ze stareho nastaveni) musi byt videt
+    found = False
+    ordered = []
+    inserted = False
+    for opt in options:
+        if opt[0] == current:
+            found = True
+        end
+        if not inserted and opt[0] > current:
+            ordered.append([current, i18n.T("%d min").replace("%d", String(current))])
+            inserted = True
+        end
+        ordered.append(opt)
+    end
+    if not found:
+        if not inserted:
+            ordered.append([current, i18n.T("%d min").replace("%d", String(current))])
+        end
+    end
+    combo = ui.combo(ordered if not found else options, String(current), i18n.T("%d min").replace("%d", "%s"), on_idle_lock, 0)
     call ui.row(g, i18n.T("Lock the screen after inactivity of"), "", combo)
     return g
 end
@@ -200,8 +221,9 @@ function build(host):
     now = gtk.button_new(i18n.T("Lock Now"))
     lock = ["xflock4"]
     if wayland():
-        # luxos-lock-session zamyka na signal Lock relace v logind
-        lock = ["loginctl", "lock-session"]
+        # luxos-lock-session zamyka na signal Lock relace v logind; bez ID muze loginctl minout relaci
+        sid = env.get("XDG_SESSION_ID", "")
+        lock = ["loginctl", "lock-session"] + ([sid] if sid != "" else [])
     end
     call glib.connect_data(now, "clicked", 0, on_launch, lock)
     call gtk.box_pack_start(bottom, now, False, False, 0)

@@ -42,7 +42,10 @@ autostart() {
             [[ $seen == *" $id "* ]] && continue
             seen+="$id "
             hidden="" only="" not="" try="" exec=""
-            while IFS='=' read -r key value; do
+            while IFS= read -r line; do
+                [[ -z $line || $line == \#* ]] && continue
+                key=${line%%=*}
+                value=${line#*=}
                 case $key in
                     \[*) [[ $key == "[Desktop Entry]" ]] || break ;;
                     Hidden) hidden=$value ;;
@@ -58,14 +61,20 @@ autostart() {
             [[ -n $only && ";$only;" != *";LuxOS;"* ]] && continue
             [[ ";$not;" == *";LuxOS;"* ]] && continue
             [[ -n $try ]] && ! command -v "$try" >/dev/null && continue
-            exec=$(sed -E 's/ ?%[fFuUdDnNickvm]//g' <<<"$exec")
+            # %% je literalni procento, ostatni %X jsou pole
+            exec=$(sed -E 's/%%/\x01/g; s/ ?%[fFuUdDnNickvm]//g; s/\x01/%/g' <<<"$exec")
+            # jmeno jednotky: mezery a jine znaky mimo [A-Za-z0-9:_.-] systemd odmitne
+            unit="app-luxos-autostart-${id%.desktop}"
+            unit=$(sed -E 's/[^A-Za-z0-9:_.-]/-/g' <<<"$unit")
             systemd-run --user --quiet --collect --no-block -p PartOf=graphical-session.target \
-                --unit="app-luxos-autostart-${id%.desktop}" -- sh -c "exec $exec" 2>/dev/null
+                --unit="$unit" -- sh -c "exec $exec" 2>/dev/null
         done
     done
 }
 
 if [[ ${1-} == --started ]]; then
+    # uspesny start relace (marker pro greeter: rychle odhlaseni neni selhani startu)
+    printf '%s\n' "$(date +%s)" >"/tmp/luxos-wayland-started-$USER" 2>/dev/null && chmod 0644 "/tmp/luxos-wayland-started-$USER" 2>/dev/null
     # Stara relace mohla v aktivacnim prostredi nechat auto i po padu. Electron ve Flatpaku
     # s pouhym X11 socketem by podle nej zvolil nepristupny Wayland.
     if [[ ! -v ELECTRON_OZONE_PLATFORM_HINT ]]; then

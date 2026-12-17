@@ -8,6 +8,7 @@ load luxos_glib, glib as glib
 load luxos_gio, gio as gio
 load luxos_i18n as i18n
 load luxos_text as text
+load luxos_sys
 
 state = {"system": 0, "fd": -1, "locking": False, "release_after": False}
 
@@ -141,6 +142,27 @@ function on_saver(sender, path, interface, signal, values):
     return 0
 end
 
+function on_locked_hint(sender, path, interface, signal, values):
+    # Wayland zamek (luxos-lock) hlasi zamceni pres logind Session.LockedHint; na X11 chodi ScreenSaver
+    if (len(values) >= 2 and values[0] == "org.freedesktop.login1.Session"
+        and values[1].get("LockedHint", False) == True and lock_on_screen_lock() and own_session(path)):
+        call lock(False)
+    end
+    return 0
+end
+
+# Signal chodi pro vsechny relace na pocitaci: zamceni cizi relace (jiny uzivatel) trezor nezamyka.
+# Kdyz se vlastnika nepodari zjistit, radeji zamknout.
+function own_session(path):
+    uid = -1
+    safe:
+        user = gio.call_values(state["system"], "org.freedesktop.login1", path, "org.freedesktop.DBus.Properties",
+                               "Get", ["org.freedesktop.login1.Session", "User"], "(ss)", 2000)[0]
+        uid = user[0]
+    end
+    return uid == -1 or uid == luxos_sys.getuid()
+end
+
 function on_sleep(sender, path, interface, signal, values):
     if len(values) > 0 and values[0] == True:
         call lock(True)               # pred uspanim vzdy
@@ -157,6 +179,7 @@ function subscribe(session, system):
         call gio.subscribe_values(session, "", "org.xfce.ScreenSaver", "ActiveChanged", "", on_saver)
     end
     if system != 0:
+        call gio.subscribe_values(system, "org.freedesktop.login1", "org.freedesktop.DBus.Properties", "PropertiesChanged", "", on_locked_hint)
         call gio.subscribe_values(system, "org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep", "/org/freedesktop/login1", on_sleep)
         state["fd"] = take_inhibitor()
     end

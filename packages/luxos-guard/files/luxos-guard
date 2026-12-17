@@ -206,6 +206,7 @@ def cmd_scan(args):
         die(_("Usage: luxos-guard scan FILE..."))
     worst = 0
     infected = 0
+    unavailable = False
     for path, explicit in walk_files(args):
         if explicit:
             fd = open_file(path)
@@ -221,8 +222,10 @@ def cmd_scan(args):
             virus = virus_check(fd)
         finally:
             os.close(fd)
+        if virus is None:
+            unavailable = True
         if virus and virus[0] == "infected":
-            worst = 2
+            worst = max(worst, 2)
             infected += 1
             print(path)
             print("  " + _("VIRUS: %s") % virus[1])
@@ -244,7 +247,7 @@ def cmd_scan(args):
                 "jar": _("Java program"), "windows": _("Windows program")}.get(verdict.kind, verdict.kind)
         print("  " + _("Type: %s") % (kind + (f" ({verdict.interp})" if verdict.interp else "")))
         if verdict.reasons:
-            worst = 2
+            worst = max(worst, 1)
             print("  " + _("Dangerous: %s") % "; ".join(_(x) for x in verdict.reasons))
         if verdict.notes:
             print("  " + _("Notes: %s") % "; ".join(_(x) for x in verdict.notes))
@@ -260,6 +263,9 @@ def cmd_scan(args):
             print("  " + _("Lux Guard: not from outside this computer, not watched"))
     if any(os.path.isdir(a) for a in args):
         print(_("Viruses found: %d") % infected)
+    if worst < 2 and unavailable:
+        # antivirus nebezi / neni k dispozici: neni to "cisto" ani "rizikovy program"
+        return 3
     return worst
 
 

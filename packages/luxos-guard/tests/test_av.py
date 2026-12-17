@@ -281,6 +281,39 @@ def test_restore_never_overwrites_and_stays_in_home(tmp_path):
     assert q.delete(e["id"], os.getuid()) and q.list() == []
 
 
+def test_restore_does_not_follow_symlink_in_parent(tmp_path):
+    """B1-01: slozka v ceste nahrazena odkazem (napr. na /etc/systemd/system) - root tam nesmi zapsat."""
+    home = tmp_path / "home"
+    (home / "x").mkdir(parents=True)
+    f = home / "x" / "evil.service"
+    f.write_bytes(EICAR)
+    q = quarantine(tmp_path)
+    fd = os.open(str(f), os.O_RDONLY)
+    e = q.put(fd, str(f), "Win.Test.EICAR_HDB-1", os.getuid())
+    os.close(fd)
+    target = tmp_path / "system"
+    target.mkdir()
+    (home / "x").rmdir()
+    (home / "x").symlink_to(target)
+    assert q.restore(e["id"], os.getuid(), home_of=lambda uid: str(home)) is None
+    assert not (target / "evil.service").exists()
+    # odkaz i hloubeji v ceste
+    (home / "x").unlink()
+    (home / "x" / "y").mkdir(parents=True)
+    f2 = home / "x" / "y" / "a.sh"
+    f2.write_bytes(EICAR)
+    fd = os.open(str(f2), os.O_RDONLY)
+    e2 = q.put(fd, str(f2), "Win.Test.EICAR_HDB-1", os.getuid())
+    os.close(fd)
+    (home / "x" / "y").rmdir()
+    (home / "x" / "y").symlink_to(target)
+    assert q.restore(e2["id"], os.getuid(), home_of=lambda uid: str(home)) is None
+    assert not (target / "a.sh").exists()
+    # ".." v zaznamu
+    e["path"] = str(home) + "/../system/evil.service"
+    assert av.open_parent(e["path"], os.getuid(), str(home)) is None
+
+
 def test_quarantine_keeps_file_replaced_meanwhile(tmp_path):
     """Cesta mezitim ukazuje na jiny soubor: ten se nesmaze."""
     f = tmp_path / "x.exe"

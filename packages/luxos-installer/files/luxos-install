@@ -2243,10 +2243,16 @@ ENV
     # Zavadec: shim (Secure Boot, luxos-secureboot na ESP), jinak primo systemd-boot
     local espdir=$TARGET$esp_mount
     LUXOS_LOADER='\EFI\systemd\systemd-bootx64.efi'
+    remove_uefi_luxos() {
+        local n
+        for n in $(efibootmgr 2>/dev/null | awk '/^Boot[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]\*? LuxOS([ \t]|$)/ {print substr($1,5,4)}'); do
+            efibootmgr -q -b "$n" -B >/dev/null 2>&1 || true
+        done
+    }
     [[ -f $espdir/EFI/LuxOS/shimx64.efi && -f $espdir/EFI/LuxOS/grubx64.efi ]] && LUXOS_LOADER='\EFI\LuxOS\shimx64.efi'
     if [[ $BOOTLOADER != none && $BOOTMODE == uefi ]] && command -v efibootmgr >/dev/null; then
         if [[ $DISK_MODE == erase ]]; then
-            efibootmgr -q -B -L LuxOS >/dev/null 2>&1 || true
+            remove_uefi_luxos
             run efibootmgr --create --disk "$DISK" --part 1 --label LuxOS \
                 --loader "$LUXOS_LOADER" --unicode || info "$(T "Could not add UEFI boot entry (fallback loader will be used)")"
             uefi_luxos_first "${ESP_PART-}"
@@ -2256,7 +2262,7 @@ ENV
             if ((ESP_KEEP)); then
                 DISK=$(ly_parent_disk "$ESP_PART") shared_esp_entry
             else
-                efibootmgr -q -B -L LuxOS >/dev/null 2>&1 || true
+                remove_uefi_luxos
                 run efibootmgr --create --disk "$(ly_parent_disk "$ESP_PART")" --part "$(ly_partnum "$ESP_PART")" \
                     --label LuxOS --loader "$LUXOS_LOADER" --unicode ||
                     info "$(T "Could not add UEFI boot entry (fallback loader will be used)")"

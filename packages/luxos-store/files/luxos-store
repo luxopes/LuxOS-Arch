@@ -1167,7 +1167,7 @@ class AppCard(Gtk.EventBox):
         sub.get_style_context().add_class("card-sub")
         text.pack_start(sub, False, False, 0)
         box.pack_start(text, True, True, 0)
-        self.button = Gtk.Button(valign=Gtk.Align.CENTER, can_focus=False)
+        self.button = Gtk.Button(valign=Gtk.Align.CENTER, can_focus=True)
         self.button.get_style_context().add_class("get")
         # self.app: po obnoveni katalogu muze karta dostat novejsi objekt teze aplikace (rebind)
         self.button.connect("clicked", lambda _b: store.primary_action(self.app))
@@ -2841,7 +2841,8 @@ class Store(Gtk.Window):
                     for card in self.cards:
                         card.update()
                 message = errors["network"] if prog["net"] and rc != 0 else err
-                cancelled = rc in (126, 127)
+                # 126/127 je selhani spusteni helperu, zruseni je jen zavrene okno (prazdny text)
+                cancelled = rc in (126, 127) and not message and not err
                 view.finish(rc == 0, message, cancelled=cancelled)
                 if rc == 0:
                     self.flash(_("Done."), temporary=True)
@@ -2855,9 +2856,12 @@ class Store(Gtk.Window):
                 self.busy.pop(app.pkg, None)
             self.catalog.refresh_installed()
             self.save_snapshot()
+            auth = pkexec_failure(rc, prog["auth"])
+            if auth:
+                rc, err = 1, auth
             if rc == 0:
                 self.flash(_("Done."), temporary=True)
-            elif rc in (126, 127):
+            elif rc in (126, 127) and not err:
                 self.flash(_("Cancelled."))
             elif prog["net"]:
                 self.flash(_("The internet connection is too slow or unavailable. Try it again later."))

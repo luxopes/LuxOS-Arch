@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """LuxOS - Nastaveni: Datum a cas, Jazyk a oblast, Uzivatele, Soukromi a zabezpeceni. Falesne programy (timedatectl,
-localectl, locale, busctl, luxos-guard, pkexec) zapisuji volani do FAKE_LOG; overuje se, co stranka ukaze a co
-spusti. Hesla: sluzbe jde jen hash yescrypt, nikdy heslo v argumentech.
+localectl, locale, luxos-guard, pkexec) zapisuji volani do FAKE_LOG; overuje se, co stranka ukaze a co spusti.
+Uzivatele bezi proti falesne AccountsService na soukrome sbernici D-Bus (tests/fake-accounts): heslo se nikdy neposila
+v argumentech programu a zmeny se neprekryvaji (soubeh).
 
     env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent \\
       python3 -m unittest packages/luxos-desktop/tests/test_settings_system_pages.py -v
@@ -18,13 +19,17 @@ else:
     _tg_os.environ.pop("DISPLAY", None)
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lsl_app_harness as h  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+FAKE_ACCOUNTS = HERE / "fake-accounts" / "fake-accounts.py"
 
 LOGGER = 'printf "%s\\n" "$(basename "$0") $*" >>"$FAKE_LOG"\n'
 
@@ -80,6 +85,48 @@ def calls(tmp, program):
     log = tmp / "fake.log"
     lines = log.read_text().splitlines() if log.exists() else []
     return [ln for ln in lines if ln.startswith(program + " ")]
+
+
+class AccountsBus:
+    """Soukroma sbernice D-Bus a falesna AccountsService (tests/fake-accounts/fake-accounts.py)."""
+
+    def __init__(self, tmp, test, delay_ms=0):
+        self.log = tmp / "accounts.log"
+        self.bus = subprocess.Popen(["dbus-daemon", "--session", "--nofork", "--print-address=1"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.address = self.bus.stdout.readline().strip()
+        if not self.address:
+            raise AssertionError("dbus-daemon did not print an address")
+        self.proc = subprocess.Popen([sys.executable, str(FAKE_ACCOUNTS)],
+                                     env=dict(os.environ, DBUS_SYSTEM_BUS_ADDRESS=self.address,
+                                              FAKE_ACCOUNTS_LOG=str(self.log),
+                                              FAKE_ACCOUNTS_DELAY_MS=str(delay_ms)),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        test.addCleanup(self.stop)
+        ready = self.proc.stdout.readline().strip()
+        if ready != "ready":
+            raise AssertionError("fake accounts did not start: %r %s" % (ready, self.proc.stderr.read()[-1000:]))
+
+    def stop(self):
+        for p in (self.proc, self.bus):
+            if p.poll() is None:
+                p.terminate()
+            try:
+                p.wait(5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+            for f in (p.stdin, p.stdout, p.stderr):
+                if f is not None:
+                    f.close()
+
+    def env(self, tmp, base):
+        return dict(base, DBUS_SYSTEM_BUS_ADDRESS=self.address)
+
+    def calls(self):
+        if not self.log.exists():
+            return []
+        return [json.loads(ln) for ln in self.log.read_text().splitlines() if ln.strip()]
 
 
 def find(dump, kind, text):
@@ -150,6 +197,8 @@ class SystemPages(unittest.TestCase):
 
     def test_users_list_add_and_type(self):
         tmp, env = make_env()
+        accounts = AccountsBus(tmp, self)
+        env = accounts.env(tmp, env)
         app = self.run_app("users", ["wait 500", "dump",
                                      "entry Full name=Jana Malá", "entry Password=tajne-heslo-123",
                                      "entry Confirm password=tajne-heslo-123", "click Add User", "wait 800",
@@ -157,24 +206,85 @@ class SystemPages(unittest.TestCase):
         d = app.wait_dump(1)
         self.assertIn("GtkLabel\tAnna Nováková", d)
         self.assertIn("GtkLabel\tPetr", d)
+        d2 = app.wait_dump(2)
+        self.assertIn("GtkLabel\tJana Malá", d2)
         app.wait_exit()
-        log = calls(tmp, "busctl")
-        create = [ln for ln in log if "CreateUser" in ln]
+        log = accounts.calls()
+        create = [c for c in log if c["method"] == "CreateUser"]
         self.assertEqual(len(create), 1, log)
-        self.assertIn("ssi jana Jana Malá 0", create[0])
-        setpw = [ln for ln in log if "SetPassword" in ln]
+        self.assertEqual(create[0]["args"], ["jana", "Jana Malá", 0])
+        setpw = [c for c in log if c["method"] == "SetPassword"]
         self.assertEqual(len(setpw), 1, log)
-        self.assertIn("/org/freedesktop/Accounts/User1002", setpw[0])
-        self.assertIn(" ss $y$", setpw[0])
-        self.assertFalse(any("tajne-heslo-123" in ln for ln in log), "the password must never be an argument")
+        self.assertEqual(setpw[0]["path"], "/org/freedesktop/Accounts/User1002")
+        self.assertTrue(setpw[0]["args"][0].startswith("$y$"), setpw[0]["args"])
+        self.assertEqual(setpw[0]["args"][1], "")
+        self.assertTrue(all(c["active"] == 1 for c in log), log)
+        # zadne heslo ani hash v argumentech spousteneho programu (busctl se vubec nepouziva)
+        fake = (tmp / "fake.log").read_text() if (tmp / "fake.log").exists() else ""
+        self.assertNotIn("CreateUser", fake)
+        self.assertNotIn("SetPassword", fake)
+        self.assertNotIn("tajne-heslo-123", fake + accounts.log.read_text())
+        self.assertNotIn("$y$", fake)
 
     def test_users_rejects_mismatch_and_bad_name(self):
         tmp, env = make_env()
+        accounts = AccountsBus(tmp, self)
+        env = accounts.env(tmp, env)
         self.run_app("users", ["wait 400", "entry Full name=X", "entry User name=Bad Name", "entry Password=abcdef",
                                "entry Confirm password=abcdef", "click Add User", "wait 300",
                                "entry User name=ok", "entry Confirm password=other", "click Add User", "wait 300",
                                "quit"], tmp, env).wait_exit()
+        self.assertEqual([c for c in accounts.calls() if c["method"] == "CreateUser"], [])
         self.assertFalse(any("CreateUser" in ln for ln in calls(tmp, "busctl")))
+
+    def test_users_change_type(self):
+        tmp, env = make_env()
+        accounts = AccountsBus(tmp, self)
+        env = accounts.env(tmp, env)
+                # prihlaseny uzivatel (anna, USER z make_env) nema combo; meni se typ u Petra (combo je v kazdem radku
+        # s vlastnim tlacitkem Remove, proto ho test vola primo akci stranky)
+        app = self.run_app("users", ["wait 500", "account-type petr admin", "wait 700", "dump", "quit"],
+                           tmp, env)
+        d = app.wait_dump(1)
+        app.wait_exit()
+        log = accounts.calls()
+        self.assertIn("GtkComboBoxText\tadmin", d, log)
+        changes = [c for c in log if c["method"] == "SetAccountType"]
+        self.assertEqual(len(changes), 1, log)
+        self.assertEqual((changes[0]["path"], changes[0]["args"]), (
+            "/org/freedesktop/Accounts/User1001", [1]))
+        self.assertTrue(all(c["active"] == 1 for c in log), log)
+
+    def test_users_remove_two_steps(self):
+        tmp, env = make_env()
+        accounts = AccountsBus(tmp, self)
+        env = accounts.env(tmp, env)
+        # prihlaseny uzivatel (anna) tlacitko Remove nema; Petr ho ma a druhy klik ho odebere
+        app = self.run_app("users", ["wait 500", "click Remove", "wait 100", "click Remove with files?", "wait 700",
+                                     "dump", "quit"], tmp, env)
+        d = app.wait_dump(1)
+        app.wait_exit()
+        self.assertIn("GtkLabel\tAnna Nováková", d)
+        self.assertNotIn("GtkLabel\tPetr", d)
+        removes = [c for c in accounts.calls() if c["method"] == "DeleteUser"]
+        self.assertEqual(len(removes), 1, removes)
+        self.assertEqual((removes[0]["path"], removes[0]["args"]), ("/org/freedesktop/Accounts", [1001, True]))
+
+    def test_users_no_concurrent_calls(self):
+        """Zmena behem cekajiciho volani se nesmi poslat soucasne (busy hlida cely retez CreateUser -> SetPassword)."""
+        tmp, env = make_env()
+        accounts = AccountsBus(tmp, self, delay_ms=400)
+        env = accounts.env(tmp, env)
+        self.run_app("users", ["wait 500",
+                               "entry Full name=Jana Malá", "entry Password=tajne-heslo-123",
+                               "entry Confirm password=tajne-heslo-123",
+                               "click Add User", "click Add User", "account-type petr admin",
+                               "wait 1300", "quit"], tmp, env).wait_exit()
+        log = accounts.calls()
+        self.assertEqual(len([c for c in log if c["method"] == "CreateUser"]), 1, log)
+        self.assertEqual(len([c for c in log if c["method"] == "SetPassword"]), 1, log)
+        self.assertEqual([c for c in log if c["method"] == "SetAccountType"], [], log)
+        self.assertTrue(all(c["active"] == 1 for c in log), log)
 
     # ---- Soukromi a zabezpeceni ----
 

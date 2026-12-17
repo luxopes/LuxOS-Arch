@@ -37,7 +37,7 @@
 struct keyboard {
 	struct wl_list link;
 	struct wlr_keyboard *wlr;
-	uint32_t swallowed[8];		/* klavesy zkratek: jejich uvolneni klient nedostane */
+	uint32_t swallowed[32];		/* klavesy zkratek: jejich uvolneni klient nedostane */
 	bool own_keymap;		/* virtualni klavesnice s keymapou klienta */
 	bool resend_mods;		/* nova keymapa: klient si stav vynuloval, poslat ho s dalsi klavesou */
 	struct wl_event_source *repeat_timer;
@@ -85,7 +85,7 @@ held_keys(struct wlr_keyboard *wlr, uint32_t *out)
 	size_t n = 0;
 	for (size_t i = 0; i < wlr->num_keycodes; i++) {
 		bool swallowed = false;
-		for (size_t j = 0; own && j < 8; j++) {
+		for (size_t j = 0; own && j < 32; j++) {
 			swallowed |= own->swallowed[j] == wlr->keycodes[i] + 8;
 		}
 		if (!swallowed) {
@@ -185,7 +185,7 @@ binding_matches(struct keybind *b, struct xkb_state *state, uint32_t keycode,
 static bool
 swallow(struct keyboard *kb, uint32_t keycode, bool add)
 {
-	for (size_t i = 0; i < 8; i++) {
+	for (size_t i = 0; i < 32; i++) {
 		if (add && !kb->swallowed[i]) {
 			kb->swallowed[i] = keycode;
 			return true;
@@ -405,6 +405,9 @@ static void
 new_keyboard(struct wlr_input_device *device, bool own_keymap)
 {
 	struct keyboard *kb = calloc(1, sizeof(*kb));
+	if (!kb) {
+		return;
+	}
 	kb->wlr = wlr_keyboard_from_input_device(device);
 	kb->own_keymap = own_keymap;
 	kb->repeat_timer = wl_event_loop_add_timer(wl_display_get_event_loop(comp.display), repeat_binding, kb);
@@ -1534,6 +1537,9 @@ bind_key(int64_t mods, const char *key, bool repeat)
 		}
 	}
 	struct keybind *nb = malloc(sizeof(*nb));
+	if (!nb) {
+		return 0;
+	}
 	*nb = b;
 	nb->id = ++comp.next_id;
 	wl_list_insert(comp.keybinds.prev, &nb->link);
@@ -1777,6 +1783,9 @@ static void
 new_pointer(struct wlr_input_device *device)
 {
 	struct pointer *p = calloc(1, sizeof(*p));
+	if (!p) {
+		return;
+	}
 	p->id = ++comp.next_id;
 	p->wlr = device;
 	p->destroy.notify = pointer_destroy;

@@ -92,8 +92,8 @@ class Conditions(unittest.TestCase):
         self.assertEqual(care.conditions_ok(dict(good, connectivity="limited"), manual=True), (True, ""))
         low = dict(good, ac=False, batteries=[(25, "Discharging")])
         self.assertEqual(care.conditions_ok(low), (False, "battery"))
-        # rucni aktualizace: uzivatel rozhodl (merene pripojeni i baterie)
-        self.assertEqual(care.conditions_ok(dict(low, metered="yes"), manual=True), (True, ""))
+        # rucni aktualizace: uzivatel rozhodl (merene pripojeni), ale nizka baterie se respektuje
+        self.assertEqual(care.conditions_ok(dict(low, metered="yes"), manual=True), (False, "battery"))
         # metered ma prednost pred baterii v duvodu
         self.assertEqual(care.conditions_ok(dict(low, metered="yes")), (False, "metered"))
         # Sporic baterie: automaticky jen s nabijeckou (i pri dost nabite baterii)

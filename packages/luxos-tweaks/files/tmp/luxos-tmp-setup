@@ -155,10 +155,12 @@ rmdir "$top" 2>/dev/null
 
 # fstab: kopie + novy radek, pak prejmenovani (fstab nikdy neni napul zapsany)
 new=$FSTAB.luxos-tmp.$$
-if { cat "$FSTAB" 2>/dev/null
-     printf '\n# /tmp on disk, not in RAM (LuxOS: subvolume @tmp, emptied at every start)\n'
+# kazdy krok musi uspet (plny disk = chyba zapisu), pred prejmenovanim zapsat na disk
+if { { [[ ! -e $FSTAB ]] || cat "$FSTAB"; } &&
+     printf '\n# /tmp on disk, not in RAM (LuxOS: subvolume @tmp, emptied at every start)\n' &&
      printf '%s\t/tmp\tbtrfs\t%s\t0 0\n' "$spec" "$tmpopts"; } >"$new" &&
-   chmod --reference="$FSTAB" "$new" 2>/dev/null; [[ -s $new ]] && mv -f "$new" "$FSTAB"; then
+   { chmod --reference="$FSTAB" "$new" 2>/dev/null || true; } &&
+   [[ -s $new ]] && sync "$new" && mv -f "$new" "$FSTAB"; then
     done_state btrfs
     log "subvolume @tmp ready and added to /etc/fstab: /tmp is on the disk from the next start"
 else

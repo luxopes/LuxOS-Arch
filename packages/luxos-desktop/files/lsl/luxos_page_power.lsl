@@ -537,6 +537,11 @@ function build_settings(page):
     else:
         lid_wl = [["suspend", i18n.T("Sleep")], ["lock", i18n.T("Lock screen")], ["ignore", i18n.T("Do nothing")]]
         call ui.row(g, i18n.T("When the lid is closed"), "", lid_combo_wl(lid_wl))
+        app["lid_status"] = label("", "power-sub")
+        call gtk.label_set_line_wrap(app["lid_status"], True)
+        call gtk.widget_set_no_show_all(app["lid_status"], True)
+        call gtk.widget_set_visible(app["lid_status"], False)
+        call gtk.box_pack_start(page, app["lid_status"], False, False, 6)
     end
     call ui.row(g, i18n.T("Stay awake while music or video is playing"), i18n.T("Music keeps playing even with the lid closed (the screen turns off). The computer goes to sleep when playback stops."), ui.switch(not exists(SLEEP_WHILE_PLAYING), on_playing, 0))
     if not wayland():
@@ -620,12 +625,38 @@ function lid_combo_wl(options):
     return ui.combo(options, current, "", on_lid_wl, 0)
 end
 
+function on_lid_done(data, output, status):
+    if app.get("lid_status") != None and app["lid_status"] != 0:
+        if status != 0:
+            call gtk.label_set_text(app["lid_status"], i18n.T("The change could not be made.") + " " + output.strip())
+            call gtk.widget_set_visible(app["lid_status"], True)
+        else:
+            call gtk.widget_set_visible(app["lid_status"], False)
+        end
+    end
+    return 0
+end
+
 function on_lid_wl(unused, value):
     body = "[Login]\nHandleLidSwitch=" + value + "\nHandleLidSwitchExternalPower=" + value + "\n"
     tmp = glib.user_runtime_dir() + "/luxos-lid-conf"
-    call glib.write_atomic(tmp, body)
-    call glib.spawn_quiet(["pkexec", "/usr/bin/install", "-Dm644", tmp, LID_CONF])
-    call glib.spawn_quiet(["pkexec", "/usr/bin/systemctl", "kill", "-s", "HUP", "systemd-logind"])
+    try:
+        call glib.write_atomic(tmp, body)
+    else:
+        if app.get("lid_status") != None and app["lid_status"] != 0:
+            call gtk.label_set_text(app["lid_status"], i18n.T("The change could not be made."))
+            call gtk.widget_set_visible(app["lid_status"], True)
+        end
+        return 0
+    end
+    # jedno pkexec (jedno heslo) a hned kontrola vysledku; pri chybe se ukaze hlaska
+    argv = ["pkexec", "/bin/sh", "-c", "/usr/bin/install -Dm644 \"$1\" \"$2\" && /usr/bin/systemctl kill -s HUP systemd-logind", "sh", tmp, LID_CONF]
+    if glib.spawn_capture(argv, on_lid_done, 0) == 0:
+        if app.get("lid_status") != None and app["lid_status"] != 0:
+            call gtk.label_set_text(app["lid_status"], i18n.T("The change could not be made."))
+            call gtk.widget_set_visible(app["lid_status"], True)
+        end
+    end
     return 0
 end
 

@@ -75,7 +75,7 @@ class Helper(unittest.TestCase):
         dev("1-1", "ef", ["uvcvideo", "uvcvideo"])      # kamera -> auto
         dev("1-2", "00", ["usbhid"])                     # mys -> beze zmeny
         dev("1-3", "e0", ["btusb", "btusb"])             # Bluetooth -> beze zmeny
-        dev("1-4", "ff", [None])                         # nepouzivane (bez ovladace) -> auto
+        dev("1-4", "ff", [None])                         # bez ovladace (muze se inicializovat) -> beze zmeny
         dev("1-5", "00", ["uvcvideo", "snd-usb-audio"])  # kamera s mikrofonem -> beze zmeny
         dev("usb1", "09", ["hub"])                       # hub -> beze zmeny
         self.usb = usb
@@ -102,8 +102,8 @@ class Helper(unittest.TestCase):
         self.helper("on")
         on = self.values()
         self.assertEqual((on["turbo"], on["boost"], on["hda"], on["wb"]), ("1", "0", "1", "1500"))
-        self.assertEqual((on["1-1"], on["1-4"]), ("auto", "auto"))
-        self.assertEqual((on["1-2"], on["1-3"], on["1-5"], on["usb1"]), ("on",) * 4)
+        self.assertEqual(on["1-1"], "auto")
+        self.assertEqual((on["1-2"], on["1-3"], on["1-4"], on["1-5"], on["usb1"]), ("on",) * 5)
         self.assertTrue(os.path.exists(f"{self.root}/run/luxos/powersaver"))
         # druhe "on" nesmi prepsat puvodni hodnoty
         self.helper("on")

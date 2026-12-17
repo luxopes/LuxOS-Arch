@@ -561,6 +561,10 @@ device_destroy(struct wl_listener *listener, void *data)
 	wl_list_remove(&d->link);
 	free(d);
 	t.n_devices--;
+	/* Odpojeny dotykovy displej: prsty, ktere na nem byly, nesmi zustat zaseknute. */
+	if (t.n_devices <= 0) {
+		touch_cancel_for_lock();
+	}
 	update_caps();
 	tablet_outputs_changed();
 	emit(LUXCOMP_EV_TOUCH_DEVICES, 0, t.n_devices, 0, 0);

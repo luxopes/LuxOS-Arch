@@ -16,7 +16,8 @@ load luxos_sys as lsys
 load json
 
 app = {"page": 0, "status": {}, "guard_row": 0, "av": 0, "db": 0, "scan": 0, "scan_result": 0, "q_group": 0,
-       "snap": 0, "protect": 0, "reports": 0, "preview_button": 0, "preview": 0, "note": 0, "busy": False}
+       "snap": 0, "protect": 0, "reports": 0, "preview_button": 0, "preview": 0, "note": 0, "busy": False,
+       "confirm_q": "", "confirm_timer": 0}
 
 function run_json(argv, default):
     out = ui.run(argv)
@@ -82,12 +83,16 @@ function on_scan_done(unused, output, status):
             found += 1
         end
     end
-    if status == 0:
-        message = i18n.T("No viruses found in Downloads.")
-    elif found > 0:
+    if status == 2 or found > 0:
         message = i18n.T("Viruses found and moved to quarantine: %d").replace("%d", String(found))
-    else:
+    elif status == 0:
+        message = i18n.T("No viruses found in Downloads.")
+    elif status == 1:
         message = i18n.T("Downloads checked. Some files are risky programs - Lux Guard asks before they run.")
+    elif status == 3:
+        message = i18n.T("Antivirus is not available.")
+    else:
+        message = i18n.T("The check could not be completed.")
     end
     call gtk.label_set_text(app["scan_result"], message)
     call gtk.widget_set_visible(app["scan_result"], True)
@@ -124,12 +129,37 @@ function on_restore(entry, button):
     return 0
 end
 
+function cancel_q_delete(data):
+    if app["confirm_q"] == data["id"]:
+        app["confirm_q"] = ""
+        call gtk.button_set_label(data["button"], i18n.T("Delete"))
+    end
+    app["confirm_timer"] = 0
+    return False
+end
+
 function on_delete(entry, button):
+    name = String(entry.get("path", "")).split("/")[-1]
+    if app["confirm_q"] != entry["id"]:
+        if app["confirm_timer"] != 0:
+            call glib.source_remove(app["confirm_timer"])
+        end
+        app["confirm_q"] = entry["id"]
+        call gtk.button_set_label(button, i18n.T("Delete %s?").replace("%s", name))
+        app["confirm_timer"] = glib.timeout_add_data(5000, cancel_q_delete, {"id": entry["id"], "button": button})
+        return 0
+    end
+    if app["confirm_timer"] != 0:
+        call glib.source_remove(app["confirm_timer"])
+        app["confirm_timer"] = 0
+    end
+    app["confirm_q"] = ""
     call glib.spawn_capture(["luxos-guard", "quarantine", "delete", entry["id"]], on_q_done, 0)
     return 0
 end
 
 function fill_quarantine():
+    app["confirm_q"] = ""
     g = app["q_group"]
     for child in gtk.container_get_children(g["box"]):
         call gtk.widget_destroy(child)

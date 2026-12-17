@@ -80,6 +80,9 @@ def sh(cmd, timeout=600):
 
 
 # ---- btrfs ---------------------------------------------------------------------------------
+SYSTEMD_NESTED = ("var/lib/machines", "var/lib/portables")
+
+
 class Btrfs:
     """Operace se subvolumy (testy ji nahrazuji tridou nad obycejnymi adresari)."""
 
@@ -94,10 +97,21 @@ class Btrfs:
             raise SnapshotError("subvolume_failed", out.strip()[-500:])
 
     def delete(self, path):
-        # -R: system odlozeny navratem/preinstalaci (puvodni @) obsahuje vnorene subvolume systemd
-        # (var/lib/machines, var/lib/portables) - bez -R "Directory not empty" a snimky se nikdy
-        # nemazaly (ve VM 9 snimku misto 5)
-        rc, out = sh(["btrfs", "subvolume", "delete", "-R", path])
+        # Bez -R: odlozeny system (puvodni @ po navratu/preinstalaci) muze mit vnorene subvolumy
+        # (var/lib/containers, var/lib/machines, vlastni subvolume uzivatele). -R by je smazal
+        # spolu se snimkem. Kdyz vnorene subvolumy jsou, delete selze a prune snimek ponecha
+        # (data nezmizi; uzivatel vidi, ze se snimek nepodarilo smazat).
+        # prazdne subvolumy, ktere si systemd zaklada sam, nejsou data: smazat je napred,
+        # jinak by delete selhal a odlozene systemy by se hromadily (ve VM 9 snimku misto 5)
+        for rel in SYSTEMD_NESTED:
+            inner = os.path.join(path, rel)
+            try:
+                empty = self.is_subvolume(inner) and not os.listdir(inner)
+            except OSError:
+                empty = False
+            if empty:
+                sh(["btrfs", "subvolume", "delete", inner])
+        rc, out = sh(["btrfs", "subvolume", "delete", path])
         if rc != 0:
             raise SnapshotError("delete_failed", out.strip()[-500:])
 
@@ -402,12 +416,12 @@ def in_use(top):
     return out
 
 
-def prune(top, keep=None):
+def prune(top, keep=None, protect=()):
     snaps = list_snapshots(top)
     if keep is None:
         keep = configured_keep() if free_ok(top) else KEEP_LOW_SPACE
     gone = []
-    for s in to_prune(snaps, keep=max(1, keep), protect=in_use(top)):
+    for s in to_prune(snaps, keep=max(1, keep), protect=set(in_use(top)) | set(protect)):
         path = os.path.join(snap_dir(top), s["name"])
         try:
             BTRFS.delete(path)
@@ -1204,7 +1218,7 @@ def pre_transaction(targets, now=None):
             except Exception:
                 prune(top)            # plny disk: aspon uvolnit misto starymi snimky
                 raise
-            gone = prune(top)
+            gone = prune(top, protect=[meta["name"]])
             snaps = list_snapshots(top)
             esp_budget(lay, top, snaps, need=ksize)
             snaps = list_snapshots(top)
@@ -1315,11 +1329,23 @@ def rollback(top, name, now=None, lay=None, kind="before-rollback", build=None):
         if not src and not (meta.get("kver") and meta.get("kver") == cur_ver):
             raise SnapshotError("kernel_missing", meta.get("kver", ""))
     replaced = new_name(top, now)
-    os.rename(sys_path, os.path.join(snap_dir(top), replaced))
+    snap_path = os.path.join(snap_dir(top), replaced)
+    # Snapshot noveho systemu pripravit vedle (mimo @): mezi presunem stareho @ a jeho vytvorenim
+    # nesmi byt dlouhe okno bez @ (a po vypadku proudu musi existovat bud stary, nebo novy).
+    tmp_new = os.path.join(top, ".@rollback-" + replaced)
+    if BTRFS.is_subvolume(tmp_new):
+        BTRFS.delete(tmp_new)
+    BTRFS.snapshot(target, tmp_new, readonly=False)
     try:
-        BTRFS.snapshot(target, sys_path, readonly=False)
+        os.rename(sys_path, snap_path)
     except Exception:
-        os.rename(os.path.join(snap_dir(top), replaced), sys_path)
+        BTRFS.delete(tmp_new)
+        raise
+    try:
+        os.rename(tmp_new, sys_path)
+    except Exception:
+        os.rename(snap_path, sys_path)
+        BTRFS.delete(tmp_new)
         raise
     old_kernel = kset_path(lay, top, cur_kid)
     try:

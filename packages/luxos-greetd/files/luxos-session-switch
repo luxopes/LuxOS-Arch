@@ -106,9 +106,9 @@ class SessionSwitch(dbus.service.Object):
             if not active or active["VTNr"] == vt:
                 self.activate(origin)
             raise SwitchError("The login screen did not start")
-        except dbus.DBusException as error:
+        except Exception as error:  # noqa: BLE001 - pending nesmi zustat zaseknute
             self.pending = False
-            failed(error)
+            failed(error if isinstance(error, dbus.DBusException) else dbus.DBusException(str(error)))
             return False
 
     @dbus.service.method(NAME, in_signature="", out_signature="", sender_keyword="sender",

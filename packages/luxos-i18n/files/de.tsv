@@ -6061,3 +6061,7 @@ processor	Prozessor
 %s of original capacity – the battery is worn	%s der ursprünglichen Kapazität – der Akku ist verschlissen
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Firewall: %s ist auf diesem Computer erlaubt, steht aber nicht in „firewall.%s“ in der Datei (wahrscheinlich später hinzugefügt, z. B. in den Einstellungen). Um es zu behalten, fügen Sie es dieser Liste hinzu.
 Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Auf diesem Computer entfernt, steht aber noch in der Datei: %s. Damit es entfernt bleibt, löschen Sie es aus der Liste in der Datei; sonst installiert lux system fix es erneut.
+No desktop session is installed.	Es ist keine Desktop-Sitzung installiert.
+The check could not be completed.	Die Prüfung konnte nicht abgeschlossen werden.
+The firewall status could not be read.	Der Firewall-Status konnte nicht gelesen werden.
+Package name mismatch: %s	Paketname stimmt nicht überein: %s

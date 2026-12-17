@@ -189,6 +189,20 @@ expect "SECUREBOOT_ENROLL=yes bez promennych: zapis pripraven a instalace pokrac
     grep -qx "after secureboot_stage" "$OUT/noefivarsyes.cmds"
 expect "... luxos-secureboot enroll zavolany" grep -q 'luxos-secureboot enroll' "$OUT/noefivarsyes.cmds"
 
+# --- remove_uefi_luxos: smaze vsechny stare polozky LuxOS (efibootmgr oddeluje cestu tabulatorem) ---
+sed -n '/^    remove_uefi_luxos() {/,/^    }/p' "$FILES/luxos-install" >"$OUT/remove.sh"
+printf 'BootCurrent: 0003\nBoot0003* LuxOS\tHD(1,GPT,abc)/File(\\EFI\\LuxOS\\shimx64.efi)\nBoot0004* LuxOS\nBoot0005* LuxOSX\tHD(1)\nBoot0006* Windows Boot Manager\tHD(2)\n' >"$OUT/remove.in"
+(
+    efibootmgr() { if [[ $# -eq 0 ]]; then cat "$OUT/remove.in"; else echo "efibootmgr $*" >>"$OUT/remove.cmds"; fi; }
+    # shellcheck disable=SC1091
+    source "$OUT/remove.sh"
+    remove_uefi_luxos
+)
+expect "remove_uefi_luxos: funkce nalezena" test -s "$OUT/remove.sh"
+expect "stara polozka LuxOS s cestou za tabulatorem smazana" grep -qx 'efibootmgr -q -b 0003 -B' "$OUT/remove.cmds"
+expect "polozka LuxOS bez cesty smazana" grep -qx 'efibootmgr -q -b 0004 -B' "$OUT/remove.cmds"
+expect "LuxOSX ani Windows nesmazany" bash -c "! grep -qE -- '-b 000[56]' '$OUT/remove.cmds'"
+
 echo
 echo "Vysledek: $NPASS ok, $NFAIL FAIL"
 exit "$NFAIL"

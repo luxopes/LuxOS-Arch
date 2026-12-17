@@ -76,8 +76,15 @@ end
 function apply_settings():
     conf = settings()
     state["sleep_lock"] = conf.get("/lock/sleep-activation", "true") != "false"
+    if state["sleep_lock"]:
+        call take_inhibitor()
+    elif state["inhibitor"] >= 0:
+        call lglib.close_fd(state["inhibitor"])
+        state["inhibitor"] = -1
+        call log("inhibitor off")
+    end
     ms = 0
-    fixed = env.get("LUXOS_LOCK_IDLE_MS", "")
+    fixed = env.get("LUXOS_LOCK_IDLE_MS", "") if trace else ""
     if fixed != "":
         ms = Int(fixed)
     elif conf.get("/saver/idle-activation/enabled", "true") != "false" and conf.get("/lock/enabled", "true") != "false" and conf.get("/lock/saver-activation/enabled", "true") != "false":
@@ -106,7 +113,7 @@ end
 # ---- napajeni: vypnuti obrazovky a uspani pri necinnosti ----
 
 function on_battery():
-    base = env.get("LUXOS_POWER_SUPPLY", "")
+    base = env.get("LUXOS_POWER_SUPPLY", "") if trace else ""
     if base == None or base == "":
         base = "/sys/class/power_supply"
     end
@@ -148,7 +155,7 @@ function apply_power():
     conf = xfconf.channel(PM)
     side = "battery" if on_battery() else "ac"
     screen = 0
-    fixed = env.get("LUXOS_SCREEN_OFF_MS", "")
+    fixed = env.get("LUXOS_SCREEN_OFF_MS", "") if trace else ""
     if fixed != "":
         screen = Int(fixed)
     elif conf.get("/" + PM + "/dpms-enabled", "true") != "false":
@@ -156,7 +163,7 @@ function apply_power():
     end
     call rewatch("screen", screen)
     sleep = minutes(conf.get("/" + PM + "/inactivity-on-" + side, ""), IDLE_NEVER)
-    fixed = env.get("LUXOS_SUSPEND_MS", "")
+    fixed = env.get("LUXOS_SUSPEND_MS", "") if trace else ""
     if fixed != "":
         call rewatch("suspend", Int(fixed))
     else:
@@ -184,7 +191,7 @@ end
 
 # LUXOS_LUXWM_MSG: jiny luxwm-msg (testy)
 function luxwm_msg(word):
-    program = env.get("LUXOS_LUXWM_MSG", "")
+    program = env.get("LUXOS_LUXWM_MSG", "") if trace else ""
     call lglib.spawn_quiet([program if program != "" else "luxwm-msg", word])
     return 0
 end
@@ -228,7 +235,7 @@ end
 # ---- zamek ----
 
 function locker_argv():
-    custom = env.get("LUXOS_LOCK_PROGRAM", "")
+    custom = env.get("LUXOS_LOCK_PROGRAM", "") if trace else ""
     extra = ["--notify"]
     if state["screen_ms"] > 0:
         # zamek prestane kreslit, az kompozitor obrazovku vypne
@@ -398,6 +405,15 @@ function on_lid_change(sender, path, interface, signal, values):
     return 0
 end
 
+function on_session_locked(data, reply, error):
+    # Sluzba se restartovala, zamek uz ale obrazovku drzi (ext-session-lock): spustit okno hesla
+    if reply != None and len(reply) > 0 and reply[0] == True and state["locker"] == 0:
+        call cover_session()
+        call lock_now("locked")
+    end
+    return 0
+end
+
 function on_session(data, reply, error):
     if reply == None or len(reply) == 0:
         call log("no session " + String(error))
@@ -405,6 +421,8 @@ function on_session(data, reply, error):
     end
     state["session"] = String(reply[0])
     call gio.subscribe_values(state["system"], LOGIN1, "org.freedesktop.login1.Session", "Lock", state["session"], on_lock_signal)
+    call lgio.call_async(state["system"], LOGIN1, state["session"], "org.freedesktop.DBus.Properties", "Get",
+                         ["org.freedesktop.login1.Session", "LockedHint"], "(ss)", 3000, on_session_locked, 0)
     call log("session " + state["session"])
     return 0
 end

@@ -267,7 +267,11 @@ function save_current():
     if native.symlink(path):
         Error(ProjectError: "Source files must not be symbolic links.")
     end
-    call writefile(path, native.get_text(ui["editor"]))
+    tmp = path + ".tmp"
+    call writefile(tmp, native.get_text(ui["editor"]))
+    if not native.rename(tmp, path):
+        Error(ProjectError: "The file could not be saved.")
+    end
     call native.set_modified(ui["editor"], False)
     return True
 end

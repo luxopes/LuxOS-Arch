@@ -813,12 +813,13 @@ def main(argv):
                     return 1
             elif cmd == "remove" and len(args) == 1:
                 name = args[0]
-                q = st["queues"].pop(name, None)
+                q = st["queues"].get(name)
                 uri = (cups_queues() or {}).get(name)
                 rc, _o, err = run(["lpadmin", "-x", name], 30)
                 if rc:
                     print(err, file=sys.stderr)
                     return 1
+                st["queues"].pop(name, None)
                 # Klic zarizeni: z vlastniho zaznamu, jinak z URI (fronta vytvorena jinak)
                 key = q["key"] if q else ("uuid:" + lp.uri_uuid(uri) if lp.uri_uuid(uri) else uri)
                 if key and key not in st["ignored"]:

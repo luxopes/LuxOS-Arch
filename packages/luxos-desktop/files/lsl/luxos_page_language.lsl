@@ -56,16 +56,23 @@ function generated(code):
     return False
 end
 
-# Zapis ~/.config/locale.conf: LANG a formaty; ostatni radky souboru zustanou
+# Zapis ~/.config/locale.conf: LANG a formaty; ostatni radky souboru zustanou.
+# Vraci True pri uspechu; pri chybe cteni se soubor nemaze (LC_* radky by se ztratily).
 function write_conf(lang, formats):
     path = user_conf()
     keep = []
-    safe:
-        for line in readfile(path).split("\n"):
-            key = line.split("=")[0].strip()
-            if line.strip() != "" and key != "LANG" and not (key in FORMAT_KEYS):
-                keep.append(line)
-            end
+    raw = ""
+    if exists(path):
+        try:
+            raw = readfile(path)
+        else:
+            return False
+        end
+    end
+    for line in raw.split("\n"):
+        key = line.split("=")[0].strip()
+        if line.strip() != "" and key != "LANG" and not (key in FORMAT_KEYS):
+            keep.append(line)
         end
     end
     lines = keep + ["LANG=" + lang + ".UTF-8"]
@@ -74,10 +81,20 @@ function write_conf(lang, formats):
             lines.append(key + "=" + formats + ".UTF-8")
         end
     end
-    safe:
+    try:
         call writefile(path + ".tmp", "\n".join(lines) + "\n")
-        call glib.rename(path + ".tmp", path)
+        if not glib.rename(path + ".tmp", path):
+            return False
+        end
+    else:
+        return False
     end
+    return True
+end
+
+function write_failed():
+    call gtk.label_set_text(app["error"], i18n.T("The change could not be made."))
+    call gtk.widget_set_visible(app["error"], True)
     return 0
 end
 
@@ -102,14 +119,18 @@ function on_lang(unused, code):
         return 0
     end
     cur = current()
-    call write_conf(code, cur["formats"])
+    if not write_conf(code, cur["formats"]):
+        return write_failed()
+    end
     call update_note()
     return 0
 end
 
 function on_formats(unused, code):
     cur = current()
-    call write_conf(cur["lang"], "" if code == "same" else code)
+    if not write_conf(cur["lang"], "" if code == "same" else code):
+        return write_failed()
+    end
     call update_note()
     return 0
 end

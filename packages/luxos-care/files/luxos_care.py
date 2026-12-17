@@ -663,7 +663,11 @@ def conditions_ok(env, manual=False):
     if conn in ("none", "portal") or (conn == "limited" and not manual):
         return False, "offline"
     if manual:
-        return True, ""                       # rucni "Aktualizovat" - uzivatel rozhodl sam
+        # rucni aktualizace: uzivatel rozhodl sam, ale nizkou baterii respektujeme
+        ok, why = battery_ok(env.get("ac"), env.get("batteries") or [])
+        if not ok:
+            return False, why
+        return True, ""
     if env.get("metered") == "yes":
         return False, "metered"
     ok, why = battery_ok(env.get("ac"), env.get("batteries") or [])
@@ -910,12 +914,27 @@ class Updater:
 
         def expire():
             # Cteni radku muze cekat navzdy bez vystupu. Potomci take mohou drzet rouru
-            # po skonceni spoustece (napr. systemd-inhibit), proto ukoncit celou vlastni skupinu.
+            # po skonceni spoustece (napr. systemd-inhibit). Instalace (-Su) se nesmi prerusit
+            # tvrde hned: nejdriv SIGTERM, az po 30 s SIGKILL cele skupiny.
             expired.set()
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                proc.send_signal(signal.SIGTERM)
             except ProcessLookupError:
                 pass
+            def hard():
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            if phase != "install":
+                # stahovani se smi prerusit hned (nema rozdelanou transakci); potomci drzici vystupni
+                # rouru nesmi drzet cekajici cteni
+                hard()
+            else:
+                # instalace (-Su): nejdriv SIGTERM, az po 30 s SIGKILL cele skupiny
+                t2 = threading.Timer(30, hard)
+                t2.daemon = True
+                t2.start()
 
         timer = threading.Timer(timeout, expire)
         timer.daemon = True
@@ -3055,6 +3074,9 @@ def do_check(after_update=False, boot=False):
         if p["severity"] == "serious" and p["options"]:
             if m == "carefree":
                 req = old.get("ai") if old.get("ai", {}).get("tag") == tag else None
+                if req is not None and req.get("status") == "running":
+                    # prvni proces po padu: rozpracovana volba se vrati mezi cekajici
+                    req["status"] = "pending"
                 if req is None and today.get("ai:" + tag, 0) < 1:
                     req = {"request_id": secrets.token_hex(6), "tag": tag, "status": "pending",
                            "diagnosis": diagnosis(p),
@@ -3121,7 +3143,16 @@ def apply_ai_choice(request_id, n):
         req["status"] = "running"
         save_state(st)
         log_start = engine_log_size()
-        ok, out = execute_action(opt["action"], opt["target"] or None)
+        try:
+            ok, out = execute_action(opt["action"], opt["target"] or None)
+        except BaseException:
+            st = load_state()
+            for q in st.get("problems", []):
+                if q.get("ai", {}).get("request_id") == request_id:
+                    q["ai"]["status"] = "failed"
+                    q["ai"]["chosen"] = int(n)
+            save_state(st)
+            raise
         history("repair", problem=p["id"], title=p["title"], args=p.get("args", []), action=opt["action"], target=opt["target"],
                 source="ai", model="LuxAI Flash", ok=ok, output=redact(out[-600:]) if out else "",
                 changes=engine_changes_since(log_start))

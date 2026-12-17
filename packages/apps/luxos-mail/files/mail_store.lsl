@@ -37,8 +37,15 @@ function ensure_dir(path):
 end
 
 function write_private(path, text):
-    call glib.write_atomic(path, text)
-    call mb.chmod(path, 384)
+    tmp = path + ".tmp"
+    # prava 0600 nastavit pred zapisem obsahu: soubor nesmi byt ani chvili citelny pro ostatni
+    call writefile(tmp, "")
+    call mb.chmod(tmp, 384)
+    call writefile(tmp, text)
+    if not glib.rename(tmp, path):
+        call glib.unlink(tmp)
+        Error(OSError: "Could not save " + path)
+    end
     return 0
 end
 

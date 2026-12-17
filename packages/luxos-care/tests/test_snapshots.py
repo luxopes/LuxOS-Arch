@@ -600,6 +600,28 @@ class SdBoot(Env):
         self.assertIn("2026-10-26_14-00-00", names)
         self.assertEqual(len(names), 6)
 
+    def test_prune_keeps_snapshot_with_nested_subvolumes(self):
+        """Snimek s vnorenymi subvolumy (odlozeny @ s containers/machines) se nesmi smazat rekurzivne."""
+        for m in range(7):
+            snap.create(self.top, now=self.at(m))
+        names = [s["name"] for s in snap.list_snapshots(self.top)]
+        oldest = names[0]
+        blocked = os.path.join(self.top, "@snapshots", oldest)
+        real_delete = self.fake.delete
+        logged = []
+
+        def delete(path):
+            if path == blocked:
+                raise snap.SnapshotError("delete_failed", "Directory not empty")
+            return real_delete(path)
+        with mock.patch.object(self.fake, "delete", side_effect=delete), \
+                mock.patch.object(care, "log", lambda *a, **k: logged.append(" ".join(str(x) for x in a))):
+            gone = snap.prune(self.top, keep=5)
+        self.assertNotIn(oldest, gone)
+        self.assertIn(oldest, [s["name"] for s in snap.list_snapshots(self.top)])
+        self.assertTrue(os.path.isdir(blocked))
+        self.assertTrue(any("not deleted" in x for x in logged), logged)
+
     # -- navrat --
     def test_rollback_same_kernel(self):
         a = snap.create(self.top, now=self.at(1))
@@ -888,12 +910,32 @@ class Grub(Env):
 
 
 class BtrfsCommands(unittest.TestCase):
-    def test_delete_recursive(self):
-        """Snimek "pred navratem" je puvodni @ i s vnorenymi subvolume systemd - mazat rekurzivne."""
+    def test_delete_not_recursive(self):
+        """Bez -R: vnorene subvolumy odlozeneho systemu (napr. @/var/lib/containers) nesmi zmizet."""
         calls = []
         with mock.patch.object(snap, "sh", lambda cmd, timeout=600: calls.append(cmd) or (0, "")):
             snap.Btrfs().delete("/top/@snapshots/2026-11-16_12-05-35")
-        self.assertEqual(calls, [["btrfs", "subvolume", "delete", "-R", "/top/@snapshots/2026-11-16_12-05-35"]])
+        self.assertEqual(calls, [["btrfs", "subvolume", "delete", "/top/@snapshots/2026-11-16_12-05-35"]])
+
+    def test_delete_removes_empty_systemd_subvolumes_first(self):
+        """Prazdne var/lib/machines a portables (zaklada je systemd) se smazou, plne zustanou."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as top:
+            path = os.path.join(top, "old")
+            os.makedirs(os.path.join(path, "var/lib/machines"))
+            os.makedirs(os.path.join(path, "var/lib/portables/app"))
+            calls = []
+            with mock.patch.object(snap, "sh", lambda cmd, timeout=600: calls.append(cmd) or (0, "")), \
+                 mock.patch.object(snap.Btrfs, "is_subvolume", lambda self, p: True):
+                snap.Btrfs().delete(path)
+        self.assertEqual(calls, [["btrfs", "subvolume", "delete", os.path.join(path, "var/lib/machines")],
+                                 ["btrfs", "subvolume", "delete", path]])
+
+    def test_delete_nested_subvolume_error(self):
+        with mock.patch.object(snap, "sh", lambda cmd, timeout=600: (1, "ERROR: Directory not empty")):
+            with self.assertRaises(snap.SnapshotError) as cm:
+                snap.Btrfs().delete("/top/@snapshots/2026-11-16_12-05-35")
+        self.assertEqual(cm.exception.code, "delete_failed")
 
 
 if __name__ == "__main__":

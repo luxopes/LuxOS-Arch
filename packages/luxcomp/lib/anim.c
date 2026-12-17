@@ -116,8 +116,13 @@ saved_for(struct anim *a, struct wlr_scene_node *node)
 		}
 	}
 	if (a->n_saved == a->cap_saved) {
-		a->cap_saved = a->cap_saved ? a->cap_saved * 2 : 16;
-		a->saved = realloc(a->saved, a->cap_saved * sizeof(*a->saved));
+		size_t ncap = a->cap_saved ? a->cap_saved * 2 : 16;
+		struct saved *grown = realloc(a->saved, ncap * sizeof(*grown));
+		if (!grown) {
+			return NULL;
+		}
+		a->saved = grown;
+		a->cap_saved = ncap;
 	}
 	struct saved *s = &a->saved[a->n_saved++];
 	*s = (struct saved){ .node = node, .x = node->x, .y = node->y, .ax = node->x, .ay = node->y };
@@ -169,6 +174,9 @@ apply_tree(struct anim *a, struct wlr_scene_tree *tree, double s, double alpha, 
 	struct wlr_scene_node *n;
 	wl_list_for_each(n, &tree->children, link) {
 		struct saved *sv = saved_for(a, n);
+		if (!sv) {
+			continue;
+		}
 		if (n->x != sv->ax || n->y != sv->ay) {
 			sv->x = n->x;
 			sv->y = n->y;

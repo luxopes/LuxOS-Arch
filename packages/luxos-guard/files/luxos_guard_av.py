@@ -249,6 +249,43 @@ def should_scan(st):
 
 # ---- karantena ---------------------------------------------------------------------------------------
 
+def open_parent(path, owner, home):
+    """Otevre nadrazenou slozku cesty v domove vlastnika nebo na vymennem mediu a vrati jeji fd.
+    Prochazi slozku po slozce s O_NOFOLLOW od korene domova/media: symlink kdekoli v ceste
+    (i podstrceny mezi kontrolou a otevrenim) nevyvede jinam, treba do /etc. Kazda slozka
+    musi patrit vlastnikovi (na mediu i rootovi). None = nepovoleno."""
+    bases = []
+    if home:
+        bases.append((home.rstrip("/") + "/", os.path.realpath(home), False))
+    for r in core.REMOVABLE_ROOTS:
+        bases.append((r.rstrip("/") + "/", r, True))
+    for prefix, base, removable in bases:
+        if not path.startswith(prefix):
+            continue
+        parts = [x for x in os.path.dirname(path)[len(prefix):].split("/") if x]
+        if any(x in (".", "..") for x in parts):
+            return None
+        allowed = (owner, 0) if removable or owner is None else (owner,)
+        try:
+            dfd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        except OSError:
+            return None
+        try:
+            for x in parts:
+                nfd = os.open(x, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd)
+                os.close(dfd)
+                dfd = nfd
+                if owner is not None and os.fstat(dfd).st_uid not in allowed:
+                    raise OSError("foreign directory")
+            if owner is not None and not parts and not removable and os.fstat(dfd).st_uid != owner:
+                raise OSError("foreign home")
+            return dfd
+        except OSError:
+            os.close(dfd)
+            return None
+    return None
+
+
 class Quarantine:
     """Soubory s nalezem: obsah v QUARANTINE/<id> (0600 root, bez prav spusteni), udaje v <id>.json."""
 
@@ -288,11 +325,17 @@ class Quarantine:
             core_write_json(os.path.join(d, qid + ".json"), entry)
             removed = False
             try:
-                # puvodni soubor jen kdyz je to porad ten samy (dev, ino) - cesta se mohla mezitim zmenit
-                cur = os.lstat(path)
-                if (cur.st_dev, cur.st_ino) == (st.st_dev, st.st_ino):
-                    os.unlink(path)
-                    removed = True
+                # puvodni soubor jen kdyz je to porad ten samy (dev, ino); kořen slozky drzime otevreny,
+                # aby se mazalo ve stejne slozce, i kdyz se medzitim zmeni cesta (symlink v rodici)
+                dfd = os.open(os.path.dirname(path) or ".", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+                try:
+                    name = os.path.basename(path)
+                    cur = os.stat(name, dir_fd=dfd, follow_symlinks=False)
+                    if (cur.st_dev, cur.st_ino) == (st.st_dev, st.st_ino):
+                        os.unlink(name, dir_fd=dfd)
+                        removed = True
+                finally:
+                    os.close(dfd)
             except OSError:
                 pass
             if not removed:
@@ -356,18 +399,10 @@ class Quarantine:
             if not path.startswith("/") or "\0" in path:
                 return None
             # obnovit jen do domova vlastnika nebo na vymenne medium (ne treba do /etc)
-            home = home_of(owner) if home_of else None
-            if not ((home and path.startswith(home.rstrip("/") + "/")) or path.startswith(core.REMOVABLE_ROOTS)):
-                return None
-            parent = os.path.dirname(path)
-            try:
-                dfd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-            except OSError:
+            dfd = open_parent(path, owner, home_of(owner) if home_of else None)
+            if dfd is None:
                 return None
             try:
-                pst = os.fstat(dfd)
-                if owner is not None and pst.st_uid not in (owner, 0):
-                    return None
                 name = os.path.basename(path)
                 out = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
                               e.get("mode", 0o644) & 0o666, dir_fd=dfd)

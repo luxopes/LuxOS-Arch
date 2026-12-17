@@ -2,6 +2,7 @@
 Description=LuxOS Performance power mode without platform_profile (system part)
 # Sporic baterie ma prednost: jeho zapnuti Vykon vypne
 Conflicts=luxos-powersaver.service
+After=luxos-powersaver.service
 
 [Service]
 # Bezi jen jako stav: start = Vykon zapnout, stop (i pri vypnuti pocitace) = vratit
