@@ -6060,3 +6060,4 @@ processor	processzor
 %s of original capacity	az eredeti kapacitás %s-a
 %s of original capacity – the battery is worn	az eredeti kapacitás %s-a – az akkumulátor elhasználódott
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Tűzfal: %s engedélyezve van ezen a számítógépen, de hiányzik a fájl „firewall.%s” listájából (valószínűleg később adták hozzá, pl. a Beállításokban). A megtartásához adja hozzá ehhez a listához.
+Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Ezen a számítógépen eltávolítva, de a fájlban még szerepel: %s. Ha eltávolítva kell maradnia, törölje a fájl listájából; különben a lux system fix újra telepíti.

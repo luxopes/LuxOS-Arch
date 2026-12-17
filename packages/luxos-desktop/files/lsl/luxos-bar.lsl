@@ -219,14 +219,16 @@ function on_conf_changed(path, event, other):
             call remove_bar(monitor)
             call add_bar(monitor)
         end
-        return 0
+    else:
+        for bar in bars:
+            call place_clock(bar)
+            call order_bar(bar)
+            call refresh_look(bar)
+            call apply_status(bar)
+        end
     end
-    for bar in bars:
-        call place_clock(bar)
-        call order_bar(bar)
-        call refresh_look(bar)
-        call apply_status(bar)
-    end
+    # i po znovupostaveni listy (vzhled Vykon -> LuxOS meni BAR_COVER): jinak hodiny tikaly dal po minute
+    # a sekundy se vratily az za minutu
     # format hodin (CLOCK_24H, BAR_SECONDS, BAR_DATE) se mohl zmenit; se sekundami tik kazdou sekundu
     ui["clock"] = ""
     call update_clock()
@@ -1660,6 +1662,7 @@ function update_clock():
     end
     ui["clock"] = now
     ui["clock_tip"] = tip
+    call trace("clock " + now)
     for bar in bars:
         call gtk.label_set_text(bar["clock"], now)
         call gtk.widget_set_tooltip(bar["items"]["calendar"][0], tip)

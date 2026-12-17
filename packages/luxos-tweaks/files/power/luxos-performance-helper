@@ -1,0 +1,67 @@
+#!/bin/bash
+# LuxOS - rezim Vykon bez platform_profile, systemova cast (root): luxos-performance-helper on|off
+# Spousti ji luxos-performance.service (start = on, stop = off); zapina ji Nastaveni > Baterie a napajeni.
+#
+# power-profiles-daemon nabizi Vykon jen s ovladacem, ktery ho umi (platform_profile, intel_pstate s HWP,
+# amd_pstate). Na pocitacich bez nej (napr. ASUS X515MA, Celeron N4020) zustanou jen Usporny a Vyvazeny -
+# tady Vykon zaridi regulator frekvence procesoru:
+# on  ulozi puvodni hodnoty do /run/luxos/performance.saved a nastavi:
+#     - regulator "performance" u kazde skupiny jader, ktera ho nabizi (scaling_available_governors)
+#     - EPP "performance", kde ho ovladac nabizi bez power-profiles-daemon
+#     - priznak /run/luxos/performance (Nastaveni podle nej ukaze Vykon jako aktualni rezim)
+#     Se zapnutym Sporicem baterie (/run/luxos/powersaver) nic nemeni: Sporic ma prednost.
+# off vrati vse ulozene. /run se restartem vymaze - po restartu je rezim zase Vyvazeny.
+# LUXOS_SYSROOT = falesny koren pro testy (/sys, /run).
+set -u
+root=${LUXOS_SYSROOT:-}
+dir=$root/run/luxos
+saved=$dir/performance.saved
+mark=$dir/performance
+
+recorded() { [[ -f $saved ]] && grep -qF -- "$1	" "$saved"; }
+
+set_value() {  # set_value SOUBOR HODNOTA - zapise a poprve ulozi puvodni hodnotu
+    local f=$1 v=$2 cur
+    [[ -f $f ]] || return 0
+    cur=$(<"$f") 2>/dev/null || return 0
+    [[ $cur == "$v" ]] && return 0
+    { printf '%s\n' "$v" >"$f"; } 2>/dev/null || return 0
+    recorded "$f" || printf '%s\t%s\n' "$f" "$cur" >>"$saved"
+}
+
+offers() {  # offers SOUBOR_S_NABIDKOU HODNOTA
+    [[ -f $1 ]] && [[ " $(<"$1") " == *" $2 "* ]]
+}
+
+on() {
+    [[ -e $dir/powersaver ]] && return 1
+    mkdir -p "$dir"
+    local p
+    for p in "$root"/sys/devices/system/cpu/cpufreq/policy*; do
+        [[ -d $p ]] || continue
+        offers "$p/scaling_available_governors" performance && set_value "$p/scaling_governor" performance
+        # EPP jde menit jen s jinym regulatorem nez performance (intel_pstate ho pak drzi sam)
+        offers "$p/energy_performance_available_preferences" performance &&
+            [[ $(cat "$p/scaling_governor" 2>/dev/null) != performance ]] &&
+            set_value "$p/energy_performance_preference" performance
+    done
+    : >"$mark"
+}
+
+off() {
+    local f v
+    if [[ -f $saved ]]; then
+        # pozpatku: EPP pred regulatorem neni potreba, ale vraci se presne v opacnem poradi
+        while IFS=$'\t' read -r f v; do
+            [[ -f $f ]] && { printf '%s\n' "$v" >"$f"; } 2>/dev/null
+        done < <(tac "$saved")
+    fi
+    rm -f "$saved" "$mark"
+}
+
+case ${1:-} in
+    on) on ;;
+    off) off ;;
+    *) echo "usage: luxos-performance-helper on|off" >&2; exit 2 ;;
+esac
+exit $?

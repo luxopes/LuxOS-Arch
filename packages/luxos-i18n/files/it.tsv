@@ -6060,3 +6060,4 @@ processor	processore
 %s of original capacity	%s della capacità originale
 %s of original capacity – the battery is worn	%s della capacità originale – la batteria è usurata
 Firewall: %s is allowed on this computer but not listed in "firewall.%s" in the file (probably added later, e.g. in Settings). To keep it, add it to that list.	Firewall: %s è consentito su questo computer ma non è elencato in "firewall.%s" nel file (probabilmente aggiunto in seguito, ad es. in Impostazioni). Per mantenerlo, aggiungilo a quell’elenco.
+Removed on this computer but still listed in the file: %s. To keep it removed, delete it from the list in the file; otherwise lux system fix installs it again.	Rimosso su questo computer ma ancora elencato nel file: %s. Per lasciarlo rimosso, eliminalo dall’elenco nel file; altrimenti lux system fix lo reinstallerà.

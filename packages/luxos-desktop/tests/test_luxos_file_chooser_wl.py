@@ -292,6 +292,17 @@ call gtk.main()
         self.assertEqual(self.result(p)[:2], (0, [self.uri("big/f4999.txt")]))
         self.assertEqual(self.listed()[1][:3], ["f0.txt", "f1.txt", "f2.txt"])
 
+    def test_search_in_large_folder_and_loading(self):
+        # hledani ve velke slozce: tocici kolecko, vysledek az po prekresleni; pomale nacitani: "Nacitam..."
+        big = self.home / "big"
+        big.mkdir()
+        for i in range(15000):
+            (big / f"f{i}.txt").touch()
+        p = self.call("OpenFile", ["wait 2500", "search f14999", "wait 1000", "list", "enter", "click Open"], self.folder(big))
+        self.assertEqual(self.result(p)[:2], (0, [self.uri("big/f14999.txt")]))
+        self.assertEqual(self.listed()[1], ["f14999.txt"])
+        self.assertRegex(self.lines.text(), r"(?m)^loading file://" + re.escape(str(big)))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -762,6 +762,21 @@ class WaylandBar(unittest.TestCase):
         self.assertLess(no_date, full * 0.6, (full, no_date))
         self.assertGreater(seconds, no_date + 10, (no_date, seconds))
 
+    def test_seconds_with_bar_rebuild(self):
+        # vzhled Vykon -> LuxOS ve Studiu: BAR_COVER=clear a BAR_SECONDS=yes najednou - lista se postavi znovu
+        # a hodiny se sekundami musi prijit hned (driv az s dalsim minutovym tikem)
+        self.start()
+        bar = self.bar()
+        bar.wait(r"^drawn ")
+        conf = self.session / "config/luxos/appearance.conf"
+        base = conf.read_text()
+        mark = bar.mark()
+        tmp = conf.with_suffix(".new")
+        tmp.write_text(base + "BAR_COVER=clear\nBAR_DATE=no\nBAR_SECONDS=yes\n")
+        tmp.rename(conf)
+        bar.wait(r"^drawn HEADLESS-1 .* clear$", start=mark)
+        bar.wait(r"^clock \d{1,2}:\d\d:\d\d", timeout=5, start=mark)
+
     def test_clear_cover_sharp_wallpaper_and_shade(self):
         # lista bez pozadi (BAR_COVER=clear, verze 1.1.1): ostra tapeta pod listou misto skla, bile pismo, ztmaveni
         # shora podle BAR_SHADE; prepnuti zpet na sklo bez restartu

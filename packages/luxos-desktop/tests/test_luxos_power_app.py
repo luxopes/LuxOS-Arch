@@ -237,6 +237,46 @@ class X11(Base):
         self.assertNotIn("Performance", labels(d))
         self.assertIn("Power Saver", labels(d))
 
+    def test_performance_through_cpu_governor(self):
+        # #5: power-profiles-daemon bez platform_profile nabizi jen Usporny a Vyvazeny - Vykon zaridi regulator
+        root = self.tmp / "sysroot"
+        cpu = root / "sys/devices/system/cpu/cpufreq/policy0"
+        cpu.mkdir(parents=True)
+        (cpu / "scaling_available_governors").write_text("performance powersave\n")
+        (root / "usr/lib/luxos").mkdir(parents=True)
+        (root / "usr/lib/luxos/luxos-performance-helper").write_text("")
+        (root / "run/luxos").mkdir(parents=True)
+        self.env["LUXOS_POWER_ROOT"] = str(root)
+        self.env["PATH"] = str(h.fake_bin(self.tmp / "bin", FAKES + ["systemctl"])) + ":" + os.environ["PATH"]
+        self.start_bus(profiles=("power-saver", "balanced"))
+        (self.config / "powersaver").write_text("")
+        app = self.run_app(["dump", "click Performance", "wait 300", "dump", "wait 5500", "dump",
+                            "click Balanced", "wait 300", "dump", "quit"])
+        d = app.wait_dump(1)
+        self.assertIn("Performance", labels(d))
+        self.assertIn("GtkRadioButton\tBalanced [current]", d)
+        d = app.wait_dump(2)
+        self.assertIn("luxos-powersaver off", self.calls())          # Sporic ma prednost: nejdriv vypnout
+        self.assertIn("systemctl start luxos-performance.service", self.calls())
+        self.assertNotIn("set ActiveProfile performance", self.bus_log())
+        self.assertIn("GtkRadioButton\tPerformance [current]", d)
+        (root / "run/luxos/performance").write_text("")            # luxos-performance-helper on
+        d = app.wait_dump(3)
+        self.assertIn("GtkRadioButton\tPerformance [current]", d)   # obnoveni stavu podle priznaku
+        d = app.wait_dump(4)
+        self.assertIn("systemctl stop luxos-performance.service", self.calls())
+        self.assertIn("set ActiveProfile balanced", self.bus_log())
+        self.assertIn("GtkRadioButton\tBalanced [current]", d)
+
+    def test_no_cpu_performance_without_helper(self):
+        root = self.tmp / "sysroot"
+        cpu = root / "sys/devices/system/cpu/cpufreq/policy0"
+        cpu.mkdir(parents=True)
+        (cpu / "scaling_available_governors").write_text("performance powersave\n")
+        self.env["LUXOS_POWER_ROOT"] = str(root)
+        self.start_bus(profiles=("power-saver", "balanced"))
+        self.assertNotIn("Performance", labels(self.run_app(["dump", "quit"]).wait_dump()))
+
     def test_performance_turns_saver_off(self):
         self.start_bus()
         (self.config / "powersaver").write_text("")

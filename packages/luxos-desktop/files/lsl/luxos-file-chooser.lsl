@@ -31,6 +31,8 @@ REQUEST_XML = "<node><interface name=\"org.freedesktop.impl.portal.Request\"><me
 
 RECENT = "recent:///"
 RECENT_MAX = 60
+# od tolika polozek ve slozce se hledani ukaze s tocicim koleckem (filtr a razeni trvaji znatelne)
+SEARCH_SLOW = 3000
 WIDTH = 860
 HEIGHT = 560
 PREVIEW = 200
@@ -80,7 +82,7 @@ function on_method(sender, path, interface, method, values, invocation):
     w = {"handle": values[0], "parent": values[2], "title": values[3], "options": options, "invocation": invocation,
          "save": method == "SaveFile", "folder": method == "SaveFiles" or Bool(options.get("directory", False)),
          "multiple": method == "OpenFile" and Bool(options.get("multiple", False)),
-         "names": [], "uri": "", "items": [], "shown": [], "job": None, "query": "", "rules": [], 
+         "names": [], "uri": "", "items": [], "shown": [], "job": None, "query": "", "loading_at": 0, "search_at": 0, "rules": [], 
          "request": 0, "window": 0, "choices": [], "filters": [], "filter": 0, "pending": "", "preview": 0, "done": False,
          "quiet": False, "strip_mode": "", "want": ""}
     if method == "SaveFiles":
@@ -271,6 +273,10 @@ function build(w):
     call gtk.connect_data(w["search"], "search-changed", 0, on_search, w)
     call gtk.connect_data(w["search"], "activate", 0, on_search_enter, w)
     call gtk.box_pack_end(bar, w["search"], False, False, 0)
+    # prace na pozadi (nacitani slozky, hledani ve velke slozce): tocici kolecko vedle hledani
+    w["busy"] = gtk.spinner_new()
+    call gtk.widget_set_no_show_all(w["busy"], True)
+    call gtk.box_pack_end(bar, w["busy"], False, False, 0)
     if w["save"] or w["folder"]:
         call gtk.box_pack_end(bar, button(i18n.T("New Folder"), on_new_folder, w), False, False, 0)
     end
@@ -287,6 +293,18 @@ function build(w):
     w["stack"] = gtk.stack_new(False)
     call gtk.stack_add_named(w["stack"], scroll, "list")
     call gtk.stack_add_named(w["stack"], w["empty"], "empty")
+    # velka nebo pomala slozka (sit, USB): misto prazdneho seznamu "Nacitam..."
+    loading = gtk.box_new(gtk.VERTICAL, 10)
+    # svisle doprostred: prazdne rozpinave boxy nad a pod
+    call gtk.box_pack_start(loading, gtk.box_new(gtk.VERTICAL, 0), True, True, 0)
+    w["loading_spinner"] = gtk.spinner_new()
+    call gtk.widget_set_size_request(w["loading_spinner"], 32, 32)
+    call gtk.box_pack_start(loading, w["loading_spinner"], False, False, 0)
+    w["loading_label"] = gtk.label_new(i18n.T("Loading…"))
+    call gtk.widget_add_class(w["loading_label"], "fc-empty")
+    call gtk.box_pack_start(loading, w["loading_label"], False, False, 0)
+    call gtk.box_pack_start(loading, gtk.box_new(gtk.VERTICAL, 0), True, True, 0)
+    call gtk.stack_add_named(w["stack"], loading, "loading")
     body = gtk.box_new(gtk.HORIZONTAL, 0)
     call gtk.box_pack_start(body, w["stack"], True, True, 0)
     w["image_box"] = gtk.box_new(gtk.VERTICAL, 8)
@@ -517,6 +535,31 @@ function go(w, uri):
     w["shown"] = []
     call update_accept(w)
     w["job"] = fs.list_folder(uri, on_items, w)
+    # rychla slozka se ukaze hned; "Nacitam..." az kdyz nacitani trva (bez probliknuti)
+    if w["loading_at"] == 0:
+        w["loading_at"] = glib.timeout_add_data(250, show_loading, w)
+    end
+    return 0
+end
+
+function show_loading(w):
+    w["loading_at"] = 0
+    if w["done"] or w["job"] == None:
+        return False
+    end
+    call gtk.label_set_text(w["loading_label"], i18n.T("Searching…") if w["query"] != "" else i18n.T("Loading…"))
+    call gtk.spinner_set(w["loading_spinner"], True)
+    call gtk.stack_set_visible_child_name(w["stack"], "loading")
+    call busy(w, True)
+    if env.get("LUXOS_UI_TEST", "") != "":
+        call print("loading " + w["uri"])
+    end
+    return False
+end
+
+function busy(w, on):
+    call gtk.spinner_set(w["busy"], on)
+    call gtk.widget_set_visible(w["busy"], on)
     return 0
 end
 
@@ -526,6 +569,8 @@ function on_items(w, items, done, message):
     end
     if done:
         w["job"] = None
+        call gtk.spinner_set(w["loading_spinner"], False)
+        call busy(w, False)
         call show_items(w)
         if message != "":
             call gtk.label_set_text(w["empty"], i18n.T("This folder can't be opened."))
@@ -933,7 +978,28 @@ function on_search(w, widget):
     query = gtk.entry_get_text(w["search"])
     # cesta se otevre az po Enteru
     w["query"] = "" if query.startswith("/") or query.startswith("~") else query.strip()
-    return show_items(w)
+    if w["job"] != None:
+        # slozka se jeste nacita: vysledek ukaze on_items, kolecko uz bezi
+        return 0
+    end
+    if len(w["items"]) < SEARCH_SLOW:
+        return show_items(w)
+    end
+    # velka slozka: nejdriv ukazat kolecko, filtrovat az v dalsim kroku smycky (okno se prekresli)
+    call busy(w, True)
+    if w["search_at"] == 0:
+        w["search_at"] = glib.timeout_add_data(40, search_now, w)
+    end
+    return 0
+end
+
+function search_now(w):
+    w["search_at"] = 0
+    if not w["done"]:
+        call show_items(w)
+        call busy(w, False)
+    end
+    return False
 end
 
 function on_search_enter(w, widget):

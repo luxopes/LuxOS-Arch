@@ -36,8 +36,16 @@ LID_SAVER_OFF = config + "/powersaver-lid-off"
 # luxos-hub behem prehravani docasne prepsal - okno pak ukazuje a meni tyto puvodni hodnoty
 SLEEP_WHILE_PLAYING = config + "/sleep-while-playing"
 SLEEP_OVERRIDE = config + "/sleep-override"
+# Vykon bez platform_profile (#5): power-profiles-daemon ho bez ovladace, ktery ho umi, nenabizi - pak ho
+# zaridi regulator procesoru (luxos-tweaks: luxos-performance.service, polkit bez hesla, Sporic ma prednost).
+# LUXOS_POWER_ROOT = falesny koren pro testy (/sys, /run, /usr/lib/luxos)
+SYSROOT = env.get("LUXOS_POWER_ROOT", "")
+PERF_UNIT = "luxos-performance.service"
+PERF_MARK = SYSROOT + "/run/luxos/performance"
+PERF_HELPER = SYSROOT + "/usr/lib/luxos/luxos-performance-helper"
+CPU0 = SYSROOT + "/sys/devices/system/cpu/cpufreq/policy0/"
 
-app = {"bus": None, "paths": [], "modes": {}, "syncing": False, "saver": 0, "saver_touched": -60000000,
+app = {"bus": None, "paths": [], "modes": {}, "syncing": False, "cpu_perf": False, "saver": 0, "saver_touched": -60000000,
        "gpu": None, "gpu_label": 0, "pm": None, "charts": {}, "points": {}, "icon": [0.0, False], "css": 0, "timers": []}
 w = {}
 
@@ -124,6 +132,28 @@ function ppd_state():
         end
     end
     return ["", []]
+end
+
+# Procesor umi Vykon sam (regulator nebo EPP "performance"), jen kdyz ho power-profiles-daemon nenabizi
+function cpu_performance(profiles):
+    if DEMO or len(profiles) == 0 or "performance" in profiles or not exists(PERF_HELPER):
+        return False
+    end
+    for name in ["scaling_available_governors", "energy_performance_available_preferences"]:
+        if "performance" in glib.read_text(CPU0 + name).split():
+            return True
+        end
+    end
+    return False
+end
+
+# Jako ppd_state, s Vykonem pres regulator procesoru (aktivni podle priznaku luxos-performance-helper)
+function mode_state():
+    state = ppd_state()
+    if not cpu_performance(state[1]):
+        return state
+    end
+    return ["performance" if exists(PERF_MARK) else state[0], state[1] + ["performance"]]
 end
 
 function ppd_set(profile):
@@ -449,7 +479,8 @@ function build_settings(page):
     call section(page, i18n.T("Power mode"))
     modes = gtk.box_new(gtk.HORIZONTAL, 8)
     call gtk.widget_add_class(modes, "power-modes")
-    state = ppd_state()
+    state = mode_state()
+    app["cpu_perf"] = cpu_performance(ppd_state()[1])
     first = 0
     for item in [["power-saver", "Power Saver", "Longest battery life"], ["balanced", "Balanced", "Recommended"],
                  ["performance", "Performance", "Fastest, uses more power"]]:
@@ -653,7 +684,16 @@ function on_mode(key, button):
         call ui.run(["luxos-powersaver", "off"])
         call ui.switch_set(app["saver"], False)
     end
-    call ppd_set(key)
+    if key == "performance" and app["cpu_perf"]:
+        # profil power-profiles-daemon zustane Vyvazeny, Vykon prida regulator procesoru
+        call ppd_set("balanced")
+        call ui.run(["systemctl", "start", PERF_UNIT])
+    else:
+        if exists(PERF_MARK):
+            call ui.run(["systemctl", "stop", PERF_UNIT])
+        end
+        call ppd_set(key)
+    end
     call mark_mode(key)
     call update_gpu(key)
     return 0
@@ -718,7 +758,7 @@ function set_value_class(on):
 end
 
 function refresh():
-    call sync_controls(ppd_state()[0])
+    call sync_controls(mode_state()[0])
     info = battery_info()
     has = info != None and info.get("IsPresent", True)
     call gtk.widget_set_visible(w["battery_box"], has)

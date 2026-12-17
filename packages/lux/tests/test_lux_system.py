@@ -275,6 +275,24 @@ class PlanTest(Base):
         ])
         self.assertEqual(plan.changes[0].data, ["htop"])
 
+    def test_package_removed_by_hand_is_explained(self):
+        # #6: balik odebrany po zapsani souboru (lux remove) - diff ho chce vratit a rekne proc
+        write(self.root + ls.LUX_LOG,
+              "[2026-12-01T10:00:00+0100] [ALPM] installed htop (3.3-1)\n"
+              "[2026-12-01T10:00:01+0100] [ALPM] installed neovim (0.10-1)\n"
+              "[2026-12-12T19:49:28+0100] [ALPM] removed htop (3.3-1)\n"
+              "[2026-12-12T19:49:29+0100] [ALPM] removed neovim (0.10-1)\n"
+              "[2026-12-13T08:00:00+0100] [ALPM] installed neovim (0.10-1)\n"
+              "[2026-12-13T08:00:00+0100] [ALPM] removed vim (9-1)\n")
+        plan = self.plan({"packages": ["firefox", "htop", "neovim"]})
+        self.assertEqual(self.texts(plan), ["packages + install: htop neovim"])
+        self.assertEqual([n for n in plan.notes if n.startswith("Removed")], [
+            "Removed on this computer but still listed in the file: htop (2026-12-12). To keep it removed, delete it "
+            "from the list in the file; otherwise lux system fix installs it again."])
+        # nikdy nenainstalovany balik (nebo bez logu) poznamku nema
+        os.remove(self.root + ls.LUX_LOG)
+        self.assertFalse([n for n in self.plan({"packages": ["htop"]}).notes if n.startswith("Removed")])
+
     def test_remove_unlisted_keeps_protected(self):
         plan = self.plan({"packages": ["firefox"], "remove_unlisted": True})
         rem = [c for c in plan.changes if c.op == "-"]

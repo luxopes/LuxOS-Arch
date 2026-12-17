@@ -73,6 +73,7 @@ POLICY_STATE = STATE_DIR + "/policy.json"       # zamky a fragmenty posledniho a
 DOMAIN_STATE = "/var/lib/luxos/domain/state.json"
 HISTORY_DIR = STATE_DIR + "/history"
 HISTORY_KEEP = 20
+LUX_LOG = "/var/log/lux.log"                        # LogFile lux-engine (lux history)
 LOCK = "/run/lux/system.lock"
 CARE_CONF = "/etc/luxos/care.conf"
 SCHED_CONF = "/etc/luxos/scheduler.conf"            # planovac procesu (luxos-tweaks, luxos-care scheduler)
@@ -1412,6 +1413,18 @@ class State:
             return None
         return {ln.split("\t", 1)[1] for ln in out.splitlines() if ln.startswith("repo\t")}
 
+    def removed_by_hand(self, names):
+        """Ktere z nazvu byly na tomto pocitaci odebrany (posledni zaznam v logu lux je removed) -> {nazev: datum}."""
+        names, last = set(names), {}
+        if not names:
+            return {}
+        for ln in read(LUX_LOG).splitlines():
+            parts = ln.split()
+            if len(parts) >= 4 and parts[1] == "[ALPM]" and parts[3] in names and parts[2] in (
+                    "installed", "removed", "upgraded", "downgraded", "reinstalled"):
+                last[parts[3]] = (parts[2], parts[0].strip("[]")[:10])
+        return {n: day for n, (op, day) in last.items() if op == "removed"}
+
     def flatpaks(self):
         def f():
             if not have("flatpak"):
@@ -2395,6 +2408,12 @@ def compute(cfg, st, applied=None, force=False):
                     plan.add(sec, "+", _("install: %s") % " ".join(items), 20,
                              lambda m=items: run([tool("lux"), "-y", "--repo", "install"] + m, stream=True,
                                                  env=env_lux()), data=items)
+            # seznam v souboru je uplny: balik odebrany pozdeji (lux remove, Obchod) by fix tise vratil
+            gone = st.removed_by_hand([p for p in missing if p in wanted])
+            if gone:
+                plan.notes.append(_("Removed on this computer but still listed in the file: %s. To keep it removed, "
+                                    "delete it from the list in the file; otherwise lux system fix installs it again.")
+                                  % ", ".join(f"{p} ({gone[p]})" for p in sorted(gone)))
         mark = [p for p in wanted if p in installed and p not in explicit]
         if mark:
             plan.add("packages", "~", _("keep as wanted (now only a dependency): %s") % " ".join(mark), 21,

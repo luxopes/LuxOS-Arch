@@ -2,7 +2,7 @@
 
 pkgname=luxos-tweaks
 pkgver=1.0.0
-pkgrel=35
+pkgrel=36
 pkgdesc="LuxOS performance defaults: zram, sysctl, I/O schedulers, CPU scheduler (sched_ext scx_lavd), Game Mode, low-memory safeguard (earlyoom), Battery/Data Saver system parts, boot failure reporting, /tmp on disk"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -60,6 +60,9 @@ package() {
     install -Dm644 "$f/game/50-luxos-game-mode.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-luxos-game-mode.rules"
     install -Dm755 "$f/power/luxos-powersaver-helper" "$pkgdir/usr/lib/luxos/luxos-powersaver-helper"
     install -Dm644 "$f/power/luxos-powersaver.service" "$pkgdir/usr/lib/systemd/system/luxos-powersaver.service"
+    # Vykon bez platform_profile (regulator procesoru) - zapina Nastaveni stejne jako Sporic
+    install -Dm755 "$f/power/luxos-performance-helper" "$pkgdir/usr/lib/luxos/luxos-performance-helper"
+    install -Dm644 "$f/power/luxos-performance.service" "$pkgdir/usr/lib/systemd/system/luxos-performance.service"
     install -Dm644 "$f/power/50-luxos-powersaver.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-luxos-powersaver.rules"
     # GameMode: prihlaseny mistni uzivatel smi spustit jeho pomocne programy (skupina gamemode je prazdna)
     install -Dm644 "$f/power/50-luxos-gamemode.rules" "$pkgdir/usr/share/polkit-1/rules.d/50-luxos-gamemode.rules"

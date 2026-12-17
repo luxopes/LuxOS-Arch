@@ -1,0 +1,11 @@
+[Unit]
+Description=LuxOS Performance power mode without platform_profile (system part)
+# Sporic baterie ma prednost: jeho zapnuti Vykon vypne
+Conflicts=luxos-powersaver.service
+
+[Service]
+# Bezi jen jako stav: start = Vykon zapnout, stop (i pri vypnuti pocitace) = vratit
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/luxos/luxos-performance-helper on
+ExecStop=/usr/lib/luxos/luxos-performance-helper off
