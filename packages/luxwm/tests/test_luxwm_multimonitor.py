@@ -17,6 +17,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_luxwm_ipc as ipc  # noqa: E402
 import test_luxwm_touch as touch  # noqa: E402
+from test_luxwm_csd import have_gtk  # noqa: E402
 
 W = ipc.W
 TITLE = touch.TITLE
@@ -40,6 +41,72 @@ class MultiMonitor(unittest.TestCase):
         subprocess.run([ipc.WLT, "run", self.s.dir, "--bg", "wlt-client", "--events", "--title", title,
                         "--size", size, *extra], check=True, capture_output=True, timeout=30)
         time.sleep(0.6)
+
+    def open_dialog_owner(self):
+        self.s.input("move 100 100")
+        self.s.spawn(sys.executable, touch.GTK, "--title", "Editor", "--dialog-chain")
+        return self.wait_for_focus("Editor")
+
+    def wait_for_focus(self, title):
+        deadline = time.monotonic() + 8
+        while True:
+            views = self.s.state()["views"]
+            if title in views and views[title]["focused"] == 1:
+                return views[title]
+            if time.monotonic() >= deadline:
+                self.fail(f"{title} did not get focus: {views}")
+            time.sleep(0.05)
+
+    @unittest.skipUnless(have_gtk(), "GTK 3 with Python GObject bindings")
+    def test_modal_opens_on_parent_output_with_pointer_on_other_monitor(self):
+        owner = self.open_dialog_owner()
+        self.assertLess(owner["x"], W)
+        self.s.input(f"move {W + 300} 300", "key F8")
+        dialog = self.wait_for_focus("Dialog_1")
+        self.assertLess(dialog["x"], W, dialog)
+        self.assertLessEqual(dialog["x"] + dialog["w"], W, dialog)
+
+    @unittest.skipUnless(have_gtk(), "GTK 3 with Python GObject bindings")
+    def test_reactivating_owner_keeps_nested_modal_on_top(self):
+        owner = self.open_dialog_owner()
+        self.s.input("key F8")
+        self.wait_for_focus("Dialog_1")
+        self.s.input("key F8")
+        self.wait_for_focus("Dialog_2")
+        self.s.msg("focus-window", str(owner["id"]), exe=self.s.msg_priv)
+        views = self.s.state()["views"]
+        self.assertEqual(next(iter(views)), "Dialog_2", views)
+        self.assertEqual(views["Dialog_2"]["focused"], 1, views)
+    @unittest.skipUnless(have_gtk(), "GTK 3 with Python GObject bindings")
+    def test_fullscreen_respects_client_output_on_map_and_switch(self):
+        s = self.s
+
+        def wait_for_view(title, condition):
+            deadline = time.monotonic() + 8
+            while True:
+                v = s.state()["views"].get(title)
+                if v and condition(v):
+                    return
+                if time.monotonic() >= deadline:
+                    self.fail(f"{title} did not reach expected state: {v}")
+                time.sleep(0.05)
+
+        def fullscreen_at(x):
+            return lambda v: v["fullscreen"] == 1 and (v["x"], v["y"], v["w"], v["h"]) == (x, 0, W, 800)
+
+        s.input("move 100 100")
+        for title, monitor, x in [("Slides", "1", W), ("Console", "0", 0)]:
+            s.spawn(sys.executable, touch.GTK, "--title", title, "--fullscreen-monitor", monitor)
+            wait_for_view(title, fullscreen_at(x))
+
+        slides = s.view("Slides")
+        s.msg("focus-window", str(slides["id"]), exe=s.msg_priv)
+        s.input("key F8")
+        wait_for_view("Slides", fullscreen_at(0))
+        s.input("key F8")
+        wait_for_view("Slides", fullscreen_at(W))
+        s.input("key F9")
+        wait_for_view("Slides", lambda v: v["fullscreen"] == 0 and v["w"] < W and v["x"] >= W)
 
     def test_drag_crosses_shared_edge_and_wraps_at_outer_edge(self):
         s = self.s

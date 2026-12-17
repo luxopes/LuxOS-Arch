@@ -808,6 +808,11 @@ luxcomp_view_get(int64_t id, int64_t prop)
 		return p ? p->id : 0;
 	}
 	case LUXCOMP_VIEW_MAXIMIZED: return t->pending.maximized;
+	case LUXCOMP_VIEW_REQUESTED_FULLSCREEN_OUTPUT: {
+		struct wlr_output *wo = t->requested.fullscreen_output;
+		struct output *o = wo && wo->enabled ? wo->data : NULL;
+		return o ? o->id : 0;
+	}
 	case LUXCOMP_VIEW_MIN_W: return t->current.min_width;
 	case LUXCOMP_VIEW_MIN_H: return t->current.min_height;
 	case LUXCOMP_VIEW_MAX_W: return t->current.max_width;

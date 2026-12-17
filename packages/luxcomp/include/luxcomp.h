@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 21
+#define LUXCOMP_API_VERSION 22
 
 #pragma GCC visibility push(default)
 
@@ -181,6 +181,7 @@ enum luxcomp_view_prop {
 	LUXCOMP_VIEW_SANDBOXED,		/* 1 = client of a wp-security-context socket (app sandbox) */
 	LUXCOMP_VIEW_CONTENT_TYPE,	/* LUXCOMP_CONTENT_* (wp-content-type-v1) */
 	LUXCOMP_VIEW_TEARING,		/* 1 = the client asks for async presentation (tearing-control-v1) */
+	LUXCOMP_VIEW_REQUESTED_FULLSCREEN_OUTPUT,	/* xdg_toplevel preferred output, or 0 */
 };
 
 enum luxcomp_content {

@@ -10,7 +10,7 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 21
+API_VERSION = 22
 CAPTURE = 2
 CLIPBOARD = 4
 WINDOWS = 8
@@ -151,6 +151,7 @@ VIEW_X11 = 20
 VIEW_SANDBOXED = 21
 VIEW_CONTENT_TYPE = 22
 VIEW_TEARING = 23
+VIEW_REQUESTED_FULLSCREEN_OUTPUT = 24
 
 CONTENT_NONE = 0
 CONTENT_PHOTO = 1

@@ -80,8 +80,7 @@ cur = 0
 mru = []             # okna od naposledy zamereneho
 saved = {}           # okno -> [x, y, w, h] pred maximalizaci, pulkou nebo celou obrazovkou
 maxed = {}
-# okno -> vyska zahlavi pred celou obrazovkou; VIEW_FULLSCREEN a DECO_TOP jadra se zmeni az po
-# potvrzeni klientem, politika potrebuje stav hned
+# okno -> [vyska puvodniho zahlavi, pozadovany vystup nebo 0]; stav jadra se zmeni az po potvrzeni klientem
 full = {}
 tiled = {}           # okno -> "left" / "right"
 has_xdg_deco = {}    # okna, ktera pouzila xdg-decoration (CSD/SSD si ridi sama)
@@ -1155,8 +1154,16 @@ function taken(fx, fy, frames):
 end
 
 # want = [w, h], ktere okno dostane (korenove okno Xwayland sandboxu), nebo [] = jeho velikost
-function place(v, want):
-    out = lc.output_at(lc.cursor_x(), lc.cursor_y())
+# out = vystup, ktery si klient vyzadal (cela obrazovka na konkretnim monitoru), nebo 0
+function place(v, want, out=0):
+    if out == 0:
+        # dialog na monitoru sveho rodice, ne tam, kde je zrovna ukazatel
+        parent = vget(v, lc.VIEW_PARENT)
+        out = vget(parent, lc.VIEW_OUTPUT) if parent != 0 and vget(parent, lc.VIEW_MAPPED) == 1 else 0
+    end
+    if out == 0:
+        out = lc.output_at(lc.cursor_x(), lc.cursor_y())
+    end
     if out == 0:
         out = output_of(v)
     end
@@ -1424,9 +1431,10 @@ end
 
 # Otevreny dialog okna (modalni chovani: zamereni jde na nej)
 function child_of(v):
+    space = vget(v, lc.VIEW_WORKSPACE)
     o = lc.view_next(0)
     while o != 0:
-        if vget(o, lc.VIEW_PARENT) == v and vget(o, lc.VIEW_VISIBLE) == 1:
+        if vget(o, lc.VIEW_PARENT) == v and vget(o, lc.VIEW_VISIBLE) == 1 and vget(o, lc.VIEW_WORKSPACE) == space:
             return o
         end
         o = lc.view_next(o)
@@ -1466,23 +1474,24 @@ function show(v, remember):
             call animate(v, lc.ANIM_RESTORE)
         end
     end
-    call lc.view_raise(v)
+    # Aktivace rodice z Docku musi zvednout dialogy az po ten, ktery opravdu ceka na vstup.
+    chain = [v]
     child = child_of(v)
-    target = v
-    if child != 0:
-        call lc.view_raise(child)
-        target = child
+    while child != 0 and child not in chain:
+        chain.append(child)
+        child = child_of(child)
     end
+    for window in chain:
+        call lc.view_raise(window)
+        if remember:
+            call to_front(window)
+        end
+    end
+    target = chain[len(chain) - 1]
     if vget(target, lc.VIEW_FOCUSED) == 0:
         focus_change["at"] = glib.monotonic_time()
     end
     call lc.view_focus(target)
-    if remember:
-        call to_front(v)
-        if target != v:
-            call to_front(target)
-        end
-    end
     call update_layers(target)
     return target
 end
@@ -1584,8 +1593,13 @@ function fit_tiled_top(v, top):
     call lc.view_resize(v, half, u[3] - top)
 end
 
+function fullscreen_output(v):
+    out = full[v][1]
+    return out if lc.output_get(out, lc.OUT_W) > 0 else output_of(v)
+end
+
 function fit_fullscreen(v):
-    out = output_of(v)
+    out = fullscreen_output(v)
     call lc.view_move(v, lc.output_get(out, lc.OUT_X), lc.output_get(out, lc.OUT_Y))
     call lc.view_resize(v, lc.output_get(out, lc.OUT_W), lc.output_get(out, lc.OUT_H))
 end
@@ -1675,7 +1689,7 @@ function auto_tile(v):
     end
 end
 
-function set_fullscreen(v, on):
+function set_fullscreen(v, on, target=0):
     if v in legacy_full:
         call legacy_full.pop(v)
         if not on:
@@ -1688,16 +1702,20 @@ function set_fullscreen(v, on):
     end
     if on == (v in full):
         call lc.view_set_state(v, lc.STATE_FULLSCREEN, 1 if on else 0)
+        if on and target != 0:
+            full[v] = [full[v][0], target]
+            call fit_fullscreen(v)
+        end
         return
     end
     if on:
         call remember_geometry(v)
-        full[v] = vget(v, lc.VIEW_DECO_TOP)
+        full[v] = [vget(v, lc.VIEW_DECO_TOP), target]
         call lc.view_set_state(v, lc.STATE_FULLSCREEN, 1)
         call fit_fullscreen(v)
         call focus(v)
     else:
-        top = full.pop(v)
+        top = full.pop(v)[0]
         call lc.view_set_state(v, lc.STATE_FULLSCREEN, 0)
         call lc.view_set_layer(v, lc.LAYER_NORMAL)
         if v in maxed:
@@ -1732,7 +1750,7 @@ function set_legacy_fullscreen(v, on):
     end
     if on:
         legacy_full[v] = True
-        full[v] = 0
+        full[v] = [0, 0]
         call fit_fullscreen(v)
         if vget(v, lc.VIEW_FOCUSED) == 1:
             call update_layers(v)
@@ -2203,14 +2221,15 @@ function view_mapped(v):
         call lc.view_set_decorated(v, 1)
     end
     call lc.view_set_compact(v, 1 if compact_window(v) else 0)
-    spot = place(v, adopt_xroot(v))
+    out = fullscreen_output(v) if v in full and full[v][1] != 0 else 0
+    spot = place(v, adopt_xroot(v), out)
     call note("place " + String(v) + " " + lc.view_app_id(v) + " " + String(spot[0]) + "," + String(spot[1])
         + " " + String(vget(v, lc.VIEW_W)) + "x" + String(vget(v, lc.VIEW_H)))
     # cela obrazovka uz od startu: xdg pozadavek pred prvnim commitem (SDL, mpv --fs) uz je ve full, X11 okno
     # s _NET_WM_STATE_FULLSCREEN pred namapovanim (Wine/Proton) zadny pozadavek neposle
     if v in full:
         # klient mel od zacatku velikost obrazovky: okno po opusteni cele obrazovky na 2/3 plochy
-        u = place_area(output_of(v))
+        u = place_area(fullscreen_output(v))
         w = u[2] * 2 // 3
         h = u[3] * 2 // 3
         saved[v] = [u[0] + (u[2] - w) // 2, u[1] + (u[3] - h) // 2, w, h]
@@ -2331,7 +2350,7 @@ function usable_changed(out):
     output_size[out] = size
     o = lc.view_next(0)
     while o != 0:
-        if output_of(o) == out:
+        if (fullscreen_output(o) if o in full else output_of(o)) == out:
             if o in full:
                 call fit_fullscreen(o)
             elif o in maxed:
@@ -2501,7 +2520,8 @@ function request(v, what, arg, origin):
             call set_maximized(v, arg == 1)
         end
     elif what == lc.REQ_FULLSCREEN:
-        call set_fullscreen(v, arg == 1)
+        target = vget(v, lc.VIEW_REQUESTED_FULLSCREEN_OUTPUT) if arg == 1 and origin == lc.ORIGIN_CLIENT else 0
+        call set_fullscreen(v, arg == 1, target)
     elif what == lc.REQ_MINIMIZE:
         if arg == 0:
             # obnoveni z Docku (nebo X11 klient sam sebe)

@@ -10,6 +10,8 @@ modry obdelnik (z nej test pozna vysku zahlavi); --compact = headerbar.compact (
 --hide-cursor: kolecko mysi nad oknem skryje kurzor (jako aplikace, ktere ho pri posouvani nebo psani schovaji).
 --entry: nahore textove pole (40 px), pod nim prazdne misto; zamereni pole vypise "entry focus"/"entry blur"
 (text-input-v3: klavesnice na obrazovce).
+--dialog-chain: F8 otevre modalni dialog nad aktualnim oknem.
+--fullscreen-monitor N: cela obrazovka na monitoru N (od nuly), F8 prepne monitor a F9 ukonci fullscreen.
 """
 import sys
 
@@ -105,6 +107,37 @@ if "--entry" in args:
             win.set_focus(None)
         return False
     win.connect("map-event", unfocus)
+if "--dialog-chain" in args:
+    dialogs = []
+
+    def open_dialog(parent, event):
+        if event.keyval != Gdk.KEY_F8:
+            return False
+        dialog = Gtk.Window(title=f"Dialog {len(dialogs) + 1}", transient_for=parent, modal=True)
+        dialog.set_default_size(360, 240)
+        dialog.connect("key-press-event", open_dialog)
+        dialogs.append(dialog)
+        dialog.show_all()
+        return True
+
+    win.connect("key-press-event", open_dialog)
+if "--fullscreen-monitor" in args:
+    monitor = int(args[args.index("--fullscreen-monitor") + 1])
+    screen = win.get_screen()
+    win.fullscreen_on_monitor(screen, monitor)
+
+    def switch_monitor(widget, event):
+        global monitor
+        if event.keyval == Gdk.KEY_F8:
+            monitor = (monitor + 1) % widget.get_display().get_n_monitors()
+            widget.fullscreen_on_monitor(screen, monitor)
+            return True
+        if event.keyval == Gdk.KEY_F9:
+            widget.unfullscreen()
+            return True
+        return False
+
+    win.connect("key-press-event", switch_monitor)
 win.show_all()
 if "--grow" in args:
     gw, gh = map(int, args[args.index("--grow") + 1].split("x"))

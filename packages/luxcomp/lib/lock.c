@@ -275,8 +275,9 @@ lock_init(void)
 	comp.layer_osk = wlr_scene_tree_create(&comp.scene->tree);
 	comp.lock_color = 0x1c1c1e;
 	float color[4] = { 0, 0, 0, 1 };
-	comp.lock_cover = wlr_scene_rect_create(comp.lock_tree, 1048576, 1048576, color);
-	wlr_scene_node_set_position(&comp.lock_cover->node, -524288, -524288);
+	/* Pozor: vetsi obdelnik (napr. 1048576) se ve wlr_scene nevykresli a plocha by zustala videt */
+	comp.lock_cover = wlr_scene_rect_create(comp.lock_tree, 32768, 32768, color);
+	wlr_scene_node_set_position(&comp.lock_cover->node, -16384, -16384);
 	wlr_scene_node_set_enabled(&comp.lock_tree->node, false);
 	layout_change.notify = lock_layout_change;
 	wl_signal_add(&comp.layout->events.change, &layout_change);
