@@ -6065,3 +6065,35 @@ No desktop session is installed.	Er is geen bureaubladsessie geïnstalleerd.
 The check could not be completed.	De controle kon niet worden voltooid.
 The firewall status could not be read.	De status van de firewall kon niet worden gelezen.
 Package name mismatch: %s	Pakketnaam komt niet overeen: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	LuxAI installeert geen gedownloade .deb-pakketten – voer uit in Terminal: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	.deb-pakketten worden als gewone gebruiker voorbereid (voer lux uit zonder sudo)
+lux_deb.py is missing (reinstall lux)	lux_deb.py ontbreekt (installeer lux opnieuw)
+Cannot create a temporary folder	Kan geen tijdelijke map maken
+Preparing %s	%s wordt voorbereid
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	Een gedownload pakket wordt niet door LuxOS gecontroleerd. Installeer het alleen uit een bron die je vertrouwt.
+This file is not a .deb package.	Dit bestand is geen .deb-pakket.
+The .deb package is damaged.	Het .deb-pakket is beschadigd.
+The .deb package uses an unsupported compression (%s).	Het .deb-pakket gebruikt een niet-ondersteunde compressie (%s).
+The .deb package contains an unsafe path: %s	Het .deb-pakket bevat een onveilig pad: %s
+The .deb package has an invalid version: %s	Het .deb-pakket heeft een ongeldige versie: %s
+The file cannot be read: %s	Het bestand kan niet worden gelezen: %s
+The .deb package is too large.	Het .deb-pakket is te groot.
+The .deb package has an unsupported format.	Het .deb-pakket heeft een niet-ondersteunde indeling.
+The .deb package has an invalid name: %s	Het .deb-pakket heeft een ongeldige naam: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	Het .deb-pakket is voor een ander soort computer (%s), niet voor deze (amd64).
+The .deb package contains a special file that is not supported: %s	Het .deb-pakket bevat een speciaal bestand dat niet wordt ondersteund: %s
+The .deb package contains no files.	Het .deb-pakket bevat geen bestanden.
+Package %s %s (from %s %s)	Pakket %s %s (uit %s %s)
+Needs from the repository: %s	Nodig uit de repository: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	De eigen installatiescripts van het pakket worden niet uitgevoerd (%s). De meeste apps werken ook zonder.
+Special administrator rights were removed from: %s	Speciale beheerdersrechten zijn verwijderd van: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Speciale beheerdersrechten zijn verwijderd van: %s. De app start mogelijk niet zonder deze rechten.
+The package changes system settings: %s	Het pakket wijzigt systeeminstellingen: %s
+Some libraries were not found: %s. The app may not start.	Sommige bibliotheken zijn niet gevonden: %s. De app start mogelijk niet.
+The package has no app for the Launchpad, it is used from Terminal.	Het pakket heeft geen app voor het Launchpad, het wordt gebruikt vanuit Terminal.
+Downloaded package (.deb)	Gedownload pakket (.deb)
+Preparing %s…	%s wordt voorbereid…
+Large apps can take a minute.	Grote apps kunnen een minuut duren.
+%s cannot be installed	%s kan niet worden geïnstalleerd
+The prepared package was changed. Open the .deb file again.	Het voorbereide pakket is gewijzigd. Open het .deb-bestand opnieuw.

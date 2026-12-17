@@ -6064,3 +6064,35 @@ No desktop session is installed.	Není nainstalovaná žádná relace pracovníh
 The check could not be completed.	Kontrolu se nepodařilo dokončit.
 The firewall status could not be read.	Stav brány firewall se nepodařilo zjistit.
 Package name mismatch: %s	Název balíčku nesouhlasí: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	LuxAI neinstaluje stažené balíčky .deb – spusťte v Terminálu: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	Balíčky .deb se připravují jako běžný uživatel (spusťte lux bez sudo)
+lux_deb.py is missing (reinstall lux)	Chybí lux_deb.py (přeinstalujte lux)
+Cannot create a temporary folder	Nelze vytvořit dočasnou složku
+Preparing %s	Připravuji %s
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	Stažený balíček LuxOS nekontroluje. Instalujte ho jen ze zdroje, kterému důvěřujete.
+This file is not a .deb package.	Tento soubor není balíček .deb.
+The .deb package is damaged.	Balíček .deb je poškozený.
+The .deb package uses an unsupported compression (%s).	Balíček .deb používá nepodporovanou kompresi (%s).
+The .deb package contains an unsafe path: %s	Balíček .deb obsahuje nebezpečnou cestu: %s
+The .deb package has an invalid version: %s	Balíček .deb má neplatnou verzi: %s
+The file cannot be read: %s	Soubor nelze přečíst: %s
+The .deb package is too large.	Balíček .deb je příliš velký.
+The .deb package has an unsupported format.	Balíček .deb má nepodporovaný formát.
+The .deb package has an invalid name: %s	Balíček .deb má neplatný název: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	Balíček .deb je pro jiný druh počítače (%s), ne pro tento (amd64).
+The .deb package contains a special file that is not supported: %s	Balíček .deb obsahuje speciální soubor, který není podporován: %s
+The .deb package contains no files.	Balíček .deb neobsahuje žádné soubory.
+Package %s %s (from %s %s)	Balíček %s %s (z %s %s)
+Needs from the repository: %s	Potřebuje z repozitáře: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	Vlastní instalační skripty balíčku se nespouštějí (%s). Většina aplikací funguje i bez nich.
+Special administrator rights were removed from: %s	Zvláštní práva správce byla odebrána: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Zvláštní práva správce byla odebrána: %s. Aplikace se bez nich nemusí spustit.
+The package changes system settings: %s	Balíček mění nastavení systému: %s
+Some libraries were not found: %s. The app may not start.	Některé knihovny nebyly nalezeny: %s. Aplikace se nemusí spustit.
+The package has no app for the Launchpad, it is used from Terminal.	Balíček nemá aplikaci pro Launchpad, používá se z Terminálu.
+Downloaded package (.deb)	Stažený balíček (.deb)
+Preparing %s…	Připravuji %s…
+Large apps can take a minute.	Velké aplikace mohou trvat minutu.
+%s cannot be installed	%s nelze nainstalovat
+The prepared package was changed. Open the .deb file again.	Připravený balíček se změnil. Otevřete soubor .deb znovu.

@@ -61,6 +61,9 @@ LUX_ENGINE=${LUX_ENGINE:-$LUX_ENGINE_BIN/lux-engine}
 LUX_COMMUNITY=${LUX_COMMUNITY:-/usr/lib/lux/lux_community.py}
 [[ -x $LUX_COMMUNITY ]] || LUX_COMMUNITY="$(dirname "$LUX_SELF")/lux_community.py"
 LUX_SANDBOX=${LUX_SANDBOX:-/usr/bin/luxos-sandbox}
+# Balicky .deb (Debian, Ubuntu): prevod na balik lux <nazev>-deb (lux_deb.py, bez spousteni skriptu balicku)
+LUX_DEB=${LUX_DEB:-/usr/lib/lux/lux_deb.py}
+[[ -x $LUX_DEB ]] || LUX_DEB="$(dirname "$LUX_SELF")/lux_deb.py"
 # Snimky systemu a navrat (LuxOS Care, luxos_snapshots.py)
 LUX_CARE=${LUX_CARE:-/usr/bin/luxos-care}
 LUX_CMDLINE=${LUX_CMDLINE:-/proc/cmdline}
@@ -613,12 +616,12 @@ flatpak_cleanup() {  # nepouzivana prostredi (runtime) po odebrani a aktualizaci
 # --- Prikazy ----------------------------------------------------------------
 cmd_install() {
     (($#)) || die "$(T "Usage: lux install <package...>")"
-    local repo=() aur=() luxp=() flat=() p kind
+    local repo=() aur=() luxp=() flat=() debs=() p kind
     local -A inrepo=()
     # Ktere cile jsou v repozitarich (nazev, repo/nazev, skupina, provides) - jednim dotazem
     if [[ $ONLY != aur ]] && alpm_ok; then
         local -a q=()
-        for p in "$@"; do [[ $p == *.lux || $p == *.pkg.tar* ]] || q+=("$p"); done
+        for p in "$@"; do [[ $p == *.lux || $p == *.pkg.tar* || $p == *.deb ]] || q+=("$p"); done
         if ((${#q[@]})); then
             while IFS=$'\t' read -r kind p; do [[ $kind == repo ]] && inrepo[$p]=1; done < <(alpm resolve -- "${q[@]}" 2>/dev/null)
         fi
@@ -627,6 +630,7 @@ cmd_install() {
         if [[ $p == *.lux && -f $p ]]; then
             as_root "$LUX_SELF" __lux-file "$(readlink -f "$p")" || exit 1
         elif [[ $p == *.pkg.tar* && -f $p ]]; then repo+=("$(readlink -f "$p")")
+        elif [[ $p == *.deb && -f $p ]]; then debs+=("$(readlink -f "$p")")
         elif [[ $ONLY != aur ]] && if alpm_ok; then [[ -n ${inrepo[$p]-} ]]; else in_repos "$p"; fi; then repo+=("$p")
         elif [[ $ONLY != aur ]] && [[ -n $(lp_index_entry "$p") ]]; then luxp+=("$p")
         elif [[ -z $ONLY ]] && ((FLATPAK)) && flathub_resolve "$p"; then flat+=("$FLATHUB_ID")
@@ -642,8 +646,41 @@ cmd_install() {
     for p in "${luxp[@]}"; do
         as_root "$LUX_SELF" __lux-install "$p" || exit 1
     done
+    for p in "${debs[@]}"; do
+        deb_install "$p" || exit 1
+    done
     flathub_install "${flat[@]}"
     aur_install "${aur[@]}"
+}
+
+# lux install soubor.deb: prevod jako bezny uzivatel (lux_deb.py), pak instalace jako balik z disku.
+# Skripty balicku se nespousteji; zavislosti (knihovny) doinstaluje libalpm z repozitaru.
+deb_install() {
+    local deb=$1 dir pkg rc=0
+    # LuxOS stazene balicky nikdy neinstaluje samo (LuxAI) - jen uzivatel
+    if [[ ${LUXAI_AGENT-} == 1 ]]; then
+        die "$(T "LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s" "$deb")"
+    fi
+    ((EUID == 0)) && die "$(T ".deb packages are prepared as a regular user (run lux without sudo)")"
+    [[ -x $LUX_DEB ]] || die "$(T "lux_deb.py is missing (reinstall lux)")"
+    mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
+    dir=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/lux-deb.XXXXXX") || die "$(T "Cannot create a temporary folder")"
+    # prevedeny balik (stovky MB) smazat i pri preruseni
+    trap 'rm -rf -- "${dir:?}"' EXIT INT TERM
+    say "$(T "Preparing %s" "${B}${deb##*/}${R}")"
+    if pkg=$("$LUX_DEB" convert "$deb" "$dir") && [[ -f $pkg ]]; then
+        warn "$(T "A downloaded package is not checked by LuxOS. Install it only from a source you trust.")"
+        if ask "$(T "Install %s?" "${B}${deb##*/}${R}")" Y; then
+            repo_install "$pkg" || rc=1
+        else
+            warn "$(T "Cancelled")"; rc=1
+        fi
+    else
+        rc=1
+    fi
+    rm -rf -- "${dir:?}"
+    trap - EXIT INT TERM
+    return "$rc"
 }
 
 cmd_remove() {

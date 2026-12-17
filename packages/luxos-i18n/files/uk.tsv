@@ -6066,3 +6066,35 @@ No desktop session is installed.	Не встановлено жодного се
 The check could not be completed.	Не вдалося завершити перевірку.
 The firewall status could not be read.	Не вдалося прочитати стан брандмауера.
 Package name mismatch: %s	Назва пакета не збігається: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	LuxAI не встановлює завантажені пакети .deb – виконайте в Терміналі: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	Пакети .deb готуються від імені звичайного користувача (запустіть lux без sudo)
+lux_deb.py is missing (reinstall lux)	Відсутній lux_deb.py (перевстановіть lux)
+Cannot create a temporary folder	Не вдалося створити тимчасову теку
+Preparing %s	Підготовка %s
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	LuxOS не перевіряє завантажений пакет. Встановлюйте його лише з джерела, якому довіряєте.
+This file is not a .deb package.	Цей файл не є пакетом .deb.
+The .deb package is damaged.	Пакет .deb пошкоджено.
+The .deb package uses an unsupported compression (%s).	Пакет .deb використовує непідтримуване стиснення (%s).
+The .deb package contains an unsafe path: %s	Пакет .deb містить небезпечний шлях: %s
+The .deb package has an invalid version: %s	Пакет .deb має недійсну версію: %s
+The file cannot be read: %s	Не вдалося прочитати файл: %s
+The .deb package is too large.	Пакет .deb завеликий.
+The .deb package has an unsupported format.	Пакет .deb має непідтримуваний формат.
+The .deb package has an invalid name: %s	Пакет .deb має недійсну назву: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	Пакет .deb призначено для іншого типу комп’ютера (%s), а не для цього (amd64).
+The .deb package contains a special file that is not supported: %s	Пакет .deb містить спеціальний файл, який не підтримується: %s
+The .deb package contains no files.	Пакет .deb не містить файлів.
+Package %s %s (from %s %s)	Пакет %s %s (з %s %s)
+Needs from the repository: %s	Потрібно з репозиторію: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	Власні сценарії встановлення пакета не запускаються (%s). Більшість програм працює і без них.
+Special administrator rights were removed from: %s	Особливі права адміністратора вилучено з: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Особливі права адміністратора вилучено з: %s. Програма може не запуститися без них.
+The package changes system settings: %s	Пакет змінює налаштування системи: %s
+Some libraries were not found: %s. The app may not start.	Деякі бібліотеки не знайдено: %s. Програма може не запуститися.
+The package has no app for the Launchpad, it is used from Terminal.	Пакет не має програми для Launchpad, він використовується з Термінала.
+Downloaded package (.deb)	Завантажений пакет (.deb)
+Preparing %s…	Підготовка %s…
+Large apps can take a minute.	Великі програми можуть потребувати хвилину.
+%s cannot be installed	Не вдалося встановити %s
+The prepared package was changed. Open the .deb file again.	Підготовлений пакет змінено. Відкрийте файл .deb ще раз.

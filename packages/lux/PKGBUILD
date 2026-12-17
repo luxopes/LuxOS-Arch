@@ -2,7 +2,7 @@
 
 pkgname=lux
 pkgver=0.3.0
-pkgrel=43
+pkgrel=44
 pkgdesc="LuxOS package manager (libalpm via pyalpm, Flathub, community/AUR in the sandbox and .lux apps)"
 arch=(any)
 url="https://github.com/luxopes/LuxOS-Arch"
@@ -24,6 +24,8 @@ package() {
     install -Dm644 "$startdir/luxpkg.sh" "$pkgdir/usr/lib/lux/luxpkg.sh"
     install -Dm755 "$startdir/lux_alpm.py" "$pkgdir/usr/lib/lux/lux_alpm.py"
     install -Dm755 "$startdir/lux_community.py" "$pkgdir/usr/lib/lux/lux_community.py"
+    # balicky .deb (lux install soubor.deb, Obchod): prevod na balik lux bez spousteni skriptu balicku
+    install -Dm755 "$startdir/lux_deb.py" "$pkgdir/usr/lib/lux/lux_deb.py"
     # anonymni tydenni pocitani instalaci (countme): vola ho lux_alpm.py po stazeni seznamu baliku
     install -Dm755 "$startdir/lux_countme.py" "$pkgdir/usr/lib/lux/lux_countme.py"
     # nove verze konfigurace z aktualizaci (*.luxnew) se slouci samy: hooky pred/po transakci,

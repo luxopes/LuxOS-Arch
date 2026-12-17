@@ -53,9 +53,16 @@ apps, Flathub (for example
 .B lux install zoom
 installs us.zoom.Zoom), and last the community source (AUR).
 Packages that are already installed are skipped. A local file works too:
-.I app.lux
-or
-.IR package.pkg.tar.zst .
+.IR app.lux ,
+.I package.pkg.tar.zst
+or a downloaded Debian/Ubuntu package
+.IR app.deb .
+A .deb is converted to the package
+.IR name -deb
+(it is updated by installing a newer .deb and removed with
+.BR "lux remove " \fIname\fB-deb ).
+The package's own setup scripts are not run; paths are moved to the LuxOS layout, setuid bits are removed and
+the libraries the programs need are installed from the repositories.
 See
 .B SOURCES
 and

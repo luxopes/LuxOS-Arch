@@ -6065,3 +6065,35 @@ No desktop session is installed.	Nincs telepített asztali munkamenet.
 The check could not be completed.	Az ellenőrzést nem sikerült befejezni.
 The firewall status could not be read.	A tűzfal állapotát nem sikerült lekérdezni.
 Package name mismatch: %s	A csomag neve nem egyezik: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	A LuxAI nem telepít letöltött .deb csomagokat – futtassa a Terminálban: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	A .deb csomagok előkészítése normál felhasználóként történik (futtassa a lux parancsot sudo nélkül)
+lux_deb.py is missing (reinstall lux)	Hiányzik a lux_deb.py (telepítse újra a lux csomagot)
+Cannot create a temporary folder	Nem hozható létre ideiglenes mappa
+Preparing %s	%s előkészítése
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	A letöltött csomagot a LuxOS nem ellenőrzi. Csak megbízható forrásból telepítse.
+This file is not a .deb package.	Ez a fájl nem .deb csomag.
+The .deb package is damaged.	A .deb csomag sérült.
+The .deb package uses an unsupported compression (%s).	A .deb csomag nem támogatott tömörítést használ (%s).
+The .deb package contains an unsafe path: %s	A .deb csomag nem biztonságos elérési utat tartalmaz: %s
+The .deb package has an invalid version: %s	A .deb csomag verziója érvénytelen: %s
+The file cannot be read: %s	A fájl nem olvasható: %s
+The .deb package is too large.	A .deb csomag túl nagy.
+The .deb package has an unsupported format.	A .deb csomag formátuma nem támogatott.
+The .deb package has an invalid name: %s	A .deb csomag neve érvénytelen: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	A .deb csomag másfajta számítógéphez készült (%s), nem ehhez (amd64).
+The .deb package contains a special file that is not supported: %s	A .deb csomag nem támogatott speciális fájlt tartalmaz: %s
+The .deb package contains no files.	A .deb csomag nem tartalmaz fájlokat.
+Package %s %s (from %s %s)	%s %s csomag (forrás: %s %s)
+Needs from the repository: %s	Szükséges a tárolóból: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	A csomag saját telepítőszkriptjei nem futnak (%s). A legtöbb alkalmazás nélkülük is működik.
+Special administrator rights were removed from: %s	A különleges rendszergazdai jogok eltávolítva innen: %s
+Special administrator rights were removed from: %s. The app may not start without them.	A különleges rendszergazdai jogok eltávolítva innen: %s. Az alkalmazás nélkülük talán nem indul el.
+The package changes system settings: %s	A csomag módosítja a rendszerbeállításokat: %s
+Some libraries were not found: %s. The app may not start.	Néhány könyvtár nem található: %s. Az alkalmazás talán nem indul el.
+The package has no app for the Launchpad, it is used from Terminal.	A csomagnak nincs alkalmazása a Launchpadhoz, a Terminálból használható.
+Downloaded package (.deb)	Letöltött csomag (.deb)
+Preparing %s…	%s előkészítése…
+Large apps can take a minute.	A nagy alkalmazások egy percig is eltarthatnak.
+%s cannot be installed	A(z) %s nem telepíthető
+The prepared package was changed. Open the .deb file again.	Az előkészített csomag megváltozott. Nyissa meg újra a .deb fájlt.

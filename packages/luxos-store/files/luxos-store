@@ -7,14 +7,17 @@ v jazyce uzivatele a snimku obrazovky (app-screens/ vedle katalogu, nacitaji se 
 do ~/.cache/luxos-store/screens). Instalace bezi pres pkexec a pomocny
 skript /usr/lib/luxos/luxos-store-helper (lux pres libalpm, bez pyalpm nastroj jadra lux-engine).
 """
+import atexit
 import hashlib
 import json
 import math
 import os
 import queue
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from html import unescape
@@ -57,6 +60,11 @@ except (ValueError, ImportError):
     DesktopAppInfo = Gio.DesktopAppInfo
 
 HELPER = "/usr/lib/luxos/luxos-store-helper"
+# Stazene balicky .deb: priprava jako uzivatel (lux_deb.py), instalace pres vlastni pomocnik (heslo pokazde)
+DEB_HELPER = "/usr/lib/luxos/luxos-deb-helper"
+LUX_DEB = os.environ.get("LUX_DEB") or "/usr/lib/lux/lux_deb.py"
+LUX_LOCAL_DB = os.environ.get("LUX_LOCAL_DB") or "/var/lib/lux/local"
+DEB_GROUP = "luxos-deb"
 LUX_DB = "/var/lib/lux/installed"
 # Nastroje jadra lux (lux-engine, lux-engine-conf) jsou mimo PATH. Dostanou je jen spoustene nastroje
 # lux (ENGINE_ENV) - aplikace spustene z Obchodu ne.
@@ -88,6 +96,8 @@ CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/
 ICON_CACHE = os.path.join(CACHE_DIR, "icons")
 CATALOG_CACHE = os.path.join(CACHE_DIR, "apps.json")
 SCREEN_CACHE = os.path.join(CACHE_DIR, "screens")
+DEB_CACHE = os.path.join(CACHE_DIR, "deb")         # pripravene balicky z .deb (smazou se pri zavreni)
+DEB_CACHE_MAX_AGE = 86400
 SCREEN_THUMB_HEIGHT = 230        # vyska nahledu snimku na strance aplikace
 SCREEN_SLIDE_MS = 240
 METAINFO_DIR = "/usr/share/metainfo/"
@@ -243,6 +253,8 @@ class App:
         # tataz aplikace na Flathubu (stejny web a nazev): popis a snimky, kdyz ma AppStream Archu jen kratky
         # popis nebo neplatne snimky (Chromium: zastupny text misto adresy). Instaluje se dal z Archu.
         self.alt = None
+        # balik z .deb: vysledek lux_deb.py convert (soubor, kontrolni soucet, upozorneni), nebo None
+        self.deb = None
 
     def description_blocks(self):
         if self.blocks is None:
@@ -276,11 +288,17 @@ class App:
     def is_flatpak(self):
         return self.repo == "flathub"
 
+    @property
+    def is_deb(self):
+        return self.repo == "deb"
+
     def source_label(self):
         if self.is_flatpak:
             return "Flathub · " + _("isolated app (Flatpak)")
         if self.is_lux_format:
             return "LuxOS · " + _("LuxOS package (.lux)")
+        if self.is_deb:
+            return _("Downloaded package (.deb)")
         return "LuxOS" if self.is_luxos else f"Arch Linux · {self.repo}"
 
     def desktop_id(self):
@@ -672,6 +690,7 @@ class Catalog:
         self.flathub_apps = []
         self.flathub_comps = {}             # ID aplikace Flatpak -> komponenta AppStream (data Flathubu v systemu)
         self.flatpaks = []                  # nainstalovane aplikace Flatpak (stranka Nainstalovane)
+        self.debs = []                      # nainstalovane aplikace z balicku .deb (skupina luxos-deb)
         self.catalog_base = CATALOG_URL.rsplit("/", 1)[0]     # adresa, vuci ktere jsou snimky v katalogu
         self.lock = threading.RLock()
         self.loaded = False                 # uplne nacteni hotove (ne jen kopie z minuleho spusteni)
@@ -1135,6 +1154,103 @@ class Catalog:
 # popisky tlacitka podle stavu aplikace (preklad az pri pouziti)
 ACTION_LABELS = {"open": lambda: _("Open"), "get": lambda: _("Get"), "update": lambda: _("Update"),
                  "installed": lambda: _("Installed")}
+
+
+def read_local_desc(path):
+    """Soubor desc mistni databaze lux (%KLIC% a radky hodnot) -> {klic: [hodnoty]}."""
+    out, key = {}, None
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.rstrip("\n")
+                if line.startswith("%") and line.endswith("%") and len(line) > 2:
+                    key = line[1:-1]
+                    out[key] = []
+                elif line and key:
+                    out[key].append(line)
+                elif not line:
+                    key = None
+    except OSError:
+        pass
+    return out
+
+
+def local_version(pkg):
+    """Nainstalovana verze balicku z mistni databaze (slozka jmeno-verze-vydani), nebo None."""
+    if not pkg:
+        return None
+    try:
+        names = os.listdir(LUX_LOCAL_DB)
+    except OSError:
+        return None
+    for d in names:
+        if d.startswith(pkg + "-") and d[len(pkg) + 1:].count("-") == 1:
+            return d[len(pkg) + 1:]
+    return None
+
+
+def installed_debs():
+    """Aplikace z balicku .deb (skupina luxos-deb): stranka Nainstalovane, otevreni a odebrani."""
+    apps = []
+    try:
+        names = sorted(os.listdir(LUX_LOCAL_DB))
+    except OSError:
+        return apps
+    for d in names:
+        desc = read_local_desc(os.path.join(LUX_LOCAL_DB, d, "desc"))
+        if DEB_GROUP not in desc.get("GROUPS", []) or not desc.get("NAME"):
+            continue
+        pkg = desc["NAME"][0]
+        files = read_local_desc(os.path.join(LUX_LOCAL_DB, d, "files")).get("FILES", [])
+        name, icon_name, icon_file, desktop = pkg, None, None, None
+        for f in files:
+            if f.startswith("usr/share/applications/") and f.endswith(".desktop"):
+                try:
+                    info = DesktopAppInfo.new_from_filename("/" + f)
+                except TypeError:
+                    info = None
+                if info is None or info.get_nodisplay():
+                    continue
+                name, desktop = info.get_name() or pkg, os.path.basename(f)[:-8]
+                icon = info.get_icon()
+                text = icon.to_string() if icon else None
+                if text and text.startswith("/"):
+                    icon_file = text
+                else:
+                    icon_name = text
+                break
+        size = (desc.get("SIZE") or ["0"])[0]
+        apps.append(App(pkg, name, (desc.get("DESC") or [""])[0], "deb", (desc.get("VERSION") or [""])[0],
+                        int(size) if size.isdigit() else 0, desktop=desktop, icon_name=icon_name,
+                        icon_file=icon_file))
+    return apps
+
+
+def deb_argument(arg):
+    """Argument luxos-store (cesta nebo file:// z %u) -> absolutni cesta k souboru .deb, jinak None."""
+    if not arg:
+        return None
+    path = Gio.File.new_for_uri(arg).get_path() if arg.startswith("file://") else arg
+    if path and path.lower().endswith(".deb") and os.path.isfile(path):
+        return os.path.abspath(path)
+    return None
+
+
+def clean_deb_cache(own=None):
+    """Pripravene balicky: vlastni slozky (own) hned, cizi az po DEB_CACHE_MAX_AGE (jine okno je muze pouzivat)."""
+    try:
+        names = os.listdir(DEB_CACHE)
+    except OSError:
+        return
+    now = time.time()
+    for n in names:
+        path = os.path.join(DEB_CACHE, n)
+        try:
+            old = now - os.lstat(path).st_mtime > DEB_CACHE_MAX_AGE
+        except OSError:
+            continue
+        if (own is not None and path in own) or (own is None and old):
+            shutil.rmtree(path, ignore_errors=True)
 
 
 def desktop_installed(desktop_id):
@@ -1932,6 +2048,9 @@ class Store(Gtk.Window):
         self.content.add_named(self.update_scroll, "updates")
         body.pack_start(self.content, True, True, 0)
         self.history = []
+        # slozky s balicky pripravenymi z .deb v tomto okne: smazat pri ukonceni
+        self.deb_dirs = []
+        atexit.register(lambda: clean_deb_cache(self.deb_dirs))
         self.current = ("discover", None)
 
         self.page_sig = None            # obsah vykreslene stranky (obnoveni katalogu: prekreslit jen pri zmene)
@@ -2036,7 +2155,7 @@ class Store(Gtk.Window):
             if new is not None and new is not app and app.partial:
                 self.show_detail(new, push=False)
             return
-        if key == "updates":
+        if key in ("updates", "deb"):
             return
         self.show_page(key, arg, refresh=True)
 
@@ -2161,6 +2280,7 @@ class Store(Gtk.Window):
         elif key == "installed":
             inst = [a for a in apps.values() if a.pkg in self.catalog.installed]
             inst += [a for a in self.catalog.flatpaks if a.pkg not in apps]
+            inst += [a for a in self.catalog.debs if a.pkg not in apps]
             out += [("title", _("Installed")), ("grid", sorted(inst, key=lambda a: a.name.lower()))]
         elif key == "drivers":
             # doporucene pro tento pocitac (luxos-hwdetect) nahore, aplikace Ovladace pro grafiku a Wi-Fi
@@ -2252,10 +2372,10 @@ class Store(Gtk.Window):
     def refresh_installed_page(self):
         """Nainstalovane baliky a Flatpaky na pozadi (driv lux-engine a flatpak blokovaly okno)."""
         def work():
-            inst, flatpaks = self.catalog.query_installed(), self.catalog.installed_flatpaks()
+            inst, flatpaks, debs = self.catalog.query_installed(), self.catalog.installed_flatpaks(), installed_debs()
 
             def apply():
-                self.catalog.installed, self.catalog.flatpaks = inst, flatpaks
+                self.catalog.installed, self.catalog.flatpaks, self.catalog.debs = inst, flatpaks, debs
                 if self.current[0] == "installed":
                     self.show_page("installed", refresh=True)
                 return False
@@ -2270,6 +2390,12 @@ class Store(Gtk.Window):
     def app_state(self, app):
         """open = nainstalovana, get = k instalaci, update = nainstalovany balik ma aktualizaci nebo
         aplikace prisla az v novejsi verzi balicku (jeji .desktop zatim neni v systemu)."""
+        if app.deb is not None:
+            # otevreny soubor .deb: jina nez nainstalovana verze = Aktualizovat (i starsi .deb - vybral ho uzivatel)
+            ver = local_version(app.pkg)
+            return "get" if ver is None else "open" if ver == app.version else "update"
+        if app.is_deb:
+            return "open" if local_version(app.pkg) else "get"
         if app.pkg not in self.catalog.installed:
             return "get"
         if app.pkg in self.catalog.update_info or (app.desktop and not desktop_installed(app.desktop_id())):
@@ -2502,7 +2628,7 @@ class Store(Gtk.Window):
         text.pack_start(src, False, False, 0)
         top.pack_start(text, True, True, 0)
         actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-        installed = app.pkg in self.catalog.installed
+        installed = app.pkg in self.catalog.installed or (app.is_deb and local_version(app.pkg) is not None)
         main = Gtk.Button(label=ACTION_LABELS[self.app_state(app)]())
         main.get_style_context().add_class("get")
         main.get_style_context().add_class("primary")
@@ -2517,7 +2643,8 @@ class Store(Gtk.Window):
 
         facts = Gtk.Box(spacing=28)
         size_value = None
-        for label, value in ((_("Version"), app.version or "-"),
+        version = app.deb.get("deb_version") if app.deb else app.version
+        for label, value in ((_("Version"), version or "-"),
                              (_("Size"), GLib.format_size(app.size) if app.size else "-"),
                              (_("Package"), app.pkg)):
             col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -2530,6 +2657,8 @@ class Store(Gtk.Window):
         box.pack_start(facts, False, False, 0)
         if app.is_flatpak:
             box.pack_start(self.flathub_facts(app, size_value), False, False, 0)
+        if app.deb is not None:
+            box.pack_start(self.deb_notes(app.deb), False, False, 0)
         shots = app.screenshot_list()
         if shots:
             self.carousel = ScreenshotCarousel(self, app, shots)
@@ -2542,6 +2671,94 @@ class Store(Gtk.Window):
             url = app.component.get_url(AppStream.UrlKind.HOMEPAGE)
             link = Gtk.LinkButton(uri=url, label=_("Website"), halign=Gtk.Align.START)
             box.pack_start(link, False, False, 0)
+        elif app.deb and re.match(r"^https?://\S+$", app.deb.get("homepage") or ""):
+            box.pack_start(Gtk.LinkButton(uri=app.deb["homepage"], label=_("Website"), halign=Gtk.Align.START),
+                           False, False, 0)
+        self.set_content(box)
+
+    def deb_notes(self, info):
+        """Upozorneni ke stazenemu balicku: puvod (LuxOS ho nekontroluje) a co prevod zmenil (lux_deb.py)."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        notes = [_("A downloaded package is not checked by LuxOS. Install it only from a source you trust.")]
+        try:
+            sys.path.insert(0, os.path.dirname(LUX_DEB))
+            import lux_deb
+            notes += [lux_deb.warning_text(w) for w in info.get("warnings") or []]
+        except ImportError:
+            pass
+        for text in notes:
+            row = Gtk.Box(spacing=8)
+            row.pack_start(Gtk.Image.new_from_icon_name("dialog-warning-symbolic", Gtk.IconSize.MENU), False, False, 0)
+            label = Gtk.Label(label=text, xalign=0, wrap=True)
+            label.get_style_context().add_class("dim")
+            row.pack_start(label, True, True, 0)
+            box.pack_start(row, False, False, 0)
+        return box
+
+    def open_deb(self, path):
+        """Soubor .deb (dvojklik v Souborech, luxos-store soubor.deb): stranka s priprava na pozadi, pak
+        stranka aplikace s upozornenimi a tlacitkem Instalovat."""
+        app = App("", os.path.basename(path), "", "deb")
+        self.history.append(SavedPage(self.current, self.scroll.get_child(), self.cards, self.page_map,
+                                      self.page_sig, self.flathub_box, self.scroll.get_vadjustment().get_value()))
+        self.current = ("deb", app)
+        self.begin_page()
+        self.page_sig = None
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER, margin_top=80)
+        box.pack_start(Gtk.Spinner(active=True), False, False, 0)
+        title = Gtk.Label(label=_("Preparing %s…") % app.name, wrap=True, justify=Gtk.Justification.CENTER)
+        title.get_style_context().add_class("section-title")
+        box.pack_start(title, False, False, 0)
+        box.pack_start(self.dim(_("Large apps can take a minute.")), False, False, 0)
+        self.set_content(box)
+        clean_deb_cache()
+        try:
+            os.makedirs(DEB_CACHE, exist_ok=True)
+            out = tempfile.mkdtemp(prefix="prep-", dir=DEB_CACHE)
+        except OSError as e:
+            self.deb_failed(app, str(e))
+            return
+        self.deb_dirs.append(out)
+
+        def work():
+            try:
+                p = subprocess.run([LUX_DEB, "convert", "--json", "--icon-dir", out, "--", path, out],
+                                   capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL)
+                lines = p.stdout.strip().splitlines()
+                res = json.loads(lines[-1]) if lines else {"error": p.stderr.strip()[-400:]}
+            except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+                res = {"error": str(e)}
+            GLib.idle_add(ready, res)
+
+        def ready(res):
+            if self.current != ("deb", app):
+                return False            # uzivatel odesel jinam
+            if not isinstance(res, dict) or res.get("error") or not res.get("package"):
+                self.deb_failed(app, (res or {}).get("error") or _("unknown error"))
+                return False
+            app.pkg = app.key = res["name"]
+            app.name, app.summary = res.get("title") or res["name"], res.get("summary") or ""
+            app.version, app.size, app.description = res.get("version", ""), int(res.get("size") or 0), \
+                res.get("description") or ""
+            app.icon_file = res.get("icon")
+            main = next((x for x in res.get("launchers") or [] if not x.get("hidden")), None)
+            if main:
+                app.desktop = os.path.basename(main["desktop"])[:-8]
+            app.deb = res
+            self.show_detail(app, push=False)
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
+    def deb_failed(self, app, message):
+        self.begin_page()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, halign=Gtk.Align.CENTER, margin_top=80)
+        box.pack_start(Gtk.Image.new_from_icon_name("dialog-error-symbolic", Gtk.IconSize.DIALOG), False, False, 0)
+        title = Gtk.Label(label=_("%s cannot be installed") % app.name, wrap=True, justify=Gtk.Justification.CENTER)
+        title.get_style_context().add_class("section-title")
+        box.pack_start(title, False, False, 0)
+        msg = Gtk.Label(label=message, wrap=True, justify=Gtk.Justification.CENTER, selectable=True, max_width_chars=70)
+        msg.get_style_context().add_class("dim")
+        box.pack_start(msg, False, False, 0)
         self.set_content(box)
 
     def flathub_facts(self, app, size_label):
@@ -2585,6 +2802,10 @@ class Store(Gtk.Window):
         if app.pkg in self.busy:
             # instalace nebo odebrani uz bezi: na Waylandu prijde okno pro heslo (polkit) se zpozdenim a druhe
             # kliknuti na Ziskat spustilo instalaci znovu - ta pak skoncila "Failed: konflikt souboru" (2026-12-03)
+            return
+        if app.deb is not None and self.app_state(app) != "open":
+            self.run_helper("deb-install", [], _("Installing %s…") % app.name, app,
+                            argv=[DEB_HELPER, app.deb["sha256"], app.deb["package"]])
             return
         if self.app_state(app) == "update":
             self.open_updates()
@@ -2690,7 +2911,7 @@ class Store(Gtk.Window):
 
         threading.Thread(target=work, daemon=True).start()
 
-    def run_helper(self, action, pkgs, message, app=None, view=None):
+    def run_helper(self, action, pkgs, message, app=None, view=None, argv=None):
         """Operace pres pkexec s prubehem (stahovani 0-50 %, instalace 50-100 %). lux posila radky
         "@@PHASE/@@PROGRESS/@@ERROR" (/usr/share/doc/lux/lux.md), zalozni lux-engine svuj bezny vystup."""
         if view is None and (self.busy or (self.update_view and self.update_view.running)):
@@ -2714,7 +2935,8 @@ class Store(Gtk.Window):
                   "pkgconflict": _("The app conflicts with an installed package."),
                   "deps": _("Some required packages are not available."),
                   "notfound": _("The app is no longer available in the repository."),
-                  "outdated": _("The list of apps is out of date. Install the updates first, then try again.")}
+                  "outdated": _("The list of apps is out of date. Install the updates first, then try again."),
+                  "changed": _("The prepared package was changed. Open the .deb file again.")}
 
         def parse_machine(line):
             parts = line[2:].split(" ", 3)
@@ -2820,7 +3042,7 @@ class Store(Gtk.Window):
 
         def work():
             try:
-                p = subprocess.Popen(["pkexec", HELPER, action, *pkgs], stdout=subprocess.PIPE,
+                p = subprocess.Popen(["pkexec", *(argv or [HELPER, action, *pkgs])], stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
             except OSError as e:
                 GLib.idle_add(done, 1, str(e))
@@ -2891,7 +3113,10 @@ def main():
     win = Store()
     win.connect("destroy", Gtk.main_quit)
     win.show_all()
-    if len(sys.argv) > 1:
+    deb = deb_argument(sys.argv[1]) if len(sys.argv) > 1 else None
+    if deb:
+        win.open_deb(deb)
+    elif len(sys.argv) > 1:
         win.search.set_text(sys.argv[1])
     Gtk.main()
 

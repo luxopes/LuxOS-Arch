@@ -6065,3 +6065,35 @@ No desktop session is installed.	Ingen skrivbordssession är installerad.
 The check could not be completed.	Kontrollen kunde inte slutföras.
 The firewall status could not be read.	Brandväggens status kunde inte läsas.
 Package name mismatch: %s	Paketnamnet stämmer inte: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	LuxAI installerar inte nedladdade .deb-paket – kör i Terminal: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	.deb-paket förbereds som vanlig användare (kör lux utan sudo)
+lux_deb.py is missing (reinstall lux)	lux_deb.py saknas (installera om lux)
+Cannot create a temporary folder	Kan inte skapa en tillfällig mapp
+Preparing %s	Förbereder %s
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	Ett nedladdat paket kontrolleras inte av LuxOS. Installera det bara från en källa du litar på.
+This file is not a .deb package.	Den här filen är inte ett .deb-paket.
+The .deb package is damaged.	.deb-paketet är skadat.
+The .deb package uses an unsupported compression (%s).	.deb-paketet använder en komprimering som inte stöds (%s).
+The .deb package contains an unsafe path: %s	.deb-paketet innehåller en osäker sökväg: %s
+The .deb package has an invalid version: %s	.deb-paketet har en ogiltig version: %s
+The file cannot be read: %s	Filen kan inte läsas: %s
+The .deb package is too large.	.deb-paketet är för stort.
+The .deb package has an unsupported format.	.deb-paketet har ett format som inte stöds.
+The .deb package has an invalid name: %s	.deb-paketet har ett ogiltigt namn: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	.deb-paketet är för en annan sorts dator (%s), inte för den här (amd64).
+The .deb package contains a special file that is not supported: %s	.deb-paketet innehåller en specialfil som inte stöds: %s
+The .deb package contains no files.	.deb-paketet innehåller inga filer.
+Package %s %s (from %s %s)	Paket %s %s (från %s %s)
+Needs from the repository: %s	Behöver från förrådet: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	Paketets egna installationsskript körs inte (%s). De flesta appar fungerar utan dem.
+Special administrator rights were removed from: %s	Särskilda administratörsrättigheter togs bort från: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Särskilda administratörsrättigheter togs bort från: %s. Appen kanske inte startar utan dem.
+The package changes system settings: %s	Paketet ändrar systeminställningar: %s
+Some libraries were not found: %s. The app may not start.	Vissa bibliotek hittades inte: %s. Appen kanske inte startar.
+The package has no app for the Launchpad, it is used from Terminal.	Paketet har ingen app för Launchpad, det används från Terminal.
+Downloaded package (.deb)	Nedladdat paket (.deb)
+Preparing %s…	Förbereder %s…
+Large apps can take a minute.	Stora appar kan ta en minut.
+%s cannot be installed	%s kan inte installeras
+The prepared package was changed. Open the .deb file again.	Det förberedda paketet har ändrats. Öppna .deb-filen igen.

@@ -21,6 +21,7 @@
 #   icon(a, size, scale)      ikona aplikace jako cairo surface (volajici ji znici), 0 kdyz neni
 #   own_icon(a, size, scale)  jen ikona z Icon= (bez application-x-executable), 0 kdyz neni
 #   icon_named(name, size, scale), icon_gicon(gicon, size, scale), base_name(cesta)
+#   icon_from_dirs(name, size, scale)  ikona primo z adresaru ikon (zastarala icon-theme.cache), 0 kdyz neni
 #
 # Objekty aplikaci se drzi po celou dobu behu (rejstrik a find sdileji jeden objekt na soubor). Po reload() dostane
 # zmeneny soubor novy objekt; stare zustanou platne pro toho, kdo je drzi (zmena .desktop je vzacna).
@@ -560,12 +561,61 @@ function icon_gicon(gicon, size, scale):
     return load_icon(found)
 end
 
+ICON_SIZES = ["scalable", "512x512", "256x256", "192x192", "128x128", "96x96", "64x64", "48x48", "32x32"]
+
+# Ikona jmena primo z adresaru ikon (hicolor, pixmaps) v datovych adresarich XDG, 0 kdyz neni. Pro pripad,
+# kdy motiv vrati soubor, ktery neexistuje: zastarala icon-theme.cache po rucni instalaci (ikona presunuta
+# z ~/.local/share/icons do /usr/local/share/icons, 2026-12-17 Freebuff z .deb) - GTK cache veri a ikonu nenajde.
+function icon_from_dirs(icon_name, size, scale):
+    if icon_name == "" or "/" in icon_name:
+        return 0
+    end
+    dirs = env.get("XDG_DATA_DIRS", "")
+    if dirs == "":
+        dirs = "/usr/local/share:/usr/share"
+    end
+    for base in [glib.user_data_dir()] + dirs.split(":"):
+        if base == "":
+            continue
+        end
+        found = ""
+        for sub in ICON_SIZES:
+            candidate = base + "/icons/hicolor/" + sub + "/apps/" + icon_name + (".svg" if sub == "scalable" else ".png")
+            if found == "" and exists(candidate):
+                found = candidate
+            end
+        end
+        for ext in [".png", ".svg"]:
+            if found == "" and exists(base + "/pixmaps/" + icon_name + ext):
+                found = base + "/pixmaps/" + icon_name + ext
+            end
+        end
+        if found != "":
+            unsafe:
+                file = __lsl_qbe_call1(__lsl_symbol("g_file_new_for_path"), cstr(found))
+                gicon = __lsl_qbe_call1(__lsl_symbol("g_file_icon_new"), file)
+            end
+            surface = icon_gicon(gicon, size, scale)
+            call unref(gicon)
+            call unref(file)
+            if surface != 0:
+                return surface
+            end
+        end
+    end
+    return 0
+end
+
 # Jen vlastni ikona aplikace (Icon= v tematu nebo cesta), bez nahradni; 0 kdyz neni
 function own_icon(info, size, scale):
     unsafe:
         gicon = __lsl_qbe_call1(__lsl_symbol("g_app_info_get_icon"), ptr(info))
     end
-    return icon_gicon(gicon, size, scale)
+    surface = icon_gicon(gicon, size, scale)
+    if surface == 0:
+        surface = icon_from_dirs(string(info, "Icon"), size, scale)
+    end
+    return surface
 end
 
 function icon(info, size, scale):

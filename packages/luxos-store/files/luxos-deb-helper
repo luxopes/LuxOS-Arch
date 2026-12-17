@@ -1,0 +1,33 @@
+#!/bin/bash
+# LuxOS Store - instalace balicku .deb (spousti pkexec, akce org.luxos.store.install-deb: heslo pokazde)
+#   luxos-deb-helper SHA256 SOUBOR.pkg.tar.zst
+# SOUBOR je balik, ktery z .deb pripravil Obchod jako uzivatel (/usr/lib/lux/lux_deb.py). Pomocnik ho nejdriv
+# zkopiruje do slozky jen pro roota a teprve tam overi kontrolni soucet, ktery Obchod spocital pri priprave
+# (soubor nejde po zadani hesla podvrhnout) a ze jde o balik z .deb (skupina luxos-deb, jmeno *-deb).
+# Pak ho nainstaluje lux (libalpm, zavislosti z repozitaru) ve strojovem rezimu jako luxos-store-helper.
+set -uo pipefail
+export LC_ALL=C.UTF-8
+export PATH=/usr/lib/lux/alpm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin
+sha=${1-} src=${2-}
+[[ $# == 2 && $sha =~ ^[0-9a-f]{64}$ && $src == /* && $src == *.pkg.tar.zst ]] || {
+    echo "usage: luxos-deb-helper SHA256 /path/name-deb-version-arch.pkg.tar.zst" >&2; exit 2; }
+[[ -f $src && ! -L $src ]] || { echo "error: the prepared package is missing" >&2; exit 1; }
+CACHE=${LUXOS_DEB_HELPER_CACHE:-/var/cache/lux/deb}
+mkdir -p -m 700 "$CACHE" || exit 1
+work=$(mktemp -d "$CACHE/install.XXXXXX") || exit 1
+trap 'rm -rf -- "${work:?}"' EXIT
+pkg=$work/${src##*/}
+cp --no-preserve=all -- "$src" "$pkg" || { echo "error: the prepared package cannot be read" >&2; exit 1; }
+printf '%s  %s\n' "$sha" "$pkg" | sha256sum -c --status - ||
+    { echo "@@ERROR changed The prepared package was changed. Open the .deb file again."; exit 1; }
+info=$(bsdtar -xOf "$pkg" .PKGINFO 2>/dev/null) || { echo "error: the prepared package is damaged" >&2; exit 1; }
+name=$(sed -n 's/^pkgname = //p' <<<"$info" | head -1)
+[[ $name =~ ^[a-z0-9][a-z0-9+._-]*-deb$ ]] && grep -qx "group = luxos-deb" <<<"$info" ||
+    { echo "error: not a package prepared from a .deb file" >&2; exit 1; }
+# test: LUXOS_DEB_HELPER_ALPM (pkexec prostredi volajiciho nepreda)
+LUX_ALPM=${LUXOS_DEB_HELPER_ALPM:-/usr/lib/lux/lux_alpm.py}
+if [[ -x $LUX_ALPM ]] && "$LUX_ALPM" available >/dev/null 2>&1; then
+    "$LUX_ALPM" --machine -y install -- "$pkg"
+else
+    /usr/lib/lux/alpm/bin/lux-engine -U --noconfirm -- "$pkg"
+fi

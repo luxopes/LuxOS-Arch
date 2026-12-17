@@ -304,7 +304,7 @@ jméno balíku (`@@ERROR corrupt`).
 | Příkaz | Co dělá | v pacmanu (Arch) |
 |---|---|---|
 | `lux` | interaktivní obchod v terminálu (Enter instalovat, Ctrl-R odebrat, Ctrl-U aktualizovat) | |
-| `lux install <balík…>` | instalace z repozitářů → LuxOS (`.lux`) → Flathub → komunita (AUR, do sandboxu; do systému jen s `--system`); i soubor `.lux` nebo `.pkg.tar.zst`; už nainstalované přeskočí | `-S --needed`, `-U` |
+| `lux install <balík…>` | instalace z repozitářů → LuxOS (`.lux`) → Flathub → komunita (AUR, do sandboxu; do systému jen s `--system`); i soubor `.lux`, `.pkg.tar.zst` nebo `.deb` (převod na balík `název-deb`, `lux_deb.py`: skripty balíku se nespouštějí, cesty Debianu → LuxOS, bez setuid, knihovny z repozitářů); už nainstalované přeskočí | `-S --needed`, `-U` |
 | `lux remove <balík…>` | odebrání i s nepotřebnými závislostmi; změněné konfigurační soubory zůstanou jako `*.luxsave` (s `-n`/`--nosave` se smažou i ty) | `-Rs` (`-Rns`) |
 | `lux update` (`upgrade`, `up`) | obnoví databáze, nejdřív podpisové klíče, pak celý systém; dál balíky komunity (AUR) v systému, `.lux` a Flatpak (+ úklid nepoužívaných prostředí) | `-Sy` + `-Su` |
 | `lux check` (`check-updates`) | dostupné aktualizace z čerstvých seznamů (dočasná kopie, bez roota, systém beze změny) | `checkupdates` |

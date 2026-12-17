@@ -897,6 +897,136 @@ class StoreGui(unittest.TestCase):
             self.win.catalog.refresh_installed()
             self.win.status_bar.hide()
 
+    def test_20_open_deb_install_open_remove(self):
+        """Dvojklik na .deb: stranka s pripravou, pak aplikace z balicku (nazev a ikona z .desktop, upozorneni),
+        Instalovat = pkexec luxos-deb-helper s kontrolnim souctem pripraveneho balicku, pak Otevrit a Odebrat.
+        Skutecny lux_deb.py, falesny lux_alpm (repozitar) a pkexec; zadna instalace."""
+        sys.path.insert(0, os.path.join(source_catalog.PACKAGES, "lux", "tests"))
+        import test_lux_deb
+        work = tempfile.mkdtemp(prefix="deb-", dir=TMP)
+        deb = test_lux_deb.make_deb(os.path.join(work, "example_2.0_amd64.deb"), test_lux_deb.standard_data())
+        alpm = os.path.join(work, "lux_alpm.py")
+        with open(alpm, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(alpm, 0o755)
+        local = os.path.join(work, "local")
+        os.makedirs(local)
+        calls, finish = [], threading.Event()
+
+        class FakeHelper:
+            def __init__(self, cmd, **_kw):
+                calls.append(tuple(cmd))
+                self.stdout = self.out()
+
+            @staticmethod
+            def out():
+                yield "@@PROGRESS install 50 1/1 example-deb\n"
+                finish.wait(10)
+                yield "@@PROGRESS install 100 1/1 example-deb\n"
+
+            def wait(self):
+                return 0
+        old = (store.LUX_DEB, store.LUX_LOCAL_DB, store.subprocess.Popen, os.environ.get("LUX_ALPM"))
+        store.LUX_DEB = os.path.join(source_catalog.PACKAGES, "lux", "lux_deb.py")
+        store.LUX_LOCAL_DB = local
+        os.environ["LUX_ALPM"] = alpm
+        before = self.win.current
+        try:
+            self.win.open_deb(deb)
+            texts = lambda: [w.get_text() for w in widgets(self.win.scroll) if isinstance(w, Gtk.Label)]  # noqa: E731
+            self.assertEqual(self.win.current[0], "deb")
+            self.assertIn("Preparing example_2.0_amd64.deb…", texts())
+            self.assertTrue(pump(lambda: self.win.current[0] == "detail", 60), texts())
+            app = self.win.current[1]
+            self.assertEqual((app.pkg, app.name, app.desktop), ("example-deb", "Example", "example"))
+            page = texts()
+            for want in ("Example", "Example app for tests", "Downloaded package (.deb)", "1:2.0~beta-3ubuntu1",
+                         "example-deb"):
+                self.assertIn(want, page)
+            joined = "\n".join(page)
+            self.assertIn("not checked by LuxOS", joined)
+            self.assertIn("setup scripts are not run", joined)
+            self.assertIn("/opt/Example/chrome-sandbox", joined)
+            self.assertIn("libmissing.so.7", joined)
+            self.assertIsNotNone(self.win.detail_image.get_pixbuf() if self.win.detail_image else None)
+            shot(self.win, "deb-detail")
+            buttons = {w.get_label(): w for w in widgets(self.win.scroll) if isinstance(w, Gtk.Button)}
+            self.assertNotIn("Remove", buttons)
+            store.subprocess.Popen = FakeHelper
+            buttons["Get"].clicked()
+            self.assertTrue(pump(lambda: calls, 5))
+            self.assertEqual(calls, [("pkexec", store.DEB_HELPER, app.deb["sha256"], app.deb["package"])])
+            self.assertTrue(os.path.exists(app.deb["package"]))
+            buttons["Get"].clicked()                  # druhe kliknuti behem instalace nic nespusti
+            pump(timeout=0.3)
+            self.assertEqual(len(calls), 1)
+            os.makedirs(os.path.join(local, "example-deb-1:2.0_beta_3ubuntu1-1"))
+            finish.set()
+            self.assertTrue(pump(lambda: "Open" in [w.get_label() for w in widgets(self.win.scroll)
+                                                    if isinstance(w, Gtk.Button)], 5))
+            self.assertIn("Remove", [w.get_label() for w in widgets(self.win.scroll) if isinstance(w, Gtk.Button)])
+            # jina verze nainstalovana = Aktualizovat (novejsi .deb nainstaluje jako aktualizaci)
+            os.rename(os.path.join(local, "example-deb-1:2.0_beta_3ubuntu1-1"), os.path.join(local, "example-deb-1.0-1"))
+            self.win.show_detail(app, push=False)
+            self.assertIn("Update", [w.get_label() for w in widgets(self.win.scroll) if isinstance(w, Gtk.Button)])
+            # Zpet: predchozi stranka
+            self.win.go_back()
+            pump(timeout=0.3)
+            self.assertEqual(self.win.current, before)
+        finally:
+            finish.set()
+            store.LUX_DEB, store.LUX_LOCAL_DB, store.subprocess.Popen = old[:3]
+            if old[3] is None:
+                os.environ.pop("LUX_ALPM", None)
+            else:
+                os.environ["LUX_ALPM"] = old[3]
+            self.win.status_bar.hide()
+
+    def test_21_damaged_deb_and_installed_list(self):
+        """Poskozeny .deb: stranka s duvodem, nic se neinstaluje. Nainstalovany balik z .deb (skupina luxos-deb)
+        je na strance Nainstalovane a jde odebrat."""
+        work = tempfile.mkdtemp(prefix="deb-", dir=TMP)
+        bad = os.path.join(work, "broken.deb")
+        with open(bad, "wb") as f:
+            f.write(b"!<arch>\nbroken")
+        old = (store.LUX_DEB, store.LUX_LOCAL_DB)
+        store.LUX_DEB = os.path.join(source_catalog.PACKAGES, "lux", "lux_deb.py")
+        try:
+            self.win.open_deb(bad)
+            texts = lambda: [w.get_text() for w in widgets(self.win.scroll) if isinstance(w, Gtk.Label)]  # noqa: E731
+            self.assertTrue(pump(lambda: "broken.deb cannot be installed" in texts(), 30), texts())
+            self.assertIn("The .deb package is damaged.", texts())
+            self.assertFalse([w for w in widgets(self.win.scroll) if isinstance(w, Gtk.Button)])
+            self.win.go_back()
+            pump(timeout=0.2)
+            # mistni databaze s balikem z .deb a jednim beznym balikem
+            local = os.path.join(work, "local")
+            for d, group in (("freebuff-deb-0.0.212-1", "luxos-deb"), ("htop-3.3.0-1", None)):
+                os.makedirs(os.path.join(local, d))
+                name, ver = d.rsplit("-", 2)[0], "-".join(d.rsplit("-", 2)[1:])
+                with open(os.path.join(local, d, "desc"), "w") as f:
+                    f.write(f"%NAME%\n{name}\n\n%VERSION%\n{ver}\n\n%DESC%\nAn AI coding app\n\n%SIZE%\n614700000\n\n"
+                            + (f"%GROUPS%\n{group}\n\n" if group else ""))
+                with open(os.path.join(local, d, "files"), "w") as f:
+                    f.write("%FILES%\nopt/\nusr/share/applications/missing.desktop\n\n")
+            store.LUX_LOCAL_DB = local
+            debs = store.installed_debs()
+            self.assertEqual([(a.pkg, a.name, a.version, a.size, a.is_deb) for a in debs],
+                             [("freebuff-deb", "freebuff-deb", "0.0.212-1", 614700000, True)])
+            self.assertEqual(debs[0].source_label(), "Downloaded package (.deb)")
+            self.assertEqual(self.win.app_state(debs[0]), "open")
+            self.win.catalog.debs = debs
+            self.win.show_page("installed")
+            pump(timeout=0.3)
+            self.assertIn("freebuff-deb", [c.app.pkg for c in cards(self.win)])
+            self.win.show_detail(debs[0])
+            pump(timeout=0.2)
+            self.assertIn("Remove", [w.get_label() for w in widgets(self.win.scroll) if isinstance(w, Gtk.Button)])
+            self.win.go_back()
+            self.win.catalog.debs = []
+        finally:
+            store.LUX_DEB, store.LUX_LOCAL_DB = old
+
     def test_13_appstream_description(self):
         """Aplikace z Archu: popis AppStream jako odstavce a seznam (driv prosty text s tecnami)."""
         self.open_detail("Firefox", page="discover")

@@ -16,4 +16,18 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/luxos/luxos-store-helper</annotate>
   </action>
+  <!-- Stazeny balik .deb: soubor od kohokoli, proto heslo pokazde (bez _keep jako u aplikaci z repozitare) -->
+  <action id="org.luxos.store.install-deb">
+    <description>Install a downloaded package (.deb)</description>
+    <description xml:lang="cs">Instalace staženého balíku (.deb)</description>
+    <message>Authentication is required to install a downloaded package</message>
+    <message xml:lang="cs">Instalace staženého balíku vyžaduje ověření</message>
+    <icon_name>luxos-store</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/luxos/luxos-deb-helper</annotate>
+  </action>
 </policyconfig>

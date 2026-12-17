@@ -27,6 +27,8 @@ Comment[nl]=Apps uit LuxOS en Arch Linux installeren
 Comment[sv]=Installera appar från LuxOS och Arch Linux
 Comment[cs]=Aplikace z LuxOS a Arch Linuxu
 Exec=luxos-store %u
+# Stazene balicky .deb (Debian, Ubuntu) otevre Obchod: priprava a instalace jako balik lux
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-debian-package;
 Icon=luxos-store
 Terminal=false
 Categories=System;PackageManager;GTK;

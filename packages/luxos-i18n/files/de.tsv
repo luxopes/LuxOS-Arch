@@ -6065,3 +6065,35 @@ No desktop session is installed.	Es ist keine Desktop-Sitzung installiert.
 The check could not be completed.	Die Prüfung konnte nicht abgeschlossen werden.
 The firewall status could not be read.	Der Firewall-Status konnte nicht gelesen werden.
 Package name mismatch: %s	Paketname stimmt nicht überein: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	LuxAI installiert keine heruntergeladenen .deb-Pakete – im Terminal ausführen: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	.deb-Pakete werden als normaler Benutzer vorbereitet (lux ohne sudo ausführen)
+lux_deb.py is missing (reinstall lux)	lux_deb.py fehlt (lux neu installieren)
+Cannot create a temporary folder	Temporärer Ordner kann nicht erstellt werden
+Preparing %s	%s wird vorbereitet
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	Ein heruntergeladenes Paket wird von LuxOS nicht geprüft. Installieren Sie es nur aus einer Quelle, der Sie vertrauen.
+This file is not a .deb package.	Diese Datei ist kein .deb-Paket.
+The .deb package is damaged.	Das .deb-Paket ist beschädigt.
+The .deb package uses an unsupported compression (%s).	Das .deb-Paket verwendet eine nicht unterstützte Komprimierung (%s).
+The .deb package contains an unsafe path: %s	Das .deb-Paket enthält einen unsicheren Pfad: %s
+The .deb package has an invalid version: %s	Das .deb-Paket hat eine ungültige Version: %s
+The file cannot be read: %s	Die Datei kann nicht gelesen werden: %s
+The .deb package is too large.	Das .deb-Paket ist zu groß.
+The .deb package has an unsupported format.	Das .deb-Paket hat ein nicht unterstütztes Format.
+The .deb package has an invalid name: %s	Das .deb-Paket hat einen ungültigen Namen: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	Das .deb-Paket ist für eine andere Art von Computer (%s), nicht für diesen (amd64).
+The .deb package contains a special file that is not supported: %s	Das .deb-Paket enthält eine Spezialdatei, die nicht unterstützt wird: %s
+The .deb package contains no files.	Das .deb-Paket enthält keine Dateien.
+Package %s %s (from %s %s)	Paket %s %s (aus %s %s)
+Needs from the repository: %s	Benötigt aus dem Repository: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	Die eigenen Einrichtungsskripte des Pakets werden nicht ausgeführt (%s). Die meisten Apps funktionieren auch ohne sie.
+Special administrator rights were removed from: %s	Besondere Administratorrechte wurden entfernt von: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Besondere Administratorrechte wurden entfernt von: %s. Die App startet ohne sie möglicherweise nicht.
+The package changes system settings: %s	Das Paket ändert Systemeinstellungen: %s
+Some libraries were not found: %s. The app may not start.	Einige Bibliotheken wurden nicht gefunden: %s. Die App startet möglicherweise nicht.
+The package has no app for the Launchpad, it is used from Terminal.	Das Paket hat keine App für das Launchpad, es wird im Terminal verwendet.
+Downloaded package (.deb)	Heruntergeladenes Paket (.deb)
+Preparing %s…	%s wird vorbereitet …
+Large apps can take a minute.	Große Apps können eine Minute dauern.
+%s cannot be installed	%s kann nicht installiert werden
+The prepared package was changed. Open the .deb file again.	Das vorbereitete Paket wurde geändert. Öffnen Sie die .deb-Datei erneut.

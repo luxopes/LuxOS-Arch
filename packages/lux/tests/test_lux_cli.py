@@ -9,6 +9,7 @@ ktere jen zapisi sve argumenty. "lux fix" bezi v uzivatelskem jmennem prostoru (
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -341,6 +342,41 @@ class CLI(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("No pending config files", out)
         self.assertEqual(self.calls("sudo"), [])
+
+    def deb(self, name="example"):
+        sys.path.insert(0, HERE)
+        import test_lux_deb
+        path = os.path.join(self.tmp, name + "_1.0_amd64.deb")
+        test_lux_deb.make_deb(path, [("./opt/Example/run", "file", test_lux_deb.elf(["libasound.so.2"]), 0o755),
+                                     ("./usr/share/applications/example.desktop", "file", test_lux_deb.DESKTOP, 0o644)],
+                              pkg=name, ver="1.0-2", postinst=None)
+        return path
+
+    def deb_env(self):
+        return {"LUX_DEB": os.path.join(os.path.dirname(LUX), "lux_deb.py")}
+
+    def test_install_deb_converts_then_installs_file(self):
+        rc, out = self.lux("-y", "install", self.deb(), env=self.deb_env())
+        self.assertEqual(rc, 0, out)
+        installs = [c for c in self.calls("lux_alpm.py") if " install " in f" {c} "]
+        self.assertEqual(len(installs), 1, self.calls("lux_alpm.py"))
+        self.assertRegex(installs[0], r"install --needed -- .*/cache/lux-deb\.\w+/example-deb-1\.0_2-1-x86_64\.pkg\.tar\.zst$")
+        self.assertIn("not checked by LuxOS", out)
+        # pripraveny balik smazan
+        self.assertEqual([n for n in os.listdir(os.path.join(self.tmp, "cache")) if n.startswith("lux-deb.")], [])
+
+    def test_install_deb_refused_for_luxai_and_damaged(self):
+        rc, out = self.lux("-y", "install", self.deb(), env=dict(self.deb_env(), LUXAI_AGENT="1"))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("LuxAI does not install downloaded .deb packages", out)
+        bad = os.path.join(self.tmp, "bad.deb")
+        with open(bad, "wb") as f:
+            f.write(b"!<arch>\nbroken")
+        rc, out = self.lux("-y", "install", bad, env=self.deb_env())
+        self.assertNotEqual(rc, 0)
+        self.assertIn(".deb package", out)
+        self.assertEqual([c for c in self.calls("lux_alpm.py") if " install " in f" {c} "], [])
+        self.assertEqual([n for n in os.listdir(os.path.join(self.tmp, "cache")) if n.startswith("lux-deb.")], [])
 
     def test_install_not_found_installs_nothing(self):
         rc, out = self.lux("install", "htop", "nope")

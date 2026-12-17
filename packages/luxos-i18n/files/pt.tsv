@@ -6065,3 +6065,35 @@ No desktop session is installed.	Nenhuma sessão de ambiente de trabalho instala
 The check could not be completed.	Não foi possível concluir a verificação.
 The firewall status could not be read.	Não foi possível ler o estado da firewall.
 Package name mismatch: %s	O nome do pacote não corresponde: %s
+# Instalace stazenych balicku .deb (lux, Obchod)
+LuxAI does not install downloaded .deb packages - run in Terminal: lux install %s	O LuxAI não instala pacotes .deb transferidos – execute no Terminal: lux install %s
+.deb packages are prepared as a regular user (run lux without sudo)	Os pacotes .deb são preparados como utilizador normal (execute lux sem sudo)
+lux_deb.py is missing (reinstall lux)	Falta o lux_deb.py (reinstale o lux)
+Cannot create a temporary folder	Não é possível criar uma pasta temporária
+Preparing %s	A preparar %s
+A downloaded package is not checked by LuxOS. Install it only from a source you trust.	Um pacote transferido não é verificado pelo LuxOS. Instale-o apenas de uma fonte em que confia.
+This file is not a .deb package.	Este ficheiro não é um pacote .deb.
+The .deb package is damaged.	O pacote .deb está danificado.
+The .deb package uses an unsupported compression (%s).	O pacote .deb usa uma compressão não suportada (%s).
+The .deb package contains an unsafe path: %s	O pacote .deb contém um caminho inseguro: %s
+The .deb package has an invalid version: %s	O pacote .deb tem uma versão inválida: %s
+The file cannot be read: %s	Não é possível ler o ficheiro: %s
+The .deb package is too large.	O pacote .deb é demasiado grande.
+The .deb package has an unsupported format.	O pacote .deb tem um formato não suportado.
+The .deb package has an invalid name: %s	O pacote .deb tem um nome inválido: %s
+The .deb package is for a different kind of computer (%s), not for this one (amd64).	O pacote .deb é para outro tipo de computador (%s), não para este (amd64).
+The .deb package contains a special file that is not supported: %s	O pacote .deb contém um ficheiro especial não suportado: %s
+The .deb package contains no files.	O pacote .deb não contém ficheiros.
+Package %s %s (from %s %s)	Pacote %s %s (de %s %s)
+Needs from the repository: %s	Necessita do repositório: %s
+The package's own setup scripts are not run (%s). Most apps work without them.	Os scripts de instalação próprios do pacote não são executados (%s). A maioria das apps funciona sem eles.
+Special administrator rights were removed from: %s	Foram removidas permissões especiais de administrador de: %s
+Special administrator rights were removed from: %s. The app may not start without them.	Foram removidas permissões especiais de administrador de: %s. A app pode não iniciar sem elas.
+The package changes system settings: %s	O pacote altera definições do sistema: %s
+Some libraries were not found: %s. The app may not start.	Algumas bibliotecas não foram encontradas: %s. A app pode não iniciar.
+The package has no app for the Launchpad, it is used from Terminal.	O pacote não tem uma app para o Launchpad, é usado a partir do Terminal.
+Downloaded package (.deb)	Pacote transferido (.deb)
+Preparing %s…	A preparar %s…
+Large apps can take a minute.	Apps grandes podem demorar um minuto.
+%s cannot be installed	Não é possível instalar %s
+The prepared package was changed. Open the .deb file again.	O pacote preparado foi alterado. Abra novamente o ficheiro .deb.

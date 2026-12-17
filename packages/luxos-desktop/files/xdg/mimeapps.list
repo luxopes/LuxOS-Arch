@@ -88,6 +88,10 @@ application/vnd.oasis.opendocument.presentation-template=libreoffice-impress.des
 application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop;org.libreoffice.LibreOffice.impress.desktop;onlyoffice-desktopeditors.desktop;org.onlyoffice.desktopeditors.desktop;
 application/vnd.openxmlformats-officedocument.presentationml.slideshow=libreoffice-impress.desktop;org.libreoffice.LibreOffice.impress.desktop;onlyoffice-desktopeditors.desktop;org.onlyoffice.desktopeditors.desktop;
 application/vnd.ms-powerpoint=libreoffice-impress.desktop;org.libreoffice.LibreOffice.impress.desktop;onlyoffice-desktopeditors.desktop;org.onlyoffice.desktopeditors.desktop;
+# Balicky Debianu a Ubuntu (.deb): Obchod LuxOS je pripravi a nainstaluje (lux_deb.py), ne archivator
+application/vnd.debian.binary-package=luxos-store.desktop;
+application/x-deb=luxos-store.desktop;
+application/x-debian-package=luxos-store.desktop;
 # Archivy (xarchiver)
 application/zip=xarchiver.desktop;
 application/x-7z-compressed=xarchiver.desktop;
