@@ -62,7 +62,12 @@ case "$(basename "$0")" in
       check) exit ${LUX_CONFIG_RC:-0} ;;
       mirrors-import) cp "$2" "$4.converted" ;;
     esac ;;
-  reflector) for a; do [[ $prev == --save ]] && echo "Server = https://x/\\$repo/os/\\$arch" >"$a"; prev=$a; done ;;
+  reflector)
+    # REFLECTOR_FOUND: pocet nalezenych zrcadel (s --country REFLECTOR_COUNTRY_FOUND), 0 = nic
+    found=${REFLECTOR_FOUND:-3}; [[ " $* " == *" --country "* ]] && found=${REFLECTOR_COUNTRY_FOUND:-$found}
+    for a; do [[ $prev == --save ]] && for ((i = 1; i <= found; i++)); do
+        echo "Server = https://x$i/\\$repo/os/\\$arch"; done >"$a"; prev=$a; done
+    exit ${REFLECTOR_RC:-0} ;;
   timedatectl) echo yes ;;
   curl|jq|lux-engine-key|flatpak) exit 1 ;;
 esac
@@ -249,15 +254,58 @@ class CLI(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("unshare") and subprocess.run(["unshare", "-r", "true"]).returncode == 0,
                          "unshare -r neni k dispozici")
-    def test_mirrors_converts_reflector_output(self):
+    def mirrors(self, **env):
         ml = os.path.join(self.tmp, "mirrorlist")
-        rc, out = self.lux("mirrors", env={"LUX_MIRRORLIST": ml}, prefix=("unshare", "-r"))
+        zt = os.path.join(self.tmp, "zone.tab")
+        with open(zt, "w") as f:
+            f.write("# tzdb\nCZ\t+5005+01426\tEurope/Prague\nSG\t+0117+10351\tAsia/Singapore\n")
+        rc, out = self.lux("mirrors", env=dict({"LUX_MIRRORLIST": ml, "LUX_ZONETAB": zt}, **env), prefix=("unshare", "-r"))
+        conv = None
+        if os.path.exists(ml + ".converted"):
+            with open(ml + ".converted") as f:
+                conv = [x for x in f.read().splitlines() if not x.startswith("#")]
+        return rc, out, self.calls("reflector"), conv
+
+    @unittest.skipUnless(shutil.which("unshare") and subprocess.run(["unshare", "-r", "true"]).returncode == 0,
+                         "unshare -r neni k dispozici")
+    def test_mirrors_country_from_time_zone_then_geo(self):
+        """Zrcadla v zemi podle casoveho pasma serazena podle rychlosti, za nimi geo.mirror.pkgbuild.com
+        (driv 20 nejcerstvejsich zrcadel sveta: Singapur prvni, 200 kB/s - hlaseni 17. 12. 2026)."""
+        rc, out, calls, conv = self.mirrors(LUX_TIMEZONE="Europe/Prague")
         self.assertEqual(rc, 0, out)
-        self.assertTrue(any("--save" in c for c in self.calls("reflector")))
+        self.assertEqual(len(calls), 1, calls)
+        self.assertIn("--country CZ ", calls[0])
+        self.assertIn("--sort rate", calls[0])
+        self.assertEqual(conv, ["Server = https://x1/$repo/os/$arch", "Server = https://x2/$repo/os/$arch",
+                                "Server = https://x3/$repo/os/$arch",
+                                "Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch"])
         imp = [c for c in self.calls("lux-config") if c.startswith("mirrors-import")][0]
-        self.assertTrue(imp.endswith("--output " + ml))
-        with open(ml + ".converted") as f:
-            self.assertIn("Server = https://x/", f.read())
+        self.assertTrue(imp.endswith("--output " + os.path.join(self.tmp, "mirrorlist")))
+
+    @unittest.skipUnless(shutil.which("unshare") and subprocess.run(["unshare", "-r", "true"]).returncode == 0,
+                         "unshare -r neni k dispozici")
+    def test_mirrors_world_when_country_has_too_few_or_unknown_zone(self):
+        for env in ({"LUX_TIMEZONE": "Europe/Prague", "REFLECTOR_COUNTRY_FOUND": "1"},
+                    {"LUX_TIMEZONE": "Mars/Base"}, {"LUX_TIMEZONE": ""}):
+            open(os.path.join(self.log, "reflector.log"), "w").close()
+            rc, out, calls, conv = self.mirrors(**env)
+            self.assertEqual(rc, 0, out)
+            self.assertFalse("--country" in calls[-1], (env, calls))
+            self.assertEqual(len(calls), 2 if "REFLECTOR_COUNTRY_FOUND" in env else 1, (env, calls))
+            self.assertEqual(len(conv), 4, conv)
+            self.assertEqual(conv[-1], "Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch")
+
+    @unittest.skipUnless(shutil.which("unshare") and subprocess.run(["unshare", "-r", "true"]).returncode == 0,
+                         "unshare -r neni k dispozici")
+    def test_mirrors_nothing_found_keeps_list(self):
+        for env in ({"REFLECTOR_FOUND": "0"}, {"REFLECTOR_RC": "1"}):
+            for name in ("reflector.log", "lux-config.log"):
+                open(os.path.join(self.log, name), "w").close()
+            rc, out, calls, conv = self.mirrors(LUX_TIMEZONE="Europe/Prague", **env)
+            self.assertNotEqual(rc, 0, env)
+            self.assertEqual(len(calls), 2, calls)
+            self.assertEqual([c for c in self.calls("lux-config") if c.startswith("mirrors-import")], [])
+            self.assertIn("mirror list was not changed", out)
 
     def test_install_through_backend_as_root(self):
         rc, out = self.lux("install", "htop")

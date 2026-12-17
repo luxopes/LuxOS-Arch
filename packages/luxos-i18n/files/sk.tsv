@@ -6097,3 +6097,4 @@ Preparing %s…	Pripravujem %s…
 Large apps can take a minute.	Veľké aplikácie môžu trvať minútu.
 %s cannot be installed	%s sa nedá nainštalovať
 The prepared package was changed. Open the .deb file again.	Pripravený balík sa zmenil. Otvorte súbor .deb znova.
+No mirrors found - the mirror list was not changed	Nenašli sa žiadne zrkadlá – zoznam zrkadiel sa nezmenil

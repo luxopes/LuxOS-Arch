@@ -6097,3 +6097,4 @@ Preparing %s…	%s wordt voorbereid…
 Large apps can take a minute.	Grote apps kunnen een minuut duren.
 %s cannot be installed	%s kan niet worden geïnstalleerd
 The prepared package was changed. Open the .deb file again.	Het voorbereide pakket is gewijzigd. Open het .deb-bestand opnieuw.
+No mirrors found - the mirror list was not changed	Geen mirrors gevonden – de lijst met mirrors is niet gewijzigd

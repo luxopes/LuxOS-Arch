@@ -6098,3 +6098,4 @@ Preparing %s…	Підготовка %s…
 Large apps can take a minute.	Великі програми можуть потребувати хвилину.
 %s cannot be installed	Не вдалося встановити %s
 The prepared package was changed. Open the .deb file again.	Підготовлений пакет змінено. Відкрийте файл .deb ще раз.
+No mirrors found - the mirror list was not changed	Дзеркал не знайдено – список дзеркал не змінено

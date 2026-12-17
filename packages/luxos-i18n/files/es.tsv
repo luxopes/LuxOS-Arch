@@ -6097,3 +6097,4 @@ Preparing %s…	Preparando %s…
 Large apps can take a minute.	Las apps grandes pueden tardar un minuto.
 %s cannot be installed	No se puede instalar %s
 The prepared package was changed. Open the .deb file again.	El paquete preparado ha cambiado. Abra de nuevo el archivo .deb.
+No mirrors found - the mirror list was not changed	No se encontraron réplicas: la lista de réplicas no ha cambiado

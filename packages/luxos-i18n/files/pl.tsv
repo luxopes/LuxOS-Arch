@@ -6098,3 +6098,4 @@ Preparing %s…	Przygotowywanie %s…
 Large apps can take a minute.	Duże aplikacje mogą zająć minutę.
 %s cannot be installed	Nie można zainstalować %s
 The prepared package was changed. Open the .deb file again.	Przygotowany pakiet został zmieniony. Otwórz ponownie plik .deb.
+No mirrors found - the mirror list was not changed	Nie znaleziono serwerów lustrzanych – lista nie została zmieniona

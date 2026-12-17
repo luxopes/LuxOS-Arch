@@ -1189,14 +1189,37 @@ cmd_mirrors() {
     say "$(T "Finding the fastest mirrors (this can take a minute)")"
     as_root "$LUX_SELF" __mirrors && ok "$(T "Mirror list updated")"
 }
-lux_mirrors() {  # jako root: reflector -> /etc/lux/mirrorlist (format lux: jedna adresa na radek)
-    local tmp rc
+# Zrcadla Archu: nejrychlejsi v zemi podle casoveho pasma (jako instalator), za nimi geo.mirror.pkgbuild.com
+# (GeoDNS, vybere blizky server). Bez zeme nebo kdyz v ni reflector najde mene nez 2, zrcadla z celeho sveta
+# serazena podle namerene rychlosti. Driv: 20 nejcerstvejsich zrcadel sveta (u nas Singapur prvni, 200 kB/s).
+# Pouziva i tydenni reflector.service (luxos-reflector). Kdyz se nic nenajde, seznam zustane beze zmeny.
+lux_mirrors() {  # jako root -> /etc/lux/mirrorlist (format lux: jedna adresa na radek)
+    local tmp rc=0 n=0 tz cc out=${LUX_MIRRORLIST:-/etc/lux/mirrorlist}
+    local geo='https://geo.mirror.pkgbuild.com/$repo/os/$arch'
+    local opts=(--protocol https --latest 20 --sort rate --number 8 --connection-timeout 3 --download-timeout 10 --threads 4)
     command -v reflector &>/dev/null || die "$(T "reflector is not installed (lux install reflector)")"
     tmp=$(mktemp) || exit 1
-    reflector --latest 20 --protocol https --sort rate --fastest 10 --save "$tmp"
-    rc=$?
-    ((rc == 0)) && { "$LUX_CONFIG" mirrors-import "$tmp" --output "${LUX_MIRRORLIST:-/etc/lux/mirrorlist}"; rc=$?; }
-    rm -f "$tmp"
+    tz=${LUX_TIMEZONE-$(readlink "${LUX_LOCALTIME:-/etc/localtime}" 2>/dev/null | sed -n 's#^.*zoneinfo/##p')}
+    cc=$(awk -v tz="$tz" '$1 !~ /^#/ && $3 == tz {print $1; exit}' "${LUX_ZONETAB:-/usr/share/zoneinfo/zone.tab}" 2>/dev/null)
+    servers() { grep -cE '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://' "$tmp"; }
+    if [[ $cc =~ ^[A-Z]{2}$ ]] && reflector --country "$cc" "${opts[@]}" --save "$tmp"; then n=$(servers); fi
+    if ((n < 2)); then
+        : >"$tmp"
+        reflector "${opts[@]}" --save "$tmp" && n=$(servers)
+    fi
+    if ((n >= 1)); then
+        {
+            echo "# fastest mirrors${cc:+ for $cc} (lux mirrors), then geo.mirror.pkgbuild.com"
+            grep -vF 'geo.mirror.pkgbuild.com' "$tmp"
+            echo "Server = $geo"
+        } >"$tmp.all"
+        "$LUX_CONFIG" mirrors-import "$tmp.all" --output "$out"
+        rc=$?
+    else
+        warn "$(T "No mirrors found - the mirror list was not changed")"
+        rc=1
+    fi
+    rm -f "$tmp" "$tmp.all"
     return "$rc"
 }
 

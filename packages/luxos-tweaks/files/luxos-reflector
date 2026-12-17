@@ -1,13 +1,22 @@
 #!/bin/bash
 # LuxOS - reflector.service (casovac reflector.timer): nejrychlejsi zrcadla do /etc/lux/mirrorlist.
+# Vychozi reflector.conf z Archu (--latest 5 --sort age, bez zeme) bral 5 nejcerstvejsich zrcadel sveta
+# bez ohledu na rychlost (v Cesku napr. Singapur a Tchaj-pej, 40-200 kB/s). Proto stejny postup jako
+# "lux mirrors": zrcadla v zemi podle casoveho pasma serazena podle rychlosti + geo.mirror.pkgbuild.com.
+# Vlastni volba zeme v reflector.conf (--country / -c) zustava v platnosti.
 # reflector pise seznam ve formatu spravce baliku Archu ("Server = ..."); lux-config ho prevede na format
 # lux (jedna adresa na radek). Kdyz reflector nic nenajde, seznam zrcadel zustane beze zmeny.
 set -u
+conf=${LUXOS_REFLECTOR_CONF:-/etc/xdg/reflector/reflector.conf}
+lux=${LUXOS_REFLECTOR_LUX:-/usr/bin/lux}
+if [[ -x $lux ]] && ! grep -qE '^[[:space:]]*(--country|-c)([[:space:]=]|$)' "$conf" 2>/dev/null; then
+    exec "$lux" __mirrors
+fi
 dir=${CACHE_DIRECTORY:-/var/cache/reflector}
 tmp=$dir/mirrorlist.new
 rm -f "$tmp"
 # --save az za konfiguraci: plati posledni (reflector.conf z Archu uklada do stare cesty)
-reflector @/etc/xdg/reflector/reflector.conf --save "$tmp" || { rc=$?; rm -f "$tmp"; exit "$rc"; }
+reflector @"$conf" --save "$tmp" || { rc=$?; rm -f "$tmp"; exit "$rc"; }
 /usr/lib/lux/lux-config mirrors-import "$tmp" --output /etc/lux/mirrorlist
 rc=$?
 rm -f "$tmp"
