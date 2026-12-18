@@ -2,7 +2,7 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
-### Fixed after 1.1.0-x8
+### Fixed in 1.1.0-x9
 
 - LuxOS Store installs apps again on a newly installed system. Systems installed since 5 December 2026 did not list LSH in `/etc/shells`, so the system refused to ask for the administrator password: the Store showed "Cancelled" or "The value for the SHELL variable was not found". Systems that are already installed are fixed by `lux update` in Terminal (`lsh` and `bash` 5.3.20-1.2).
 
