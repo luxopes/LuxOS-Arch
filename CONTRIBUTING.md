@@ -49,15 +49,16 @@ The history must be easy to read. One commit = one topic.
 
 What changed and why, in a few sentences.
 
-path/to/file: what was changed
-path/to/other-file: what was changed
+- [path/to/file]: what was changed
+- [path/to/other-file]: what was changed
 ```
 
 - Tags: `[FIX]` bug fix, `[ADD]` new feature, `[CHANGE]` changed behaviour, `[REMOVE]` removed
   feature, `[DOCS]` documentation only, `[TEST]` tests only.
 - The title is **short**: at most 60 characters, no package versions, no lists.
 - The description says what changed and why, in plain words. Package versions go here.
-- Then one line per changed file: `file: what was changed`.
+- Then one line per changed file: `- [file]: what was changed`, the file path from the repository root
+  in square brackets.
 
 Example:
 
@@ -68,10 +69,10 @@ The sign-in screen crashed after a Wayland session ended because it called
 glib.unlink, which does not exist in the greeter. greetd restarted it six
 times and gave up. luxos-greetd 1.1.0-17.
 
-packages/luxos-greetd/files/lsl/luxos-greeter.lsl: lglib.unlink for the start marker
-packages/luxos-greetd/tests/test_luxos_greeter_wl.py: test for signing out after a started session
-packages/luxos-greetd/PKGBUILD: pkgrel 17
-CHANGELOG.md: entry for the fix
+- [packages/luxos-greetd/files/lsl/luxos-greeter.lsl]: lglib.unlink for the start marker
+- [packages/luxos-greetd/tests/test_luxos_greeter_wl.py]: test for signing out after a started session
+- [packages/luxos-greetd/PKGBUILD]: pkgrel 17
+- [CHANGELOG.md]: entry for the fix
 ```
 
 ### Code style
