@@ -618,8 +618,13 @@ end
 
 function icon(name):
     image = gtk.image_new_from_icon_name(name, 1)
-    call gtk.image_set_pixel_size(image, sz(16))
+    call set_icon(image, name)
     return image
+end
+
+# Bar icons grow with the bar height
+function set_icon(image, name):
+    call luxos_gtk.image_set_icon_scaled(image, name, sz(16))
 end
 
 function icon_item(bar, kind, icon_name, tooltip, side):
@@ -1699,7 +1704,7 @@ function set_item(bar, kind, icon_name, tooltip, visible):
     item = bar["items"][kind]
     call gtk.widget_set_visible(item[0], visible and item_enabled(kind))
     if icon_name != "":
-        call gtk.image_set_from_icon_name(item[1], icon_name, 1)
+        call set_icon(item[1], icon_name)
     end
     call gtk.widget_set_tooltip(item[0], tooltip)
     return 0
@@ -1715,7 +1720,7 @@ function apply_status(bar):
     call set_item(bar, "battery", bat["icon"], bat["tip"], bat["icon"] != "")
     call gtk.label_set_text(bar["items"]["battery"][2], bat["text"])
     notes = s["notifications"]
-    call gtk.image_set_from_icon_name(bar["items"]["notifications"][1], notes["icon"], 1)
+    call set_icon(bar["items"]["notifications"][1], notes["icon"])
     call gtk.widget_set_visible(bar["app"], item_enabled("app"))
     call update_tasks()
     call gtk.widget_set_visible(bar["pager"], item_enabled("workspaces") and ws_state["count"] > 1)

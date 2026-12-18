@@ -652,6 +652,46 @@ class WaylandBar(unittest.TestCase):
         self.assertGreater(small, 5)
         self.assertGreater(big, small * 1.2, (big, small))
 
+    def test_status_icons_grow_with_bar_height(self):
+        """Status icons (notifications, network, sound, battery) grow with BAR_HEIGHT like search does.
+        Regression: a new icon name reset the image to the small menu size."""
+        self.start()
+        bar = self.bar()
+        bar.wait(r"^drawn \S+ 1280x28")
+        conf = self.session / "config/luxos/appearance.conf"
+        original = conf.read_text()
+        tmp = conf.with_suffix(".new")
+
+        def icon_heights(height):
+            # right side of the bar: search, control centre, bell (dark ink, the rounded corner excluded)
+            time.sleep(1)
+            image = self.shot()
+            dark = [[y for y in range(1, height - 1) if int(pixel(image, x, y)[:2], 16) < 110] for x in range(1100, 1274)]
+            groups = []
+            for x, rows in enumerate(dark):
+                if not rows:
+                    continue
+                if groups and x - groups[-1][0] <= 2:
+                    groups[-1][0] = x
+                    groups[-1][1] += rows
+                else:
+                    groups.append([x, list(rows)])
+            return [max(rows) - min(rows) + 1 for _, rows in groups]
+
+        def use(height):
+            mark = bar.mark()
+            tmp.write_text(original + f"BAR_HEIGHT={height}\n")
+            tmp.rename(conf)
+            bar.wait(r"^drawn \S+ 1280x%d" % height, start=mark)
+
+        small = icon_heights(28)
+        use(48)
+        big = icon_heights(48)
+        self.assertEqual(len(small), 3, small)
+        self.assertEqual(len(big), 3, big)
+        for name, a, b in zip(["search", "control centre", "notifications"], small, big):
+            self.assertGreater(b, a * 1.3, (name, small, big))
+
     def test_windows_look_is_a_light_solid_bar(self):
         """Styl Windows nad vychozim uctem (BAR_COVER=clear, BAR_TEXT=white ze skel): ve svetlem rezimu bila, jen
         mirne pruhledna lista s tmavym pismem i nad tmavou tapetou, v tmavem rezimu tmava."""

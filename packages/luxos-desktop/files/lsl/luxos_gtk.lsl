@@ -13,6 +13,7 @@
 #   Emoji a symboly: selection_set_text/_image, selection_owned, selection_request_text/_image (asynchronne,
 #   CLIPBOARD i PRIMARY), x11_server_time(widget), window_set_icon_list(okno, ikona) 16-256 px,
 #   primary_monitor_info() -> [x, y, w, h, nazev vystupu] (widgety plochy: tapeta hlavniho monitoru)
+#   image_set_icon_scaled(image, name, px) (16 px theme icon scaled to px, bar icons)
 #   aplikace prepsane z Pythonu: window_set_header(okno, nadpis), spinner_new/spinner_set, list_box_add (radek bez
 #   zvyrazneni), list_box_set_placeholder, stack_new/stack_add_named/stack_*_visible_child_name, dialog_new_header,
 #   file_chooser_native_new/native_dialog_run/file_chooser_add_image_filter, overlay_set_pass_through,
@@ -1029,6 +1030,32 @@ function window_set_icon_list(window, name):
         end
         call __lsl_qbe_call2(__lsl_symbol("gtk_window_set_icon_name"), ptr(window), cstr(name))
         return False
+    end
+end
+
+# Image of a 16 px theme icon scaled to px. Icon themes such as WhiteSur draw their 22 and 24 px panel icons
+# with a wide margin, so a bar icon looked up at 23 px stayed small. Symbolic icons keep their colours.
+function image_set_icon_scaled(image, name, px):
+    unsafe:
+        theme = __lsl_qbe_call0(__lsl_symbol("gtk_icon_theme_get_default"))
+        info = __lsl_qbe_call4(__lsl_symbol("gtk_icon_theme_lookup_icon"), theme, cstr(name), 16, 0)
+        path = 0
+        if info != 0:
+            path = __lsl_qbe_call1(__lsl_symbol("gtk_icon_info_get_filename"), info)
+        end
+        if path != 0:
+            file = __lsl_qbe_call1(__lsl_symbol("g_file_new_for_path"), path)
+            icon = __lsl_qbe_call1(__lsl_symbol("g_file_icon_new"), file)
+            call __lsl_qbe_call3(__lsl_symbol("gtk_image_set_from_gicon"), ptr(image), icon, ptr(ICON_MENU))
+            call __lsl_qbe_call1(__lsl_symbol("g_object_unref"), icon)
+            call __lsl_qbe_call1(__lsl_symbol("g_object_unref"), file)
+        else:
+            call __lsl_qbe_call3(__lsl_symbol("gtk_image_set_from_icon_name"), ptr(image), cstr(name), ptr(ICON_MENU))
+        end
+        if info != 0:
+            call __lsl_qbe_call1(__lsl_symbol("g_object_unref"), info)
+        end
+        call __lsl_qbe_call2(__lsl_symbol("gtk_image_set_pixel_size"), ptr(image), ptr(px))
     end
 end
 

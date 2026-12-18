@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed in 1.1.0-x7
 
+- Notification, network, sound and battery icons in the menu bar now grow with a larger bar (LuxOS Studio) like the other icons. Before, they stayed small.
 - On the sign-in screen, a click on the layout code (for example CZ) at the top right or under the password field switches the keyboard layout. Before, the click did nothing, and session shortcuts do not work there.
 - The sign-in screen appears again after you sign out. Version 1.1.0-16 crashed after a Wayland session ended, and the screen stayed black until the computer was switched off with the power button.
 - LuxOS Store can install apps in the live session again. Live setup registers LSH before sign-in so the authorization tool can start the installation.
