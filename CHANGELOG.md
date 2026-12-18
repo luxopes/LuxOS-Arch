@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno
+
+- Herní režim už nezpomalí počítač kvůli instalátoru nebo systémovému programu Windows ve Wine. Dřív je považoval za hru a Firefox i ostatní aplikace běžely jen na posledním jádru procesoru, dokud program neskončil (`luxos-tweaks` 1.0.0-39).
+
 ### Opraveno v 1.1.0-x9
 
 - Nově nainstalovaný systém zase instaluje aplikace z LuxOS Store. Na instalacích od 5. 12. 2026 chybělo LSH v `/etc/shells`, a proto systém odmítl požádat o heslo správce: Store psal „Zrušeno“ nebo „The value for the SHELL variable was not found“. Opraví se i už nainstalovaný systém, stačí `lux update` v Terminálu (`lsh` a `bash` 5.3.20-1.2).

@@ -168,6 +168,19 @@ class GameModeTest(unittest.TestCase):
         self.assertEqual(roots, [72])
         self.assertEqual(games, {72, 73})
 
+    def test_windows_tools_and_installers_are_not_games(self):
+        """An Adobe installer in Wine turned Game Mode on and Firefox got 2 of 12 CPUs (18 Dec 2026)."""
+        programs = ["C:\\windows\\system32\\lsass.exe", "C:\\windows\\system32\\control.exe",
+                    "C:\\Windows\\notepad.exe", "Z:\\home\\me\\CreativeCloudSet-Up.exe",
+                    "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe"]
+        for pid, program in enumerate(programs, 10):
+            self.w.add(pid, program.split("\\")[-1][:15], argv0=program)
+        self.assertEqual(self.m.find_games(self.m.all_procs(), set())[0], [])
+
+        self.w.add(30, "witcher3.exe", argv0="C:\\Games\\witcher3.exe")
+        self.w.add(31, "notepad.exe", argv0="C:\\windows\\notepad.exe", env={"LUXOS_GAME": "1"})
+        self.assertEqual(sorted(self.m.find_games(self.m.all_procs(), set())[0]), [30, 31])
+
     def test_explicit_and_configured(self):
         w = self.w
         w.add(80, "supertuxkart")

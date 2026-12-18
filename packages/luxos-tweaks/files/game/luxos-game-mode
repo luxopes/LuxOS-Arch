@@ -59,6 +59,8 @@ WINE_HELPERS = {"wineserver", "services.exe", "explorer.exe", "winedevice.exe", 
                 "steam.exe", "steamwebhelper.exe", "wineboot.exe", "mscorsvw.exe", "iexplore.exe",
                 "crashpad_handler.exe", "regsvr32.exe", "cmd.exe", "msiexec.exe", "setup.exe",
                 "unitycrashhandler64.exe", "unitycrashhandler32.exe"}
+# Installers and updaters are not games either ("CreativeCloudSet-Up.exe", "MicrosoftEdgeUpdate.exe")
+INSTALLER_WORDS = ("setup", "set-up", "install", "update")
 # Launchery her: na pozadi zustavaji, zpomali se jako ostatni programy; predkompilace shaderu Steamu
 # (fossilize_replay, ma SteamAppId) neni hra
 STEAM_CLIENT = {"steam", "steamwebhelper", "steam-runtime-launcher-service", "srt-logger", "fossilize_replay"}
@@ -263,6 +265,16 @@ def exe_name(p):
     return name.lower()
 
 
+def is_windows_game(p):
+    name = exe_name(p)
+    if not name.endswith(".exe") or name in WINE_HELPERS:
+        return False
+    # programs of Windows itself, such as C:\\windows\\system32\\notepad.exe
+    if "/windows/" in p.argv0.replace("\\", "/").lower():
+        return False
+    return not any(word in name for word in INSTALLER_WORDS)
+
+
 def is_game(p, extra):
     if p.comm in STEAM_CLIENT_COMM or exe_name(p) in STEAM_CLIENT:
         return False
@@ -274,7 +286,7 @@ def is_game(p, extra):
         if value not in ("", "0") and p.comm != "reaper":
             return True
     name = exe_name(p)
-    if name.endswith(".exe") and name not in WINE_HELPERS:
+    if is_windows_game(p):
         return True
     if p.comm in ("gamescope", "gamescope-wl"):
         return True
