@@ -7,7 +7,7 @@ _lshver=1.0.0
 _bashver=5.3
 _patchlevel=020
 pkgver=$_bashver.$((10#$_patchlevel))
-pkgrel=1.1
+pkgrel=1.2
 pkgdesc="lsh - the Lux shell (GNU bash fork with LuxOS and LSL integration)"
 arch=(x86_64)
 options=(!debug)
@@ -85,6 +85,8 @@ package_lsh() {
 
 # Nazev bash a jeho soubory v backup poli zachovaji uzivatelske nastaveni pri upgrade z Arch baliku.
 package_bash() {
+    # A new system gets lsh before /bin/sh exists, so the script of lsh cannot run there. This package brings /bin/sh.
+    install=lsh.install
     pkgdesc="Bash and POSIX sh compatibility entry points and resources for LSH"
     depends=("lsh=$pkgver-$pkgrel")
     optdepends=('bash-completion: for tab completion')

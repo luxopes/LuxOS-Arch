@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno po 1.1.0-x8
+
+- Nově nainstalovaný systém zase instaluje aplikace z LuxOS Store. Na instalacích od 5. 12. 2026 chybělo LSH v `/etc/shells`, a proto systém odmítl požádat o heslo správce: Store psal „Zrušeno“ nebo „The value for the SHELL variable was not found“. Opraví se i už nainstalovaný systém, stačí `lux update` v Terminálu (`lsh` a `bash` 5.3.20-1.2).
+
 ### Opraveno v 1.1.0-x8
 
 - Žádné dvojité aplikace: Launchpad už neukazuje Galculator, Blueman ani terminál Xfce vedle Kalkulačky, Bluetooth a Terminálu LuxOS. Dock převzatý ze starší verze otevírá místo nich aplikace LuxOS a šablona Každodenní použití už Galculator neinstaluje (`luxos-desktop` 1.1.0-223, `luxos-installer` 1.1.0-60, `luxos-docs` 1.0.0-125).
