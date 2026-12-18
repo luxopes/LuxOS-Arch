@@ -25,6 +25,7 @@ load luxos_lock_sys as locksys
 load luxos_tokens as tokens
 load luxos_greetd as greetd
 load luxos_greeter_sys as gsys
+load luxos_luxwm as wm
 
 CONF = "/etc/lightdm/luxos-greeter.conf"
 LOGIN1 = "org.freedesktop.login1"
@@ -1332,6 +1333,13 @@ function update_layout(group):
     return 0
 end
 
+# luxwm reports every layout change (Shift+Shift, a click on the chip): the chip shows the current layout
+function on_wm(event):
+    if event["event"] == "keyboard":
+        call update_layout(event["current"])
+    end
+end
+
 function on_key(event, widget):
     name = gtk.event_key_name(event)
     mods = gtk.event_key_state(event)
@@ -1454,6 +1462,8 @@ function click_at(x, y):
         call submit()
     elif action[0] == "layout" or action[0] == "chip":
         call log("layout click")
+        # the sign-in screen has no session shortcuts, so a click is the way to switch
+        call wm.request({"cmd": "next_layout"}, None)
     elif action[0] != "field":
         call power(action[0])
     end
@@ -1547,6 +1557,8 @@ call gtk.init()
 call material.grayscale_text()
 call load_config()
 call load_layouts()
+call wm.connect(on_wm)
+call wm.subscribe(["keyboard"])
 state["legacy_gpu"] = legacy_gpu()
 state["system"] = system_bus()
 state["fprint"] = fprint_enabled()

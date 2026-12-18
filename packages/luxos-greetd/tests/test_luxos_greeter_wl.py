@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import socket
 import struct
 import subprocess
@@ -171,7 +172,7 @@ def pss_kb(pid):
 class Greeter:
     """luxwm --greeter s luxos-greeter v harnessu; napodobeny greetd na S/greetd.sock."""
 
-    def __init__(self, name, env=None, state=None, sessions=True):
+    def __init__(self, name, env=None, state=None, sessions=True, wm_env=""):
         self.base = os.path.join(ROOT, "out", "greeter-test", name)
         subprocess.run(["rm", "-rf", self.base], check=True)
         os.makedirs(os.path.join(self.base, "state"))
@@ -205,7 +206,7 @@ class Greeter:
         # greeter s knihovnami systemu (ne ze sysrootu harnessu), luxwm s libluxcomp z build-host.sh
         cmd = "exec env -u LD_LIBRARY_PATH " + " ".join(f"{k}={shlex.quote(v)}" for k, v in genv.items()) \
             + f" {GREETER} >{self.out} 2>&1"
-        envs = f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_TRACE=1 LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib"
+        envs = f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_TRACE=1 LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib {wm_env}".strip()
         t0 = time.monotonic()
         out = subprocess.run([WLT, "start", "--mode", "headless", "--size", f"{W}x{H}", "--",
                               os.path.join(LUXWM_BUILD, "luxwm"), "--greeter", "--hold", cmd],
@@ -590,6 +591,40 @@ class GreeterTest(unittest.TestCase):
         g.wait_for("shown")
         time.sleep(1)
         self.assertNotIn("greeter exited", g.log())
+
+    @unittest.skipUnless(shutil.which("dbus-daemon"), "dbus-daemon missing")
+    def test_layout_chip_click_switches_layout(self):
+        # The sign-in screen has no session shortcuts: a click on the layout chip switches the layout in luxwm.
+        # luxwm reads the layouts "cz,us" from a fake locale1 on a private system bus.
+        bus_dir = os.path.join(ROOT, "out", "greeter-test", "layouts-bus")
+        subprocess.run(["rm", "-rf", bus_dir], check=True)
+        os.makedirs(bus_dir)
+        addrs = {}
+        for name in ("system", "session"):
+            daemon = subprocess.Popen(["dbus-daemon", "--session", f"--address=unix:path={bus_dir}/{name}", "--nofork",
+                                       "--nopidfile"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.addCleanup(daemon.kill)
+            addrs[name] = f"unix:path={bus_dir}/{name}"
+        for name in ("system", "session"):
+            while not os.path.exists(os.path.join(bus_dir, name)):
+                time.sleep(0.05)
+        fake = subprocess.Popen(["python3", "-I", os.path.join(ROOT, "packages/luxos-desktop/tests/fake_bar_services.py"),
+                                 addrs["system"], addrs["session"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(fake.kill)
+        self.assertEqual(fake.stdout.readline().strip(), "ready")
+        self.g = g = Greeter("layouts", env={"XKB_DEFAULT_LAYOUT": "cz,us"},
+                             wm_env=f"DBUS_SYSTEM_BUS_ADDRESS={addrs['system']}")
+        g.wait_for("hit layout0")
+        x, y = centre(g, "layout0")
+        # the first bigger pointer move only wakes the screen, like in the other click tests
+        g.input("move 100 100", "move 400 300", f"move {x} {y}")
+        start = len(g.trace())
+        g.input("click")
+        g.wait_for("layout click", after=start)
+        g.wait_for("layout US", after=start)
+        start = len(g.trace())
+        g.input("click")
+        g.wait_for("layout CZ", after=start)
 
     def test_fingerprint_messages(self):
         self.g = g = Greeter("fprint", env={"LUXOS_GREETER_FPRINT": "1"}, state="last-user=otisk\n")
