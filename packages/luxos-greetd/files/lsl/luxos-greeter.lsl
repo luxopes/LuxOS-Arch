@@ -1526,7 +1526,7 @@ function check_failed_start():
         if began >= started:
             # relace se opravdu spustila a uzivatel se jen rychle odhlasil: neni to selhani
             call log("wayland session started, fast logout")
-            call glib.unlink(marker)
+            call lglib.unlink(marker)
         elif gsys.epoch() - started < 10 and first_of_type("x11") >= 0:
             state["session"] = first_of_type("x11")
             state["notice"] = i18n.TF("The desktop could not start. %s is selected.", [state["sessions"][state["session"]]["name"]])

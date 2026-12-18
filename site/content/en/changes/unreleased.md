@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed in 1.1.0-x7
 
+- The sign-in screen appears again after you sign out. Version 1.1.0-16 crashed after a Wayland session ended, and the screen stayed black until the computer was switched off with the power button.
 - LuxOS Store can install apps in the live session again. Live setup registers LSH before sign-in so the authorization tool can start the installation.
 
 ### Fixed in 1.1.0-x6

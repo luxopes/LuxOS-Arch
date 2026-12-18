@@ -10,6 +10,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno v 1.1.0-x7
 
+- Po odhlášení se znovu ukáže přihlašovací obrazovka. Verze `luxos-greetd` 1.1.0-16 po odhlášení z relace Wayland spadla, systém ji několikrát restartoval a pak zůstala černá obrazovka, ze které pomohlo jen vypnutí tlačítkem (`luxos-greetd` 1.1.0-17).
 - V živé relaci lze opět instalovat aplikace z LuxOS Store. Systém před přihlášením zaregistruje LSH, aby nástroj pro ověření oprávnění instalaci hned nezrušil.
 
 ### Opraveno v 1.1.0-x6

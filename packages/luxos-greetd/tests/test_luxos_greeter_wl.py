@@ -570,6 +570,27 @@ class GreeterTest(unittest.TestCase):
         with open(os.path.join(g.base, "state", "state")) as f:
             self.assertNotIn("wayland-start", f.read())
 
+    def test_fast_logout_after_started_wayland_keeps_it(self):
+        # Regrese 1.1.0-16: po odhlaseni (relace se spustila, znacka existuje) greeter spadl na glib.unlink,
+        # greetd ho 6x restartoval a zustala cerna obrazovka
+        started = int(time.time())
+        user = f"rychly{os.getpid()}"
+        marker = f"/tmp/luxos-wayland-started-{user}"
+        with open(marker, "w") as f:
+            f.write(f"{started + 1}\n")
+        self.addCleanup(lambda: os.path.exists(marker) and os.unlink(marker))
+        self.g = g = Greeter("fast-logout", state=f"wayland-start={started}\nlast-user={user}\n")
+        g.wait_for("wayland session started, fast logout")
+        self.assertFalse(os.path.exists(marker))
+        self.assertNotIn("x11 selected", g.trace())
+        self.assertIn("session=wayland", g.trace())
+        with open(os.path.join(g.base, "state", "state")) as f:
+            self.assertNotIn("wayland-start", f.read())
+        # greeter bezi dal a ukaze se (drive tady uz byl mrtvy)
+        g.wait_for("shown")
+        time.sleep(1)
+        self.assertNotIn("greeter exited", g.log())
+
     def test_fingerprint_messages(self):
         self.g = g = Greeter("fprint", env={"LUXOS_GREETER_FPRINT": "1"}, state="last-user=otisk\n")
         # otisk: relace se zaklada hned po vyberu uzivatele, info a error z pam_fprintd jsou hlasky
