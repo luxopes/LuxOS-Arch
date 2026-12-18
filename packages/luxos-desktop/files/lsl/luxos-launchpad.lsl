@@ -40,7 +40,9 @@ BUS_PATH = "/cz/luxos/Launchpad"
 BUS_XML = "<node><interface name='cz.luxos.Launchpad'><method name='Toggle'><arg type='s' direction='in'/></method><method name='Show'><arg type='s' direction='in'/></method><method name='Hide'/></interface></node>"
 
 # Správce úloh Xfce je náhrada pro starší relace. Launchpad nabízí vlastní Monitor systému.
-HIDDEN_IDS = ["luxos-launchpad.desktop", "luxos-search.desktop", "xfce4-taskmanager.desktop"]
+HIDDEN_IDS = ["luxos-launchpad.desktop", "luxos-search.desktop", "xfce4-taskmanager.desktop",
+    # Replaced by a LuxOS app: two Calculators or two Bluetooth apps only confuse people
+    "galculator.desktop", "blueman-manager.desktop", "blueman-adapters.desktop", "xfce4-terminal.desktop"]
 SORT_LABELS = ["Alphabetical", "Recently used", "Most used", "Category"]
 
 ICON = 60

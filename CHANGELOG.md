@@ -10,6 +10,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno v 1.1.0-x7
 
+- Žádné dvojité aplikace: Launchpad už neukazuje Galculator, Blueman ani terminál Xfce vedle Kalkulačky, Bluetooth a Terminálu LuxOS. Dock převzatý ze starší verze otevírá místo nich aplikace LuxOS a šablona Každodenní použití už Galculator neinstaluje (`luxos-desktop` 1.1.0-223, `luxos-installer` 1.1.0-60, `luxos-docs` 1.0.0-125).
 - Ikony oznámení, sítě, zvuku a baterie v horní liště se zvětší s větší lištou (LuxOS Studio) jako ostatní ikony. Dřív zůstaly malé (`luxos-desktop` 1.1.0-223).
 - Na přihlašovací obrazovce jde přepnout rozložení klávesnice kliknutím na zkratku rozložení (např. CZ) vpravo nahoře nebo pod polem pro heslo. Dřív klik nic nedělal a zkratky z relace tam neplatí (`luxos-greetd` 1.1.0-18).
 - Po odhlášení se znovu ukáže přihlašovací obrazovka. Verze `luxos-greetd` 1.1.0-16 po odhlášení z relace Wayland spadla, systém ji několikrát restartoval a pak zůstala černá obrazovka, ze které pomohlo jen vypnutí tlačítkem (`luxos-greetd` 1.1.0-17).

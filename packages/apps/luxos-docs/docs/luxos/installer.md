@@ -168,7 +168,7 @@ Optional extra apps on top of the base system ("Choose your software"):
 
 | ID | Name | Apps | Approx. extra download |
 |---|---|---|---|
-| `everyday` | Everyday | LibreOffice (with language pack), Thunderbird, Galculator, hunspell dictionary | 320 MB |
+| `everyday` | Everyday | LibreOffice (with language pack), Thunderbird, hunspell dictionary | 320 MB |
 | `programming` | Programming | Lux Code, Code - OSS, Git, git-lfs, GitHub CLI, base-devel, OpenSSH, Python + pip, Node.js + npm, jq, Meld | 370 MB |
 | `creative` | Video & Photo | Kdenlive, GIMP, Inkscape, darktable, Audacity, OBS Studio | 450 MB |
 | `gaming` | Gaming | Steam, GameMode, MangoHud (+ 32-bit drivers matching the GPU; enables `[multilib]`) | 650 MB |

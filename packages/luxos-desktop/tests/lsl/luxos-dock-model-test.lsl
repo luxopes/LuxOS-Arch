@@ -34,6 +34,11 @@ call expect("position-bogus", model.parse_conf("POSITION=top\n")["position"], "b
 # Spravce nastaveni Xfce z drivejsiho Docku -> Nastaveni LuxOS (na Waylandu Xfce nebezi)
 call expect("xfce-settings", model.parse_conf("ITEMS=\"a.desktop xfce-settings-manager.desktop\"")["items"], ["a.desktop", "luxos-settings.desktop"])
 call expect("item-xfce-settings", model.item_for_launcher("file:///var/lib/luxos/apps/applications/xfce-settings-manager.desktop"), "luxos-settings.desktop")
+# Replaced apps from an older Dock open the LuxOS app, and a duplicate is dropped
+call expect("replaced", model.parse_conf("ITEMS=\"firefox.desktop xfce4-terminal.desktop /usr/share/applications/galculator.desktop luxos-terminal.desktop\"")["items"], ["firefox.desktop", "luxos-terminal.desktop", "luxos-calculator.desktop"])
+call expect("item-terminal", model.item_for_launcher("file:///usr/share/applications/xfce4-terminal.desktop"), "luxos-terminal.desktop")
+call expect("item-bluetooth", model.item_for_launcher("file:///usr/share/applications/blueman-manager.desktop"), "luxos-bluetooth.desktop")
+call expect("item-other", model.item_for_launcher("file:///usr/share/applications/thunar.desktop"), "/usr/share/applications/thunar.desktop")
 
 # Plank
 call expect("launcher", model.dockitem_launcher("[PlankDockItemPreferences]\nLauncher=file:///usr/share/applications/firefox.desktop\n"), "file:///usr/share/applications/firefox.desktop")

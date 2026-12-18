@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed in 1.1.0-x7
 
+- No more duplicate apps: Launchpad no longer shows Galculator, Blueman or the Xfce terminal next to the LuxOS Calculator, Bluetooth and Terminal. A Dock from an older version opens the LuxOS apps instead, and the Everyday template no longer installs Galculator.
 - Notification, network, sound and battery icons in the menu bar now grow with a larger bar (LuxOS Studio) like the other icons. Before, they stayed small.
 - On the sign-in screen, a click on the layout code (for example CZ) at the top right or under the password field switches the keyboard layout. Before, the click did nothing, and session shortcuts do not work there.
 - The sign-in screen appears again after you sign out. Version 1.1.0-16 crashed after a Wayland session ended, and the screen stayed black until the computer was switched off with the power button.

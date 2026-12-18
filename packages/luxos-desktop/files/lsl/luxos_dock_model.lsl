@@ -6,6 +6,7 @@
 #   dockitem_launcher(text) -> "file:///..", "docklet://trash" nebo ""
 #   plank_order(dock_items, names)                          poradi souboru .dockitem podle dconf dock-items
 #   item_for_launcher(uri)                                  polozka Docku: cesta .desktop, "trash" nebo ""
+#   replacement(item)                                       LuxOS app for a Dock item of a replaced app
 #   layout(n, size, gap, pad, zoom, progress, px, x0)       [leve okraje, velikosti, levy okraj panelu, sirka panelu]
 #   panel_width(n, size, gap, pad), max_zoom_extra(n, size, gap, pad, zoom)
 #   item_at(lay, gap, x)                                    index ikony pod x nebo -1
@@ -22,6 +23,9 @@ HIDE_MODES = ["none", "dodge", "autohide", "off"]
 # Okraj obrazovky (LuxOS Studio > Dock): vlevo a vpravo svisle, ikony shora dolu
 POSITIONS = ["bottom", "left", "right"]
 INDICATORS = ["windows", "running", "off"]
+# Apps that LuxOS replaced with its own: a Dock item of the old app opens the LuxOS app
+REPLACED = {"xfce-settings-manager.desktop": "luxos-settings.desktop", "xfce4-terminal.desktop": "luxos-terminal.desktop",
+    "galculator.desktop": "luxos-calculator.desktop", "blueman-manager.desktop": "luxos-bluetooth.desktop"}
 # Plank hide-mode -> nas rezim (intellihide/window-dodge/dodge-maximized/dodge-active = uhnout oknu)
 PLANK_HIDE = {"none": "none", "auto": "autohide", "autohide": "autohide"}
 # Dosah zvetseni v sirkach ikony (vcetne mezery): soused zvetsen na polovinu, ob jednu uz ne
@@ -43,6 +47,12 @@ function number(value, fallback, lo, hi):
     return max(lo, min(hi, Int(v)))
 end
 
+# The LuxOS app for an item of a replaced app (id or path), otherwise the item itself
+function replacement(item):
+    name = item.split("/")[-1]
+    return REPLACED.get(name, item)
+end
+
 function parse_conf(content):
     kv = text.parse_kv(content)
     conf = {}
@@ -51,9 +61,13 @@ function parse_conf(content):
     end
     conf["items"] = List(DEFAULT_ITEMS)
     if "ITEMS" in kv:
-        conf["items"] = [item for item in unquote(kv["ITEMS"]).split(" ") if item != ""]
-        # Spravce nastaveni Xfce na Waylandu nebezi: polozka z drivejsiho Docku vede do Nastaveni LuxOS
-        conf["items"] = [("luxos-settings.desktop" if item == "xfce-settings-manager.desktop" else item) for item in conf["items"]]
+        conf["items"] = []
+        for item in unquote(kv["ITEMS"]).split(" "):
+            item = replacement(item)
+            if item != "" and not (item in conf["items"]):
+                conf["items"].append(item)
+            end
+        end
     end
     conf["icon_size"] = number(kv.get("ICON_SIZE", ""), DEFAULTS["icon_size"], 24, 128)
     # 100 = bez zvetseni; vic nez dvojnasobek se do plochy Docku nevejde
@@ -108,11 +122,8 @@ function item_for_launcher(uri):
     if uri == "docklet://trash":
         return "trash"
     end
-    if uri.endswith("/xfce-settings-manager.desktop"):
-        return "luxos-settings.desktop"
-    end
     if uri.startswith("file://") and uri.endswith(".desktop"):
-        return uri[7:]
+        return replacement(uri[7:])
     end
     return ""
 end
