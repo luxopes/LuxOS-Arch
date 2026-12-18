@@ -672,6 +672,63 @@ class UpdateCommunity(unittest.TestCase):
         self.assertIn("ROOT /usr/bin/env LUX_REFRESH=1 lux __lux-install notes", out)
 
 
+class FlathubProgress(unittest.TestCase):
+    """The Store sets LUX_PROGRESS=1: lux turns the flatpak progress into "@@PROGRESS download <percent>".
+    The fake flatpak prints what flatpak 1.18 prints without a terminal (two refs, Portuguese words)."""
+    FLATPAK = ("#!/bin/bash\n"
+               "[[ $1 == remote-list ]] && { echo flathub; exit 0; }\n"
+               "echo \"$*\" >> \"$LOG\"\n"
+               "[[ $* == *--noninteractive* ]] && { echo 'Installing…'; exit 0; }\n"
+               "printf 'Proceed with these changes? [Y/n]: y\\n\\n'\n"
+               "printf 'A instalar 1/2… ░░░  0%%  0 bytes/s\\n'\n"
+               "printf 'A instalar 1/2… ██░ 50%%  5.6 MB/s  00:02\\n'\n"
+               "printf 'A instalar 1/2… ███ 100%%  5.6 MB/s\\n'\n"
+               "printf 'A instalar 2/2… █░░ 10%%  5.6 MB/s\\n'\n"
+               "printf 'A instalar 2/2… ███ 100%%  5.6 MB/s\\n'\n"
+               "echo 'Installation complete.'\n"
+               "exit ${FLATPAK_RC:-0}\n")
+
+    def install(self, env):
+        tmp = tempfile.mkdtemp(prefix="lux-flathub-test-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        with open(os.path.join(tmp, "flatpak"), "w") as f:
+            f.write(self.FLATPAK)
+        os.chmod(os.path.join(tmp, "flatpak"), 0o755)
+        with open(LUX) as f:
+            src = f.read()
+        funcs = ""
+        for name in ("flathub_install", "flatpak_progress"):
+            start = src.index("\n%s() {" % name) + 1
+            funcs += src[start:src.index("\n}\n", start) + 3]
+        snippet = ('set -o pipefail; T() { local f=$1; shift; printf "$f" "$@"; }; say() { :; }; ask() { :; }\n'
+                   'die() { echo "DIE $*"; exit 1; }; need_flatpak() { :; }; flatpak_menu_sync() { echo SYNC; }\n'
+                   'LUX_COMMUNITY=false\n' + funcs + 'flathub_install org.example.App; echo "RC=$?"\n')
+        log = os.path.join(tmp, "log")
+        r = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, timeout=30,
+                           env=dict(os.environ, PATH=tmp + ":/usr/bin:/bin", LOG=log, **env))
+        with open(log) as f:
+            return r.stdout, f.read().splitlines()
+
+    def test_store_gets_percent_of_whole_install(self):
+        out, calls = self.install({"LUX_PROGRESS": "1"})
+        percents = [line.split()[-1] for line in out.splitlines() if line.startswith("@@PROGRESS download ")]
+        self.assertEqual(percents, ["0", "25", "50", "55", "100"])
+        self.assertNotIn("A instalar", out)
+        self.assertIn("Installation complete.", out)
+        self.assertIn("SYNC", out)
+        self.assertEqual(calls[-1], "install -y flathub org.example.App")
+
+    def test_failed_flatpak_fails_install(self):
+        out, _calls = self.install({"LUX_PROGRESS": "1", "FLATPAK_RC": "1"})
+        self.assertNotIn("SYNC", out)
+        self.assertNotIn("RC=0", out)
+
+    def test_terminal_keeps_noninteractive(self):
+        out, calls = self.install({})
+        self.assertEqual(calls[-1], "install -y --noninteractive flathub org.example.App")
+        self.assertNotIn("@@PROGRESS", out)
+
+
 class AurDiffBase(unittest.TestCase):
     """Rozdil skriptu u aktualizace: proti naposledy sestavene verzi, ne proti poslednimu stazeni."""
     def test_declined_update_stays_in_next_diff(self):
