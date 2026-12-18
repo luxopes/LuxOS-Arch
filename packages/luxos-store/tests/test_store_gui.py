@@ -897,6 +897,50 @@ class StoreGui(unittest.TestCase):
             self.win.catalog.refresh_installed()
             self.win.status_bar.hide()
 
+    def test_12c_flathub_install_shows_percent(self):
+        """A Flathub install showed only a pulsing bar (report 18 Dec 2026). lux reports the percent when the
+        Store asks for it with LUX_PROGRESS=1. No real install: lux is replaced."""
+        lines, runs = threading.Event(), []
+
+        class FakeLux:
+            def __init__(self, cmd, env=None, **_kw):
+                runs.append((tuple(cmd), env.get("LUX_PROGRESS")))
+                self.stdout = self.out()
+
+            @staticmethod
+            def out():
+                yield "org.example.Sketch is installed from Flathub (isolated Flatpak app)\n"
+                yield "@@PROGRESS download 40\n"
+                lines.wait(10)
+                yield "Installation complete.\n"
+
+            def wait(self):
+                return 0
+
+        real_popen = subprocess.Popen
+
+        def fake_popen(cmd, **kwargs):
+            if cmd[0] == "lux":
+                return FakeLux(cmd, **kwargs)
+            return real_popen(cmd, **kwargs)
+
+        app = store.App("org.example.Sketch", "Sketch Pad", "", "flathub")
+        win = store.Store()
+        self.addCleanup(win.destroy)
+        self.addCleanup(lines.set)
+        win.show_all()
+        with patch.object(store.subprocess, "Popen", fake_popen):
+            win.run_lux("install", app, "Installing Sketch Pad from Flathub…")
+            self.assertTrue(pump(lambda: win.progress_pct.get_text() == "40 %", 5))
+            self.assertTrue(win.progress_pct.get_mapped())
+            self.assertAlmostEqual(win.progress.get_fraction(), 0.4)
+            self.assertEqual(win.busy.get(app.pkg), "40 %")
+            lines.set()
+            self.assertTrue(pump(lambda: win.status.get_text() == "Done.", 5))
+            self.assertFalse(win.progress.get_mapped())
+            self.assertFalse(win.progress_pct.get_mapped())
+        self.assertEqual(runs, [(("lux", "-y", "install", "org.example.Sketch"), "1")])
+
     def test_20_open_deb_install_open_remove(self):
         """Dvojklik na .deb: stranka s pripravou, pak aplikace z balicku (nazev a ikona z .desktop, upozorneni),
         Instalovat = pkexec luxos-deb-helper s kontrolnim souctem pripraveneho balicku, pak Otevrit a Odebrat.

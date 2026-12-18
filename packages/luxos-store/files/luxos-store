@@ -2859,7 +2859,7 @@ class Store(Gtk.Window):
 
     def run_lux(self, action, app, message):
         """Flatpak aplikace pres lux (bez pkexec - lux a flatpak si o opravneni reknou samy, kdyz je treba).
-        Prubeh flatpaku neni strojove citelny: jen pulzujici ukazatel."""
+        With LUX_PROGRESS=1 lux reports the install as "@@PROGRESS download <percent>"; until then the bar pulses."""
         if self.busy or (self.update_view and self.update_view.running):
             return
         self.busy[app.pkg] = "…"
@@ -2869,33 +2869,49 @@ class Store(Gtk.Window):
         self.flash(message)
         self.progress.show()
         self.progress_pct.hide()
-        state = {"running": True, "last": ""}
+        state = {"running": True, "last": "", "percent": None}
 
         def pulse():
-            if not state["running"]:
+            if not state["running"] or state["percent"] is not None:
                 return False
             self.progress.pulse()
             return True
+
+        # A percent from lux replaces the pulsing bar
+        def show(percent):
+            state["percent"] = percent
+            self.progress.set_fraction(percent / 100)
+            self.progress_pct.set_text("%d %%" % percent)
+            self.progress_pct.show()
+            self.busy[app.pkg] = "%d %%" % percent
+            for c in self.cards:
+                if c.app.pkg == app.pkg:
+                    c.update()
+            return False
         GLib.timeout_add(150, pulse)
 
         def work():
             try:
                 p = subprocess.Popen(["lux", "-y", action, app.pkg], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, text=True, errors="replace", bufsize=1,
-                                     env=dict(ENGINE_ENV, NO_COLOR="1", LUX_COLOR="never"))
+                                     env=dict(ENGINE_ENV, NO_COLOR="1", LUX_COLOR="never", LUX_PROGRESS="1"))
             except OSError as e:
                 GLib.idle_add(done, 1, str(e))
                 return
 
             def line_cb(line):
                 line = line.strip()
-                if line:
+                words = line.split()
+                if len(words) == 3 and words[0] == "@@PROGRESS" and words[2].isdigit():
+                    GLib.idle_add(show, min(100, int(words[2])))
+                elif line:
                     state["last"] = line.lstrip("✗!✦✓ ").strip()
             GLib.idle_add(done, *follow(p, line_cb, lambda: state["last"]))
 
         def done(rc, last):
             state["running"] = False
             self.progress.hide()
+            self.progress_pct.hide()
             self.busy.pop(app.pkg, None)
             self.catalog.refresh_installed()
             self.save_snapshot()

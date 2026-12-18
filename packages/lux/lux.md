@@ -385,6 +385,9 @@ na stdout řádky `@@…` a navíc anglické řádky ve tvaru výstupu libalpm, 
 | `@@CONFIG <merged\|conflict> <soubor>` | nová verze konfiguračního souboru z aktualizace: `merged` = sloučeno samo (hodnoty uživatele zůstaly), `conflict` = soubor zůstal beze změny, nová verze čeká jako `soubor.luxnew` (`lux config-diff`) |
 | `@@DONE <kód>` | poslední řádek |
 
+Instalace z Flathubu (`lux -y install <aplikace>`) s proměnnou `LUX_PROGRESS=1` píše průběh flatpaku jako
+`@@PROGRESS download <procenta>` za celou instalaci (aplikace i prostředí); ostatní řádky flatpaku zůstávají.
+
 Řádky ve stylu libalpm: `Packages (N) …`, `<soubor> downloading...`,
 `installing|upgrading|reinstalling|downgrading|removing <balík>...`,
 `:: Running pre-transaction hooks...`, `:: Running post-transaction hooks...`, `error: failed to … transaction (<chyba libalpm>)`,
