@@ -2,6 +2,11 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### New in the test channel
+
+- Copy and paste on the desktop (Wayland): right-click a file for Copy and an empty place for Paste, or use Ctrl+C and Ctrl+V. The clipboard is shared with the file manager, and an existing file is never replaced without asking.
+- Right-click an app in Launchpad or on the desktop to keep it in the Dock or remove it.
+
 ### Fixed
 
 - Game Mode no longer slows the computer down because of an installer or a Windows system program in Wine. Before, it took them for a game, and Firefox and other apps ran only on the last CPU core until the program ended.

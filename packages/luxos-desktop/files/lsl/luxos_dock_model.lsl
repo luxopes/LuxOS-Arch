@@ -7,6 +7,7 @@
 #   plank_order(dock_items, names)                          poradi souboru .dockitem podle dconf dock-items
 #   item_for_launcher(uri)                                  polozka Docku: cesta .desktop, "trash" nebo ""
 #   replacement(item)                                       LuxOS app for a Dock item of a replaced app
+#   with_item(items, entry)                                 items with a new app, the Trash stays last
 #   layout(n, size, gap, pad, zoom, progress, px, x0)       [leve okraje, velikosti, levy okraj panelu, sirka panelu]
 #   panel_width(n, size, gap, pad), max_zoom_extra(n, size, gap, pad, zoom)
 #   item_at(lay, gap, x)                                    index ikony pod x nebo -1
@@ -99,6 +100,13 @@ function conf_text(conf):
         + "MOVE_MS=" + String(conf["move_ms"]) + "\n"
         + "INDICATOR=" + conf["indicator"] + "\n"
         + "POSITION=" + conf["position"] + "\n")
+end
+
+function with_item(items, entry):
+    if len(items) > 0 and items[-1] == "trash":
+        return items[:-1] + [entry, "trash"]
+    end
+    return items + [entry]
 end
 
 # Mezera mezi ikonami: pri SPACING=100 presne jako drive (size * 7 // 24), at se Dock po aktualizaci nepohne

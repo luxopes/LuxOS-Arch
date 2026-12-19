@@ -148,7 +148,8 @@ Text Editor, Settings and Trash. Settings are in dconf (`net.launchpad.plank.doc
 
 Change the size, magnification, position (Bottom, Left, Right), auto-hide and opacity in
 **Desktop & Dock** (`luxos-settings`, see [settings-apps.md](settings-apps.md)). To add an app, drag
-it from Launchpad to the Dock. To remove one, drag it out. A dot below an icon means the app is
+it from Launchpad to the Dock; on Wayland right-click it in Launchpad or on the desktop and choose
+**Keep in Dock**. To remove one, drag it out, on Wayland choose **Remove from Dock**. A dot below an icon means the app is
 running.
 
 ## Launchpad and Search

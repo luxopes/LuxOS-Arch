@@ -51,7 +51,7 @@ In the Wayland session the wallpaper is drawn by `luxos-backdrop` (user unit `lu
 from `appearance.conf`: `WALLPAPER`, `WALLPAPER_<OUTPUT>` for one monitor (`WALLPAPER_HDMI_A_1`),
 `WALLPAPER_MODE[_<OUTPUT>]` = `fill` (default, crops like xfdesktop "Zoomed"), `fit`, `center` or `tile`,
 and `WALLPAPER_COLOR=#rrggbb` around a smaller picture. Changes show at once, also in the glass of the top
-bar and the Dock. Right-clicking the desktop offers New Folder (in `~/Desktop`, named right away),
+bar and the Dock. Right-clicking the desktop offers New Folder (in `~/Desktop`, named right away), Paste,
 Change Wallpaper…, Edit Widgets… and Displays….
 
 Desktop icons on Wayland follow the same xfconf settings as on X11 (channel `xfce4-desktop`,
@@ -63,8 +63,10 @@ removable drives on the first monitor, in columns from the top left below the ba
   app only when it is executable, like in Thunar
 - drag from an empty spot selects with a rectangle, dragging icons moves them (positions are kept in
   `~/.config/luxos/desktop-icons`)
-- right-click an icon: Open, Rename…, Move to Trash (drives: Open, Eject); keys: arrows, Enter, F2,
-  Delete, Escape, Menu
+- right-click an icon: Open, Rename…, Copy, Move to Trash (drives: Open, Eject), for an app also Keep in
+  Dock or Remove from Dock; keys: arrows, Enter, F2, Ctrl+C, Ctrl+V, Delete, Escape, Menu
+- Copy and Paste work with the file manager in both directions; Files shows the progress and asks before
+  it replaces a file
 - files dropped from the file manager are copied (or moved, if the file manager asks for a move) to
   `~/Desktop` where they were dropped
 

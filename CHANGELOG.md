@@ -8,6 +8,11 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Nové v testovacím kanálu
+
+- Kopírování a vkládání na ploše (Wayland): pravé tlačítko na souboru nabízí Kopírovat, na prázdném místě Vložit, fungují i Ctrl+C a Ctrl+V. Schránka je společná se správcem souborů a existující soubor se bez dotazu nepřepíše (`luxos-desktop` 1.1.0-224, `luxos-docs` 1.0.0-127).
+- Aplikaci jde přidat do Docku nebo z něj odebrat pravým tlačítkem v Launchpadu i na ploše (`luxos-desktop` 1.1.0-224).
+
 ### Opraveno
 
 - Herní režim už nezpomalí počítač kvůli instalátoru nebo systémovému programu Windows ve Wine. Dřív je považoval za hru a Firefox i ostatní aplikace běžely jen na posledním jádru procesoru, dokud program neskončil (`luxos-tweaks` 1.0.0-39).

@@ -25,6 +25,9 @@ conf["hide"] = "autohide"
 again = model.parse_conf(model.conf_text(conf))
 call expect("roundtrip", [again["items"], again["icon_size"], again["zoom"], again["hide"]], [conf["items"], 128, 150, "autohide"])
 call expect("empty-items", model.parse_conf("ITEMS=\"\"")["items"], [])
+# a new app goes before the Trash
+call expect("with-item", model.with_item(["a.desktop", "trash"], "b.desktop"), ["a.desktop", "b.desktop", "trash"])
+call expect("with-item-no-trash", model.with_item([], "b.desktop"), ["b.desktop"])
 # okraj obrazovky a vypnuty Dock (styl Windows); neplatna hodnota = dole
 call expect("position-default", model.parse_conf("")["position"], "bottom")
 conf = model.parse_conf("POSITION=left\nHIDE=off\n")

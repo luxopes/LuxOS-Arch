@@ -203,6 +203,21 @@ function scan(dir, conf, mounts):
     return items
 end
 
+# Files in the clipboard (x-special/gnome-copied-files or text/uri-list): [move, uris]
+function clipboard_files(content):
+    move = False
+    uris = []
+    for line in content.split("\n"):
+        line = line.strip()
+        if line == "cut":
+            move = True
+        elif line.find("://") > 0 and not line.startswith("#"):
+            uris.append(line)
+        end
+    end
+    return [move, uris]
+end
+
 function free_items(items):
     for item in items:
         if item["gicon"] != 0:

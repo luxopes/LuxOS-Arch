@@ -12,7 +12,7 @@
 # Ikony plochy (luxos_desk, jako xfdesktop styl 2 podle kanalu xfce4-desktop) na prvnim monitoru: ~/Desktop
 # a pripojene vymenitelne disky; klik vybere, dvojklik otevre (GIO, vychozi aplikace), tazeni z prazdneho mista
 # vybira obdelnikem, tazeni ikon je presune (polohy v ~/.config/luxos/desktop-icons), prave tlacitko nabidne
-# Otevrit/Prejmenovat/Do Kose, klavesy sipky/Enter/Delete/F2/Escape (klavesnici plocha chce jen s vybranou
+# Otevrit/Prejmenovat/Kopirovat/Ponechat v Docku/Do Kose, klavesy sipky/Enter/Delete/F2/Escape/Ctrl+C/Ctrl+V (klavesnici plocha chce jen s vybranou
 # ikonou), soubory pretazene ze spravce souboru (wl_data_device) se zkopiruji nebo presunou na Plochu.
 # Ikony se kresli do vlastni vrstvy jen pri zmene; kazdy snimek je pak kopie tapety a teto vrstvy.
 #
@@ -34,6 +34,8 @@ load luxos_material as material
 load luxos_tokens as tokens
 load luxos_desk as desk
 load luxos_apps as apps
+load luxos_dock_pins as dock_pins
+load luxos_gio as lgio
 load luxos_luxwm as wm
 load luxos_xfconf as xfconf
 load luxos_text as text
@@ -58,6 +60,9 @@ KEY_KP_DELETE = 65439
 KEY_F2 = 65471
 KEY_MENU = 65383
 KEY_F10 = 65479
+KEYS_C = [99, 67]
+KEYS_V = [118, 86]
+MOD_CTRL = 4
 DRAG_START = 4.0
 # GDK_ACTION_MOVE
 ACTION_MOVE = 4
@@ -493,6 +498,9 @@ function menu_entries():
     if glib.find_program_in_path("luxos-launchpad") != "":
         entries.append(["Add App Shortcut…", ["luxos-launchpad", "--add-shortcut"]])
     end
+    if glib.find_program_in_path("thunar") != "":
+        entries.append(["Paste", "paste"])
+    end
     entries.append("")
     entries.append(["Change Wallpaper…", ["luxos-settings", "desktop"]])
     if glib.find_program_in_path("luxos-widgets") != "":
@@ -542,6 +550,9 @@ end
 function on_menu_item(action, item):
     if action == "new-folder":
         call new_folder()
+        return 0
+    elif action == "paste":
+        call paste_files()
         return 0
     end
     call trace("run " + " ".join(action))
@@ -1007,6 +1018,17 @@ function neighbour(item, dx, dy):
     return best
 end
 
+function on_clipboard_key(key, chosen):
+    if key in KEYS_C and len(chosen) > 0:
+        call copy_items(chosen)
+    elif key in KEYS_V:
+        call paste_files()
+    else:
+        return False
+    end
+    return True
+end
+
 function on_key(b, event, widget):
     if icons["owner"] != b:
         return False
@@ -1021,6 +1043,9 @@ function on_key(b, event, widget):
         return False
     end
     chosen = selected_items()
+    if gtk.event_key_state(event) & MOD_CTRL != 0:
+        return on_clipboard_key(key, chosen)
+    end
     if len(chosen) == 0:
         return False
     end
@@ -1228,6 +1253,52 @@ function trash_items(items):
     return 0
 end
 
+function copy_items(items):
+    uris = [glib.filename_to_uri(item["path"]) for item in items if item["path"] != ""]
+    if len(uris) > 0:
+        call luxos_gtk.clipboard_set_files(uris)
+        call trace("copy " + String(len(uris)))
+    end
+    return 0
+end
+
+function paste_files():
+    return luxos_gtk.clipboard_request("x-special/gnome-copied-files", on_paste, True)
+end
+
+# Programs without the file manager format offer only a list of links
+function on_paste(try_links, content):
+    found = desk.clipboard_files(content)
+    if len(found[1]) > 0:
+        return paste_into_desktop(found[0], found[1])
+    elif try_links:
+        return luxos_gtk.clipboard_request("text/uri-list", on_paste, False)
+    end
+    call trace("paste nothing")
+    return 0
+end
+
+# Thunar shows the progress, copies folders and asks before it replaces a file
+function paste_into_desktop(move, uris):
+    method = "CopyInto"
+    if move:
+        method = "MoveInto"
+    end
+    dir = lglib.desktop_dir()
+    call trace("paste " + method + " " + String(len(uris)))
+    safe:
+        call lgio.call_async(gio.session_bus(), "org.xfce.FileManager", "/org/xfce/FileManager", "org.xfce.FileManager", method, [dir, uris, dir, "", ""], "(sassss)", 10000, on_pasted, 0)
+    end
+    return 0
+end
+
+function on_pasted(unused, reply, error):
+    if reply == None:
+        call trace("paste failed: " + error)
+    end
+    return 0
+end
+
 function eject(item):
     call trace("run gio mount -e " + item["uri"])
     call lglib.spawn_quiet(["gio", "mount", "-e", item["uri"]])
@@ -1242,6 +1313,10 @@ function show_item_menu(b, item):
     elif item["path"] != "":
         if item["kind"] != "app":
             entries.append(["Rename…", "rename"])
+        end
+        entries.append(["Copy", "copy"])
+        if item["kind"] == "app" and dock_pins.available(item["path"]):
+            entries.append([dock_pins.label(item["path"]), "dock"])
         end
         entries.append("")
         entries.append(["Move to Trash", "trash"])
@@ -1284,6 +1359,11 @@ function on_item_action(pair, mi):
         end
     elif action == "rename":
         call start_rename(item)
+    elif action == "copy":
+        call copy_items(selected_items())
+    elif action == "dock":
+        call dock_pins.toggle(item["path"])
+        call trace("dock " + item["key"])
     elif action == "trash":
         call trash_items(selected_items())
     elif action == "eject":

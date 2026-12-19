@@ -1318,3 +1318,70 @@ function combo_box_set_active_id(combo, id):
         return __lsl_qbe_call2(__lsl_symbol("gtk_combo_box_set_active_id"), ptr(combo), cstr(id)) != 0
     end
 end
+
+# ---- files in the clipboard (same formats as Thunar and Nautilus) ----
+
+FILES_TARGETS = ["x-special/gnome-copied-files", "text/uri-list", "UTF8_STRING"]
+files_clip = {"uris": [], "record": 0}
+
+function files_clip_text(target):
+    uris = files_clip["uris"]
+    if target == 0:
+        return "copy\n" + "\n".join(uris)
+    elif target == 1:
+        return "\r\n".join(uris) + "\r\n"
+    end
+    return "\n".join([glib.filename_from_uri(uri) for uri in uris])
+end
+
+function files_clip_get(unused, clip, selection, target):
+    value = files_clip_text(s32(target))
+    unsafe:
+        kind = __lsl_qbe_call1(__lsl_symbol("gtk_selection_data_get_target"), ptr(selection))
+        call __lsl_qbe_call5(__lsl_symbol("gtk_selection_data_set"), ptr(selection), kind, 8, cstr(value), __lsl_text_byte_length(value))
+    end
+    return 0
+end
+
+# Other programs can paste the files until something else is copied
+function clipboard_set_files(uris):
+    files_clip["uris"] = uris
+    if files_clip["record"] == 0:
+        files_clip["record"] = luxos_glib.track(files_clip_get, 3, 0)[0]
+    end
+    unsafe:
+        # GtkTargetEntry: char *target, guint flags, guint info
+        entries = __lsl_byte_zeros(16 * len(FILES_TARGETS))
+        for i in range(len(FILES_TARGETS)):
+            call __lsl_qbe_store64(data(entries) + 16 * i, cstr(FILES_TARGETS[i]))
+            call __lsl_qbe_store32(data(entries) + 16 * i + 12, i)
+        end
+        return __lsl_qbe_icall6(__lsl_symbol("gtk_clipboard_set_with_data"), ptr(clipboard_object()), data(entries), len(FILES_TARGETS), __lsl_symbol("lsl_arch_callback_u4"), 0, ptr(files_clip["record"])) != 0
+    end
+end
+
+# handler(bound, text of the clipboard in the given format, "" when it has none)
+function clipboard_request(target, handler, bound):
+    state = [handler, bound, 0]
+    tracked = luxos_glib.track(clipboard_trampoline, 2, state)
+    state[2] = tracked[1]
+    unsafe:
+        atom = __lsl_qbe_call2(__lsl_symbol("gdk_atom_intern"), cstr(target), 0)
+        call __lsl_qbe_call4(__lsl_symbol("gtk_clipboard_request_contents"), ptr(clipboard_object()), atom, __lsl_symbol("lsl_arch_callback_u3"), ptr(tracked[0]))
+    end
+    return 0
+end
+
+function clipboard_trampoline(state, clip, selection):
+    call luxos_glib.release(state[2])
+    value = ""
+    unsafe:
+        content = __lsl_qbe_call1(__lsl_symbol("gtk_selection_data_get_data"), ptr(selection))
+        if content != 0:
+            value = glib.from_c(content)
+        end
+    end
+    handler = state[0]
+    call handler(state[1], value)
+    return 0
+end

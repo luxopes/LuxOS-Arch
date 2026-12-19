@@ -43,6 +43,7 @@ HAVE_TOOLS = all(shutil.which(t) for t in ("dbus-daemon", "gdbus", "make", "gcc"
 LUXWM_BUILD = Path(os.environ.get("LUXWM_BUILD") or REPO / "out/luxwm-test/build")
 IDLE_SECONDS = int(os.environ.get("LUXOS_LAUNCHPAD_IDLE_SECONDS", "60"))
 W, H = 1280, 800
+FIRST_TILE = "293 220"   # middle of the first app in the grid
 
 # id -> radky .desktop (Exec doplni setUpClass)
 APPS = {
@@ -758,6 +759,22 @@ class WaylandLaunchpad(unittest.TestCase):
         self.input.send("key Return")
         lp.wait(r" copy 84$", start=mark)
         lp.wait(r" hidden$", start=mark)
+
+    def test_app_menu_keeps_app_in_dock(self):
+        self.start()
+        lp = self.resident()
+        conf = self.session / "config/luxos/dock.conf"
+        conf.write_text('ITEMS="trash"\n')
+        for want in (f'ITEMS="{alpha_order()[0]} trash"\n', 'ITEMS="trash"\n'):
+            self.open_by_key(lp)
+            time.sleep(0.2)
+            mark = lp.mark()
+            # the first tile, then the second item of its menu (Add to Desktop, Keep in Dock)
+            self.input.send(f"move {FIRST_TILE}", "sleep 0.2", "click right", "sleep 0.5",
+                            "move 30 30", "sleep 0.2", "key Down", "key Down", "key Return")
+            lp.wait(rf" dock {re.escape(alpha_order()[0])}$", start=mark)
+            lp.wait(r" hidden$", start=mark)
+            self.assertIn(want, conf.read_text())
 
     def test_escape_and_click_outside_close(self):
         self.start()

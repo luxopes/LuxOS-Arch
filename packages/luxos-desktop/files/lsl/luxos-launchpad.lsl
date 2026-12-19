@@ -28,6 +28,7 @@ load luxos_layer as layer
 load luxos_material as material
 load luxos_tokens as tokens
 load luxos_apps as apps
+load luxos_dock_pins as dock_pins
 load luxos_launchpad_model as model
 load luxos_launchpad_categories as lpcat
 load luxos_calc as calc
@@ -1196,6 +1197,18 @@ function shortcut_selected(info, item):
     return 0
 end
 
+function toggle_dock(info):
+    call dock_pins.toggle(apps.path(info))
+    call trace("dock " + apps.id(info))
+    call hide()
+    return 0
+end
+
+function dock_selected(info, item):
+    call glib.idle_add_data(toggle_dock, info)
+    return 0
+end
+
 function on_shortcut_menu_done(menu, widget):
     call glib.idle_add_data(destroy_later, menu)
     return 0
@@ -1207,6 +1220,11 @@ function shortcut_menu(info):
     item = gtk.menu_item_new(i18n.T("Add to Desktop"))
     call gtk.menu_append(menu, item)
     call glib.connect_data(item, "activate", 0, shortcut_selected, info)
+    if dock_pins.available(apps.path(info)):
+        dock_item = gtk.menu_item_new(i18n.T(dock_pins.label(apps.path(info))))
+        call gtk.menu_append(menu, dock_item)
+        call glib.connect_data(dock_item, "activate", 0, dock_selected, info)
+    end
     call glib.connect_data(menu, "selection-done", 0, on_shortcut_menu_done, menu)
     call gtk.widget_show_all(menu)
     call gtk.menu_popup_at_pointer(menu)

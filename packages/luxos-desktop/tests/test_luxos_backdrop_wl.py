@@ -50,7 +50,7 @@ USE_LUXWM = (LUXWM_BUILD / "luxwm").exists() and os.environ.get("LUXOS_BACKDROP_
 TOOLS = all(shutil.which(t) for t in ("make", "gcc", "wayland-scanner", "pkg-config"))
 COLOR = "204060"
 FAKE_COMMANDS = ("luxos-settings", "luxos-display-settings", "luxos-widgets", "xdg-open", "gio", "luxos-clock-app",
-                 "luxos-launchpad")
+                 "luxos-launchpad", "thunar")
 DESKTOP_CHANNEL = """<?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfce4-desktop" version="1.0">
   <property name="desktop-icons" type="empty">
@@ -523,7 +523,7 @@ class WaylandBackdrop(unittest.TestCase):
         time.sleep(0.2)
 
     def test_menu_displays(self):
-        d, mark = self.menu_action(5)
+        d, mark = self.menu_action(6)
         d.wait(r"^run luxos-display-settings$", start=mark)
         for _ in range(50):
             if self.ran.exists():
@@ -532,11 +532,11 @@ class WaylandBackdrop(unittest.TestCase):
         self.assertEqual(self.ran.read_text().split("\n")[0], "luxos-display-settings ")
 
     def test_menu_change_wallpaper_and_edit_widgets(self):
-        d, mark = self.menu_action(3)
+        d, mark = self.menu_action(4)
         d.wait(r"^run luxos-settings desktop$", start=mark)
         mark = d.mark()
         self.open_menu(d, 300, 200)
-        self.keys("Down", "Down", "Down", "Down", "Return")
+        self.keys(*["Down"] * 5, "Return")
         d.wait(r"^run luxos-widgets settings$", start=mark)
         time.sleep(0.3)
         self.assertEqual(self.ran.read_text().splitlines(), ["luxos-settings desktop", "luxos-widgets settings"])
@@ -568,7 +568,7 @@ class WaylandBackdrop(unittest.TestCase):
         self.assertTrue(app.wait(lambda: wm_state()["workspace"]["current"] == 2))
         time.sleep(0.6)  # dokonceni animace prepnuti plochy pred kliknutim na tapetu
         self.open_menu(d, 200, 150)
-        self.keys("Down", "Down", "Down", "Return")
+        self.keys(*["Down"] * 4, "Return")
         d.wait(r"^run luxos-settings desktop$")
         self.assertTrue(app.wait(lambda: json.loads(app.ask("state", "state"))["page"] == "desktop"))
         self.assertTrue(app.wait(lambda: wm_state()["workspace"]["current"] == 1))
@@ -809,7 +809,7 @@ class WaylandBackdrop(unittest.TestCase):
         pos = self.icons(d)
         send = self.live()
         mark = d.mark()
-        self.item_menu(d, send, pos["notes.txt"], 3)
+        self.item_menu(d, send, pos["notes.txt"], 4)
         d.wait(r"^trash notes.txt trash$", start=mark)
         d.wait(r"^icons 2 ", start=mark)
         self.assertFalse((desktop / "notes.txt").exists())
@@ -820,6 +820,131 @@ class WaylandBackdrop(unittest.TestCase):
         d.wait(r"^trash b.txt trash$", start=mark)
         d.wait(r"^icons 1 ", start=mark)
         self.assertEqual(sorted(p.name for p in trash.iterdir()), ["b.txt", "notes.txt"])
+
+    def clip(self, kind):
+        r = subprocess.run(["wl-paste", "--no-newline", "--type", kind], env=self.env, capture_output=True, timeout=10)
+        return r.stdout.decode()
+
+    def wl_copy(self, kind, text):
+        p = subprocess.Popen(["wl-copy", "--foreground", "--type", kind], env=self.env, stdin=subprocess.PIPE)
+        self.procs.append(p)
+        p.stdin.write(text.encode())
+        p.stdin.close()
+        self.assertTrue(self.until(lambda: self.clip(kind) == text), "wl-copy did not take the clipboard")
+
+    def until(self, check, timeout=10):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if check():
+                return True
+            time.sleep(0.1)
+        return check()
+
+    def file_manager(self):
+        """Real Thunar on a private bus; the desktop asks it to copy and move files."""
+        bus = self.tmp / f"b{os.getpid()}.bus"
+        bus.unlink(missing_ok=True)
+        self.procs.append(subprocess.Popen(["dbus-daemon", f"--config-file={HERE / 'dbus-private.conf'}",
+                                            f"--address=unix:path={bus}", "--nofork", "--nopidfile"],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        self.assertTrue(self.until(bus.exists))
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={bus}"
+        self.procs.append(subprocess.Popen(["/usr/bin/thunar", "--daemon"], env=self.env, stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL))
+        self.assertTrue(self.until(lambda: "org.xfce.FileManager" in subprocess.run(
+            ["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus", "--object-path", "/org/freedesktop/DBus",
+             "--method", "org.freedesktop.DBus.ListNames"], env=self.env, capture_output=True, text=True).stdout))
+
+    @unittest.skipUnless(shutil.which("wl-paste"), "wl-clipboard is missing")
+    def test_copy_from_menu_and_keyboard(self):
+        d = self.icon_backdrop("my notes.txt", "b.txt")
+        desktop = self.session / "home/Desktop"
+        pos = self.icons(d)
+        send = self.live()
+        mark = d.mark()
+        self.item_menu(d, send, pos["my notes.txt"], 3)
+        d.wait(r"^copy 1$", start=mark)
+        uri = (desktop / "my notes.txt").as_uri()
+        self.assertTrue(self.until(lambda: self.clip("x-special/gnome-copied-files") == f"copy\n{uri}"))
+        self.assertEqual(self.clip("text/uri-list"), uri + "\r\n")
+        self.assertEqual(self.clip("text/plain;charset=utf-8"), str(desktop / "my notes.txt"))
+        x, y = self.center(pos["b.txt"])
+        mark = d.mark()
+        send(f"move {x} {y}", "sleep 0.1", "click", "sleep 0.3", "key ctrl+c")
+        d.wait(r"^copy 1$", start=mark)
+        want = "copy\n" + (desktop / "b.txt").as_uri()
+        self.assertTrue(self.until(lambda: self.clip("x-special/gnome-copied-files") == want))
+
+    @unittest.skipUnless(shutil.which("wl-copy") and Path("/usr/bin/thunar").exists(), "wl-clipboard or Thunar is missing")
+    def test_paste_copies_moves_and_never_overwrites(self):
+        self.start(size="1024x640")
+        self.desktop_files("a.txt")
+        self.file_manager()
+        d = self.backdrop()
+        d.wait(r"^icons drawn")
+        desktop = self.session / "home/Desktop"
+        other = self.session / "home/other"
+        (other / "folder").mkdir(parents=True)
+        (other / "folder/inside.txt").write_text("inside")
+        (other / "moved.txt").write_text("moved")
+        (other / "link.txt").write_text("link")
+        kind = "x-special/gnome-copied-files"
+        send = self.live()
+
+        def paste():
+            mark = d.mark()
+            send("move 500 400", "sleep 0.1", "click right")
+            d.wait(r"^menu$", start=mark)
+            send("sleep 0.4", "move 400 300", "sleep 0.2", "key Down", "key Down", "key Down", "key Return")
+            return d.wait(r"^paste (.*)$", start=mark)[1].group(1)
+
+        # a whole folder
+        self.wl_copy(kind, "copy\n" + (other / "folder").as_uri())
+        self.assertEqual(paste(), "CopyInto 1")
+        self.assertTrue(self.until((desktop / "folder/inside.txt").exists))
+        self.assertTrue((other / "folder/inside.txt").exists())
+        # a file cut in the file manager
+        self.wl_copy(kind, "cut\n" + (other / "moved.txt").as_uri())
+        self.assertEqual(paste(), "MoveInto 1")
+        self.assertTrue(self.until(lambda: (desktop / "moved.txt").exists() and not (other / "moved.txt").exists()))
+        # only a list of links
+        self.wl_copy("text/uri-list", (other / "link.txt").as_uri() + "\r\n")
+        self.assertEqual(paste(), "CopyInto 1")
+        self.assertTrue(self.until((desktop / "link.txt").exists))
+        # plain text is not a file
+        self.wl_copy("text/plain", "hello")
+        self.assertEqual(paste(), "nothing")
+        # copy and paste in the same place makes a second file
+        x, y = self.center(self.icons(d)["a.txt"])
+        send(f"move {x} {y}", "sleep 0.1", "click", "sleep 0.3", "key ctrl+c", "sleep 0.3", "key ctrl+v")
+        self.assertTrue(self.until(lambda: len([p for p in desktop.iterdir() if p.is_file() and p.read_bytes() == b"a.txt\n"]) == 2), sorted(desktop.iterdir()))
+        self.assertEqual((desktop / "a.txt").read_text(), "a.txt\n")
+        self.assertFalse(any(l.startswith("paste failed") for _, l in d.lines))
+
+    def test_keep_app_in_dock_and_remove(self):
+        self.start(size="1024x640")
+        desktop = self.desktop_files()
+        (desktop / "tool.desktop").write_text("[Desktop Entry]\nType=Application\nName=Tool\nExec=true\n")
+        (desktop / "tool.desktop").chmod(0o755)
+        (self.conf / "dock.conf").write_text('ITEMS="thunar.desktop trash"\nICON_SIZE=64\n')
+        d = self.backdrop()
+        d.wait(r"^icons drawn")
+        pos = self.icons(d)
+        send = self.live()
+        # Open, Copy, Keep in Dock
+        for items in (f"thunar.desktop {desktop}/tool.desktop trash", "thunar.desktop trash"):
+            mark = d.mark()
+            self.item_menu(d, send, pos["tool.desktop"], 3)
+            d.wait(r"^dock tool.desktop$", start=mark)
+            conf = (self.conf / "dock.conf").read_text()
+            self.assertIn(f'ITEMS="{items}"\n', conf)
+            self.assertIn("ICON_SIZE=64\n", conf)
+            time.sleep(0.3)
+        # without the Dock the menu has no such item: the third one is Move to Trash
+        (self.conf / "dock.conf").write_text("HIDE=off\n")
+        mark = d.mark()
+        self.item_menu(d, send, pos["tool.desktop"], 3)
+        d.wait(r"^trash tool.desktop trash$", start=mark)
 
     def test_rubber_band_selects(self):
         d = self.icon_backdrop("a.txt", "b.txt", "c.txt", "d.txt")

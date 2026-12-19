@@ -1454,11 +1454,7 @@ function pin(item):
     if entry in conf["items"]:
         return 0
     end
-    if len(conf["items"]) > 0 and conf["items"][-1] == "trash":
-        conf["items"].insert(len(conf["items"]) - 1, entry)
-    else:
-        conf["items"].append(entry)
-    end
+    conf["items"] = model.with_item(conf["items"], entry)
     call save_conf()
     call sync_items()
     return 0
