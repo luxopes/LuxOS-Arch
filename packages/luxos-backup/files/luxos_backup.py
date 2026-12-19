@@ -63,6 +63,7 @@ DELETING_RE = re.compile(r"\d{4}-\d{2}-\d{2}-\d{6}(\.partial)?\.deleting")
 SNAP_FMT = "%Y-%m-%d-%H%M%S"
 ASKPASS = "/usr/lib/luxos/backup/luxos-backup-askpass"
 NOTIFY_ICON = "luxos-backup"
+LUX_ENGINE = "/usr/lib/lux/alpm/bin/lux-engine"     # not in PATH
 MIN_FREE = 1 << 30            # po zaloze nechat volne aspon 1 GiB ...
 MIN_FREE_PCT = 2              # ... a 2 % disku
 MIN_FREED = 64 << 20          # mene uvolnene mista po smazani zalohy = misto zabira neco jineho
@@ -1179,13 +1180,15 @@ def ensure_root(sess):
                           "created": snap_name()})
 
 
-def system_snapshot(meta_dir):
+def system_snapshot(meta_dir, log=print):
     """Seznam rucne nainstalovanych baliku (pro "Obnovit vse" na novem systemu)."""
     os.makedirs(os.path.join(meta_dir, "system"), exist_ok=True)
-    rc, out, _e = run(["lux-engine", "-Qqe"], timeout=60)
-    if rc == 0:
-        with open(os.path.join(meta_dir, "system", "packages.txt"), "w") as f:
-            f.write(out)
+    rc, out, err = run([LUX_ENGINE, "-Qqe"], timeout=60)
+    if rc:
+        log(f"packages.txt: {err.strip() or rc}")
+        return
+    with open(os.path.join(meta_dir, "system", "packages.txt"), "w") as f:
+        f.write(out)
 
 
 def write_patterns(pats):
@@ -1252,7 +1255,7 @@ def backup(disk, cfg, log=print, on_progress=None):
         rmtree(meta)
         os.makedirs(meta)
         if cfg.get("system"):
-            system_snapshot(meta)
+            system_snapshot(meta, log)
         info = {"created": name, "machine": disk.get("machine") or machine_name(), "home": src,
                 "engine": eng, "system": bool(cfg.get("system")), "safe": bool(safe_vault()),
                 "version": luxos_version()}
@@ -1331,7 +1334,8 @@ def _copy(sess, eng, src, name, prev, pats, meta, info, cfg, on_progress, log):
         if rc == RSYNC_PARTIAL:
             log(err.strip()[-2000:])
             return 1
-        if rc == 11 or "No space left" in err:
+        # rsync code 11 alone can be any file error; a wrong "disk full" deletes old backups
+        if "No space left" in err or "Disk quota exceeded" in err:
             raise DiskFull(err)
         if rc == 255 or rc == 12 and sess.remote:
             raise NotConnected(err.strip()[-500:] or _("Could not connect to the server."))
@@ -1349,6 +1353,7 @@ def _copy(sess, eng, src, name, prev, pats, meta, info, cfg, on_progress, log):
             warnings += go(vault, posix_join(part, "safe", "vault"), None,
                            f"../../../{prev}/safe/vault" if prev else None, remote=remote, progress=False)
         if cfg.get("system"):
+            ssh_run(sess, "mkdir -p -- " + shlex.quote(posix_join(part, "system")))
             warnings += go(sysroot("/etc"), posix_join(part, "system", "etc"), sfile,
                            f"../../../{prev}/system/etc" if prev else None, remote=remote, progress=False)
         info["warnings"] = warnings
@@ -1368,6 +1373,7 @@ def _copy(sess, eng, src, name, prev, pats, meta, info, cfg, on_progress, log):
                 raise BackupError(err.strip())
         warnings += go(src, os.path.join(cur, "home"), pfile, None, inplace=True)
         if cfg.get("system"):
+            os.makedirs(os.path.join(cur, "system"), exist_ok=True)
             warnings += go(sysroot("/etc"), os.path.join(cur, "system", "etc"), sfile, None, inplace=True,
                            progress=False)
         else:

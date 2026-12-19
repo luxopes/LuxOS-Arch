@@ -5,6 +5,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 ### Fixed
 
 - Game Mode no longer slows the computer down because of an installer or a Windows system program in Wine. Before, it took them for a game, and Firefox and other apps ran only on the last CPU core until the program ended.
+- The first backup with system settings works on btrfs disks and servers. Before, it failed with "The backup disk is full." even with free space, and deleted older backups. The list of installed apps is now really saved in the backup.
 
 ### Fixed in 1.1.0-x9
 
