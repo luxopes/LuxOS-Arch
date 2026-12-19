@@ -691,6 +691,84 @@ class Btrfs(Env):
         self.assertEqual(core.list_snapshots(core.SourceSession(self.root)), snaps)
 
 
+@unittest.skipUnless(HAVE_RSYNC, "rsync is not installed")
+class SystemBackup(Env):
+    """Backup with system settings and real rsync; the first one has no system folder on the disk yet."""
+    engine = "btrfs"
+
+    def setUp(self):
+        super().setUp()
+        write(os.path.join(self.tmp, "root", "etc", "hostname"), "pc")
+        self.cfg["system"] = True
+        core.save_config(self.cfg)
+        real = core.run
+        self.packages = (0, "firefox\ngimp\n", "")
+
+        def fake_run(cmd, **kw):
+            if cmd[0] == core.LUX_ENGINE:
+                return self.packages
+            if cmd[:3] == ["btrfs", "subvolume", "create"]:
+                os.makedirs(cmd[3])
+            elif cmd[:3] == ["btrfs", "subvolume", "snapshot"]:
+                shutil.copytree(cmd[4], cmd[5], symlinks=True)
+            elif cmd[:3] == ["btrfs", "subvolume", "delete"]:
+                shutil.rmtree(cmd[3])
+            else:
+                return real(cmd, **kw)
+            return 0, "", ""
+        patch = mock.patch.object(core, "run", fake_run)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def check(self, snapshot):
+        self.assertEqual(read(os.path.join(snapshot, "system", "etc", "hostname")), "pc")
+        self.assertEqual(read(os.path.join(snapshot, "system", "packages.txt")), "firefox\ngimp\n")
+
+    def test_btrfs(self):
+        now = time.time()
+        self.assertEqual(self.backup(now), 0)
+        self.check(os.path.join(self.root, _name(now)))
+
+    def test_hard_links(self):
+        now = time.time()
+        with mock.patch.dict(os.environ, {"LUXOS_BACKUP_ENGINE": "rsync"}):
+            self.assertEqual(self.backup(now), 0)
+        self.check(os.path.join(self.root, _name(now)))
+
+    def test_sftp(self):
+        ssh = os.path.join(self.tmp, "ssh")
+        write(ssh, '#!/bin/sh\nuntil [ "${1#*@}" = nas ]; do shift; done\nshift\nexec sh -c "$*"\n')
+        os.chmod(ssh, 0o755)
+        nas = os.path.join(self.tmp, "nas")
+        disk = dict(core.parse_sftp("sftp://anna@nas" + nas), kind="sftp", id="test", machine="pc")
+        with mock.patch.object(core, "ssh_base", return_value=[ssh, "anna@nas"]):
+            name, warnings = core.backup(disk, self.cfg, log=lambda *_a: None)
+        self.assertEqual(warnings, 0)
+        self.check(os.path.join(nas, core.TOP, "pc", name))
+
+    def test_missing_package_list_is_logged(self):
+        self.packages = (127, "", "lux-engine: not found")
+        logs = []
+        self.assertEqual(core.run_backup(manual=True, log=logs.append), 0)
+        self.assertIn("packages.txt: lux-engine: not found", logs)
+
+    def test_only_a_full_disk_deletes_old_backups(self):
+        now = time.time()
+        for days in (50, 40, 30):
+            self.backup(now - days * 86400)
+        before = core.list_snapshots(core.SourceSession(self.root))
+        for error in ('mkdir "/x" failed: No such file or directory (2)', "write failed: Input/output error (5)"):
+            with mock.patch.object(core, "run_rsync", return_value=(11, error)):
+                self.assertEqual(self.backup(now), 1)
+            self.assertEqual(core.load_status()["last_error"], error)
+            self.assertEqual(core.list_snapshots(core.SourceSession(self.root)), before)
+        for error in ("No space left on device (28)", "Disk quota exceeded (122)"):
+            with mock.patch.object(core, "run_rsync", return_value=(11, "write failed: " + error)):
+                self.assertEqual(self.backup(now), 1)
+            self.assertEqual(core.load_status()["last_error"], core._("The backup disk is full."))
+        self.assertEqual(core.list_snapshots(core.SourceSession(self.root)), before[-1:])
+
+
 class Sftp(unittest.TestCase):
     def test_parse_and_commands(self):
         p = core.parse_sftp("sftp://anna@nas.local:2222/volume1/backup")
