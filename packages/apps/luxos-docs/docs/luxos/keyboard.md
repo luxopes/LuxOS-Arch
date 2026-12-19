@@ -121,6 +121,10 @@ row; on layouts whose number row types letters (such as Czech), use Telex.
   | `luxos-input-method enable [vi] [--style Telex\|VNI\|VIQR]` | turn Vietnamese on |
   | `luxos-input-method disable` | turn it off |
   | `luxos-input-method style STYLE` | change the typing style |
+  | `luxos-input-method settings` | open the fcitx5 configuration tool, or Keyboard Layouts when it is not installed |
+
+- **Fcitx 5 Configuration** in Launchpad opens Keyboard Layouts. For other languages and all fcitx5
+  options install the full tool with `lux install fcitx5-configtool`; the same icon then opens it.
 
 ### Troubleshooting Vietnamese typing
 

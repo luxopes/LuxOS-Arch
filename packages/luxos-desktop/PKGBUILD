@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=113.7
+pkgrel=113.8
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -305,6 +305,8 @@ package() {
         [[ -n $a ]] && printf '[Desktop Entry]\nType=Application\nName=%s\nNoDisplay=true\n' "$a" \
             > "$pkgdir/usr/share/luxos/xdg/applications/$a.desktop"
     done < "$f/hide/apps"
+    # fcitx5 comes without its configuration tool; the original launcher only opens a folder that may not exist
+    install -m644 "$f/hide/fcitx5-configtool.desktop" "$pkgdir/usr/share/luxos/xdg/applications/"
 
     install -dm755 "$pkgdir/etc/skel"
     cp -r --no-preserve=ownership "$f/skel/." "$pkgdir/etc/skel/"

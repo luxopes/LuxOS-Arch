@@ -49,6 +49,11 @@ def fcitx5_bin():
     return exe if exe and os.access(exe, os.X_OK) else ""
 
 
+def settings_command():
+    """Fcitx 5 Configuration: the fcitx5 tool when installed, otherwise the LuxOS keyboard settings."""
+    return [shutil.which("fcitx5-config-qt") or "luxos-keyboard"]
+
+
 def available(lang="vi"):
     """Je nainstalovany fcitx5 i modul jazyka?"""
     addon_root = os.environ.get("LUXOS_IM_ADDONS")
