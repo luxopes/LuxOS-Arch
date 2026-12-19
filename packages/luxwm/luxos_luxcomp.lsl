@@ -10,7 +10,7 @@
 # Ostatni funkce jen predavaji cisla, neplatne id je v jadru tichy no-op.
 load glib
 
-API_VERSION = 22
+API_VERSION = 23
 CAPTURE = 2
 CLIPBOARD = 4
 WINDOWS = 8
@@ -538,6 +538,19 @@ end
 function dock_watch_close(pid, object):
     unsafe:
         call __lsl_qbe_call2(__lsl_symbol("luxcomp_dock_watch_close"), ptr(pid), ptr(object))
+    end
+    return 0
+end
+
+function dock_view(pid, object):
+    unsafe:
+        return __lsl_qbe_call2(__lsl_symbol("luxcomp_dock_view"), ptr(pid), ptr(object))
+    end
+end
+
+function view_kill(view):
+    unsafe:
+        call __lsl_qbe_call1(__lsl_symbol("luxcomp_view_kill"), ptr(view))
     end
     return 0
 end

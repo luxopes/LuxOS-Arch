@@ -56,7 +56,7 @@ depends=(
     gtk-layer-shell wayland libxkbcommon
     # relace na Waylandu (luxos-wayland-session): spravce oken, portaly snimku a sdileni obrazovky; relace X11
     # z greetd startuje Xorg pres startx (luxos-x11-session)
-    'luxwm>=0.1.0-55' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
+    'luxwm>=0.1.0-64' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
     # prihlaseni pres greetd (Wayland) i po aktualizaci z 1.0.x s LightDM: balik prepne display-manager.service
     # a prenese automaticke prihlaseni (luxos-greetd.install); zavislost je vzajemna, pacman cyklus zvladne
     luxos-greetd

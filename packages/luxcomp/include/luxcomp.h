@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-#define LUXCOMP_API_VERSION 22
+#define LUXCOMP_API_VERSION 23
 
 #pragma GCC visibility push(default)
 
@@ -328,6 +328,10 @@ void luxcomp_view_set_visible(int64_t view, int64_t on);	/* minimize = 0 */
 void luxcomp_view_close(int64_t view);
 /* Watch the foreign-toplevel object owned by the Dock, after a regular close request. */
 void luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id);
+/* View of a foreign-toplevel object owned by the Dock, 0 when there is none */
+int64_t luxcomp_dock_view(int64_t dock_pid, int64_t object_id);
+/* SIGKILL for the Wayland client, XKillClient for an X11 window; unsaved work is lost */
+void luxcomp_view_kill(int64_t view);
 void luxcomp_view_begin_move(int64_t view);		/* until the button is released */
 void luxcomp_view_begin_resize(int64_t view, int64_t edges);
 

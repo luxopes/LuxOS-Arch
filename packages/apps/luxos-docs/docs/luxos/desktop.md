@@ -152,6 +152,11 @@ it from Launchpad to the Dock; on Wayland right-click it in Launchpad or on the 
 **Keep in Dock**. To remove one, drag it out, on Wayland choose **Remove from Dock**. A dot below an icon means the app is
 running.
 
+On Wayland, **Quit** in the menu of an icon asks the app to close, so it can ask about unsaved work. An app that stops
+responding is ended after about 10 seconds. When a window stays open after Quit, the menu also has **Force Quit**: it ends
+the app at once and unsaved work is lost. For a Windows app it also ends the background processes of its Wine
+prefix, unless another open window uses the same prefix.
+
 ## Launchpad and Search
 
 - **Launchpad** (tap `Super` alone, `Super+A`, `luxos-launchpad`, also the first Dock icon): a grid of all apps

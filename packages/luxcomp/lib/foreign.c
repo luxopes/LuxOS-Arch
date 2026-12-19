@@ -65,19 +65,41 @@ close_check(void *data)
 	return 0;
 }
 
-#if WLR_HAS_XWAYLAND
-static void
-close_xwayland_timeout(struct wl_listener *listener, void *data)
+/* The kernel reports the PID of the Wayland connection; the pidfd stays valid when the PID is reused. */
+static int
+client_pidfd(struct wl_client *client)
 {
-	struct close_watch *watch = wl_container_of(listener, watch, x_timeout);
-	struct view *v = watch->view;
-	/* X11 PID může pocházet z vlastnosti nastavené klientem. Ukončíme přímo jeho X11 spojení. */
+	pid_t pid;
+	uid_t uid;
+	int pidfd = -1;
+	socklen_t size = sizeof(pidfd);
+	wl_client_get_credentials(client, &pid, &uid, NULL);
+	if (uid != geteuid() || pid <= 1 || pid == getpid()
+			|| getsockopt(wl_client_get_fd(client), SOL_SOCKET, SO_PEERPIDFD, &pidfd, &size) < 0) {
+		return -1;
+	}
+	return pidfd;
+}
+
+#if WLR_HAS_XWAYLAND
+/* X11 PID může pocházet z vlastnosti nastavené klientem. Ukončíme přímo jeho X11 spojení. */
+static void
+kill_x_client(struct view *v)
+{
 	xcb_connection_t *connection = xcb_connect(comp.xwayland->display_name, NULL);
 	if (!xcb_connection_has_error(connection)) {
 		xcb_kill_client(connection, v->xsurface->window_id);
 		xcb_flush(connection);
 	}
 	xcb_disconnect(connection);
+}
+
+static void
+close_xwayland_timeout(struct wl_listener *listener, void *data)
+{
+	struct close_watch *watch = wl_container_of(listener, watch, x_timeout);
+	struct view *v = watch->view;
+	kill_x_client(v);
 	close_watch_clear(v);
 }
 #endif
@@ -116,13 +138,10 @@ watch_taskbar_close(struct view *v)
 	}
 #endif
 	struct wlr_xdg_surface *surface = v->toplevel->base;
-	pid_t pid;
-	uid_t uid;
-	struct wl_client *client = surface->client->client;
-	wl_client_get_credentials(client, &pid, &uid, NULL);
-	socklen_t size = sizeof(watch->pidfd);
-	if (uid != geteuid() || pid <= 1 || pid == getpid() || surface->client->ping_serial != 0
-			|| getsockopt(wl_client_get_fd(client), SOL_SOCKET, SO_PEERPIDFD, &watch->pidfd, &size) < 0) {
+	if (surface->client->ping_serial == 0) {
+		watch->pidfd = client_pidfd(surface->client->client);
+	}
+	if (watch->pidfd < 0) {
 		close_watch_clear(v);
 		return;
 	}
@@ -176,11 +195,12 @@ ftl_close(struct wl_listener *listener, void *data)
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_CLOSE, 0, LUXCOMP_ORIGIN_TASKBAR);
 }
 
-void
-luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id)
+/* Only the Dock that owns the foreign-toplevel object can name the window, never on the lock screen. */
+static struct view *
+dock_view(int64_t dock_pid, int64_t object_id)
 {
 	if (comp.locked || dock_pid <= 0 || object_id <= 0 || object_id > UINT32_MAX) {
-		return;
+		return NULL;
 	}
 	struct view *v;
 	wl_list_for_each(v, &comp.views_list, link) {
@@ -195,10 +215,46 @@ luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id)
 			pid_t pid;
 			wl_client_get_credentials(wl_resource_get_client(resource), &pid, NULL, NULL);
 			if (pid == dock_pid) {
-				watch_taskbar_close(v);
-				return;
+				return v;
 			}
 		}
+	}
+	return NULL;
+}
+
+void
+luxcomp_dock_watch_close(int64_t dock_pid, int64_t object_id)
+{
+	struct view *v = dock_view(dock_pid, object_id);
+	if (v) {
+		watch_taskbar_close(v);
+	}
+}
+
+int64_t
+luxcomp_dock_view(int64_t dock_pid, int64_t object_id)
+{
+	struct view *v = dock_view(dock_pid, object_id);
+	return v ? v->id : 0;
+}
+
+void
+luxcomp_view_kill(int64_t id)
+{
+	struct view *v = view_by_id(id);
+	if (!v) {
+		return;
+	}
+#if WLR_HAS_XWAYLAND
+	if (v->xsurface) {
+		kill_x_client(v);
+		return;
+	}
+#endif
+	int pidfd = client_pidfd(v->toplevel->base->client->client);
+	if (pidfd >= 0) {
+		pidfd_send_signal(pidfd, SIGKILL, NULL, 0);
+		close(pidfd);
 	}
 }
 

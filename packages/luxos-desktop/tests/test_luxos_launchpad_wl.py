@@ -278,7 +278,7 @@ class WaylandLaunchpad(unittest.TestCase):
             env = dict(os.environ, WLT_COMPOSITOR_ENV=f"LUXWM_SYSTEM_CONFIG={config} "
                        f"LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib")
             self.session = Path(subprocess.run([str(WLT), *args, "--", str(LUXWM_BUILD / "luxwm")],
-                                              check=True, capture_output=True, text=True, timeout=120).stdout.strip())
+                                              check=True, capture_output=True, text=True, timeout=120, env=env).stdout.strip())
         else:
             self.session = Path(self.wlt(*args, "--config", str(self.tmp / "labwc")).strip())
         env = {}

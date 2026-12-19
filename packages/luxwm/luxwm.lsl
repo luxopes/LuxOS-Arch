@@ -22,6 +22,7 @@ load luxos_luxcomp as lc
 load luxos_tokens as tokens
 load luxos_glib as lglib
 load luxos_wm_config as wmconf
+load luxwm_wine as wine
 
 CASCADE = 28
 PLACE_MARGIN = 8
@@ -105,7 +106,7 @@ PRIVILEGED_TOPICS = ["window", "cycle"]
 COMMAND_PERMISSIONS = {"list_windows": lc.IPC_WINDOWS, "focus_window": lc.IPC_WINDOWS,
                        "close_window": lc.IPC_WINDOWS, "hide_windows": lc.IPC_WINDOWS,
                        "cycle_pick": lc.IPC_WINDOWS, "dock_zone": lc.IPC_WINDOWS, "set_primary": lc.OUTPUTS,
-                       "dock_watch_close": lc.IPC_DOCK_QUIT,
+                       "dock_watch_close": lc.IPC_DOCK_QUIT, "dock_force_quit": lc.IPC_DOCK_QUIT,
                        "suspend_shortcuts": lc.IPC_SHORTCUTS, "lock_begin": lc.IPC_LOCK,
                        "test_output": lc.IPC_TEST, "test_touch": lc.IPC_TEST, "test_tablet": lc.IPC_TEST}
 PRIVILEGE_NAMES = {"capture": lc.CAPTURE, "clipboard": lc.CLIPBOARD, "windows": lc.WINDOWS,
@@ -3083,6 +3084,35 @@ function list_windows():
     return items
 end
 
+# ---- Force Quit in the Dock (dock_force_quit) ----------------------------------------------------
+
+function wine_prefixes(views):
+    prefixes = []
+    for v in views:
+        path = wine.prefix(vget(v, lc.VIEW_PID))
+        if path != "" and path not in prefixes:
+            prefixes.append(path)
+        end
+    end
+    return prefixes
+end
+
+# A Wine prefix is stopped only when no other window uses it, so other Windows apps keep running
+function force_quit(views):
+    views = [v for v in views if v > 0]
+    killed = [vget(v, lc.VIEW_PID) for v in views]
+    others = [w["id"] for w in list_windows() if vget(w["id"], lc.VIEW_PID) not in killed]
+    used = wine_prefixes(others)
+    unused = [path for path in wine_prefixes(views) if path not in used]
+    for v in views:
+        call lc.view_kill(v)
+    end
+    for path in unused:
+        call wine.stop(path)
+    end
+    return 0
+end
+
 # ---- material okna (set_window_material) -------------------------------------------------------
 # Sklo pod castmi okna (panel Nastaveni): klient pozada pro sva vlastni okna, jadro kresli rozmazane
 # pozadi pod obdelnikem obsahu. Plati jen pro namapovana hlavni okna procesu klienta IPC se shodnym
@@ -3296,15 +3326,18 @@ function ipc_command(client, request):
         return {"ok": True}
     elif cmd == "list_windows":
         return {"ok": True, "windows": list_windows()}
-    elif cmd == "dock_watch_close":
+    elif cmd == "dock_watch_close" or cmd == "dock_force_quit":
         objects = request.get("objects", None)
         if type(objects) != "List" or len(objects) > 256:
             return {"ok": False, "error": "bad request"}
         end
+        objects = [object for object in objects if type(object) == "Int"]
+        if cmd == "dock_force_quit":
+            call force_quit([lc.dock_view(ipc[client]["pid"], object) for object in objects])
+            return {"ok": True}
+        end
         for object in objects:
-            if type(object) == "Int":
-                call lc.dock_watch_close(ipc[client]["pid"], object)
-            end
+            call lc.dock_watch_close(ipc[client]["pid"], object)
         end
         return {"ok": True}
     elif cmd == "get_cycle":

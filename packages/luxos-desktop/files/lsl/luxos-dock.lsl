@@ -1519,21 +1519,38 @@ function on_menu_pin(widget):
     return 0
 end
 
+function window_objects(handles):
+    objects = [wl.toplevel_object_id(handle) for handle in handles]
+    return [object for object in objects if object > 0]
+end
+
 function on_menu_quit(widget):
     item = menu_item(view["menu_key"])
     if item != None:
-        objects = []
+        objects = window_objects(item["windows"])
         for handle in item["windows"]:
-            object = wl.toplevel_object_id(handle)
-            if object > 0:
-                objects.append(object)
-            end
+            windows[handle]["asked"] = True
             call wl.close(handle)
         end
         if len(objects) > 0:
             call debug("quit: watching " + String(objects))
             call wm.request({"cmd": "dock_watch_close", "objects": objects}, on_close_reply)
         end
+    end
+    return 0
+end
+
+# A window stayed open after Quit (the app ignores it, or asks about unsaved work)
+function quit_ignored(item):
+    return True in [windows[handle]["asked"] for handle in item["windows"]]
+end
+
+function on_menu_force_quit(widget):
+    item = menu_item(view["menu_key"])
+    if item != None:
+        objects = window_objects(item["windows"])
+        call debug("force quit " + String(objects))
+        call wm.request({"cmd": "dock_force_quit", "objects": objects}, on_close_reply)
     end
     return 0
 end
@@ -1569,13 +1586,15 @@ function build_menu():
     menu["pin"] = gtk.menu_item_new(i18n.T("Keep in Dock"))
     menu["sep"] = gtk.separator_menu_item_new()
     menu["quit"] = gtk.menu_item_new(i18n.T("Quit"))
+    menu["force"] = gtk.menu_item_new(i18n.T("Force Quit"))
     menu["customize"] = gtk.menu_item_new(i18n.T("Customize Dock…"))
-    for name in ["title", "new", "pin", "customize", "sep", "quit"]:
+    for name in ["title", "new", "pin", "customize", "sep", "quit", "force"]:
         call gtk.menu_append(m, menu[name])
     end
     call gtk.connect(menu["new"], "activate", on_menu_new)
     call gtk.connect(menu["pin"], "activate", on_menu_pin)
     call gtk.connect(menu["quit"], "activate", on_menu_quit)
+    call gtk.connect(menu["force"], "activate", on_menu_force_quit)
     call gtk.connect(menu["customize"], "activate", on_menu_customize)
     call gtk.connect(m, "deactivate", on_menu_closed)
     call gtk.widget_show_all(m)
@@ -1604,6 +1623,7 @@ function open_menu(item):
     call gtk.widget_set_visible(menu["pin"], item["key"] == "trash" or item["info"] != 0 or item["pinned"])
     call gtk.widget_set_visible(menu["sep"], running)
     call gtk.widget_set_visible(menu["quit"], running)
+    call gtk.widget_set_visible(menu["force"], quit_ignored(item))
     view["menu_open"] = True
     call debug("menu 1 " + item["key"])
     # klavesnice pro nabidku (sipky, Enter, Escape) jen po dobu nabidky; jinak Dock fokus nebere
@@ -1632,7 +1652,7 @@ function on_wl(kind, handle, a, b):
         state = wl.toplevel_state(handle)
         w = windows.get(handle)
         if w == None:
-            w = {"app_id": "", "key": "", "state": 0, "seq": 0}
+            w = {"app_id": "", "key": "", "state": 0, "seq": 0, "asked": False}
             windows[handle] = w
         end
         if (state & wl.STATE_ACTIVATED) != 0 and (w["state"] & wl.STATE_ACTIVATED) == 0:

@@ -4,6 +4,8 @@
 `docs/proposals/wayland-desktop-1.1.0.md`). Jádro vlastní všechny objekty wlroots a kreslí.
 O oknech nerozhoduje. Umístění, zaměření, plochy, klávesové zkratky a dekorace řídí program nad
 knihovnou: `luxwm` v LSL. Hlavička je v balíku `packages/luxcomp` na cestě `include/luxcomp.h`.
+API 23 přidává `luxcomp_dock_view()`, které najde okno podle objektu foreign-toplevel Docku, a
+`luxcomp_view_kill()` pro vynucené ukončení aplikace.
 API 22 přidává vlastnost okna `LUXCOMP_VIEW_REQUESTED_FULLSCREEN_OUTPUT`. U požadavku
 `FULLSCREEN` od klienta xdg-shell vrací ID požadovaného výstupu, nebo 0 bez požadavku
 na konkrétní zapnutý výstup.

@@ -913,6 +913,7 @@ class DockLuxwm(DockBase):
         # allowlist: nastroje harnessu (wlt) a Dock (seznam oken, tema window, dock_zone)
         os.environ["WLT_PRIVILEGED"] = str(self.bin / "luxos-dock")
         os.environ["WLT_COMPOSITOR_ENV"] = (f"LUXCOMP_VIRTUAL_INPUT=1 LUXWM_TRACE=1 LUXWM_SYSTEM_CONFIG={conf} "
+                                            f"PATH={self.fake_wineserver()}:{os.environ['PATH']} "
                                             f"LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib")
         return ["--", str(LUXWM_BUILD / "luxwm")]
 
@@ -963,6 +964,68 @@ class DockLuxwm(DockBase):
         self.wait_line(app, r"^close requested$")
         with self.assertRaises(subprocess.TimeoutExpired):
             app.wait(4)
+
+    def fake_wineserver(self):
+        directory = OUT / "fake-wine"
+        directory.mkdir(exist_ok=True)
+        (directory / "wineserver").write_text('#!/bin/sh\necho "$*" > "$WINEPREFIX/stopped"\n')
+        (directory / "wineserver").chmod(0o755)
+        return directory
+
+    def run_wine_window(self, app, prefix, *options):
+        """A window that looks like a Wine process: the program is called wine and has WINEPREFIX."""
+        program = OUT / "wine-window"
+        program.unlink(missing_ok=True)
+        shutil.copy(self.bin / "luxos-wl-window", program)
+        prefix.mkdir(exist_ok=True)
+        return self.spawn([str(program), f"cz.test.{app}", app, *options], dict(self.env, WINEPREFIX=str(prefix)))
+
+    def force_quit(self, x):
+        for _ in range(2):
+            start = len(self.dock.lines)
+            self.input(f"move {x} {H - 30}", "click right", "sleep 0.6", "key Up", "sleep 0.3", "key Return")
+            self.wait_line(self.dock, r" menu 0", start=start)
+        self.wait_line(self.dock, r" force quit \[\d", start=start)
+
+    def test_force_quit_stops_an_unused_wine_prefix(self):
+        self.conf(items=["test-alpha.desktop", "test-beta.desktop", "trash"], zoom=100)
+        self.start_dock()
+        shared, other = self.home / "shared", self.home / "other"
+        for name, neighbour_prefix, stopped in (("other", other, True), ("shared", shared, False)):
+            with self.subTest(neighbour=name):
+                start = len(self.dock.lines)
+                app = self.run_wine_window("alpha", shared, "--keep-open")
+                self.wait_line(self.dock, r" window (\d+) cz\.test\.alpha ", start=start)
+                neighbour = self.run_wine_window("beta", neighbour_prefix)
+                self.wait_line(self.dock, r" window (\d+) cz\.test\.beta ", start=start)
+                self.force_quit(self.centers[0])
+                self.assertEqual(app.wait(5), -signal.SIGKILL)
+                time.sleep(0.5)
+                self.assertEqual((shared / "stopped").exists(), stopped)
+                self.assertIsNone(neighbour.poll())
+                (shared / "stopped").unlink(missing_ok=True)
+                neighbour.terminate()
+                neighbour.wait(5)
+
+    def test_force_quit_after_quit_was_ignored(self):
+        self.conf(items=["test-alpha.desktop", "trash"], zoom=100)
+        self.start_dock()
+        other = self.run_window("beta")
+        app = self.spawn([str(self.bin / "luxos-wl-window"), "cz.test.alpha", "Unsaved work", "--keep-open"])
+        self.wait_line(self.dock, r" window (\d+) cz\.test\.alpha ")
+        self.wait_line(self.dock, r" window (\d+) cz\.test\.beta ")
+        x = self.slots()[0]
+        last_item = ["click right", "sleep 0.6", "key Up", "sleep 0.3", "key Return"]
+        # the last menu item is Quit at first, and Force Quit once the app ignored it
+        self.input(f"move {x} {H - 30}", *last_item)
+        self.wait_line(app, r"^close requested$")
+        self.assertIsNone(app.poll())
+        self.assertFalse([line for line in self.dock.lines if "force quit" in line])
+        self.wait_line(self.dock, r" menu 0")
+        self.input(*last_item)
+        self.wait_line(self.dock, r" force quit \[\d")
+        self.assertEqual(app.wait(5), -signal.SIGKILL)
+        self.assertIsNone(other.poll(), "another app must keep running")
 
     def test_ctrl_click_opens_window_and_two_indicators(self):
         self.conf(items=["test-alpha.desktop", "trash"])

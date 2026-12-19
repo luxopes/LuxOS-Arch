@@ -12,6 +12,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 - Kopírování a vkládání na ploše (Wayland): pravé tlačítko na souboru nabízí Kopírovat, na prázdném místě Vložit, fungují i Ctrl+C a Ctrl+V. Schránka je společná se správcem souborů a existující soubor se bez dotazu nepřepíše (`luxos-desktop` 1.1.0-224, `luxos-docs` 1.0.0-127).
 - Aplikaci jde přidat do Docku nebo z něj odebrat pravým tlačítkem v Launchpadu i na ploše (`luxos-desktop` 1.1.0-224).
+- Vynutit ukončení v Docku (Wayland): když aplikace po Ukončit zůstane otevřená, nabídka její ikony ji dovolí ukončit hned. U programů pro Windows skončí i jejich procesy na pozadí, pokud stejný Wine prefix nepoužívá jiné otevřené okno (`luxcomp` 0.1.0-60, `luxwm` 0.1.0-64, `luxos-desktop` 1.1.0-226).
 
 ### Opraveno
 

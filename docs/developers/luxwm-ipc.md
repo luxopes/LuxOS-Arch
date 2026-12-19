@@ -58,6 +58,7 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | `suspend_shortcuts` | `on`: `true` / `false` | `shortcuts` | vypne globální zkratky na nejvýš 60 sekund při zadávání zkratky v Nastavení. Platnost končí i vypnutím nebo odpojením klienta |
 | `lock_begin` | – | `lock-control` | zakryje relaci a zablokuje vstup aplikacím při přípravě na uspání. Odemknutí zůstává na klientovi zámku |
 | `dock_watch_close` | `objects`: ID objektů foreign-toplevel na spojení Docku | `dock-quit` | ověří odezvu oken po požadavku Docku na zavření a ukončí zamrzlé klienty |
+| `dock_force_quit` | `objects`: stejně jako `dock_watch_close` | `dock-quit` | hned ukončí aplikace těchto oken (neuložená práce se ztratí); když Wine prefix nemá jiné okno, ukončí i jeho procesy na pozadí |
 | `cycle_pick` | `window`: ID okna | `ipc-windows` | potvrdí výběr v právě probíhajícím Alt+Tab |
 | `list_windows` | – | ano | `{"ok": true, "windows": [okno, ...]}` v pořadí od naposledy zaměřeného |
 | `focus_window` | `window` (id okna) | ano | zaměří okno (i na jiné ploše, obnoví minimalizované) |

@@ -313,13 +313,24 @@ class LuxwmIpc(unittest.TestCase):
 
     def test_dock_quit_requires_its_own_permission(self):
         s = self.session()
-        command = '{"cmd":"dock_watch_close","objects":[]}'
+        commands = [json.dumps({"cmd": name, "objects": []}) for name in ("dock_watch_close", "dock_force_quit")]
         s.allow(self.msg_priv, "windows ipc-windows")
-        denied = s.msg("--raw", command, exe=self.msg_priv, check=False)
-        self.assertIn("permission denied", denied.stderr)
+        for command in commands:
+            denied = s.msg("--raw", command, exe=self.msg_priv, check=False)
+            self.assertIn("permission denied", denied.stderr)
         s.allow(self.msg_priv, "dock-quit")
-        allowed = s.msg("--raw", command, exe=self.msg_priv)
-        self.assertEqual(allowed.returncode, 0)
+        for command in commands:
+            self.assertEqual(s.msg("--raw", command, exe=self.msg_priv).returncode, 0)
+
+    def test_force_quit_ignores_objects_of_others(self):
+        """Only the program that owns the foreign-toplevel object can kill the window."""
+        s = self.session()
+        s.client("Alpha", app="alpha")
+        s.allow(self.msg_priv, "dock-quit ipc-windows")
+        s.msg("--raw", json.dumps({"cmd": "dock_force_quit", "objects": list(range(1, 200)) + ["x", -1]}), exe=self.msg_priv)
+        time.sleep(0.5)
+        windows = json.loads(s.msg("list-windows", exe=self.msg_priv).stdout)["windows"]
+        self.assertEqual([w["title"] for w in windows], ["Alpha"])
 
     def window_event(self, c, title, pred=lambda f: True, timeout=5.0):
         """Dalsi udalost window okna title, jehoz ram splnuje pred."""
