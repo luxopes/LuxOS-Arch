@@ -1270,7 +1270,7 @@ end
 function on_paste(try_links, content):
     found = desk.clipboard_files(content)
     if len(found[1]) > 0:
-        return paste_into_desktop(found[0], found[1])
+        return send_to_desktop(found[0], found[1])
     elif try_links:
         return luxos_gtk.clipboard_request("text/uri-list", on_paste, False)
     end
@@ -1279,22 +1279,22 @@ function on_paste(try_links, content):
 end
 
 # Thunar shows the progress, copies folders and asks before it replaces a file
-function paste_into_desktop(move, uris):
+function send_to_desktop(move, uris):
     method = "CopyInto"
     if move:
         method = "MoveInto"
     end
     dir = lglib.desktop_dir()
-    call trace("paste " + method + " " + String(len(uris)))
+    call trace("files " + method + " " + String(len(uris)))
     safe:
-        call lgio.call_async(gio.session_bus(), "org.xfce.FileManager", "/org/xfce/FileManager", "org.xfce.FileManager", method, [dir, uris, dir, "", ""], "(sassss)", 10000, on_pasted, 0)
+        call lgio.call_async(gio.session_bus(), "org.xfce.FileManager", "/org/xfce/FileManager", "org.xfce.FileManager", method, [dir, uris, dir, "", ""], "(sassss)", 10000, on_sent, 0)
     end
     return 0
 end
 
-function on_pasted(unused, reply, error):
+function on_sent(unused, reply, error):
     if reply == None:
-        call trace("paste failed: " + error)
+        call trace("files failed: " + error)
     end
     return 0
 end
@@ -1515,13 +1515,7 @@ function on_drop(b, context, x, y, data):
     if icons["grid"] != None:
         icons["pending"][name] = desk.cell_at(icons["grid"], Float(px), Float(py))
     end
-    verb = "copy"
-    if action == ACTION_MOVE:
-        verb = "move"
-    end
-    call trace("drop " + verb + " " + String(len(sources)))
-    call lglib.spawn_quiet(["gio", verb, "--"] + sources + [glib.filename_to_uri(icons["dir"])])
-    return 0
+    return send_to_desktop(action == ACTION_MOVE, sources)
 end
 
 # ---- start -------------------------------------------------------------------------------------------

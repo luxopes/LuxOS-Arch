@@ -896,7 +896,7 @@ class WaylandBackdrop(unittest.TestCase):
             send("move 500 400", "sleep 0.1", "click right")
             d.wait(r"^menu$", start=mark)
             send("sleep 0.4", "move 400 300", "sleep 0.2", "key Down", "key Down", "key Down", "key Return")
-            return d.wait(r"^paste (.*)$", start=mark)[1].group(1)
+            return d.wait(r"^(?:paste|files) (.*)$", start=mark)[1].group(1)
 
         # a whole folder
         self.wl_copy(kind, "copy\n" + (other / "folder").as_uri())
@@ -919,7 +919,7 @@ class WaylandBackdrop(unittest.TestCase):
         send(f"move {x} {y}", "sleep 0.1", "click", "sleep 0.3", "key ctrl+c", "sleep 0.3", "key ctrl+v")
         self.assertTrue(self.until(lambda: len([p for p in desktop.iterdir() if p.is_file() and p.read_bytes() == b"a.txt\n"]) == 2), sorted(desktop.iterdir()))
         self.assertEqual((desktop / "a.txt").read_text(), "a.txt\n")
-        self.assertFalse(any(l.startswith("paste failed") for _, l in d.lines))
+        self.assertFalse(any(l.startswith("files failed") for _, l in d.lines))
 
     def test_keep_app_in_dock_and_remove(self):
         self.start(size="1024x640")
@@ -1057,31 +1057,49 @@ class WaylandBackdrop(unittest.TestCase):
         self.assertFalse(any("key Down" in l or "key Return" in l for _, l in c.lines[cmark:]))
         self.assertEqual(self.ran_lines(1), [f"open {self.session / 'home/Desktop/b.txt'}"])
 
+    @unittest.skipUnless(Path("/usr/bin/thunar").exists(), "Thunar is missing")
     def test_drop_files_from_file_manager(self):
-        d = self.icon_backdrop("a.txt")
-        src = self.session / "outside.txt"
-        src.write_text("x\n")
-        env = dict(self.env)
-        before = self.shot()
-        p = subprocess.Popen(["python3", str(HERE / "backdrop/drag_source.py"), str(src)], env=env, stdout=subprocess.PIPE)
-        self.procs.append(p)
-        s = Proc(p)
-        s.wait(r"^ready$")
-        time.sleep(0.5)
-        wx, wy = self.new_window_center(before)
-        mark = d.mark()
-        # z okna zdroje pustit vpravo dole na plose
-        self.input(f"drag {wx} {wy} 700 450 600")
-        d.wait(r"^drop copy 1$", start=mark)
-        lines = self.ran_lines(1)
-        desktop_uri = (self.session / "home/Desktop").as_uri()
-        self.assertEqual(lines[-1], f"gio copy -- {src.as_uri()} {desktop_uri}")
-        # skutecna kopie (nahradni gio jen zapisuje): soubor se objevi v bunce, kam byl pusten
-        mark = d.mark()
-        shutil.copy(src, self.session / "home/Desktop/outside.txt")
+        self.start(size="1024x640")
+        desktop = self.desktop_files("same.txt")
+        self.file_manager()
+        d = self.backdrop()
+        d.wait(r"^icons drawn")
+        other = self.session / "other"
+        (other / "folder").mkdir(parents=True)
+        (other / "folder/inside.txt").write_text("inside")
+        (other / "outside.txt").write_text("x")
+        (other / "same.txt").write_text("new")
+
+        def drop(name):
+            before = self.shot()
+            p = subprocess.Popen(["python3", str(HERE / "backdrop/drag_source.py"), str(other / name)], env=self.env,
+                                 stdout=subprocess.PIPE)
+            self.procs.append(p)
+            Proc(p).wait(r"^ready$")
+            time.sleep(0.5)
+            wx, wy = self.new_window_center(before)
+            mark = d.mark()
+            # from the source window to the bottom right of the desktop
+            self.input(f"drag {wx} {wy} 700 450 600")
+            d.wait(r"^files CopyInto 1$", start=mark)
+            p.terminate()
+            p.wait(5)
+            return mark
+
+        mark = drop("outside.txt")
+        self.assertTrue(self.until((desktop / "outside.txt").exists))
         d.wait(r"^icons 2 ", start=mark)
-        col, row = self.icons(d)["outside.txt"]
-        self.assertEqual((col, row), ((700 - GRID_X) // CELL_W, (450 - GRID_Y) // CELL_H))
+        # the file is where it was dropped
+        self.assertEqual(self.icons(d)["outside.txt"], ((700 - GRID_X) // CELL_W, (450 - GRID_Y) // CELL_H))
+        drop("folder")
+        self.assertTrue(self.until((desktop / "folder/inside.txt").exists))
+        # Thunar asks first, the file on the desktop stays
+        before = self.shot()
+        drop("same.txt")
+        time.sleep(1.5)
+        self.new_window_center(before)
+        self.assertEqual((desktop / "same.txt").read_text(), "same.txt\n")
+        self.assertFalse(any(l.startswith("files failed") for _, l in d.lines))
 
     def icon_golden(self, mode):
         self.start(size="640x400")

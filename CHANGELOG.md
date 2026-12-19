@@ -15,6 +15,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno
 
+- Soubor přetažený ze Souborů na plochu (Wayland) už bez dotazu nepřepíše soubor se stejným názvem a přetáhnout jde i celá složka. Dřív se starší soubor ztratil a složka se nezkopírovala (`luxos-desktop` 1.1.0-225).
 - Herní režim už nezpomalí počítač kvůli instalátoru nebo systémovému programu Windows ve Wine. Dřív je považoval za hru a Firefox i ostatní aplikace běžely jen na posledním jádru procesoru, dokud program neskončil (`luxos-tweaks` 1.0.0-39).
 - Zálohování s volbou „Zálohovat i nastavení systému“ funguje i poprvé na disku btrfs a na serveru. Dřív skončilo hláškou „Zálohovací disk je plný.“, i když místo bylo, a smazalo přitom starší zálohy. Seznam nainstalovaných aplikací se teď do zálohy opravdu uloží (`luxos-backup` 1.0.0-10).
 

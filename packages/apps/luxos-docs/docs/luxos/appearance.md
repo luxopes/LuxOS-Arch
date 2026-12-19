@@ -68,7 +68,7 @@ removable drives on the first monitor, in columns from the top left below the ba
 - Copy and Paste work with the file manager in both directions; Files shows the progress and asks before
   it replaces a file
 - files dropped from the file manager are copied (or moved, if the file manager asks for a move) to
-  `~/Desktop` where they were dropped
+  `~/Desktop` where they were dropped, also by Files
 
 The desktop takes the keyboard only while the pointer is over it, so a click into a window always
 gives the window the keyboard back. Thumbnails of pictures are not shown yet.
