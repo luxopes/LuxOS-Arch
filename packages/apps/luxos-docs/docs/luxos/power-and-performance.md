@@ -179,15 +179,13 @@ earlyoom -m 4,2 -s 8,4 -r 0 -n --avoid "<protected>" --prefer "<preferred>"
 - Preferred victims (`--prefer`): browser tabs, chromium/chrome, electron, code,
   node, java, qemu-system-x86, steamwebhelper, WebKitWebProcess.
 - `xfce4-notifyd` restarts by itself 2 s after it was killed (drop-in
-  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`), so notifications come back. The panel
-  volume plugin waits for it at most 1.5 s, so it can no longer freeze the panel.
+  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`), so notifications come back.
 - `luxos-hub` shows a critical notification **"Memory is running low – “<app>” used too much memory
   and was closed so the computer would not freeze."**
 
 Related cgroup limits:
 
-- `user-.slice`: `MemoryHigh=92%` – user programs are throttled (pushed to zram) instead of freezing
-  the desktop.
+- `user-.slice`: `MemoryHigh=92%` – user programs are slowed down before the desktop freezes.
 - `user.slice`, `user-.slice`: `MemoryLow=800M`, half for the compositor and half for desktop services
   (`session.slice`). Apps go to zram first.
 - Dock, Launchpad, top bar and wallpaper: never in zram, restarted over 400 MB (`MemoryMax`).
