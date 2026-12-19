@@ -179,10 +179,8 @@ earlyoom -m 4,2 -s 8,4 -r 0 -n --avoid "<protected>" --prefer "<preferred>"
 - Preferred victims (`--prefer`): browser tabs, chromium/chrome, electron, code,
   node, java, qemu-system-x86, steamwebhelper, WebKitWebProcess.
 - `xfce4-notifyd` restarts by itself 2 s after it was killed (drop-in
-  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`: `Restart=on-abnormal`,
-  `RestartForceExitStatus=SIGTERM`), so notifications come back and D-Bus activation does not hang.
-  The panel volume plugin sends its notifications asynchronously (1.5 s limit), so a stuck
-  notification server can no longer freeze it.
+  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`), so notifications come back. The panel
+  volume plugin waits for it at most 1.5 s, so it can no longer freeze the panel.
 - `luxos-hub` shows a critical notification **"Memory is running low – “<app>” used too much memory
   and was closed so the computer would not freeze."**
 
@@ -190,11 +188,9 @@ Related cgroup limits:
 
 - `user-.slice`: `MemoryHigh=92%` – user programs are throttled (pushed to zram) instead of freezing
   the desktop.
-- Desktop protection: `MemoryLow=800M` on `user.slice` and `user-.slice`, 400 MB of it for the compositor
-  (`session-N.scope`) and 400 MB for the desktop services (`user@.service`, `session.slice`). The kernel
-  pushes apps to zram first.
-- Dock, Launchpad, top bar, wallpaper, window switcher and the password window: `MemorySwapMax=0` (never in
-  zram) and `MemoryMax=400M` (a leaking service is restarted).
+- `user.slice`, `user-.slice`: `MemoryLow=800M`, half for the compositor and half for desktop services
+  (`session.slice`). Apps go to zram first.
+- Dock, Launchpad, top bar and wallpaper: never in zram, restarted over 400 MB (`MemoryMax`).
 - `lightdm.service`: `MemoryLow=200M` – the display server and login stay responsive.
 - Fork bombs: `luxos-forkguard` and `TasksMax` 8 % per user / 5 % per session, at least
   min(4096, RAM MB / 2) per session (`luxos-tasks-generator`), see
