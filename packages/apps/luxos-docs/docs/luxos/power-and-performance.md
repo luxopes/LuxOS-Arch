@@ -190,6 +190,11 @@ Related cgroup limits:
 
 - `user-.slice`: `MemoryHigh=92%` – user programs are throttled (pushed to zram) instead of freezing
   the desktop.
+- Desktop protection: `MemoryLow=800M` on `user.slice` and `user-.slice`, 400 MB of it for the compositor
+  (`session-N.scope`) and 400 MB for the desktop services (`user@.service`, `session.slice`). The kernel
+  pushes apps to zram first.
+- Dock, Launchpad, top bar, wallpaper, window switcher and the password window: `MemorySwapMax=0` (never in
+  zram) and `MemoryMax=400M` (a leaking service is restarted).
 - `lightdm.service`: `MemoryLow=200M` – the display server and login stay responsive.
 - Fork bombs: `luxos-forkguard` and `TasksMax` 8 % per user / 5 % per session, at least
   min(4096, RAM MB / 2) per session (`luxos-tasks-generator`), see

@@ -8,7 +8,7 @@
 #                             (/usr/share/applications/thunar.desktop -> prekryti v /var/lib/luxos/apps)
 #   match(app_id)             aplikace okna: id, StartupWMClass, X-Flatpak, posledni cast reverse-DNS,
 #                             spustitelny soubor (viditelne aplikace pred skrytymi); 0
-#   reload()                  zmena v adresarich aplikaci: zahodit rejstrik pro match a nactene soubory
+#   reload()                  app folders changed: drop the match index and the files that changed
 #   all()                     vsechny .desktop aplikace (i NoDisplay; Launchpad si vybira sam)
 #   covered_by_luxos()        puvodni aplikace pod skryvacim prekrytim LuxOS (.../luxos/xdg, files/hide/apps)
 #   monitor()                 GAppInfoMonitor (signal "changed" po zmene .desktop souboru)
@@ -23,8 +23,8 @@
 #   icon_named(name, size, scale), icon_gicon(gicon, size, scale), base_name(cesta)
 #   icon_from_dirs(name, size, scale)  ikona primo z adresaru ikon (zastarala icon-theme.cache), 0 kdyz neni
 #
-# Objekty aplikaci se drzi po celou dobu behu (rejstrik a find sdileji jeden objekt na soubor). Po reload() dostane
-# zmeneny soubor novy objekt; stare zustanou platne pro toho, kdo je drzi (zmena .desktop je vzacna).
+# App objects live as long as the program (match and find share one object per file). After reload() only a changed
+# file gets a new object. The old one is never freed because a Dock item or an open menu may still use it.
 load env
 load glib
 load luxos_glib as lglib
@@ -34,6 +34,7 @@ LOOKUP_FORCE_SIZE = 16
 FALLBACK_ICON = "application-x-executable"
 
 by_path = {}        # cesta .desktop souboru -> GDesktopAppInfo
+stamps = {}         # .desktop path -> its size and time when it was loaded
 index = None        # klic (mala pismena) -> GDesktopAppInfo pro match
 
 function ptr(value):
@@ -60,6 +61,7 @@ function keep(info):
         return old
     end
     by_path[file] = info
+    stamps[file] = lglib.stat(file)
     return info
 end
 
@@ -313,9 +315,14 @@ function match(app_id):
 end
 
 function reload():
-    global index, by_path
+    global index
     index = None
-    by_path = {}
+    for file in by_path.keys():
+        if lglib.stat(file) != stamps[file]:
+            call by_path.pop(file)
+            call stamps.pop(file)
+        end
+    end
     return 0
 end
 

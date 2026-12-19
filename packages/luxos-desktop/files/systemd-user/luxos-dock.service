@@ -15,5 +15,7 @@ ExecStart=/usr/lib/luxos/luxos-realtime /usr/lib/luxos/luxos-dock
 Restart=always
 RestartSec=200ms
 RestartPreventExitStatus=2
-MemoryHigh=96M
+# Never in swap, so it reacts at once even when apps fill the memory. A leak over the maximum ends in a restart.
+MemorySwapMax=0
+MemoryMax=400M
 Slice=session.slice

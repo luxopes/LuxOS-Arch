@@ -15,7 +15,14 @@ DESC="session-N.scope ma MemoryLow"; ok grep -Eqx 'MemoryLow=[0-9]+M' "$F/memory
 DESC="session scope drop-in je [Scope]"; ok grep -qx '\[Scope\]' "$F/memory-session.conf"
 DESC="MGLRU min_ttl_ms 1000 (w- = bez chyby, kdyz soubor neexistuje)"
 ok grep -qx 'w- /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000' "$F/memory-thrash.conf"
-for pair in "memory-apps.conf usr/lib/systemd/user/app.slice.d/" "memory-session.conf usr/lib/systemd/system/session-.scope.d/" \
+low() { sed -n 's/^MemoryLow=\([0-9]*\)M$/\1/p' "$F/$1"; }
+DESC="user.slice protects at least the compositor and the desktop services together"
+ok test "$(low memory-protect.conf)" -ge $(( $(low memory-session.conf) + $(low memory-desktop.conf) ))
+DESC="user@.service passes on the whole protection of session.slice"
+ok test "$(low memory-manager.conf)" -ge "$(low memory-desktop.conf)"
+for pair in "memory-protect.conf usr/lib/systemd/system/user.slice.d/" "memory-protect.conf usr/lib/systemd/system/user-.slice.d/" \
+            "memory-manager.conf usr/lib/systemd/system/user@.service.d/" "memory-desktop.conf usr/lib/systemd/user/session.slice.d/" \
+            "memory-apps.conf usr/lib/systemd/user/app.slice.d/" "memory-session.conf usr/lib/systemd/system/session-.scope.d/" \
             "memory-thrash.conf usr/lib/tmpfiles.d/" "memory-user.conf usr/lib/systemd/system/user-.slice.d/"; do
     set -- $pair; DESC="PKGBUILD instaluje $1 do $2"
     ok grep -Eq "\\\$f/$1\" +\"\\\$pkgdir/$2" "$P"

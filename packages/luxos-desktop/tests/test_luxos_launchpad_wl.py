@@ -475,6 +475,44 @@ class WaylandLaunchpad(unittest.TestCase):
         self.assertLess(wakeups / IDLE_SECONDS, 0.5)
         self.assertLessEqual(cpu, 2)
 
+    def test_app_list_changes_do_not_grow_memory(self):
+        """Programs rewrite their .desktop files all day: only the changed file may be loaded again."""
+        self.start()
+        folder = self.session / "home/.local/share/applications"
+        folder.mkdir(parents=True, exist_ok=True)
+        names = "".join(f"Name[{lang}]=Program {lang}\n" for lang in ("cs", "de", "fr", "es", "pl", "it", "ja", "ru"))
+        for number in range(200):
+            (folder / f"memory-{number}.desktop").write_text(
+                f"[Desktop Entry]\nType=Application\nName=Program {number}\nExec=true\n{names}")
+        lp = self.resident()
+        pid = lp.proc.pid
+
+        def private_memory():
+            rollup = Path(f"/proc/{pid}/smaps_rollup").read_text()
+            return int(re.search(r"Private_Dirty: +(\d+)", rollup).group(1))
+
+        def rewrite_app(name):
+            mark = lp.mark()
+            new = folder / "memory-0.new"
+            new.write_text(f"[Desktop Entry]\nType=Application\nName={name}\nExec=true\n")
+            new.rename(folder / "memory-0.desktop")
+            lp.wait(r" apps \d+$", start=mark)
+
+        for number in range(25):
+            rewrite_app(f"Start {number}")
+        before = private_memory()
+        for number in range(20):
+            rewrite_app(f"Renamed {number}")
+        growth = private_memory() - before
+        print(f"\n  20 changes of the app list: {growth} KB")
+        self.assertLess(growth, 1024)
+        # the changed file was really loaded again
+        self.open_by_key(lp)
+        self.type_query(lp, "renamed 19")
+        mark = lp.mark()
+        self.input.send("key Return")
+        lp.wait(r" launch memory-0.desktop$", start=mark)
+
     # ---- klavesnice ----
 
     def test_keyboard_only_navigation_launches_app(self):
@@ -1046,6 +1084,8 @@ class WaylandLaunchpad(unittest.TestCase):
         self.assertEqual(problems, [])
         text = unit.read_text()
         self.assertIn("BusName=cz.luxos.Launchpad", text)
+        self.assertIn("MemorySwapMax=0", text)
+        self.assertNotIn("MemoryHigh", text, "MemoryHigh slows the program down instead of protecting it")
         service = (PKG / "files/dbus-services/cz.luxos.Launchpad.service").read_text()
         self.assertIn("Name=cz.luxos.Launchpad", service)
         self.assertIn("SystemdService=luxos-launchpad.service", service)

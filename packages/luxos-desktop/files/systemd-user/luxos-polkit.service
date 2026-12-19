@@ -15,6 +15,7 @@ ExecStart=/usr/lib/luxos/luxos-polkit
 Restart=on-failure
 RestartSec=500ms
 RestartPreventExitStatus=2
-# pojistka proti uniku pameti (necinny agent ~2.5 MB PSS, po prvnim okne s GTK ~16 MB)
-MemoryHigh=64M
+# Never in swap, so it reacts at once even when apps fill the memory. A leak over the maximum ends in a restart.
+MemorySwapMax=0
+MemoryMax=400M
 Slice=session.slice

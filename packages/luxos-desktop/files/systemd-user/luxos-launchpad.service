@@ -16,7 +16,9 @@ ExecStart=/usr/lib/luxos/luxos-launchpad
 Restart=on-failure
 RestartSec=200ms
 RestartPreventExitStatus=2
-MemoryHigh=128M
+# Never in swap, so it reacts at once even when apps fill the memory. A leak over the maximum ends in a restart.
+MemorySwapMax=0
+MemoryMax=400M
 Slice=session.slice
 
 [Install]

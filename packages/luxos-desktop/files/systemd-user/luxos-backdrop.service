@@ -15,8 +15,9 @@ ExecStart=/usr/bin/luxos-backdrop
 Restart=always
 RestartSec=200ms
 RestartPreventExitStatus=2
-# pojistka proti uniku pameti (obrazek tapety je pro kazdou velikost vystupu jednou, 4K = 32 MB)
-MemoryHigh=160M
+# Never in swap, so it reacts at once even when apps fill the memory. A leak over the maximum ends in a restart.
+MemorySwapMax=0
+MemoryMax=400M
 Slice=session.slice
 
 [Install]
