@@ -6,11 +6,13 @@ Spusteni:
 Vse v docasnem HOME s falesnym fcitx5 a xfconf-query - skutecny fcitx5 ani nastaveni uzivatele se nemeni.
 """
 import os
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +76,24 @@ class Base(unittest.TestCase):
         os.makedirs(os.path.dirname(self.cfg(*parts)), exist_ok=True)
         with open(self.cfg(*parts), "w", encoding="utf-8") as f:
             f.write(text)
+
+
+class Settings(Base):
+    def test_opens_the_tool_or_luxos_settings(self):
+        with mock.patch.object(im.shutil, "which", return_value=None):
+            self.assertEqual(im.settings_command(), ["luxos-keyboard"])
+        with mock.patch.object(im.shutil, "which", return_value="/usr/bin/fcitx5-config-qt"):
+            self.assertEqual(im.settings_command(), ["/usr/bin/fcitx5-config-qt"])
+
+    def test_command_line(self):
+        cli = runpy.run_path(CLI)
+        with mock.patch.object(im, "settings_command", return_value=["tool"]), mock.patch("os.execvp") as run:
+            cli["main"](["settings"])
+        run.assert_called_once_with("tool", ["tool"])
+
+    def test_launcher_uses_it(self):
+        with open(os.path.join(FILES, "hide", "fcitx5-configtool.desktop"), encoding="utf-8") as f:
+            self.assertIn("Exec=luxos-input-method settings", f.read().splitlines())
 
 
 class ActiveRule(Base):

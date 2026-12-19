@@ -6,6 +6,7 @@
   luxos-input-method disable
   luxos-input-method style Telex|VNI|VIQR
   luxos-input-method autostart           pri prihlaseni (xdg autostart): spusti fcitx5, jen kdyz ma bezet
+  luxos-input-method settings            opens the fcitx5 configuration tool or the LuxOS keyboard settings
 """
 import os
 import sys
@@ -13,7 +14,7 @@ import sys
 sys.path.insert(0, "/usr/lib/luxos/python")
 import luxos_input_method as im  # noqa: E402
 
-USAGE = "usage: luxos-input-method status | enable [vi] [--style Telex|VNI|VIQR] | disable | style STYLE | autostart"
+USAGE = "usage: luxos-input-method status | enable [vi] [--style Telex|VNI|VIQR] | disable | style STYLE | autostart | settings"
 
 
 def main(argv):
@@ -61,6 +62,9 @@ def main(argv):
             if argv2:
                 os.execv(argv2[0], argv2)
             return 0
+        if cmd == "settings" and not args:
+            command = im.settings_command()
+            os.execvp(command[0], command)
     except (OSError, ValueError) as e:
         print(f"luxos-input-method: {e}", file=sys.stderr)
         return 2
