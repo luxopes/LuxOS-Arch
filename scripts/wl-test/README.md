@@ -261,6 +261,9 @@ scripts/wl-test/run-all -k test_power --keep packages/...                  # one
   luxwm (`packages/luxwm/tests/build-host.sh`), the greeter (`packages/luxos-greetd/tests/build.sh`) and the
   programs tests otherwise take from the system (`luxos-mail`, `luxos-terminal`, `luxos-text`, Icon and App Studio, via `build()` of
   their PKGBUILD; `LUXOS_*_BIN`).
+- All builds and modules run in `luxostests.slice`: together at most 3 GB of memory (`RUN_ALL_TOTAL`), no swap and
+  low CPU priority, so the tests cannot freeze the desktop.
+- Tests find `xserver/Xvfb` first: it gives the virtual monitor the same size as the screen.
 - Every module runs from `env -i` under `systemd-run --user --scope` (`TasksMax=300`, `MemoryMax=1500M`,
   `RUN_ALL_MEMORY`, or `# run-all: MemoryMax=3G` in the module's first lines; whatever a module leaves running is
   stopped with its scope) and `timeout` (`RUN_ALL_TIMEOUT`, 1800 s), inside `scripts/wl-test/isolate`: its own

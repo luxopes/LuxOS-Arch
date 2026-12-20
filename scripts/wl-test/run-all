@@ -15,6 +15,7 @@
 #   LUXOS_TEST_DIR    pracovni slozka (vychozi out/rt; cesty soketu Wayland musi zustat < 108 znaku,
 #                     proto nejvys 38 znaku - worktree hluboko v out/ dostane out/rt-HASH hlavniho repozitare)
 #   RUN_ALL_MEMORY    MemoryMax jednoho modulu (vychozi 1500M, modul muze uvest "# run-all: MemoryMax=3G"),
+#   RUN_ALL_TOTAL     MemoryMax of all builds and modules together (default 3G)
 #   RUN_ALL_TIMEOUT   sekundy na modul (vychozi 1800)
 # Vysledek: tabulka modulu, duvody preskoceni a souhrn v $LUXOS_TEST_DIR/SUMMARY, logy v $LUXOS_TEST_DIR/logs.
 # Navratovy kod 0 jen kdyz zadny modul neselhal.
@@ -59,7 +60,12 @@ touch "$root/.luxos-test-root"
 # --default-signal: moduly bezi na pozadi skriptu, kde bash SIGINT a SIGQUIT ignoruje - testy, ktere programum
 # posilaji Ctrl+C (zruseni prenosu LuxDrop), by jinak cekaly na vysledek, ktery nikdy neprijde
 safe_env=(env --default-signal -i "PATH=$path" "LANG=C.UTF-8" "USER=$(id -un)" "LOGNAME=$(id -un)" "DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent")
-scope=(systemd-run --user --scope -q -p TasksMax=300 -p MemorySwapMax=0)
+
+# All builds and tests together: hard memory limit, and the desktop gets the CPU first
+slice=luxostests.slice
+systemctl --user set-property --runtime "$slice" MemoryMax="${RUN_ALL_TOTAL:-3G}" MemorySwapMax=0 CPUWeight=10 \
+    || die "cannot limit the memory of the tests"
+scope=(systemd-run --user --scope -q --slice="$slice" -p TasksMax=300 -p MemorySwapMax=0)
 
 # harness: sysroot z repozitare, bin a sezeni v kratke pracovni slozce
 ln -sfn "$repo/out/wl-test/sysroot" "$root/w/sysroot"
@@ -136,7 +142,7 @@ run_one() {  # run_one INDEX MODUL
     # modul s vyssi potrebou (skutecny Firefox) si ji uvede v hlavicce: "# run-all: MemoryMax=3G"
     mem=$(sed -n '1,40s/^# run-all: MemoryMax=\([0-9]*[MG]\)$/\1/p' "$t" | head -1 | grep . || echo "$mem")
     "${scope[@]}" --unit="$unit" -p MemoryMax="$mem" -- \
-        "${safe_env[@]}" PATH="$path:$root/tools" HOME="$home" TMPDIR="$tmp" LUXOS_TEST_ROOT="$root" \
+        "${safe_env[@]}" PATH="$here/xserver:$path:$root/tools" HOME="$home" TMPDIR="$tmp" LUXOS_TEST_ROOT="$root" \
         LUXOS_LSLC="$lslc" LSLC="$lslc" WLT_OUT="$root/w" LUXOS_WL_SYSROOT="$repo/out/wl-test/sysroot" \
         LUXWM_BUILD="$root/luxwm" LUXOS_GREETER_BIN="$root/greeter/luxos-greeter" \
         LUXOS_MAIL_BIN="$root/pkg/luxos-mail/luxos-mail" LUXOS_TERMINAL_BIN="$root/pkg/luxos-terminal/luxos-terminal" \

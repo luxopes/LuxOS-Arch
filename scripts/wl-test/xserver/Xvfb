@@ -1,0 +1,10 @@
+#!/bin/bash
+# Xvfb 21.1.26 reports a 1280x1024 monitor for every screen. Give the monitor the size of the screen.
+size=
+for ((i = 1; i < $#; i++)); do
+    if [[ ${!i} == -screen ]]; then
+        mode=$((i + 2))
+        size=${!mode%x*}
+    fi
+done
+exec /usr/bin/Xvfb "$@" ${size:+-crtcs "1@$size"}
