@@ -23,10 +23,12 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PYDIR = os.path.normpath(os.path.join(HERE, "..", "files", "python"))
@@ -246,7 +248,7 @@ class Model(unittest.TestCase):
         self.assertEqual(m.accels_for(action(m, "close")), ["<Super>q", "<Alt>F4"])
         self.assertEqual(m.accels_for(action(m, "hide")), ["<Super>m", "<Super>h", "<Super>Down"])
         self.assertEqual(m.accels_for(action(m, "shot-region")), ["<Shift><Super>4", "<Shift>Print"])
-        self.assertEqual(m.accels_for(action(m, "search")), ["<Super>space"])
+        self.assertEqual(m.accels_for(action(m, "search")), ["<Super>space", "<Alt>F2", "<Alt>F3", "<Super>r"])
         self.assertTrue(all(m.is_default(a) for a in m.actions()))
         self.assertEqual(m.custom_actions(), [])
         self.assertEqual(writes(), [])            # cteni nic nezapisuje
@@ -705,6 +707,39 @@ class App(unittest.TestCase):
         finally:
             del os.environ["FAKE_XFCONF_FAIL"]
         self.assertEqual(self.asked[-1], ("warn", "The shortcut could not be saved."))
+
+
+class MergedDefaults(unittest.TestCase):
+    """The package merges the Xfce defaults into our shortcuts (merge-xfconf.py)."""
+
+    XFCE = """<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="default" type="empty">
+      <property name="&lt;Alt&gt;F2" type="string" value="xfce4-appfinder --collapsed"/>
+      <property name="&lt;Alt&gt;F3" type="string" value="xfce4-appfinder"/>
+      <property name="&lt;Super&gt;r" type="string" value="xfce4-appfinder -c"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;Escape" type="string" value="xkill"/>
+      <property name="XF86WWW" type="string" value="exo-open --launch WebBrowser"/>
+    </property>
+  </property>
+</channel>
+"""
+
+    def test_no_missing_programs(self):
+        work = tempfile.mkdtemp(dir=TMP)
+        name = os.path.basename(DEFAULTS_XML)
+        with open(os.path.join(work, name), "w") as f:
+            f.write(self.XFCE)
+        merge = os.path.join(HERE, "..", "files", "merge-xfconf.py")
+        out = os.path.join(work, "out")
+        subprocess.run([sys.executable, merge, work, os.path.dirname(DEFAULTS_XML), out], check=True, capture_output=True)
+        commands = ET.parse(os.path.join(out, name)).find("property[@name='commands']/property[@name='custom']")
+        values = {p.get("name"): p.get("value") for p in commands}
+        self.assertEqual(values["<Alt>F2"], "luxos-search")
+        self.assertEqual(values["<Alt>F3"], "luxos-search")
+        self.assertEqual(values["<Super>r"], "luxos-search")
+        self.assertEqual(values["<Primary><Alt>Escape"], "luxos-monitor")
+        self.assertEqual(values["XF86WWW"], "exo-open --launch WebBrowser")
 
 
 if __name__ == "__main__":
