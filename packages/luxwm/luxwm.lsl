@@ -72,6 +72,9 @@ INTRO_SETTLE_MS = 100
 INTRO_MAX_MS = 10000
 intro = {"on": False, "backgrounds": [], "bar": False, "timer": 0}
 session_stopped = {"done": False}
+# Started in a window of another desktop (wlroots picks its backend from the same variables).
+# libluxcomp sets them for its own apps, so read them before lc.init.
+nested = not (glib.getenv("WAYLAND_DISPLAY") in [None, ""] and glib.getenv("DISPLAY") in [None, ""])
 settings = {}
 binds = {}           # id zkratky -> akce
 outputs = []
@@ -3575,7 +3578,8 @@ end
 function stop():
     # V relaci LuxOS nejdriv ukoncit shell (lista, Dock, zamek...) signalem, dokud kompozitor bezi: jinak pri
     # odhlaseni a vypnuti spadnou na ztrate displeje a systemd je hlasi jako selhane
-    if glib.getenv("XDG_SESSION_DESKTOP") == "luxos" and not session_stopped["done"]:
+    # A nested luxwm must leave the apps and the shell of the real session running.
+    if glib.getenv("XDG_SESSION_DESKTOP") == "luxos" and not nested and not session_stopped["done"]:
         session_stopped["done"] = True
         # Aplikace spustene v relaci (Spoustec, Dock, terminal: jednotky v app.slice bez vazby na relaci) skonci
         # s odhlasenim jako na X11: jinak hraje hudba z Firefoxu dal a pristi spusteni Firefoxu jen posle "otevri
@@ -3718,6 +3722,8 @@ function handoff():
     end
 end
 
+USAGE = "usage: luxwm [-d] [--hold] [--intro] [--greeter] [COMMAND...]"
+
 commands = []
 intro_wanted = False
 for i in range(1, len(args)):
@@ -3729,6 +3735,13 @@ for i in range(1, len(args)):
         hold = True
     elif args[i] == "--intro":
         intro_wanted = True
+    elif args[i] in ["-h", "--help"]:
+        print USAGE
+        exit(0)
+    elif args[i].startswith("-"):
+        call log("unknown option " + args[i])
+        call log(USAGE)
+        exit(2)
     else:
         commands.append(args[i])
     end

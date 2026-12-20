@@ -63,5 +63,33 @@ class Autostart(unittest.TestCase):
         self.assertIn("XFCE", dock["Desktop Entry"]["OnlyShowIn"].split(";"))
 
 
+class Start(unittest.TestCase):
+    """A wrong option or a second start must end before the script touches the running desktop"""
+
+    def run_session(self, *options, **env):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = Path(tmp, "calls")
+            for name in ("systemctl", "dbus-update-activation-environment", "luxwm"):
+                program = Path(tmp, name)
+                program.write_text(f'#!/bin/sh\necho "{name} $*" >>{calls}\n')
+                program.chmod(0o755)
+            env = {"PATH": f"{tmp}:/usr/bin", "HOME": tmp, **env}
+            result = subprocess.run(["bash", str(SESSION), *options], env=env, capture_output=True, text=True, timeout=30)
+            self.assertFalse(calls.exists())
+            return result
+
+    def test_wrong_option(self):
+        for option in ("--help", "-h", "--startedd", "anything"):
+            result = self.run_session(option)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("usage: luxos-wayland-session", result.stderr)
+
+    def test_second_start(self):
+        for name in ("WAYLAND_DISPLAY", "DISPLAY"):
+            result = self.run_session(**{name: "test"})
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("already running", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

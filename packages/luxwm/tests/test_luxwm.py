@@ -11,6 +11,7 @@ import re
 import signal
 import statistics
 import subprocess
+import tempfile
 import time
 import unittest
 
@@ -563,6 +564,59 @@ class LuxwmNested(unittest.TestCase):
         finally:
             s.stop()
         self.assertNotIn("error in", s.log())
+
+    def test_nested_end_keeps_the_real_session(self):
+        self.assertNotIn("systemctl", self.systemctl_calls("nested"))
+
+    def test_session_end_stops_apps_and_shell(self):
+        calls = self.systemctl_calls("headless")
+        self.assertIn("app-luxos-*.scope", calls)
+        self.assertIn("luxos-session.target", calls)
+
+    def systemctl_calls(self, mode):
+        """Calls of a fake systemctl while luxwm ends in a LuxOS session"""
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = os.path.join(tmp, "calls")
+            fake = os.path.join(tmp, "systemctl")
+            with open(fake, "w") as f:
+                f.write(f'#!/bin/sh\necho "systemctl $*" >>{calls}\n')
+            os.chmod(fake, 0o755)
+            s = Session(mode=mode, env=f"XDG_SESSION_DESKTOP=luxos PATH={tmp}:/usr/bin:/bin")
+            try:
+                os.kill(s.pid, signal.SIGTERM)
+                for _ in range(100):
+                    if "luxwm: stopped" in s.log():
+                        break
+                    time.sleep(0.05)
+                self.assertIn("luxwm: stopped", s.log())
+            finally:
+                s.stop()
+            if not os.path.exists(calls):
+                return ""
+            with open(calls) as f:
+                return f.read()
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(BUILD, "luxwm")), "build first")
+class Options(unittest.TestCase):
+    """Options that must never start a compositor"""
+
+    def run_luxwm(self, option):
+        env = {"LD_LIBRARY_PATH": f"{BUILD}:{SYSROOT}/usr/lib", "WLR_BACKENDS": "headless"}
+        return subprocess.run([os.path.join(BUILD, "luxwm"), option], env=env, capture_output=True, text=True, timeout=10)
+
+    def test_help(self):
+        for option in ("-h", "--help"):
+            result = self.run_luxwm(option)
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("usage: luxwm", result.stdout)
+            self.assertNotIn("running on", result.stderr)
+
+    def test_unknown_option(self):
+        result = self.run_luxwm("--helpp")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown option --helpp", result.stderr)
+        self.assertNotIn("running on", result.stderr)
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(BUILD, "luxwm")), "build first")

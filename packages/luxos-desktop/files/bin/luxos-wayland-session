@@ -9,6 +9,15 @@
 #   luxos-wayland-session            relace (greetd)
 #   luxos-wayland-session --started  (spousti luxwm, az ma socket) predani prostredi a start shellu
 set -u
+# A wrong option or a second start must never stop the running desktop
+if (($#)) && [[ $1 != --started ]]; then
+    echo "usage: luxos-wayland-session (started by the login screen)" >&2
+    exit 2
+fi
+if ((! $#)) && [[ -n ${WAYLAND_DISPLAY-}${DISPLAY-} ]]; then
+    echo "luxos-wayland-session: a desktop is already running" >&2
+    exit 1
+fi
 # Vystup do systemoveho zurnalu, ne na obrazovku: greetd napojil stdout/stderr na tty1 a pri prihlaseni a odhlaseni
 # by se tam na okamzik objevil text konzole (hlasky luxwm, luxcomp, systemctl), nez se obrazovka prepne do grafiky.
 # Uzivatel z Windows by si myslel, ze se pocitac rozbil. (journalctl -t luxos-wayland-session)
