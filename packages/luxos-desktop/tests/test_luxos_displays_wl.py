@@ -487,6 +487,7 @@ class DisplaysWayland(unittest.TestCase):
             dump = app.dump()
             self.assertEqual(dump[0]["title"], "Displays")
             self.assertIn("Arrangement", lsl_app.texts(dump))
+            self.assertTrue(app.wait(lambda: self.page_state(app)["drawn"], 5))
             # obdelnik HEADLESS-1 (vpravo) pretazeny pod HEADLESS-2
             app.ask("drag HEADLESS-1 -1280 720")
             self.assertTrue(s.wait(lambda: self.page_state(app)["dialog"], 5))
@@ -495,7 +496,9 @@ class DisplaysWayland(unittest.TestCase):
             # bez potvrzeni po 3 s zpet
             self.assertTrue(s.wait(lambda: s.outputs()[0]["HEADLESS-1"]["y"] == 0, 8))
             self.assertIsNone(s.saved())
-            self.assertTrue(s.wait(lambda: not self.page_state(app)["dialog"], 5))
+            # the page is locked until it has read the restored arrangement, then it is drawn again
+            self.assertTrue(s.wait(lambda: self.page_state(app)["page_sensitive"] and self.page_state(app)["drawn"], 5))
+            self.assertEqual(self.page_state(app)["rects"]["HEADLESS-1"][1], 0)
             # znovu a odchod ze stranky behem odpoctu: nepotvrzene nastaveni se vrati hned
             app.ask("drag HEADLESS-1 -1280 720")
             self.assertTrue(s.wait(lambda: s.outputs()[0]["HEADLESS-1"]["y"] == 720, 5))

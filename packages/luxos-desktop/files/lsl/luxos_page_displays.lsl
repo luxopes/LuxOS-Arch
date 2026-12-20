@@ -176,6 +176,7 @@ function fill():
     D["widgets"] = {}
     D["named"] = {}
     D["area"] = 0
+    D["view"] = None
     D["switch"] = 0
     D["text_scale"] = 0
     if D["page"] != 0:
@@ -1078,7 +1079,7 @@ function test_state():
             "editable": len(rects()) > 1 and not mirrored(), "combos": combos, "text": text,
             "switch": gtk.switch_get_active(D["switch"]) if D["switch"] != 0 else None,
             "page_sensitive": gtk.widget_get_sensitive(D["page"]) if D["page"] != 0 else False,
-            "loaded": D["page"] != 0, "size": gtk.window_get_size(D["window"])}
+            "loaded": D["page"] != 0, "drawn": D["view"] != None, "size": gtk.window_get_size(D["window"])}
 end
 
 # drag NAZEV DX DY [bar]: pretazeni o DX, DY pixelu plochy (stred obdelniku, nebo bila lista)
