@@ -10,6 +10,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed
 
+- Printing works again on Canon printers with the UFR II driver (and others whose driver reads several lines at once). After the update to CUPS 2.4.21 they printed black bars or whole black pages. Until CUPS 2.4.22 is released, LuxOS ships its own package with the fix from the CUPS developers (`cups` and `libcups` 2:2.4.21-1.1).
 - Launchpad and the Dock no longer slow down when apps fill the memory. They kept the whole old app list after every change of it (hundreds of MB a day) and the limit of their own service then held them back. Only the changed app is loaded again, desktop services never go to swap and the kernel keeps memory for them before apps.
 - "Fcitx 5 Configuration" no longer fails because the folder `~/.config/fcitx5` is missing. It opens Keyboard Layouts, or the Fcitx tool when it is installed.
 - A file dragged from Files to the desktop (Wayland) no longer replaces a file with the same name without asking, and whole folders can be dragged too. Before, the older file was lost and a folder was not copied.

@@ -16,6 +16,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno
 
+- Tisk na tiskárnách Canon s ovladačem UFR II (a dalších, jejichž ovladač čte víc řádků najednou) znovu funguje. Po aktualizaci na CUPS 2.4.21 tiskly černé pruhy nebo celé černé stránky. LuxOS do vydání CUPS 2.4.22 dodává vlastní balík s opravou autorů CUPS (`cups` a `libcups` 2:2.4.21-1.1).
 - Launchpad a Dock se už nezpomalí, když aplikace zaplní paměť. Po každé změně seznamu aplikací v nich zůstával celý starý seznam (stovky MB za den) a vlastní limit služby je pak trvale brzdil. Znovu se teď načte jen změněná aplikace, služby plochy nikdy nejdou do swapu a jádro jim drží paměť přednostně před aplikacemi (`luxos-desktop` 1.1.0-227, `luxos-tweaks` 1.0.0-40, `luxos-docs` 1.0.0-130).
 - „Fcitx 5 Configuration“ už neskončí chybou o chybějící složce `~/.config/fcitx5`. Otevře Rozložení klávesnice, nebo nástroj Fcitx, pokud je nainstalovaný (`luxos-desktop` 1.1.0-226, `luxos-docs` 1.0.0-129).
 - Soubor přetažený ze Souborů na plochu (Wayland) už bez dotazu nepřepíše soubor se stejným názvem a přetáhnout jde i celá složka. Dřív se starší soubor ztratil a složka se nezkopírovala (`luxos-desktop` 1.1.0-225).
