@@ -80,42 +80,184 @@ DEPARTURES_REFRESH = 60      # s, obnoveni tabule, dokud je videt (mezipamet odj
 LATE = (0.85, 0.19, 0.15)
 
 CSS = b"""
-.maps-sidebar { background-color: @theme_base_color; }
-.maps-sidebar list { background: transparent; }
-.maps-sidebar row { padding: 7px 10px; border-radius: 9px; margin: 1px 6px; }
-.side-title { font-size: 11px; font-weight: 700; opacity: 0.6; }
-.place-name { font-size: 21px; font-weight: 700; }
-.row-name { font-weight: 700; }
-.dim { opacity: 0.7; }
-.small { font-size: 11px; }
-.route-sum { font-size: 22px; font-weight: 700; }
-.primary { border-radius: 999px; padding: 5px 18px; font-weight: 700; background-image: none;
-           background-color: #3d7bff; color: white; border: none; box-shadow: none; }
-.map-osd { background-color: alpha(@theme_bg_color, 0.92); border-radius: 9px;
-           border: 1px solid alpha(black, 0.12); }
-.map-osd button { border: none; background: transparent; box-shadow: none; min-width: 30px; min-height: 30px; }
-.attribution { background-color: alpha(@theme_bg_color, 0.85); border-radius: 6px 0 0 0; font-size: 11px; }
-.offline-pill { background-color: alpha(#202533, 0.88); color: white; border-radius: 999px; font-weight: 700; }
-.itin-time { font-size: 15px; font-weight: 700; }
-.dep-time { font-size: 16px; font-weight: 700; }
-.late { color: #d93025; font-weight: 700; }
-.ontime { color: #1e8e3e; font-weight: 700; }
-.cancelled { color: #d93025; font-weight: 700; }
-.dimmed { opacity: 0.55; }
-.nav-banner { background-color: alpha(#161a22, 0.95); color: white; border-radius: 14px; }
-.nav-banner button { color: white; background: transparent; border: none; box-shadow: none; }
-.nav-dist { font-size: 28px; font-weight: 800; }
-.nav-instr { font-size: 18px; font-weight: 700; }
-.nav-street { font-size: 15px; opacity: 0.85; }
-.nav-then { font-size: 13px; opacity: 0.8; }
-.nav-status { font-size: 13px; font-weight: 700; color: #ffcf5c; }
-.nav-bottom { background-color: alpha(@theme_bg_color, 0.96); border-radius: 14px;
-              border: 1px solid alpha(black, 0.12); }
-.nav-big { font-size: 20px; font-weight: 800; }
-.suggest list { background: transparent; }
-.suggest row { padding: 4px 8px; border-radius: 8px; }
-.nav-end { border-radius: 999px; padding: 5px 16px; font-weight: 700; background-image: none;
-           background-color: #e5483d; color: white; border: none; box-shadow: none; }
+.maps-sidebar {
+  background-color: @theme_base_color;
+}
+
+.maps-sidebar list {
+  background: transparent;
+}
+
+.maps-sidebar row {
+  padding: 7px 10px;
+  border-radius: 9px;
+  margin: 1px 6px;
+}
+
+.side-title {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.place-name {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.row-name {
+  font-weight: 700;
+}
+
+.dim {
+  opacity: 0.7;
+}
+
+.small {
+  font-size: 11px;
+}
+
+.route-sum {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.primary {
+  border-radius: 999px;
+  padding: 5px 18px;
+  font-weight: 700;
+  background-image: none;
+  background-color: #3d7bff;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
+
+.map-osd {
+  background-color: alpha(@theme_bg_color, 0.92);
+  border-radius: 9px;
+  border: 1px solid alpha(black, 0.12);
+}
+
+.map-osd button {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+.attribution {
+  background-color: alpha(@theme_bg_color, 0.85);
+  border-radius: 6px 0 0 0;
+  font-size: 11px;
+}
+
+.offline-pill {
+  background-color: alpha(#202533, 0.88);
+  color: white;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.itin-time {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dep-time {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.late {
+  color: #d93025;
+  font-weight: 700;
+}
+
+.ontime {
+  color: #1e8e3e;
+  font-weight: 700;
+}
+
+.cancelled {
+  color: #d93025;
+  font-weight: 700;
+}
+
+.dimmed {
+  opacity: 0.55;
+}
+
+.nav-banner {
+  background-color: alpha(#161a22, 0.95);
+  color: white;
+  border-radius: 14px;
+}
+
+.nav-banner button {
+  color: white;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.nav-dist {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.nav-instr {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.nav-street {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.nav-then {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.nav-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffcf5c;
+}
+
+.nav-bottom {
+  background-color: alpha(@theme_bg_color, 0.96);
+  border-radius: 14px;
+  border: 1px solid alpha(black, 0.12);
+}
+
+.nav-big {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.suggest list {
+  background: transparent;
+}
+
+.suggest row {
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.nav-end {
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-weight: 700;
+  background-image: none;
+  background-color: #e5483d;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
 """
 
 

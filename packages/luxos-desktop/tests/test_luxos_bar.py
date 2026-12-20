@@ -20,6 +20,7 @@ else:
     _tg_os.environ.pop("DISPLAY", None)
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -130,6 +131,10 @@ class Bar(unittest.TestCase):
         except OSError:
             return ""
 
+    def read_css(self, path):
+        """CSS with every rule on one line, so that tests do not depend on the layout."""
+        return re.sub(r"\n(  |(?=\}))", " ", self.read(path)).replace("  ", " ")
+
     def run_appearance(self, *args, check=True):
         env = dict(os.environ, XDG_CONFIG_HOME=self.cfg, HOME=self.tmp, PATH=self.bin + ":" + os.environ["PATH"],
                    XDG_RUNTIME_DIR=self.tmp, DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent",
@@ -190,7 +195,7 @@ class Bar(unittest.TestCase):
         self.assertEqual(p["/plugins/plugin-" + ids[0]], "separator", "pruhledny oddelovac pred logem (levy roh)")
         self.assertEqual(ids[1], "1")
         self.assertIn("luxos-bar", [p["/plugins/plugin-" + i] for i in ids])
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("#XfcePanelWindow.xfce4-panel.background { border-radius: 0 0 10px 10px; }", css)
         self.assertIn("#XfcePanelWindowWrapper.xfce4-panel.background, #XfcePanelWindow.xfce4-panel.background"
                       ".luxos-covered { border-radius: 0; }", css, "externi pluginy a lista pod oknem bez zaobleni")
@@ -204,7 +209,7 @@ class Bar(unittest.TestCase):
         self.run_appearance("bar-style", "rounded")
         self.run_appearance("bar-style", "classic")
         self.assertEqual(self.panel()["/panels/panel-1/size"], "28")
-        self.assertNotIn("0 0 10px 10px", self.read(self.css))
+        self.assertNotIn("0 0 10px 10px", self.read_css(self.css))
         self.assertIn("BAR_STYLE=classic", self.prefs())
 
     def test_clock_center_needs_no_restart_when_bar_present(self):
@@ -220,7 +225,7 @@ class Bar(unittest.TestCase):
 
     def test_white_text(self):
         self.run_appearance("bar-text", "white")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("#XfcePanelWindow, #XfcePanelWindowWrapper, #XfcePanelWindow label, #XfcePanelWindowWrapper label,"
                       " #XfcePanelWindow button, #XfcePanelWindowWrapper button, #XfcePanelWindow image,"
                       " #XfcePanelWindowWrapper image { color: #ffffff; }", css)
@@ -229,7 +234,7 @@ class Bar(unittest.TestCase):
         self.assertNotIn(".xfce4-panel label", css)
         self.run_appearance("bar-text", "auto")
         self.assertEqual(self.run_appearance("bar-text", "auto").returncode, 0, "beze zmeny take uspech")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("color: #1d1d1f; }", css)
         self.assertNotIn("text-shadow: 0", css)
 
@@ -238,7 +243,7 @@ class Bar(unittest.TestCase):
         self.run_appearance("bar-text", "white")
         open(self.log, "w").close()
         self.run_appearance("bar-ink", "dark")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("#XfcePanelWindowWrapper image { color: #1d1d1f; }", css)
         # zakladni pravidla (externi pluginy) bez stinu; stin jen u tridy luxos-ink-white
         self.assertNotIn("#XfcePanelWindowWrapper label { text-shadow: 0", css)
@@ -251,7 +256,7 @@ class Bar(unittest.TestCase):
         self.run_appearance("bar-ink", "dark")
         self.assertEqual(self.restarts(), 0)
         self.run_appearance("bar-ink", "white")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("image { color: #ffffff; }", css)
         self.assertIn("text-shadow: 0 1px 2px", css)
         self.assertFalse(os.path.exists(os.path.join(self.cfg, "luxos", "bar-ink")))
@@ -281,7 +286,7 @@ class Bar(unittest.TestCase):
         open(self.log, "w").close()
         self.run_appearance("bar-ink", "dark", "live")
         self.assertEqual(self.restarts(), 0)
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("#XfcePanelWindowWrapper image { color: #1d1d1f; }", css)   # externi pluginy: zaklad
         self.assertIn("#XfcePanelWindow.luxos-ink-dark image { color: #1d1d1f; }", css)
         self.assertIn("#XfcePanelWindow.luxos-ink-white image { color: #ffffff; }", css)
@@ -296,11 +301,11 @@ class Bar(unittest.TestCase):
     def test_bar_ink_only_affects_white_text_in_light_mode(self):
         """Ulozene rozhodnuti nemeni tmavy rezim ani vychozi pismo (bar-text auto)."""
         self.run_appearance("bar-ink", "dark")
-        self.assertIn("color: #1d1d1f; }", self.read(self.css))   # auto: tmave jako vzdy
+        self.assertIn("color: #1d1d1f; }", self.read_css(self.css))   # auto: tmave jako vzdy
         with open(os.path.join(self.cfg, "luxos", "appearance"), "w") as f:
             f.write("dark\n")
         self.run_appearance("bar-text", "white")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("color: #ffffff; }", css)
         self.assertNotIn("#1d1d1f", css)
         self.assertEqual(self.run_appearance("bar-ink", "grey", check=False).returncode, 2)
@@ -308,7 +313,7 @@ class Bar(unittest.TestCase):
     def test_plugin_menus_keep_theme_colors(self):
         """Nabidka zvuku/Wi-Fi je ve stromu CSS pod tlacitkem listy: bily text listy do ni nesmi."""
         self.run_appearance("bar-text", "white")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         # zakladni pravidlo (+ stejne pro tridy luxos-ink-dark / luxos-ink-white)
         reset = [l for l in css.splitlines() if "color: inherit" in l and "#XfcePanelWindowWrapper window" in l]
         self.assertEqual(len(reset), 1, css)
@@ -324,7 +329,7 @@ class Bar(unittest.TestCase):
         with open(os.path.join(self.cfg, "luxos", "appearance"), "w") as f:
             f.write("dark\n")
         self.run_appearance("bar-text", "white")
-        self.assertNotIn("text-shadow: 0", self.read(self.css))
+        self.assertNotIn("text-shadow: 0", self.read_css(self.css))
 
     def test_other_prefs_kept(self):
         with open(os.path.join(self.cfg, "luxos", "appearance.conf"), "w") as f:

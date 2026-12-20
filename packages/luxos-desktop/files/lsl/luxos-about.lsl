@@ -12,7 +12,24 @@ load luxos_i18n as i18n
 load luxos_sys as sys
 load luxos_text as luxtext
 
-CSS = ".group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }\n.about-grid { padding: 12px 16px; }\n.about-name { font-size: 26px; font-weight: 800; }\n.dim { opacity: 0.6; }\n.about-key { font-weight: 600; }\n"
+CSS = (".group {"
+        + " border-radius: 12px;"
+        + " border: 1px solid alpha(currentColor, 0.12);"
+        + " background-color: alpha(currentColor, 0.04);"
+    + " }\n"
+    + ".about-grid {"
+        + " padding: 12px 16px;"
+    + " }\n"
+    + ".about-name {"
+        + " font-size: 26px;"
+        + " font-weight: 800;"
+    + " }\n"
+    + ".dim {"
+        + " opacity: 0.6;"
+    + " }\n"
+    + ".about-key {"
+        + " font-weight: 600;"
+    + " }\n")
 
 ui = {"window": 0}
 

@@ -41,7 +41,16 @@ ENROLL = {"enroll-stage-passed": ["Lift your finger, then touch the sensor again
     "enroll-disconnected": ["The fingerprint reader was disconnected.", True, True],
     "enroll-unknown-error": ["Something went wrong. Try again.", True, True]}
 
-CSS = ".fp-title { font-size: 18px; font-weight: 700; }\n.fp-status { font-size: 13px; }\n.fp-status.error { color: #e0443e; }\n"
+CSS = (".fp-title {"
+        + " font-size: 18px;"
+        + " font-weight: 700;"
+    + " }\n"
+    + ".fp-status {"
+        + " font-size: 13px;"
+    + " }\n"
+    + ".fp-status.error {"
+        + " color: #e0443e;"
+    + " }\n")
 
 fp = {"bus": 0, "dev": "", "props": {}, "claimed": False, "sub": 0, "gen": 0}
 fv = {"window": 0, "page": 0, "css": 0, "stack": 0, "enrolled": [], "finger": "", "passed": 0, "busy": False, "enrolling": False,

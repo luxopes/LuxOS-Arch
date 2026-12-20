@@ -21,42 +21,182 @@ ACCENT = "#1f8fe8"
 
 # Barvy jen pres currentColor/alpha a akcent -> funguje se svetlym i tmavym motivem
 CSS = b"""
-.navbar { border-top: 1px solid alpha(currentColor, 0.10); padding: 4px 10px 6px; }
-.navbar button { border: none; box-shadow: none; background: none; border-radius: 12px; padding: 4px 18px;
-                 opacity: 0.62; }
-.navbar button:checked { opacity: 1; color: #1f8fe8; background-color: alpha(#1f8fe8, 0.10); }
-.navbar button label { font-size: 11px; font-weight: 600; }
-.page { padding: 18px 20px; }
-.hero-name { font-size: 26px; font-weight: 800; }
-.hero-sub { opacity: 0.6; }
-.logo-ring { border-radius: 999px; padding: 26px; background-color: alpha(currentColor, 0.05); }
-.logo-ring.active { background-color: alpha(#1f8fe8, 0.13); }
-.card { border-radius: 14px; border: 1px solid alpha(currentColor, 0.11);
-        background-color: alpha(currentColor, 0.035); }
-.card row, .card .row { padding: 10px 14px; }
-.card list { background: none; }
-.section-title { font-size: 13px; font-weight: 700; opacity: 0.7; margin: 14px 4px 6px; }
-.dim { opacity: 0.6; }
-.small { font-size: 11px; }
-.pick { border-radius: 14px; padding: 12px 6px; min-width: 76px; }
-.pick label { font-size: 12px; font-weight: 600; }
-.chip { border-radius: 10px; padding: 2px 4px 2px 10px; background-color: alpha(currentColor, 0.06); }
-.dev-icon { border-radius: 12px; padding: 9px; background-color: alpha(#1f8fe8, 0.12); color: #1f8fe8; }
-.dev-icon.lux { background-color: alpha(#7a5cff, 0.14); color: #7a5cff; }
-.dev-icon.off { background-color: alpha(currentColor, 0.07); color: alpha(currentColor, 0.5); }
-.dev-name { font-weight: 700; }
-.badge { font-size: 10px; font-weight: 700; border-radius: 6px; padding: 1px 6px;
-         background-color: alpha(#2e9d55, 0.16); color: #2e9d55; }
-.badge.warn { background-color: alpha(#d93025, 0.14); color: #d93025; }
-.badge.plain { background-color: alpha(currentColor, 0.10); color: inherit; }
-.code { font-family: monospace; font-weight: 700; }
-.empty { opacity: 0.6; padding: 18px; }
-.sas { font-family: monospace; font-size: 34px; font-weight: 800; letter-spacing: 6px; }
-.sas-box { border-radius: 12px; background-color: alpha(#1f8fe8, 0.10); padding: 10px 22px; }
-.warn { color: #d93025; font-weight: 700; }
-.message { font-size: 15px; }
-.dropzone.hover { background-color: alpha(#1f8fe8, 0.08); }
-progressbar trough, progressbar progress { min-height: 6px; border-radius: 3px; }
+.navbar {
+  border-top: 1px solid alpha(currentColor, 0.10);
+  padding: 4px 10px 6px;
+}
+
+.navbar button {
+  border: none;
+  box-shadow: none;
+  background: none;
+  border-radius: 12px;
+  padding: 4px 18px;
+  opacity: 0.62;
+}
+
+.navbar button:checked {
+  opacity: 1;
+  color: #1f8fe8;
+  background-color: alpha(#1f8fe8, 0.10);
+}
+
+.navbar button label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.page {
+  padding: 18px 20px;
+}
+
+.hero-name {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.hero-sub {
+  opacity: 0.6;
+}
+
+.logo-ring {
+  border-radius: 999px;
+  padding: 26px;
+  background-color: alpha(currentColor, 0.05);
+}
+
+.logo-ring.active {
+  background-color: alpha(#1f8fe8, 0.13);
+}
+
+.card {
+  border-radius: 14px;
+  border: 1px solid alpha(currentColor, 0.11);
+  background-color: alpha(currentColor, 0.035);
+}
+
+.card row,
+.card .row {
+  padding: 10px 14px;
+}
+
+.card list {
+  background: none;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+  margin: 14px 4px 6px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.small {
+  font-size: 11px;
+}
+
+.pick {
+  border-radius: 14px;
+  padding: 12px 6px;
+  min-width: 76px;
+}
+
+.pick label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip {
+  border-radius: 10px;
+  padding: 2px 4px 2px 10px;
+  background-color: alpha(currentColor, 0.06);
+}
+
+.dev-icon {
+  border-radius: 12px;
+  padding: 9px;
+  background-color: alpha(#1f8fe8, 0.12);
+  color: #1f8fe8;
+}
+
+.dev-icon.lux {
+  background-color: alpha(#7a5cff, 0.14);
+  color: #7a5cff;
+}
+
+.dev-icon.off {
+  background-color: alpha(currentColor, 0.07);
+  color: alpha(currentColor, 0.5);
+}
+
+.dev-name {
+  font-weight: 700;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background-color: alpha(#2e9d55, 0.16);
+  color: #2e9d55;
+}
+
+.badge.warn {
+  background-color: alpha(#d93025, 0.14);
+  color: #d93025;
+}
+
+.badge.plain {
+  background-color: alpha(currentColor, 0.10);
+  color: inherit;
+}
+
+.code {
+  font-family: monospace;
+  font-weight: 700;
+}
+
+.empty {
+  opacity: 0.6;
+  padding: 18px;
+}
+
+.sas {
+  font-family: monospace;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 6px;
+}
+
+.sas-box {
+  border-radius: 12px;
+  background-color: alpha(#1f8fe8, 0.10);
+  padding: 10px 22px;
+}
+
+.warn {
+  color: #d93025;
+  font-weight: 700;
+}
+
+.message {
+  font-size: 15px;
+}
+
+.dropzone.hover {
+  background-color: alpha(#1f8fe8, 0.08);
+}
+
+progressbar trough,
+progressbar progress {
+  min-height: 6px;
+  border-radius: 3px;
+}
 """
 
 _css_loaded = False

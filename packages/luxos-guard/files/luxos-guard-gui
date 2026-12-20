@@ -35,24 +35,97 @@ CSS = b"""
 @define-color lg_danger #e5484d;
 @define-color lg_warn #f5a524;
 @define-color lg_ok #30a46c;
-.hero-title { font-size: 20px; font-weight: 800; }
-.hero-sub { font-size: 12px; opacity: 0.75; }
-.reason { font-weight: 600; color: @lg_danger; }
-.note { opacity: 0.8; }
-.path { font-family: monospace; font-size: 11px; opacity: 0.7; }
-.group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }
-.group-title { font-weight: 700; font-size: 13px; margin: 14px 4px 6px; }
-.row { padding: 8px 14px; }
-.row-sep { border-top: 1px solid alpha(currentColor, 0.08); }
-.hint { font-size: 11px; opacity: 0.6; }
-.badge { border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; color: #ffffff; background-color: @lg_ok; }
-.badge.off { background-color: @lg_danger; }
-.badge.critical { background-color: @lg_danger; }
-.badge.risky { background-color: @lg_warn; }
-.primary { background-image: none; background-color: @lg_accent; color: #ffffff; border-color: @lg_accent; }
-.danger { color: @lg_danger; }
-.output-view { font-family: monospace; font-size: 11px; }
-.output-view text { background-color: alpha(currentColor, 0.03); }
+
+.hero-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.hero-sub {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.reason {
+  font-weight: 600;
+  color: @lg_danger;
+}
+
+.note {
+  opacity: 0.8;
+}
+
+.path {
+  font-family: monospace;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.group {
+  border-radius: 12px;
+  border: 1px solid alpha(currentColor, 0.12);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.group-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin: 14px 4px 6px;
+}
+
+.row {
+  padding: 8px 14px;
+}
+
+.row-sep {
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+.hint {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.badge {
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: @lg_ok;
+}
+
+.badge.off {
+  background-color: @lg_danger;
+}
+
+.badge.critical {
+  background-color: @lg_danger;
+}
+
+.badge.risky {
+  background-color: @lg_warn;
+}
+
+.primary {
+  background-image: none;
+  background-color: @lg_accent;
+  color: #ffffff;
+  border-color: @lg_accent;
+}
+
+.danger {
+  color: @lg_danger;
+}
+
+.output-view {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.output-view text {
+  background-color: alpha(currentColor, 0.03);
+}
 """
 
 

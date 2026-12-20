@@ -33,17 +33,91 @@ NEIGH = [
 
 ROUTER_PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Home Router</title>
 <style>
-body{margin:0;font-family:Inter,sans-serif;background:#f3f5f9;color:#1d2433}
-header{background:#24324d;color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
-header b{font-size:18px} header span{opacity:.7;font-size:13px}
-nav{display:flex;gap:4px;padding:0 22px;background:#2e3e5e}
-nav a{color:#cfd8ea;padding:10px 14px;font-size:13px;text-decoration:none}
-nav a.on{color:#fff;border-bottom:3px solid #4d8dff}
-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px 28px}
-.card{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card h3{margin:0 0 10px;font-size:14px;color:#56607a;text-transform:uppercase;letter-spacing:.04em}
-table{width:100%;font-size:14px;border-collapse:collapse} td{padding:5px 0} td+td{text-align:right;color:#3a4459}
-.ok{color:#1f9d55;font-weight:600}
+  body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #f3f5f9;
+    color: #1d2433;
+  }
+
+  header {
+    background: #24324d;
+    color: #fff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  header b {
+    font-size: 18px;
+  }
+
+  header span {
+    opacity: .7;
+    font-size: 13px;
+  }
+
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 22px;
+    background: #2e3e5e;
+  }
+
+  nav a {
+    color: #cfd8ea;
+    padding: 10px 14px;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  nav a.on {
+    color: #fff;
+    border-bottom: 3px solid #4d8dff;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 24px 28px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  }
+
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #56607a;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  table {
+    width: 100%;
+    font-size: 14px;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: 5px 0;
+  }
+
+  td+td {
+    text-align: right;
+    color: #3a4459;
+  }
+
+  .ok {
+    color: #1f9d55;
+    font-weight: 600;
+  }
 </style></head><body>
 <header><b>Home Router</b><span>Firmware 3.2.1</span></header>
 <nav><a class="on">Status</a><a>Wireless</a><a>Network</a><a>Devices</a><a>Parental Controls</a><a>System</a></nav>

@@ -197,22 +197,73 @@ function window_css(dark):
     soft = ui.c("fg_soft", dark)
     ink = "rgba(255, 255, 255, 0.08)" if dark else "rgba(0, 0, 0, 0.08)"
     out = ui.css(dark)
-    out = out + ".fc-side { background-color: " + ("rgba(255, 255, 255, 0.03)" if dark else "rgba(0, 0, 0, 0.03)") + "; border-right: 1px solid " + ink + "; }\n"
-    out = out + ".fc-side list { background: none; padding: 8px; }\n"
-    out = out + ".fc-side row { border-radius: 8px; padding: 5px 8px; color: " + ui.c("fg", dark) + "; }\n"
-    out = out + ".fc-side row:selected { background-color: " + ui.c("accent", dark) + "; color: #ffffff; }\n"
-    out = out + ".fc-side row:selected label, .fc-side row:selected image { color: #ffffff; }\n"
-    out = out + ".fc-bar { padding: 8px 12px; border-bottom: 1px solid " + ink + "; }\n"
-    out = out + ".fc-foot { padding: 10px 12px; border-top: 1px solid " + ink + "; }\n"
-    out = out + ".fc-strip { padding: 8px 12px; border-top: 1px solid " + ink + "; background-color: " + ("rgba(255, 255, 255, 0.06)" if dark else "rgba(0, 0, 0, 0.04)") + "; }\n"
-    out = out + ".fc-list, .fc-list treeview.view { background-color: " + ("rgba(0, 0, 0, 0.12)" if dark else "#ffffff") + "; color: " + ui.c("fg", dark) + "; }\n"
-    out = out + ".fc-list treeview.view:selected { background-color: " + ui.c("accent", dark) + "; color: #ffffff; }\n"
-    out = out + ".fc-crumbs button, .fc-list header button { color: " + ui.c("fg", dark) + "; }\n"
-    out = out + ".fc-list header button { background: none; border-color: " + ink + "; }\n"
-    out = out + ".fc-crumbs button { padding: 2px 7px; border: none; background: none; box-shadow: none; }\n"
-    out = out + ".fc-crumbs button:hover { background-color: " + ink + "; }\n"
-    out = out + ".fc-empty { color: " + soft + "; }\n"
-    out = out + ".fc-preview { border-left: 1px solid " + ink + "; padding: 12px; }\n"
+    out = (out + ".fc-side {"
+            + " background-color: " + ("rgba(255, 255, 255, 0.03)" if dark else "rgba(0, 0, 0, 0.03)") + ";"
+            + " border-right: 1px solid " + ink + ";"
+        + " }\n")
+    out = (out + ".fc-side list {"
+            + " background: none;"
+            + " padding: 8px;"
+        + " }\n")
+    out = (out + ".fc-side row {"
+            + " border-radius: 8px;"
+            + " padding: 5px 8px;"
+            + " color: " + ui.c("fg", dark) + ";"
+        + " }\n")
+    out = (out + ".fc-side row:selected {"
+            + " background-color: " + ui.c("accent", dark) + ";"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".fc-side row:selected label,"
+        + " .fc-side row:selected image {"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".fc-bar {"
+            + " padding: 8px 12px;"
+            + " border-bottom: 1px solid " + ink + ";"
+        + " }\n")
+    out = (out + ".fc-foot {"
+            + " padding: 10px 12px;"
+            + " border-top: 1px solid " + ink + ";"
+        + " }\n")
+    out = (out + ".fc-strip {"
+            + " padding: 8px 12px;"
+            + " border-top: 1px solid " + ink + ";"
+            + " background-color: " + ("rgba(255, 255, 255, 0.06)" if dark else "rgba(0, 0, 0, 0.04)") + ";"
+        + " }\n")
+    out = (out + ".fc-list,"
+        + " .fc-list treeview.view {"
+            + " background-color: " + ("rgba(0, 0, 0, 0.12)" if dark else "#ffffff") + ";"
+            + " color: " + ui.c("fg", dark) + ";"
+        + " }\n")
+    out = (out + ".fc-list treeview.view:selected {"
+            + " background-color: " + ui.c("accent", dark) + ";"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".fc-crumbs button,"
+        + " .fc-list header button {"
+            + " color: " + ui.c("fg", dark) + ";"
+        + " }\n")
+    out = (out + ".fc-list header button {"
+            + " background: none;"
+            + " border-color: " + ink + ";"
+        + " }\n")
+    out = (out + ".fc-crumbs button {"
+            + " padding: 2px 7px;"
+            + " border: none;"
+            + " background: none;"
+            + " box-shadow: none;"
+        + " }\n")
+    out = (out + ".fc-crumbs button:hover {"
+            + " background-color: " + ink + ";"
+        + " }\n")
+    out = (out + ".fc-empty {"
+            + " color: " + soft + ";"
+        + " }\n")
+    out = (out + ".fc-preview {"
+            + " border-left: 1px solid " + ink + ";"
+            + " padding: 12px;"
+        + " }\n")
     return out
 end
 

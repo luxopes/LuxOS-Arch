@@ -11,7 +11,17 @@ load luxos_i18n as i18n
 load luxos_settings_ui as ui
 
 CLI = "/usr/bin/luxos-firewall"
-CSS = ".fw-on { color: #2e9d4f; font-weight: 600; }\n.fw-off { color: #c0392b; font-weight: 600; }\n.fw-error { color: #c0392b; }\n"
+CSS = (".fw-on {"
+        + " color: #2e9d4f;"
+        + " font-weight: 600;"
+    + " }\n"
+    + ".fw-off {"
+        + " color: #c0392b;"
+        + " font-weight: 600;"
+    + " }\n"
+    + ".fw-error {"
+        + " color: #c0392b;"
+    + " }\n")
 
 fw = {"outer": 0, "page": 0, "css": 0, "rows": {}, "building": False, "busy": False, "buttons": {},
       "combos": {}, "switch": 0, "ts_switch": 0, "port": 0, "proto": 0, "from": 0, "message": "", "timer": 0,

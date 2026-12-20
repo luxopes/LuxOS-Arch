@@ -44,15 +44,51 @@ SYSTEM_POWER = [["Lock Screen", "system-lock-screen-symbolic", ["sh", "-c", "exe
     ["Sign Out", "system-log-out-symbolic", ["sh", "-c", "exec loginctl terminate-session \"${XDG_SESSION_ID:-auto}\""]],
     ["Restart", "system-reboot-symbolic", ["systemctl", "reboot"]],
     ["Shut Down", "system-shutdown-symbolic", ["systemctl", "poweroff"]]]
-SYSTEM_CSS = (".lx-avatar { border-radius: 999px; min-width: 36px; min-height: 36px; font-weight: 800; color: white;"
-    + " background-image: linear-gradient(135deg, #3d7bff, #8b4dff); }\n"
-    + ".lx-system button.lx-row:focus { background-color: @lx_tile_hover; }\n"
-    + "button.lx-account { background: none; background-image: none; border: none; box-shadow: none; outline: none; padding: 2px 4px; border-radius: 10px; }\n"
-    + "button.lx-account:hover, button.lx-account:focus { background-color: @lx_tile_hover; }\n"
-    + "button.lx-power { background: none; background-image: none; border: none; box-shadow: none; outline: none; padding: 2px 0; border-radius: 8px; }\n"
-    + "button.lx-power .lx-bubble { min-width: 34px; min-height: 34px; }\n"
-    + "button.lx-power:hover .lx-bubble, button.lx-power:focus .lx-bubble { background-color: @lx_tile_hover; }\n"
-    + "button.lx-power label { font-size: 11px; color: @lx_fg_secondary; }\n")
+SYSTEM_CSS = (".lx-avatar {"
+        + " border-radius: 999px;"
+        + " min-width: 36px;"
+        + " min-height: 36px;"
+        + " font-weight: 800;"
+        + " color: white;"
+        + " background-image: linear-gradient(135deg, #3d7bff, #8b4dff);"
+    + " }\n"
+    + ".lx-system button.lx-row:focus {"
+        + " background-color: @lx_tile_hover;"
+    + " }\n"
+    + "button.lx-account {"
+        + " background: none;"
+        + " background-image: none;"
+        + " border: none;"
+        + " box-shadow: none;"
+        + " outline: none;"
+        + " padding: 2px 4px;"
+        + " border-radius: 10px;"
+    + " }\n"
+    + "button.lx-account:hover,"
+    + " button.lx-account:focus {"
+        + " background-color: @lx_tile_hover;"
+    + " }\n"
+    + "button.lx-power {"
+        + " background: none;"
+        + " background-image: none;"
+        + " border: none;"
+        + " box-shadow: none;"
+        + " outline: none;"
+        + " padding: 2px 0;"
+        + " border-radius: 8px;"
+    + " }\n"
+    + "button.lx-power .lx-bubble {"
+        + " min-width: 34px;"
+        + " min-height: 34px;"
+    + " }\n"
+    + "button.lx-power:hover .lx-bubble,"
+    + " button.lx-power:focus .lx-bubble {"
+        + " background-color: @lx_tile_hover;"
+    + " }\n"
+    + "button.lx-power label {"
+        + " font-size: 11px;"
+        + " color: @lx_fg_secondary;"
+    + " }\n")
 GAP = 6
 EDGE = 8
 NM = "org.freedesktop.NetworkManager"
@@ -424,7 +460,12 @@ function face_update():
     css = SYSTEM_CSS
     if key != "":
         uri = "file://" + path.replace("%", "%25").replace(" ", "%20").replace("\"", "%22")
-        css = css + ".lx-avatar.photo { background-image: url(\"" + uri + "\"); background-size: cover; background-position: center; color: transparent; }\n"
+        css = (css + ".lx-avatar.photo {"
+                + " background-image: url(\"" + uri + "\");"
+                + " background-size: cover;"
+                + " background-position: center;"
+                + " color: transparent;"
+            + " }\n")
     end
     call luxos_gtk.css_set(P["face_css"], css)
     call luxos_gtk.widget_set_class(P["w"]["face"], "photo", key != "")

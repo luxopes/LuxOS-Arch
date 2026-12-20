@@ -55,41 +55,175 @@ POWERSAVER = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduse
 WEEKDAYS = ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
 
 CSS = b"""
-.sky { color: white; }
-.sky label { text-shadow: 0 1px 3px alpha(black, 0.35); }
-.sky scrolledwindow, .sky viewport, .sky list, .sky stack { background: transparent; }
-.units-banner { background-color: alpha(#0b1426, 0.55); border-radius: 14px;
-                border: 1px solid alpha(white, 0.14); }
-.units-banner .banner-title { font-weight: 700; }
-.units-banner button { border-radius: 999px; padding: 4px 16px; font-weight: 700; color: white;
-                       background-image: none; background-color: alpha(white, 0.16); border: none;
-                       box-shadow: none; text-shadow: none; }
-.units-banner button.primary { background-color: #3d7bff; }
-.units-banner button.flat-close { padding: 4px; background-color: transparent; }
-.place { font-size: 26px; font-weight: 600; }
-.big-temp { font-size: 76px; font-weight: 200; }
-.cond { font-size: 17px; font-weight: 600; }
-.hilo { font-size: 15px; font-weight: 600; }
-.card { background-color: alpha(#0b1426, 0.2); border: 1px solid alpha(white, 0.1); border-radius: 14px; }
-.card-title { font-size: 11px; font-weight: 700; opacity: 0.7; }
-.hour-time { font-size: 13px; font-weight: 600; }
-.hour-temp { font-size: 16px; font-weight: 600; }
-.pop { font-size: 11px; font-weight: 700; color: #dff0ff; }
-.day-name { font-size: 15px; font-weight: 600; }
-.day-min { font-size: 15px; font-weight: 600; opacity: 0.6; }
-.day-max { font-size: 15px; font-weight: 600; }
-.tile-value { font-size: 24px; font-weight: 500; }
-.tile-sub { font-size: 12px; opacity: 0.8; }
-.footer { font-size: 11px; opacity: 0.75; }
-.offline { font-weight: 700; opacity: 1; }
-.sidebar row { padding: 8px 12px; border-radius: 10px; margin: 2px 6px; }
-.side-name { font-weight: 700; }
-.side-sub { font-size: 11px; opacity: 0.7; }
-.side-temp { font-size: 22px; font-weight: 300; }
-.state-title { font-size: 20px; font-weight: 800; }
-.primary { border-radius: 999px; padding: 6px 22px; font-weight: 700; background-image: none;
-           background-color: #3d7bff; color: white; border: none; box-shadow: none; }
-.dim { opacity: 0.7; }
+.sky {
+  color: white;
+}
+
+.sky label {
+  text-shadow: 0 1px 3px alpha(black, 0.35);
+}
+
+.sky scrolledwindow,
+.sky viewport,
+.sky list,
+.sky stack {
+  background: transparent;
+}
+
+.units-banner {
+  background-color: alpha(#0b1426, 0.55);
+  border-radius: 14px;
+  border: 1px solid alpha(white, 0.14);
+}
+
+.units-banner .banner-title {
+  font-weight: 700;
+}
+
+.units-banner button {
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-weight: 700;
+  color: white;
+  background-image: none;
+  background-color: alpha(white, 0.16);
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.units-banner button.primary {
+  background-color: #3d7bff;
+}
+
+.units-banner button.flat-close {
+  padding: 4px;
+  background-color: transparent;
+}
+
+.place {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.big-temp {
+  font-size: 76px;
+  font-weight: 200;
+}
+
+.cond {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.hilo {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card {
+  background-color: alpha(#0b1426, 0.2);
+  border: 1px solid alpha(white, 0.1);
+  border-radius: 14px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.hour-time {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hour-temp {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pop {
+  font-size: 11px;
+  font-weight: 700;
+  color: #dff0ff;
+}
+
+.day-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.day-min {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+.day-max {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tile-value {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.tile-sub {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.footer {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.offline {
+  font-weight: 700;
+  opacity: 1;
+}
+
+.sidebar row {
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 2px 6px;
+}
+
+.side-name {
+  font-weight: 700;
+}
+
+.side-sub {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.side-temp {
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.state-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.primary {
+  border-radius: 999px;
+  padding: 6px 22px;
+  font-weight: 700;
+  background-image: none;
+  background-color: #3d7bff;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
+
+.dim {
+  opacity: 0.7;
+}
 """
 
 _PIX = {}

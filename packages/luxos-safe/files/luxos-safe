@@ -882,14 +882,42 @@ def gui(mode):
 
     css = Gtk.CssProvider()
     css.load_from_data(b"""
-        .safe-title { font-size: 20px; font-weight: 800; }
-        .dim { opacity: 0.65; }
-        .error { color: #ff453a; }
-        .primary { border-radius: 999px; padding: 6px 20px; font-weight: 700; background-image: none;
-                   background-color: #3d7bff; color: white; border: none; box-shadow: none; }
-        entry { border-radius: 10px; padding: 6px 10px; min-height: 30px; }
-        .group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); padding: 4px 14px;
-                 background-color: alpha(currentColor, 0.04); }
+        .safe-title {
+          font-size: 20px;
+          font-weight: 800;
+        }
+
+        .dim {
+          opacity: 0.65;
+        }
+
+        .error {
+          color: #ff453a;
+        }
+
+        .primary {
+          border-radius: 999px;
+          padding: 6px 20px;
+          font-weight: 700;
+          background-image: none;
+          background-color: #3d7bff;
+          color: white;
+          border: none;
+          box-shadow: none;
+        }
+
+        entry {
+          border-radius: 10px;
+          padding: 6px 10px;
+          min-height: 30px;
+        }
+
+        .group {
+          border-radius: 12px;
+          border: 1px solid alpha(currentColor, 0.12);
+          padding: 4px 14px;
+          background-color: alpha(currentColor, 0.04);
+        }
     """)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
                                              Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)

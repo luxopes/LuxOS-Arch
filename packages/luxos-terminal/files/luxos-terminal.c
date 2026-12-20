@@ -1584,12 +1584,26 @@ static void on_startup(GApplication *ga, gpointer d)
     if (!url_regex) g_warning("URL regex failed");
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "window.luxos-terminal.background, window.luxos-terminal notebook,"
-        " window.luxos-terminal notebook > stack, window.luxos-terminal scrolledwindow { background-color: transparent; }"
-        " window.luxos-terminal vte-terminal { padding: 4px 8px; }"
-        " window.luxos-terminal notebook > header { padding: 0; }"
-        " window.luxos-terminal notebook > header tab { padding: 2px 6px; min-height: 0; }"
-        " window.luxos-terminal notebook > header tab button { padding: 0; min-height: 16px; min-width: 16px; }",
+        "window.luxos-terminal.background,"
+        " window.luxos-terminal notebook, window.luxos-terminal notebook > stack,"
+        " window.luxos-terminal scrolledwindow {"
+            " background-color: transparent;"
+        " }"
+        " window.luxos-terminal vte-terminal {"
+            " padding: 4px 8px;"
+        " }"
+        " window.luxos-terminal notebook > header {"
+            " padding: 0;"
+        " }"
+        " window.luxos-terminal notebook > header tab {"
+            " padding: 2px 6px;"
+            " min-height: 0;"
+        " }"
+        " window.luxos-terminal notebook > header tab button {"
+            " padding: 0;"
+            " min-height: 16px;"
+            " min-width: 16px;"
+        " }",
         -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
                                               /* nad vlastnim stylem VTE (padding 1px) */

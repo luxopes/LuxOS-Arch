@@ -297,7 +297,8 @@ print(json.dumps(out))
             self.assertEqual(float(ink[key]), float(defines[name]), name)
 
     def test_values_match_glass_and_widgets(self):
-        glass = (FILES / "lsl/luxos_glass.lsl").read_text()
+        # one string per CSS line: join them to get the rules
+        glass = re.sub(r'"\s*\+ "', "", (FILES / "lsl/luxos_glass.lsl").read_text())
         widgets = (FILES / "lsl/luxos-widgets.lsl").read_text()
         ref = (HERE / "glass-ref/luxos-glass-material.c").read_text()
         # sklo oken a karty widgetu maji vlastni hodnoty (WINDOW_GLASS z tokenu nahradil MATERIAL); tady jen semafor a hrany

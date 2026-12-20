@@ -24,29 +24,117 @@ from luxos_i18n import _  # noqa: E402
 
 ACCENT = "#3d7bff"
 CSS = """
-.luxai-seg button { padding: 4px 14px; }
-.luxai-seg button:checked { background-image: none; background-color: ACCENT; color: white; border-color: ACCENT;
-                            box-shadow: none; text-shadow: none; }
-.luxai-seg button:checked label { color: white; }
-.luxai-hint { font-size: 12px; opacity: 0.7; }
-.luxai-error { color: #ff453a; }
-.luxai-good { color: #30d158; }
-.luxai-sent { font-weight: 700; }
-.luxai-code { font-family: monospace; font-size: 24px; font-weight: 700; letter-spacing: 10px;
-              min-height: 44px; padding: 4px 14px; }
-.luxai-primary { border-radius: 8px; padding: 6px 20px; font-weight: 700; background-image: none;
-                 background-color: ACCENT; color: white; border: none; box-shadow: none; text-shadow: none; }
-.luxai-primary:disabled { background-color: alpha(ACCENT, 0.4); color: alpha(white, 0.8); }
-.luxai-primary label { color: white; }
-.luxai-link { border: none; background: none; box-shadow: none; color: ACCENT; padding: 2px 4px; }
-.luxai-link:disabled { color: alpha(currentColor, 0.45); }
-.luxai-action { border-radius: 8px; }
-.luxai-terms { font-size: 13px; }
-levelbar.luxai-strength trough { min-height: 5px; border-radius: 3px; }
-levelbar.luxai-strength block { min-height: 5px; border-radius: 3px; }
-levelbar.luxai-strength block.weak { background: #ff453a; background-image: none; border-color: #ff453a; }
-levelbar.luxai-strength block.medium { background: #ff9f0a; background-image: none; border-color: #ff9f0a; }
-levelbar.luxai-strength block.strong { background: #30d158; background-image: none; border-color: #30d158; }
+.luxai-seg button {
+  padding: 4px 14px;
+}
+
+.luxai-seg button:checked {
+  background-image: none;
+  background-color: ACCENT;
+  color: white;
+  border-color: ACCENT;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.luxai-seg button:checked label {
+  color: white;
+}
+
+.luxai-hint {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.luxai-error {
+  color: #ff453a;
+}
+
+.luxai-good {
+  color: #30d158;
+}
+
+.luxai-sent {
+  font-weight: 700;
+}
+
+.luxai-code {
+  font-family: monospace;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  min-height: 44px;
+  padding: 4px 14px;
+}
+
+.luxai-primary {
+  border-radius: 8px;
+  padding: 6px 20px;
+  font-weight: 700;
+  background-image: none;
+  background-color: ACCENT;
+  color: white;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.luxai-primary:disabled {
+  background-color: alpha(ACCENT, 0.4);
+  color: alpha(white, 0.8);
+}
+
+.luxai-primary label {
+  color: white;
+}
+
+.luxai-link {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: ACCENT;
+  padding: 2px 4px;
+}
+
+.luxai-link:disabled {
+  color: alpha(currentColor, 0.45);
+}
+
+.luxai-action {
+  border-radius: 8px;
+}
+
+.luxai-terms {
+  font-size: 13px;
+}
+
+levelbar.luxai-strength trough {
+  min-height: 5px;
+  border-radius: 3px;
+}
+
+levelbar.luxai-strength block {
+  min-height: 5px;
+  border-radius: 3px;
+}
+
+levelbar.luxai-strength block.weak {
+  background: #ff453a;
+  background-image: none;
+  border-color: #ff453a;
+}
+
+levelbar.luxai-strength block.medium {
+  background: #ff9f0a;
+  background-image: none;
+  border-color: #ff9f0a;
+}
+
+levelbar.luxai-strength block.strong {
+  background: #30d158;
+  background-image: none;
+  border-color: #30d158;
+}
 """.replace("ACCENT", ACCENT).encode()
 _css_done = [False]
 

@@ -289,21 +289,44 @@ bar_sel() {
 # Barva textu a ikon listy pro okna v bar_windows: ink_rules BARVA STIN(0/1)
 ink_rules() {
     local fg=$1 shadow=$2
-    printf '%s { color: %s; }\n' "$(bar_sel '' ' label' ' button' ' image')" "$fg"
+    cat <<EOF
+$(bar_sel '' ' label' ' button' ' image') {
+  color: $fg;
+}
+EOF
     if (( shadow )); then
-        printf '%s { text-shadow: 0 1px 2px alpha(black, 0.35); } %s { -gtk-icon-shadow: 0 1px 2px alpha(black, 0.35); }\n' \
-            "$(bar_sel ' label')" "$(bar_sel ' image')"
+        cat <<EOF
+$(bar_sel ' label') {
+  text-shadow: 0 1px 2px alpha(black, 0.35);
+}
+$(bar_sel ' image') {
+  -gtk-icon-shadow: 0 1px 2px alpha(black, 0.35);
+}
+EOF
     else
-        printf '%s { text-shadow: none; -gtk-icon-shadow: none; }\n' "$(bar_sel ' label' ' image')"
+        cat <<EOF
+$(bar_sel ' label' ' image') {
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+EOF
     fi
-    # Nabidky a vyskakovaci okna pluginu (zvuk, Wi-Fi, ...): GTK je ve stromu CSS veda pod tlacitkem
-    # listy (window(XfcePanelWindow) button window.popup menu menuitem label) - barvu a stin vratit
-    # motivu, jinak by byl text listy i v nabidce.
-    printf '%s { color: inherit; text-shadow: none; -gtk-icon-shadow: none; }\n' \
-        "$(bar_sel ' window label' ' window button' ' window image' ' popover label' ' popover button' ' popover image')"
-    # cisla ploch (pager)
-    printf '%s { color: alpha(%s, 0.55); }\n' "$(bar_sel ' grid > button label')" "$fg"
-    printf '%s { color: %s; }\n' "$(bar_sel ' grid > button:checked label')" "$fg"
+    # Menus and popovers of the panel plugins sit under the panel button in the GTK CSS tree
+    # (window button window.popup menu menuitem label): give them back the theme colour and shadow.
+    # The last two rules are the workspace numbers (pager).
+    cat <<EOF
+$(bar_sel ' window label' ' window button' ' window image' ' popover label' ' popover button' ' popover image') {
+  color: inherit;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+$(bar_sel ' grid > button label') {
+  color: alpha($fg, 0.55);
+}
+$(bar_sel ' grid > button:checked label') {
+  color: $fg;
+}
+EOF
 }
 
 # Barva textu horni listy: WhiteSur pocita s tmavou listou, ve svetlem rezimu ji prebarvime.
@@ -340,19 +363,57 @@ panel_css() {
     # luxos-bar) rovne, jinak by v rozich prosvitala tapeta. Externi pluginy (vlastni okna ve svem
     # procesu) maji tutez tridu - bez zaobleni; krajni plugin by kreslil pres roh, proto jsou na
     # zacatku a na konci listy pruhledne oddelovace (bar_layout).
-    [[ $BAR_STYLE == rounded ]] &&
-        block+="#XfcePanelWindow.xfce4-panel.background { border-radius: 0 0 10px 10px; }"$'\n'"#XfcePanelWindowWrapper.xfce4-panel.background, #XfcePanelWindow.xfce4-panel.background.luxos-covered { border-radius: 0; }"$'\n'
+    if [[ $BAR_STYLE == rounded ]]; then
+        block+="#XfcePanelWindow.xfce4-panel.background {
+  border-radius: 0 0 10px 10px;
+}
+#XfcePanelWindowWrapper.xfce4-panel.background, #XfcePanelWindow.xfce4-panel.background.luxos-covered {
+  border-radius: 0;
+}
+"
+    fi
     # pager v rezimu cisel (vychozi LuxOS, luxos-session): tlacitka v mrizce - jine pluginy listy mrizku nemaji
-    block+="$(bar_sel ' grid > button') { min-width: 20px; min-height: 0; padding: 0 4px; margin: 4px 1px; border-radius: 6px; background: transparent; box-shadow: none; border: none; }"$'\n'
-    block+="$(bar_sel ' grid > button label') { font-weight: 600; }"$'\n'
-    [[ $mode == light ]] || block+="$(bar_sel ' grid > button label') { color: alpha($fg, 0.55); }"$'\n'"$(bar_sel ' grid > button:checked label') { color: $fg; }"$'\n'
-    block+="$(bar_sel ' grid > button:hover') { background: alpha($fg, 0.08); }"$'\n'
-    block+="$(bar_sel ' grid > button:checked') { background: alpha(#3d7bff, 0.22); }"$'\n'
-    # miniatury (zapnute v nastaveni pageru): bez sedych bloku; ztmaveni neaktivnich ploch kresli libwnck napevno
-    block+="$(bar_sel ' wnck-pager') { background: transparent; }"$'\n'
-    block+="$(bar_sel ' wnck-pager:hover') { background: alpha($fg, 0.08); }"$'\n'
-    block+="$(bar_sel ' wnck-pager:selected') { background: alpha(#3d7bff, 0.22); }"$'\n'
-    block+="/* LuxOS appearance end */"
+    block+="$(bar_sel ' grid > button') {
+  min-width: 20px;
+  min-height: 0;
+  padding: 0 4px;
+  margin: 4px 1px;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+$(bar_sel ' grid > button label') {
+  font-weight: 600;
+}
+"
+    if [[ $mode != light ]]; then
+        block+="$(bar_sel ' grid > button label') {
+  color: alpha($fg, 0.55);
+}
+$(bar_sel ' grid > button:checked label') {
+  color: $fg;
+}
+"
+    fi
+    # wnck-pager = thumbnails (enabled in the pager settings): no grey blocks. libwnck itself darkens
+    # the inactive workspaces.
+    block+="$(bar_sel ' grid > button:hover') {
+  background: alpha($fg, 0.08);
+}
+$(bar_sel ' grid > button:checked') {
+  background: alpha(#3d7bff, 0.22);
+}
+$(bar_sel ' wnck-pager') {
+  background: transparent;
+}
+$(bar_sel ' wnck-pager:hover') {
+  background: alpha($fg, 0.08);
+}
+$(bar_sel ' wnck-pager:selected') {
+  background: alpha(#3d7bff, 0.22);
+}
+/* LuxOS appearance end */"
     old=$(sed -n '/\/\* LuxOS appearance begin \*\//,/\/\* LuxOS appearance end \*\//p' "$css")
     [[ $old == "$block" ]] && return 1
     sed -i '/\/\* LuxOS appearance begin \*\//,/\/\* LuxOS appearance end \*\//d' "$css"
@@ -368,22 +429,53 @@ gtk4_css() {
     local css="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" block old b='windowcontrols > button'
     mkdir -p "${css%/*}"
     touch "$css"
-    block="/* LuxOS window buttons begin */"$'\n'
-    # kolecko kresli obrazek v tlacitku (tlacitko samo se v zahlavi roztahne na celou vysku)
-    block+="windowcontrols { border-spacing: 0; }"$'\n'
-    block+="$b, $b:hover, $b:active, $b:backdrop { min-width: 0; min-height: 0; padding: 0 5px; margin: 0;"
-    block+=" border: none; background: none; box-shadow: none; transition: none; }"$'\n'
-    block+="$b > image { min-width: 0; min-height: 0; padding: 1px; margin: 0; border-radius: 999px;"
-    block+=" background-image: none; box-shadow: inset 0 0 0 1px alpha(black, 0.12); color: transparent;"
-    block+=" -gtk-icon-size: 12px; }"$'\n'
-    block+="$b.close > image { background-color: #ff5f57; }"$'\n'
-    block+="$b.minimize > image { background-color: #febc2e; }"$'\n'
-    block+="$b.maximize > image { background-color: #28c840; }"$'\n'
-    block+="$b:hover > image { color: alpha(black, 0.55); }"$'\n'
-    block+="$b:active > image { filter: brightness(0.85); }"$'\n'
-    # neaktivni okno: sede jako v macOS, pod mysi zase barevne
-    block+="$b:backdrop:not(:hover) > image { background-color: alpha(currentColor, 0.2); box-shadow: none; }"$'\n'
-    block+="/* LuxOS window buttons end */"
+    # The circle is drawn by the image: the button itself stretches to the height of the header.
+    # Inactive windows have grey buttons, coloured again under the mouse.
+    block="/* LuxOS window buttons begin */
+windowcontrols {
+  border-spacing: 0;
+}
+$b, $b:hover, $b:active, $b:backdrop {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 5px;
+  margin: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+$b > image {
+  min-width: 0;
+  min-height: 0;
+  padding: 1px;
+  margin: 0;
+  border-radius: 999px;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px alpha(black, 0.12);
+  color: transparent;
+  -gtk-icon-size: 12px;
+}
+$b.close > image {
+  background-color: #ff5f57;
+}
+$b.minimize > image {
+  background-color: #febc2e;
+}
+$b.maximize > image {
+  background-color: #28c840;
+}
+$b:hover > image {
+  color: alpha(black, 0.55);
+}
+$b:active > image {
+  filter: brightness(0.85);
+}
+$b:backdrop:not(:hover) > image {
+  background-color: alpha(currentColor, 0.2);
+  box-shadow: none;
+}
+/* LuxOS window buttons end */"
     old=$(sed -n '/\/\* LuxOS window buttons begin \*\//,/\/\* LuxOS window buttons end \*\//p' "$css")
     [[ $old == "$block" ]] && return 0
     sed -i '/\/\* LuxOS window buttons begin \*\//,/\/\* LuxOS window buttons end \*\//d' "$css"

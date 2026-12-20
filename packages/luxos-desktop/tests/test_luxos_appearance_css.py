@@ -16,6 +16,7 @@ if _tg_d != "/":
 else:
     _tg_os.environ.pop("DISPLAY", None)
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -61,6 +62,10 @@ class PanelCss(unittest.TestCase):
         except OSError:
             return ""
 
+    def read_css(self, path):
+        """CSS with every rule on one line, so that tests do not depend on the layout."""
+        return re.sub(r"\n(  |(?=\}))", " ", self.read(path)).replace("  ", " ")
+
     def restarts(self, expected):
         # restart bezi na pozadi (&): chvili pockat, pak spocitat
         for _ in range(40):
@@ -72,7 +77,7 @@ class PanelCss(unittest.TestCase):
 
     def test_light_block(self):
         self.run_css("light")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("#XfcePanelWindow, #XfcePanelWindowWrapper, #XfcePanelWindow label", css)
         self.assertIn("#XfcePanelWindow grid > button:checked, #XfcePanelWindowWrapper grid > button:checked"
                       " { background: alpha(#3d7bff, 0.22); }", css)
@@ -81,7 +86,7 @@ class PanelCss(unittest.TestCase):
 
     def test_dark_block_without_text_color(self):
         self.run_css("dark")
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertNotIn("#XfcePanelWindow label", css)
         self.assertNotIn("color: inherit", css)
         self.assertIn("alpha(#ffffff, 0.55)", css)
@@ -96,7 +101,7 @@ class PanelCss(unittest.TestCase):
         self.assertEqual(self.restarts(1), 1)          # beze zmeny bloku zadny restart
         self.run_css("dark")
         self.assertEqual(self.restarts(2), 2)
-        css = self.read(self.css)
+        css = self.read_css(self.css)
         self.assertIn("label { color: red; }", css)
         self.assertEqual(css.count("LuxOS appearance begin"), 1)
 
@@ -108,7 +113,7 @@ class PanelCss(unittest.TestCase):
             f.write("/* moje */\nlabel { color: red; }\n")
         self.run_css("light")
         self.run_css("dark")
-        css = self.read(css4)
+        css = self.read_css(css4)
         self.assertIn("label { color: red; }", css)
         self.assertEqual(css.count("LuxOS window buttons begin"), 1)
         self.assertIn("windowcontrols > button.close > image { background-color: #ff5f57; }", css)
@@ -117,7 +122,7 @@ class PanelCss(unittest.TestCase):
         self.assertNotIn("XfcePanelWindow", css)       # blok listy patri jen do GTK 3
         self.run_css("dark")                            # blok GTK 4 beze zmeny: zadny dalsi restart listy
         self.assertEqual(self.restarts(2), 2)
-        self.assertEqual(self.read(css4), css)
+        self.assertEqual(self.read_css(css4), css)
         # CSS musi GTK 4 nacist bez chyb (jinak by pravidla tise neplatila)
         try:
             import gi

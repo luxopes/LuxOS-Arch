@@ -48,7 +48,12 @@ CATALOG = [["Windows", [["Close window", "close_window_key"], ["Minimize window"
 KEY_LABELS = {"space": "Space", "Escape": "Esc", "Tab": "Tab", "Return": "Return", "Up": "↑", "Down": "↓", "Left": "←",
     "Right": "→", "Print": "Print Screen", "grave": "`", "comma": ",", "period": ".", "minus": "-", "equal": "=",
     "slash": "/", "BackSpace": "Backspace", "Delete": "Delete", "XF86Calculator": "Calculator", "XF86LaunchA": "Launch A"}
-CSS = ".accel { font-weight: 600; }\n.keyboard-tabs { margin: 22px 0 2px 0; }\n"
+CSS = (".accel {"
+        + " font-weight: 600;"
+    + " }\n"
+    + ".keyboard-tabs {"
+        + " margin: 22px 0 2px 0;"
+    + " }\n")
 # Polohy posuvniku: znaky za sekundu (0 = vypnuto) a prodleva v ms (od dlouhe po kratkou jako v macOS)
 RATES = [0, 3, 6, 10, 15, 20, 25, 30, 40, 50]
 DELAYS = [2000, 1500, 1200, 900, 600, 500, 400, 300, 250, 200]

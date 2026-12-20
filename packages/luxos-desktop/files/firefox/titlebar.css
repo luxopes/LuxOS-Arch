@@ -6,13 +6,11 @@
  * luxos.titlebar.trafficlights. Kazde pravidlo cili primo na .titlebar-button > .toolbarbutton-icon:
  * kdyz nova verze Firefoxu tyto prvky prejmenuje, pravidla nic nenajdou a zustanou puvodni tlacitka
  * Firefoxu (nikdy chybejici tlacitka). Hlida to test packages/luxos-desktop/tests/test_firefox_titlebar.py. */
-
 /* roztec 24 px (kolecko 14 px + 5 px z kazde strany), jen kdyz struktura tlacitek odpovida */
 .titlebar-buttonbox:has(> .titlebar-button > .toolbarbutton-icon) {
   --titlebar-button-size: 14px;
   --titlebar-button-spacing: 5px;
-  --titlebar-button-end-spacing: 5px;
-  /* odsazeni od okraje okna jako button_offset=10 v xfwm4 (vnejsi strana podle umisteni tlacitek) */
+  --titlebar-button-end-spacing: 5px;  /* odsazeni od okraje okna jako button_offset=10 v xfwm4 (vnejsi strana podle umisteni tlacitek) */
   padding-inline-end: 10px;
 
   @media (-moz-gtk-csd-reversed-placement) {
@@ -61,8 +59,7 @@
 :root .titlebar-buttonbox > .titlebar-button:is(.titlebar-max, .titlebar-restore) > .toolbarbutton-icon {
   --luxos-tl-bg: light-dark(#39ea49, #59c837);
   --luxos-tl-ring: light-dark(#2bd638, #58c437);
-  --luxos-tl-pressed: light-dark(#13c11e, #47a02c);
-  /* maximalizovat: sipky ven (jako v macOS), obnovit: sipky dovnitr (maximize-toggled) */
+  --luxos-tl-pressed: light-dark(#13c11e, #47a02c);  /* maximalizovat: sipky ven (jako v macOS), obnovit: sipky dovnitr (maximize-toggled) */
   --luxos-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5.8 4h4.2v4.2zM4 5.8v4.2h4.2z' fill='%23000' fill-opacity='.5'/%3E%3C/svg%3E");
 }
 

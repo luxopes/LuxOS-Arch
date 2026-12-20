@@ -384,22 +384,60 @@ function sidebar_css():
     if not S["glass"]:
         tint = [tint[0], tint[1], tint[2], 1.0]
     end
-    out = ".sidebar, .sidebar-scroll, .side-list, .side-list row { background-color: transparent; }\n"
+    out = (".sidebar,"
+        + " .sidebar-scroll,"
+        + " .side-list,"
+        + " .side-list row {"
+            + " background-color: transparent;"
+        + " }\n")
     # Oddelovac lezi na souvislem sklu, CSS border by zabral pixel s nezatonavanym pozadim.
-    out = out + ".sidebar { background-color: " + tokens.css_color(tint) + "; color: " + ui.c("fg", dark) + "; box-shadow: inset -1px 0 " + ui.c("border", dark) + "; }\n"
-    out = out + ".side-list row { min-height: 30px; padding: 0 8px; margin: 0 10px; border-radius: 6px; }\n"
-    out = out + ".side-list row:hover { background-color: " + ui.c("tile", dark) + "; }\n"
-    out = out + ".side-list row:selected { background-color: " + ui.c("accent", dark) + "; color: #ffffff; }\n"
-    out = out + ".side-list row:selected label { color: #ffffff; }\n"
-    out = out + ".side-list row.side-gap { min-height: 10px; }\n"
-    out = out + ".side-arrow { opacity: 0.45; }\n"
-    out = out + ".plate { min-width: 20px; min-height: 20px; border-radius: 5px; color: #ffffff; }\n"
-    out = out + ".plate image { -gtk-icon-style: symbolic; color: #ffffff; }\n"
+    out = (out + ".sidebar {"
+            + " background-color: " + tokens.css_color(tint) + ";"
+            + " color: " + ui.c("fg", dark) + ";"
+            + " box-shadow: inset -1px 0 " + ui.c("border", dark) + ";"
+        + " }\n")
+    out = (out + ".side-list row {"
+            + " min-height: 30px;"
+            + " padding: 0 8px;"
+            + " margin: 0 10px;"
+            + " border-radius: 6px;"
+        + " }\n")
+    out = (out + ".side-list row:hover {"
+            + " background-color: " + ui.c("tile", dark) + ";"
+        + " }\n")
+    out = (out + ".side-list row:selected {"
+            + " background-color: " + ui.c("accent", dark) + ";"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".side-list row:selected label {"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".side-list row.side-gap {"
+            + " min-height: 10px;"
+        + " }\n")
+    out = (out + ".side-arrow {"
+            + " opacity: 0.45;"
+        + " }\n")
+    out = (out + ".plate {"
+            + " min-width: 20px;"
+            + " min-height: 20px;"
+            + " border-radius: 5px;"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".plate image {"
+            + " -gtk-icon-style: symbolic;"
+            + " color: #ffffff;"
+        + " }\n")
     for p in S["pages"]:
-        out = out + "#plate-" + p["id"] + " { background-color: " + p["color"] + "; }\n"
+        out = (out + "#plate-" + p["id"] + " {"
+                + " background-color: " + p["color"] + ";"
+            + " }\n")
     end
     if S["glass"]:
-        out = out + "window.settings-window.glass, window.settings-window.glass > box { background-color: transparent; }\n"
+        out = (out + "window.settings-window.glass,"
+            + " window.settings-window.glass > box {"
+                + " background-color: transparent;"
+            + " }\n")
     end
     return out
 end

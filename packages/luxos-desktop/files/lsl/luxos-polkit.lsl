@@ -45,7 +45,9 @@ AGENT_XML = ("<node><interface name='org.freedesktop.PolicyKit1.AuthenticationAg
     + "<method name='CancelAuthentication'><arg type='s' direction='in'/></method>"
     + "</interface></node>")
 
-CSS = ".polkit-error { color: #d0312d; }\n"
+CSS = (".polkit-error {"
+        + " color: #d0312d;"
+    + " }\n")
 SHAKE = [8, -8, 6, -6, 4, -4, 2, -2, 0]
 
 trace = env.get("LUXOS_POLKIT_TRACE", "") == "1"

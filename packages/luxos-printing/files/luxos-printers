@@ -46,29 +46,120 @@ ADMIN_HELPER = "/usr/lib/luxos/printing/luxos-printing-admin"
 APP_ID = "luxos-printers"
 
 CSS = b"""
-.sidebar { background-color: alpha(currentColor, 0.035); border-right: 1px solid alpha(currentColor, 0.10); }
-.sidebar list { background: none; }
-.sidebar row { padding: 6px 10px; border-radius: 8px; margin: 1px 8px; }
-.side-title { font-size: 11px; font-weight: 700; opacity: 0.55; margin: 14px 18px 4px; }
-.dev-name { font-weight: 600; }
-.dev-sub { font-size: 11px; opacity: 0.62; }
-.dev-title { font-size: 20px; font-weight: 700; }
-.section-title { font-size: 12px; font-weight: 700; opacity: 0.6; margin: 18px 4px 6px; }
-.group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }
-.group row { padding: 8px 12px; }
-.empty { opacity: 0.6; padding: 16px; }
-.dot { font-size: 13px; }
-.dot.unknown { opacity: 0.45; }
-.dot.ok { color: #2fb350; }
-.dot.busy { color: #3d7bff; }
-.dot.warn { color: #f0a020; }
-.dot.err { color: #e5484d; }
-.toolbar-btn { padding: 2px 8px; min-height: 22px; }
-.big { padding: 8px 22px; font-weight: 600; }
-.hint { font-size: 12px; opacity: 0.65; }
-.thumb { border-radius: 6px; border: 1px solid alpha(currentColor, 0.15); padding: 3px; background-color: alpha(currentColor, 0.04); }
-.empty-title { font-size: 17px; font-weight: 700; }
-.saved { border-radius: 10px; padding: 8px 12px; background-color: alpha(#2fb350, 0.14); }
+.sidebar {
+  background-color: alpha(currentColor, 0.035);
+  border-right: 1px solid alpha(currentColor, 0.10);
+}
+
+.sidebar list {
+  background: none;
+}
+
+.sidebar row {
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 1px 8px;
+}
+
+.side-title {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.55;
+  margin: 14px 18px 4px;
+}
+
+.dev-name {
+  font-weight: 600;
+}
+
+.dev-sub {
+  font-size: 11px;
+  opacity: 0.62;
+}
+
+.dev-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.6;
+  margin: 18px 4px 6px;
+}
+
+.group {
+  border-radius: 12px;
+  border: 1px solid alpha(currentColor, 0.12);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.group row {
+  padding: 8px 12px;
+}
+
+.empty {
+  opacity: 0.6;
+  padding: 16px;
+}
+
+.dot {
+  font-size: 13px;
+}
+
+.dot.unknown {
+  opacity: 0.45;
+}
+
+.dot.ok {
+  color: #2fb350;
+}
+
+.dot.busy {
+  color: #3d7bff;
+}
+
+.dot.warn {
+  color: #f0a020;
+}
+
+.dot.err {
+  color: #e5484d;
+}
+
+.toolbar-btn {
+  padding: 2px 8px;
+  min-height: 22px;
+}
+
+.big {
+  padding: 8px 22px;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.thumb {
+  border-radius: 6px;
+  border: 1px solid alpha(currentColor, 0.15);
+  padding: 3px;
+  background-color: alpha(currentColor, 0.04);
+}
+
+.empty-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.saved {
+  border-radius: 10px;
+  padding: 8px 12px;
+  background-color: alpha(#2fb350, 0.14);
+}
 """
 
 STATUS_CLASS = ("unknown", "ok", "busy", "warn", "err")

@@ -39,20 +39,83 @@ CSS = b"""
 @define-color lb_accent #3d7bff;
 @define-color lb_danger #e5484d;
 @define-color lb_ok #30a46c;
-.hero-title { font-size: 20px; font-weight: 800; }
-.hero-sub { font-size: 12px; opacity: 0.75; }
-.hero-sub.error { color: @lb_danger; opacity: 1; }
-.group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }
-.group-title { font-weight: 700; font-size: 13px; margin: 14px 4px 6px; }
-.row { padding: 8px 14px; }
-.row-sep { border-top: 1px solid alpha(currentColor, 0.08); }
-.hint { font-size: 11px; opacity: 0.6; }
-.badge { border-radius: 8px; padding: 1px 7px; font-size: 10px; font-weight: 700; color: #ffffff; background-color: @lb_ok; }
-.primary { background-image: none; background-color: @lb_accent; color: #ffffff; border-color: @lb_accent; }
-.danger { color: @lb_danger; }
-.timeline row { padding: 8px 12px; }
-.timeline .day { font-weight: 700; font-size: 11px; opacity: 0.6; padding: 10px 12px 2px; }
-.path { font-family: monospace; font-size: 11px; opacity: 0.75; }
+
+.hero-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.hero-sub {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.hero-sub.error {
+  color: @lb_danger;
+  opacity: 1;
+}
+
+.group {
+  border-radius: 12px;
+  border: 1px solid alpha(currentColor, 0.12);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.group-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin: 14px 4px 6px;
+}
+
+.row {
+  padding: 8px 14px;
+}
+
+.row-sep {
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+.hint {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.badge {
+  border-radius: 8px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: @lb_ok;
+}
+
+.primary {
+  background-image: none;
+  background-color: @lb_accent;
+  color: #ffffff;
+  border-color: @lb_accent;
+}
+
+.danger {
+  color: @lb_danger;
+}
+
+.timeline row {
+  padding: 8px 12px;
+}
+
+.timeline .day {
+  font-weight: 700;
+  font-size: 11px;
+  opacity: 0.6;
+  padding: 10px 12px 2px;
+}
+
+.path {
+  font-family: monospace;
+  font-size: 11px;
+  opacity: 0.75;
+}
 """
 
 

@@ -672,9 +672,22 @@ end
 function apply_css():
     fg = tokens.css_color(tokens.color("fg", dark()))
     sel = tokens.css_color(tokens.COLORS["accent"])
-    text = ("#luxos-launchpad-entry { background: transparent; border: none; box-shadow: none; outline: none; "
-        + "padding: 0; min-height: 0; color: " + fg + "; caret-color: " + fg + "; font-family: " + tokens.FONT["fallback"]
-        + "; font-size: 17px; } #luxos-launchpad-entry selection { background-color: " + sel + "; color: white; }")
+    text = ("#luxos-launchpad-entry {"
+            + " background: transparent;"
+            + " border: none;"
+            + " box-shadow: none;"
+            + " outline: none;"
+            + " padding: 0;"
+            + " min-height: 0;"
+            + " color: " + fg + ";"
+            + " caret-color: " + fg + ";"
+            + " font-family: " + tokens.FONT["fallback"] + ";"
+            + " font-size: 17px;"
+        + " }"
+        + " #luxos-launchpad-entry selection {"
+            + " background-color: " + sel + ";"
+            + " color: white;"
+        + " }")
     call gtk.css_set(css, text)
     return 0
 end

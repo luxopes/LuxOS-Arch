@@ -119,15 +119,34 @@ def write_xml(src_name, dst_dir, replace=()):
 def panel_css(dark):
     """Blok gtk.css horni listy jako luxos-appearance panel_css()."""
     fg = "#ffffff" if dark else "#1d1d1f"
-    lines = ["/* LuxOS appearance begin */"]
-    if not dark:
-        lines.append(".xfce4-panel, .xfce4-panel label, .xfce4-panel button, .xfce4-panel image { color: %s; }" % fg)
-    lines += [
-        ".xfce4-panel grid > button { min-width: 20px; min-height: 0; padding: 0 4px; margin: 4px 1px; border-radius: 6px; "
-        "background: transparent; box-shadow: none; border: none; }",
-        ".xfce4-panel grid > button label { color: alpha(%s, 0.55); font-weight: 600; }" % fg,
-        "/* LuxOS appearance end */", ""]
-    return "\n".join(lines)
+    text_color = """
+.xfce4-panel,
+.xfce4-panel label,
+.xfce4-panel button,
+.xfce4-panel image {
+  color: %s;
+}
+""" % fg
+    pager = """
+.xfce4-panel grid > button {
+  min-width: 20px;
+  min-height: 0;
+  padding: 0 4px;
+  margin: 4px 1px;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.xfce4-panel grid > button label {
+  color: alpha(%s, 0.55);
+  font-weight: 600;
+}
+""" % fg
+    if dark:
+        text_color = ""
+    return "/* LuxOS appearance begin */" + text_color + pager + "/* LuxOS appearance end */\n"
 
 
 def build_locale(lang):

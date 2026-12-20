@@ -29,12 +29,33 @@ except ImportError:  # pragma: no cover
 
 APP = "luxos-companion"
 CSS = b"""
-.companion-section { font-size: 11px; font-weight: 700; opacity: 0.6; }
-.companion-card { background-color: @theme_base_color; border-radius: 10px; border: 1px solid alpha(black, 0.10); }
-.companion-card row { padding: 8px 12px; }
-.companion-status { font-weight: 700; }
-.dim { opacity: 0.7; }
-.small { font-size: 11px; }
+.companion-section {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.companion-card {
+  background-color: @theme_base_color;
+  border-radius: 10px;
+  border: 1px solid alpha(black, 0.10);
+}
+
+.companion-card row {
+  padding: 8px 12px;
+}
+
+.companion-status {
+  font-weight: 700;
+}
+
+.dim {
+  opacity: 0.7;
+}
+
+.small {
+  font-size: 11px;
+}
 """
 
 

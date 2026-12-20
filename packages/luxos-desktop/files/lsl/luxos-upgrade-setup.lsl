@@ -28,7 +28,13 @@ SKEL = env.get("LUXOS_SKEL_APPEARANCE", "/etc/skel/.config/luxos/appearance.conf
 CARE_CONF = env.get("LUXOS_CARE_CONF", "/etc/luxos/care.conf")
 PKEXEC = env.get("LUXOS_PKEXEC", "pkexec")
 HELPER = env.get("LUXOS_CARE_HELPER", "/usr/lib/luxos/care/luxos-care-helper")
-CSS = ".upgrade-title { font-size: 22px; font-weight: 700; }\n.upgrade-error { color: #c2410c; }\n"
+CSS = (".upgrade-title {"
+        + " font-size: 22px;"
+        + " font-weight: 700;"
+    + " }\n"
+    + ".upgrade-error {"
+        + " color: #c2410c;"
+    + " }\n")
 
 S = {"window": 0, "bar_new": True, "admin": False, "protect_now": False, "protect": False, "busy": False,
      "continue": 0, "error": 0, "dark": False}

@@ -72,14 +72,45 @@ HELPER = shlex.split(os.environ["LUXOS_SETUP_HELPER"]) if os.environ.get("LUXOS_
 SESSION = "luxos"
 
 CSS = b"""
-.setup-top { padding: 10px 18px; }
-.setup-brand { font-size: 15px; font-weight: 800; }
-.setup-column { margin: 0; }
-.setup-dot { border-radius: 99px; min-width: 7px; min-height: 7px; background-color: alpha(currentColor, 0.2); }
-.setup-dot.current { background-color: #3d7bff; min-width: 20px; }
-.setup-dot.done { background-color: alpha(#3d7bff, 0.55); }
-.avatar-frame { border-radius: 99px; border: 1px solid alpha(currentColor, 0.15); padding: 2px; }
-.power { border-radius: 99px; padding: 4px; }
+.setup-top {
+  padding: 10px 18px;
+}
+
+.setup-brand {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.setup-column {
+  margin: 0;
+}
+
+.setup-dot {
+  border-radius: 99px;
+  min-width: 7px;
+  min-height: 7px;
+  background-color: alpha(currentColor, 0.2);
+}
+
+.setup-dot.current {
+  background-color: #3d7bff;
+  min-width: 20px;
+}
+
+.setup-dot.done {
+  background-color: alpha(#3d7bff, 0.55);
+}
+
+.avatar-frame {
+  border-radius: 99px;
+  border: 1px solid alpha(currentColor, 0.15);
+  padding: 2px;
+}
+
+.power {
+  border-radius: 99px;
+  padding: 4px;
+}
 """
 
 

@@ -169,164 +169,707 @@ LONG_SLIDE = ("content-loading-symbolic", "Still installing",
               "This is taking longer than usual, but the installation is still running. Thank you for your patience.")
 
 CSS = """
-.sidebar { background-color: alpha(currentColor, 0.045); border-right: 1px solid alpha(currentColor, 0.09); }
-.brand { font-size: 18px; font-weight: 800; }
-.step { padding: 7px 12px; border-radius: 8px; }
-.step.current { background-color: alpha(ACCENT, 0.16); }
-.step.current label { font-weight: 700; }
-.step.todo { opacity: 0.5; }
-.step-dot { border-radius: 99px; min-width: 9px; min-height: 9px; background-color: alpha(currentColor, 0.25); }
-.step.current .step-dot { background-color: ACCENT; }
-.step.done .step-dot { background-color: #30d158; }
-.page-title { font-size: 24px; font-weight: 800; }
-.big-title { font-size: 30px; font-weight: 800; }
-.page-subtitle { opacity: 0.72; }
-.hint { font-size: 12px; opacity: 0.65; }
-.error { color: #ff453a; }
-.good { color: #30d158; }
-.card { border-radius: 14px; padding: 14px 16px; border: 1px solid alpha(currentColor, 0.13);
-        background-color: alpha(currentColor, 0.04); }
-.card.choice:hover { background-color: alpha(currentColor, 0.07); }
-.card.selected { border: 2px solid ACCENT; background-color: alpha(ACCENT, 0.09); }
-.card.danger.selected { border-color: #ff453a; background-color: alpha(#ff453a, 0.08); }
-.card-title { font-weight: 700; font-size: 14px; }
-.danger-text { color: #ff453a; font-weight: 700; }
-.list { border-radius: 12px; border: 1px solid alpha(currentColor, 0.13); background-color: alpha(currentColor, 0.03); }
-.list row { padding: 7px 12px; }
-.list row:selected, .list row:selected:backdrop, .list row:selected:focus {
-    background-color: ACCENT; background-image: none; color: white; }
-.list row:selected label { color: white; }
-.primary { border-radius: 8px; padding: 6px 20px; font-weight: 700; background-image: none; background-color: ACCENT;
-           color: white; border: none; box-shadow: none; text-shadow: none; }
-.primary:disabled { background-color: alpha(ACCENT, 0.4); color: alpha(white, 0.8); }
-.primary label { color: white; }
-.danger-btn { background-color: #ff453a; }
-.navbtn { min-width: 100px; border-radius: 8px; }
-.navbar { border-top: 1px solid alpha(currentColor, 0.08); }
-.slide { border-radius: 16px; padding: 22px; color: white;
-         background-image: linear-gradient(120deg, #3d6bff, #7b4dff 60%, #b14dff); }
-.slide label { color: white; }
-.slide-title { font-size: 19px; font-weight: 800; }
-.log { font-family: monospace; font-size: 11px; }
-.done-icon { color: #30d158; }
-.warn { border-radius: 12px; padding: 10px 14px; border: 1px solid alpha(#ff9f0a, 0.55);
-        background-color: alpha(#ff9f0a, 0.12); }
-.warn-title { font-weight: 700; }
-.warn-text { color: #c77700; }
-.net { font-size: 13px; }
-.status { font-size: 12px; opacity: 0.8; font-style: italic; }
-.chip { border-radius: 99px; padding: 3px 4px 3px 12px; border: 1px solid alpha(currentColor, 0.18);
-        background-color: alpha(currentColor, 0.05); }
-.chip.default { border-color: ACCENT; background-color: alpha(ACCENT, 0.12); }
-.chip button { padding: 0; min-width: 22px; min-height: 22px; border-radius: 99px; }
-.add-btn { padding: 0 4px; min-height: 22px; }
-.badge { font-size: 11px; font-weight: 700; color: white; background-color: #30d158; border-radius: 99px;
-         padding: 1px 8px; }
-.care-card { padding: 18px 18px; }
-.bullet { font-size: 13px; }
-.fail-icon { color: #ff453a; }
-.tile { border-radius: 14px; padding: 14px; border: 1px solid alpha(currentColor, 0.13);
-        background-color: alpha(currentColor, 0.04); }
-.tile:hover { background-color: alpha(currentColor, 0.07); }
-.tile.selected { border: 2px solid ACCENT; background-color: alpha(ACCENT, 0.09); padding: 13px; }
-.tile-check { color: ACCENT; }
-.tile-apps { font-size: 12px; }
-progressbar trough { min-height: 8px; border-radius: 4px; }
-progressbar progress { min-height: 8px; border-radius: 4px; background-image: none; background-color: ACCENT; border: none; }
-entry { border-radius: 8px; padding: 6px 10px; min-height: 30px; }
+.sidebar {
+  background-color: alpha(currentColor, 0.045);
+  border-right: 1px solid alpha(currentColor, 0.09);
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.step {
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+.step.current {
+  background-color: alpha(ACCENT, 0.16);
+}
+
+.step.current label {
+  font-weight: 700;
+}
+
+.step.todo {
+  opacity: 0.5;
+}
+
+.step-dot {
+  border-radius: 99px;
+  min-width: 9px;
+  min-height: 9px;
+  background-color: alpha(currentColor, 0.25);
+}
+
+.step.current .step-dot {
+  background-color: ACCENT;
+}
+
+.step.done .step-dot {
+  background-color: #30d158;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.big-title {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.page-subtitle {
+  opacity: 0.72;
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.error {
+  color: #ff453a;
+}
+
+.good {
+  color: #30d158;
+}
+
+.card {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid alpha(currentColor, 0.13);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.card.choice:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+
+.card.selected {
+  border: 2px solid ACCENT;
+  background-color: alpha(ACCENT, 0.09);
+}
+
+.card.danger.selected {
+  border-color: #ff453a;
+  background-color: alpha(#ff453a, 0.08);
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.danger-text {
+  color: #ff453a;
+  font-weight: 700;
+}
+
+.list {
+  border-radius: 12px;
+  border: 1px solid alpha(currentColor, 0.13);
+  background-color: alpha(currentColor, 0.03);
+}
+
+.list row {
+  padding: 7px 12px;
+}
+
+.list row:selected,
+.list row:selected:backdrop,
+.list row:selected:focus {
+  background-color: ACCENT;
+  background-image: none;
+  color: white;
+}
+
+.list row:selected label {
+  color: white;
+}
+
+.primary {
+  border-radius: 8px;
+  padding: 6px 20px;
+  font-weight: 700;
+  background-image: none;
+  background-color: ACCENT;
+  color: white;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.primary:disabled {
+  background-color: alpha(ACCENT, 0.4);
+  color: alpha(white, 0.8);
+}
+
+.primary label {
+  color: white;
+}
+
+.danger-btn {
+  background-color: #ff453a;
+}
+
+.navbtn {
+  min-width: 100px;
+  border-radius: 8px;
+}
+
+.navbar {
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+.slide {
+  border-radius: 16px;
+  padding: 22px;
+  color: white;
+  background-image: linear-gradient(120deg, #3d6bff, #7b4dff 60%, #b14dff);
+}
+
+.slide label {
+  color: white;
+}
+
+.slide-title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.log {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.done-icon {
+  color: #30d158;
+}
+
+.warn {
+  border-radius: 12px;
+  padding: 10px 14px;
+  border: 1px solid alpha(#ff9f0a, 0.55);
+  background-color: alpha(#ff9f0a, 0.12);
+}
+
+.warn-title {
+  font-weight: 700;
+}
+
+.warn-text {
+  color: #c77700;
+}
+
+.net {
+  font-size: 13px;
+}
+
+.status {
+  font-size: 12px;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.chip {
+  border-radius: 99px;
+  padding: 3px 4px 3px 12px;
+  border: 1px solid alpha(currentColor, 0.18);
+  background-color: alpha(currentColor, 0.05);
+}
+
+.chip.default {
+  border-color: ACCENT;
+  background-color: alpha(ACCENT, 0.12);
+}
+
+.chip button {
+  padding: 0;
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 99px;
+}
+
+.add-btn {
+  padding: 0 4px;
+  min-height: 22px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  background-color: #30d158;
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+
+.care-card {
+  padding: 18px 18px;
+}
+
+.bullet {
+  font-size: 13px;
+}
+
+.fail-icon {
+  color: #ff453a;
+}
+
+.tile {
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid alpha(currentColor, 0.13);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.tile:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+
+.tile.selected {
+  border: 2px solid ACCENT;
+  background-color: alpha(ACCENT, 0.09);
+  padding: 13px;
+}
+
+.tile-check {
+  color: ACCENT;
+}
+
+.tile-apps {
+  font-size: 12px;
+}
+
+progressbar trough {
+  min-height: 8px;
+  border-radius: 4px;
+}
+
+progressbar progress {
+  min-height: 8px;
+  border-radius: 4px;
+  background-image: none;
+  background-color: ACCENT;
+  border: none;
+}
+
+entry {
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 30px;
+}
+
 /* vyrez tapety bez jejiho loga uprostred (logo je nad textem zvlast) */
-.hero { background: none; }
-headerbar.inst-header { background-image: none; background-color: #060b1a; border: none; box-shadow: none; }
-headerbar.inst-header .title { color: alpha(white, 0.80); }
-.inst-steps .brand { color: white; }
-.inst-step { padding: 7px 0; }
-.inst-step label { color: alpha(white, 0.55); font-size: 14px; }
-.inst-step.done label { color: alpha(white, 0.85); }
-.inst-step.current label { color: white; font-weight: 700; }
-.step-badge { min-width: 26px; min-height: 26px; border-radius: 99px; border: 1.5px solid alpha(white, 0.30);
-              font-size: 12px; font-weight: 700; }
-.inst-step.current .step-badge { background-color: ACCENT; border-color: ACCENT; color: white; }
-.inst-step.done .step-badge { background-color: alpha(white, 0.16); border-color: transparent; color: #6ee39a; }
-.sheet { background-color: @theme_base_color; border-radius: 18px; box-shadow: 0 16px 48px alpha(black, 0.45); }
-.sheet scrolledwindow, .sheet viewport { background: transparent; }
-.sheet .navbar { background: transparent; }
-.hero label { color: white; }
-.hero-title { font-size: 38px; font-weight: 800; }
-.hero-sub { font-size: 17px; color: alpha(white, 0.86); }
-.hero-card { background-color: alpha(white, 0.08); border: 1px solid alpha(white, 0.14); border-radius: 14px;
-             padding: 14px 18px; }
-.hero-card label { font-size: 14px; }
-.hero-ok { color: #6ee39a; }
-.hero-warn { color: #ffcc66; }
-.hero-bad { color: #ff7a70; }
-.hero-wait { color: alpha(white, 0.6); }
-.hero-go { font-size: 15px; font-weight: 700; padding: 6px 26px; border-radius: 10px; border: none;
-           background-image: none; background-color: ACCENT; color: white; box-shadow: none; }
-.hero-go:hover { background-color: shade(ACCENT, 1.12); }
-.hero-go label { color: white; }
-.hero-try { font-size: 14px; padding: 6px 18px; border-radius: 10px; background-image: none;
-            background-color: alpha(white, 0.10); border: 1px solid alpha(white, 0.18); box-shadow: none; }
-.hero-try:hover { background-color: alpha(white, 0.16); }
-.hero-safe { font-size: 14px; color: alpha(white, 0.80); }
-.hero-small { font-size: 13px; color: alpha(white, 0.70); }
-.hero combobox button { background-image: none; background-color: alpha(white, 0.10); border: 1px solid alpha(white, 0.18);
-                        box-shadow: none; }
+.hero {
+  background: none;
+}
+
+headerbar.inst-header {
+  background-image: none;
+  background-color: #060b1a;
+  border: none;
+  box-shadow: none;
+}
+
+headerbar.inst-header .title {
+  color: alpha(white, 0.80);
+}
+
+.inst-steps .brand {
+  color: white;
+}
+
+.inst-step {
+  padding: 7px 0;
+}
+
+.inst-step label {
+  color: alpha(white, 0.55);
+  font-size: 14px;
+}
+
+.inst-step.done label {
+  color: alpha(white, 0.85);
+}
+
+.inst-step.current label {
+  color: white;
+  font-weight: 700;
+}
+
+.step-badge {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 99px;
+  border: 1.5px solid alpha(white, 0.30);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.inst-step.current .step-badge {
+  background-color: ACCENT;
+  border-color: ACCENT;
+  color: white;
+}
+
+.inst-step.done .step-badge {
+  background-color: alpha(white, 0.16);
+  border-color: transparent;
+  color: #6ee39a;
+}
+
+.sheet {
+  background-color: @theme_base_color;
+  border-radius: 18px;
+  box-shadow: 0 16px 48px alpha(black, 0.45);
+}
+
+.sheet scrolledwindow,
+.sheet viewport {
+  background: transparent;
+}
+
+.sheet .navbar {
+  background: transparent;
+}
+
+.hero label {
+  color: white;
+}
+
+.hero-title {
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: alpha(white, 0.86);
+}
+
+.hero-card {
+  background-color: alpha(white, 0.08);
+  border: 1px solid alpha(white, 0.14);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+
+.hero-card label {
+  font-size: 14px;
+}
+
+.hero-ok {
+  color: #6ee39a;
+}
+
+.hero-warn {
+  color: #ffcc66;
+}
+
+.hero-bad {
+  color: #ff7a70;
+}
+
+.hero-wait {
+  color: alpha(white, 0.6);
+}
+
+.hero-go {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 6px 26px;
+  border-radius: 10px;
+  border: none;
+  background-image: none;
+  background-color: ACCENT;
+  color: white;
+  box-shadow: none;
+}
+
+.hero-go:hover {
+  background-color: shade(ACCENT, 1.12);
+}
+
+.hero-go label {
+  color: white;
+}
+
+.hero-try {
+  font-size: 14px;
+  padding: 6px 18px;
+  border-radius: 10px;
+  background-image: none;
+  background-color: alpha(white, 0.10);
+  border: 1px solid alpha(white, 0.18);
+  box-shadow: none;
+}
+
+.hero-try:hover {
+  background-color: alpha(white, 0.16);
+}
+
+.hero-safe {
+  font-size: 14px;
+  color: alpha(white, 0.80);
+}
+
+.hero-small {
+  font-size: 13px;
+  color: alpha(white, 0.70);
+}
+
+.hero combobox button {
+  background-image: none;
+  background-color: alpha(white, 0.10);
+  border: 1px solid alpha(white, 0.18);
+  box-shadow: none;
+}
+
 /* jen samotne tlacitko: rozbaleny seznam (menu) ma barvy motivu, jinak by byl bily text na bilem */
-.hero combobox button.combo label, .hero combobox button.combo arrow, .hero combobox button.combo cellview {
-    color: white; }
-.hero-adv { background: none; border: none; box-shadow: none; padding: 4px 10px; }
-.hero-adv label, .hero-adv image { color: alpha(white, 0.75); }
-.hero-adv:hover label, .hero-adv:hover image { color: white; }
-.hero checkbutton label { color: white; }
-.section-title { font-size: 18px; font-weight: 800; }
-.value { font-size: 16px; font-weight: 600; }
+.hero combobox button.combo label,
+.hero combobox button.combo arrow,
+.hero combobox button.combo cellview {
+  color: white;
+}
+
+.hero-adv {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 4px 10px;
+}
+
+.hero-adv label,
+.hero-adv image {
+  color: alpha(white, 0.75);
+}
+
+.hero-adv:hover label,
+.hero-adv:hover image {
+  color: white;
+}
+
+.hero checkbutton label {
+  color: white;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
 /* --- Jednotny vzhled ovladacich prvku pruvodce. Motiv (WhiteSur + luxos.css) kresli ramecek zamereni
    se zaoblenim 7 px; prvky tady maji jine zaobleni, takze ramecek u kazdeho prvku dostava polomer podle
    jeho tvaru (+1 px, ramecek je 1 px venku). Bez toho ramecek "nesedel" na okraje. --- */
-.sheet button, .hero button { border-radius: 10px; }
-.sheet button:focus, .hero button:focus { -gtk-outline-radius: 11px; outline-offset: 1px; }
-.sheet entry { border-radius: 10px; min-height: 40px; }
-.sheet combobox button { border-radius: 10px; min-height: 40px; }
-.sheet checkbutton:focus, .hero checkbutton:focus, .sheet switch:focus { -gtk-outline-radius: 8px; }
-.sheet list row:focus { -gtk-outline-radius: 8px; }
-.sheet .page-title { font-size: 26px; }
-.step-count { font-size: 13px; opacity: 0.6; }
-.step-name { font-size: 13px; font-weight: 700; }
-.progress-seg { min-height: 4px; border-radius: 2px; background-color: alpha(currentColor, 0.10); }
-.progress-seg.done { background-color: alpha(ACCENT, 0.55); }
-.progress-seg.current { background-color: ACCENT; }
-.sheet .page-subtitle { font-size: 15px; }
-.sheet .navbar button.navbtn { min-height: 34px; min-width: 100px; border-radius: 10px; font-size: 14px;
-                               font-weight: 600; padding: 0 16px; }
-.sheet .navbar button.navbtn:focus { -gtk-outline-radius: 11px; }
-.sheet button.nav-back { background-image: none; background-color: alpha(currentColor, 0.07); border: none;
-                         box-shadow: none; }
-.sheet button.nav-back:hover { background-color: alpha(currentColor, 0.11); }
-.sheet button.soft-btn { border-radius: 10px; padding: 0 12px; min-height: 32px; background-image: none;
-                         background-color: @theme_base_color; border: 1px solid alpha(currentColor, 0.16);
-                         box-shadow: 0 1px 2px alpha(black, 0.06); }
-.sheet button.soft-btn:hover { background-color: mix(@theme_base_color, @theme_fg_color, 0.04); }
-.sheet button.soft-btn:focus { -gtk-outline-radius: 11px; }
-.sheet .chip { border: none; padding: 4px 6px 4px 16px; min-height: 32px; background-color: alpha(currentColor, 0.07); }
-.sheet .chip label { font-size: 14px; font-weight: 600; }
-.sheet .chip.default { background-color: alpha(ACCENT, 0.16); }
-.sheet .chip.default label { color: shade(ACCENT, 0.75); }
-.sheet .chip button { min-height: 26px; min-width: 26px; padding: 0; border-radius: 99px; background-image: none;
-                      background-color: transparent; border: none; box-shadow: none; }
-.sheet .chip button:hover { background-color: alpha(currentColor, 0.10); }
-.sheet .chip button:focus { -gtk-outline-radius: 99px; }
-.sheet button.chip-add { border-radius: 99px; min-height: 32px; padding: 0 14px; background-image: none;
-                         background-color: alpha(currentColor, 0.07); border: none; box-shadow: none; }
-.sheet button.chip-add:hover { background-color: alpha(currentColor, 0.11); }
-.sheet button.chip-add:focus { -gtk-outline-radius: 99px; }
-.sheet button.soft-btn image, .sheet button.chip-add image { margin-right: 6px; }
-.sheet .navbar button.navbtn image { margin-left: 6px; }
-.section-icon { min-width: 36px; min-height: 36px; border-radius: 10px; background-color: alpha(currentColor, 0.05);
-                border: 1px solid alpha(currentColor, 0.10); }
-.inst-step { padding: 9px 12px; border-radius: 12px; }
-.inst-step.current { background-color: alpha(ACCENT, 0.30); }
-.hero button.hero-go, .hero button.hero-try { border-radius: 10px; min-height: 38px; }
-.hero button.hero-go:focus, .hero button.hero-try:focus { -gtk-outline-radius: 11px; outline-color: alpha(white, 0.7); }
+.sheet button,
+.hero button {
+  border-radius: 10px;
+}
+
+.sheet button:focus,
+.hero button:focus {
+  -gtk-outline-radius: 11px;
+  outline-offset: 1px;
+}
+
+.sheet entry {
+  border-radius: 10px;
+  min-height: 40px;
+}
+
+.sheet combobox button {
+  border-radius: 10px;
+  min-height: 40px;
+}
+
+.sheet checkbutton:focus,
+.hero checkbutton:focus,
+.sheet switch:focus {
+  -gtk-outline-radius: 8px;
+}
+
+.sheet list row:focus {
+  -gtk-outline-radius: 8px;
+}
+
+.sheet .page-title {
+  font-size: 26px;
+}
+
+.step-count {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.step-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.progress-seg {
+  min-height: 4px;
+  border-radius: 2px;
+  background-color: alpha(currentColor, 0.10);
+}
+
+.progress-seg.done {
+  background-color: alpha(ACCENT, 0.55);
+}
+
+.progress-seg.current {
+  background-color: ACCENT;
+}
+
+.sheet .page-subtitle {
+  font-size: 15px;
+}
+
+.sheet .navbar button.navbtn {
+  min-height: 34px;
+  min-width: 100px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 16px;
+}
+
+.sheet .navbar button.navbtn:focus {
+  -gtk-outline-radius: 11px;
+}
+
+.sheet button.nav-back {
+  background-image: none;
+  background-color: alpha(currentColor, 0.07);
+  border: none;
+  box-shadow: none;
+}
+
+.sheet button.nav-back:hover {
+  background-color: alpha(currentColor, 0.11);
+}
+
+.sheet button.soft-btn {
+  border-radius: 10px;
+  padding: 0 12px;
+  min-height: 32px;
+  background-image: none;
+  background-color: @theme_base_color;
+  border: 1px solid alpha(currentColor, 0.16);
+  box-shadow: 0 1px 2px alpha(black, 0.06);
+}
+
+.sheet button.soft-btn:hover {
+  background-color: mix(@theme_base_color, @theme_fg_color, 0.04);
+}
+
+.sheet button.soft-btn:focus {
+  -gtk-outline-radius: 11px;
+}
+
+.sheet .chip {
+  border: none;
+  padding: 4px 6px 4px 16px;
+  min-height: 32px;
+  background-color: alpha(currentColor, 0.07);
+}
+
+.sheet .chip label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sheet .chip.default {
+  background-color: alpha(ACCENT, 0.16);
+}
+
+.sheet .chip.default label {
+  color: shade(ACCENT, 0.75);
+}
+
+.sheet .chip button {
+  min-height: 26px;
+  min-width: 26px;
+  padding: 0;
+  border-radius: 99px;
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.sheet .chip button:hover {
+  background-color: alpha(currentColor, 0.10);
+}
+
+.sheet .chip button:focus {
+  -gtk-outline-radius: 99px;
+}
+
+.sheet button.chip-add {
+  border-radius: 99px;
+  min-height: 32px;
+  padding: 0 14px;
+  background-image: none;
+  background-color: alpha(currentColor, 0.07);
+  border: none;
+  box-shadow: none;
+}
+
+.sheet button.chip-add:hover {
+  background-color: alpha(currentColor, 0.11);
+}
+
+.sheet button.chip-add:focus {
+  -gtk-outline-radius: 99px;
+}
+
+.sheet button.soft-btn image,
+.sheet button.chip-add image {
+  margin-right: 6px;
+}
+
+.sheet .navbar button.navbtn image {
+  margin-left: 6px;
+}
+
+.section-icon {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+  background-color: alpha(currentColor, 0.05);
+  border: 1px solid alpha(currentColor, 0.10);
+}
+
+.inst-step {
+  padding: 9px 12px;
+  border-radius: 12px;
+}
+
+.inst-step.current {
+  background-color: alpha(ACCENT, 0.30);
+}
+
+.hero button.hero-go,
+.hero button.hero-try {
+  border-radius: 10px;
+  min-height: 38px;
+}
+
+.hero button.hero-go:focus,
+.hero button.hero-try:focus {
+  -gtk-outline-radius: 11px;
+  outline-color: alpha(white, 0.7);
+}
 """.replace("ACCENT", ACCENT).encode()
 
 

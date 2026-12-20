@@ -174,7 +174,7 @@ class Files(unittest.TestCase):
         # animace jen s ohledem na prefers-reduced-motion, viditelny fokus pro klavesnici
         rm = re.search(r"@media \(prefers-reduced-motion: reduce\) \{(.*?)\n  \}", html, re.S)
         self.assertTrue(rm and "animation: none" in rm.group(1) and "transition: none" in rm.group(1))
-        self.assertRegex(html, r"\.button:focus-visible, \.tile:focus-visible \{\s*outline: 3px solid")
+        self.assertRegex(html, r"\.button:focus-visible,\s+\.tile:focus-visible \{\s*outline: 3px solid")
         self.assertIn("@media (prefers-color-scheme: dark)", html)
         # kazda sekce ma nadpis (aria-labelledby ukazuje na existujici id)
         for ref in re.findall(r'aria-labelledby="([^"]+)"', html):

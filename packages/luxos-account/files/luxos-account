@@ -128,34 +128,142 @@ PAGES = (("overview", "Overview", "view-grid-symbolic", "#3d7bff"),
          ("privacy", "Privacy & Data", "preferences-system-privacy-symbolic", "#5e5ce6"))
 
 CSS = b"""
-.hero { border-radius: 18px; padding: 22px; color: white;
-        background-image: linear-gradient(120deg, #3d6bff, #7b4dff 60%, #b14dff); }
-.hero-title { font-size: 22px; font-weight: 800; }
-.photo, .photo:hover { padding: 0; border: none; background: none; box-shadow: none; border-radius: 999px; }
+.hero {
+  border-radius: 18px;
+  padding: 22px;
+  color: white;
+  background-image: linear-gradient(120deg, #3d6bff, #7b4dff 60%, #b14dff);
+}
+
+.hero-title {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.photo,
+.photo:hover {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 999px;
+}
+
 /* modry ramecek fokusu (Tab) ve tvaru tlacitka: kulata fotka a tabletky, ne hranaty ramecek z tematu */
-.photo:focus, .primary:focus, .luxai-primary:focus, window.lg-window:not(.lg-solid) button:focus { -gtk-outline-radius: 9999px; }
-.lg-solid button:not(.photo):not(.primary):not(.luxai-primary):focus { -gtk-outline-radius: 9px; }
-.side-account:focus { -gtk-outline-radius: 11px; }
-.avatar { border-radius: 999px; min-width: 72px; min-height: 72px; font-size: 30px; font-weight: 800;
-          color: white; background-image: linear-gradient(135deg, #3d7bff, #8b4dff); }
-.name { font-size: 20px; font-weight: 800; }
-.dim { opacity: 0.65; }
-.card { border-radius: 14px; padding: 14px; background-color: alpha(currentColor, 0.05); }
-.card-title { font-weight: 700; }
-.primary { border-radius: 999px; padding: 6px 18px; font-weight: 700; background-image: none;
-           background-color: #3d7bff; color: white; border: none; box-shadow: none; }
-.link { border: none; background: none; box-shadow: none; color: #3d7bff; }
-.error { color: #ff453a; }
-.good { color: #30d158; }
-.page-title { font-size: 20px; font-weight: 800; }
-.side { background-color: alpha(currentColor, 0.03); }
-.side stacksidebar list { background: none; }
-.side stacksidebar row { padding: 8px 14px; border-radius: 8px; margin: 2px 8px; }
-.danger-card { border: 1px solid alpha(#ff453a, 0.45); }
-levelbar.usage trough { min-height: 8px; border-radius: 4px; }
-levelbar.usage block { min-height: 8px; border-radius: 4px; }
-levelbar.usage block.filled { background-color: #3d7bff; background-image: none; border-color: #3d7bff; }
-entry { border-radius: 10px; padding: 6px 10px; min-height: 30px; }
+.photo:focus,
+.primary:focus,
+.luxai-primary:focus,
+window.lg-window:not(.lg-solid) button:focus {
+  -gtk-outline-radius: 9999px;
+}
+
+.lg-solid button:not(.photo):not(.primary):not(.luxai-primary):focus {
+  -gtk-outline-radius: 9px;
+}
+
+.side-account:focus {
+  -gtk-outline-radius: 11px;
+}
+
+.avatar {
+  border-radius: 999px;
+  min-width: 72px;
+  min-height: 72px;
+  font-size: 30px;
+  font-weight: 800;
+  color: white;
+  background-image: linear-gradient(135deg, #3d7bff, #8b4dff);
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dim {
+  opacity: 0.65;
+}
+
+.card {
+  border-radius: 14px;
+  padding: 14px;
+  background-color: alpha(currentColor, 0.05);
+}
+
+.card-title {
+  font-weight: 700;
+}
+
+.primary {
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-weight: 700;
+  background-image: none;
+  background-color: #3d7bff;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
+
+.link {
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: #3d7bff;
+}
+
+.error {
+  color: #ff453a;
+}
+
+.good {
+  color: #30d158;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.side {
+  background-color: alpha(currentColor, 0.03);
+}
+
+.side stacksidebar list {
+  background: none;
+}
+
+.side stacksidebar row {
+  padding: 8px 14px;
+  border-radius: 8px;
+  margin: 2px 8px;
+}
+
+.danger-card {
+  border: 1px solid alpha(#ff453a, 0.45);
+}
+
+levelbar.usage trough {
+  min-height: 8px;
+  border-radius: 4px;
+}
+
+levelbar.usage block {
+  min-height: 8px;
+  border-radius: 4px;
+}
+
+levelbar.usage block.filled {
+  background-color: #3d7bff;
+  background-image: none;
+  border-color: #3d7bff;
+}
+
+entry {
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-height: 30px;
+}
 """
 
 # Plne okno (jako Nastaveni v macOS): bily obsah, sedy postranni panel s barevnymi ikonami,
@@ -175,46 +283,191 @@ SOLID_DARK = b"""
 @define-color s_link #7aa7ff;
 """
 SOLID_CSS = b"""
-window.lg-solid { background: transparent; color: @s_fg; }
-.lg-solid .titlebar-title { font-size: 13px; font-weight: 700; }
-.lg-solid .content-title { font-size: 15px; font-weight: 700; }
-.lg-solid .page-title { font-size: 22px; font-weight: 800; }
-.lg-solid .dim { opacity: 1; color: @s_dim; }
-.lg-solid .side { background-color: @s_side; border-right: 1px solid @s_line;
-                  border-radius: 16px 0 0 16px; }
-.lg-solid .side-account { border-radius: 10px; padding: 6px 8px; background: none; border: none; box-shadow: none; }
-.lg-solid .side-account:hover { background-color: @s_hover; }
-.lg-solid .side-name { font-weight: 700; font-size: 13px; }
-.lg-solid .side-sub { font-size: 11px; color: @s_dim; }
-.lg-solid list.nav { background: none; }
-.lg-solid list.nav row { border-radius: 8px; padding: 5px 8px; margin: 1px 10px; color: @s_fg; outline: none; }
-.lg-solid list.nav row:hover { background-color: @s_hover; }
-.lg-solid list.nav row:selected { background-color: @s_accent; color: white; }
-.lg-solid list.nav row:selected label { color: white; }
-.lg-solid list.nav label { font-size: 13px; }
-.lg-solid .nav-icon { border-radius: 6px; min-width: 22px; min-height: 22px; color: white; }
-.lg-solid .card { background-color: @s_group; border-radius: 12px; padding: 14px 16px; border: none; box-shadow: none; }
-.lg-solid .danger-card { box-shadow: inset 0 0 0 1px alpha(#ff453a, 0.45); }
-.lg-solid .card-title { font-size: 13px; font-weight: 700; }
-.lg-solid separator { background-color: @s_line; min-width: 1px; min-height: 1px; }
-.lg-solid entry { background-color: @s_field; background-image: none; border: 1px solid @s_field_line;
-                  border-radius: 8px; box-shadow: none; color: @s_fg; }
-.lg-solid entry:focus { border-color: @s_accent; box-shadow: 0 0 0 3px alpha(@s_accent, 0.25); }
-.lg-solid entry image { color: @s_dim; }
+window.lg-solid {
+  background: transparent;
+  color: @s_fg;
+}
+
+.lg-solid .titlebar-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lg-solid .content-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lg-solid .page-title {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.lg-solid .dim {
+  opacity: 1;
+  color: @s_dim;
+}
+
+.lg-solid .side {
+  background-color: @s_side;
+  border-right: 1px solid @s_line;
+  border-radius: 16px 0 0 16px;
+}
+
+.lg-solid .side-account {
+  border-radius: 10px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.lg-solid .side-account:hover {
+  background-color: @s_hover;
+}
+
+.lg-solid .side-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.lg-solid .side-sub {
+  font-size: 11px;
+  color: @s_dim;
+}
+
+.lg-solid list.nav {
+  background: none;
+}
+
+.lg-solid list.nav row {
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: 1px 10px;
+  color: @s_fg;
+  outline: none;
+}
+
+.lg-solid list.nav row:hover {
+  background-color: @s_hover;
+}
+
+.lg-solid list.nav row:selected {
+  background-color: @s_accent;
+  color: white;
+}
+
+.lg-solid list.nav row:selected label {
+  color: white;
+}
+
+.lg-solid list.nav label {
+  font-size: 13px;
+}
+
+.lg-solid .nav-icon {
+  border-radius: 6px;
+  min-width: 22px;
+  min-height: 22px;
+  color: white;
+}
+
+.lg-solid .card {
+  background-color: @s_group;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: none;
+  box-shadow: none;
+}
+
+.lg-solid .danger-card {
+  box-shadow: inset 0 0 0 1px alpha(#ff453a, 0.45);
+}
+
+.lg-solid .card-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lg-solid separator {
+  background-color: @s_line;
+  min-width: 1px;
+  min-height: 1px;
+}
+
+.lg-solid entry {
+  background-color: @s_field;
+  background-image: none;
+  border: 1px solid @s_field_line;
+  border-radius: 8px;
+  box-shadow: none;
+  color: @s_fg;
+}
+
+.lg-solid entry:focus {
+  border-color: @s_accent;
+  box-shadow: 0 0 0 3px alpha(@s_accent, 0.25);
+}
+
+.lg-solid entry image {
+  color: @s_dim;
+}
+
 .lg-solid button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account) {
-    border-radius: 8px; padding: 4px 14px; min-height: 24px; background-image: none; background-color: @s_button;
-    border: none; box-shadow: none; color: @s_fg; text-shadow: none; outline: none; }
+  border-radius: 8px;
+  padding: 4px 14px;
+  min-height: 24px;
+  background-image: none;
+  background-color: @s_button;
+  border: none;
+  box-shadow: none;
+  color: @s_fg;
+  text-shadow: none;
+  outline: none;
+}
+
 .lg-solid button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account):hover {
-    background-color: @s_button_hover; }
-.lg-solid .primary, .lg-solid .luxai-primary { border-radius: 8px; }
-.lg-solid button:disabled { opacity: 0.45; }
+  background-color: @s_button_hover;
+}
+
+.lg-solid .primary,
+.lg-solid .luxai-primary {
+  border-radius: 8px;
+}
+
+.lg-solid button:disabled {
+  opacity: 0.45;
+}
+
 .lg-solid .luxai-seg button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):not(.side-account):checked {
-    background-color: @s_accent; color: white; }
-.lg-solid .luxai-seg button:checked label { color: white; }
-.lg-solid .link, .lg-solid .luxai-link { color: @s_link; }
-.lg-solid levelbar trough { background-color: alpha(@s_fg, 0.08); background-image: none; border: none; box-shadow: none; }
-.lg-solid .hero { border-radius: 14px; }
-.lg-solid scrolledwindow, .lg-solid viewport { background: transparent; }
+  background-color: @s_accent;
+  color: white;
+}
+
+.lg-solid .luxai-seg button:checked label {
+  color: white;
+}
+
+.lg-solid .link,
+.lg-solid .luxai-link {
+  color: @s_link;
+}
+
+.lg-solid levelbar trough {
+  background-color: alpha(@s_fg, 0.08);
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+.lg-solid .hero {
+  border-radius: 14px;
+}
+
+.lg-solid scrolledwindow,
+.lg-solid viewport {
+  background: transparent;
+}
 """
 
 # Sklo (luxos_glass): barvy jako Hodiny, svetle sklo s tmavym textem / tmave se svetlym
@@ -233,53 +486,213 @@ GLASS_DARK = b"""
 @define-color c_shadow rgba(0, 0, 0, 0.18); @define-color c_link #7aa7ff;
 """
 GLASS_CSS = b"""
-window.lg-window { background: transparent; color: @c_fg; }
-.lg-window .titlebar-title { font-size: 13px; font-weight: 700; }
-.lg-window .dim { opacity: 1; color: @c_dim; }
-.lg-window .card { background-color: @c_tile; border: 1px solid @c_border; border-top-color: @c_border_top;
-                   box-shadow: 0 6px 16px @c_shadow; }
-.lg-window .danger-card { border-color: alpha(#ff453a, 0.45); }
-.lg-window .side { background: none; }
-.lg-window .side stacksidebar, .lg-window .side stacksidebar list { background: none; border: none; }
-.lg-window .side stacksidebar row { color: @c_fg; }
-.lg-window .side stacksidebar row:hover { background-color: @c_hover; }
-.lg-window .side stacksidebar row:selected { background-color: @c_on; color: @c_fg;
-                                             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
-.lg-window .side stacksidebar row:selected label { color: @c_fg; font-weight: 600; }
-.lg-window separator { background-color: @c_border; min-width: 1px; min-height: 1px; }
-.lg-window .side separator { background: none; min-height: 0; }
-.lg-window .link, .lg-window .luxai-link { color: @c_link; }
-.lg-window entry { background-color: @c_field; background-image: none; border: none; color: @c_fg;
-                   box-shadow: inset 0 0 0 1px @c_border; }
-.lg-window entry:focus { box-shadow: inset 0 0 0 2px alpha(#3d7bff, 0.7); }
-.lg-window entry image { color: @c_dim; }
+window.lg-window {
+  background: transparent;
+  color: @c_fg;
+}
+
+.lg-window .titlebar-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lg-window .dim {
+  opacity: 1;
+  color: @c_dim;
+}
+
+.lg-window .card {
+  background-color: @c_tile;
+  border: 1px solid @c_border;
+  border-top-color: @c_border_top;
+  box-shadow: 0 6px 16px @c_shadow;
+}
+
+.lg-window .danger-card {
+  border-color: alpha(#ff453a, 0.45);
+}
+
+.lg-window .side {
+  background: none;
+}
+
+.lg-window .side stacksidebar,
+.lg-window .side stacksidebar list {
+  background: none;
+  border: none;
+}
+
+.lg-window .side stacksidebar row {
+  color: @c_fg;
+}
+
+.lg-window .side stacksidebar row:hover {
+  background-color: @c_hover;
+}
+
+.lg-window .side stacksidebar row:selected {
+  background-color: @c_on;
+  color: @c_fg;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.lg-window .side stacksidebar row:selected label {
+  color: @c_fg;
+  font-weight: 600;
+}
+
+.lg-window separator {
+  background-color: @c_border;
+  min-width: 1px;
+  min-height: 1px;
+}
+
+.lg-window .side separator {
+  background: none;
+  min-height: 0;
+}
+
+.lg-window .link,
+.lg-window .luxai-link {
+  color: @c_link;
+}
+
+.lg-window entry {
+  background-color: @c_field;
+  background-image: none;
+  border: none;
+  color: @c_fg;
+  box-shadow: inset 0 0 0 1px @c_border;
+}
+
+.lg-window entry:focus {
+  box-shadow: inset 0 0 0 2px alpha(#3d7bff, 0.7);
+}
+
+.lg-window entry image {
+  color: @c_dim;
+}
+
 .lg-window button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo) {
-    border-radius: 999px; padding: 4px 16px; background-image: none; background-color: @c_field; border: none;
-    box-shadow: inset 0 0 0 1px @c_border; color: @c_fg; text-shadow: none; outline: none; }
+  border-radius: 999px;
+  padding: 4px 16px;
+  background-image: none;
+  background-color: @c_field;
+  border: none;
+  box-shadow: inset 0 0 0 1px @c_border;
+  color: @c_fg;
+  text-shadow: none;
+  outline: none;
+}
+
 .lg-window button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):hover {
-    background-color: @c_hover; }
-.lg-window button:disabled { opacity: 0.5; }
+  background-color: @c_hover;
+}
+
+.lg-window button:disabled {
+  opacity: 0.5;
+}
+
 /* vybrana zalozka prihlaseni (Heslo / Kod e-mailem / Novy ucet): stejne specificke jako obecne tlacitko */
 .lg-window .luxai-seg button:not(.lg-light):not(.primary):not(.luxai-primary):not(.link):not(.luxai-link):not(.photo):checked {
-    background-color: #3d7bff; color: white; box-shadow: none; }
-.lg-window .luxai-seg button:checked label { color: white; }
-.lg-window levelbar trough { background-color: @c_field; background-image: none; border: none; box-shadow: none; }
-.lg-window combobox button { border-radius: 10px; }
-.lg-window .content-title { font-size: 15px; font-weight: 700; }
-.lg-window .side { border-right: 1px solid @c_border; }
-.lg-window .side-account { border-radius: 10px; padding: 6px 8px; background: none; border: none; box-shadow: none; }
-.lg-window .side-account:hover { background-color: @c_hover; }
-.lg-window .side-name { font-weight: 700; font-size: 13px; }
-.lg-window .side-sub { font-size: 11px; color: @c_dim; }
-.lg-window list.nav { background: none; }
-.lg-window list.nav row { border-radius: 8px; padding: 5px 8px; margin: 1px 10px; color: @c_fg; outline: none; }
-.lg-window list.nav row:hover { background-color: @c_hover; }
-.lg-window list.nav row:selected { background-color: @c_on; color: @c_fg; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
-.lg-window list.nav row:selected label { color: @c_fg; font-weight: 600; }
-.lg-window list.nav label { font-size: 13px; }
-.lg-window .nav-icon { border-radius: 6px; min-width: 22px; min-height: 22px; color: white; }
-.lg-window scrolledwindow, .lg-window viewport { background: transparent; }
-.lg-window checkbutton, .lg-window radiobutton { color: @c_fg; }
+  background-color: #3d7bff;
+  color: white;
+  box-shadow: none;
+}
+
+.lg-window .luxai-seg button:checked label {
+  color: white;
+}
+
+.lg-window levelbar trough {
+  background-color: @c_field;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+.lg-window combobox button {
+  border-radius: 10px;
+}
+
+.lg-window .content-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lg-window .side {
+  border-right: 1px solid @c_border;
+}
+
+.lg-window .side-account {
+  border-radius: 10px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.lg-window .side-account:hover {
+  background-color: @c_hover;
+}
+
+.lg-window .side-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.lg-window .side-sub {
+  font-size: 11px;
+  color: @c_dim;
+}
+
+.lg-window list.nav {
+  background: none;
+}
+
+.lg-window list.nav row {
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: 1px 10px;
+  color: @c_fg;
+  outline: none;
+}
+
+.lg-window list.nav row:hover {
+  background-color: @c_hover;
+}
+
+.lg-window list.nav row:selected {
+  background-color: @c_on;
+  color: @c_fg;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.lg-window list.nav row:selected label {
+  color: @c_fg;
+  font-weight: 600;
+}
+
+.lg-window list.nav label {
+  font-size: 13px;
+}
+
+.lg-window .nav-icon {
+  border-radius: 6px;
+  min-width: 22px;
+  min-height: 22px;
+  color: white;
+}
+
+.lg-window scrolledwindow,
+.lg-window viewport {
+  background: transparent;
+}
+
+.lg-window checkbutton,
+.lg-window radiobutton {
+  color: @c_fg;
+}
 """
 
 

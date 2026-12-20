@@ -193,24 +193,80 @@ function css(dark):
         ink = "rgba(255, 255, 255, 0.08)"
     end
     accent = c("accent", dark)
-    out = ".content { background-color: " + c("window", dark) + "; color: " + c("fg", dark) + "; }\n"
-    out = out + ".page-title { " + tokens.type_css("headline") + " margin: 2px 0 4px 2px; }\n"
-    out = out + ".group { background-color: " + card + "; border: " + edge + "; border-radius: 12px; }\n"
-    out = out + ".group-title { " + tokens.type_css("body_strong") + " color: " + c("fg_soft", dark) + "; margin: 24px 0 8px 16px; }\n"
-    out = out + ".row { min-height: 28px; margin-left: 16px; padding: 8px 16px 8px 0; }\n"
-    out = out + ".row-sep { border-top: 1px solid " + ink + "; }\n"
-    out = out + ".hint { " + tokens.type_css("footnote") + " color: " + c("fg_soft", dark) + "; }\n"
-    out = out + ".content button, .content combobox button, .content entry { min-height: 26px; }\n"
+    out = (".content {"
+            + " background-color: " + c("window", dark) + ";"
+            + " color: " + c("fg", dark) + ";"
+        + " }\n")
+    out = (out + ".page-title {"
+            + " " + tokens.type_css("headline")
+            + " margin: 2px 0 4px 2px;"
+        + " }\n")
+    out = (out + ".group {"
+            + " background-color: " + card + ";"
+            + " border: " + edge + ";"
+            + " border-radius: 12px;"
+        + " }\n")
+    out = (out + ".group-title {"
+            + " " + tokens.type_css("body_strong")
+            + " color: " + c("fg_soft", dark) + ";"
+            + " margin: 24px 0 8px 16px;"
+        + " }\n")
+    out = (out + ".row {"
+            + " min-height: 28px;"
+            + " margin-left: 16px;"
+            + " padding: 8px 16px 8px 0;"
+        + " }\n")
+    out = (out + ".row-sep {"
+            + " border-top: 1px solid " + ink + ";"
+        + " }\n")
+    out = (out + ".hint {"
+            + " " + tokens.type_css("footnote")
+            + " color: " + c("fg_soft", dark) + ";"
+        + " }\n")
+    out = (out + ".content button,"
+        + " .content combobox button,"
+        + " .content entry {"
+            + " min-height: 26px;"
+        + " }\n")
     # bez animace a prechodu motivu WhiteSur: ty kresli pres zvyraznovaci barvu chvili jeho modrou
-    out = out + ".content switch:checked { background-color: " + accent + "; border-color: " + accent + "; background-image: none; animation: none; }\n"
-    out = out + ".content button.suggested-action { background: " + accent + "; color: #ffffff; }\n"
-    out = out + ".thumb, .mode { border-radius: 10px; padding: 3px; border: 2px solid transparent; background: none; box-shadow: none; }\n"
-    out = out + ".thumb.current, .mode.current { border-color: " + accent + "; }\n"
-    out = out + ".mode.current label { font-weight: 600; }\n"
+    out = (out + ".content switch:checked {"
+            + " background-color: " + accent + ";"
+            + " border-color: " + accent + ";"
+            + " background-image: none;"
+            + " animation: none;"
+        + " }\n")
+    out = (out + ".content button.suggested-action {"
+            + " background: " + accent + ";"
+            + " color: #ffffff;"
+        + " }\n")
+    out = (out + ".thumb,"
+        + " .mode {"
+            + " border-radius: 10px;"
+            + " padding: 3px;"
+            + " border: 2px solid transparent;"
+            + " background: none;"
+            + " box-shadow: none;"
+        + " }\n")
+    out = (out + ".thumb.current,"
+        + " .mode.current {"
+            + " border-color: " + accent + ";"
+        + " }\n")
+    out = (out + ".mode.current label {"
+            + " font-weight: 600;"
+        + " }\n")
     # Vybrana karta (checked) bral text z motivu tlacitka: bily/vyblednuty na svetlem pozadi. Ramecek
     # kolem vyberu je jen jeden (.current), ne i ramecek zamereni.
-    out = out + ".thumb:checked, .mode:checked, .mode:hover, .mode:focus { color: " + c("fg", dark) + "; outline: none; }\n"
-    out = out + ".mode:checked label, .mode:hover label { color: " + c("fg", dark) + "; }\n"
+    out = (out + ".thumb:checked,"
+        + " .mode:checked,"
+        + " .mode:hover,"
+        + " .mode:focus {"
+            + " color: " + c("fg", dark) + ";"
+            + " outline: none;"
+        + " }\n")
+    out = (out + ".mode:checked label,"
+        + " .mode:hover label {"
+            + " color: " + c("fg", dark) + ";"
+        + " }\n")
     return out
 end
 

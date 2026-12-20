@@ -12,7 +12,16 @@ load luxos_i18n as i18n
 load luxos_settings_ui as ui
 load luxos_studio_model as studio
 
-CSS = ".welcome-title { font-size: 24px; font-weight: 700; }\n.welcome-dim { opacity: 0.7; }\n.welcome-warn { color: #c2410c; }\n"
+CSS = (".welcome-title {"
+        + " font-size: 24px;"
+        + " font-weight: 700;"
+    + " }\n"
+    + ".welcome-dim {"
+        + " opacity: 0.7;"
+    + " }\n"
+    + ".welcome-warn {"
+        + " color: #c2410c;"
+    + " }\n")
 COLUMNS = 4
 
 cfg = glib.user_config_dir() + "/luxos"

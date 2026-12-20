@@ -43,14 +43,40 @@ BLUR_SIZE = 240
 BLUR_RADIUS = 3
 SATURATION = 1.18
 
-CSS = ("button.lg-light { min-width: 12px; min-height: 12px; padding: 0; margin: 0 4px 0 0; border-radius: 999px;"
-       " border: 1px solid rgba(0, 0, 0, 0.12); background-image: none; box-shadow: none; outline: none; }\n"
-       "button.lg-light label { font-size: 9px; font-weight: 800; color: transparent; margin-top: -1px; }\n"
-       "button.lg-light:hover label { color: rgba(60, 20, 10, 0.70); }\n"
-       "button.lg-close { background-color: #ff5f57; }\n"
-       "button.lg-min { background-color: #febc2e; }\n"
-       "button.lg-max { background-color: #28c840; }\n"
-       ".lg-window scrolledwindow, .lg-window viewport { background: transparent; border: none; }\n")
+CSS = ("button.lg-light {"
+        " min-width: 12px;"
+        " min-height: 12px;"
+        " padding: 0;"
+        " margin: 0 4px 0 0;"
+        " border-radius: 999px;"
+        " border: 1px solid rgba(0, 0, 0, 0.12);"
+        " background-image: none;"
+        " box-shadow: none;"
+        " outline: none;"
+    " }\n"
+    "button.lg-light label {"
+        " font-size: 9px;"
+        " font-weight: 800;"
+        " color: transparent;"
+        " margin-top: -1px;"
+    " }\n"
+    "button.lg-light:hover label {"
+        " color: rgba(60, 20, 10, 0.70);"
+    " }\n"
+    "button.lg-close {"
+        " background-color: #ff5f57;"
+    " }\n"
+    "button.lg-min {"
+        " background-color: #febc2e;"
+    " }\n"
+    "button.lg-max {"
+        " background-color: #28c840;"
+    " }\n"
+    ".lg-window scrolledwindow,"
+    " .lg-window viewport {"
+        " background: transparent;"
+        " border: none;"
+    " }\n")
 
 _state = {"surface": None, "map": None, "dark": False, "loading": False, "watch": 0, "wins": {}, "press": None,
           "css": False}

@@ -86,6 +86,15 @@ Code must be readable by a person and easy to maintain for years.
 - Functions are short and do one thing. Names say what things are (`graph`, `start`, not `g`, `a`).
 - Comments explain *why*, not *what*.
 
+These rules apply to **everything**: LSL, Python, C, shell, HTML, templates, CSS, configuration and
+tests. They also apply to code inside strings, such as CSS in a program. "It works" or "AI can read
+it" is not enough: a person must understand it at first sight.
+
+- One statement, one CSS declaration and one selector per line. Nothing runs off the screen.
+- Leave out what is not needed: no extra options, wrappers, attributes or fallbacks "just in case".
+- Templates only loop and print. Links, names and conditions are prepared in the code that calls them.
+- Give an element its own class instead of a long selector that depends on the page structure.
+
 Readable:
 
 ```python
@@ -113,6 +122,40 @@ Not readable (not maintainable):
 ```python
 def find_path(g, a, b, p=None):
     return [a] if a == b else next(([a]+c for v in g[a] if v != p and (c := find_path(g,v,b,a))), None)
+```
+
+The same in CSS. Readable:
+
+```css
+.app-launch img {
+  width: min(54vw, 220px);
+  height: auto;
+}
+```
+
+Not readable:
+
+```css
+.app-launch img{width:min(54vw,220px);height:auto}.app-launch{display:grid;place-items:center}
+```
+
+And in a template. Readable:
+
+```html
+{% for product in group.products %}
+<a class="product-card" href="{{ product.url }}">
+  <img src="{{ product.photo }}" alt="">
+  <h3>{{ product.name }}</h3>
+</a>
+{% endfor %}
+```
+
+Not readable:
+
+```html
+{% for key in group['items'] %}{% set product = products[key] %}
+<a class="product-card" href="{{ product_url(key) }}"><img src="{{ url_for('static', path='products/' ~ key ~ '-480.webp') }}" {% if loop.index > 3 %}loading="lazy"{% endif %} alt=""><strong>{{ product.name if product.name else names[key] }}</strong></a>
+{% endfor %}
 ```
 
 ## Pull requests from contributors

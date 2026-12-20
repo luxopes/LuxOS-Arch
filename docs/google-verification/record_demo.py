@@ -134,12 +134,71 @@ def write_messages(folder, user, name, items):
 
 # ---- zastupna stranka "accounts.google.com" (proxy jen pro Firefox v tomto zaznamu) ----------------------
 PLACEHOLDER = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Placeholder - Google consent screen</title>
-<style>body{margin:0;font:16px/1.5 Inter,sans-serif;background:#eef1f8;color:#1d2340;display:flex;align-items:center;
-justify-content:center;min-height:100vh}main{background:#fff;border:3px dashed #8a93b8;border-radius:18px;padding:36px 44px;
-max-width:720px;box-shadow:0 10px 40px rgba(20,30,80,.12)}h1{font-size:26px;margin:0 0 10px}p{margin:0 0 14px;color:#4a5272}
-code{background:#eef1f8;padding:2px 6px;border-radius:5px;font-size:14px}.tag{display:inline-block;background:#ffe9a8;color:#5a4300;
-font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px;margin-bottom:12px}a.btn{display:inline-block;background:#3b5bdb;
-color:#fff;text-decoration:none;font-weight:600;padding:10px 22px;border-radius:9px;margin-top:6px}ul{margin:0 0 14px;color:#4a5272}</style>
+<style>
+  body {
+    margin: 0;
+    font: 16px/1.5 Inter, sans-serif;
+    background: #eef1f8;
+    color: #1d2340;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  main {
+    background: #fff;
+    border: 3px dashed #8a93b8;
+    border-radius: 18px;
+    padding: 36px 44px;
+    max-width: 720px;
+    box-shadow: 0 10px 40px rgba(20, 30, 80, .12);
+  }
+
+  h1 {
+    font-size: 26px;
+    margin: 0 0 10px;
+  }
+
+  p {
+    margin: 0 0 14px;
+    color: #4a5272;
+  }
+
+  code {
+    background: #eef1f8;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #ffe9a8;
+    color: #5a4300;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  a.btn {
+    display: inline-block;
+    background: #3b5bdb;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 9px;
+    margin-top: 6px;
+  }
+
+  ul {
+    margin: 0 0 14px;
+    color: #4a5272;
+  }
+</style>
 </head><body><main><span class="tag">PLACEHOLDER - DEMO RECORDING</span>
 <h1>Google's consent screen appears here</h1>
 <p>In the final video this part is the <b>real</b> Google sign-in and consent screen for <b>LuxOS Mail</b>,

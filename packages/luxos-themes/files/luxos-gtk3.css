@@ -34,9 +34,12 @@ menu > separator {
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 
-#content_frame, #content_frame > border,
-#buttonbox_frame, #buttonbox_frame > border,
-#user_image_border, #user_image_border > border {
+#content_frame,
+#content_frame > border,
+#buttonbox_frame,
+#buttonbox_frame > border,
+#user_image_border,
+#user_image_border > border {
     background: transparent;
     border: none;
     box-shadow: none;
@@ -93,11 +96,13 @@ XfdesktopIconView.view {
     color: #ffffff;
     text-shadow: 0 1px 3px alpha(black, 0.75);
 }
+
 XfdesktopIconView.view.cell:hover {
     background-color: alpha(black, 0.30);
     color: #ffffff;
     border-radius: 6px;
 }
+
 XfdesktopIconView.view.cell:selected,
 XfdesktopIconView.view.cell:selected:hover {
     background-color: #2f6fed;
@@ -409,11 +414,13 @@ treeview.view:focus {
 button:focus {
     -gtk-outline-radius: 7px;
 }
+
 button.lx-row:focus,
 button.lx-accent:focus,
 button.lx-button:focus {
     -gtk-outline-radius: 9px;
 }
+
 button.circular:focus,
 button.pill:focus,
 .pill:focus,
@@ -503,9 +510,17 @@ headerbar.default-decoration button.titlebutton {
     box-shadow: none;
 }
 
-headerbar button.titlebutton.close { background-color: #ff5f57; }
-headerbar button.titlebutton.minimize { background-color: #febc2e; }
-headerbar button.titlebutton.maximize { background-color: #28c840; }
+headerbar button.titlebutton.close {
+    background-color: #ff5f57;
+}
+
+headerbar button.titlebutton.minimize {
+    background-color: #febc2e;
+}
+
+headerbar button.titlebutton.maximize {
+    background-color: #28c840;
+}
 
 /* neaktivni okno: tlumeny inkoust s krouzkem, viditelny i na bilem */
 headerbar:backdrop button.titlebutton.close,
@@ -516,9 +531,20 @@ headerbar:backdrop button.titlebutton.maximize {
 }
 
 /* znaky x - + na vsech trech pri najeti na skupinu (i v neaktivnim okne, pak s barvami) */
-headerbar:backdrop > box.left:hover button.titlebutton.close { background-color: #ff5f57; box-shadow: none; }
-headerbar:backdrop > box.left:hover button.titlebutton.minimize { background-color: #febc2e; box-shadow: none; }
-headerbar:backdrop > box.left:hover button.titlebutton.maximize { background-color: #28c840; box-shadow: none; }
+headerbar:backdrop > box.left:hover button.titlebutton.close {
+    background-color: #ff5f57;
+    box-shadow: none;
+}
+
+headerbar:backdrop > box.left:hover button.titlebutton.minimize {
+    background-color: #febc2e;
+    box-shadow: none;
+}
+
+headerbar:backdrop > box.left:hover button.titlebutton.maximize {
+    background-color: #28c840;
+    box-shadow: none;
+}
 
 /* ikona 16 px by tlacitko roztahla: zaporny okraj ji vejde do 12 px, kresli se zmensena */
 headerbar button.titlebutton image {
@@ -543,10 +569,17 @@ window.csd > headerbar {
     border-radius: 12px 12px 0 0;
 }
 
-window.csd.maximized > decoration, window.csd.fullscreen > decoration, window.csd.tiled > decoration,
-window.csd.tiled-top > decoration, window.csd.tiled-bottom > decoration,
-window.csd.tiled-left > decoration, window.csd.tiled-right > decoration,
-window.csd.maximized > .titlebar, window.csd.fullscreen > .titlebar, window.csd.tiled > .titlebar,
-window.csd.maximized > headerbar, window.csd.tiled > headerbar {
+window.csd.maximized > decoration,
+window.csd.fullscreen > decoration,
+window.csd.tiled > decoration,
+window.csd.tiled-top > decoration,
+window.csd.tiled-bottom > decoration,
+window.csd.tiled-left > decoration,
+window.csd.tiled-right > decoration,
+window.csd.maximized > .titlebar,
+window.csd.fullscreen > .titlebar,
+window.csd.tiled > .titlebar,
+window.csd.maximized > headerbar,
+window.csd.tiled > headerbar {
     border-radius: 0;
 }

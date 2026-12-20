@@ -38,26 +38,104 @@ PREVIEW_MAX = 1400          # nahled v pameti (plny sken zustava jen na disku)
 THUMB_W, THUMB_H = 64, 84
 
 CSS = b"""
-.side { padding: 18px 20px; border-left: 1px solid alpha(currentColor, 0.10); }
-.dev-title { font-size: 17px; font-weight: 700; }
-.dim { opacity: 0.65; }
-.small { font-size: 12px; }
-.section-title { font-size: 11px; font-weight: 700; opacity: 0.55; margin: 14px 2px 4px; }
-.seg button { padding: 4px 10px; }
-.primary { border-radius: 999px; padding: 8px 22px; font-weight: 700; background-image: none;
-           background-color: #3d7bff; color: white; border: none; box-shadow: none; }
-.primary:hover { background-color: #5a8fff; }
-.primary:disabled { background-color: alpha(#3d7bff, 0.45); color: alpha(white, 0.8); }
-.state-title { font-size: 20px; font-weight: 800; }
-.bar { padding: 8px 14px; border-top: 1px solid alpha(currentColor, 0.10); }
-.page-btn { padding: 3px; border-radius: 8px; border: 2px solid transparent; background-image: none;
-            background-color: transparent; box-shadow: none; }
-.page-btn.selected { border-color: #3d7bff; }
-.page-num { font-size: 11px; opacity: 0.6; }
-.problem { border-radius: 10px; padding: 10px 12px; background-color: alpha(#e5484d, 0.12); }
-.problem-title { font-weight: 700; }
-.saved { border-radius: 10px; padding: 6px 12px; margin: 0 14px 10px; background-color: alpha(#2fb350, 0.14); }
-.details { font-family: monospace; font-size: 11px; }
+.side {
+  padding: 18px 20px;
+  border-left: 1px solid alpha(currentColor, 0.10);
+}
+
+.dev-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dim {
+  opacity: 0.65;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.55;
+  margin: 14px 2px 4px;
+}
+
+.seg button {
+  padding: 4px 10px;
+}
+
+.primary {
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-weight: 700;
+  background-image: none;
+  background-color: #3d7bff;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
+
+.primary:hover {
+  background-color: #5a8fff;
+}
+
+.primary:disabled {
+  background-color: alpha(#3d7bff, 0.45);
+  color: alpha(white, 0.8);
+}
+
+.state-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.bar {
+  padding: 8px 14px;
+  border-top: 1px solid alpha(currentColor, 0.10);
+}
+
+.page-btn {
+  padding: 3px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-image: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.page-btn.selected {
+  border-color: #3d7bff;
+}
+
+.page-num {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.problem {
+  border-radius: 10px;
+  padding: 10px 12px;
+  background-color: alpha(#e5484d, 0.12);
+}
+
+.problem-title {
+  font-weight: 700;
+}
+
+.saved {
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin: 0 14px 10px;
+  background-color: alpha(#2fb350, 0.14);
+}
+
+.details {
+  font-family: monospace;
+  font-size: 11px;
+}
 """
 
 

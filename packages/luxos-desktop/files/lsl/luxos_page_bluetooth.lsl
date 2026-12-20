@@ -20,7 +20,24 @@ load json
 BLUEZ = "org.bluez"
 ADAPTER = "org.bluez.Adapter1"
 DEVICE = "org.bluez.Device1"
-CSS = ".bt-list row { min-height: 28px; padding: 8px 16px; }\n.bt-name { font-weight: 600; }\n.bt-sub { font-size: 11px; opacity: 0.6; }\n.bt-empty { opacity: 0.6; padding: 18px; }\n.bt-hint { margin: 8px 16px 0 16px; }\n"
+CSS = (".bt-list row {"
+        + " min-height: 28px;"
+        + " padding: 8px 16px;"
+    + " }\n"
+    + ".bt-name {"
+        + " font-weight: 600;"
+    + " }\n"
+    + ".bt-sub {"
+        + " font-size: 11px;"
+        + " opacity: 0.6;"
+    + " }\n"
+    + ".bt-empty {"
+        + " opacity: 0.6;"
+        + " padding: 18px;"
+    + " }\n"
+    + ".bt-hint {"
+        + " margin: 8px 16px 0 16px;"
+    + " }\n")
 
 VISIBLE_TIMEOUT = 180   # s, BlueZ viditelnost vypne sam (pad okna); zobrazena stranka ji obnovuje
 VISIBLE_REFRESH = 60    # s, jak casto stranka obnovi DiscoverableTimeout (BlueZ znovu spusti odpocet)

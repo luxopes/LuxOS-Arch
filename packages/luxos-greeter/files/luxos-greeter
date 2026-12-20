@@ -1493,28 +1493,117 @@ class Greeter(Gtk.Window):
 
         f = self.cfg["font"]
         css = f"""
-        * {{ font-family: "{f}", "Inter", "Cantarell", sans-serif; }}
-        window {{ background-color: transparent; }}
-        label {{ color: white; text-shadow: 0 1px {px(3, 2)}px rgba(0,0,0,0.45); }}
-        label.name {{ font-size: {px(17, 13)}px; font-weight: 600; }}
-        label.small {{ font-size: {px(13, 11)}px; font-weight: 500; color: rgba(255,255,255,0.92); }}
-        label.status {{ font-size: {px(14, 11)}px; font-weight: 600; }}
-        label.hint {{ font-size: {px(14, 11)}px; font-weight: 500; color: rgba(255,255,255,0.88);
-                      padding: 1px 10px; border-radius: 9px; }}
-        label.hint.error {{ color: #ffb4ad; font-weight: 600; background-color: rgba(0,0,0,0.38); }}
-        label.caps {{ font-size: {px(14, 11)}px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }}
-        label.domain {{ font-size: {px(13, 10)}px; font-weight: 500; color: rgba(255,255,255,0.78); }}
-        label.domain.offline {{ color: #ffd479; font-weight: 600; }}
-        button.lux {{ background: none; border: none; box-shadow: none; outline: none; padding: 0; margin: 0;
-                      min-height: 0; min-width: 0; -gtk-icon-shadow: none; text-shadow: none; }}
-        button.lux:hover, button.lux:active, button.lux:checked {{ background: none; box-shadow: none; }}
-        button.pill {{ padding: {px(3, 2)}px {px(10, 7)}px; }}
-        button.pill label {{ font-size: {px(13, 11)}px; font-weight: 700; letter-spacing: 1px; }}
-        entry.pw {{ background: none; border: none; box-shadow: none; outline: none; color: white;
-                    caret-color: white; font-size: {self.sz["pw_font"]}px; min-height: 0;
-                    padding: 0 0 0 {self.sz["pw_pad"]}px; -gtk-secondary-caret-color: white; }}
-        entry.pw:disabled {{ color: rgba(255,255,255,0.5); }}
-        entry.pw selection {{ background-color: rgba(255,255,255,0.35); color: white; }}
+        * {{
+          font-family: "{f}", "Inter", "Cantarell", sans-serif;
+        }}
+
+        window {{
+          background-color: transparent;
+        }}
+
+        label {{
+          color: white;
+          text-shadow: 0 1px {px(3, 2)}px rgba(0, 0, 0, 0.45);
+        }}
+
+        label.name {{
+          font-size: {px(17, 13)}px;
+          font-weight: 600;
+        }}
+
+        label.small {{
+          font-size: {px(13, 11)}px;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.92);
+        }}
+
+        label.status {{
+          font-size: {px(14, 11)}px;
+          font-weight: 600;
+        }}
+
+        label.hint {{
+          font-size: {px(14, 11)}px;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.88);
+          padding: 1px 10px;
+          border-radius: 9px;
+        }}
+
+        label.hint.error {{
+          color: #ffb4ad;
+          font-weight: 600;
+          background-color: rgba(0, 0, 0, 0.38);
+        }}
+
+        label.caps {{
+          font-size: {px(14, 11)}px;
+          font-weight: 600;
+          text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }}
+
+        label.domain {{
+          font-size: {px(13, 10)}px;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.78);
+        }}
+
+        label.domain.offline {{
+          color: #ffd479;
+          font-weight: 600;
+        }}
+
+        button.lux {{
+          background: none;
+          border: none;
+          box-shadow: none;
+          outline: none;
+          padding: 0;
+          margin: 0;
+          min-height: 0;
+          min-width: 0;
+          -gtk-icon-shadow: none;
+          text-shadow: none;
+        }}
+
+        button.lux:hover,
+        button.lux:active,
+        button.lux:checked {{
+          background: none;
+          box-shadow: none;
+        }}
+
+        button.pill {{
+          padding: {px(3, 2)}px {px(10, 7)}px;
+        }}
+
+        button.pill label {{
+          font-size: {px(13, 11)}px;
+          font-weight: 700;
+          letter-spacing: 1px;
+        }}
+
+        entry.pw {{
+          background: none;
+          border: none;
+          box-shadow: none;
+          outline: none;
+          color: white;
+          caret-color: white;
+          font-size: {self.sz["pw_font"]}px;
+          min-height: 0;
+          padding: 0 0 0 {self.sz["pw_pad"]}px;
+          -gtk-secondary-caret-color: white;
+        }}
+
+        entry.pw:disabled {{
+          color: rgba(255, 255, 255, 0.5);
+        }}
+
+        entry.pw selection {{
+          background-color: rgba(255, 255, 255, 0.35);
+          color: white;
+        }}
         """
         self.css.load_from_data(css.encode())
         self.build_backgrounds()

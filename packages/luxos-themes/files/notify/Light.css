@@ -6,9 +6,19 @@
     border-radius: 14px;
     padding: 4px;
 }
-#XfceNotifyWindow label { color: #1d1d2b; }
-#XfceNotifyWindow label#summary { font-weight: bold; }
-#XfceNotifyWindow label#body { color: rgba(29, 29, 43, 0.72); }
+
+#XfceNotifyWindow label {
+    color: #1d1d2b;
+}
+
+#XfceNotifyWindow label#summary {
+    font-weight: bold;
+}
+
+#XfceNotifyWindow label#body {
+    color: rgba(29, 29, 43, 0.72);
+}
+
 #XfceNotifyWindow button {
     background: rgba(0, 0, 0, 0.06);
     color: #1d1d2b;
@@ -18,9 +28,23 @@
     text-shadow: none;
     padding: 3px 10px;
 }
-#XfceNotifyWindow button:hover { background: rgba(0, 0, 0, 0.11); }
-#XfceNotifyWindow progressbar trough { background: rgba(0, 0, 0, 0.10); border: none; border-radius: 4px; min-height: 6px; }
-#XfceNotifyWindow progressbar progress { border-radius: 4px; min-height: 6px; }
+
+#XfceNotifyWindow button:hover {
+    background: rgba(0, 0, 0, 0.11);
+}
+
+#XfceNotifyWindow progressbar trough {
+    background: rgba(0, 0, 0, 0.10);
+    border: none;
+    border-radius: 4px;
+    min-height: 6px;
+}
+
+#XfceNotifyWindow progressbar progress {
+    border-radius: 4px;
+    min-height: 6px;
+}
+
 /* Krizek pro zavreni: jen pri najeti mysi, cerveny bez podkladu */
 #XfceNotifyWindow button#luxos-close {
     min-width: 18px;
@@ -32,6 +56,19 @@
     outline: none;
     box-shadow: none;
 }
-#XfceNotifyWindow button#luxos-close:hover { background: none; background-image: none; box-shadow: none; }
-#XfceNotifyWindow button#luxos-close label { color: #ff3b30; font-size: 14px; font-weight: bold; }
-#XfceNotifyWindow button#luxos-close:hover label { color: #d70015; }
+
+#XfceNotifyWindow button#luxos-close:hover {
+    background: none;
+    background-image: none;
+    box-shadow: none;
+}
+
+#XfceNotifyWindow button#luxos-close label {
+    color: #ff3b30;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#XfceNotifyWindow button#luxos-close:hover label {
+    color: #d70015;
+}

@@ -2,7 +2,7 @@
 # Optional developer suite. Does not enable services or add tools to the base desktop.
 pkgname=luxos-sdk
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="LuxOS developer kit - native LSL app and icon studios, UI helpers and examples"
 arch=(any)
 url="https://luxos.lux-ai.cz/"

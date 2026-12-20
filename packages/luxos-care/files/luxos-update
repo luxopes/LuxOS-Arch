@@ -34,23 +34,87 @@ LUX_CONF = ROOT + "/etc/lux/lux.conf"
 HELPER = "/usr/lib/luxos/care/luxos-care-helper"
 
 CSS = b"""
-.hero-title { font-size: 20px; font-weight: 800; }
-.hero-sub { font-size: 12px; opacity: 0.65; }
-.group { border-radius: 12px; border: 1px solid alpha(currentColor, 0.12); background-color: alpha(currentColor, 0.04); }
-.group-title { font-weight: 700; font-size: 13px; margin: 14px 4px 6px; }
-.row { padding: 10px 14px; }
-.row-sep { border-top: 1px solid alpha(currentColor, 0.08); }
-.hint { font-size: 11px; opacity: 0.6; }
-.mode { border-radius: 12px; padding: 10px 12px; border: 2px solid alpha(currentColor, 0.10); background: none; }
-.mode.current { border-color: #3d7bff; background-color: alpha(#3d7bff, 0.06); }
-.mode-title { font-weight: 700; }
-.ok { color: #2fb36b; }
-.bad { color: #e5484d; }
-.warn { color: #e09b1a; }
-.details { margin-top: 6px; }
-.pkg-ver { font-size: 11px; opacity: 0.6; }
-progressbar trough { min-height: 8px; border-radius: 4px; }
-progressbar progress { min-height: 8px; border-radius: 4px; }
+.hero-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.hero-sub {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.group {
+  border-radius: 12px;
+  border: 1px solid alpha(currentColor, 0.12);
+  background-color: alpha(currentColor, 0.04);
+}
+
+.group-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin: 14px 4px 6px;
+}
+
+.row {
+  padding: 10px 14px;
+}
+
+.row-sep {
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+.hint {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.mode {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 2px solid alpha(currentColor, 0.10);
+  background: none;
+}
+
+.mode.current {
+  border-color: #3d7bff;
+  background-color: alpha(#3d7bff, 0.06);
+}
+
+.mode-title {
+  font-weight: 700;
+}
+
+.ok {
+  color: #2fb36b;
+}
+
+.bad {
+  color: #e5484d;
+}
+
+.warn {
+  color: #e09b1a;
+}
+
+.details {
+  margin-top: 6px;
+}
+
+.pkg-ver {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+progressbar trough {
+  min-height: 8px;
+  border-radius: 4px;
+}
+
+progressbar progress {
+  min-height: 8px;
+  border-radius: 4px;
+}
 """
 
 
