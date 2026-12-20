@@ -77,6 +77,8 @@ LOGO_PATH = ("M246.27 209.91C188.18 163.23 147.07 104.71 133.55 30.45C116.12 140
 LEGAL_UPDATED = "2026-12-05"
 PAGES = ("mail", "privacy", "terms", "bugs")
 BETA_VERSION = "1.1.0"
+LEGACY_SERIES = "1.0."
+LEGACY_SUPPORT_END = "2027-01-01"
 # Beta ISO (testovaci sestaveni, kanal aktualizaci development): site/beta-iso.json, ISO v /download/ vedle vydani
 BETA_SHOTS = {
     "en": [
@@ -257,6 +259,12 @@ def read_kv(path):
 def fmt_date(iso, lang):
     y, m, d = (int(x) for x in iso.split("-"))
     return f"{d}. {MONTHS_CS[m - 1]} {y}" if lang == "cs" else f"{d} {MONTHS_EN[m - 1]} {y}"
+
+
+def support_notice(lang):
+    date = f'<time datetime="{LEGACY_SUPPORT_END}">{fmt_date(LEGACY_SUPPORT_END, lang)}</time>'
+    label = f"Konec podpory LuxOS {LEGACY_SERIES}x" if lang == "cs" else f"LuxOS {LEGACY_SERIES}x end of support"
+    return f'<p class="support-notice" role="note"><strong>{e(label)}</strong> · {date}</p>'
 
 
 def fmt_size(n, lang):
@@ -883,6 +891,8 @@ def render_landing(stamp, iso, ver):
                       "ISO_DATE": fmt_date(iso["date"], lang), "ISO_SHA256": iso["sha256"], "FINGERPRINT": FINGERPRINT,
                       "CODENAME": ver["CODENAME"], "VERSION": ver["VERSION"], "HOME": home_url(lang),
                       "DOCS": docs_index_url(lang), "CHANGES": changes_url(lang)}
+            if key == "download":
+                values["SUPPORT_NOTICE"] = support_notice(lang)
             for k, v in values.items():
                 text = text.replace("{{" + k + "}}", v)
             text = re.sub(r"\{\{DOC:([^}#]+)(#[^}]*)?\}\}",
@@ -1135,6 +1145,7 @@ def main():
             "COMPARE": landing_url(lang, "compare"),
             "FEATURES": features_url(lang), "GALLERY_HOME": "\n".join(gallery_home), "LAUNCHPAD_SHOT": launchpad,
             "DISCORD": DISCORD, "BETA": page_url(lang, "beta"), "BETA_VERSION": BETA_VERSION,
+            "SUPPORT_NOTICE": support_notice(lang),
         }
         with open(os.path.join(SITE, f"home.{lang}.html"), encoding="utf-8") as f:
             text = f.read()
