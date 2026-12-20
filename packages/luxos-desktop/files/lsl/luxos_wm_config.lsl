@@ -31,11 +31,13 @@ POINTER_CHOICES = {"accel": ["adaptive", "flat"], "click_method": ["areas", "cli
                    "scroll_method": ["two_finger", "edge", "button"]}
 # Prikazy Xfce a jejich nahrada na Waylandu
 COMMANDS = {"xflock4": "loginctl lock-session", "xfce4-settings-manager": "luxos-settings",
-            "luxos-spotlight": "luxos-search", "xfce4-taskmanager": "luxos-monitor",
+            "luxos-spotlight": "luxos-search", "xfce4-appfinder": "luxos-search",
+            "xfce4-appfinder --collapsed": "luxos-search", "xfce4-appfinder -c": "luxos-search",
+            "xfce4-taskmanager": "luxos-monitor",
             "exo-open --launch TerminalEmulator": "luxos-terminal", "exo-open --launch FileManager": "thunar"}
 # Bez Xfce/X11 nefunguji a nahradu zatim nemaji
 X11_ONLY = ["xfce4-session-logout", "luxos-displays menu", "xfce4-display-settings", "xfce4-popup-whiskermenu",
-            "xfce4-appfinder", "xfce4-appfinder --collapsed", "xkill", "xfce4-screenshooter"]
+            "xkill", "xfce4-screenshooter"]
 
 function config_home():
     base = env.get("XDG_CONFIG_HOME", "")

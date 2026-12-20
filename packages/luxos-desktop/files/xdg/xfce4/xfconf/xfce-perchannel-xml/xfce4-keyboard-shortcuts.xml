@@ -5,6 +5,11 @@
     <property name="custom" type="empty">
       <property name="override" type="bool" value="true"/>
       <property name="&lt;Super&gt;space" type="string" value="luxos-search"/>
+      <!-- Xfce binds these keys to xfce4-appfinder and xkill, which LuxOS does not have -->
+      <property name="&lt;Alt&gt;F2" type="string" value="luxos-search"/>
+      <property name="&lt;Alt&gt;F3" type="string" value="luxos-search"/>
+      <property name="&lt;Super&gt;r" type="string" value="luxos-search"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;Escape" type="string" value="luxos-monitor"/>
       <property name="&lt;Super&gt;a" type="string" value="luxos-launchpad"/>
       <property name="XF86Calculator" type="string" value="luxos-calculator"/>
       <property name="&lt;Super&gt;p" type="string" value="luxos-displays menu"/>

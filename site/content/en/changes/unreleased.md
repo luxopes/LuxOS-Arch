@@ -10,6 +10,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed
 
+- Alt+F2, Alt+F3 and Super+R open Search in the X11 session and Ctrl+Alt+Esc opens System Monitor. Before, they showed an error, because the default Xfce shortcuts started programs that LuxOS does not have.
 - Printing works again on Canon printers with the UFR II driver (and others whose driver reads several lines at once). After the update to CUPS 2.4.21 they printed black bars or whole black pages. Until CUPS 2.4.22 is released, LuxOS ships its own package with the fix from the CUPS developers (`cups` and `libcups` 2:2.4.21-1.1).
 - `luxwm --help` prints its help. Before, it started a second desktop over the whole screen, and ending it closed the apps, the menu bar and the Dock of the real session. `luxos-wayland-session` started from a terminal no longer stops the running desktop either.
 - Launchpad and the Dock no longer slow down when apps fill the memory. They kept the whole old app list after every change of it (hundreds of MB a day) and the limit of their own service then held them back. Only the changed app is loaded again, desktop services never go to swap and the kernel keeps memory for them before apps.
