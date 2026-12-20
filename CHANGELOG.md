@@ -40,6 +40,10 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - **Diagnostika zamrzání na Intel Gemini Lake.** `sudo luxos-care gemini-idle-test` zapne `acpi_idle` s limitem C1 na jeden start. Žurnál se zapisuje každých 10 sekund a při nedostatku paměti na strojích do 4 GiB zasáhne earlyoom dřív.
 - **Dock na X11** se po najetí na spodní hranu dál vysune. Kurzorem pak lze odjet i po jednom pixelu (`luxos-desktop` 1.1.0-113.7).
 
+### Opraveno – aktualizace 2026-12-20
+
+- Tisk na tiskárnách Canon s ovladačem UFR II (a dalších, jejichž ovladač čte víc řádků najednou) znovu funguje. Po aktualizaci na CUPS 2.4.21 tiskly černé pruhy nebo celé černé stránky. LuxOS do vydání CUPS 2.4.22 dodává vlastní balík s opravou autorů CUPS (`cups` a `libcups` 2:2.4.21-1.1).
+
 ### Opraveno – aktualizace 2026-12-16
 
 - **LuxAI: Stop vždy zabere** (`luxai` 2.1.0-3.7): když se nástroj agenta zasekl, zůstalo okno navždy na „Stopping…“. Když agent do 8 s po Stop neskončí, LuxAI krok opustí, konverzaci uloží a další zprávu jde poslat hned.
