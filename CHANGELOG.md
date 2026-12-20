@@ -8,13 +8,13 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
-### Nové v testovacím kanálu
+### Nové v 1.1.0-x10
 
 - Kopírování a vkládání na ploše (Wayland): pravé tlačítko na souboru nabízí Kopírovat, na prázdném místě Vložit, fungují i Ctrl+C a Ctrl+V. Schránka je společná se správcem souborů a existující soubor se bez dotazu nepřepíše (`luxos-desktop` 1.1.0-224, `luxos-docs` 1.0.0-127).
 - Aplikaci jde přidat do Docku nebo z něj odebrat pravým tlačítkem v Launchpadu i na ploše (`luxos-desktop` 1.1.0-224).
 - Vynutit ukončení v Docku (Wayland): když aplikace po Ukončit zůstane otevřená, nabídka její ikony ji dovolí ukončit hned. U programů pro Windows skončí i jejich procesy na pozadí, pokud stejný Wine prefix nepoužívá jiné otevřené okno (`luxcomp` 0.1.0-60, `luxwm` 0.1.0-64, `luxos-desktop` 1.1.0-226).
 
-### Opraveno
+### Opraveno v 1.1.0-x10
 
 - Alt+F2, Alt+F3 a Super+R v relaci X11 otevřou Hledání a Ctrl+Alt+Esc Monitor systému. Dřív hlásily chybu, protože výchozí zkratky Xfce spouštěly programy, které LuxOS nemá (`luxos-desktop` 1.1.0-229).
 - Tisk na tiskárnách Canon s ovladačem UFR II (a dalších, jejichž ovladač čte víc řádků najednou) znovu funguje. Po aktualizaci na CUPS 2.4.21 tiskly černé pruhy nebo celé černé stránky. LuxOS do vydání CUPS 2.4.22 dodává vlastní balík s opravou autorů CUPS (`cups` a `libcups` 2:2.4.21-1.1).

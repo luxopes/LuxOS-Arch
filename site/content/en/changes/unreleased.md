@@ -2,13 +2,13 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
-### New in the test channel
+### New in 1.1.0-x10
 
 - Copy and paste on the desktop (Wayland): right-click a file for Copy and an empty place for Paste, or use Ctrl+C and Ctrl+V. The clipboard is shared with the file manager, and an existing file is never replaced without asking.
 - Right-click an app in Launchpad or on the desktop to keep it in the Dock or remove it.
 - Force Quit in the Dock (Wayland): when an app stays open after Quit, the menu of its icon can end it at once. For Windows programs it also ends their background processes, unless another open window uses the same Wine prefix.
 
-### Fixed
+### Fixed in 1.1.0-x10
 
 - Alt+F2, Alt+F3 and Super+R open Search in the X11 session and Ctrl+Alt+Esc opens System Monitor. Before, they showed an error, because the default Xfce shortcuts started programs that LuxOS does not have.
 - Printing works again on Canon printers with the UFR II driver (and others whose driver reads several lines at once). After the update to CUPS 2.4.21 they printed black bars or whole black pages. Until CUPS 2.4.22 is released, LuxOS ships its own package with the fix from the CUPS developers (`cups` and `libcups` 2:2.4.21-1.1).
