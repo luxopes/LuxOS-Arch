@@ -125,7 +125,7 @@ for r in "${REPOS[@]}"; do
             drop "$r" "$n"
             continue
         fi
-        [[ $file =~ ^[A-Za-z0-9@._+-]+\.pkg\.tar\.zst$ ]] || die "unexpected file name in the stable database: $file"
+        [[ $file =~ ^[A-Za-z0-9@._+:-]+\.pkg\.tar\.zst$ ]] || die "unexpected file name in the stable database: $file"
         echo "==> [$r] keeping the stable $n: $file (staging has $(db_has "$db" "$n"))"
         get "$STABLE_URL/$r/$ARCH/$file" "$work/dl/$file"
         get "$STABLE_URL/$r/$ARCH/$file.sig" "$work/dl/$file.sig"
