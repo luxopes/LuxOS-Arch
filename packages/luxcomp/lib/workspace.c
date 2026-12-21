@@ -169,6 +169,25 @@ workspaces_frame_done(int64_t render_ns)
 	slide_step();
 }
 
+/* Another enabled output that shows something else than "o" (not a mirror at the same place) */
+static bool
+other_output_shown(struct output *o)
+{
+	struct wlr_box box, other_box;
+	wlr_output_layout_get_box(comp.layout, o->wlr_output, &box);
+	struct output *other;
+	wl_list_for_each(other, &comp.outputs, link) {
+		if (other == o || !other->wlr_output->enabled || other->mirror) {
+			continue;
+		}
+		wlr_output_layout_get_box(comp.layout, other->wlr_output, &other_box);
+		if (!wlr_box_empty(&other_box) && (other_box.x != box.x || other_box.y != box.y)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /* ---- API ---- */
 
 int64_t
@@ -223,6 +242,12 @@ luxcomp_workspace_slide(int64_t from_id, int64_t to_id, int64_t dir, int64_t ms)
 		struct wlr_box box;
 		wlr_output_layout_get_box(comp.layout, o->wlr_output, &box);
 		width = box.width;
+	}
+
+	/* One workspace spans every monitor: a slide would carry the windows of this monitor across the
+	 * next one, so with another monitor that is not a mirror of this one the switch is instant. */
+	if (o && other_output_shown(o)) {
+		width = 0;
 	}
 
 	slide.from = from;

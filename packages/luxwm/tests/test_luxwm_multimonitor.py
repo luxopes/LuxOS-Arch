@@ -183,6 +183,34 @@ class MultiMonitor(unittest.TestCase):
         self.assertIn("popup 501 51", log, log)
         self.assertEqual(ipc.pixel(s.shot("multimonitor-popup.ppm"), W + 300, v["y"] + 120), (0xff, 0x88, 0x00))
 
+    def test_workspace_switch_keeps_windows_on_their_monitor(self):
+        """One workspace spans both monitors: a slide would carry the windows of the first one across the second."""
+        s = self.s
+        s.input("move 100 100")
+        s.msg("switch-workspace", "2")
+        subprocess.run([ipc.WLT, "run", s.dir, "--bg", "wlt-client", "--title", "Red", "--size", "400x300",
+                        "--color", "d03030"], check=True, capture_output=True, timeout=30)
+        time.sleep(0.6)
+        v = s.view("Red")
+        self.assertLess(v["x"] + v["w"], W)
+        s.msg("switch-workspace", "1")
+        time.sleep(1.0)
+        frames = os.path.join(ipc.RESULTS, "multimonitor-switch-frames")
+        subprocess.run(["rm", "-rf", frames])
+        cap = subprocess.Popen([ipc.WLT, "capture", s.dir, frames, "30", "2"])
+        time.sleep(0.3)
+        s.input("key ctrl+super+Right", wait=1.2)
+        cap.wait(timeout=60)
+        names = sorted(os.listdir(frames))
+        row = v["y"] + 100
+        for name in names:
+            image = ipc.ppm(os.path.join(frames, name))
+            for x in range(W, 2 * W, 8):
+                r, g, b = ipc.pixel(image, x, row)
+                self.assertFalse(r > 150 and g < 90 and b < 90, f"red window on the second monitor in {name} at x={x}")
+        r, g, b = ipc.pixel(ipc.ppm(os.path.join(frames, names[-1])), v["x"] + 200, row)
+        self.assertTrue(r > 90 and g < 70 and b < 70, "the window is shown on the first monitor after the switch")
+
 
 if __name__ == "__main__":
     unittest.main()
