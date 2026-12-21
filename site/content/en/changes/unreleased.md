@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### New in 1.1.0-x10
 
+- Linux 7.4 kernel. The older NVIDIA 580xx and 470xx drivers were updated to build on it.
 - Copy and paste on the desktop (Wayland): right-click a file for Copy and an empty place for Paste, or use Ctrl+C and Ctrl+V. The clipboard is shared with the file manager, and an existing file is never replaced without asking.
 - Right-click an app in Launchpad or on the desktop to keep it in the Dock or remove it.
 - Force Quit in the Dock (Wayland): when an app stays open after Quit, the menu of its icon can end it at once. For Windows programs it also ends their background processes, unless another open window uses the same Wine prefix.
