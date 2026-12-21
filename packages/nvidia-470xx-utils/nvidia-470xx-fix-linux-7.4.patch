@@ -1,0 +1,29 @@
+diff -ruN a/nvidia-drm/nvidia-drm-crtc.c b/nvidia-drm/nvidia-drm-crtc.c
+--- a/nvidia-drm/nvidia-drm-crtc.c	2026-12-21 10:17:59.302874346 +0100
++++ b/nvidia-drm/nvidia-drm-crtc.c	2026-12-21 10:18:06.189787066 +0100
+@@ -439,7 +439,12 @@
+     .update_plane           = drm_atomic_helper_update_plane,
+     .disable_plane          = drm_atomic_helper_disable_plane,
+     .destroy                = nv_drm_plane_destroy,
++// Linux 7.4 removed the reset hook: the pristine state comes from atomic_create_state
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
++    .atomic_create_state    = drm_atomic_helper_plane_create_state,
++#else
+     .reset                  = drm_atomic_helper_plane_reset,
++#endif
+     .atomic_get_property    = nv_drm_plane_atomic_get_property,
+     .atomic_set_property    = nv_drm_plane_atomic_set_property,
+     .atomic_duplicate_state = nv_drm_plane_atomic_duplicate_state,
+@@ -557,7 +562,12 @@
+ static struct drm_crtc_funcs nv_crtc_funcs = {
+     .set_config             = drm_atomic_helper_set_config,
+     .page_flip              = drm_atomic_helper_page_flip,
++// Linux 7.4 removed the reset hook: the pristine state comes from atomic_create_state
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
++    .atomic_create_state    = drm_atomic_helper_crtc_create_state,
++#else
+     .reset                  = drm_atomic_helper_crtc_reset,
++#endif
+     .destroy                = nv_drm_crtc_destroy,
+     .atomic_duplicate_state = nv_drm_atomic_crtc_duplicate_state,
+     .atomic_destroy_state   = nv_drm_atomic_crtc_destroy_state,
