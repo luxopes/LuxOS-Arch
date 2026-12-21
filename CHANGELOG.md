@@ -16,6 +16,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno v 1.1.0-x10
 
+- `lux update` znovu funguje. Po aktualizaci Archu 19. 12. 2026 končil chybou „wlroots0.20: libdisplay-info.so=3-64“, protože balík wlroots z LuxOS byl postavený proti starší verzi knihovny (`wlroots0.20` 0.20.2-1.5).
+- S druhým monitorem se při přepnutí plochy už na chvíli neukážou okna z hlavního monitoru. Plocha se pak přepne hned, bez posunu (`luxcomp` 0.1.0-61).
 - Alt+F2, Alt+F3 a Super+R v relaci X11 otevřou Hledání a Ctrl+Alt+Esc Monitor systému. Dřív hlásily chybu, protože výchozí zkratky Xfce spouštěly programy, které LuxOS nemá (`luxos-desktop` 1.1.0-229).
 - Tisk na tiskárnách Canon s ovladačem UFR II (a dalších, jejichž ovladač čte víc řádků najednou) znovu funguje. Po aktualizaci na CUPS 2.4.21 tiskly černé pruhy nebo celé černé stránky. LuxOS do vydání CUPS 2.4.22 dodává vlastní balík s opravou autorů CUPS (`cups` a `libcups` 2:2.4.21-1.1).
 - `luxwm --help` vypíše nápovědu. Dřív místo ní spustil druhou plochu přes celou obrazovku a její ukončení zavřelo aplikace, lištu i Dock skutečné relace. `luxos-wayland-session` spuštěný z terminálu taky už nezastaví běžící plochu (`luxwm` 0.1.0-65, `luxos-desktop` 1.1.0-228).

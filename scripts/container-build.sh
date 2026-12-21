@@ -187,7 +187,7 @@ build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
      # (balik sestaveny drive v tomto behu se ze zverejneneho repozitare nestahuje - starsi verze by ho nahradila)
      for d in "${depends[@]}"; do
          f=("$BUILD"/pkgs/*/"${d%%[<>=]*}"-[0-9]*.pkg.tar.zst)
-         [[ -e ${f[0]} ]] && continue
+         if [[ -e ${f[0]} ]]; then local_pkgs+=("${f[0]}"); continue; fi
          pacman -Sp "${d%%[<>=]*}" &>/dev/null && sync+=("$d")
      done
      for d in "${makedepends[@]}" "${checkdepends[@]}"; do

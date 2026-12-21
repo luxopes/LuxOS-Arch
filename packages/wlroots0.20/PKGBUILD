@@ -14,12 +14,15 @@
 # v nahledech Alt+Tab cerne pozadi. Neprusvitne vystupy (obrazovky, XRGB) kresli dal cerne pozadi.
 # activation-same-process.patch: token xdg-activation plati, i kdyz ma zamereni jine okno stejneho procesu (nativni
 # dialog Electronu ma vlastni spojeni); jinak se odkaz z VS Code otevrel v prohlizeci na pozadi.
+# libinput-1.33-support.patch: upstream commit 34faf7a8 (as in Arch), new switch type of libinput 1.33.
+# Rebuild (pkgrel) whenever a library of [extra] changes its soname (libdisplay-info 0.4 in December 2026),
+# otherwise lux update stops on the missing old library.
 # Puvodni PKGBUILD Archu (udrzovatel Robin Candau) je v PKGBUILD.arch.
 
 pkgname=wlroots0.20
 _pkgname=wlroots
 pkgver=0.20.2
-pkgrel=1.4
+pkgrel=1.5
 pkgdesc='Modular Wayland compositor library (LuxOS: pinned for libluxcomp)'
 url='https://gitlab.freedesktop.org/wlroots/wlroots'
 license=('MIT')
@@ -33,18 +36,21 @@ provides=("libwlroots-${pkgver%.*}.so")
 source=("$url/-/releases/$pkgver/downloads/$_pkgname-$pkgver.tar.gz"{,.sig}
         output-management-custom-mode.patch
         image-capture-alpha.patch
-        activation-same-process.patch)
+        activation-same-process.patch
+        libinput-1.33-support.patch)
 sha256sums=('80c567d2ed4efb2cfa6b077f22c7a710d9c78ba4e185a75e8694001114af0733'
             'SKIP'
             '7fd2560c797ddfaf8f6e1535a00b282cb10af857686754bb1e262afe86525fed'
             'a94c4037604a97eb1c5257d7236244877f4f18da812766ece7106372a9629683'
-            '49d9e38343ee78a7423cb59996521683c4539e5a8aa0749c454a95add681d0da')
+            '49d9e38343ee78a7423cb59996521683c4539e5a8aa0749c454a95add681d0da'
+            '2593618feeabf2471130cc58d4951c30d8c6251733407d4be25dadb21cd208c4')
 validpgpkeys=('34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48')  # Simon Ser
 
 prepare() {
   patch -d "$_pkgname-$pkgver" -Np1 -i "$srcdir/output-management-custom-mode.patch"
   patch -d "$_pkgname-$pkgver" -Np1 -i "$srcdir/image-capture-alpha.patch"
   patch -d "$_pkgname-$pkgver" -Np1 -i "$srcdir/activation-same-process.patch"
+  patch -d "$_pkgname-$pkgver" -Np1 -i "$srcdir/libinput-1.33-support.patch"
 }
 
 build() {
