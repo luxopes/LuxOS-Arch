@@ -66,7 +66,7 @@ for repo in "${REPOS[@]}"; do
     fi
     echo "==> [$repo] ${#files[@]} packages"
     for f in "${files[@]}"; do
-        [[ $f =~ ^[A-Za-z0-9@._+-]+\.pkg\.tar\.zst$ ]] || { echo "Unexpected file name: $f" >&2; exit 1; }
+        [[ $f =~ ^[A-Za-z0-9@._+:-]+\.pkg\.tar\.zst$ ]] || { echo "Unexpected file name: $f" >&2; exit 1; }
         get "$BASE/$repo/$ARCH/$f" "$dir/$f"
         get "$BASE/$repo/$ARCH/$f.sig" "$dir/$f.sig"
         verify "$dir/$f" || { echo "Bad signature: $f" >&2; exit 1; }
