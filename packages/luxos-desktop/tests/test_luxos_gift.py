@@ -11,6 +11,7 @@ import lsl_app_harness as h
 
 BEFORE = "1798120799"       # 24 December 2026 14:59:59 CET
 OPENS = "1798120800"
+LAST_CHRISTMAS_DAY = "1798325999"   # 26 December 23:59:59 CET
 AFTER_CHRISTMAS = "1799276400"
 WALLPAPERS = h.REPO / "packages/luxos-branding/files/wallpapers"
 FILES = h.REPO / "packages/luxos-desktop/files"
@@ -53,6 +54,9 @@ class When(Base):
 
     def test_from_the_time_until_the_end_of_christmas(self):
         self.assertTrue(self.shows_window())
+        # also on a computer where LuxOS was installed during Christmas
+        self.env["LUXOS_GIFT_NOW"] = LAST_CHRISTMAS_DAY
+        self.assertTrue(self.shows_window())
         self.env["LUXOS_GIFT_NOW"] = AFTER_CHRISTMAS
         self.assertFalse(self.shows_window())
 
@@ -76,18 +80,18 @@ class Window(Base):
         return app
 
     def test_open_and_use_the_presents(self):
-        app = self.run_app("luxos-gift", ["dump", "wait 2000", "click Open the Gift", "wait 3000", "click Snow Globe",
+        app = self.run_app("luxos-gift", ["dump", "wait 2000", "click Open the Gift", "wait 3000", "click Christmas Lantern",
                                           "click Snow Waltz", "wait 300", "click Open Clock", "dump", "click Done"], "--auto")
         first = app.wait_dump(1)
         self.assertIn("GtkButton\tOpen the Gift", first)
         self.assertFalse(self.opened.exists(), "closing the box without opening shows it again next time")
         second = app.wait_dump(2)
-        self.assertIn("GtkButton\tSnow Globe [current]", second)
+        self.assertIn("GtkButton\tChristmas Lantern [current]", second)
         self.assertFalse(any("SOURCES" in line for line in second))
         app.wait_exit()
         self.assertTrue(self.opened.exists())
         calls = self.calls()
-        self.assertIn(f"luxos-appearance wallpaper {WALLPAPERS}/luxos-snow-globe.jpg", calls)
+        self.assertIn(f"luxos-appearance wallpaper {WALLPAPERS}/luxos-christmas-lantern.jpg", calls)
         self.assertIn(f"paplay {self.tmp}/sounds/jingle-bells.oga", calls)
         self.assertIn(f"paplay {self.tmp}/sounds/snow-waltz.oga", calls)
         self.assertTrue(any(c.startswith(("luxos-clock-app", "systemd-run")) for c in calls), calls)
@@ -129,7 +133,7 @@ class Secret(Base):
         for moment, count in ((BEFORE, 0), (OPENS, 4)):
             self.env["LUXOS_GIFT_NOW"] = moment
             out = subprocess.run([saver, "--walls"], env=self.env, capture_output=True, text=True, timeout=20).stdout
-            names = ("silent-night", "christmas-tram", "northern-lights", "snow-globe")
+            names = ("silent-night", "christmas-tram", "northern-lights", "christmas-lantern")
             self.assertEqual(sum(name in out for name in names), count, moment)
 
 

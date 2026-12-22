@@ -207,7 +207,7 @@ class X11(unittest.TestCase):
             env["HOME"] = str(tmp / "home")
             own = tmp / "home/Pictures/Wallpapers"
             own.mkdir(parents=True)
-            shutil.copy(wallpapers / "luxos-snow-globe.jpg", own)
+            shutil.copy(wallpapers / "luxos-christmas-lantern.jpg", own)
             self.run_app(["wait 2500", "quit"], tmp, env).wait_exit(30)
             counts.append(len(list((tmp / "cache/luxos/wallpaper-thumbs").glob("*.png"))))
         self.assertGreater(counts[1], counts[0])

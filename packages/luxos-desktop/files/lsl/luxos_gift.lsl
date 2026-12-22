@@ -17,7 +17,7 @@ OPENED = glib.user_config_dir() + "/luxos/gift-2026-opened"
 WALLPAPER_DIR = env.get("LUXOS_GIFT_WALLPAPERS", "/usr/share/backgrounds/luxos")
 SOUND_DIR = env.get("LUXOS_GIFT_SOUNDS", "/usr/share/sounds/luxos/clock/gift")
 WALLPAPERS = [["luxos-silent-night", "Silent Night"], ["luxos-christmas-tram", "Christmas Tram"],
-    ["luxos-northern-lights", "Northern Lights"], ["luxos-snow-globe", "Snow Globe"]]
+    ["luxos-northern-lights", "Northern Lights"], ["luxos-christmas-lantern", "Christmas Lantern"]]
 
 function now():
     return Int(env.get("LUXOS_GIFT_NOW", String(glib.now())))
