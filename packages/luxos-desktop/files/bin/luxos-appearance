@@ -2,6 +2,7 @@
 # LuxOS - vzhled: svetly/tmavy rezim, tapeta, pruhlednost horni listy a docku
 # Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme|keep-flow]
 #          auto = podle vychodu/zapadu slunce (poloha z casoveho pasma), watch = hlidani v relaci
+#          luxos-appearance wallpaper-animation on|off (play animated wallpapers; Wayland only)
 #          luxos-appearance wallpaper SOUBOR [VYSTUP] | wallpaper-mode fill|fit|center|tile [VYSTUP]
 #          luxos-appearance bar-opacity 0-100 | dock-opacity 0-100|default
 #          luxos-appearance bar-style classic|rounded | bar-clock right|center | bar-text auto|white
@@ -26,7 +27,8 @@ APPEARANCE_AUTO=0
 LOGIN_WALLPAPER=1    # 0 = prihlasovaci obrazovka si necha vlastni tapetu
 DESKTOP_SCRIM=1      # 0 = bez ztmaveni velmi svetle tapety pod listou a widgety (plugin luxos-bar, luxos-widgets)
 WALLPAPER=           # tapeta na Waylandu (luxos-backdrop, sklo listy a Docku); WALLPAPER_<VYSTUP> pro jeden monitor,
-                     # WALLPAPER_MODE[_<VYSTUP>]=fill|fit|center|tile, WALLPAPER_COLOR=#rrggbb
+                     # WALLPAPER_MODE[_<VYSTUP>]=fill|fit|center|tile, WALLPAPER_COLOR=#rrggbb,
+                     # WALLPAPER_ANIMATE=0 = animated wallpapers show only their picture
 load_prefs() {
     [[ -r $prefs ]] && . "$prefs"
     # prazdna nebo neplatna pruhlednost listy = vychozi 62 % (jako plugin luxos-bar a Nastaveni), ne 0
@@ -67,9 +69,26 @@ prefs_without_wallpapers() {
     [[ -r $prefs ]] || return 0
     while IFS= read -r line; do
         key=${line%%=*}
-        [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR ) ]] && continue
+        [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR && $key != WALLPAPER_ANIMATE ) ]] && continue
         printf '%s\n' "$line"
     done <"$prefs"
+}
+
+is_video() {
+    [[ ${1,,} == *.@(mp4|webm|mkv|mov) ]]
+}
+
+# A video as wallpaper: its first frame becomes the picture and the video is linked next to it under the
+# same name, where luxos-backdrop looks for it. Prints the path of the picture.
+import_video() {
+    local video=$1 dir=${XDG_DATA_HOME:-$HOME/.local/share}/luxos/wallpapers name
+    name=${video##*/}
+    name=${name%.*}
+    mkdir -p "$dir"
+    ffmpeg -v error -nostdin -y -i "$video" -frames:v 1 -q:v 2 "$dir/$name.jpg" || return 1
+    local ending=${video##*.}
+    ln -sfn "$video" "$dir/$name.${ending,,}"
+    printf '%s\n' "$dir/$name.jpg"
 }
 
 # Tema docku: WhiteSur, nebo jeho kopie s vlastni pruhlednosti pozadi
@@ -127,7 +146,7 @@ set_wallpaper() {
         local lines=()
         while IFS= read -r line; do
             key=${line%%=*}
-            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR ) ]]; then
+            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR && $key != WALLPAPER_ANIMATE ) ]]; then
                 val=${line#*=}
                 val=${val#[\'\"]}
                 val=${val%[\'\"]}
@@ -178,7 +197,7 @@ keep_flow() {
     if [[ -r $prefs ]]; then
         while IFS= read -r line; do
             key=${line%%=*}
-            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR ) ]]; then
+            if [[ $key == WALLPAPER || ( $key == WALLPAPER_* && $key != WALLPAPER_MODE* && $key != WALLPAPER_COLOR && $key != WALLPAPER_ANIMATE ) ]]; then
                 val=${line#*=}
                 val=${val#[\'\"]}
                 val=${val%[\'\"]}
@@ -699,7 +718,7 @@ apply() {
 usage() {  # usage [SYNTAXE] - napoveda/chyba pouziti; preklady az tady (bezne volani zustava rychle)
     . /usr/lib/luxos/i18n.sh 2>/dev/null || T() { local f=$1; shift; printf -- "$f" "$@"; }
     if [[ -n ${1-} ]]; then echo "$(T "Usage:") luxos-appearance $1" >&2; exit 2; fi
-    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE [OUTPUT]|greeter-sync|wm-theme|wm-buttons [auto|standard|large|larger]|wallpaper-mode fill|fit|center|tile [OUTPUT]|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white|desktop-scrim on|off|bar-cover wallpaper|clear|bar-shade N|bar-size 24-56]"
+    echo "$(T "Usage:") luxos-appearance [dark|light|auto|toggle|status|mode|watch|wallpaper FILE [OUTPUT]|greeter-sync|wm-theme|wm-buttons [auto|standard|large|larger]|wallpaper-mode fill|fit|center|tile [OUTPUT]|bar-opacity N|dock-opacity N|bar-style classic|rounded|bar-clock right|center|bar-text auto|white|desktop-scrim on|off|wallpaper-animation on|off|bar-cover wallpaper|clear|bar-shade N|bar-size 24-56]"
 }
 
 case ${1:-status} in
@@ -742,6 +761,8 @@ case ${1:-status} in
     desktop-scrim) [[ ${2-} == @(on|off) ]] || usage "desktop-scrim on|off"
                 DESKTOP_SCRIM=$([[ $2 == on ]] && echo 1 || echo 0)
                 set_pref DESKTOP_SCRIM "$DESKTOP_SCRIM" ;;
+    wallpaper-animation) [[ ${2-} == @(on|off) ]] || usage "wallpaper-animation on|off"
+                set_pref WALLPAPER_ANIMATE "$([[ $2 == on ]] && echo 1 || echo 0)" ;;
     bar-text)   [[ ${2-} == @(auto|white) ]] || usage "bar-text auto|white"
                 BAR_TEXT=$2
                 set_pref BAR_TEXT "$2"
@@ -786,6 +807,9 @@ case ${1:-status} in
         [[ -r ${2-} ]] || usage "wallpaper FILE [OUTPUT]"
         img=$2
         [[ $img == /* ]] || img=$PWD/$img
+        if is_video "$img"; then
+            img=$(import_video "$img") || { echo "This video cannot be used as a wallpaper." >&2; exit 1; }
+        fi
         if [[ -n ${3-} ]]; then
             # jen jeden monitor (Wayland); xfdesktop to nastavuje sam ve svem dialogu
             set_pref "WALLPAPER_$(output_key "$3")" "'$img'"

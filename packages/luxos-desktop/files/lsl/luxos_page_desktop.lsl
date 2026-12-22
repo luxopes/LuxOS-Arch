@@ -11,8 +11,10 @@ load luxos_text as text
 load luxos_dock_model as dockmodel
 load luxos_bar_items as bar_items
 load luxos_settings_ui as ui
+load luxos_choose as choose
+load luxos_wallpaper_video as video
 
-WALL_DIRS = ["/usr/share/backgrounds/luxos", "~/Pictures/Wallpapers"]
+WALL_DIRS = ["/usr/share/backgrounds/luxos", "~/Pictures/Wallpapers", "~/.local/share/luxos/wallpapers"]
 THUMB_W = 150
 THUMB_H = 94
 DOCK_SCHEMA = "net.launchpad.plank.dock.settings"
@@ -34,7 +36,7 @@ function wayland():
 end
 
 function read_prefs():
-    prefs = {"BAR_OPACITY": "62", "DOCK_OPACITY": "", "DESKTOP_SCRIM": "1", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
+    prefs = {"BAR_OPACITY": "62", "DOCK_OPACITY": "", "DESKTOP_SCRIM": "1", "WALLPAPER_ANIMATE": "1", "BAR_STYLE": "classic", "BAR_CLOCK": "right",
              "BAR_COVER": "wallpaper", "BAR_SHADE": "35", "BAR_HEIGHT": ""}
     # lista na Waylandu (luxos-bar.lsl) ma bez nastaveni zaoblene rohy a hodiny uprostred
     if wayland():
@@ -238,9 +240,14 @@ function build_wallpaper(page, prefs):
         end
     end
     call gtk.box_pack_start(g["box"], flow, False, False, 0)
-    choose = gtk.button_new(i18n.T("Choose…"))
-    call gtk.connect(choose, "clicked", on_choose)
-    call ui.row(g, i18n.T("Your own picture"), "", choose)
+    button = gtk.button_new(i18n.T("Choose…"))
+    call gtk.connect(button, "clicked", on_choose)
+    call ui.row(g, i18n.T("Your own picture or video") if wayland() else i18n.T("Your own picture"), "", button)
+    if wayland():
+        animate = ui.switch(prefs["WALLPAPER_ANIMATE"] != "0", on_appearance_switch, ["wallpaper-animation", "on", "off"])
+        call ui.row(g, i18n.T("Animated wallpapers"),
+                    i18n.T("Wallpapers with a play symbol move. They stop on battery and behind a maximized window."), animate)
+    end
     # ztmaveni velmi svetle tapety pod listou a kolem widgetu (luxos-bar, luxos-widgets)
     scrim = ui.switch(prefs["DESKTOP_SCRIM"] != "0", on_appearance_switch, ["desktop-scrim", "on", "off"])
     call ui.row(g, i18n.T("Darken bright wallpaper under the menu bar and widgets"),
@@ -262,6 +269,18 @@ function thumb_title(path):
     return " ".join(words)
 end
 
+function with_play_symbol(image):
+    overlay = gtk.overlay_new()
+    call gtk.widget_set_halign(overlay, gtk.ALIGN_CENTER)
+    symbol = gtk.image_new_from_icon_name("media-playback-start-symbolic", gtk.ICON_MENU)
+    call gtk.widget_add_class(symbol, "play")
+    call gtk.widget_set_halign(symbol, gtk.ALIGN_END)
+    call gtk.widget_set_valign(symbol, gtk.ALIGN_END)
+    call gtk.container_add(overlay, image)
+    call gtk.overlay_add_overlay(overlay, symbol)
+    return overlay
+end
+
 function add_thumb(flow, path, current):
     b = gtk.button_new_empty()
     call gtk.widget_add_class(b, "thumb")
@@ -269,7 +288,11 @@ function add_thumb(flow, path, current):
     # obrazek az po zobrazeni okna (jeden nahled na volny cyklus smycky)
     image = gtk.image_new()
     call gtk.widget_set_size_request(image, THUMB_W, THUMB_H)
-    call gtk.container_add(b, image)
+    if wayland() and video.companion(path) != "":
+        call gtk.container_add(b, with_play_symbol(image))
+    else:
+        call gtk.container_add(b, image)
+    end
     if len(app["queue"]) == 0:
         call glib.idle_add(load_thumbs)
     end
@@ -332,8 +355,19 @@ function on_thumb(path, button):
     return set_wallpaper(path)
 end
 
+function choose_wallpaper():
+    if wayland():
+        path = choose.open(app["window"], i18n.T("Choose a picture or video"), i18n.T("Pictures and videos"),
+                           [[1, "image/*"], [1, "video/*"]], "")
+        if path != None:
+            return path
+        end
+    end
+    return ui.choose_picture(app["window"], i18n.T("Choose a picture"), i18n.T("Pictures"))
+end
+
 function on_choose(button):
-    path = ui.choose_picture(app["window"], i18n.T("Choose a picture"), i18n.T("Pictures"))
+    path = choose_wallpaper()
     if path != "":
         call set_wallpaper(path)
     end

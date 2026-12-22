@@ -2,6 +2,10 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### New after 1.1.0-x10
+
+- Animated wallpapers: four winter ones (silent night, Christmas tram, northern lights, snow globe) and your own video in Settings > Desktop & Dock. They pause on battery and behind a maximized window, and one switch turns them off.
+
 ### Fixed after 1.1.0-x10
 
 - Networks with a sign-in page (hotel, train): when LuxOS opens the sign-in page itself, it no longer also shows a "Sign in to the network" notice that needed a second click. The notice comes only as a reminder after the window is closed without signing in.

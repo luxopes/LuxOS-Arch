@@ -15,6 +15,7 @@ luxos-appearance auto                    # follow sunrise/sunset
 luxos-appearance status                  # light | dark (current look)
 luxos-appearance mode                    # light | dark | auto (the setting)
 luxos-appearance wallpaper FILE [OUTPUT] # wallpaper on all monitors and workspaces, or on one output (Wayland)
+luxos-appearance wallpaper-animation on|off   # play animated wallpapers (Wayland)
 luxos-appearance wallpaper-mode fill|fit|center|tile [OUTPUT]   # how the wallpaper is shown (Wayland)
 luxos-appearance bar-opacity 0-100       # top bar opacity (default 62)
 luxos-appearance bar-style|bar-text|desktop-scrim ...  # bar-widgets.md
@@ -46,6 +47,21 @@ Choose one in **Desktop & Dock › Wallpaper**. That panel also shows pictures f
 `~/Pictures/Wallpapers`, and "Choose…" accepts any picture. From the command line:
 `luxos-appearance wallpaper /path/picture.jpg` (stored in the xfconf channel `xfce4-desktop`
 and as `WALLPAPER=` in `~/.config/luxos/appearance.conf`).
+
+### Animated wallpapers
+
+LuxOS 1.1 plays animated wallpapers in the Wayland session. Four winter ones are included: silent-night,
+christmas-tram, northern-lights and snow-globe. They have a play symbol in **Desktop & Dock › Wallpaper**.
+"Choose…" also accepts your own video (MP4, WebM, MKV, MOV); from the command line use
+`luxos-appearance wallpaper /path/video.mp4`.
+
+An animated wallpaper is a picture and a video with the same name next to each other (`snow.jpg` and
+`snow.mp4`). The lock screen, the sign-in screen and the X11 session show the picture. Turn the animation
+off with the **Animated wallpapers** switch (`WALLPAPER_ANIMATE=0` in `appearance.conf`).
+
+The animation pauses on battery and while a maximized or full screen window covers the desktop. It does not
+play when animations are off in Accessibility, on a computer without a working graphics driver (also in most
+virtual machines) and in the wallpaper modes fit, center and tile.
 
 In the Wayland session the wallpaper is drawn by `luxos-backdrop` (user unit `luxos-backdrop.service`)
 from `appearance.conf`: `WALLPAPER`, `WALLPAPER_<OUTPUT>` for one monitor (`WALLPAPER_HDMI_A_1`),

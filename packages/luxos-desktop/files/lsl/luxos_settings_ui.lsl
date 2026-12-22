@@ -251,6 +251,13 @@ function css(dark):
         + " .mode.current {"
             + " border-color: " + accent + ";"
         + " }\n")
+    out = (out + ".thumb .play {"
+            + " margin: 6px;"
+            + " padding: 4px;"
+            + " border-radius: 12px;"
+            + " background: rgba(0, 0, 0, 0.55);"
+            + " color: #ffffff;"
+        + " }\n")
     out = (out + ".mode.current label {"
             + " font-weight: 600;"
         + " }\n")

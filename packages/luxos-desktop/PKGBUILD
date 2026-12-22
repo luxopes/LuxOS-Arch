@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=231
+pkgrel=232
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -56,7 +56,7 @@ depends=(
     gtk-layer-shell wayland libxkbcommon
     # relace na Waylandu (luxos-wayland-session): spravce oken, portaly snimku a sdileni obrazovky; relace X11
     # z greetd startuje Xorg pres startx (luxos-x11-session)
-    'luxwm>=0.1.0-64' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
+    'luxwm>=0.1.0-66' xdg-desktop-portal xdg-desktop-portal-wlr xorg-xinit
     # prihlaseni pres greetd (Wayland) i po aktualizaci z 1.0.x s LightDM: balik prepne display-manager.service
     # a prenese automaticke prihlaseni (luxos-greetd.install); zavislost je vzajemna, pacman cyklus zvladne
     luxos-greetd
@@ -161,13 +161,15 @@ build() {
     # Protokoly Waylandu pro shell v LSL (luxos_wl.lsl nacita knihovnu za behu): okna, zamek, snimek,
     # schranka, virtualni klavesnice, monitory, necinnost (files/src/luxos-wl)
     make -s -C "$startdir/files/src/luxos-wl" OUT="$PWD/luxos-wl"
+    # Animated wallpaper of luxos-backdrop (luxos_wallpaper_video.lsl loads the library when needed)
+    make -s -C "$startdir/files/src/luxos-video" OUT="$PWD/luxos-video"
     # Overeni hesla a otisku pro zamek na Waylandu mimo proces zamku (PAM jen tady)
     gcc $CFLAGS $LDFLAGS -o luxos-auth "$startdir/files/src/luxos-auth.c" -lpam
     # prednost na procesoru pro kompozitor, Dock a prepinac oken (cap_sys_nice nastavi luxos-desktop.install)
     gcc $CFLAGS $LDFLAGS -o luxos-realtime "$startdir/files/src/luxos-realtime.c"
     strip --strip-all luxos-menubar luxos-session-cover luxos-forkguard luxos-auth
     strip --strip-unneeded libluxos-lock-fix.so libluxos-panel-menus.so libluxos-desktop-menu.so libluxos-bar.so \
-        libluxos-scroll.so luxos-wl/libluxos-wl.so.0
+        libluxos-scroll.so luxos-wl/libluxos-wl.so.0 luxos-video/libluxos-video.so.0
 
     # Casto spoustene programy horni listy v LSL (files/lsl, viz docs/perf/lsl-rewrite-plan.md):
     # hodiny kazde 3 s, baterie kazdych 20 s, nazev aplikace pri kazdem prepnuti okna, prepinace
@@ -304,6 +306,7 @@ package() {
     install -Dm644 "$f/systemd-user/luxos-notify.service" "$pkgdir/usr/lib/systemd/user/luxos-notify.service"
     install -Dm755 luxos-dock-wayland "$pkgdir/usr/lib/luxos/luxos-dock"
     install -Dm755 luxos-wl/libluxos-wl.so.0 "$pkgdir/usr/lib/luxos/libluxos-wl.so.0"
+    install -Dm755 luxos-video/libluxos-video.so.0 "$pkgdir/usr/lib/luxos/libluxos-video.so.0"
     install -Dm755 luxos-bar "$pkgdir/usr/bin/luxos-bar"
     install -Dm644 "$f/systemd-user/luxos-bar.service" "$pkgdir/usr/lib/systemd/user/luxos-bar.service"
     install -Dm755 luxos-lock "$pkgdir/usr/bin/luxos-lock"

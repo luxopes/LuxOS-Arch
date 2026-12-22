@@ -16,6 +16,9 @@
 # ikonou), soubory pretazene ze spravce souboru (wl_data_device) se zkopiruji nebo presunou na Plochu.
 # Ikony se kresli do vlastni vrstvy jen pri zmene; kazdy snimek je pak kopie tapety a teto vrstvy.
 #
+# Animated wallpaper: a video next to the picture (snow.jpg + snow.mp4) plays below the desktop surface, see
+# luxos_wallpaper_video.lsl. The picture stays in use before the video starts and wherever it cannot play.
+#
 # Tapeta se dekoduje a zmensi (cairo, filtr GOOD) jen pri zmene nastaveni nebo velikosti vystupu; hotovy
 # obrazek ma kazda velikost vystupu jednou (stejne monitory ho sdileji) a kresleni snimku je jen kopie.
 # Puvodni pixely se hned uvolni: 4K tapeta neni v pameti ani jednou navic. Zadny casovac - jen udalosti.
@@ -39,6 +42,7 @@ load luxos_gio as lgio
 load luxos_luxwm as wm
 load luxos_xfconf as xfconf
 load luxos_text as text
+load luxos_wallpaper_video as video
 
 CAIRO_FILTER_GOOD = 1
 CAIRO_EXTEND_REPEAT = 1
@@ -200,6 +204,21 @@ end
 
 # ---- plochy na monitorech --------------------------------------------------------------------------
 
+function paint_wallpaper(b, cr):
+    call cairo.save(cr)
+    call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
+    if b["live"]:
+        # the video plays on a surface below this one
+        call cairo.set_source_rgba(cr, 0.0, 0.0, 0.0, 0.0)
+    else:
+        call cairo.scale(cr, 1.0 / Float(b["scale"]), 1.0 / Float(b["scale"]))
+        call cairo.set_source_surface(cr, b["surface"], 0.0, 0.0)
+    end
+    call cairo.paint(cr)
+    call cairo.restore(cr)
+    return 0
+end
+
 # Obrazek se pripravi az pri kresleni: prvni snimek plochy je rovnou tapeta a stara tapeta zustava
 # videt, dokud neni nova hotova (zadne bliknuti cerne).
 function on_draw(b, cr, widget):
@@ -219,12 +238,8 @@ function on_draw(b, cr, widget):
         b["key"] = key
         b["surface"] = surface
     end
-    call cairo.save(cr)
-    call cairo.set_operator(cr, cairo.OPERATOR_SOURCE)
-    call cairo.scale(cr, 1.0 / Float(b["scale"]), 1.0 / Float(b["scale"]))
-    call cairo.set_source_surface(cr, b["surface"], 0.0, 0.0)
-    call cairo.paint(cr)
-    call cairo.restore(cr)
+    call video.place(b)
+    call paint_wallpaper(b, cr)
     if icons["owner"] == b:
         call paint_icons(b, cr)
     end
@@ -237,7 +252,7 @@ function on_draw(b, cr, widget):
 end
 
 function refresh(b):
-    if image_key(b) != b["key"]:
+    if image_key(b) != b["key"] or video.wanted(b) != b["video"]:
         call gtk.widget_queue_draw(b["win"])
     end
     return 0
@@ -267,8 +282,10 @@ function add_backdrop(monitor):
     end
     geo = layer.monitor_geometry(monitor)
     win = gtk.window_new("luxos-backdrop")
-    b = {"win": win, "monitor": monitor, "output": output_for(monitor), "w": geo[2], "h": geo[3],
-         "scale": max(1, monitor_scale(monitor)), "key": "", "surface": 0, "drawn": "", "kbd": 0}
+    b = {"win": win, "monitor": monitor, "output": output_for(monitor), "x": geo[0], "y": geo[1], "w": geo[2], "h": geo[3],
+         "scale": max(1, monitor_scale(monitor)), "key": "", "surface": 0, "drawn": "", "kbd": 0,
+         "video": "", "live": False}
+    call video.allow_transparency(win)
     call layer.init_for_window(win)
     # plocha sama material nema, jeji nabidka (xdg_popup) ano
     call layer.set_namespace(win, "luxos-backdrop@popups")
@@ -311,6 +328,7 @@ function remove_backdrop(monitor):
                 ui["menu_owner"] = None
                 call luxos_gtk.menu_popdown(ui["menu"])
             end
+            call video.detach(b)
             call gtk.widget_destroy(b["win"])
             call release(b["key"])
             b["key"] = ""
@@ -337,6 +355,8 @@ function on_monitor_changed(b, pspec, monitor):
         return 0
     end
     geo = layer.monitor_geometry(monitor)
+    b["x"] = geo[0]
+    b["y"] = geo[1]
     b["w"] = geo[2]
     b["h"] = geo[3]
     if b["scale"] != max(1, monitor_scale(monitor)) and icons["owner"] == b:
@@ -409,6 +429,7 @@ function reload_conf(unused):
         icons["dark"] = is_dark()
         call icons_changed()
     end
+    call video.update_playing()
     call apply_menu_css()
     return False
 end
@@ -1536,7 +1557,8 @@ if not gtk_ready() or not layer.is_wayland() or not layer.is_supported():
     call exit(2)
 end
 call material.grayscale_text()
-call wm.connect(None)
+call video.start(backdrops, refresh, trace)
+call wm.connect(video.on_wm_event)
 # Jen vystupy: bez zwlr_output_manager_v1 (wlroots 0.20.2 pada na assert pri zapnuti vystupu, kdyz ho
 # nekdo drzi) a bez spravy oken, schranky a dalsich protokolu, ktere plocha nepotrebuje
 if wl.on_event(on_wl):

@@ -3235,7 +3235,7 @@ function ipc_command(client, request):
                 state[topic] = topic_event(topic)
             end
         end
-        return {"ok": True, "state": state}
+        return {"ok": True, "state": state, "software_rendering": lc.software_rendering() == 1}
     elif cmd == "next_layout":
         count = lc.layout_count()
         if count > 1:

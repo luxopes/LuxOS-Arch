@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Nové po 1.1.0-x10
+
+- Animované tapety: čtyři zimní (tichá noc, vánoční tramvaj, polární záře, sněžítko) i vlastní video v Nastavení > Plocha a Dock. Na baterii a za maximalizovaným oknem se zastaví, vypnout jdou jedním přepínačem (`luxos-desktop` 1.1.0-232, `luxos-branding` 1.1.0-49, `luxwm` 0.1.0-66, `luxos-i18n` 1.0.0-149).
+
 ### Opraveno po 1.1.0-x10
 
 - Síť s přihlášením (hotel, vlak): když LuxOS sám otevře přihlašovací stránku, už k tomu neukáže upozornění „Přihlásit se k síti“, na které se muselo kliknout znovu. Upozornění přijde jen jako připomínka po zavření okna bez přihlášení (`luxos-desktop` 1.1.0-231).

@@ -171,6 +171,9 @@ class WaylandBackdrop(unittest.TestCase):
         if r.returncode != 0:
             raise RuntimeError("libluxos-wl: " + r.stdout + r.stderr)
         cls.lib = cls.tmp / "libluxos-wl.so.0"
+        r = subprocess.run(["make", "-s", "-C", str(PKG / "files/src/luxos-video"), f"OUT={cls.tmp}"], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError("libluxos-video: " + r.stdout + r.stderr)
         src = cls.tmp / "lsl"
         src.mkdir()
         for f in (PKG / "files/lsl").glob("*.lsl"):
@@ -225,7 +228,7 @@ class WaylandBackdrop(unittest.TestCase):
                                               f"LD_LIBRARY_PATH={LUXWM_BUILD}:{SYSROOT}/usr/lib"}
         r = subprocess.run([str(WLT), "start", "--mode", "headless", "--outputs", str(outputs), *size_args,
                             "--timeout", "900", "--name", name, *comp_args], capture_output=True, text=True, timeout=120,
-                           env={**os.environ, **comp_env})
+                           env={**os.environ, **comp_env, "WLT_PRIVILEGED": os.environ.get("WLT_PRIVILEGED") or str(self.tmp / "luxos-backdrop")})
         if r.returncode != 0:
             self.fail("wlt start: " + r.stdout + r.stderr)
         self.session = Path(r.stdout.strip().splitlines()[-1])
@@ -439,6 +442,153 @@ class WaylandBackdrop(unittest.TestCase):
         text = (self.conf / "appearance.conf").read_text()
         self.assertIn(f"WALLPAPER='{blue}'", text)
         self.assertIn("WALLPAPER_MODE=center", text)
+
+    # ---- animated wallpaper ----
+
+    def video(self, name="wall", colors=("red", "blue"), size="320x200"):
+        """Picture NAME.png (green) and video NAME.mp4 that shows each colour for half a second."""
+        self.image(f"{name}.png", 64, 40, solid(64, 40, (30, 180, 60)))
+        inputs = [a for c in colors for a in ("-f", "lavfi", "-i", f"color={c}:s={size}:r=24:d=0.5")]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", f"concat=n={len(colors)}", "-pix_fmt", "yuv420p",
+                        str(self.session / f"{name}.mp4")], check=True, timeout=60)
+        return self.session / f"{name}.png"
+
+    def start_video(self, conf="", outputs=1):
+        self.start(outputs=outputs, size="640x400" if outputs == 1 else None)
+        (self.session / "config/gtk-3.0/settings.ini").write_text("[Settings]\ngtk-enable-animations=true\n")
+        self.env.update(LUXOS_VIDEO_LIB=str(self.tmp / "libluxos-video.so.0"), LUXOS_BACKDROP_VIDEO="1")
+        wall = self.video()
+        self.set_conf(f"WALLPAPER={wall}\n{conf}")
+        return self.backdrop()
+
+    def corner_color(self):
+        red, green, blue = bytes.fromhex(pixel(self.shot(), 630, 390))
+        return max((red, "red"), (green, "green"), (blue, "blue"))[1]
+
+    def seen_colors(self, seconds=2.0):
+        end = time.monotonic() + seconds
+        seen = set()
+        while time.monotonic() < end:
+            seen.add(self.corner_color())
+        return seen
+
+    def test_video_plays_in_a_loop(self):
+        d = self.start_video()
+        d.wait(r"^video playing HEADLESS-1")
+        self.assertEqual(self.seen_colors(3), {"red", "blue"})
+
+    def test_video_icons_stay_visible(self):
+        self.start_video()
+        (self.session / "home/Desktop").mkdir(parents=True, exist_ok=True)
+        (self.session / "home/Desktop/note.txt").write_text("x")
+        time.sleep(1.5)
+        image = self.shot()
+        cell = {pixel(image, x, y) for x in range(GRID_X, GRID_X + CELL_W, 2) for y in range(GRID_Y, GRID_Y + CELL_H, 2)}
+        self.assertGreater(len(cell), 10, "no icon above the video")
+
+    def test_video_off_by_setting_and_mode(self):
+        d = self.start_video("WALLPAPER_ANIMATE=0\n")
+        self.assertEqual(self.seen_colors(1), {"green"})
+        wall = self.session / "wall.png"
+        self.set_conf(f"WALLPAPER={wall}\n")
+        d.wait(r"^video playing")
+        self.assertEqual(self.seen_colors(), {"red", "blue"})
+        self.set_conf(f"WALLPAPER={wall}\nWALLPAPER_MODE=tile\n")
+        d.wait(r"^video closed")
+        time.sleep(0.3)
+        self.assertEqual(self.seen_colors(1), {"green"})
+
+    def test_own_video_as_wallpaper(self):
+        d = self.start_video("WALLPAPER_ANIMATE=0\n")
+        folder = self.session / "home/My videos"
+        folder.mkdir(parents=True)
+        shutil.move(self.session / "wall.mp4", folder / "Holiday 1.MP4")
+        env = dict(self.env, HOME=str(self.session / "home"), XDG_CONFIG_HOME=str(self.session / "config"), USER="test")
+        env.pop("XDG_DATA_HOME", None)
+        script = PKG / "files/bin/luxos-appearance"
+
+        def run(*args):
+            return subprocess.run(["bash", str(script), *args], env=env, capture_output=True, text=True, timeout=30)
+
+        r = run("wallpaper", str(folder / "Holiday 1.MP4"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        picture = self.session / "home/.local/share/luxos/wallpapers/Holiday 1.jpg"
+        self.assertTrue(picture.exists())
+        # the switch survives a change of the wallpaper
+        text = (self.conf / "appearance.conf").read_text()
+        self.assertIn(f"WALLPAPER='{picture}'", text)
+        self.assertIn("WALLPAPER_ANIMATE=0", text)
+        self.assertEqual(run("wallpaper-animation", "on").returncode, 0)
+        d.wait(r"^video playing HEADLESS-1 .*Holiday 1.mp4")
+        (folder / "bad.mp4").write_text("no video")
+        self.assertEqual(run("wallpaper", str(folder / "bad.mp4")).returncode, 1)
+        self.assertIn(str(picture), (self.conf / "appearance.conf").read_text())
+
+    def test_video_not_used_without_graphics_card(self):
+        self.start()
+        self.env.update(LUXOS_VIDEO_LIB=str(self.tmp / "libluxos-video.so.0"))
+        (self.session / "config/gtk-3.0/settings.ini").write_text("[Settings]\ngtk-enable-animations=true\n")
+        self.set_conf(f"WALLPAPER={self.video()}\n")
+        d = self.backdrop()
+        time.sleep(1)
+        self.assertEqual(d.count("^video playing"), 0)
+        self.assertEqual(self.corner_color(), "green")
+
+    def test_damaged_video_keeps_the_picture(self):
+        d = self.start_video("WALLPAPER_ANIMATE=0\n")
+        wall = self.session / "wall.png"
+        (self.session / "wall.mp4").write_bytes(b"not a video" * 1000)
+        self.set_conf(f"WALLPAPER={wall}\n")
+        d.wait(r"^video failed")
+        self.assertEqual(self.seen_colors(1), {"green"})
+        self.assertIsNone(d.proc.poll())
+
+    def test_video_pauses_below_maximized_window(self):
+        if not USE_LUXWM:
+            self.skipTest("needs luxwm")
+        d = self.start_video()
+        d.wait(r"^video playing")
+        self.wlt("run", str(self.session), "--bg", "wlt-client", "--size", "120x80", "--title", "Test")
+        time.sleep(0.7)
+        mark = d.mark()
+        self.keys("super+Up")
+        d.wait(r"^video covered True", start=mark)
+        time.sleep(0.5)
+        counts = switches(d.proc.pid)
+        time.sleep(2)
+        after = switches(d.proc.pid)
+        self.assertLess(sum(after.values()) - sum(counts.values()), 10, "the video still decodes")
+        mark = d.mark()
+        self.keys("super+Up")
+        d.wait(r"^video covered False", start=mark)
+        self.assertEqual(self.seen_colors(), {"red", "blue"})
+
+    def test_video_on_two_outputs_uses_one_player(self):
+        d = self.start_video(outputs=2)
+        d.wait(r"^video playing HEADLESS-1")
+        d.wait(r"^video playing HEADLESS-2")
+        threads = len(list(Path(f"/proc/{d.proc.pid}/task").iterdir()))
+        image = self.shot()
+        self.assertNotIn("1eb43c", {pixel(image, 640, 360), pixel(image, 1920, 360)})
+        self.set_conf("WALLPAPER_COLOR=#204060\n")
+        d.wait(r"^video closed")
+        self.assertEqual(len(list(Path(f"/proc/{d.proc.pid}/task").iterdir())), threads - 1)
+
+    def test_video_memory_and_switching(self):
+        d = self.start_video()
+        wall = self.session / "wall.png"
+        d.wait(r"^video playing")
+        sizes = []
+        for _ in range(8):
+            mark = d.mark()
+            self.set_conf("WALLPAPER_COLOR=#204060\n")
+            d.wait(r"^video closed", start=mark)
+            mark = d.mark()
+            self.set_conf(f"WALLPAPER={wall}\n")
+            d.wait(r"^video playing", start=mark)
+            sizes.append(rollup(d.proc.pid)["Pss"])
+        print(f"\n  PSS with a video: {sizes} kB")
+        self.assertLess(sizes[-1] - sizes[1], 3000)
 
     # ---- vic monitoru ----
 

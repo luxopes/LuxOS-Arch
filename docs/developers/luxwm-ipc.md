@@ -44,7 +44,7 @@ chybný JSON: `"error": "bad request"` (spojení zůstává).
 | Příkaz | Argumenty | Privilegovaný | Popis |
 |---|---|---|---|
 | `subscribe` | `events`: seznam témat | témata `window` a `cycle` | odběr událostí; hned po odpovědi přijde aktuální stav každého tématu |
-| `get_state` | – | témata `window` a `cycle` jen privilegovaným | `{"ok": true, "state": {téma: obsah události}}` |
+| `get_state` | – | témata `window` a `cycle` jen privilegovaným | `{"ok": true, "state": {téma: obsah události}, "software_rendering": true/false}` (`true` = kreslí se bez grafické karty) |
 | `switch_layout` | `index` (od 0) nebo `layout` (kód, např. `"cz"`) | ne | přepne rozložení klávesnice |
 | `next_layout` | – | ne | další rozložení (za posledním první) |
 | `switch_workspace` | `number` (od 1) nebo `delta` (`-1`, `1`) | ne | přepne plochu jako zkratka |
