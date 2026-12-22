@@ -922,16 +922,12 @@ class Hub(unittest.TestCase):
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
                 GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"State": GLib.Variant("u", 70)}, [])))
         portal_notes = lambda: [c[1] for c in notifier.calls if c[0] == "Notify" and c[1][2].startswith("luxos-network")]  # noqa: E731
-        self.assertTrue(self.wait_for(portal_notes, 5))
-        self.assertEqual(len(portal_notes()), 1)
-        portal_note = portal_notes()[0]
-        self.assertEqual(portal_note[3], translation("Sign in to the network"))
-        self.assertEqual(portal_note[4], translation("This network requires you to sign in before you can use the internet."))
-        self.assertEqual(portal_note[5], ["default", translation("Sign In")])
-        self.assertEqual(portal_note[7], 0)          # zustava, dokud ho uzivatel nezavre
-        self.assertTrue(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
         # sit s portalem: okno pro prihlaseni se otevre samo, jen jednou
         self.assertTrue(self.wait_for(lambda: any(c.startswith("luxos-network-login") for c in self.calls()), 5))
+        self.assertTrue(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
+        # okno se otevira: zadne upozorneni, ktere by chtelo druhe kliknuti
+        time.sleep(1.0)
+        self.assertEqual(portal_notes(), [])
         login_pid = int([c for c in self.calls() if c.startswith("luxos-network-login")][0].split()[1])
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
                 GLib.Variant("(sa{sv}as)", ("org.freedesktop.NetworkManager", {"State": GLib.Variant("u", 70)}, [])))
@@ -944,8 +940,8 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: not os.path.exists(f"/proc/{login_pid}") or
                                       open(f"/proc/{login_pid}/stat").read().split()[2] == "Z", 5))
         self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
-        # upozorneni portalu zavrene, stav pro listu smazany
-        self.assertTrue(self.wait_for(lambda: any(c[0] == "CloseNotification" for c in notifier.calls), 5), notifier.calls)
+        # stav pro listu smazany, upozorneni portalu nikdy nebylo
+        self.assertEqual(portal_notes(), [])
         self.assertFalse(os.path.exists(os.path.join(self.runtime, "luxos-portal")))
         # po prihlaseni jednou, nove pripojeni -> Sporic dat znovu (jen s priznakem datasaver)
         reapplied = lambda: self.calls().count("luxos-datasaver reapply")  # noqa: E731
@@ -964,7 +960,9 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: any(c.startswith("luxos-network-login") for c in self.calls()), 8))
         login = [c for c in self.calls() if c.startswith("luxos-network-login")]
         self.assertEqual(login[0].split()[2:], ["http://login.portal.test/guest", "10.5.0.2"])
-        self.assertTrue(self.wait_for(lambda: any(c[0] == "Notify" and c[1][3] == translation("Sign in to the network") for c in notes.calls), 5))
+        # okno se otevira: zadne upozorneni "Prihlasit se" navic
+        time.sleep(1.0)
+        self.assertFalse(any(c[0] == "Notify" and c[1][3] == translation("Sign in to the network") for c in notes.calls), notes.calls)
         # stav pro listu a Ovladaci centrum: adresa a IP portalu
         with open(os.path.join(self.runtime, "luxos-portal")) as f:
             self.assertEqual(f.read().split(), ["http://login.portal.test/guest", "10.5.0.2"])
@@ -1033,25 +1031,25 @@ class Hub(unittest.TestCase):
             return [(i, c) for i, c in enumerate(notes.calls) if c[0] == "Notify" and c[1][3] == translation("Sign in to the network")]
 
         self.start_hub(LUXOS_HUB_PORTAL_REMIND="3")
-        self.assertTrue(self.wait_for(lambda: logins() and portal_notes(), 8))
+        self.assertTrue(self.wait_for(logins, 8))
         self.assertTrue(os.path.exists(state))
-        nid = 41 + portal_notes()[0][0]
-        # uzivatel zavre okno (bez prihlaseni) i upozorneni
+        # okno se otevira samo: bez upozorneni (jinak druhe kliknuti)
+        time.sleep(1.0)
+        self.assertEqual(portal_notes(), [])
+        # uzivatel zavre okno (bez prihlaseni)
         os.kill(int(logins()[0].split()[1]), signal.SIGTERM)
-        notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "NotificationClosed",
-                   GLib.Variant("(uu)", (nid, 2)))
         time.sleep(1.5)
         self.assertEqual(len(logins()), 1)                 # zadne nove okno samo od sebe
-        self.assertEqual(len(portal_notes()), 1)           # pripominka jeste ne
+        self.assertEqual(portal_notes(), [])               # pripominka jeste ne
         self.assertTrue(os.path.exists(state))             # lista porad ukazuje "Prihlasit se"
         # pripominka po limitu: jedno upozorneni, okno se samo neotevre
-        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 2, 6), notes.calls)
-        self.assertEqual(portal_notes()[1][1][1][1], 0)    # nove upozorneni (predchozi je zavrene)
+        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 1, 6), notes.calls)
+        self.assertEqual(portal_notes()[0][1][1][1], 0)    # nove upozorneni
         time.sleep(1.0)
         self.assertEqual(len(logins()), 1)
-        self.assertEqual(len(portal_notes()), 2)
+        self.assertEqual(len(portal_notes()), 1)
         # tlacitko "Prihlasit se" otevre okno znovu
-        nid = 41 + portal_notes()[1][0]
+        nid = 41 + portal_notes()[0][0]
         notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "ActionInvoked",
                    GLib.Variant("(us)", (nid, "default")))
         self.assertTrue(self.wait_for(lambda: len(logins()) == 2, 5), self.calls())
@@ -1064,7 +1062,7 @@ class Hub(unittest.TestCase):
         notes.emit("/org/freedesktop/Notifications", "org.freedesktop.Notifications", "NotificationClosed",
                    GLib.Variant("(uu)", (nid, 2)))
         time.sleep(7.5)
-        self.assertEqual(len(portal_notes()), 2, notes.calls)
+        self.assertEqual(len(portal_notes()), 1, notes.calls)
         # restart hubu (aktualizace) za portalem: okno se znovu samo neotevre, stav zustava
         os.kill(int(logins()[1].split()[1]), signal.SIGTERM)
         self.hub.send_signal(signal.SIGTERM)
@@ -1073,7 +1071,7 @@ class Hub(unittest.TestCase):
         time.sleep(2.0)
         self.assertEqual(len(logins()), 2)
         self.assertTrue(os.path.exists(state))
-        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 3, 6), notes.calls)
+        self.assertTrue(self.wait_for(lambda: len(portal_notes()) == 2, 6), notes.calls)
         # prihlaseno: upozorneni zavrene, stav smazany, zadna dalsi pripominka
         nm.properties["Connectivity"] = GLib.Variant("u", 4)
         nm.emit("/org/freedesktop/NetworkManager", "org.freedesktop.DBus.Properties", "PropertiesChanged",
@@ -1082,7 +1080,7 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: not os.path.exists(state), 5))
         self.assertTrue(self.wait_for(lambda: translation("Connected to the internet") in self.calls()[-1], 5))
         time.sleep(3.0)
-        self.assertEqual(len(portal_notes()), 3)
+        self.assertEqual(len(portal_notes()), 2)
         err = self.hub_err()
         self.assertNotIn("LSL callback error", err, err)
 

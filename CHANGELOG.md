@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno po 1.1.0-x10
+
+- Síť s přihlášením (hotel, vlak): když LuxOS sám otevře přihlašovací stránku, už k tomu neukáže upozornění „Přihlásit se k síti“, na které se muselo kliknout znovu. Upozornění přijde jen jako připomínka po zavření okna bez přihlášení (`luxos-desktop` 1.1.0-231).
+
 ### Nové v 1.1.0-x10
 
 - Jádro Linux 7.4 (`linux-luxos` 7.4-7). Starší ovladače NVIDIA 580xx a 470xx dostaly úpravu pro 7.4 (`nvidia-580xx-utils` 580.178.04-5, `nvidia-470xx-utils` 470.256.02-8.04).

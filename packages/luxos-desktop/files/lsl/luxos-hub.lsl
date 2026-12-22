@@ -376,7 +376,11 @@ function portal_detected(url):
     call portal_save()
     call panel_refresh()
     call portal_open()
-    call portal_notify()
+    # The window takes a few seconds to appear; a notice meanwhile asked for a second click.
+    # Notify only when no window opened; a closed window brings a reminder later.
+    if hub["portal_pid"] == 0:
+        call portal_notify()
+    end
     return 0
 end
 

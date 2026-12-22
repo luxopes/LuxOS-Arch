@@ -2,6 +2,10 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### Fixed after 1.1.0-x10
+
+- Networks with a sign-in page (hotel, train): when LuxOS opens the sign-in page itself, it no longer also shows a "Sign in to the network" notice that needed a second click. The notice comes only as a reminder after the window is closed without signing in.
+
 ### New in 1.1.0-x10
 
 - Linux 7.4 kernel. The older NVIDIA 580xx and 470xx drivers were updated to build on it.
