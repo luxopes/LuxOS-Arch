@@ -14,6 +14,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno po 1.1.0-x10
 
+- Aktualizace z LuxOS 1.0 zachová tapetu: 1.0 ji ukládala jen do nastavení Xfce, takže první přihlášení do 1.1 ukázalo novou výchozí (`luxos-desktop` 1.1.0-232).
+- Klávesnice na obrazovce vyjede i po klepnutí do pole, ve kterém už je kurzor – třeba v právě otevřeném textovém editoru nebo po jejím ručním zavření (`luxcomp` 0.1.0-62).
 - Síť s přihlášením (hotel, vlak): když LuxOS sám otevře přihlašovací stránku, už k tomu neukáže upozornění „Přihlásit se k síti“, na které se muselo kliknout znovu. Upozornění přijde jen jako připomínka po zavření okna bez přihlášení (`luxos-desktop` 1.1.0-231).
 
 ### Nové v 1.1.0-x10

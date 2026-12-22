@@ -208,12 +208,8 @@ if [[ ! -e $cfg/initialized ]]; then
     : >"$cfg/initialized"
 fi
 
-# Tapeta pro luxos-backdrop a sklo listy: na X11 ji drzi xfdesktop a appearance.conf ji nemusi mit
-if ! grep -q '^WALLPAPER=' "$cfg/appearance.conf" 2>/dev/null; then
-    mode=light
-    [[ $(cat "$cfg/appearance" 2>/dev/null) == dark ]] && mode=dark
-    /usr/bin/luxos-appearance wallpaper "/usr/share/backgrounds/luxos/luxos-$mode.jpg" >/dev/null 2>&1
-fi
+# The wallpaper for luxos-backdrop and the menu bar; after LuxOS 1.0 it is only in xfconf
+/usr/bin/luxos-appearance import-wallpaper >/dev/null 2>&1
 
 # Chromium: na Waylandu bez Vulkanu (WebGPU jen na X11), vysvetleni v luxos-chromium-flags
 /usr/lib/luxos/luxos-chromium-flags wayland

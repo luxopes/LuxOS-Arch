@@ -1,6 +1,6 @@
 #!/bin/bash
 # LuxOS - vzhled: svetly/tmavy rezim, tapeta, pruhlednost horni listy a docku
-# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme|keep-flow]
+# Pouziti: luxos-appearance [dark|light|auto|toggle|status|mode|watch|reapply|greeter-sync|wm-theme|keep-flow|import-wallpaper]
 #          auto = podle vychodu/zapadu slunce (poloha z casoveho pasma), watch = hlidani v relaci
 #          luxos-appearance wallpaper-animation on|off (play animated wallpapers; Wayland only)
 #          luxos-appearance wallpaper SOUBOR [VYSTUP] | wallpaper-mode fill|fit|center|tile [VYSTUP]
@@ -211,10 +211,6 @@ keep_flow() {
         done <"$prefs"
         ((changed)) && edit_prefs '' "${lines[@]}"
     fi
-    # Wayland bez tapety v appearance.conf (prvni prihlaseni do 1.1 po X11): relace by zapsala novou vychozi
-    if wayland && ! grep -q '^WALLPAPER=' "$prefs" 2>/dev/null; then
-        set_pref WALLPAPER "'$wall_dir/luxos-flow-$(current).jpg'"
-    fi
     if command -v xfconf-query >/dev/null; then
         while read -r prop; do
             v=$(xfconf-query -c xfce4-desktop -p "$prop" 2>/dev/null)
@@ -250,6 +246,15 @@ desktop_wallpaper() {
         [[ -n $val ]] && { printf '%s\n' "$val"; return; }
     done
     [[ -n $first ]] && printf '%s\n' "$first"
+}
+
+# The first Wayland session after LuxOS 1.0: X11 kept the wallpaper only in xfconf
+import_wallpaper() {
+    local img
+    grep -q '^WALLPAPER=' "$prefs" 2>/dev/null && return 0
+    img=$(desktop_wallpaper)
+    [[ -r $img ]] || img="$wall_dir/luxos-$(current).jpg"
+    set_pref WALLPAPER "'$img'"
 }
 
 # Muze soubor cist i jiny uzivatel (prihlasovaci obrazovka bezi jako lightdm)? Tapety
@@ -802,6 +807,7 @@ case ${1:-status} in
                 fi ;;
     greeter-sync) greeter_sync ;;
     keep-flow)  keep_flow ;;
+    import-wallpaper) import_wallpaper ;;
     status)     current ;;
     wallpaper)
         [[ -r ${2-} ]] || usage "wallpaper FILE [OUTPUT]"

@@ -8,6 +8,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed after 1.1.0-x10
 
+- The update from LuxOS 1.0 keeps your wallpaper. Before, the first sign-in to 1.1 showed the new default one.
+- The on-screen keyboard also appears after a tap into a field that already has the cursor, for example in a text editor that was just opened.
 - Networks with a sign-in page (hotel, train): when LuxOS opens the sign-in page itself, it no longer also shows a "Sign in to the network" notice that needed a second click. The notice comes only as a reminder after the window is closed without signing in.
 
 ### New in 1.1.0-x10

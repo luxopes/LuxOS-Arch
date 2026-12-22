@@ -559,11 +559,11 @@ function build_settings(page):
     for item in [["Turn off the screen on battery after", "dpms-on-battery-off", times],
                  ["Turn off the screen on power adapter after", "dpms-on-ac-off", times],
                  ["Sleep on battery after", "inactivity-on-battery", sleep], ["Sleep on power adapter after", "inactivity-on-ac", sleep]]:
-        call ui.row(g, i18n.T(item[0]), "", pm_combo_x11(item[1], item[2], [item[1]]))
+        call ui.row(g, i18n.T(item[0]), "", pm_combo(item[1], item[2], [item[1]]))
     end
     if not wayland():
         lid = [[1, i18n.T("Sleep")], [3, i18n.T("Lock screen")], [0, i18n.T("Turn off the screen")], [2, i18n.T("Hibernate")]]
-        call ui.row(g, i18n.T("When the lid is closed"), "", pm_combo_x11("lid-action-on-battery", lid, ["lid-action-on-battery", "lid-action-on-ac"]))
+        call ui.row(g, i18n.T("When the lid is closed"), "", pm_combo("lid-action-on-battery", lid, ["lid-action-on-battery", "lid-action-on-ac"]))
     else:
         lid_wl = [["suspend", i18n.T("Sleep")], ["lock", i18n.T("Lock screen")], ["ignore", i18n.T("Do nothing")]]
         call ui.row(g, i18n.T("When the lid is closed"), "", lid_combo_wl(lid_wl))
@@ -690,7 +690,7 @@ function on_lid_wl(unused, value):
     return 0
 end
 
-function pm_combo_x11(prop, options, props_list):
+function pm_combo(prop, options, props_list):
     if app["pm"] == None:
         # vsechny hodnoty jednim volanim (misto xfconf-query pro kazdou)
         app["pm"] = {}
@@ -703,28 +703,36 @@ function pm_combo_x11(prop, options, props_list):
             for key in conf:
                 app["pm"][key] = conf[key]
             end
-        end
-        for line in ([] if wayland() else ui.run(["xfconf-query", "-c", PM, "-lv"]).split("\n")):
-            cut = line.find(" ")
-            if cut > 0:
-                app["pm"][line[0:cut]] = line[cut + 1:].strip()
+        else:
+            for line in ui.run(["xfconf-query", "-c", PM, "-lv"]).split("\n"):
+                cut = line.find(" ")
+                if cut > 0:
+                    app["pm"][line[0:cut]] = line[cut + 1:].strip()
+                end
             end
         end
     end
     current = read_override().get(prop, app["pm"].get("/" + PM + "/" + prop, ""))
-    return ui.combo(options, current, i18n.T("%s minutes"), on_pm_x11, props_list)
+    return ui.combo(options, current, i18n.T("%s minutes"), on_pm, props_list)
+end
+
+function write_pm(name, value):
+    path = "/" + PM + "/" + name
+    if wayland():
+        call xfconf.write(PM, {path: ["uint", String(value)]})
+    else:
+        call ui.run(["xfconf-query", "-c", PM, "-p", path, "-n", "-t", "uint", "-s", value])
+    end
 end
 
 # Behem prehravani drzi luxos-hub docasnou hodnotu: zmenit puvodni, kterou pak vrati
-function on_pm_x11(props_list, value):
+function on_pm(props_list, value):
     over = read_override()
     for p in props_list:
         if p in over:
             over[p] = value
-        elif wayland():
-            call xfconf.write(PM, {"/" + PM + "/" + p: ["uint", String(value)]})
         else:
-            call ui.run(["xfconf-query", "-c", PM, "-p", "/" + PM + "/" + p, "-n", "-t", "uint", "-s", value])
+            call write_pm(p, value)
         end
     end
     if len(over) > 0:

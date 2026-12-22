@@ -347,12 +347,29 @@ class WallpaperPairs(unittest.TestCase):
         self.run_wl("keep-flow")
         self.assertEqual(self.prefs(), f"WALLPAPER='{self.w('light')}'\n")
 
-    def test_keep_flow_wayland_without_wallpaper_uses_mode(self):
+    def first_wayland_login(self):
+        """luxos-wayland-session runs this before the compositor starts, so without WAYLAND_DISPLAY."""
+        for command in ["keep-flow", "import-wallpaper"]:
+            subprocess.run(["bash", APPEARANCE, command], env=self.env, capture_output=True, timeout=20, check=True)
+
+    def test_update_from_x11_keeps_chosen_wallpaper(self):
+        self.prefs("BAR_STYLE=rounded\n")
+        self.wallpapers({"monitoreDP-1/workspace0": self.w("twilight")})
+        self.first_wayland_login()
+        self.assertEqual(self.prefs(), f"BAR_STYLE=rounded\nWALLPAPER='{self.w('twilight')}'\n")
+
+    def test_new_user_gets_default_wallpaper_of_the_mode(self):
         with open(os.path.join(self.state, "appearance"), "w") as f:
             f.write("dark\n")
-        self.prefs("BAR_STYLE=rounded\n")
-        self.run_wl("keep-flow")
-        self.assertIn(f"WALLPAPER='{self.w('flow-dark')}'", self.prefs())
+        self.wallpapers({})
+        subprocess.run(["bash", APPEARANCE, "import-wallpaper"], env=self.env, capture_output=True, timeout=20, check=True)
+        self.assertEqual(self.prefs(), f"WALLPAPER='{self.w('dark')}'\n")
+
+    def test_import_wallpaper_does_not_change_a_saved_one(self):
+        self.prefs(f"WALLPAPER='{self.w('silk-blue')}'\n")
+        self.wallpapers({"monitoreDP-1/workspace0": self.w("twilight")})
+        self.first_wayland_login()
+        self.assertEqual(self.prefs(), f"WALLPAPER='{self.w('silk-blue')}'\n")
 
     def test_keep_flow_keeps_own_wallpaper(self):
         self.prefs(f"WALLPAPER='{self.w('twilight')}'\n")
