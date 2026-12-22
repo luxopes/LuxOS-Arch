@@ -19,6 +19,10 @@ What that means in practice:
   `packages/luxwm`), login and lock (PAM, `luxos-greetd`, `luxos-lock`), the app sandbox, `lux` and
   updates, Lux Guard, drivers and signing.
 - **Releases go through `staging` first**, and only then to `stable`.
+- **Every larger update passes the VM tests** (`.github/workflows/vm-test.yml`) before it goes to `stable`:
+  a clean installation (UEFI, BIOS, encrypted disk), signing in, the touch screen and the update from the
+  previous version, all in QEMU. The tests run with the packages of `staging`,
+  and `scripts/promote-staging.sh` refuses to publish a release that did not pass them.
 - **Commits name a human author.** Tools are tools; they are not co-authors.
 
 ## Rules for every change

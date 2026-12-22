@@ -1,0 +1,80 @@
+# LuxOS - tests of the whole system in QEMU, required before every release (CONTRIBUTING.md)
+#
+#   install     clean installation (UEFI), signing in with a password, desktop, touch screen, update from the channel
+#   bios        clean installation on a computer without UEFI
+#   encrypted   clean installation with an encrypted disk
+#   upgrade     previous version -> update with "lux update" -> two starts of the new version
+#
+# Screenshots and logs of every scenario are in the artifacts of the run.
+name: VM tests
+run-name: VM tests (${{ inputs.channel || 'staging' }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso:
+        description: ISO of the new version
+        default: https://luxos.lux-ai.cz/download/luxos-1.1.0-x10-x86_64.iso
+      old_iso:
+        description: ISO of the version to update from
+        default: https://luxos.lux-ai.cz/download/luxos-1.0.7-x86_64.iso
+      version:
+        description: Expected version (beginning)
+        default: "1.1"
+      channel:
+        description: Channel with the new version for the update
+        type: choice
+        options: [staging, development, stable]
+        default: staging
+  push:
+    branches: [vm-tests]
+
+permissions:
+  contents: read
+
+env:
+  ISO: ${{ inputs.iso || 'https://luxos.lux-ai.cz/download/luxos-1.1.0-x10-x86_64.iso' }}
+  OLD_ISO: ${{ inputs.old_iso || 'https://luxos.lux-ai.cz/download/luxos-1.0.7-x86_64.iso' }}
+  VERSION: ${{ inputs.version || '1.1' }}
+  CHANNEL: ${{ inputs.channel || 'staging' }}
+
+jobs:
+  test:
+    name: ${{ matrix.scenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [install, bios, encrypted, upgrade]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          sudo chmod 666 /dev/kvm
+
+      - name: Download and verify the ISO
+        run: |
+          url=$ISO
+          [[ ${{ matrix.scenario }} != upgrade ]] || url=$OLD_ISO
+          sudo install -d -o "$USER" /mnt/vm
+          curl -fsS --retry 3 -o /mnt/vm/luxos.iso "$url"
+          curl -fsS --retry 3 -o /mnt/vm/luxos.iso.sig "$url.sig"
+          gpg --quiet --import packages/luxos-keyring/files/luxos.gpg
+          gpg --verify /mnt/vm/luxos.iso.sig /mnt/vm/luxos.iso
+
+      - name: Test
+        run: scripts/vm-test/run.py "${{ matrix.scenario }}" --iso /mnt/vm/luxos.iso --version "$VERSION" --channel "$CHANNEL" --out /mnt/vm/out
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-${{ matrix.scenario }}
+          path: |
+            /mnt/vm/out/${{ matrix.scenario }}/*.png
+            /mnt/vm/out/${{ matrix.scenario }}/*.log
+          retention-days: 30

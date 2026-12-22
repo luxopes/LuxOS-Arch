@@ -5,6 +5,8 @@
 #   scripts/promote-staging.sh        ukaze obe vydani a po potvrzeni prepne current
 #   scripts/promote-staging.sh -y     bez dotazu
 #
+# Stops unless the VM tests passed with this staging release (scripts/vm-test/require-passed.sh).
+#
 # Nic se nenahrava ani nemaze: vydani pod staging uz na serveru je (scripts/publish-repo.sh s
 # LUXOS_REPO_CHANNEL=staging), prepnuti current je atomicke (ln + mv -T) a staging zustava, kde je.
 # Navrat: odkaz current zpet na predchozi vydani (vypise se), publish-repo.sh ho pri cisteni nesmaze,
@@ -28,6 +30,7 @@ if [[ $current == "$staging" ]]; then
     echo "current already points to the staging release - nothing to do"
     exit 0
 fi
+"$(dirname "$0")/vm-test/require-passed.sh" "${staging#releases/}" || exit 1
 if ((!yes)); then
     read -r -p "Publish $staging to everyone (current -> $staging)? [y/N] " a
     [[ $a == [yYaA]* ]] || { echo "Nothing changed."; exit 1; }
