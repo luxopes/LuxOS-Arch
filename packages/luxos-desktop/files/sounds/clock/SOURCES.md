@@ -20,3 +20,12 @@ náběh 30 ms, doznění 1,6 s, hlasitost EBU R128 −16 LUFS (špička −1,5 d
 | `pulse.oga` | Puls | 12 s | Upbeat modern electronic alarm ringtone, bright plucky synth arpeggio and soft electronic beat, energetic 124 bpm, major key, catchy repeating hook, no vocals, clean mix |
 
 Klasická znělka je systémový zvuk freedesktop `alarm-clock-elapsed.oga` (balík sound-theme-freedesktop).
+
+## Christmas gift (`gift/`)
+
+Music made for LuxOS, with full commercial rights. Edited with the same command as above.
+
+| File | Start | Length |
+|---|---|---|
+| `bright-piano-christmas.oga` | 0.14 s | 18 s |
+| `jolly-sleigh-ride.oga` | 0 s | 19.2 s |

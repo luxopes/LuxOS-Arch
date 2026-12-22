@@ -332,6 +332,7 @@ package() {
     ln -s ../luxos-problem-reports.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/luxos-problem-reports.timer"
     # Christmas gift: opens by itself on 24 December 2026 at 15:00 CET
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$f"/systemd-user/luxos-gift.{service,timer}
+    install -Dm644 -t "$pkgdir/usr/share/sounds/luxos/clock/gift" "$f"/sounds/clock/gift/*.oga
     ln -s ../luxos-gift.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/luxos-gift.timer"
     # Stare programy nastaveni = stranky okna Nastaveni (luxos-settings vybere stranku podle jmena)
     local alias
