@@ -878,6 +878,86 @@ class Transactions(unittest.TestCase):
             self.assertTrue(good.exists())
             self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
 
+    def test_finished_packages_and_hooks_are_saved_to_disk(self):
+        callbacks = mock.Mock(hook_when=None)
+        with mock.patch.object(lux_alpm, "save_to_disk") as save:
+            lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_PACKAGE_DONE)
+            lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_HOOK_RUN_DONE)
+            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/"])
+            lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_HOOK_DONE)
+            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/", "/", "/boot"])
+        lux_alpm.save_to_disk("/")
+        lux_alpm.save_to_disk("/missing")
+
+    def test_unfinished_packages_are_installed_again(self):
+        """The power went off during an update: its packages are current, but their hooks did not run."""
+        with tempfile.TemporaryDirectory() as directory:
+            lux_alpm.Unfinished(directory).add(["htop", "not-in-any-repository"])
+            api = make_api()
+            current = {}
+
+            def prep(h):
+                h.dbpath = directory
+                current["htop"] = h.local.get_pkg("htop")
+            rc, out, h = run(["-y", "upgrade"], api=api, prepare=prep)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("htop", out)
+            self.assertEqual(lux_alpm.Unfinished(directory).names(), {"not-in-any-repository"})
+
+    def test_unfinished_list(self):
+        with tempfile.TemporaryDirectory() as directory:
+            unfinished = lux_alpm.Unfinished(directory)
+            self.assertEqual(unfinished.names(), set())
+            unfinished.add(["lux", "bash"])
+            unfinished.add(["linux-luxos"])
+            unfinished.remove(["bash", "lux"])
+            self.assertEqual(lux_alpm.Unfinished(directory).names(), {"linux-luxos"})
+            unfinished.remove(["linux-luxos"])
+            self.assertEqual(os.listdir(directory), [])
+
+    def test_list_is_written_before_the_first_package(self):
+        callbacks = mock.Mock(installing=["htop"])
+        with mock.patch.object(lux_alpm, "save_to_disk"):
+            lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_TRANSACTION_START)
+        callbacks.unfinished.add.assert_called_once_with(["htop"])
+
+    def test_empty_signature_after_power_loss_downloads_again(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "htop-3.3.0-2-x86_64.pkg.tar.zst"
+            signature = Path(f"{archive}.sig")
+            archive.write_bytes(b"archive")
+            signature.write_bytes(b"")
+
+            api = make_api()
+            register = api.Handle.register_syncdb
+
+            def register_with_error(h, name, sig):
+                db = register(h, name, sig)
+                if name == "extra":
+                    db.get_pkg("htop").sha256sum = hashlib.sha256(b"archive").hexdigest()
+                    h.commit_errors.append(fake.error("transaction failed", 38, ["htop: missing required signature"]))
+                return db
+
+            api.Handle.register_syncdb = register_with_error
+            conf = CONF.replace("/var/cache/lux/pkg/", directory)
+            rc, out, h = run(["-y", "install", "htop"], api=api, conf=conf)
+            self.assertEqual(rc, 0, out)
+            self.assertFalse(archive.exists())
+            self.assertFalse(signature.exists())
+            self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
+
+    def test_wrong_signature_is_not_downloaded_again(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            signature = Path(directory) / "htop.pkg.tar.zst.sig"
+            signature.with_suffix("").write_bytes(b"archive")
+            signature.write_bytes(b"signature by someone else")
+            self.assertEqual(list(lux_alpm.cache_files_without_signature([directory], ["htop.pkg.tar.zst"])), [])
+
     def test_corrupted_twice_names_package(self):
         def prep(h):
             for _i in range(2):
