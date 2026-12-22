@@ -29,6 +29,7 @@ Strojovy vystup (--machine) popisuje /usr/share/doc/lux/lux.md (radky "@@...").
 import argparse
 import bisect
 import contextlib
+import ctypes
 import fnmatch
 import glob
 import hashlib
@@ -103,6 +104,44 @@ def system_writable(flags=None):
                 raise LuxError("protected", _("Protected system files could not be opened for the update."),
                                [str(e)]) from e
         yield
+
+
+def save_to_disk(directory):
+    """Writes the file system to the disk now, so that a power loss does not leave empty files in finished packages."""
+    try:
+        fd = os.open(directory, os.O_RDONLY)
+    except OSError:
+        return
+    ctypes.CDLL(None).syncfs(fd)
+    os.close(fd)
+
+
+class Unfinished:
+    """Names of packages whose installation has not finished, their hooks included. The list survives a power loss."""
+
+    def __init__(self, dbpath):
+        self.path = os.path.join(dbpath, "unfinished")
+
+    def names(self):
+        try:
+            with open(self.path, encoding="utf-8") as f:
+                return set(f.read().split())
+        except OSError:
+            return set()
+
+    def write(self, names):
+        if not names:
+            with contextlib.suppress(OSError):
+                os.unlink(self.path)
+            return
+        with contextlib.suppress(OSError), open(self.path, "w", encoding="utf-8") as f:
+            f.write("\n".join(sorted(names)) + "\n")
+
+    def add(self, names):
+        self.write(self.names() | set(names))
+
+    def remove(self, names):
+        self.write(self.names() - set(names))
 
 
 def engine_path(path):
@@ -884,6 +923,8 @@ def _isatty(f):
 
 # ---- callbacky libalpm --------------------------------------------------------------------------
 # alpm_event_type_t (alpm.h, pacman 6/7) - jen udalosti, ktere lux ukazuje
+EV_TRANSACTION_START = 9
+EV_PACKAGE_DONE = 12
 EV_SCRIPTLET_INFO = 17
 EV_PACNEW_CREATED = 32      # soubor *.luxnew (lux-engine; jmeno udalosti z API libalpm)
 EV_HOOK_START = 34
@@ -1213,7 +1254,16 @@ class Callbacks:
             self.hook_run_start(text if text and text not in PYALPM_PLACEHOLDERS else "")
         elif ev == EV_HOOK_RUN_DONE:
             self.hook_run_done()
+            # the list of modules has to be on the disk before the new kernel gets to /boot
+            save_to_disk("/")
+        elif ev == EV_TRANSACTION_START:
+            self.unfinished.add(self.installing)
+            save_to_disk("/")
+        elif ev == EV_PACKAGE_DONE:
+            save_to_disk("/")
         elif ev == EV_HOOK_DONE:
+            save_to_disk("/")
+            save_to_disk("/boot")
             if self.hook_when and self.hook_pos and self.ui.ph and self.ui.ph["name"] in ("hooks", "prepare"):
                 self.ui.progress(1.0, f"{self.hook_pos}/{self.hook_pos}")
             self.hook_when = None
@@ -1761,6 +1811,8 @@ class Lux:
             cachedirs = list(h.cachedirs or [])
             start = time.time()
             files = not flags.get("downloadonly")
+            self.cb.unfinished = Unfinished(h.dbpath)
+            self.cb.installing = [p.name for p in to_add]
             if files:
                 self.config_pre(p.name for p in to_add)
             try:
@@ -1789,6 +1841,11 @@ class Lux:
                         corrupt_files.update((path, path + ".sig"))
                     if corrupt_files:
                         kind = "corrupt"
+                if kind == "keyring" and self.cb.current is None:
+                    for path in cache_files_without_signature(cachedirs, checksums):
+                        corrupt_files.update((path, path + ".sig"))
+                    if corrupt_files:
+                        kind = "corrupt"
                 err = LuxError(kind, plain_message(kind), [msg] + det + self.cb.log_errors)
                 # sit: nic se jeste neinstalovalo (stahuje se pred instalaci) -> zopakovat
                 if kind == "network" and self.cb.current is None:
@@ -1813,6 +1870,7 @@ class Lux:
             ui.phase_done(True)
             if files:
                 self.config_results = self.config_post([p.name for p in to_add])
+                self.cb.unfinished.remove(self.cb.installing)
             self.summary(action, plan, to_add, to_remove, explicit, time.time() - start, flags)
             return plan["count"]
         finally:
@@ -2052,6 +2110,16 @@ def mismatched_cache_files(cachedirs, checksums):
             break
 
 
+def cache_files_without_signature(cachedirs, filenames):
+    """Archives with an empty or missing signature: the power went off right after the download."""
+    for filename in filenames:
+        for directory in cachedirs:
+            path = os.path.join(directory, filename)
+            signature = path + ".sig"
+            if os.path.isfile(path) and not (os.path.isfile(signature) and os.path.getsize(signature)):
+                yield path
+
+
 def package_from_file(path):
     """/var/cache/lux/pkg/firefox-132.0-1-x86_64.pkg.tar.zst -> firefox"""
     base = os.path.basename(path)
@@ -2273,6 +2341,17 @@ def newer_keyrings(lux):
     return out
 
 
+def unfinished_packages(lux, skip):
+    """Packages of an interrupted update: they are installed again, so that their hooks run."""
+    dbs = lux.syncdbs("Upgrade")
+    found = []
+    for name in sorted(Unfinished(lux.h.dbpath).names() - skip):
+        package = next((p for db in dbs if (p := db.get_pkg(name)) is not None), None)
+        if package is not None:
+            found.append(package)
+    return found
+
+
 def stable_channel_plan(lux):
     """Align official LuxOS packages with stable without lowering Arch or local packages."""
     dbs = lux.syncdbs("Upgrade")
@@ -2338,6 +2417,8 @@ def cmd_upgrade(lux, args):
     add, remove = stable_channel_plan(lux) if args.refresh else ([], [])
     if add:
         lux.ui.say(_("Returning LuxOS packages to their stable versions"))
+    if not args.download_only:
+        add = add + unfinished_packages(lux, {p.name for p in add})
     n = lux.transaction(action, add=add, remove=remove, sysupgrade=True, flags=flags)
     if not n:
         lux.ui.compat(" there is nothing to do")
