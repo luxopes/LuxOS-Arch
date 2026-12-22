@@ -253,6 +253,29 @@ class LuxwmTouch(unittest.TestCase):
         s.touch(f"down 0 {e['x'] + 50} {e['y'] + 50}", "up 0", wait=0.8)
         self.assertIn("osk auto-hide", s.log()[mark:])
 
+    def test_tap_into_field_that_is_active_already_shows_keyboard(self):
+        """A text editor opens with the cursor in the text, so a tap does not change the active field."""
+        s = self.s
+        self.gtk("Form", "--plain", "--entry")
+        v = s.view("Form")
+        x, y = v["x"] + 100, v["y"] + 20
+        subprocess.run([ipc.WLT, "input", s.dir, f"move {x} {y}", "click left"], check=True, capture_output=True)
+        time.sleep(0.8)
+        self.assertIn("text input on", s.log())
+        self.assertNotIn("osk auto-show", s.log())
+        s.touch(f"down 0 {x} {y}", "up 0", wait=0.8)
+        self.assertEqual(s.log().count("osk auto-show"), 1)
+        # the keyboard was closed by hand, the next tap opens it again
+        s.touch(f"down 0 {x} {y}", "up 0", wait=0.8)
+        self.assertEqual(s.log().count("osk auto-show"), 2)
+        # selecting text by a drag is not a tap, a tap outside the field hides the keyboard
+        s.drag(x, y, x + 60, y, steps=8)
+        time.sleep(0.8)
+        self.assertEqual(s.log().count("osk auto-show"), 2)
+        s.touch(f"down 0 {x} {v['y'] + v['h'] - 20}", "up 0", wait=0.8)
+        self.assertEqual(s.log().count("osk auto-show"), 2)
+        self.assertIn("osk auto-hide", s.log())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -198,6 +198,8 @@ class LuxwmTablet(unittest.TestCase):
         log = s.log()[mark:]
         self.assertIn("text input on", log)
         self.assertIn("osk auto-show", log, "klepnuti perem do pole ukaze klavesnici")
+        s.pen("down", "up", wait=0.8)
+        self.assertEqual(s.log()[mark:].count("osk auto-show"), 2, "tap into a field that is active already")
         s.pen("out")
 
 

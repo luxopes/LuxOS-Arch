@@ -368,6 +368,7 @@ bool tablet_pen_near(void);		/* a pen is near the screen: touch is a resting pal
 /* textinput.c */
 void textinput_init(void);
 void textinput_finish(void);
+void textinput_tapped(struct wlr_surface *surface);	/* a finger or a pen tapped the surface */
 
 /* lock.c */
 void lock_init(void);

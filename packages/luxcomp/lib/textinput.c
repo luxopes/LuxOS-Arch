@@ -5,6 +5,7 @@
  * Pole aktivni = text input klienta zamereneho povrchu, ktery poslal enable (a ne disable). */
 #define _GNU_SOURCE
 #include <stdlib.h>
+#include <time.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_text_input_v3.h>
@@ -16,12 +17,24 @@ struct text_input {
 	struct wl_listener enable, commit, disable, destroy;
 };
 
+#define TAP_REPLY_MS 700	/* how long after a tap the application may report the text field */
+
 static struct {
 	struct wlr_text_input_manager_v3 *manager;
 	struct wl_list inputs;
 	bool active;		/* naposledy hlaseny stav */
+	struct wl_client *tapped;	/* application tapped with a finger or a pen */
+	int64_t tapped_at;
 	struct wl_listener new_input, focus_change;
 } ti;
+
+static int64_t
+now_ms(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 static void
 update(void)
@@ -68,10 +81,26 @@ on_enable(struct wl_listener *listener, void *data)
 	update();
 }
 
+/* A tap into a field that is active already changes nothing, but the application confirms the field again.
+ * It is reported once more, so the keyboard appears also in a window that opened with the cursor in a field. */
 static void
 on_commit(struct wl_listener *listener, void *data)
 {
+	struct text_input *i = wl_container_of(listener, i, commit);
+	bool was_active = ti.active;
 	update();
+	bool tapped = ti.tapped == wl_resource_get_client(i->wlr->resource) && now_ms() - ti.tapped_at < TAP_REPLY_MS;
+	if (was_active && ti.active && tapped) {
+		ti.tapped = NULL;
+		emit(LUXCOMP_EV_TEXT_INPUT, 0, 1, 0, 0);
+	}
+}
+
+void
+textinput_tapped(struct wlr_surface *surface)
+{
+	ti.tapped = wl_resource_get_client(surface->resource);
+	ti.tapped_at = now_ms();
 }
 
 static void

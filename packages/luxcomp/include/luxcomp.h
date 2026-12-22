@@ -66,7 +66,8 @@ enum luxcomp_event {
 	LUXCOMP_EV_INPUT_KIND,		/* a=LUXCOMP_INPUT_KIND_* now in use (touch, pointer, physical keyboard, pen);
 					 * sent on a change only, the on-screen keyboard is not a physical one */
 	LUXCOMP_EV_TEXT_INPUT,		/* a=1 the focused client enabled text input (a text field got focus,
-					 * text-input-v3), 0 disabled; for the on-screen keyboard */
+					 * text-input-v3), 0 disabled; for the on-screen keyboard. 1 comes
+					 * again after a tap into a field that is active already */
 	LUXCOMP_EV_TOUCH_DEVICES,	/* a=number of touch screens (hotplug) */
 };
 

@@ -102,7 +102,7 @@ který by ho ještě zobrazoval, jádro zhasne.
 | `VIEW_CONTENT_TYPE` | okno | `LUXCOMP_CONTENT_*` (wp-content-type-v1: 0 nic, 1 foto, 2 video, 3 hra) |
 | `GESTURE` | 0 | a = `LUXCOMP_GESTURE_*` (tah, stažení, klepnutí), b = počet prstů, c = `LUXCOMP_DIR_*` |
 | `INPUT_KIND` | 0 | a = `LUXCOMP_INPUT_KIND_*` (dotyk, ukazatel, fyzická klávesnice, pero); jen při změně |
-| `TEXT_INPUT` | 0 | a = 1 zaměřená aplikace má aktivní textové pole (text-input-v3), 0 už ne |
+| `TEXT_INPUT` | 0 | a = 1 zaměřená aplikace má aktivní textové pole (text-input-v3), 0 už ne; 1 přijde znovu i po klepnutí do pole, které už aktivní je |
 | `TOUCH_DEVICES` | 0 | a = počet dotykových obrazovek (i po připojení a odpojení) |
 
 Požadavky (`VIEW_REQUEST`): `MOVE` (tah za zahlaví CSD), `RESIZE` (b = okraje

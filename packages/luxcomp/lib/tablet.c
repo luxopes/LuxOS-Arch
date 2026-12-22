@@ -24,6 +24,8 @@
 #include <linux/input-event-codes.h>
 #include "internal.h"
 
+#define TAP_MOVE 16.0	/* px, a longer stroke is not a tap */
+
 enum tool_mode {
 	T_NONE,			/* mimo obrazovku */
 	T_CLIENT,		/* tablet-v2 aplikaci */
@@ -45,6 +47,7 @@ struct tool {
 	enum tool_mode mode;
 	double x, y;			/* poloha v rozlozeni */
 	bool down;			/* hrot na obrazovce */
+	double down_x, down_y;		/* where the tip touched the screen */
 	int buttons;			/* drzena tlacitka pera */
 	/* aplikace: drzeny povrch (hrot nebo tlacitko dole), souradnice vuci jeho soucasne poloze jako held v input.c */
 	struct wlr_scene_buffer *buffer;
@@ -467,9 +470,14 @@ on_tip(struct wl_listener *listener, void *data)
 	t->down = down;
 	if (t->mode == T_CLIENT) {
 		if (down) {
+			t->down_x = t->x;
+			t->down_y = t->y;
 			client_press(t);
 			wlr_send_tablet_v2_tablet_tool_down(t->v2);
 		} else {
+			if (t->v2->focused_surface && hypot(t->x - t->down_x, t->y - t->down_y) < TAP_MOVE) {
+				textinput_tapped(t->v2->focused_surface);
+			}
 			wlr_send_tablet_v2_tablet_tool_up(t->v2);
 			client_release(t, e->time_msec);
 		}

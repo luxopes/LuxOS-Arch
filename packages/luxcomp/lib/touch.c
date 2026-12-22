@@ -420,6 +420,15 @@ touch_motion_at(uint32_t time, int32_t id, double x, double y)
 }
 
 static void
+report_tap(uint32_t time, int32_t id)
+{
+	struct wlr_touch_point *tp = wlr_seat_touch_get_point(comp.seat, id);
+	if (tp && tp->surface && t.seq_max == 1 && !t.seq_moved && time - t.seq_start <= TAP_MS) {
+		textinput_tapped(tp->surface);
+	}
+}
+
+static void
 touch_up_at(uint32_t time, int32_t id, bool cancelled)
 {
 	struct point *p = point_get(id);
@@ -431,6 +440,7 @@ touch_up_at(uint32_t time, int32_t id, bool cancelled)
 		if (cancelled) {
 			cancel_client(p);
 		} else {
+			report_tap(time, id);
 			wlr_seat_touch_notify_up(comp.seat, time, id);
 		}
 		end_focus_press(p);
