@@ -9,6 +9,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed after 1.1.0-x11
 
+- Scrolling over the volume icon in the top bar: the overlay shows the new volume right away. Before, it stayed one step behind.
 - Wi-Fi after sleep: when the card does not wake up (mostly MediaTek MT7921), LuxOS starts its driver again. Before, the computer sometimes could not connect to any network until a restart.
 
 ### Fixed in 1.1.0-x11

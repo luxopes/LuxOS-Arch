@@ -35,6 +35,7 @@ GOLDENS = HERE / "wl-bar-goldens"
 UPDATE = os.environ.get("LUXOS_BAR_UPDATE_GOLDENS") == "1"
 NOW = "2026-11-20 09:41"
 BAR = 28
+SOUND_X = 1178
 SYSROOT = Path(os.environ.get("WLT_SYSROOT") or Path(os.environ.get("WLT_OUT") or REPO / "out/wl-test") / "sysroot")
 HAVE_LABWC = (SYSROOT / "usr/bin/labwc").exists() or shutil.which("labwc")
 TOOLS = all(shutil.which(t) for t in ("make", "gcc", "wayland-scanner", "pkg-config"))
@@ -920,6 +921,33 @@ class WaylandBar(unittest.TestCase):
         bar.wait(r"^signal system$", start=mark)
         bar.wait(r"^popup system shown", start=mark)
         self.assertIsNone(bar.proc.poll())
+
+    def test_scrolling_over_sound_shows_the_new_volume(self):
+        self.start()
+        tools = self.session / "fake-sound"
+        tools.mkdir()
+        # The volume never changes for the bar: the overlay must not wait for it
+        (tools / "pactl").write_text(f"""#!/bin/sh
+case $1 in
+subscribe) exec sleep 60 ;;
+get-sink-volume) echo "Volume: front-left: 26214 /  40% / -23.88 dB" ;;
+get-sink-mute) echo "Mute: no" ;;
+set-sink-volume) echo "$3" >>"{tools}/log" ;;
+esac
+""")
+        (tools / "pactl").chmod(0o755)
+        bar = self.bar(dict(self.env, PATH=f"{tools}:{self.env['PATH']}"))
+        bar.wait(r"^status sound audio-volume-medium-symbolic")
+        time.sleep(0.3)
+        self.input(f"move {SOUND_X} 14", "scroll -1")
+        bar.wait(r"^osd volume 45$")
+        self.input("scroll -1")
+        bar.wait(r"^osd volume 50$")
+        mark = bar.mark()
+        self.input("scroll 1")
+        bar.wait(r"^osd volume 45$", start=mark)
+        time.sleep(0.3)
+        self.assertEqual((tools / "log").read_text().split(), ["45%", "50%", "45%"])
 
     # ---- stav systemu (soukrome sbernice) ----
 

@@ -941,6 +941,7 @@ function show_osd(kind, value, muted):
     osd["kind"] = kind
     osd["value"] = value
     osd["muted"] = muted
+    call trace("osd " + kind + " " + String(value))
     if osd["timer"] != 0:
         call glib.source_remove(osd["timer"])
     end
@@ -1047,19 +1048,23 @@ function on_wm_event(event):
     return 0
 end
 
+# The new volume is set in the background: while the overlay is visible, its number is newer than status.state
+function step_volume(delta):
+    volume = status.state["sound"]["volume"]
+    if volume < 0:
+        return 0
+    end
+    if osd["kind"] == "volume" and osd["timer"] != 0:
+        volume = osd["value"]
+    end
+    target = max(0, min(100, volume + delta))
+    call status.set_volume(target)
+    call show_osd("volume", target, False)
+end
+
 function on_media_key(action):
     if action == "volume_up_key" or action == "volume_down_key":
-        delta = 5 if action == "volume_up_key" else -5
-        volume = status.state["sound"]["volume"]
-        if volume < 0:
-            return 0
-        end
-        if osd["kind"] == "volume" and osd["timer"] != 0:
-            volume = osd["value"]
-        end
-        target = max(0, min(100, volume + delta))
-        call status.set_volume(target)
-        call show_osd("volume", target, False)
+        call step_volume(5 if action == "volume_up_key" else -5)
     elif action == "volume_mute_key":
         muted = not status.state["sound"]["muted"]
         call lglib.spawn_quiet(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"])
@@ -2108,22 +2113,13 @@ function open_hub(bar, widget, pressed, toggle):
 end
 
 function on_sound_scroll(unused, event, widget):
-    d = gtk.event_scroll_direction(event)
-    if d == 0:
-        call status.change_volume(5)
-    elif d == 1:
-        call status.change_volume(-5)
-    elif d == 4:
-        deltas = gtk.event_scroll_deltas(event)
-        if deltas[1] < 0.0:
-            call status.change_volume(5)
-        elif deltas[1] > 0.0:
-            call status.change_volume(-5)
-        end
+    direction = gtk.event_scroll_direction(event)
+    down = gtk.event_scroll_deltas(event)[1] if direction == 4 else 0.0
+    if direction == 0 or down < 0.0:
+        call step_volume(5)
+    elif direction == 1 or down > 0.0:
+        call step_volume(-5)
     end
-    vol = status.state["sound"]["volume"]
-    muted = status.state["sound"]["muted"]
-    call show_osd("volume", max(0, min(100, vol)), muted)
     return True
 end
 

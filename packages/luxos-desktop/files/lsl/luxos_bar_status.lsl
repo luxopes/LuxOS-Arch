@@ -5,7 +5,6 @@
 #   status.start(f)            f(druh) po kazde zmene: "network", "battery", "sound", "keyboard", "notifications",
 #                              "resume" (zvonek: neprectena oznameni v historii luxos-notify, org.xfce.Notifyd.Log)
 #   status.state[druh]         {"icon", "tip", ...} pro listu; "" = polozku skryt
-#   status.change_volume(d)    hlasitost +-d % (kolecko nad ikonou zvuku)
 #   status.change_brightness(d)  jas +-d % (kolecko nad ikonou baterie)
 #   status.next_layout(), status.switch_layout(i)   prepnuti rozlozeni klavesnice pres IPC luxwm
 #                              (pod luxwm ukazuje aktivni rozlozeni z kompozitoru, jinak prvni z localed)
@@ -596,16 +595,6 @@ function on_mute(unused, output, status):
         st["sound_again"] = False
         call refresh_sound()
     end
-    return 0
-end
-
-function change_volume(delta):
-    v = state["sound"]["volume"]
-    if v < 0:
-        return 0
-    end
-    target = max(0, min(100, v + delta))
-    call set_volume(target)
     return 0
 end
 

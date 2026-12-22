@@ -15,6 +15,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno po 1.1.0-x11
 
+- Kolečko nad hlasitostí v horní liště: ukazatel uprostřed ukáže hned novou hlasitost, dřív zůstával o krok pozadu (`luxos-desktop` 1.1.0-234).
 - Wi-Fi po probuzení ze spánku: když se karta neprobudí (hlavně MediaTek MT7921), LuxOS znovu spustí její ovladač. Dřív se počítač někdy nepřipojil k žádné síti až do restartu (`luxos-tweaks` 1.0.0-41).
 
 ### Opraveno v 1.1.0-x11
