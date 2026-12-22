@@ -3,7 +3,6 @@
 # xfconf xsettings (luxos_look: X11 xfconf-query, Wayland soubor kanalu + GSettings, kurzor i do luxwm).
 # Barvu zvyrazneni ani jine tema aplikaci LuxOS nenabizi: WhiteSur je v baliku jen v modre variante
 # a svetle/tmave tema prepina rezim.
-load env
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load cairo
@@ -12,14 +11,12 @@ load luxos_i18n as i18n
 load luxos_text as text
 load luxos_sun as sun
 load luxos_look as look
+load luxos_icon_sets as sets
 load luxos_settings_ui as ui
 
 MODES = [["light", "Light", ["#f5f6fb", "#d9dcea"]], ["dark", "Dark", ["#23243a", "#3a3c5c"]],
     ["auto", "Auto", ["#f5f6fb", "#d9dcea", "#23243a", "#3a3c5c"]]]
 POINTER_SIZES = [["24", "Default"], ["32", "Large"], ["48", "Larger"], ["64", "Largest"]]
-# sady ikon, ktere nejsou celym tematem (doplnky jinych sad, zalozni hicolor)
-NOT_THEMES = ["hicolor", "locolor", "default"]
-LUXOS_ICONS = "luxos"
 
 app = {"modes": {}, "fonts": {}}
 
@@ -148,78 +145,8 @@ end
 
 # ---- ikony a kurzor ----------------------------------------------------------------------------------------
 
-function icon_dirs():
-    dirs = env.get("LUXOS_ICON_DIRS", "")
-    if dirs != "":
-        return dirs.split(":")
-    end
-    out = [glib.home_dir() + "/.icons", glib.user_data_dir() + "/icons"]
-    for d in env.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"):
-        if d != "":
-            out.append(d + "/icons")
-        end
-    end
-    return out
-end
-
-function index_theme(path):
-    out = {}
-    for raw in glib.read_text(path + "/index.theme").split("\n"):
-        line = raw.strip()
-        cut = line.find("=")
-        if cut > 0 and not (line[:cut].strip() in out):
-            out[line[:cut].strip()] = line[cut + 1:].strip()
-        end
-    end
-    return out
-end
-
-# [[id, popisek]] nainstalovanych sad: kurzory (podslozka cursors) nebo ikony (Directories v index.theme)
-function themes(cursors):
-    found = {}
-    for d in icon_dirs():
-        for name in glib.list_dir(d):
-            path = d + "/" + name
-            if name in found or name.startswith(".") or not glib.is_dir(path):
-                continue
-            end
-            info = index_theme(path)
-            if cursors:
-                if glib.is_dir(path + "/cursors"):
-                    found[name] = info.get("Name", name)
-                end
-            elif info.get("Directories", "") != "" and info.get("Hidden", "") != "true" and not (name in NOT_THEMES):
-                found[name] = info.get("Name", name)
-            end
-        end
-    end
-    return [[k, found[k]] for k in sorted(found.keys())]
-end
-
-function icon_options():
-    out = [[LUXOS_ICONS, i18n.T("LuxOS (follows Light and Dark)")]]
-    for item in themes(False):
-        if not item[0].startswith("WhiteSur"):
-            out.append(item)
-        end
-    end
-    return out
-end
-
-function current_mode():
-    if glib.read_text(glib.user_config_dir() + "/luxos/appearance").strip() == "dark":
-        return "dark"
-    end
-    return "light"
-end
-
 function on_icons(unused, id):
-    name = id
-    if id == LUXOS_ICONS:
-        name = "WhiteSur-" + current_mode()
-    end
-    call look.xf_set("xsettings", "/Net/IconThemeName", "string", name)
-    return look.gs_string("icon-theme", name)
+    return sets.set_icons(id)
 end
 
 # kurzor je i na strance Zpristupneni: druha hodnota vzdy z kanalu, ne z doby otevreni stranky
@@ -236,15 +163,11 @@ function pointer_size_combo(size):
     return ui.combo(options, String(size), i18n.T("%s px"), on_cursor_size, 0)
 end
 
-function build_icons(page, xs):
+function build_icons(page):
     g = ui.group(page, i18n.T("Icons and Pointer"))
-    icons = xs.get("/Net/IconThemeName", "")
-    if icons == "" or icons.startswith("WhiteSur"):
-        icons = LUXOS_ICONS
-    end
-    call ui.row(g, i18n.T("Icons"), "", ui.combo(icon_options(), icons, "", on_icons, 0))
+    call ui.row(g, i18n.T("Icons"), "", ui.combo(sets.options(), sets.current(), "", on_icons, 0))
     current = look.cursor()
-    cursors = themes(True)
+    cursors = sets.themes(True)
     if not (current[0] in [c[0] for c in cursors]):
         cursors.append([current[0], current[0]])
     end
@@ -379,7 +302,7 @@ function build(host):
     xs = look.channel("xsettings")
     page = ui.page_box()
     call build_mode(page)
-    call build_icons(page, xs)
+    call build_icons(page)
     call build_fonts(page, xs)
     call build_text(page)
     # LuxOS Studio upravuje listu, Dock a luxwm: jen v relaci Wayland

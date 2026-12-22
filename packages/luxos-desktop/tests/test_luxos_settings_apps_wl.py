@@ -29,6 +29,7 @@ WLT = REPO / "scripts/wl-test/wlt"
 LSLC = os.environ.get("LUXOS_LSLC") or shutil.which("lslc")
 OUT = Path(os.environ.get("WLT_OUT") or REPO / "out/wl-test")
 SYSROOT = Path(os.environ.get("WLT_SYSROOT") or OUT / "sysroot")
+FILES = Path(__file__).resolve().parents[1] / "files"
 LUXWM_BUILD = Path(os.environ.get("LUXWM_BUILD") or REPO / "out/luxwm-test/build")
 LUXWM = LUXWM_BUILD / "luxwm"
 
@@ -256,6 +257,75 @@ class SettingsAppsWayland(unittest.TestCase):
         self.app.ask("combo Menu bar size = 48")
         self.assertTrue(self.app.wait(lambda: "BAR_HEIGHT=48" in appearance.read_text()), appearance.read_text())
         self.shot("studio-bar-size")
+
+    def test_studio_icon_sets(self):
+        """Icons and Pointer: choose a set, install one, add one from a file; a look keeps and shares the choice."""
+        config = Path(self.env["XDG_CONFIG_HOME"])
+        icons = self.session / "icons"
+        own = self.session / "own-icons"
+        for name, extra in (("Plain", "Directories=48x48/apps\n"), ("WhiteSur-light", "Directories=apps\n"), ("Pointy", "")):
+            (icons / name).mkdir(parents=True)
+            (icons / name / "index.theme").write_text(f"[Icon Theme]\nName={name}\n{extra}")
+        (icons / "Pointy/cursors").mkdir()
+        archive = self.session / "snow.tar.gz"
+        (self.session / "Snow").mkdir()
+        (self.session / "Snow/index.theme").write_text("[Icon Theme]\nName=Snow\nDirectories=48x48/apps\n")
+        subprocess.run(["tar", "-czf", archive, "-C", self.session, "Snow"], check=True)
+        fakebin = self.session / "studio-bin"
+        fakebin.mkdir()
+        (fakebin / "pkexec").write_text(f"#!/bin/sh\necho \"$@\" >> {self.session}/pkexec.log\n")
+        (fakebin / "pkexec").chmod(0o755)
+        downloads = self.session / "downloads"
+        downloads.mkdir()
+        (config / "user-dirs.dirs").write_text(f'XDG_DOWNLOAD_DIR="{downloads}"\n')
+        self.open("luxos-studio", "icons", LANGUAGE="en", LANG="C.UTF-8", LUXOS_ICON_DIRS=f"{own}:{icons}",
+                  LUXOS_ICON_IMPORT_DIR=str(own), LUXOS_ICON_IMPORT=str(FILES / "icon-import/luxos-icon-import"),
+                  LUXOS_STORE_HELPER="/helper", PATH=f"{fakebin}:{os.environ['PATH']}")
+        self.check_window("luxos-studio", "Icons and Pointer")
+        xsettings = config / "xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+
+        def values():
+            return json.loads(self.app.ask("values", "values "))
+
+        before = values()
+        self.app.ask("icon-set Plain")
+        self.app.ask("combo Pointer = Pointy")
+        self.assertIn('"Plain"', xsettings.read_text())
+        self.assertIn('"Pointy"', xsettings.read_text())
+        self.assertEqual(self.app.ask("undo-state", "undo "), "on")
+        self.shot("studio-icons")
+        # built-in looks leave the icons, own looks keep them
+        self.app.ask("page looks")
+        self.app.ask("preset glass")
+        self.assertEqual((values()["ICONS"], values()["POINTER"]), ("Plain", "Pointy"))
+        self.app.ask("profile-save Winter")
+        self.app.ask("look-export Winter")
+        shared = json.loads((downloads / "Winter.luxlook").read_text())
+        self.assertEqual((shared["name"], shared["values"]["ICONS"]), ("Winter", "Plain"))
+        self.app.ask("undo")
+        self.assertEqual(values(), before)
+        # a look from somebody else: broken values are dropped, a missing icon set changes nothing
+        shared["values"].update(ICONS="Missing", ICON_SIZE="9999", EVIL="x")
+        (downloads / "other.luxlook").write_text(json.dumps(shared))
+        self.app.ask(f"look-import {downloads}/other.luxlook")
+        added = json.loads((config / "luxos/studio-profiles.json").read_text())["Winter 2"]
+        self.assertEqual((added["ICON_SIZE"], "EVIL" in added), ("48", False))
+        self.app.ask("profile Winter 2")
+        self.assertEqual((values()["ICONS"], values()["POINTER"]), (before["ICONS"], "Pointy"))
+        (downloads / "bad.luxlook").write_text("[1]")
+        self.app.ask(f"look-import {downloads}/bad.luxlook")
+        self.assertEqual(len(json.loads((config / "luxos/studio-profiles.json").read_text())), 2)
+        self.shot("studio-looks-shared")
+        # a set from a file and one from the repositories
+        self.app.ask("page icons")
+        self.app.ask(f"icon-import {archive}")
+        self.assertTrue(self.app.wait(lambda: (own / "Snow/index.theme").exists()))
+        self.app.ask("icon-set Snow")
+        self.assertIn('"Snow"', xsettings.read_text())
+        self.app.ask("icon-install papirus-icon-theme")
+        self.assertTrue(self.app.wait((self.session / "pkexec.log").exists))
+        self.assertEqual((self.session / "pkexec.log").read_text(), "/helper install papirus-icon-theme\n")
+        self.shot("studio-icons-added")
 
     def test_studio_windows_preset(self):
         """Hotovy vzhled Styl Windows: lista dole se Startem a seznamem oken, Dock vypnuty, tlacitka oken vpravo

@@ -22,6 +22,25 @@ The **Looks** page has complete looks. One click changes the menu bar, the Dock 
 Looks other than LuxOS keep the meters you turned on (CPU, Memory, Network Activity) and your order of
 items. Pinned apps in the Dock never change. Under **My Looks** you can save the current look with a name.
 
+### Share a look
+
+The save button next to your look writes it to your Downloads folder as a `.luxlook` file. Send it to somebody
+and they open it with **Add a look from a file**. The file holds the settings of the menu bar, Dock and windows
+and the names of the icon and pointer sets, not the sets or the wallpaper. A set that is not installed is
+skipped.
+
+## Icons and pointer
+
+The **Icons and Pointer** page shows the installed icon sets with a preview; click one to use it. The LuxOS
+icons follow the light and dark mode. Built-in looks do not change your icons.
+
+- **Add More** installs Papirus, Breeze and Tela Circle icons or Capitaine and Vimix pointers from the
+  repositories, with updates like any other package.
+- **Add from a file** adds a set you downloaded as ZIP or TAR to `~/.local/share/icons`. Only pictures and
+  index files are kept. Sets added this way can be moved to the Trash on the same page.
+
+Some open apps show the new icons only after they are opened again.
+
 ## Older and slower computers
 
 Choose **Looks › Performance** on a computer with an older processor, weak integrated graphics or little
@@ -56,6 +75,7 @@ The value is stored as `BAR_HEIGHT` in `~/.config/luxos/appearance.conf`. The Xo
 - **Menu Bar**: position at the top or bottom, background, opacity, corners, clock, date and seconds, and which
   items are shown in which order. See [Top bar options and desktop widgets](bar-widgets.md).
 - **Dock**: pinned apps, icon size, magnification, position and hiding.
+- **Icons and Pointer**: see above.
 - **Windows & Effects**: window buttons (size, side, style), shadows, animations and blur.
 
 ## Files

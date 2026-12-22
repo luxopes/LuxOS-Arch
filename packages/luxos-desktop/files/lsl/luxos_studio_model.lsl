@@ -18,6 +18,7 @@ load luxos_bar_items as bar
 load luxos_dock_model as dock
 load luxos_look as look
 load luxos_wm_config as wmconf
+load luxos_icon_sets as sets
 
 DIR = glib.user_config_dir() + "/luxos"
 APPEARANCE = DIR + "/appearance.conf"
@@ -52,6 +53,9 @@ STYLE = [
     ["wm", "blur", "yes"],
     ["wm", "blur_radius", "32"]
 ]
+# Kept in the settings of GTK, not in a file of LuxOS. Built-in looks leave them as they are.
+LOOK = ["ICONS", "POINTER"]
+LOOK_FILE_LIMIT = 65536
 # Ciselne volby: rozsah, mimo nej plati vychozi hodnota
 RANGES = {"BAR_OPACITY": [0, 100], "BAR_HEIGHT": [bar.HEIGHT_MIN, bar.HEIGHT_MAX], "DOCK_OPACITY": [0, 100], "ICON_SIZE": [24, 128], "ZOOM": [100, 200],
     "SPACING": [50, 180], "MOVE_MS": [0, 400], "window_shadow": [0, 200], "window_animations": [0, 300],
@@ -105,6 +109,9 @@ function file_of(key):
     if key == "ITEMS":
         return "dock"
     end
+    if key in LOOK:
+        return "look"
+    end
     return ""
 end
 
@@ -134,7 +141,7 @@ function style_keys():
 end
 
 function all_keys():
-    return style_keys() + item_keys()
+    return style_keys() + item_keys() + LOOK
 end
 
 # Hodnota ze souboru, nebo vychozi, kdyz je mimo rozsah nebo volby
@@ -167,13 +174,15 @@ function read():
     files = {"appearance": text.parse_kv(glib.read_text(APPEARANCE)), "dock": text.parse_kv(glib.read_text(DOCK)),
              "wm": look.wm_conf()}
     out = {}
-    for key in all_keys():
+    for key in style_keys() + item_keys():
         raw = files[file_of(key)].get(key, None)
         out[key] = default_of(key) if raw == None else clean(key, raw)
     end
     # lista bere datum jako zapnute, dokud neni "no"; sekundy jen "yes"
     out["BAR_DATE"] = "no" if out["BAR_DATE"] == "no" else "yes"
     out["ITEMS"] = " ".join(dock.parse_conf(glib.read_text(DOCK))["items"])
+    out["ICONS"] = sets.current()
+    out["POINTER"] = look.cursor()[0]
     return out
 end
 
@@ -217,7 +226,7 @@ function restore(changes):
 end
 
 function write_values(changes, exact):
-    groups = {"appearance": {}, "dock": {}, "wm": {}}
+    groups = {"appearance": {}, "dock": {}, "wm": {}, "look": {}}
     for key in changes:
         where = file_of(key)
         if where != "":
@@ -239,6 +248,12 @@ function write_values(changes, exact):
     end
     if len(groups["wm"]) > 0 and not look.wm_save(groups["wm"]):
         ok = False
+    end
+    if "ICONS" in groups["look"]:
+        call sets.set_icons(groups["look"]["ICONS"])
+    end
+    if "POINTER" in groups["look"]:
+        call look.set_cursor(groups["look"]["POINTER"], look.cursor()[1])
     end
     # Tlacitka oken kresli luxwm (appearance.conf nesleduje: nacte ho znovu), aplikace s vlastnim zahlavim
     # (GTK) je maji podle rozlozeni tlacitek v xsettings a GSettings
@@ -268,7 +283,7 @@ end
 # Hodnoty presne jak jsou v uzivatelskych souborech (None = radek chybi): Vratit obnovi soubory do puvodni podoby
 function raw():
     files = {"appearance": text.parse_kv(glib.read_text(APPEARANCE)), "dock": text.parse_kv(glib.read_text(DOCK)),
-             "wm": wmconf.user_conf()["general"]}
+             "wm": wmconf.user_conf()["general"], "look": {"ICONS": sets.current(), "POINTER": look.cursor()[0]}}
     out = {}
     for key in all_keys() + ["ITEMS"]:
         out[key] = files[file_of(key)].get(key, None)
@@ -294,6 +309,9 @@ function preset_values(p, now):
     for key in item_keys():
         out[key] = default_of(key) if key in PRESET_ITEMS or p.get("items", "") == "default" else now[key]
     end
+    for key in LOOK:
+        out[key] = now[key]
+    end
     for key in p["values"]:
         out[key] = p["values"][key]
     end
@@ -312,6 +330,16 @@ end
 
 # ---- vlastni profily: {nazev: {klic: hodnota}} v studio-profiles.json (bez pripnutych aplikaci) ----
 
+function clean_profile(values):
+    out = {}
+    for key in all_keys():
+        if type(values.get(key, None)) == "String":
+            out[key] = clean(key, values[key])
+        end
+    end
+    return out
+end
+
 function profiles():
     out = {}
     data = None
@@ -324,13 +352,7 @@ function profiles():
     for name in data:
         values = data[name]
         if type(name) == "String" and name.strip() != "" and type(values) == "Dictionary":
-            clean_values = {}
-            for key in all_keys():
-                if type(values.get(key, None)) == "String":
-                    clean_values[key] = clean(key, values[key])
-                end
-            end
-            out[name] = clean_values
+            out[name] = clean_profile(values)
         end
     end
     return out
@@ -359,11 +381,59 @@ function delete_profile(name):
     return store(all)
 end
 
-# Profil nad aktualnimi hodnotami (starsi profil nemusi mit vsechny klice)
+# Profil nad aktualnimi hodnotami (starsi profil nemusi mit vsechny klice, sada ikon nemusi byt nainstalovana)
 function profile_values(profile, now):
     out = {}
     for key in all_keys():
         out[key] = profile.get(key, now[key])
     end
+    for key in LOOK:
+        if not sets.is_installed(out[key], key == "POINTER"):
+            out[key] = now[key]
+        end
+    end
     return out
+end
+
+# ---- a look as a file for other people: {"luxos_look": 1, "name": .., "values": {..}} ----
+
+function free_name(name, taken):
+    n = 1
+    out = name
+    while out in taken:
+        n = n + 1
+        out = name + " " + String(n)
+    end
+    return out
+end
+
+# Path of the new file, "" on an error
+function export_profile(name, folder):
+    base = name.replace("/", "-")
+    file = free_name(base, [f[:-8] for f in glib.list_dir(folder) if f.endswith(".luxlook")])
+    path = folder + "/" + file + ".luxlook"
+    content = json.encode({"luxos_look": 1, "name": name, "values": profiles()[name]}) + "\n"
+    return path if glib.write_atomic(path, content) else ""
+end
+
+# Name of the added look, "" when the file is not a look
+function import_profile(path):
+    data = None
+    safe:
+        if glib.stat(path)[0] <= LOOK_FILE_LIMIT:
+            data = json.decode(glib.read_text(path))
+        end
+    end
+    if type(data) != "Dictionary" or type(data.get("name", None)) != "String" or type(data.get("values", None)) != "Dictionary":
+        return ""
+    end
+    values = clean_profile(data["values"])
+    name = data["name"].replace("\n", " ").strip()[:40]
+    if name == "" or len(values) == 0:
+        return ""
+    end
+    all = profiles()
+    name = free_name(name, all)
+    all[name] = values
+    return name if store(all) else ""
 end

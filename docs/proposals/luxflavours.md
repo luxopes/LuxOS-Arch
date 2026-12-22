@@ -1,7 +1,9 @@
 # LuxFlavours – motivy, ikony a vzhledy plochy ke stažení
 
 Nápad z Discordu (#ideas, 2026-12-13, tester LuxOS 1.0.6). Vlastník: „dobrý nápad, můžu udělat pro 1.1.0“.
-Stav: **jen nápad, nic není hotové.**
+Stav (2026-12-22): **hotové v LuxOS Studio 1.1** – sady ikon a ukazatelů (náhled, instalace z repozitářů, import ze
+souboru) a sdílení vlastního vzhledu souborem `.luxlook`. **Zbývá:** veřejná galerie vzhledů od uživatelů (server a
+moderování), tapeta uvnitř `.luxlook`. GTK motivy se nenabízejí.
 
 ## Co uživatel chce
 

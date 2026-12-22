@@ -5956,7 +5956,6 @@ How much icons grow under the pointer. All the way left turns it off.	Jak moc se
 Icon size	Velikost ikon
 In use	Používá se
 Items are listed from left to right as they appear in the menu bar.	Položky jsou seřazené zleva doprava tak, jak jsou v horní liště.
-Keeps the menu bar, Dock and window settings under a name.	Uloží nastavení horní lišty, Docku a oken pod názvem.
 Large Controls	Velké ovládání
 Left Side	Vlevo
 Look	Vzhled
@@ -6102,3 +6101,23 @@ Choose a picture or video	Vyberte obrázek nebo video
 Pictures and videos	Obrázky a videa
 Animated wallpapers	Animované tapety
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Tapety se symbolem přehrávání se hýbou. Na baterii a za maximalizovaným oknem se zastaví.
+Icon Sets	Sady ikon
+Add More	Přidat další
+Add from a file	Přidat ze souboru
+A downloaded icon or pointer set (ZIP or TAR).	Stažená sada ikon nebo ukazatelů (ZIP nebo TAR).
+Archives	Archivy
+Added from a File	Přidané ze souboru
+The set was added.	Sada byla přidána.
+The installation failed.	Instalace se nezdařila.
+This file does not contain an icon or pointer set.	Soubor neobsahuje sadu ikon ani ukazatelů.
+A set with this name is already installed.	Sada s tímto názvem už je nainstalovaná.
+The file is too large.	Soubor je příliš velký.
+The file could not be opened.	Soubor nelze otevřít.
+The look could not be saved.	Vzhled se nepodařilo uložit.
+Saved as %s.	Uloženo jako %s.
+This file is not a LuxOS look.	Tento soubor není vzhled LuxOS.
+%s was added to My Looks.	Vzhled %s byl přidán do Mých vzhledů.
+Add a look from a file	Přidat vzhled ze souboru
+LuxOS looks	Vzhledy LuxOS
+Save to a file	Uložit do souboru
+Keeps the menu bar, Dock, windows and icons under a name.	Uloží lištu, Dock, okna a ikony pod názvem.

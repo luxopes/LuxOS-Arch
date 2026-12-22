@@ -5957,7 +5957,6 @@ How much icons grow under the pointer. All the way left turns it off.	Cuánto cr
 Icon size	Tamaño de los iconos
 In use	En uso
 Items are listed from left to right as they appear in the menu bar.	Los elementos aparecen de izquierda a derecha como en la barra de menús.
-Keeps the menu bar, Dock and window settings under a name.	Guarda con un nombre los ajustes de la barra de menús, el Dock y las ventanas.
 Large Controls	Controles grandes
 Left Side	Lado izquierdo
 Look	Aspecto
@@ -6103,3 +6102,23 @@ Choose a picture or video	Elige una imagen o un vídeo
 Pictures and videos	Imágenes y vídeos
 Animated wallpapers	Fondos animados
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Los fondos con un símbolo de reproducción se mueven. Se detienen con batería y detrás de una ventana maximizada.
+Icon Sets	Conjuntos de iconos
+Add More	Añadir más
+Add from a file	Añadir desde un archivo
+A downloaded icon or pointer set (ZIP or TAR).	Un conjunto de iconos o punteros descargado (ZIP o TAR).
+Archives	Archivos comprimidos
+Added from a File	Añadidos desde un archivo
+The set was added.	El conjunto se ha añadido.
+The installation failed.	La instalación ha fallado.
+This file does not contain an icon or pointer set.	Este archivo no contiene un conjunto de iconos ni de punteros.
+A set with this name is already installed.	Ya hay instalado un conjunto con este nombre.
+The file is too large.	El archivo es demasiado grande.
+The file could not be opened.	No se ha podido abrir el archivo.
+The look could not be saved.	No se ha podido guardar el estilo.
+Saved as %s.	Guardado como %s.
+This file is not a LuxOS look.	Este archivo no es un estilo de LuxOS.
+%s was added to My Looks.	%s se ha añadido a Mis estilos.
+Add a look from a file	Añadir un estilo desde un archivo
+LuxOS looks	Estilos de LuxOS
+Save to a file	Guardar en un archivo
+Keeps the menu bar, Dock, windows and icons under a name.	Guarda la barra de menús, el Dock, las ventanas y los iconos con un nombre.

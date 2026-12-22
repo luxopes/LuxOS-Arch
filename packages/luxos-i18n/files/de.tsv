@@ -5957,7 +5957,6 @@ How much icons grow under the pointer. All the way left turns it off.	Wie stark 
 Icon size	Symbolgröße
 In use	In Verwendung
 Items are listed from left to right as they appear in the menu bar.	Die Objekte sind von links nach rechts wie in der Menüleiste aufgeführt.
-Keeps the menu bar, Dock and window settings under a name.	Speichert die Einstellungen von Menüleiste, Dock und Fenstern unter einem Namen.
 Large Controls	Große Bedienelemente
 Left Side	Links
 Look	Aussehen
@@ -6103,3 +6102,23 @@ Choose a picture or video	Bild oder Video auswählen
 Pictures and videos	Bilder und Videos
 Animated wallpapers	Animierte Hintergründe
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Hintergründe mit Wiedergabesymbol bewegen sich. Im Akkubetrieb und hinter einem maximierten Fenster halten sie an.
+Icon Sets	Symbolsätze
+Add More	Weitere hinzufügen
+Add from a file	Aus einer Datei hinzufügen
+A downloaded icon or pointer set (ZIP or TAR).	Ein heruntergeladener Symbol- oder Zeigersatz (ZIP oder TAR).
+Archives	Archive
+Added from a File	Aus einer Datei hinzugefügt
+The set was added.	Der Satz wurde hinzugefügt.
+The installation failed.	Die Installation ist fehlgeschlagen.
+This file does not contain an icon or pointer set.	Diese Datei enthält keinen Symbol- oder Zeigersatz.
+A set with this name is already installed.	Ein Satz mit diesem Namen ist bereits installiert.
+The file is too large.	Die Datei ist zu groß.
+The file could not be opened.	Die Datei konnte nicht geöffnet werden.
+The look could not be saved.	Das Design konnte nicht gespeichert werden.
+Saved as %s.	Gespeichert als %s.
+This file is not a LuxOS look.	Diese Datei ist kein LuxOS-Design.
+%s was added to My Looks.	%s wurde zu „Meine Designs“ hinzugefügt.
+Add a look from a file	Design aus einer Datei hinzufügen
+LuxOS looks	LuxOS-Designs
+Save to a file	In einer Datei speichern
+Keeps the menu bar, Dock, windows and icons under a name.	Speichert Menüleiste, Dock, Fenster und Symbole unter einem Namen.

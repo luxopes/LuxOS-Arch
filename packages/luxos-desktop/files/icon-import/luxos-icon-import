@@ -1,0 +1,88 @@
+#!/bin/bash
+# Adds the icon and pointer sets from a downloaded archive to ~/.local/share/icons (LuxOS Studio > Icons and Pointer).
+#   luxos-icon-import ARCHIVE
+# The archive comes from the internet: only pictures and index files stay, nothing is executable and links cannot
+# leave the set. Prints "icons NAME" or "pointer NAME" for every added set.
+# Ends with 1 = broken archive, 3 = no set inside, 4 = already installed, 5 = too large.
+set -euo pipefail
+
+MAX_FILES=200000
+MAX_BYTES=$((1024 * 1024 * 1024))
+MAX_FILE_KIB=$((64 * 1024))
+
+archive=$(realpath -e -- "$1")
+icons=${LUXOS_ICON_IMPORT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/icons}
+system_icons=/usr/share/icons
+
+mkdir -p "$icons"
+work=$(mktemp -d "$icons/.import-XXXXXX")
+trap 'chmod -R u+rwX "$work"; rm -rf "$work"' EXIT
+
+check_size() {
+    local files bytes
+    read -r files bytes < <(bsdtar -tvf "$archive" | awk '{ n++; bytes += $5 } END { printf "%d %.0f\n", n, bytes }')
+    if ((files > MAX_FILES || bytes > MAX_BYTES)); then
+        exit 5
+    fi
+}
+
+unpack() {
+    (
+        ulimit -f "$MAX_FILE_KIB"
+        bsdtar -xf "$archive" -C "$work" --no-same-owner --no-same-permissions --no-xattrs --no-acls --no-fflags
+    )
+    find "$work" ! -type d ! -type f ! -type l -delete
+    find "$work" -type d -exec chmod 755 {} +
+    find "$work" -type f -exec chmod 644 {} +
+}
+
+remove_other_files() {  # remove_other_files SET
+    find "$1" -type f ! -path '*/cursors/*' ! -iname '*.svg' ! -iname '*.svgz' ! -iname '*.png' ! -iname '*.xpm' \
+        ! -name index.theme ! -name cursor.theme -delete
+}
+
+# Sets of one archive often link to each other, so a link may point to the folder with all of them
+remove_outside_links() {  # remove_outside_links SET
+    local root links targets i
+    root=$(dirname "$1")
+    mapfile -d '' links < <(find "$1" -type l -print0)
+    ((${#links[@]})) || return 0
+    mapfile -d '' targets < <(printf '%s\0' "${links[@]}" | xargs -0 realpath -mz --)
+    for i in "${!links[@]}"; do
+        [[ ${targets[i]} == "$root"/* ]] || rm -f -- "${links[i]}"
+    done
+}
+
+kind_of() {  # kind_of SET
+    if [[ -d $1/cursors ]]; then
+        echo pointer
+    elif grep -q '^Directories=' "$1/index.theme"; then
+        echo icons
+    fi
+}
+
+check_size
+unpack
+work=$(realpath "$work")
+
+added=0
+existing=0
+while IFS= read -r -d '' index; do
+    set_dir=$(dirname "$index")
+    name=$(basename "$set_dir")
+    kind=$(kind_of "$set_dir")
+    [[ -n $kind && $name =~ ^[A-Za-z0-9][A-Za-z0-9\ ._+-]*$ ]] || continue
+    if [[ $name == @(default|hicolor) || -e $icons/$name || -e $system_icons/$name ]]; then
+        existing=1
+        continue
+    fi
+    remove_other_files "$set_dir"
+    remove_outside_links "$set_dir"
+    mv -T -- "$set_dir" "$icons/$name"
+    echo "$kind $name"
+    added=1
+done < <(find "$work" -mindepth 2 -maxdepth 4 -type f -name index.theme -print0)
+
+((added)) && exit 0
+((existing)) && exit 4
+exit 3

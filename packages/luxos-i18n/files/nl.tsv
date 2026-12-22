@@ -5957,7 +5957,6 @@ How much icons grow under the pointer. All the way left turns it off.	Hoeveel pi
 Icon size	Pictogramgrootte
 In use	In gebruik
 Items are listed from left to right as they appear in the menu bar.	Onderdelen staan van links naar rechts zoals in de menubalk.
-Keeps the menu bar, Dock and window settings under a name.	Bewaart de instellingen van menubalk, Dock en vensters onder een naam.
 Large Controls	Grote bediening
 Left Side	Linkerkant
 Look	Uiterlijk
@@ -6103,3 +6102,23 @@ Choose a picture or video	Kies een afbeelding of video
 Pictures and videos	Afbeeldingen en video’s
 Animated wallpapers	Bewegende achtergronden
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Achtergronden met een afspeelsymbool bewegen. Ze stoppen op de accu en achter een gemaximaliseerd venster.
+Icon Sets	Pictogramsets
+Add More	Meer toevoegen
+Add from a file	Toevoegen uit een bestand
+A downloaded icon or pointer set (ZIP or TAR).	Een gedownloade pictogram- of aanwijzerset (ZIP of TAR).
+Archives	Archieven
+Added from a File	Toegevoegd uit een bestand
+The set was added.	De set is toegevoegd.
+The installation failed.	De installatie is mislukt.
+This file does not contain an icon or pointer set.	Dit bestand bevat geen pictogram- of aanwijzerset.
+A set with this name is already installed.	Er is al een set met deze naam geïnstalleerd.
+The file is too large.	Het bestand is te groot.
+The file could not be opened.	Het bestand kan niet worden geopend.
+The look could not be saved.	De stijl kan niet worden opgeslagen.
+Saved as %s.	Opgeslagen als %s.
+This file is not a LuxOS look.	Dit bestand is geen LuxOS-stijl.
+%s was added to My Looks.	%s is toegevoegd aan Mijn stijlen.
+Add a look from a file	Stijl toevoegen uit een bestand
+LuxOS looks	LuxOS-stijlen
+Save to a file	Opslaan in een bestand
+Keeps the menu bar, Dock, windows and icons under a name.	Bewaart de menubalk, het Dock, vensters en pictogrammen onder een naam.

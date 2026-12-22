@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=232
+pkgrel=233
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -52,6 +52,8 @@ depends=(
     xfce4-session 'xfwm4>=4.20.0-2.1' xfce4-panel xfdesktop xfce4-settings xfconf 'xfce4-notifyd>=0.9.7-3.3'
     # plugin horni listy luxos-bar (hodiny uprostred, neprusvitna lista pod okny)
     libwnck3
+    # bsdtar for luxos-icon-import
+    libarchive
     # shell na Waylandu (1.1): vrstvy kompozitoru (luxos_layer.lsl) a protokoly shellu (libluxos-wl)
     gtk-layer-shell wayland libxkbcommon
     # relace na Waylandu (luxos-wayland-session): spravce oken, portaly snimku a sdileni obrazovky; relace X11
@@ -301,6 +303,7 @@ package() {
     install -Dm755 luxos-sun "$pkgdir/usr/lib/luxos/luxos-sun"
     install -Dm755 luxos-audio-switch "$pkgdir/usr/lib/luxos/luxos-audio-switch"
     install -Dm755 luxos-wm-icon "$pkgdir/usr/lib/luxos/luxos-wm-icon"
+    install -Dm755 "$f/icon-import/luxos-icon-import" "$pkgdir/usr/lib/luxos/luxos-icon-import"
     install -Dm755 luxos-launchpad-order "$pkgdir/usr/lib/luxos/luxos-launchpad-order"
     install -Dm755 luxos-notify "$pkgdir/usr/lib/luxos/luxos-notify"
     install -Dm644 "$f/systemd-user/luxos-notify.service" "$pkgdir/usr/lib/systemd/user/luxos-notify.service"

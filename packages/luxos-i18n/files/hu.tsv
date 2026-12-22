@@ -5957,7 +5957,6 @@ How much icons grow under the pointer. All the way left turns it off.	Mennyire n
 Icon size	Ikonméret
 In use	Használatban
 Items are listed from left to right as they appear in the menu bar.	Az elemek balról jobbra, a menüsor sorrendjében szerepelnek.
-Keeps the menu bar, Dock and window settings under a name.	Név alatt menti a menüsor, a Dock és az ablakok beállításait.
 Large Controls	Nagy vezérlők
 Left Side	Bal oldal
 Look	Megjelenés
@@ -6103,3 +6102,23 @@ Choose a picture or video	Válassz egy képet vagy videót
 Pictures and videos	Képek és videók
 Animated wallpapers	Animált háttérképek
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	A lejátszás jellel jelölt háttérképek mozognak. Akkumulátorról és teljes méretű ablak mögött megállnak.
+Icon Sets	Ikonkészletek
+Add More	Továbbiak hozzáadása
+Add from a file	Hozzáadás fájlból
+A downloaded icon or pointer set (ZIP or TAR).	Letöltött ikon- vagy mutatókészlet (ZIP vagy TAR).
+Archives	Archívumok
+Added from a File	Fájlból hozzáadva
+The set was added.	A készlet hozzáadva.
+The installation failed.	A telepítés nem sikerült.
+This file does not contain an icon or pointer set.	Ez a fájl nem tartalmaz ikon- vagy mutatókészletet.
+A set with this name is already installed.	Ilyen nevű készlet már telepítve van.
+The file is too large.	A fájl túl nagy.
+The file could not be opened.	A fájl nem nyitható meg.
+The look could not be saved.	A megjelenés nem menthető.
+Saved as %s.	Mentve mint %s.
+This file is not a LuxOS look.	Ez a fájl nem LuxOS-megjelenés.
+%s was added to My Looks.	%s hozzáadva a saját megjelenésekhez.
+Add a look from a file	Megjelenés hozzáadása fájlból
+LuxOS looks	LuxOS-megjelenések
+Save to a file	Mentés fájlba
+Keeps the menu bar, Dock, windows and icons under a name.	Név alatt menti a menüsort, a Dockot, az ablakokat és az ikonokat.

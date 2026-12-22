@@ -5958,7 +5958,6 @@ How much icons grow under the pointer. All the way left turns it off.	Наскі
 Icon size	Розмір значків
 In use	Використовується
 Items are listed from left to right as they appear in the menu bar.	Елементи перелічено зліва направо, як на верхній панелі.
-Keeps the menu bar, Dock and window settings under a name.	Зберігає налаштування верхньої панелі, Dock і вікон під назвою.
 Large Controls	Великі елементи
 Left Side	Ліворуч
 Look	Вигляд
@@ -6104,3 +6103,23 @@ Choose a picture or video	Виберіть зображення або віде�
 Pictures and videos	Зображення та відео
 Animated wallpapers	Анімовані шпалери
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Шпалери із символом відтворення рухаються. Вони зупиняються від батареї та за розгорнутим вікном.
+Icon Sets	Набори піктограм
+Add More	Додати ще
+Add from a file	Додати з файлу
+A downloaded icon or pointer set (ZIP or TAR).	Завантажений набір піктограм або вказівників (ZIP або TAR).
+Archives	Архіви
+Added from a File	Додано з файлу
+The set was added.	Набір додано.
+The installation failed.	Не вдалося встановити.
+This file does not contain an icon or pointer set.	Цей файл не містить набору піктограм або вказівників.
+A set with this name is already installed.	Набір із такою назвою вже встановлено.
+The file is too large.	Файл завеликий.
+The file could not be opened.	Не вдалося відкрити файл.
+The look could not be saved.	Не вдалося зберегти вигляд.
+Saved as %s.	Збережено як %s.
+This file is not a LuxOS look.	Цей файл не є виглядом LuxOS.
+%s was added to My Looks.	%s додано до моїх виглядів.
+Add a look from a file	Додати вигляд із файлу
+LuxOS looks	Вигляди LuxOS
+Save to a file	Зберегти у файл
+Keeps the menu bar, Dock, windows and icons under a name.	Зберігає рядок меню, Dock, вікна та піктограми під назвою.

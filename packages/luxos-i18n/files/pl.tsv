@@ -5958,7 +5958,6 @@ How much icons grow under the pointer. All the way left turns it off.	Jak bardzo
 Icon size	Rozmiar ikon
 In use	W użyciu
 Items are listed from left to right as they appear in the menu bar.	Elementy są wymienione od lewej do prawej, tak jak na pasku menu.
-Keeps the menu bar, Dock and window settings under a name.	Zapisuje pod nazwą ustawienia paska menu, Docka i okien.
 Large Controls	Duże elementy
 Left Side	Lewa strona
 Look	Wygląd
@@ -6104,3 +6103,23 @@ Choose a picture or video	Wybierz obrazek lub film
 Pictures and videos	Obrazki i filmy
 Animated wallpapers	Animowane tapety
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Tapety z symbolem odtwarzania poruszają się. Zatrzymują się na baterii i za zmaksymalizowanym oknem.
+Icon Sets	Zestawy ikon
+Add More	Dodaj więcej
+Add from a file	Dodaj z pliku
+A downloaded icon or pointer set (ZIP or TAR).	Pobrany zestaw ikon lub wskaźników (ZIP lub TAR).
+Archives	Archiwa
+Added from a File	Dodane z pliku
+The set was added.	Zestaw został dodany.
+The installation failed.	Instalacja nie powiodła się.
+This file does not contain an icon or pointer set.	Ten plik nie zawiera zestawu ikon ani wskaźników.
+A set with this name is already installed.	Zestaw o tej nazwie jest już zainstalowany.
+The file is too large.	Plik jest za duży.
+The file could not be opened.	Nie można otworzyć pliku.
+The look could not be saved.	Nie można zapisać wyglądu.
+Saved as %s.	Zapisano jako %s.
+This file is not a LuxOS look.	Ten plik nie jest wyglądem LuxOS.
+%s was added to My Looks.	Dodano %s do moich wyglądów.
+Add a look from a file	Dodaj wygląd z pliku
+LuxOS looks	Wyglądy LuxOS
+Save to a file	Zapisz do pliku
+Keeps the menu bar, Dock, windows and icons under a name.	Zapisuje pasek menu, Dock, okna i ikony pod nazwą.

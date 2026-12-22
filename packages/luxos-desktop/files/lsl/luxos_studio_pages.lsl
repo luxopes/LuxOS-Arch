@@ -4,7 +4,7 @@
 # vrati vsechno do stavu pri otevreni Studia.
 #
 # Stranky: looks (hotove a vlastni vzhledy), bar (polozky listy, poradi, vzhled), dock (pripnute aplikace,
-# velikost, chovani), windows (tlacitka, stiny, animace, rozmazani). Polozky maji stejny tvar jako
+# velikost, chovani), icons (luxos_studio_icons), windows (tlacitka, stiny, animace, rozmazani). Polozky maji stejny tvar jako
 # luxos_settings_pages, navic decorate(zahlavi, host) pro tlacitko Vratit.
 load env, json
 load cairo
@@ -19,6 +19,7 @@ load luxos_studio_model as model
 load luxos_look as look
 load luxos_sys as lsys
 load luxos_settings_ui as ui
+load luxos_studio_icons as icons
 
 BAR_ICONS = {"app": "preferences-desktop-apps-symbolic", "workspaces": "view-grid-symbolic", "tray": "view-more-symbolic",
     "tasks": "focus-windows-symbolic",
@@ -28,7 +29,8 @@ BAR_ICONS = {"app": "preferences-desktop-apps-symbolic", "workspaces": "view-gri
     "control-center": "preferences-system-symbolic", "notifications": "preferences-system-notifications-symbolic"}
 
 S = {"start": {}, "undo": 0, "boxes": {}, "stale": [], "current": "", "wallpaper": 0, "wallpaper_read": False,
-     "cards": {}, "profile_entry": 0, "pin_combo": 0, "fill": {}, "blur_strength": 0, "bar_opacity": 0, "raw": {}}
+     "cards": {}, "profile_entry": 0, "pin_combo": 0, "fill": {}, "blur_strength": 0, "bar_opacity": 0, "raw": {},
+     "window": 0, "look_message": ""}
 
 function ptr(value):
     unsafe:
@@ -447,6 +449,32 @@ function on_profile_delete(name, button):
     return refresh("looks")
 end
 
+function on_profile_export(name, button):
+    path = model.export_profile(name, glib.user_special_dir(2))
+    S["look_message"] = i18n.T("The look could not be saved.")
+    if path != "":
+        S["look_message"] = i18n.TF("Saved as %s.", [path])
+    end
+    return refresh("looks")
+end
+
+function import_look(path):
+    name = model.import_profile(path)
+    S["look_message"] = i18n.T("This file is not a LuxOS look.")
+    if name != "":
+        S["look_message"] = i18n.TF("%s was added to My Looks.", [name])
+    end
+    return refresh("looks")
+end
+
+function on_profile_import(unused, button):
+    path = ui.choose_file(S["window"], i18n.T("Add a look from a file"), i18n.T("LuxOS looks"), ["*.luxlook"])
+    if path != "":
+        call import_look(path)
+    end
+    return 0
+end
+
 function profile_in_use(profile, values):
     for key in profile:
         if values.get(key, "") != profile[key]:
@@ -491,6 +519,7 @@ function fill_looks(box):
         current = profile_in_use(profiles[name], values)
         call gtk.widget_set_sensitive(use, not current)
         call gtk.box_pack_start(controls, use, False, False, 0)
+        call gtk.box_pack_start(controls, small_button("document-save-symbolic", i18n.T("Save to a file"), on_profile_export, name), False, False, 0)
         call gtk.box_pack_start(controls, small_button("user-trash-symbolic", i18n.T("Delete"), on_profile_delete, name), False, False, 0)
         call ui.row(g, name, i18n.T("In use") if current else "", controls)
     end
@@ -505,7 +534,10 @@ function fill_looks(box):
     controls = gtk.box_new(gtk.HORIZONTAL, 6)
     call gtk.box_pack_start(controls, entry, False, False, 0)
     call gtk.box_pack_start(controls, save, False, False, 0)
-    call ui.row(g, i18n.T("Save the current look"), i18n.T("Keeps the menu bar, Dock and window settings under a name."), controls)
+    call ui.row(g, i18n.T("Save the current look"), i18n.T("Keeps the menu bar, Dock, windows and icons under a name."), controls)
+    b = gtk.button_new(i18n.T("Choose…"))
+    call glib.connect_data(b, "clicked", 0, on_profile_import, 0)
+    call ui.row(g, i18n.T("Add a look from a file"), S["look_message"], b)
     return 0
 end
 
@@ -712,6 +744,7 @@ end
 # ---- seznam stranek ----------------------------------------------------------------------------------------------
 
 function build_looks(host):
+    S["window"] = host["window"]
     return page_shell("looks", fill_looks)
 end
 
@@ -721,6 +754,11 @@ end
 
 function build_dock(host):
     return page_shell("dock", fill_dock)
+end
+
+function build_icons(host):
+    call icons.setup(host["window"], set_value, refresh)
+    return page_shell("icons", icons.fill)
 end
 
 function build_windows(host):
@@ -737,6 +775,10 @@ end
 
 function show_dock(host):
     return show_page("dock")
+end
+
+function show_icons(host):
+    return show_page("icons")
 end
 
 function show_windows(host):
@@ -767,6 +809,16 @@ function test(command, rest):
     elif command == "pin-add":
         call ui.combo_set_active_id(S["pin_combo"], rest)
         call on_pin_add(0, 0)
+    elif command == "look-export":
+        call on_profile_export(rest, 0)
+    elif command == "look-import":
+        call import_look(rest)
+    elif command == "icon-set":
+        call icons.on_set(rest, 0)
+    elif command == "icon-install":
+        call icons.on_install(rest, 0)
+    elif command == "icon-import":
+        call icons.import_file(rest)
     elif command == "undo":
         call on_undo(0, 0)
     elif command == "undo-state":
@@ -787,6 +839,7 @@ function all():
         page("looks", "Looks", "preferences-desktop-theme-symbolic", "#af52de", ["presets", "profiles", "theme", "style"], build_looks, show_looks),
         page("bar", "Menu Bar", "view-more-symbolic", "#32ade6", ["panel", "items", "clock", "order", "opacity"], build_bar, show_bar),
         page("dock", "Dock", "user-desktop-symbolic", "#3d7bff", ["pinned apps", "icons", "magnification", "dots"], build_dock, show_dock),
+        page("icons", "Icons and Pointer", "preferences-desktop-wallpaper-symbolic", "#ff9500", ["icon theme", "cursor", "mouse", "papirus", "install"], build_icons, show_icons),
         page("windows", "Windows & Effects", "view-dual-symbolic", "#5856d6", ["shadows", "animations", "blur", "buttons"], build_windows, show_windows)
     ]
 end

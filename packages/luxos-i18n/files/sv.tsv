@@ -5957,7 +5957,6 @@ How much icons grow under the pointer. All the way left turns it off.	Hur mycket
 Icon size	Symbolstorlek
 In use	Används
 Items are listed from left to right as they appear in the menu bar.	Objekten visas från vänster till höger som i menyraden.
-Keeps the menu bar, Dock and window settings under a name.	Sparar inställningarna för menyraden, Dock och fönster under ett namn.
 Large Controls	Stora kontroller
 Left Side	Vänster sida
 Look	Utseende
@@ -6103,3 +6102,23 @@ Choose a picture or video	Välj en bild eller video
 Pictures and videos	Bilder och videor
 Animated wallpapers	Animerade bakgrunder
 Wallpapers with a play symbol move. They stop on battery and behind a maximized window.	Bakgrunder med en uppspelningssymbol rör sig. De stannar på batteri och bakom ett maximerat fönster.
+Icon Sets	Ikonuppsättningar
+Add More	Lägg till fler
+Add from a file	Lägg till från en fil
+A downloaded icon or pointer set (ZIP or TAR).	En hämtad ikon- eller pekaruppsättning (ZIP eller TAR).
+Archives	Arkiv
+Added from a File	Tillagda från en fil
+The set was added.	Uppsättningen har lagts till.
+The installation failed.	Installationen misslyckades.
+This file does not contain an icon or pointer set.	Filen innehåller ingen ikon- eller pekaruppsättning.
+A set with this name is already installed.	En uppsättning med det namnet är redan installerad.
+The file is too large.	Filen är för stor.
+The file could not be opened.	Filen kunde inte öppnas.
+The look could not be saved.	Utseendet kunde inte sparas.
+Saved as %s.	Sparat som %s.
+This file is not a LuxOS look.	Filen är inget LuxOS-utseende.
+%s was added to My Looks.	%s har lagts till i Mina utseenden.
+Add a look from a file	Lägg till ett utseende från en fil
+LuxOS looks	LuxOS-utseenden
+Save to a file	Spara till en fil
+Keeps the menu bar, Dock, windows and icons under a name.	Sparar menyraden, Dock, fönster och ikoner under ett namn.
