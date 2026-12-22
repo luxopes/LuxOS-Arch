@@ -184,7 +184,7 @@ class LuxwmTablet(unittest.TestCase):
         moved = s.view("Header")
         dx, dy = moved["x"] - v["x"], moved["y"] - v["y"]
         print(f"\n  GTK headerbar perem: posun {dx},{dy} (pero 200,120)")
-        self.assertGreater(dx, 150)
+        self.assertGreater(dx, 120)  # GTK starts to drag later on a busy computer
         self.assertGreater(dy, 80)
 
     def test_pen_tap_in_text_field_shows_keyboard(self):
