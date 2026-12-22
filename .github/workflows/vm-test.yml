@@ -14,7 +14,7 @@ on:
     inputs:
       iso:
         description: ISO of the new version
-        default: https://luxos.lux-ai.cz/download/luxos-1.1.0-x10-x86_64.iso
+        default: https://luxos.lux-ai.cz/download/luxos-1.1.0-x11-x86_64.iso
       old_iso:
         description: ISO of the version to update from
         default: https://luxos.lux-ai.cz/download/luxos-1.0.7-x86_64.iso
@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  ISO: ${{ inputs.iso || 'https://luxos.lux-ai.cz/download/luxos-1.1.0-x10-x86_64.iso' }}
+  ISO: ${{ inputs.iso || 'https://luxos.lux-ai.cz/download/luxos-1.1.0-x11-x86_64.iso' }}
   OLD_ISO: ${{ inputs.old_iso || 'https://luxos.lux-ai.cz/download/luxos-1.0.7-x86_64.iso' }}
   VERSION: ${{ inputs.version || '1.1' }}
   CHANNEL: ${{ inputs.channel || 'staging' }}

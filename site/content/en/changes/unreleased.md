@@ -2,12 +2,12 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
-### New after 1.1.0-x10
+### New in 1.1.0-x11
 
 - LuxOS Studio has an Icons and Pointer page: choose an icon set by its preview, install more sets or add a downloaded one from a file. Your own looks also keep the icons and pointer, and you can save them to a file and share them.
 - Animated wallpapers: four winter ones (silent night, Christmas tram, northern lights, snow globe) and your own video in Settings > Desktop & Dock. They pause on battery and behind a maximized window, and one switch turns them off.
 
-### Fixed after 1.1.0-x10
+### Fixed in 1.1.0-x11
 
 - The update from LuxOS 1.0 keeps your wallpaper. Before, the first sign-in to 1.1 showed the new default one.
 - The on-screen keyboard also appears after a tap into a field that already has the cursor, for example in a text editor that was just opened.
