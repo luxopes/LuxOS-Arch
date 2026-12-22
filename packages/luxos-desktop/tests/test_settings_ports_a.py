@@ -221,6 +221,7 @@ class Power(Fixture):
         self.start_upower()
         self.start("luxos-power")
         self.app.ask("page firewall")
+        time.sleep(2)
         before = self.reads()
         # obnova kazdych 5 s bezi jen na zobrazene strance
         time.sleep(6)

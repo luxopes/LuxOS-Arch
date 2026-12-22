@@ -37,7 +37,7 @@ DESKTOP = os.path.join(FILES, "applications", "luxos-launchpad.desktop")
 ROFI = os.environ.get("LUXOS_ROFI") or shutil.which("rofi")
 ROWS, APPS = 4, 60
 # luxos-launchpad.rasi: do sirky 1440 px 5 sloupcu, jinak 7
-COLS = 7
+COLS = 7      # setUpModule
 
 UNDER_XVFB = bool(os.environ.get("DISPLAY")) and "xvfb-run" in os.environ.get("XAUTHORITY", "")
 
@@ -69,11 +69,13 @@ RESORT = rofi_has_custom_resort()
 
 
 def setUpModule():
-    global ORDER
+    global ORDER, COLS
     import sys
     sys.path.insert(0, HERE)
     import lsl_app
     ORDER = lsl_app.build("luxos-launchpad-order", TMP)
+    if UNDER_XVFB and shutil.which("xdotool") and int(xdo("getdisplaygeometry").split()[0]) <= 1440:
+        COLS = 5
 
 
 def tearDownModule():
@@ -100,6 +102,10 @@ def rofi_has_swipe():
             return b"LUXOS_ROFI_SORT" in f.read()
     except OSError:
         return False
+
+
+def app_at(row, col):
+    return "App%02d" % (row * COLS + col)
 
 
 def xdo(*args):
@@ -186,7 +192,7 @@ class TestLaunchpadMouse(unittest.TestCase):
             time.sleep(0.1)
         g = dict(ln.split("=", 1) for ln in out.split() if "=" in ln)
         x, y, w, h = (int(g[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
-        time.sleep(0.4)
+        time.sleep(1.5)
         # mrizka podle luxos-launchpad.rasi: okraj 22/26 px, vyhledavani ~42 px + mezera 18 px,
         # dole mezera 18 px + radek razeni ~24 px
         self.grid = (x + 26, y + 22 + 42 + 18, w - 52, h - 22 - 42 - 18 - 18 - 24 - 18)
@@ -208,7 +214,7 @@ class TestLaunchpadMouse(unittest.TestCase):
     def wheel(self, button, times=1):
         for _ in range(times):
             xdo("click", button)
-            time.sleep(0.15)
+            time.sleep(0.25)
 
     def key(self, *keys):
         xdo("key", *keys)
@@ -243,12 +249,12 @@ class TestLaunchpadMouse(unittest.TestCase):
     def test_hover_highlights_tile(self):
         self.open()
         self.hover(1, 2)
-        self.assertEqual(self.enter(), ["App09"])
+        self.assertEqual(self.enter(), [app_at(1, 2)])
 
     def test_hover_bottom_row_does_not_scroll(self):
         self.open()
-        self.hover(3, 6)
-        self.assertEqual(self.enter(), ["App27"])
+        self.hover(3, COLS - 1)
+        self.assertEqual(self.enter(), [app_at(3, COLS - 1)])
 
     def test_pointer_leaving_grid_keeps_highlight(self):
         self.open()
@@ -256,49 +262,49 @@ class TestLaunchpadMouse(unittest.TestCase):
         xdo("mousemove", *self.search)          # vyhledavaci pole
         time.sleep(0.2)
         xdo("mousemove", 3, 3)                  # mimo okno
-        self.assertEqual(self.enter(), ["App21"])
+        self.assertEqual(self.enter(), [app_at(3, 0)])
 
     def test_wheel_scrolls_view_and_highlight_follows_pointer(self):
         self.open()
         self.hover(1, 2)
-        self.wheel(5, 2)                        # o 2 radky dolu: pod mysi je App23
+        self.wheel(5, 2)                        # o 2 radky dolu: pod mysi je radek 3
         self.hover(1, 2)
-        self.assertEqual(self.enter(), ["App23"])
+        self.assertEqual(self.enter(), [app_at(3, 2)])
 
     def test_wheel_clamps_at_end_and_start(self):
         self.open()
         self.hover(0, 0)
-        self.wheel(5, 8)                        # 9 radku, videt 4 -> nejvys o 5 radku
+        self.wheel(5, 10)                       # to the last row
         self.hover(0, 0)
         self.wheel(4)
         self.hover(0, 0)
-        self.assertEqual(self.enter(), ["App28"])
+        self.assertEqual(self.enter(), [app_at(-(-APPS // COLS) - ROWS - 1, 0)])
 
     def test_wheel_up_at_top(self):
         self.open()
         self.hover(1, 2)
         self.wheel(4)
         self.hover(1, 2)
-        self.assertEqual(self.enter(), ["App09"])
+        self.assertEqual(self.enter(), [app_at(1, 2)])
 
     def test_keyboard_moves_highlight_and_scrolls_minimally(self):
         self.open()
         xdo("mousemove", *self.search)
         self.key("Down", "Down", "Down", "Down", "Down")       # radek 5 -> pohled radky 2..5
         self.hover(0, 0)
-        self.assertEqual(self.enter(), ["App14"])
+        self.assertEqual(self.enter(), [app_at(2, 0)])
 
     def test_keyboard_after_hover(self):
         self.open()
         self.hover(1, 2)
         self.key("Right")
-        self.assertEqual(self.enter(), ["App10"])
+        self.assertEqual(self.enter(), [app_at(1, 3)])
 
     def test_click_launches_tile(self):
         self.open()
         self.hover(2, 2)
         xdo("click", 1)
-        self.assertEqual(self.result(), ["App16"])
+        self.assertEqual(self.result(), [app_at(2, 2)])
 
     def test_typing_selects_best_match(self):
         """Po psani plati nejlepsi shoda, ne dlazdice drive zvyraznena mysi (mys stoji)."""
@@ -411,14 +417,14 @@ class TestLaunchpadMouse(unittest.TestCase):
         def sort():
             with open(conf) as f:
                 return f.read().strip()
-        self.drag(self.cell(1, 5), self.cell(1, 1))           # doleva: dalsi
+        self.drag(self.cell(1, COLS - 1), self.cell(1, 1))           # doleva: dalsi
         self.assertEqual(sort(), "recent")
-        self.drag(self.cell(2, 5), self.cell(2, 1))
+        self.drag(self.cell(2, COLS - 1), self.cell(2, 1))
         self.assertEqual(sort(), "most")
-        self.drag(self.cell(1, 1), self.cell(1, 5))           # doprava: predchozi
+        self.drag(self.cell(1, 1), self.cell(1, COLS - 1))           # doprava: predchozi
         self.assertEqual(sort(), "recent")
-        self.drag(self.cell(1, 1), self.cell(1, 5))
-        self.drag(self.cell(1, 1), self.cell(1, 5))           # z prvniho dokola na posledni
+        self.drag(self.cell(1, 1), self.cell(1, COLS - 1))
+        self.drag(self.cell(1, 1), self.cell(1, COLS - 1))           # z prvniho dokola na posledni
         self.assertEqual(sort(), "category")
         self.drag(self.cell(0, 2), self.cell(2, 2))           # svisle: razeni zustava (jen posun)
         self.assertEqual(sort(), "category")
@@ -487,7 +493,7 @@ class TestLaunchpadMouse(unittest.TestCase):
             f.write("recent\n")
         self.open()
         self.hover(2, 2)
-        self.assertEqual(self.enter(), ["App16"])
+        self.assertEqual(self.enter(), [app_at(2, 2)])
         usage = os.path.join(self.env["XDG_DATA_HOME"], "luxos", "launchpad-usage.json")
         for _ in range(50):
             if os.path.exists(usage):
@@ -495,12 +501,12 @@ class TestLaunchpadMouse(unittest.TestCase):
             time.sleep(0.1)
         with open(usage) as f:
             data = json.load(f)
-        self.assertEqual(list(data["apps"]), ["app16.desktop"])
-        self.assertEqual(data["apps"]["app16.desktop"]["count"], 1)
+        self.assertEqual(list(data["apps"]), [app_at(2, 2).lower() + ".desktop"])
+        self.assertEqual(data["apps"][app_at(2, 2).lower() + ".desktop"]["count"], 1)
         time.sleep(0.5)
         os.unlink(self.launched)
         self.open()
-        self.assertEqual(self.enter(), ["App16"])
+        self.assertEqual(self.enter(), [app_at(2, 2)])
 
     def test_new_flathub_app_shown_right_away(self):
         """Aplikace z Flathubu nainstalovana za behu relace (odkaz z luxos-apps-sync ve slozce

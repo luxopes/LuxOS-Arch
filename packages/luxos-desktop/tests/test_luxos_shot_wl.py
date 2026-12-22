@@ -411,10 +411,15 @@ class ShotWayland(unittest.TestCase):
         p = self.ui("--screen", thumbnail=True)
         self.wait_log("thumb copy,reveal,save_as,delete,close")
         self.assertIsNone(p.poll())
-        code2, _, err2 = self.finish(self.ui("--portion"))
+        # the second screenshot closes the preview and starts right away
+        second = self.ui("--portion")
         code, out, err = self.finish(p)
-        self.assertEqual((code, code2), (0, 0), err + err2)
+        self.assertEqual(code, 0, err)
         self.assertEqual(self.one_png(out)[:2], (W, H))
+        self.assertIsNone(second.poll())
+        self.wlt("input", str(self.session), "key Escape")
+        code, _, err = self.finish(second)
+        self.assertEqual(code, 0, err)
 
     def test_recording_not_available(self):
         code, out, err = self.finish(self.ui("--record-screen"))

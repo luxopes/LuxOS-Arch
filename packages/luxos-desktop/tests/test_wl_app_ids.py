@@ -47,6 +47,7 @@ NO_WINDOW = {
     "luxos-launchpad": "Launchpad is a layer-shell surface",
     "luxos-search": "Search opens the Launchpad panel over D-Bus",
     "luxos-network-login": "opens the captive portal page in the browser",
+    "luxos-polkit": "service without a window, started by the session",
 }
 # Maly klient spusti okno jako samostatny proces
 UI_PROCESS = {"luxos-emoji": "luxos-emoji-ui", "luxos-screenshot": "luxos-screenshot-ui"}
@@ -151,7 +152,8 @@ class StaticAppIds(unittest.TestCase):
                 for i in calls:
                     head = [lines[j] for j in range(owner[i], i + 1) if owner[j] == owner[i]]
                     # id primo v argumentu, nebo v promenne nastavene v tomtez bloku pred volanim
-                    if '"%s"' % app in lines[i] or any('"%s"' % app in line for line in head):
+                    # luxos-settings takes it from the table of its pages
+                    if 'APP["id"]' in lines[i] or '"%s"' % app in lines[i] or any('"%s"' % app in line for line in head):
                         hit = i
                         break
                 self.assertIsNotNone(hit, "%s.lsl never sets prgname %r" % (src, app))
