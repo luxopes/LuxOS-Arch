@@ -383,7 +383,7 @@ if [[ ! -d /run/archiso && ! -e $cfg/tour-done ]] && command -v luxos-tour >/dev
 elif [[ ! -e $cfg/welcome-done && -x /usr/bin/luxos-welcome ]]; then
     # Plocha, lista a Dock uz bezi (cekani vyse na xfdesktop): kratka pauza staci - drive 3 s,
     # na live ISO se Uvitani ukazalo az ~10 s po startu X (luxos-session sam startuje az po ~6 s)
-    (sleep 1; /usr/bin/luxos-welcome) &
+    (sleep 1; /usr/bin/luxos-welcome; /usr/bin/luxos-gift --auto) &
 elif [[ ! -d /run/archiso && -x /usr/bin/luxos-whats-new ]]; then
     # po aktualizaci z 1.0.x nejdriv volba horni listy a ochrany systemu (luxos-upgrade-setup)
     (sleep 3; [[ -x /usr/bin/luxos-upgrade-setup ]] && /usr/bin/luxos-upgrade-setup --auto; /usr/bin/luxos-whats-new --auto; /usr/bin/luxos-gift --auto) &

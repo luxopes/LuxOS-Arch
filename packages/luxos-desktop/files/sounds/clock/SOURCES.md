@@ -23,9 +23,11 @@ Klasická znělka je systémový zvuk freedesktop `alarm-clock-elapsed.oga` (bal
 
 ## Christmas gift (`gift/`)
 
-Music made for LuxOS, with full commercial rights. Edited with the same command as above.
+Music made for LuxOS, with full commercial rights. Whole songs, only the loudness is adjusted:
 
-| File | Start | Length |
-|---|---|---|
-| `bright-piano-christmas.oga` | 0.14 s | 18 s |
-| `jolly-sleigh-ride.oga` | 0 s | 19.2 s |
+    ffmpeg -i input.mp3 -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 48000 -map_metadata -1 -c:a libvorbis -q:a 4 output.oga
+
+| File | Length |
+|---|---|
+| `bright-piano-christmas.oga` | 2:42 |
+| `jolly-sleigh-ride.oga` | 1:28 |
