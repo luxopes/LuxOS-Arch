@@ -5,7 +5,9 @@
 import hashlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -551,6 +553,47 @@ class KernelHooks(Root):
         st = care.load_state()
         self.assertTrue(st["prev_kernel_ok"])
         self.assertTrue(st["auto_fallback"])
+
+    def test_modules_return_after_power_loss(self):
+        """The power went off after the old modules were removed: the unit gives them back at the next start."""
+        care.kwrite("good", self.OLD)
+        care.kernel_pre([f"usr/lib/modules/{self.OLD}/vmlinuz"])
+        shutil.rmtree(self.root + f"/usr/lib/modules/{self.OLD}/kernel")
+        os.unlink(self.root + f"/usr/lib/modules/{self.OLD}/vmlinuz")
+        with open(os.path.join(FILES, "systemd/luxos-care-kernel-modules.service"), encoding="utf-8") as f:
+            unit = f.read().replace("%v", self.OLD)
+        saved, missing = re.findall(r"^ConditionPathExists=(!?/.*)$", unit, re.M)
+        self.assertTrue(os.path.exists(self.root + saved))
+        self.assertFalse(os.path.exists(self.root + missing.lstrip("!")))
+        command = re.search(r"^ExecStart=(.*)$", unit, re.M).group(1).split()
+        subprocess.run([part if part.startswith("/usr/bin/") else part.replace("/", self.root + "/", 1)
+                        if part.startswith("/") else part for part in command], check=True)
+        self.assertEqual(self.r(f"/usr/lib/modules/{self.OLD}/vmlinuz"), "KERNEL " + self.OLD)
+        self.assertEqual(self.r(f"/usr/lib/modules/{self.OLD}/kernel/fs/x.ko.zst"), "x")
+
+    def test_only_a_removed_package_deletes_the_kernel_from_boot(self):
+        care.kernel_removed(["linux-firmware"])
+        care.run.assert_not_called()
+        care.kernel_removed(["linux-zen"])
+        care.run.assert_called_once_with([care.MKINITCPIO_HOOK, "remove"], timeout=300,
+                                         input=f"usr/lib/modules/{self.OLD}/vmlinuz\n")
+        with open(os.path.join(FILES, "hooks-admin/60-mkinitcpio-remove.hook"), encoding="utf-8") as f:
+            hook = f.read()
+        self.assertIn("Type = Package\nOperation = Remove\n", hook)
+
+    def test_unfinished_update_is_found(self):
+        self.w("/var/log/lux.log", "[ALPM] transaction started\n[ALPM] transaction completed\n")
+        self.assertFalse(care.interrupted_update())
+        self.w("/var/lib/lux/unfinished", "luxos-branding\n")
+        self.assertTrue(care.interrupted_update())
+
+    def test_old_kernel_in_boot_is_found(self):
+        self.assertFalse(care.old_kernel_in_boot("linux-zen"))
+        self.install(self.NEW)
+        self.assertTrue(care.old_kernel_in_boot("linux-zen"))
+        os.unlink(self.root + "/boot/vmlinuz-linux-zen")
+        self.assertTrue(care.old_kernel_in_boot("linux-zen"))
+        self.assertFalse(care.old_kernel_in_boot("linux-missing"))
 
     def test_second_upgrade_without_reboot_keeps_tested_kernel(self):
         care.kwrite("good", self.OLD)

@@ -1,0 +1,16 @@
+[Unit]
+Description=LuxOS Care: give the running kernel its modules back after an interrupted update
+# An update removes the modules of the old kernel first and replaces the kernel in /boot at its end. When the
+# power goes off in between, the old kernel starts without modules and cannot even mount /boot.
+# "luxos-care kernel-pre" saved a copy before the update.
+DefaultDependencies=no
+RequiresMountsFor=/usr /var/lib
+After=systemd-remount-fs.service
+Before=local-fs-pre.target systemd-modules-load.service systemd-udev-trigger.service shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/var/lib/luxos-care/kernel/staging/%v/vmlinuz
+ConditionPathExists=!/usr/lib/modules/%v/vmlinuz
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cp -alfT /var/lib/luxos-care/kernel/staging/%v /usr/lib/modules/%v
