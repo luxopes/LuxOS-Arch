@@ -92,6 +92,18 @@ class Window(Base):
         self.assertIn(f"paplay {self.tmp}/sounds/snow-waltz.oga", calls)
         self.assertTrue(any(c.startswith(("luxos-clock-app", "systemd-run")) for c in calls), calls)
 
+    def test_opens_with_the_mouse(self):
+        """A real click: the confetti lie over the button and must let it through."""
+        app = self.run_app("luxos-gift", ["wait 1000", "dump", "wait 15000"])
+        app.wait_dump()
+        subprocess.run([h.WLT, "input", app.session, "move 683 604", "click"], check=True, timeout=20)
+        for _ in range(50):
+            if self.opened.exists():
+                return
+            time.sleep(0.1)
+        app.shot(h.REPO / "out/gift-test/click.png")
+        self.fail("the click did not open the box")
+
     def test_without_ringtones(self):
         self.env["LUXOS_GIFT_SOUNDS"] = str(self.tmp / "missing")
         app = self.run_app("luxos-gift", ["click Open the Gift", "wait 2500", "dump", "click Done"])

@@ -259,6 +259,8 @@ end
 
 function drawing(handler):
     area = gtk.drawing_area_new()
+    # without its own window the area does not catch clicks meant for the buttons under it
+    call gtk.widget_set_has_window(area, False)
     call glib.connect_data(area, "draw", 1, handler, 0)
     return area
 end

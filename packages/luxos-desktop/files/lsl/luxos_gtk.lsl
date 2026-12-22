@@ -84,6 +84,12 @@ function widget_set_no_show_all(widget, value):
     end
 end
 
+function widget_set_has_window(widget, value):
+    unsafe:
+        return __lsl_qbe_call2(__lsl_symbol("gtk_widget_set_has_window"), ptr(widget), flag(value))
+    end
+end
+
 function box_set_homogeneous(box, value):
     unsafe:
         return __lsl_qbe_call2(__lsl_symbol("gtk_box_set_homogeneous"), ptr(box), flag(value))
