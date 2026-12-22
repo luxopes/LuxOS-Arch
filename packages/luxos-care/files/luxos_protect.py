@@ -57,6 +57,8 @@ NO = ("no", "0", "false", "off")
 # os-release baliku filesystem (10-luxos-branding.hook), relace "LuxOS" nahrazuje "Xfce Session"
 # (luxos-xsession.hook smaze xfce.desktop z xfce4-session)
 BUILTIN_IGNORE = ("/usr/lib/os-release", "/usr/share/xsessions/xfce.desktop")
+# Caches that a package brings empty and its hook fills after every installation (plugins.dat of VLC)
+GENERATED = (".dat", ".cache")
 # Prava, ktera zamerne nastavuje .install skript (balik je zabali bez nich): pomocnik Lux Guardu
 # dostane setgid skupiny luxos-guard az po vytvoreni skupiny (luxos-guard.install)
 BUILTIN_MODES = {"/usr/lib/luxos-guard/luxos-guard-agent": 0o2755}
@@ -427,8 +429,9 @@ def check_entry(rel, attrs, full=True):
         return None
     if not stat.S_ISREG(st.st_mode):
         return "type"
+    generated = attrs.get("size") == "0" and rel.endswith(GENERATED)
     try:
-        if "size" in attrs and st.st_size != int(attrs["size"]):
+        if "size" in attrs and st.st_size != int(attrs["size"]) and not generated:
             return "modified"
     except ValueError:
         pass
@@ -439,6 +442,8 @@ def check_entry(rel, attrs, full=True):
     want_mode |= BUILTIN_MODES.get("/" + rel, 0)
     if (st.st_mode & 0o7777) & ~want_mode & SUSPICIOUS_BITS:
         return "permissions"
+    if generated:
+        return None
     same_time = False
     try:
         same_time = int(float(attrs.get("time", "-1"))) == int(st.st_mtime)
