@@ -9,6 +9,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed after 1.1.0-x11
 
+- A power loss during an update: LuxOS starts again and the next update installs the unfinished packages.
+- The check of system files no longer reports the plugin cache of VLC as a changed file.
 - Scrolling over the volume icon in the top bar: the overlay shows the new volume right away. Before, it stayed one step behind.
 - Wi-Fi after sleep: when the card does not wake up (mostly MediaTek MT7921), LuxOS starts its driver again. Before, the computer sometimes could not connect to any network until a restart.
 

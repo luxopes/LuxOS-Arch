@@ -314,6 +314,19 @@ class Verify(FakeDb):
         self.w("/usr/lib/os-release", b"NAME=LuxOS")
         self.assertEqual(protect.verify()["problems"], [])
 
+    def test_empty_cache_filled_by_a_hook(self):
+        """VLC packs an empty plugins.dat and fills it after the installation; other empty files must stay empty."""
+        cache, code, data = "usr/lib/vlc/plugins/plugins.dat", "usr/lib/vlc/__init__.py", "usr/lib/vlc/full.dat"
+        self.add_package("libvlc", "3.0-1", [self.file_entry(cache, b""), self.file_entry(code, b""),
+                                             self.file_entry(data, b"data")])
+        self.w("/" + cache, b"list of plugins")
+        self.assertEqual(protect.verify(full=True)["problems"], [])
+        self.w("/" + code, b"import evil")
+        self.w("/" + data, b"changed")
+        self.assertEqual({p["path"] for p in protect.verify(full=True)["problems"]}, {"/" + code, "/" + data})
+        os.chmod(self.root + "/" + cache, 0o666)
+        self.assertIn("permissions", [p["kind"] for p in protect.verify(full=True)["problems"]])
+
     def test_guard_agent_setgid_from_install_script(self):
         """luxos-guard.install nastavi pomocniku 2755 (balik ma 755) - neni to nalez, jinde ano."""
         agent = "usr/lib/luxos-guard/luxos-guard-agent"
