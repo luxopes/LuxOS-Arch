@@ -206,6 +206,8 @@ build_one() {  # build_one ADRESAR_BALIKU CIL_PKGDEST
                  || echo "WARNING: could not install build dependency $d of $p" >&2
          done
      fi
+     # a package in both depends and makedepends only once, pacman refuses duplicates
+     mapfile -t local_pkgs < <(printf '%s\n' "${local_pkgs[@]}" | grep . | sort -u)
      ((${#local_pkgs[@]})) && { pacman -U --needed --noconfirm "${local_pkgs[@]}" >/dev/null || true; }
      true)   # bez zavislosti by posledni (( )) vratilo 1 a set -e ukoncil sestaveni
     # Podepsane zdroje (source=...?signed, validpgpkeys): verejne klice z keys/pgp jako v Arch devtools
