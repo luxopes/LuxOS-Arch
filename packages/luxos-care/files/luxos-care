@@ -90,7 +90,7 @@ USAGE = (
     ("reinstall --yes", "reinstall the system, keeping /home and user accounts (root)"),
     ("reinstall --plan [--json]", "show what a reinstall keeps and what is lost, without changing anything (root)"),
 )
-INTERNAL = ("update, check, apply, boot-check, boot-menu, kernel-pre, kernel-post, release-kept, snapshot-pre, "
+INTERNAL = ("update, check, apply, boot-check, boot-menu, kernel-pre, kernel-post, kernel-removed, release-kept, snapshot-pre, "
             "after-rollback, esp-check, protect lock|unlock, verify --auto")
 
 
@@ -697,6 +697,9 @@ def main(argv):
                 "esp-check": cmd_esp_check}
     if cmd in handlers:
         return handlers[cmd](args)
+    if cmd == "kernel-removed":
+        need_root()
+        return care.kernel_removed(sys.stdin.read().split())
     if cmd in ("kernel-pre", "kernel-post"):
         need_root()
         targets = [] if sys.stdin.isatty() else sys.stdin.read().split()

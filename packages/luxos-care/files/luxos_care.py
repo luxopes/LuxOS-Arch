@@ -51,8 +51,10 @@ LOCK = RUN_DIR + "/lock"
 KSTATE = STATE_DIR + "/kernel"
 STAGING = KSTATE + "/staging"
 MODULES = "/usr/lib/modules"
+MKINITCPIO_HOOK = "/usr/share/libalpm/scripts/mkinitcpio"
 DB_LOCK = "/var/lib/lux/db.lck"
 ENGINE_LOG = "/var/log/lux.log"
+UNFINISHED = "/var/lib/lux/unfinished"      # packages of an interrupted update, written by lux
 PKG_CACHE = "/var/cache/lux/pkg"
 # Nastroje jadra lux (lux-engine, lux-engine-key, lux-engine-conf) jsou mimo PATH. Spoustene prikazy
 # (lux, lux-engine) i hooky transakci je dostanou v PATH (engine_env); proces sam PATH nemeni (modul
@@ -1278,6 +1280,14 @@ def versions_from_targets(lines):
         if m and m.group(1) not in out:
             out.append(m.group(1))
     return out
+
+
+def kernel_removed(packages):
+    """PreTransaction: delete the boot files of kernels whose package is removed, not updated."""
+    kernels = [f"usr/lib/modules/{v}/vmlinuz" for v in installed_kernels() if pkgbase(v) in packages]
+    if kernels:
+        run([MKINITCPIO_HOOK, "remove"], timeout=300, input="\n".join(kernels) + "\n")
+    return 0
 
 
 def choose_keep(removed, good, good_available):
@@ -2723,6 +2733,11 @@ def interrupted_transaction(log_tail):
     return started > completed
 
 
+def interrupted_update():
+    """The log does not know about hooks that did not run after the last package, the list from lux does."""
+    return os.path.exists(P(UNFINISHED)) or interrupted_transaction(tail(ENGINE_LOG))
+
+
 def tail(path, n=400):
     try:
         with open(P(path), errors="replace") as f:
@@ -2779,6 +2794,13 @@ def installed_kernels():
     return res
 
 
+def old_kernel_in_boot(kernel):
+    """The kernel in /boot is missing or is not the installed one."""
+    installed = P(f"{MODULES}/{installed_kernels_of(kernel)}/vmlinuz")
+    boot = P(f"/boot/vmlinuz-{kernel}")
+    return os.path.isfile(installed) and not _same_file(installed, boot)
+
+
 def detect_problems():
     """Seznam vaznych problemu (sum se ignoruje). Kazdy ma pravidla (rules) a moznosti pro AI (options)."""
     probs = []
@@ -2794,7 +2816,7 @@ def detect_problems():
         pass
 
     # 2. Prerusena aktualizace (napr. vypnuti uprostred)
-    if not engine_running() and interrupted_transaction(tail(ENGINE_LOG)):
+    if not engine_running() and interrupted_update():
         probs.append(make_problem("interrupted_update", "A system update was interrupted",
                                   rules=["remove_db_lock", "complete_upgrade"],
                                   options=[("complete_upgrade", None), ("refresh_keyring", None)]))
@@ -2808,6 +2830,12 @@ def detect_problems():
             probs.append(make_problem("initramfs_missing", "The kernel boot files are missing",
                                       rules=["rebuild_initramfs"], options=[("rebuild_initramfs", None)],
                                       detail=", ".join(missing)))
+
+    # 3b. The update was interrupted before it copied the new kernel to /boot
+    if not engine_running() and lay["kind"] != "none" and old_kernel_in_boot(kernel):
+        probs.append(make_problem("old_kernel_in_boot", "A system update was interrupted",
+                                  rules=[("reinstall_package", kernel)], options=[("reinstall_package", kernel)],
+                                  detail=f"/boot/vmlinuz-{kernel}"))
 
     # 4. DKMS (NVIDIA apod.) se pro jadro nesestavilo
     miss = dkms_missing()

@@ -1,0 +1,12 @@
+# Replaces the hook of mkinitcpio with the same name. That one deletes the kernel from /boot at the beginning of every
+# kernel update, so a power loss before its end left the computer without a kernel. Here only a removed package does it.
+[Trigger]
+Type = Package
+Operation = Remove
+Target = linux*
+
+[Action]
+Description = Removing linux initcpios...
+When = PreTransaction
+Exec = /usr/bin/luxos-care kernel-removed
+NeedsTargets
