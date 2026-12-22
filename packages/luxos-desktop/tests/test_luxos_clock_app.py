@@ -324,7 +324,7 @@ class ClockApp(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.sound_loops() == 1), "zvuk hraje")
         crystal = "paplay " + os.path.join(SOUNDS, "crystal.oga")
         self.assertTrue(self.wait_for(lambda: crystal in self.read(self.log)), "zvoni zvolena znelka")
-        self.assertFalse(self.stored()["alarms"][0]["on"], "jednorazovy budik se vypne")
+        self.assertTrue(self.wait_for(lambda: not self.stored()["alarms"][0]["on"]), "jednorazovy budik se vypne")
         win = self.windows("--name", "^Clock$")
         self.assertTrue(win, "okno zvoneni")
         out = subprocess.run(["xdotool", "getwindowgeometry", "--shell", win[-1]], capture_output=True, text=True).stdout

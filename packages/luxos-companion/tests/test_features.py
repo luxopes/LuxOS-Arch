@@ -582,8 +582,14 @@ class TestLuxAI(unittest.TestCase):
         pump(lambda: os.path.exists(self.log) and any(x.get("type") == "request" for x in self.logged()), 8)
         pid = self.logged()[0]["pid"]
         self.phone.sock.close()
-        self.assertTrue(pump(lambda: not os.path.exists(f"/proc/{pid}") or
-                             open(f"/proc/{pid}/stat").read().split()[2] == "Z", 8))
+        self.assertTrue(pump(lambda: self.has_ended(pid), 8))
+
+    def has_ended(self, pid):
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                return f.read().split()[2] == "Z"
+        except (FileNotFoundError, ProcessLookupError):  # it can end between the opening and the reading
+            return True
 
     def test_shell_text_is_data(self):
         rid = self.ask("$(touch /tmp/should-not-exist-companion); rm -rf ~")

@@ -58,8 +58,9 @@ class Games(unittest.TestCase):
         # jen testovaci aplikace, ale ikony a typy souboru ze systemu (GTK bez nich spadne)
         for d in ("icons", "mime", "themes"):
             (tmp / "share" / d).symlink_to("/usr/share/" + d)
-        # programy aplikaci musi existovat (GLib jinak aplikaci neukaze); flatpak je ze systemu
-        fake = h.fake_bin(tmp / "bin", ["systemctl", "supertuxkart", "notes", "steam"], {"systemctl": SYSTEMCTL})
+        # programy aplikaci musi existovat (GLib jinak aplikaci neukaze)
+        fake = h.fake_bin(tmp / "bin", ["systemctl", "supertuxkart", "notes", "steam", "flatpak"],
+                          {"systemctl": SYSTEMCTL})
         conf = tmp / "config/luxos/game-mode.conf"
         conf.parent.mkdir(parents=True)
         conf.write_text("GAMES=Hanakage.x86_64\nQUIET=yes\n")     # z Nastaveni: aplikace ho nesmi smazat
