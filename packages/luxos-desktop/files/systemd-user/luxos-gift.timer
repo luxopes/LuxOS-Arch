@@ -1,0 +1,9 @@
+[Unit]
+Description=LuxOS Christmas gift
+
+[Timer]
+OnCalendar=2026-12-24 15:00:00 Europe/Prague
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

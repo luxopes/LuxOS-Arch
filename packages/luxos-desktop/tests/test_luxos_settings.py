@@ -12,6 +12,7 @@ Wayland cast potrebuje luxwm (packages/luxwm/tests/build-host.sh) a sysroot harn
 """
 import configparser
 import os
+import shutil
 import tempfile
 import time
 import unittest
@@ -195,6 +196,21 @@ class X11(unittest.TestCase):
         walls = [p for p in Path("/usr/share/backgrounds/luxos").glob("*") if p.suffix in (".jpg", ".png", ".webp")]
         if walls:
             self.assertGreater(len(thumbs), 0)
+
+    def test_gift_wallpapers_wait_for_christmas_eve(self):
+        """The wallpapers of luxos-gift are not offered before 24 December 15:00 CET."""
+        wallpapers = Path(__file__).resolve().parents[2] / "luxos-branding/files/wallpapers"
+        counts = []
+        for moment in ("1798120799", "1798120800"):
+            tmp, env = make_env()
+            env["LUXOS_GIFT_NOW"] = moment
+            env["HOME"] = str(tmp / "home")
+            own = tmp / "home/Pictures/Wallpapers"
+            own.mkdir(parents=True)
+            shutil.copy(wallpapers / "luxos-snow-globe.jpg", own)
+            self.run_app(["wait 2500", "quit"], tmp, env).wait_exit(30)
+            counts.append(len(list((tmp / "cache/luxos/wallpaper-thumbs").glob("*.png"))))
+        self.assertGreater(counts[1], counts[0])
 
     def test_window_fits_small_screens(self):
         for size in ((1366, 768), (1280, 800)):

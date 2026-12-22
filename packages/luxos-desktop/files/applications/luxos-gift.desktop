@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=A Gift from LuxOS
+Name[cs]=Dárek od LuxOS
+Name[sk]=Darček od LuxOS
+Name[pl]=Prezent od LuxOS
+Name[uk]=Подарунок від LuxOS
+Name[hu]=Ajándék a LuxOS-től
+Name[de]=Ein Geschenk von LuxOS
+Name[fr]=Un cadeau de LuxOS
+Name[es]=Un regalo de LuxOS
+Name[it]=Un regalo da LuxOS
+Name[pt]=Um presente do LuxOS
+Name[nl]=Een cadeau van LuxOS
+Name[sv]=En present från LuxOS
+# Only for the icon and the name in the Dock, the menu bar and Alt+Tab
+Exec=luxos-gift
+Icon=luxos-app
+Terminal=false
+NoDisplay=true
+StartupWMClass=luxos-gift
+Categories=System;GTK;

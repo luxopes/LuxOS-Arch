@@ -10,6 +10,7 @@ load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load cairo, pango
 load luxos_i18n as i18n
+load luxos_gift as gift
 load luxos_text
 
 SLIDE = 20.0      # sekund na tapetu
@@ -68,7 +69,7 @@ function walls():
     found = []
     base = walls_dir()
     for name in glib_list_dir(base):
-        if name.startswith("luxos-") and name.endswith(".jpg") and name != "luxos-dark.jpg" and name != "luxos-light.jpg":
+        if name.startswith("luxos-") and name.endswith(".jpg") and name != "luxos-dark.jpg" and name != "luxos-light.jpg" and not gift.is_secret(name):
             real = glib.realpath(base + "/" + name)
             if real != "" and not (real in found):
                 found.append(real)

@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""The Christmas gift (luxos-gift): when it appears, opening it, and that the presents stay secret until then."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+import unittest
+
+import lsl_app_harness as h
+
+BEFORE = "1798120799"       # 24 December 2026 14:59:59 CET
+OPENS = "1798120800"
+AFTER_CHRISTMAS = "1799276400"
+WALLPAPERS = h.REPO / "packages/luxos-branding/files/wallpapers"
+FILES = h.REPO / "packages/luxos-desktop/files"
+
+
+def setUpModule():
+    if not h.lslc_ok():
+        raise unittest.SkipTest("lslc is not installed")
+    h.build("luxos-gift")
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gift-", dir=h.private_dir()))
+        sounds = self.tmp / "sounds"
+        sounds.mkdir()
+        for name in ("jingle-bells.oga", "snow-waltz.oga", "SOURCES.md"):
+            (sounds / name).touch()
+        self.env = h.base_env(self.tmp)
+        fake = h.fake_bin(self.tmp / "bin", ["luxos-appearance", "paplay", "luxos-clock-app"])
+        self.env.update(PATH=f"{fake}:{os.environ['PATH']}", LUXOS_GIFT_NOW=OPENS,
+                        LUXOS_GIFT_WALLPAPERS=str(WALLPAPERS), LUXOS_GIFT_SOUNDS=str(sounds))
+        self.opened = self.tmp / "config/luxos/gift-2026-opened"
+
+    def calls(self):
+        log = self.tmp / "fake.log"
+        return log.read_text().splitlines() if log.exists() else []
+
+
+class When(Base):
+    def shows_window(self):
+        """Without a display the program fails as soon as it wants to show the window."""
+        result = subprocess.run([h.build("luxos-gift"), "--auto"], env=dict(self.env, DISPLAY=":nonexistent"),
+                                capture_output=True, timeout=20)
+        return result.returncode != 0
+
+    def test_not_before_the_time(self):
+        self.env["LUXOS_GIFT_NOW"] = BEFORE
+        self.assertFalse(self.shows_window())
+
+    def test_from_the_time_until_the_end_of_christmas(self):
+        self.assertTrue(self.shows_window())
+        self.env["LUXOS_GIFT_NOW"] = AFTER_CHRISTMAS
+        self.assertFalse(self.shows_window())
+
+    def test_only_until_it_is_opened(self):
+        self.opened.parent.mkdir(parents=True, exist_ok=True)
+        self.opened.touch()
+        self.assertFalse(self.shows_window())
+
+    def test_timer_has_the_same_time(self):
+        line = next(x for x in (FILES / "systemd-user/luxos-gift.timer").read_text().splitlines() if x.startswith("OnCalendar="))
+        out = subprocess.run(["date", "+%s", "-d", 'TZ="Europe/Prague" ' + line.split("=")[1].replace(" Europe/Prague", "")],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out.strip(), OPENS)
+
+
+@unittest.skipUnless(h.HAVE_WAYLAND, "luxwm (LUXWM_BUILD) or wl-test sysroot missing")
+class Window(Base):
+    def run_app(self, name, script, *arguments):
+        app = h.WaylandApp([str(h.build(name)), *arguments], self.env, script, tmp=self.tmp)
+        self.addCleanup(app.close)
+        return app
+
+    def test_open_and_use_the_presents(self):
+        app = self.run_app("luxos-gift", ["dump", "wait 2000", "click Open the Gift", "wait 3000", "click Snow Globe",
+                                          "click Snow Waltz", "wait 300", "click Open Clock", "dump", "click Done"], "--auto")
+        first = app.wait_dump(1)
+        self.assertIn("GtkButton\tOpen the Gift", first)
+        self.assertFalse(self.opened.exists(), "closing the box without opening shows it again next time")
+        second = app.wait_dump(2)
+        self.assertIn("GtkButton\tSnow Globe [current]", second)
+        self.assertFalse(any("SOURCES" in line for line in second))
+        app.wait_exit()
+        self.assertTrue(self.opened.exists())
+        calls = self.calls()
+        self.assertIn(f"luxos-appearance wallpaper {WALLPAPERS}/luxos-snow-globe.jpg", calls)
+        self.assertIn(f"paplay {self.tmp}/sounds/jingle-bells.oga", calls)
+        self.assertIn(f"paplay {self.tmp}/sounds/snow-waltz.oga", calls)
+        self.assertTrue(any(c.startswith(("luxos-clock-app", "systemd-run")) for c in calls), calls)
+
+    def test_without_ringtones(self):
+        self.env["LUXOS_GIFT_SOUNDS"] = str(self.tmp / "missing")
+        app = self.run_app("luxos-gift", ["click Open the Gift", "wait 2500", "dump", "click Done"])
+        dump = app.wait_dump()
+        self.assertNotIn("GtkButton\tOpen Clock", dump)
+        self.assertIn("GtkButton\tChristmas Tram", dump)
+        app.wait_exit()
+
+    def test_czech_fits(self):
+        self.env["LANG"] = "cs_CZ.UTF-8"
+        app = self.run_app("luxos-gift", ["click Otevřít dárek", "wait 2500", "dump", "wait 9000"])
+        self.assertIn("GtkButton\tHotovo", app.wait_dump())
+        time.sleep(0.5)
+        out = h.REPO / "out/gift-test"
+        out.mkdir(parents=True, exist_ok=True)
+        app.shot(out / "gift-cs.png")
+
+
+class Secret(Base):
+    def test_screen_saver_does_not_show_the_wallpapers_early(self):
+        saver = h.build("luxos-screensaver")
+        self.env["LUXOS_SCREENSAVER_WALLS"] = str(WALLPAPERS)
+        for moment, count in ((BEFORE, 0), (OPENS, 4)):
+            self.env["LUXOS_GIFT_NOW"] = moment
+            out = subprocess.run([saver, "--walls"], env=self.env, capture_output=True, text=True, timeout=20).stdout
+            names = ("silent-night", "christmas-tram", "northern-lights", "snow-globe")
+            self.assertEqual(sum(name in out for name in names), count, moment)
+
+
+if __name__ == "__main__":
+    unittest.main()

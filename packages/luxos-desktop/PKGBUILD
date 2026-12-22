@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=233
+pkgrel=234
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -240,7 +240,7 @@ build() {
     lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/luxos-file-chooser.lsl" luxos-file-chooser
     # Nastaveni: jedno okno se strankami (luxos_page_*.lsl, drive samostatne programy - jejich jmena jsou odkazy
     # na luxos-settings), Co je noveho, Prohlidka (X11 i Wayland)
-    for p in luxos-settings luxos-whats-new luxos-tour; do
+    for p in luxos-settings luxos-whats-new luxos-tour luxos-gift; do
         lslc --target linux-x86_64-gnu --system-bindings "$startdir/files/lsl" "$startdir/files/lsl/$p.lsl" "$p"
     done
     # Aplikace drive v Pythonu (WP-15): Kalkulacka, Monitor systemu, Zpetna vazba, kontrola portalu site, Sprava site, Kamera
@@ -297,7 +297,7 @@ package() {
     install -Dm755 -t "$pkgdir/usr/bin" $(find "$f/bin" -maxdepth 1 -type f | sort) luxos-menubar luxos-session-cover \
         luxos-clock luxos-battery luxos-netcheck luxos-cc-toggle luxos-calendar-toggle luxos-appname luxos-hub \
         luxos-screenshot luxos-gpu luxos-widgets luxos-clock-app luxos-about luxos-welcome luxos-upgrade-setup luxos-news \
-        luxos-settings luxos-whats-new luxos-tour \
+        luxos-settings luxos-whats-new luxos-tour luxos-gift \
         luxos-calculator luxos-monitor luxos-feedback luxos-portal-check luxos-router luxos-camera luxos-games
     install -Dm755 luxos-screenshot-ui "$pkgdir/usr/lib/luxos/luxos-screenshot-ui"
     install -Dm755 luxos-sun "$pkgdir/usr/lib/luxos/luxos-sun"
@@ -330,6 +330,9 @@ package() {
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$f"/systemd-user/luxos-problem-reports.{service,timer}
     install -dm755 "$pkgdir/usr/lib/systemd/user/timers.target.wants"
     ln -s ../luxos-problem-reports.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/luxos-problem-reports.timer"
+    # Christmas gift: opens by itself on 24 December 2026 at 15:00 CET
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$f"/systemd-user/luxos-gift.{service,timer}
+    ln -s ../luxos-gift.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/luxos-gift.timer"
     # Stare programy nastaveni = stranky okna Nastaveni (luxos-settings vybere stranku podle jmena)
     local alias
     for alias in luxos-power luxos-lock-settings luxos-bluetooth luxos-fingerprint luxos-profile-picture luxos-wifi-qr \

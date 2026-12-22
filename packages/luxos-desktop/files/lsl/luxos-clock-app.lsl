@@ -20,6 +20,7 @@ load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_sys as sys
 load luxos_text as text
+load luxos_gift as gift
 
 SOUND = "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
 APP_ICON = "luxos-clock"              # files/icons/luxos-clock.svg; bez nej (castecna instalace) ikona GNOME
@@ -453,6 +454,9 @@ function all_sounds():
     out = []
     for snd in SOUNDS:
         out.append([snd[0], i18n.T(snd[1]), snd[2]])
+    end
+    for snd in gift.sounds():
+        out.append(snd)
     end
     for name in glib.list_dir(own_dir()):
         if not name.startswith("."):

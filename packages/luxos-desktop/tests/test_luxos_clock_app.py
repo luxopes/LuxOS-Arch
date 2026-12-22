@@ -263,6 +263,26 @@ class ClockApp(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: len(self.stored()["alarms"]) == 1), "budik ulozen")
         self.assertEqual(self.stored()["alarms"][0]["sound"], "file:Moje znelka.oga")
 
+    def test_gift_ringtones_after_christmas_eve(self):
+        """The ringtones of luxos-gift are the last ones in the list and only after 24 December 15:00 CET."""
+        gift = os.path.join(self.t, "gift")
+        os.mkdir(gift)
+        shutil.copy(os.path.join(SOUNDS, "chimes.oga"), os.path.join(gift, "jingle-bells.oga"))
+        for moment, expected in (("1798120799", "pulse"), ("1798120800", "gift:jingle-bells.oga")):
+            self.write([])
+            self.env.update(LUXOS_GIFT_SOUNDS=gift, LUXOS_GIFT_NOW=moment)
+            app = self.start()
+            self.assertTrue(self.wait_for(lambda: self.windows("--class", "luxos-clock-app")))
+            x, y, w, h = self.geometry(self.windows("--class", "luxos-clock-app")[0])
+            self.click(x + 355, y + 32)
+            self.click(x + 237, y + 287)
+            for key in ("End", "Up", "Return"):       # the last item chooses a file
+                subprocess.run(["xdotool", "key", key])
+                time.sleep(0.3)
+            self.assertTrue(self.wait_for(lambda: self.stored().get("timer_sound") == expected), (moment, self.stored()))
+            os.killpg(app.pid, signal.SIGTERM)
+            app.wait(timeout=10)
+
     def test_unattended_alarm_goes_quiet(self):
         # bez reakce zvoneni po case utichne (v aplikaci 10 minut, tady 3 s) a proces bez budiku skonci;
         # neznama znelka (napr. ze starsi verze) zazvoni jako Klasicka

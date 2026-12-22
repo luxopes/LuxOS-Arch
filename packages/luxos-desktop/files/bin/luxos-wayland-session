@@ -117,6 +117,7 @@ if [[ ${1-} == --started ]]; then
         # po aktualizaci z 1.0.x nejdriv volba horni listy a ochrany systemu (luxos-upgrade-setup)
         first="sleep 3; /usr/bin/luxos-upgrade-setup --auto; /usr/bin/luxos-whats-new --auto"
     fi
+    [[ -d /run/archiso ]] || first="${first:-:}; /usr/bin/luxos-gift --auto"
     [[ -n $first ]] && systemd-run --user --quiet --collect --no-block -p PartOf=graphical-session.target \
         --unit=luxos-first-run -- sh -c "$first" 2>/dev/null
     exit 0

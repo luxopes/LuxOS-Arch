@@ -50,8 +50,7 @@ and as `WALLPAPER=` in `~/.config/luxos/appearance.conf`).
 
 ### Animated wallpapers
 
-LuxOS 1.1 plays animated wallpapers in the Wayland session. Four winter ones are included: silent-night,
-christmas-tram, northern-lights and snow-globe. They have a play symbol in **Desktop & Dock › Wallpaper**.
+LuxOS 1.1 plays animated wallpapers in the Wayland session. They have a play symbol in **Desktop & Dock › Wallpaper**.
 "Choose…" also accepts your own video (MP4, WebM, MKV, MOV); from the command line use
 `luxos-appearance wallpaper /path/video.mp4`.
 

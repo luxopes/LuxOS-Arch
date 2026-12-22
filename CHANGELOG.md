@@ -11,7 +11,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 ### Nové v 1.1.0-x11
 
 - LuxOS Studio > Ikony a ukazatel: výběr sady ikon s náhledem, instalace dalších sad z repozitářů a přidání stažené sady ze souboru. Vlastní vzhled si pamatuje i ikony a ukazatel a jde uložit do souboru `.luxlook` a poslat dál (`luxos-desktop` 1.1.0-233, `luxos-i18n` 1.0.0-150).
-- Animované tapety: čtyři zimní (tichá noc, vánoční tramvaj, polární záře, sněžítko) i vlastní video v Nastavení > Plocha a Dock. Na baterii a za maximalizovaným oknem se zastaví, vypnout jdou jedním přepínačem (`luxos-desktop` 1.1.0-232, `luxos-branding` 1.1.0-49, `luxwm` 0.1.0-66, `luxos-i18n` 1.0.0-149).
+- Animované tapety: vlastní video jako tapeta v Nastavení > Plocha a Dock. Na baterii a za maximalizovaným oknem se zastaví, vypnout jdou jedním přepínačem (`luxos-desktop` 1.1.0-232, `luxos-branding` 1.1.0-49, `luxwm` 0.1.0-66, `luxos-i18n` 1.0.0-149).
 
 ### Opraveno po 1.1.0-x11
 

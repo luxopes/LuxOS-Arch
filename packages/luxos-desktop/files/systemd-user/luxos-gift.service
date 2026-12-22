@@ -1,0 +1,9 @@
+# LuxOS - the Christmas gift window (started by luxos-gift.timer; after signing in the session starts it itself)
+[Unit]
+Description=LuxOS Christmas gift
+PartOf=graphical-session.target
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+
+[Service]
+ExecStart=/usr/bin/luxos-gift --auto

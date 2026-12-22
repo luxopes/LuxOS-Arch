@@ -13,6 +13,7 @@ load luxos_bar_items as bar_items
 load luxos_settings_ui as ui
 load luxos_choose as choose
 load luxos_wallpaper_video as video
+load luxos_gift as gift
 
 WALL_DIRS = ["/usr/share/backgrounds/luxos", "~/Pictures/Wallpapers", "~/.local/share/luxos/wallpapers"]
 THUMB_W = 150
@@ -233,6 +234,9 @@ function build_wallpaper(page, prefs):
         folder = folder.replace("~", home)
         for name in glib.list_dir(folder):
             real = glib.realpath(folder + "/" + name)
+            if gift.is_secret(name) and real != current:
+                continue
+            end
             if real != "" and is_picture(name) and not (real in seen):
                 seen.append(real)
                 call add_thumb(flow, real, real == current)
