@@ -5,6 +5,8 @@
 #   encrypted   clean installation with an encrypted disk
 #   upgrade     previous version -> update with "lux update" -> two starts of the new version
 #
+# A push to vm-tests-full (or "full" by hand) adds the long scenarios of scripts/vm-test/thorough.py.
+#
 # Screenshots and logs of every scenario are in the artifacts of the run.
 name: VM tests
 run-name: VM tests (${{ inputs.channel || 'staging' }})
@@ -26,8 +28,12 @@ on:
         type: choice
         options: [staging, development, stable]
         default: staging
+      full:
+        description: Also the long scenarios (a few hours)
+        type: boolean
+        default: false
   push:
-    branches: [vm-tests]
+    branches: [vm-tests, vm-tests-full]
 
 permissions:
   contents: read
@@ -42,11 +48,13 @@ jobs:
   test:
     name: ${{ matrix.scenario }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        scenario: [install, bios, encrypted, upgrade]
+        scenario: ${{ fromJSON((inputs.full || github.ref_name == 'vm-tests-full')
+          && '["install", "bios", "encrypted", "upgrade", "upgrade-bios", "upgrade-encrypted", "power-loss", "gift", "gift-new", "apps", "suspend", "restarts", "small", "cyrillic", "unit", "soak"]'
+          || '["install", "bios", "encrypted", "upgrade"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +67,7 @@ jobs:
       - name: Download and verify the ISO
         run: |
           url=$ISO
-          [[ ${{ matrix.scenario }} != upgrade ]] || url=$OLD_ISO
+          case ${{ matrix.scenario }} in upgrade*|power-loss) url=$OLD_ISO ;; esac
           sudo install -d -o "$USER" /mnt/vm
           curl -fsS --retry 3 -o /mnt/vm/luxos.iso "$url"
           curl -fsS --retry 3 -o /mnt/vm/luxos.iso.sig "$url.sig"

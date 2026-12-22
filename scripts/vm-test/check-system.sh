@@ -56,11 +56,11 @@ is_active() {
     as_user systemctl --user is-active "$1"
 }
 
-is_up_to_date() {
-    local output
-    output=$(LC_ALL=C lux check 2>&1)
-    echo "$output"
-    ! grep -E '→|update\(s\) available' <<<"$output"
+is_up_to_date() {  # Arch can release a package between the update and this check, LuxOS packages have to be current
+    local updates
+    updates=$(lux check 2>&1)
+    echo "$updates"
+    ! grep -qE '^ *(lux|linux-luxos)[a-z0-9-]* .*→' <<<"$updates"
 }
 
 check "LuxOS $version" is_version

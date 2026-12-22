@@ -3,6 +3,8 @@
 #   (LUXOS_VM_DIR, LUXOS_VM_MEM, LUXOS_VM_MEMFILE, LUXOS_VM_ISO, LUXOS_VM_NAME, LUXOS_VM_OUTPUTS, LUXOS_VM_VGA)
 #   LUXOS_VM_VGA=VGA: standardni graficka karta (virtio-vga se po uspani S3 zasekne)
 #   LUXOS_VM_VNC=N: cislo displeje VNC pro --headless (vychozi 7 = 127.0.0.1:5907)
+#   LUXOS_VM_CACHE=writeback: the disk keeps what the system saved even when the machine is killed
+#   LUXOS_VM_CLOCK=2026-12-24T13:50:00: time of the computer (UTC)
 #   LUXOS_VM_SERIAL=SOUBOR: seriova konzole do souboru (zaznam startu, napr. hlasky shim/OVMF)
 #   LUXOS_VM_TOUCH=1: dotykova obrazovka (virtio-multitouch); =tablet navic bez klavesnice PS/2 (tablet bez
 #     fyzicke klavesnice). Dotyky z QMP: scripts/vmctl.py tap X Y / swipe X1 Y1 X2 Y2 [prstu]
@@ -40,7 +42,7 @@ iso=${LUXOS_VM_ISO:-$(ls -t out/luxos-*.iso 2>/dev/null | head -1 || true)}
 
 args=(
     -name "${LUXOS_VM_NAME:-LuxOS}" -enable-kvm -machine q35 -cpu host -smp 4 -m "${LUXOS_VM_MEM:-4096}"
-    -drive file="$T/disk.qcow2",if=none,id=hd0,discard=unmap,cache=unsafe -device virtio-blk-pci,drive=hd0,bootindex=1
+    -drive file="$T/disk.qcow2",if=none,id=hd0,discard=unmap,cache=${LUXOS_VM_CACHE:-unsafe} -device virtio-blk-pci,drive=hd0,bootindex=1
     -nic user,model=virtio-net-pci
     -device "${LUXOS_VM_VGA:-virtio-vga}${LUXOS_VM_OUTPUTS:+,max_outputs=$LUXOS_VM_OUTPUTS}" -device qemu-xhci -device usb-tablet
     -audiodev none,id=snd0 -device intel-hda -device hda-output,audiodev=snd0
@@ -52,6 +54,7 @@ if [[ -n ${LUXOS_VM_TOUCH:-} ]]; then
     args+=(-device virtio-multitouch-pci)
     [[ $LUXOS_VM_TOUCH == tablet ]] && args+=(-machine i8042=off)
 fi
+[[ -n ${LUXOS_VM_CLOCK-} ]] && args+=(-rtc "base=$LUXOS_VM_CLOCK")
 [[ -n ${LUXOS_VM_SERIAL-} ]] && args+=(-serial "file:$LUXOS_VM_SERIAL")
 # LUXOS_VM_MEMFILE=cesta: pamet VM v souboru na disku (MAP_SHARED) - host s malo RAM ji muze
 # odkladat do souboru misto swapu, earlyoom pak QEMU nezabije
