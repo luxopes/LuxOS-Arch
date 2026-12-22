@@ -1,0 +1,22 @@
+#!/bin/bash
+# Starts the Wi-Fi driver again when the card did not wake up after sleep (often MediaTek MT7921: the driver says
+# it recovered, but the card connects to no network until a restart). Run by systemd-sleep, before NetworkManager.
+#   luxos-wifi-resume pre|post
+[[ $1 == post ]] || exit 0
+shopt -s nullglob
+
+sys=${LUXOS_SYSFS:-/sys}      # LUXOS_SYSFS is only for tests
+
+# Kernel messages since the computer went to sleep
+messages=$(dmesg | tac | sed -E '/PM: (suspend|hibernation: hibernation) entry/q')
+
+for phy in "$sys"/class/net/*/phy80211; do
+    device=$(realpath "${phy%/phy80211}/device")
+    address=${device##*/}
+    driver=$(realpath "$device/driver")
+    if grep -qF " $address: PM: failed to resume" <<<"$messages"; then
+        echo "Wi-Fi card $address did not wake up, starting its driver again"
+        echo "$address" >"$driver/unbind"
+        echo "$address" >"$driver/bind"
+    fi
+done
