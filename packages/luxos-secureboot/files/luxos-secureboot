@@ -189,7 +189,7 @@ put() {
         no_space $((size + ESP_MARGIN)) "$free"
         return 2
     fi
-    # kopie -> fsync -> stejna velikost a obsah jako v balicku -> prejmenovani (atomicke) -> fsync adresare
+    # kopie -> fsync -> stejna velikost a obsah jako v balicku -> prejmenovani (atomicke) -> fsync
     err=""
     if ! err=$(cp -- "$src" "$tmp" 2>&1) || ! err=$(sync -- "$tmp" 2>&1) ||
             [[ $(fsize "$tmp") != "$size" ]] || ! cmp -s -- "$src" "$tmp"; then
@@ -203,7 +203,8 @@ put() {
         write_failed "$dst" "${err##*: }"
         return 2
     fi
-    sync -- "${dst%/*}" 2>/dev/null || true
+    # the file first: on FAT its name leads to the deleted old content until the file itself is saved
+    sync -- "$dst" "${dst%/*}" 2>/dev/null || true
     return 0
 }
 

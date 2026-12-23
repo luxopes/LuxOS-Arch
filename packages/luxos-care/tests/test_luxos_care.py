@@ -571,6 +571,12 @@ class KernelHooks(Root):
         self.assertEqual(self.r(f"/usr/lib/modules/{self.OLD}/vmlinuz"), "KERNEL " + self.OLD)
         self.assertEqual(self.r(f"/usr/lib/modules/{self.OLD}/kernel/fs/x.ko.zst"), "x")
 
+    def test_replaced_file_is_saved_before_its_directory(self):
+        path, saved = os.path.join(self.root, "loader.conf"), []
+        with mock.patch.object(care.os, "fsync", lambda fd: saved.append(os.readlink(f"/proc/self/fd/{fd}"))):
+            care.atomic_write(path, "timeout 0\n")
+        self.assertEqual(saved[-2:], [path, self.root])
+
     def test_only_a_removed_package_deletes_the_kernel_from_boot(self):
         care.kernel_removed(["linux-firmware"])
         care.run.assert_not_called()

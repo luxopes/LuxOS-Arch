@@ -472,6 +472,16 @@ expect "enroll v chrootu (instalator): zadny zapis polozek UEFI (dela je instala
 
 echo "## Zapis klice (enroll), stav"
 setup
+cat >"$M/sync" <<'EOF'
+#!/bin/bash
+echo "$*" >>"$T/sync.log"
+EOF
+chmod +x "$M/sync"
+"$BIN" sync >/dev/null 2>&1
+rm "$M/sync"
+expect "the replaced loader is saved before its directory" grep -qE '^-- (.*/EFI/LuxOS)/grubx64\.efi \1$' "$T/sync.log"
+
+setup
 if [[ $EUID == 0 ]]; then
     ok "enroll (bezi jako root - kontrola roota se preskakuje)"
 else

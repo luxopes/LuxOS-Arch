@@ -229,6 +229,16 @@ def boot_menu_migrate():
 
 
 # ---- soubory stavu -----------------------------------------------------------------------
+def replace_file(tmp, dst):
+    """Renames tmp to dst and saves it. On FAT the name leads to the deleted old content until the file itself is saved."""
+    os.replace(tmp, dst)
+    for path in (dst, os.path.dirname(dst) or "."):
+        with contextlib.suppress(OSError):
+            fd = os.open(path, os.O_RDONLY)
+            os.fsync(fd)
+            os.close(fd)
+
+
 def atomic_write(path, text, mode_bits=0o644):
     d = os.path.dirname(path)
     os.makedirs(d, exist_ok=True)
@@ -239,7 +249,7 @@ def atomic_write(path, text, mode_bits=0o644):
             f.flush()
             os.fsync(f.fileno())
         os.chmod(tmp, mode_bits)
-        os.replace(tmp, path)
+        replace_file(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -258,21 +268,13 @@ def safe_copy(src, dst, tmp_suffix=".new"):
             os.fsync(f.fileno())
         if os.path.getsize(tmp) != os.path.getsize(src):
             raise OSError(f"short copy of {src}")
-        os.replace(tmp, dst)
+        replace_file(tmp, dst)
     except BaseException:
         try:
             os.unlink(tmp)
         except OSError:
             pass
         raise
-    try:
-        fd = os.open(os.path.dirname(dst) or ".", os.O_RDONLY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
-    except OSError:
-        pass
 
 
 def read_json(path, default):
