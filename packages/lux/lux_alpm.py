@@ -112,7 +112,9 @@ def save_to_disk(directory):
         fd = os.open(directory, os.O_RDONLY)
     except OSError:
         return
-    ctypes.CDLL(None).syncfs(fd)
+    libc = ctypes.CDLL(None)
+    libc.syncfs(fd)
+    libc.fsync(fd)  # syncfs of /boot (FAT) leaves the data in the cache of the disk, this empties it
     os.close(fd)
 
 
@@ -1254,8 +1256,9 @@ class Callbacks:
             self.hook_run_start(text if text and text not in PYALPM_PLACEHOLDERS else "")
         elif ev == EV_HOOK_RUN_DONE:
             self.hook_run_done()
-            # the list of modules has to be on the disk before the new kernel gets to /boot
+            # the list of modules has to be on the disk before the new kernel gets to /boot, and the kernel right after it
             save_to_disk("/")
+            save_to_disk("/boot")
         elif ev == EV_TRANSACTION_START:
             self.unfinished.add(self.installing)
             save_to_disk("/")

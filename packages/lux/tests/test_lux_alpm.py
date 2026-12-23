@@ -883,11 +883,15 @@ class Transactions(unittest.TestCase):
         with mock.patch.object(lux_alpm, "save_to_disk") as save:
             lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_PACKAGE_DONE)
             lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_HOOK_RUN_DONE)
-            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/"])
+            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/", "/boot"])
             lux_alpm.Callbacks.event(callbacks, lux_alpm.EV_HOOK_DONE)
-            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/", "/", "/boot"])
-        lux_alpm.save_to_disk("/")
-        lux_alpm.save_to_disk("/missing")
+            self.assertEqual([call.args[0] for call in save.call_args_list], ["/", "/", "/boot", "/", "/boot"])
+        with mock.patch.object(lux_alpm.ctypes, "CDLL") as libc:
+            lux_alpm.save_to_disk("/")
+            libc.return_value.syncfs.assert_called_once()
+            libc.return_value.fsync.assert_called_once()
+            lux_alpm.save_to_disk("/missing")
+            libc.return_value.syncfs.assert_called_once()
 
     def test_unfinished_packages_are_installed_again(self):
         """The power went off during an update: its packages are current, but their hooks did not run."""
