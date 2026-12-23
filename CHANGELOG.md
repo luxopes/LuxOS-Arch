@@ -15,7 +15,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno po 1.1.0-x11
 
-- Výpadek proudu během aktualizace: LuxOS po něm znovu naběhne a další aktualizace nedokončené balíčky doinstaluje (`luxos-care` 1.0.0-37, `lux` 0.3.0-47).
+- Výpadek proudu během aktualizace: LuxOS po něm znovu naběhne a další aktualizace nedokončené balíčky doinstaluje (`luxos-care` 1.0.0-37, `lux` 0.3.0-48).
 - Kontrola systémových souborů už nehlásí mezipaměť VLC jako změněný soubor (`luxos-care` 1.0.0-37).
 - Kolečko nad hlasitostí v horní liště: ukazatel uprostřed ukáže hned novou hlasitost, dřív zůstával o krok pozadu (`luxos-desktop` 1.1.0-234).
 - Wi-Fi po probuzení ze spánku: když se karta neprobudí (hlavně MediaTek MT7921), LuxOS znovu spustí její ovladač. Dřív se počítač někdy nepřipojil k žádné síti až do restartu (`luxos-tweaks` 1.0.0-41).
