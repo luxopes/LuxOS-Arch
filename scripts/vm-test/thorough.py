@@ -101,6 +101,9 @@ def lose_power(vm, name, moment, seconds):
 
 def scenario_power_loss(vm, arguments):
     old_version(vm, arguments)
+    update(vm, "stable")
+    start(vm)
+    time.sleep(40)
     vm.must_run(f"/usr/lib/lux/lux-config set-channel {arguments.channel}")
     lose_power(vm, "download", lambda: True, 25)
     # from here on the kernel in /boot has no modules, until the end of the update; 40 seconds write it to the disk
