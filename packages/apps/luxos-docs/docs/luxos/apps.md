@@ -169,6 +169,10 @@ Run `luxos-calculator`, or press the Calculator key. It uses decimal arithmetic,
 - Keyboard: digits, `+ - * / ^ ( )`, Enter, Backspace, Esc, `%`, Ctrl+C and Ctrl+V, Ctrl+W or Ctrl+Q
   closes it. Ctrl+V pastes a number (also `1e5`); a number longer than the display is rounded and
   text that is not a number is ignored.
+- Numbers keep 34 significant digits and the display shows up to 15. Square roots, powers with a
+  whole exponent and factorials up to about 40! are exact; sin, cos, tan, ln, log, e^x, other powers
+  and the factorial of a fraction are computed in floating point and rounded to 15 digits. The
+  calculation row in the Launchpad search uses the same arithmetic (shown with 12 digits).
 
 ## Calendar
 
@@ -192,10 +196,12 @@ Click the clock in the top bar (`luxos-calendar-toggle`), or run `luxos-calendar
 
 ## Camera
 
-Run `luxos-camera`. It is a Photo Booth-style webcam app built on GStreamer (v4l2).
+Run `luxos-camera`. It is a Photo Booth-style webcam app built on GStreamer (v4l2), a native program
+(LSL, modules `luxos_camera.lsl` and `luxos_qr.lsl`).
 
 - Photo or Video, a mirrored preview (toggle "Mirror preview"), Choose camera when there are
-  several, and "Take the picture after 3 seconds".
+  several, and "Take the picture after 3 seconds". Space or Enter is the shutter, Esc cancels the countdown. The
+  choices are remembered in `~/.config/luxos/camera.json`.
 - Photos (JPEG) are saved to `$(xdg-user-dir PICTURES)/Camera`, and videos (WebM VP8 + Opus, or MP4
   if x264enc is available) to `$(xdg-user-dir VIDEOS)/Camera`. "Open last capture" opens the latest
   file.
@@ -237,45 +243,7 @@ Run `luxos-clock-app` (**Clock** in Launchpad), or click the time on the Clock &
 
 ## Screenshot
 
-Run `luxos-screenshot`, press **Print** or **Super+Shift+5** for the floating bar, or use the
-direct shortcuts **Super+Shift+3** (whole screen) and **Super+Shift+4** / **Shift+Print** (selected
-area; press Space to pick a window instead).
-
-The bar has these modes: Capture Entire Screen, Capture Selected Window, Capture Selected Portion,
-Record Entire Screen, Record Selected Portion. Its **Options** menu has:
-
-- **Save to**: Screenshots (default, `Pictures/Screenshots` named in the user's language, created on
-  the first save), Desktop, Pictures, Clipboard, Other… (a chosen folder). Recordings cannot go to the
-  clipboard and are saved to the default folder instead.
-- **Timer**: None, 5 Seconds, 10 Seconds.
-- **Show Mouse Pointer**.
-- **Remember Last Selection**.
-
-Files are named like `Screenshot 2026-10-22 at 11.12.03.png` and `Screen Recording … .mp4`. A
-thumbnail appears for 5 s after saving. Options are stored in `~/.config/luxos/screenshot.json`.
-
-Recording uses `ffmpeg` (x11grab, MP4). A small pill with a timer and **Stop** appears. Running
-`luxos-screenshot --stop` (or starting the tool again) also stops recording.
-
-Command-line options:
-
-```
-luxos-screenshot --screen | --portion | --window
-luxos-screenshot --record-screen | --record-portion | --stop
-  --clipboard            copy instead of saving a file
-  --output DIR           save into DIR
-  --region X,Y,W,H       capture this rectangle without selecting
-  --no-thumbnail
-luxos-screenshot --close   close an open bar, selection or thumbnail
-```
-
-**Esc** closes the tool in every state (bar, selection, timer countdown, thumbnail) even when another
-app has the keyboard focus; an open Options or thumbnail menu closes first. While recording, Esc is
-left to the recorded apps – use **Stop** or run the tool again. The bar and its windows live in the
-session process `luxos-hub`, so the bar appears instantly; without it `luxos-screenshot` starts the
-same tool on its own (`/usr/lib/luxos/luxos-screenshot-ui`).
-
-Old `xfce4-screenshooter` launchers open this tool too.
+See [screenshot.md](screenshot.md): shortcuts, the floating bar, save locations and screen recording.
 
 ## Feedback
 
@@ -291,6 +259,8 @@ Feedback…. The report goes **directly to the author of LuxOS**: `POST https://
   - session type, language, uptime;
   - versions of LuxOS-related packages (`luxos*`, `lux`, `lux-*`, `luxai`, `lsl`, kernels, mesa,
     xorg-server, xfce4-session);
+  - problems from the last 7 days that you may not have noticed: hardware and driver warnings of the
+    kernel, services that failed and crashed system programs (`/usr`, `/opt`), each line once with a count;
   - the last 50 error lines of the user and system journal of this boot, and `~/.xsession-errors`.
 
   Personal files, tokens, e-mail addresses and the home path are not included.
@@ -299,6 +269,20 @@ Feedback…. The report goes **directly to the author of LuxOS**: `POST https://
 - Offline: the report is saved in `~/.local/share/luxos/feedback-outbox` and sent later
   (`luxos-feedback --send-outbox`).
 - After sending, you get a Report ID.
+
+### Anonymous problem reports (off by default)
+
+Settings › Privacy & Security › Problem Reports › **Send anonymous problem reports**. It is off until
+you turn it on. **Show Report** displays exactly what would be sent.
+
+- Sent at most once a week, and only when a problem appeared that was not sent before; never on a
+  metered connection. The user timer `luxos-problem-reports.timer` runs `luxos-feedback --auto`.
+- Contains: computer model, CPU, GPU, memory, session type, LuxOS, kernel and LuxOS package versions,
+  and the 7-day list of driver warnings, failed services and crashed system programs.
+- Does not contain the LuxAI account, e-mail, language, logs or files. The server does not save the IP
+  address with the report and deletes reports after 90 days (`POST https://lux-ai.cz/api/feedback/auto`).
+- The switch is the file `~/.config/luxos/problem-reports`. Show the report in a terminal:
+  `luxos-feedback --auto-preview`.
 
 ## Network warning (luxos-netcheck)
 

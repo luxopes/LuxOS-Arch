@@ -76,28 +76,8 @@ LOGO_PATH = ("M246.27 209.91C188.18 163.23 147.07 104.71 133.55 30.45C116.12 140
 # datum posledni zmeny zasad a podminek se meni rucne (s obsahem).
 LEGAL_UPDATED = "2026-12-05"
 PAGES = ("mail", "privacy", "terms", "bugs")
-BETA_VERSION = "1.1.0"
 LEGACY_SERIES = "1.0."
 LEGACY_SUPPORT_END = "2027-01-01"
-# Beta ISO (testovaci sestaveni, kanal aktualizaci development): site/beta-iso.json, ISO v /download/ vedle vydani
-BETA_SHOTS = {
-    "en": [
-        ("studio", "LuxOS Studio", "Choose a look for the desktop or fine-tune the menu bar, Dock and window effects."),
-        ("switcher", "Window switching", "Pick a window by its live preview with Alt+Tab."),
-        ("launchpad", "Launchpad", "All your apps in one place, sorted by name, use or category, with search and LuxAI."),
-        ("control-center", "Control Center", "Adjust display, sound and connectivity from the menu bar."),
-        ("game-mode", "Game Mode", "Games get the whole computer while you play, with settings of their own."),
-        ("installer", "Installer", "A few questions and about ten minutes. Nothing is written to disk until you confirm."),
-    ],
-    "cs": [
-        ("studio", "LuxOS Studio", "Vyberte vzhled plochy nebo si dolaďte horní lištu, Dock a efekty oken."),
-        ("switcher", "Přepínání oken", "Přes Alt+Tab vybíráte okno podle živého náhledu."),
-        ("launchpad", "Launchpad", "Všechny aplikace na jednom místě, podle názvu, používání nebo kategorie, s hledáním a LuxAI."),
-        ("control-center", "Ovládací centrum", "Jas, zvuk a připojení upravíte přímo z horní lišty."),
-        ("game-mode", "Herní režim", "Hra dostane během hraní celý počítač, s vlastním nastavením."),
-        ("installer", "Instalátor", "Pár otázek a zhruba deset minut. Na disk se nic nezapíše, dokud to nepotvrdíte."),
-    ],
-}
 
 MONTHS_CS = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září",
              "října", "listopadu", "prosince"]
@@ -515,7 +495,6 @@ def shell(lang, path, title, desc, body, alt, active="", stamp="", og_type="webs
     robots = '  <meta name="robots" content="noindex, follow">\n' if noindex else '  <meta name="robots" content="index, follow, max-image-preview:large">\n'
     og_alt = "".join(f'  <meta property="og:locale:alternate" content="{T[l]["locale"]}">\n' for l in LANGS if l != lang and l in alt)
     foot_links = (f'<a href="{features_url(lang)}">{e(t["features"])}</a>'
-                  f'<a href="{page_url(lang, "beta")}">LuxOS {BETA_VERSION} Beta</a>'
                   f'<a href="{docs_index_url(lang)}">{e(t["footer_docs"])}</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/luxai.md"]["src"] else "en", "luxos/luxai.md")}">LuxAI</a>'
                   f'<a href="{doc_url(lang if lang in DOCS_BY_PATH["luxos/faq.md"]["src"] else "en", "luxos/faq.md")}">{e(t["faq"])}</a>'
@@ -766,53 +745,14 @@ def shot_figure(lang, name, alt, caption="", eager=False):
             f'width="1920" height="1080" alt="{e(alt)}" {load} decoding="async">{cap}</figure>')
 
 
-def beta_image(name, alt, hero=False):
-    base = f"/assets/shots/beta/{name}"
-    sizes = "(max-width: 860px) 92vw, 58vw" if hero else "(max-width: 700px) 92vw, (max-width: 1040px) 46vw, 400px"
-    load = 'fetchpriority="high"' if hero else 'loading="lazy"'
-    return (f'<img src="{base}-960.webp" srcset="{base}-960.webp 960w, {base}.webp 1920w" sizes="{sizes}" '
-            f'width="1920" height="1080" alt="{e(alt)}" {load} decoding="async">')
-
-
-def render_beta(stamp):
-    alt = {lang: page_url(lang, "beta") for lang in LANGS}
-    titles = {"en": f"LuxOS {BETA_VERSION} Beta – Wayland desktop preview",
-              "cs": f"LuxOS {BETA_VERSION} Beta – náhled plochy na Waylandu"}
-    descriptions = {
-        "en": "Try LuxOS 1.1.0 Beta, an unstable test build of the Wayland desktop with LuxOS Studio, live window previews and Game Mode.",
-        "cs": "Vyzkoušejte LuxOS 1.1.0 Beta, nestabilní testovací sestavení plochy na Waylandu s LuxOS Studiem, živými náhledy oken a Herním režimem.",
-    }
-    desktop_alt = {"en": "LuxOS desktop with Clock and Calculator on the default Silk wallpaper",
-                   "cs": "Plocha LuxOS s Hodinami a Kalkulačkou na výchozí tapetě Silk"}
-    with open(os.path.join(SITE, "beta-iso.json"), encoding="utf-8") as f:
-        biso = json.load(f)
+def redirect_beta():
+    """Old links to /beta/ lead to the download page: LuxOS 1.1 is released."""
     for lang in LANGS:
-        source = os.path.join(SITE, "pages", f"beta.{lang}.html")
-        with open(source, encoding="utf-8") as f:
-            body = f.read()
-        gallery = []
-        for name, title, caption in BETA_SHOTS[lang]:
-            gallery.append(
-                f'<article class="beta-card"><a class="gallery-item beta-gallery-link" '
-                f'href="/assets/shots/beta/{name}.webp" data-caption="{e(title)}" aria-label="{e(title)}">'
-                f'{beta_image(name, title)}</a><div class="beta-card-copy"><h3>{e(title)}</h3>'
-                f'<p>{e(caption)}</p></div></article>'
-            )
-        values = {"VERSION": BETA_VERSION, "HERO": beta_image("desktop", desktop_alt[lang], hero=True),
-                  "GALLERY": "\n".join(gallery), "BUGS": page_url(lang, "bugs"),
-                  "STABLE_DOWNLOAD": landing_url(lang, "download"),
-                  "ISO_URL": f"/download/{biso['file']}", "ISO_FILE": biso["file"], "ISO_BUILD": biso["version"],
-                  "ISO_SIZE": fmt_size(biso["size"], lang), "ISO_DATE": fmt_date(biso["date"], lang),
-                  "ISO_SHA256": biso["sha256"]}
-        for key, value in values.items():
-            body = body.replace("{{" + key + "}}", value)
-        path = alt[lang]
-        page = {"@context": "https://schema.org", "@type": "WebPage", "name": titles[lang],
-                "description": descriptions[lang], "url": abs_url(path), "inLanguage": lang,
-                "isPartOf": {"@id": SITE_ID}, "image": abs_url("/assets/shots/beta/desktop.webp")}
-        write(path.lstrip("/") + "index.html",
-              shell(lang, path, titles[lang], descriptions[lang], body.rstrip(), alt,
-                    stamp=stamp, ld=[page], dialog=True, styles=("beta.css",), src=[source]))
+        target = landing_url(lang, "download")
+        write(page_url(lang, "beta").lstrip("/") + "index.html",
+              f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>LuxOS 1.1</title>'
+              f'<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{abs_url(target)}">'
+              f'<meta name="robots" content="noindex"><a href="{target}">LuxOS 1.1</a>\n')
 
 
 def cta_html(lang, iso):
@@ -1144,7 +1084,7 @@ def main():
             "LANDING_CARDS": landing_cards(lang, [k for k in LANDING_META["pages"] if k != "download"]),
             "COMPARE": landing_url(lang, "compare"),
             "FEATURES": features_url(lang), "GALLERY_HOME": "\n".join(gallery_home), "LAUNCHPAD_SHOT": launchpad,
-            "DISCORD": DISCORD, "BETA": page_url(lang, "beta"), "BETA_VERSION": BETA_VERSION,
+            "DISCORD": DISCORD, 
             "SUPPORT_NOTICE": support_notice(lang),
         }
         with open(os.path.join(SITE, f"home.{lang}.html"), encoding="utf-8") as f:
@@ -1325,8 +1265,8 @@ def main():
                         scripts=("bugs.js",) if tracker else (), styles=("bugs.css",) if tracker else (),
                         src=[os.path.join(SITE, "pages", f"{name}.{lang}.html")]))
 
-    render_beta(stamp)
-    for name in ("styles.css", "script.js", "usage.js", "bugs.css", "bugs.js", "beta.css"):
+    redirect_beta()
+    for name in ("styles.css", "script.js", "usage.js", "bugs.css", "bugs.js"):
         shutil.copy(os.path.join(SITE, name), os.path.join(OUT, name))
     copy_announcements()
     shutil.copytree(os.path.join(SITE, "assets"), os.path.join(OUT, "assets"))

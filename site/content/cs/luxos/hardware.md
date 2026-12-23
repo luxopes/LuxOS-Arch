@@ -30,7 +30,7 @@ počítačů nepotřebuje žádné ruční nastavení. Tato stránka shrnuje pod
 
 ## Starší a slabší počítače
 
-LuxOS je lehký sám o sobě a LuxOS 1.1 (zatím v [betě](/cs/beta/)) přidává vzhled přímo pro slabší počítače. Otevřete
+LuxOS je lehký sám o sobě a LuxOS 1.1 přidává vzhled přímo pro slabší počítače. Otevřete
 **LuxOS Studio › Vzhledy** a zvolte **Výkon**: vypne rozmazání a animace, takže grafická karta kreslí mnohem méně a
 plocha reaguje rychleji. Šetří také baterii. Jsou-li vám ovládací prvky malé,
 zvolte vzhled **Velké ovládání**. Zpět vás vrátí vzhled **LuxOS**.

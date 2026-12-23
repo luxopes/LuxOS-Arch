@@ -8,9 +8,9 @@ started from.
 
 ## Version and codenames
 
-- Current version: **1.0.6 "Sirius"** (2026-12-13, fixes; 1.0.5 on 2026-11-22, touch screens; 1.0.4 on 2026-11-20; the first stable release was 1.0.3 on 2026-11-20; earlier versions were betas: 1.0.2 "Sirius" came out on 2026-11-17, 1.0.1 "Sirius" on 2026-11-08, 1.0.0 "Sirius" on 2026-11-04, before it 0.9.x "Polaris"). The exact installed version is always in `/usr/lib/os-release`.
+- Current version: **1.0.5 "Sirius"** (2026-11-22, touch screens; 1.0.4 on 2026-11-20; the first stable release was 1.0.3 on 2026-11-20; earlier versions were betas: 1.0.2 "Sirius" came out on 2026-11-17, 1.0.1 "Sirius" on 2026-11-08, 1.0.0 "Sirius" on 2026-11-04, before it 0.9.x "Polaris"). The exact installed version is always in `/usr/lib/os-release`.
 - Single source of the version: `/usr/lib/os-release` (written by `luxos-branding`):
-  `ID=luxos`, `ID_LIKE=arch`, `VERSION_ID=1.0.6`, `PRETTY_NAME="LuxOS … Sirius"`, `BUILD_ID` =
+  `ID=luxos`, `ID_LIKE=arch`, `VERSION_ID=1.0.5`, `PRETTY_NAME="LuxOS … Sirius"`, `BUILD_ID` =
   build day. `/etc/os-release` links to it. The same version appears in About This Computer,
   fastfetch and the ISO name.
 - Numbering `X.Y.Z`: `Y` grows with every new ISO, `Z` with bug-fix releases. Every major version
@@ -46,7 +46,7 @@ What's New after an update shows these items (data in `/usr/share/luxos/whats-ne
 | Own repositories | signed `[luxos]` (system) and `[luxos-apps]` (apps such as `lsl`, `lsl-ide`, `lux-code`, `luxai`) at `https://luxos.lux-ai.cz/repo/` | – |
 | App format | own `.lux` packages installed to `/opt/lux/<name>` | – |
 | Desktop | Xfce parts (xfwm4 compositor, panel, xfdesktop, xfconf) styled like macOS: top bar, Plank Dock, Launchpad, Search, Control Center | GNOME/KDE/Xfce stock |
-| Shell | **`lsh`** (Lux Shell, a GNU bash 5.3 fork) with `about`, LSL statements and a pip warning; ble.sh, starship, fzf, zoxide | bash/zsh |
+| Shell | **`lsh`** (Lux Shell, a GNU bash 5.3 fork) with `about`, LSL statements and a pip warning; ble.sh, starship, fzf, zoxide | Bash and POSIX sh modes |
 | Programming | LSL (Lux Simple Lang) packaged as `lsl`, usable directly in the shell | – |
 | Maintenance | **LuxOS Care**: automatic updates, previous-kernel fallback, self-repair | manual |
 | Drivers | `luxos-hwdetect` + Drivers app (NVIDIA by generation incl. legacy 580xx/470xx, SOF audio, IPU6/7 cameras, Broadcom Wi-Fi, VM guests) | manual |
@@ -63,7 +63,7 @@ What's New after an update shows these items (data in `/usr/share/luxos/whats-ne
 | `luxos-store` | LuxOS Store | [store.md](store.md) |
 | `luxos-care` | automatic updates and repairs, Software Update app | [care-updates.md](care-updates.md) |
 | `luxos-drivers` | `luxos-hwdetect`, Drivers app | [drivers.md](drivers.md) |
-| `luxos-desktop`, `luxos-themes`, `luxos-greeter`, `luxos-branding` | desktop, apps, login screen, splash | [desktop.md](desktop.md), [apps.md](apps.md), [settings-apps.md](settings-apps.md), [keyboard.md](keyboard.md) |
+| `luxos-desktop`, `luxos-themes`, `luxos-greeter`, `luxos-branding` | desktop, apps, login screen, splash | [desktop.md](desktop.md), [appearance.md](appearance.md), [apps.md](apps.md), [settings-apps.md](settings-apps.md), [keyboard.md](keyboard.md) |
 | `luxos-printing` | driverless printing and scanning | [printing-scanning.md](printing-scanning.md) |
 | `luxdrop` | LuxDrop file sharing (LocalSend compatible) | [luxdrop.md](luxdrop.md) |
 | `luxos-safe`, `luxos-sandbox` | encrypted folder, isolated app system | [safe.md](safe.md), [sandbox.md](sandbox.md) |

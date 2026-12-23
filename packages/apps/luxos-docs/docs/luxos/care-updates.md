@@ -118,6 +118,7 @@ The test ISO has `"staging"` in the live and the installed system. Show the chan
 from staging back to stable aligns installed LuxOS packages with the stable repository on the
 next update, including older stable versions. The desktop and its login manager change together
 in one transaction. If the stable desktop uses LightDM, it takes over on the next restart.
+Apps with no version in stable remain installed.
 
 ## Files
 

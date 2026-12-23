@@ -30,7 +30,7 @@ computers need no manual setup. This page summarises what is supported; details 
 
 ## Older and slower computers
 
-LuxOS is light by itself, and LuxOS 1.1 (now in [beta](/beta/)) adds a look made for weak computers. Open
+LuxOS is light by itself, and LuxOS 1.1 adds a look made for weak computers. Open
 **LuxOS Studio › Looks** and choose **Performance**: it turns off blur and animations, so the graphics card has much
 less to draw and the desktop feels quicker. It also saves battery. If the controls are too small for you,
 choose **Large Controls**. The **LuxOS** look takes you back.

@@ -148,8 +148,14 @@ Text Editor, Settings and Trash. Settings are in dconf (`net.launchpad.plank.doc
 
 Change the size, magnification, position (Bottom, Left, Right), auto-hide and opacity in
 **Desktop & Dock** (`luxos-settings`, see [settings-apps.md](settings-apps.md)). To add an app, drag
-it from Launchpad to the Dock. To remove one, drag it out. A dot below an icon means the app is
+it from Launchpad to the Dock; on Wayland right-click it in Launchpad or on the desktop and choose
+**Keep in Dock**. To remove one, drag it out, on Wayland choose **Remove from Dock**. A dot below an icon means the app is
 running.
+
+On Wayland, **Quit** in the menu of an icon asks the app to close, so it can ask about unsaved work. An app that stops
+responding is ended after about 10 seconds. When a window stays open after Quit, the menu also has **Force Quit**: it ends
+the app at once and unsaved work is lost. For a Windows app it also ends the background processes of its Wine
+prefix, unless another open window uses the same prefix.
 
 ## Launchpad and Search
 
@@ -161,6 +167,16 @@ running.
   (`luxos-launchpad` gives rofi a copy without `X-XFCE-SettingsDialog` in
   `$XDG_RUNTIME_DIR/luxos-launchpad-$UID/share`, list `LAUNCHPAD_APPS`; same desktop id, so usage
   counts and sorting keep working; the menu and Search are unchanged).
+- On Wayland (LuxOS 1.1, `luxos-launchpad.lsl`) the grid ends with two folder tiles: **Settings**
+  (every app with the `Settings` category, including LuxOS Settings itself) and **Utilities**
+  (small tools). These apps are not in the main grid; typing in the search field still finds them.
+  `Esc`, `BackSpace` or the **Back** tile closes a folder. Folders look different from apps: a glass
+  tile with four small icons of their apps.
+- On Wayland, sorting by **Category** shows only folders: custom categories first (**Settings ›
+  Launchpad**: add, rename, choose apps, move up, delete; `~/.config/luxos/launchpad-categories.json`,
+  applied at once), then Internet, Office, Graphics, Music & Video, Developer Tools, Games, Education &
+  Science, Utilities, System, Settings and Other apps (incl. small tools). An app in a custom category
+  is not repeated in its usual folder.
 - **Sorting** (buttons under the Launchpad grid, or `Alt+1`..`Alt+4`): **Alphabetical**, **Recently
   used**, **Most used** (default) and **Category** (Internet, Office, Graphics, Multimedia,
   Development, Education, Games, Science, Accessories, Settings, System, then alphabetically). The
@@ -207,56 +223,10 @@ internet and the daylight saving time change; the Calendar reminds of events.
   overlap it wait hidden (their timer stops) and appear when it closes. xfce4-notifyd from
   `[luxos]` watches windows mapped on the X root window, so it also works for rofi and panel menus.
 
-## Light, dark and auto appearance
+## Appearance, wallpapers and boot splash
 
-`luxos-appearance` switches the look of GTK, icons, xfwm4, notifications, the panel and the Dock all
-at once:
-
-```
-luxos-appearance light | dark | toggle   # set the mode (turns Auto off)
-luxos-appearance auto                    # follow sunrise/sunset
-luxos-appearance status                  # light | dark (current look)
-luxos-appearance mode                    # light | dark | auto (the setting)
-luxos-appearance wallpaper FILE          # wallpaper on all monitors and workspaces
-luxos-appearance bar-opacity 0-100       # top bar opacity (default 62)
-luxos-appearance bar-style|bar-text|desktop-scrim ...  # bar-widgets.md
-luxos-appearance dock-opacity 0-100|default
-luxos-appearance greeter-sync            # same wallpaper on the login screen (done automatically)
-```
-
-- Light mode is the default. The state is stored in `~/.config/luxos/appearance`, and the
-  preferences (`APPEARANCE_AUTO`, `BAR_*`, `DOCK_OPACITY`) in `~/.config/luxos/appearance.conf`.
-- **Auto** computes sunrise and sunset offline from the time zone (`luxos_sun.py`, using the
-  coordinates of the zone's city in `/usr/share/zoneinfo/zone1970.tab`, NOAA formula; Prague if the
-  zone is unknown). `luxos-hub` checks every 5 minutes. To see today's times, run
-  `python3 /usr/lib/luxos/python/luxos_sun.py times`.
-- The same switch is in Control Center (Dark Mode), Desktop & Dock (Light / Dark / Auto), Welcome
-  and the LuxOS Tour.
-
-## Wallpapers
-
-LuxOS wallpapers are in `/usr/share/backgrounds/luxos`: aurora-blue, aurora-orange, aurora-purple,
-citrus, flow-dark, flow-light, lagoon, sunrise and twilight.
-`luxos-dark.jpg` and `luxos-light.jpg` are the defaults for each mode (links to flow-dark and
-flow-light). When you switch the mode, the default wallpaper changes with it, but a wallpaper you
-picked yourself stays.
-
-Choose one in **Desktop & Dock › Wallpaper**. That panel also shows pictures from
-`~/Pictures/Wallpapers`, and "Choose…" accepts any picture. From the command line:
-`luxos-appearance wallpaper /path/picture.jpg` (stored in the xfconf channel `xfce4-desktop`).
-
-## Boot splash
-
-The boot splash is Plymouth. It comes in colour variants blue (default), purple, orange, green and
-light ("White" in the UI). Change it in **Desktop & Dock › Boot Screen** or from the command line:
-
-```
-luxos-splash list
-luxos-splash get
-pkexec luxos-splash set purple     # writes Theme= in /etc/plymouth/plymouthd.conf, runs mkinitcpio -P
-```
-
-On the live ISO the boot image is not rebuilt.
+Light/dark/auto mode (`luxos-appearance`), wallpapers, desktop icons on Wayland and the boot splash
+(`luxos-splash`) are described in [appearance.md](appearance.md).
 
 ## Login and lock screen
 
@@ -301,7 +271,8 @@ Displays app. Details: [settings-apps.md](settings-apps.md#displays).
 
 `/etc/X11/xorg.conf.d/30-luxos-touchpad.conf` (libinput) sets: tap to click, two-finger tap for the
 right button, tap-and-drag, scrolling by dragging along the right (and bottom) edge, click-finger
-method, touchpad off while typing, and adaptive acceleration.
+method, touchpad off while typing, and adaptive acceleration. On Wayland `/usr/share/luxwm/luxwm.conf`
+sets the same.
 Inertia, smooth wheel: [scrolling.md](scrolling.md).
 
 ## Keyboard shortcuts

@@ -48,8 +48,7 @@ luxos-powersaver on|off|toggle|status
     change blanks the screen for a moment): built-in display (eDP/LVDS/DSI) above 60 Hz is switched
     to ~60 Hz (also after monitor changes);
   - backlight dimmed by 20 % (not below 40 %, only when above 40 %);
-  - GTK animations and Dock magnification stay on (spinners would stop; no real saving). Older
-    versions turned them off; the original value is restored once (update or login).
+  - GTK animations and Dock magnification stay on (spinners would stop; no real saving).
 - System part `luxos-powersaver.service` (root, started without a password by polkit rule
   `50-luxos-powersaver.rules`, helper `/usr/lib/luxos/luxos-powersaver-helper`, originals in
   `/run/luxos/powersaver.saved`):
@@ -63,20 +62,21 @@ luxos-powersaver on|off|toggle|status
 - Off: everything restored (previous power profile, refresh rate, brightness if you did not change
   it meanwhile; the service's stop restores the system values).
 - After reboot `/run` is empty; `luxos-session` runs `luxos-powersaver reapply` at login.
-- Deliberately not changed: Wi-Fi power save (already on by default in the kernel), PCIe ASPM
-  (`powersave` can disable L1 substates and use more power, `powersupersave` is unstable on some
-  hardware), SATA link power (already the kernel default on laptops), NMI watchdog (already off),
-  NVIDIA dGPU (runtime PM from `luxos-drivers` already powers it off when idle), freezing apps.
+- Deliberately not changed: Wi-Fi power save (kernel default), PCIe ASPM (`powersave` can use more
+  power, `powersupersave` is unstable on some hardware), SATA link power (kernel default on laptops),
+  NMI watchdog (already off), NVIDIA dGPU (runtime PM from `luxos-drivers`), freezing apps.
 - Battery Saver sets the Power Saver profile, so games are back on the integrated GPU (see Performance
   mode below).
 
-### Automatic Battery Saver at 20 %
+### Automatic Battery Saver
 
-In **Battery & Power › Battery Saver** the switch *Turn on automatically at 20 %* creates
-`~/.config/luxos/powersaver-auto`. The top-bar battery indicator (`luxos-battery`) then turns Battery
-Saver on when the battery is discharging at ≤ 20 % (notification "Battery Saver is on – Battery is at
-N %. Connect the charger.") and turns it off again when charging – but only if it was turned on
-automatically (marker `$XDG_RUNTIME_DIR/luxos-powersaver-auto-on`).
+**Battery & Power › Battery Saver**:
+- *Turn on automatically at 20 %* (`~/.config/luxos/powersaver-auto`): the top-bar battery
+  (`luxos-battery`) turns it on when discharging at ≤ 20 % (notification "Battery Saver is on") and off
+  when charging, only if it turned it on (`$XDG_RUNTIME_DIR/luxos-powersaver-auto-on`).
+- *Turn on when the lid is closed* (default on; off = `~/.config/luxos/powersaver-lid-off`): lid
+  closed on battery and still awake after 20 s (music, external monitor) → on; lid opened or charger
+  plugged → off if it turned it on (`luxos-powersaver-lid-on`). luxos-hub, UPower `LidIsClosed`.
 
 ### Stay awake while music or video is playing
 
@@ -164,31 +164,31 @@ earlyoom -m 4,2 -s 8,4 -r 0 -n --avoid "<protected>" --prefer "<preferred>"
 - When free RAM < 4 % **and** free swap (zram) < 8 %, the process with the highest `oom_score` gets
   `SIGTERM`; below 2 % / 4 % it gets `SIGKILL`. `--avoid` subtracts 300 from the score, `--prefer`
   adds 300 (names are `/proc/PID/comm`, at most 15 characters).
-- Protected (`--avoid`): Xorg/Xwayland, lightdm, systemd*, xfce4-session, xfwm4, xfce4-panel and its
+- Protected (`--avoid`): Xorg/Xwayland, lightdm, greetd, LuxWM with its bar, Dock, wallpaper, lock,
+  notifications, switcher, systemd*, xfce4-session, xfwm4, xfce4-panel and its
   plugins (`wrapper-2.0`), xfdesktop, xfsettingsd, plank, luxos-hub, luxos-menubar, luxos-greeter,
   PipeWire, WirePlumber, NetworkManager, wpa_supplicant, D-Bus, the accessibility bus (at-spi: when it
-  is killed and later restarts, every running GTK app and the top bar crash), polkitd, udisksd, sshd,
-  earlyoom, and the small session services: xfce4-notifyd, xfconfd, xfce4-power-manager,
+  is killed and restarts, every running GTK app and the top bar crash), polkitd, udisksd, sshd,
+  earlyoom, and small session services: xfce4-notifyd, xfconfd, xfce4-power-manager,
   xfce4-screensaver, light-locker, polkit agents, gnome-keyring, dconf-service, xdg-desktop-portal,
   xdg-document-portal, xdg-permission-store, flatpak-portal/session-helper, gvfs, bamfdaemon,
   nm-applet, upowerd, bluetoothd. Reason: systemd gives every user service `oom_score_adj` 200, so a
   3–15 MiB service scored higher than a 4 GB game (adj 0); before 1.0 earlyoom killed dozens of them
-  (notifications 5× in 2 s) without freeing memory. Protected processes can still be killed when
-  they really use the most memory.
-- Preferred victims (`--prefer`): browser tabs/content processes, chromium/chrome, electron, code,
+  (notifications 5× in 2 s) without freeing memory. Protected processes can still be killed if
+  they use the most memory.
+- Preferred victims (`--prefer`): browser tabs, chromium/chrome, electron, code,
   node, java, qemu-system-x86, steamwebhelper, WebKitWebProcess.
 - `xfce4-notifyd` restarts by itself 2 s after it was killed (drop-in
-  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`: `Restart=on-abnormal`,
-  `RestartForceExitStatus=SIGTERM`), so notifications come back and D-Bus activation does not hang.
-  The panel volume plugin sends its notifications asynchronously (1.5 s limit), so a stuck
-  notification server can no longer freeze it.
+  `/usr/lib/systemd/user/xfce4-notifyd.service.d/10-luxos.conf`), so notifications come back.
 - `luxos-hub` shows a critical notification **"Memory is running low – “<app>” used too much memory
   and was closed so the computer would not freeze."**
 
 Related cgroup limits:
 
-- `user-.slice`: `MemoryHigh=92%` – user programs are throttled (pushed to zram) instead of freezing
-  the desktop.
+- `user-.slice`: `MemoryHigh=92%` – user programs are slowed down before the desktop freezes.
+- `user.slice`, `user-.slice`: `MemoryLow=800M`, half for the compositor and half for desktop services
+  (`session.slice`). Apps go to zram first.
+- Dock, Launchpad, top bar and wallpaper: never in zram, restarted over 400 MB (`MemoryMax`).
 - `lightdm.service`: `MemoryLow=200M` – the display server and login stay responsive.
 - Fork bombs: `luxos-forkguard` and `TasksMax` 8 % per user / 5 % per session, at least
   min(4096, RAM MB / 2) per session (`luxos-tasks-generator`), see

@@ -38,8 +38,9 @@ Every root command is logged in `~/.local/state/luxai/root-commands.log` and
 
 While the password is remembered (about 5 minutes), a program running as the same user can still
 control the LuxAI window itself – on X11 any program of the user can send keys and clicks to other
-windows (for example with `xdotool`), just as it could type into a terminal with a valid `sudo`
-timestamp. "Approve each command" keeps a confirmation card for every command; the safest choice is
+windows (for example with `xdotool`), and in the LuxOS 1.1 Wayland session through
+`/usr/lib/luxos/luxos-input`, the helper LuxAI uses for mouse, keyboard and windows (apps in a sandbox
+cannot use it), just as it could type into a terminal with a valid `sudo` timestamp. "Approve each command" keeps a confirmation card for every command; the safest choice is
 the default "Ask for the password every time". Destructive commands (deleting the system or home
 folder, formatting disks, removing the bootloader, changing accounts, sudo, polkit or PAM) are
 refused in every mode by the LuxAI safety rules, but those rules protect against model mistakes,

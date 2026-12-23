@@ -8,7 +8,7 @@
         {
           "path": "luxos/overview.md",
           "title": "LuxOS overview",
-          "summary": "What LuxOS is, version 1.0.6 \"Sirius\" and codenames, release history, what differs from other distributions and where each component is documented.",
+          "summary": "What LuxOS is, version 1.0.5 \"Sirius\" and codenames, release history, what differs from other distributions and where each component is documented.",
           "keywords": [
             "LuxOS",
             "overview",
@@ -500,7 +500,7 @@
         {
           "path": "luxos/desktop.md",
           "title": "The LuxOS Desktop",
-          "summary": "Top bar, Control Center, Dock, hot corners, Launchpad, Search, notifications, light/dark/auto mode, wallpapers, boot splash, login screen, login transition, luxos-hub, multiple monitors and touchpad.",
+          "summary": "Top bar, Control Center, Dock, hot corners, Launchpad, Search, notifications, login screen, login transition, luxos-hub, multiple monitors and touchpad; appearance and wallpapers are in appearance.md.",
           "keywords": [
             "desktop",
             "top bar",
@@ -514,13 +514,6 @@
             "rofi",
             "notifications",
             "do not disturb",
-            "dark mode",
-            "light mode",
-            "auto appearance",
-            "luxos-appearance",
-            "wallpaper",
-            "luxos-splash",
-            "plymouth",
             "login screen",
             "luxos-greeter",
             "lightdm",
@@ -534,9 +527,32 @@
           ]
         },
         {
+          "path": "luxos/appearance.md",
+          "title": "Appearance, Wallpapers and Desktop Icons",
+          "summary": "Light, dark and auto mode (luxos-appearance, sunrise/sunset), LuxOS wallpapers, per-monitor wallpaper and modes in the Wayland session (luxos-backdrop), desktop icons on Wayland and the Plymouth boot splash (luxos-splash).",
+          "keywords": [
+            "dark mode",
+            "light mode",
+            "auto appearance",
+            "luxos-appearance",
+            "wallpaper",
+            "luxos-splash",
+            "plymouth",
+            "appearance",
+            "sunrise",
+            "sunset",
+            "luxos-backdrop",
+            "wallpaper mode",
+            "per-monitor wallpaper",
+            "desktop icons",
+            "boot splash",
+            "boot screen"
+          ]
+        },
+        {
           "path": "luxos/scrolling.md",
           "title": "Scrolling, Mouse and Touchpad",
-          "summary": "Touchpad inertia (kinetic scrolling) and smooth mouse-wheel scrolling in GTK 3 apps, Terminal, Firefox and Mail; Settings › Scrolling (luxos-scrolling), scrolling.conf, the luxos-scroll GTK module, MOZ_USE_XINPUT2, touchpad driver settings and troubleshooting.",
+          "summary": "Touchpad inertia and smooth wheel scrolling in GTK 3 apps, Terminal, Firefox and Mail; Settings › Mouse & Touchpad (pointer speed, natural scrolling, tap to click), scrolling.conf, luxwm.conf mouse_/touchpad_ keys, the luxos-scroll GTK module, troubleshooting.",
           "keywords": [
             "scrolling",
             "smooth scrolling",
@@ -593,7 +609,38 @@
             "white wallpaper",
             "bright wallpaper",
             "shade under the menu bar",
-            "android widgets"
+            "android widgets",
+            "bar-size",
+            "BAR_HEIGHT",
+            "bigger menu bar"
+          ]
+        },
+        {
+          "path": "luxos/studio.md",
+          "title": "LuxOS Studio: looks, menu bar, Dock and windows",
+          "summary": "LuxOS Studio (1.1): built-in looks (LuxOS, Glass, Minimal, Windows Style, Performance for older and slower computers), menu bar size, Dock and window effects, own looks, Revert.",
+          "keywords": [
+            "luxos studio",
+            "studio",
+            "looks",
+            "presets",
+            "windows style",
+            "taskbar",
+            "performance look",
+            "old computer",
+            "slow computer",
+            "weak computer",
+            "turn off blur",
+            "turn off animations",
+            "menu bar size",
+            "bigger menu bar",
+            "larger text in the menu bar",
+            "older people",
+            "bar-size",
+            "BAR_HEIGHT",
+            "minimal look",
+            "restore default look",
+            "my looks"
           ]
         },
         {
@@ -686,7 +733,7 @@
         },
         {
           "path": "luxos/settings-apps.md",
-          "title": "LuxOS Settings Apps",
+          "title": "LuxOS Settings",
           "summary": "Desktop & Dock, Displays (monitor arrangement per set of monitors, main display, mirroring, Super+P, 15 s confirm), Battery & Power, Bluetooth, Fingerprint (PAM), Profile Picture, Screen Saver & Lock, automatic audio output switching and Reset App Settings.",
           "keywords": [
             "settings",
@@ -819,6 +866,20 @@
             "timer",
             "luxos-clock-app",
             "sort processes"
+          ]
+        },
+        {
+          "path": "luxos/screenshot.md",
+          "title": "Screenshot and Screen Recording",
+          "summary": "luxos-screenshot: Super+Shift+3/4/5 and Print shortcuts, the floating capture bar (screen, window, portion, recording), save locations, file names and the Wayland capture path.",
+          "keywords": [
+            "screenshot",
+            "screen recording",
+            "luxos-screenshot",
+            "print screen",
+            "capture",
+            "super+shift+4",
+            "snimek obrazovky"
           ]
         },
         {
@@ -1144,6 +1205,26 @@
           ]
         },
         {
+          "path": "luxos/remote-apps.md",
+          "title": "SSH and apps from another computer (ssh -X)",
+          "summary": "Open one app window from another computer with ssh -X/-Y on the Wayland session: waypipe when the remote has it, else X11 through XWayland; trusted X11, cache, opt-out LUXOS_SSH_WAYPIPE=0, enabling sshd, X11Forwarding, measured speed.",
+          "keywords": [
+            "ssh -X",
+            "ssh -Y",
+            "X11 forwarding",
+            "waypipe",
+            "remote app",
+            "remote window",
+            "XWayland",
+            "ForwardX11Trusted",
+            "X11Forwarding",
+            "sshd",
+            "LUXOS_SSH_WAYPIPE",
+            "xauth",
+            "aplikace z jineho pocitace"
+          ]
+        },
+        {
           "path": "luxos/safe.md",
           "title": "Safe – encrypted folder (/safe/<user>)",
           "summary": "luxos-safe: gocryptfs-encrypted /safe/<user> with its own password, threat model, recovery key, scrypt upgrade, signing keys (GnuPG, Android keystore) in the Safe, auto-lock, CLI and limits",
@@ -1451,6 +1532,34 @@
           ]
         },
         {
+          "path": "luxos/game-mode.md",
+          "title": "Game Mode",
+          "summary": "Automatic Game Mode (luxos-game-mode): while a game runs, other apps use one CPU core with low priority, heavy jobs pause, background memory goes to zram, Performance profile, Do Not Disturb; game tweaks (ntsync, split lock, shader cache).",
+          "keywords": [
+            "game mode",
+            "games",
+            "gaming",
+            "FPS",
+            "Steam",
+            "Proton",
+            "Wine",
+            "gamescope",
+            "luxos-game",
+            "luxos-game-mode",
+            "performance",
+            "CPU affinity",
+            "zram",
+            "background apps",
+            "gamemode",
+            "gamemoderun",
+            "CachyOS",
+            "stutter",
+            "shader cache",
+            "ntsync",
+            "split lock"
+          ]
+        },
+        {
           "path": "luxos/shell.md",
           "title": "Shell: lsh (Lux Shell), aliases and fastfetch",
           "summary": "lsh bash fork: about builtin, LSL lines in the shell, ./script.lsl, pip warning, config files, aliases, pacman hint, fastfetch (Unicode logo, real logo image in Terminal)",
@@ -1468,7 +1577,6 @@
             "ble.sh",
             "starship",
             "fastfetch",
-            "zsh",
             "lshrc",
             "pacman hint"
           ]
@@ -1939,7 +2047,7 @@
         {
           "path": "lsl/modules.md",
           "title": "LSL modules, libraries and packages",
-          "summary": "load syntax and aliases, from ... load, module search order, bundled libraries in 0.10.2, optional registry packages, lsl install/search/update/check/origin and libraries with sudo.",
+          "summary": "load syntax and aliases, from ... load, module search order, bundled libraries in 0.11.1, system bindings (trusted C-calling modules), optional registry packages, lsl install/search/update/check/origin and libraries with sudo.",
           "keywords": [
             "load",
             "import",

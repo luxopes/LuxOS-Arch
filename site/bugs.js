@@ -27,13 +27,13 @@ const filters = [...document.querySelectorAll("[data-issue-state]")];
 const more = document.querySelector("#issue-more");
 const retry = document.querySelector("#issue-retry");
 const issuesUrl = "https://github.com/luxopes/LuxOS-Arch/issues";
-const issuesApi = "https://api.github.com/repos/luxopes/LuxOS-Arch/issues";
+const issuesApi = "/api/public-issues";
+const pageSize = 40;
 let issues = [];
 let state = "open";
-let page = 1;
-let hasMore = true;
+let visibleCount = pageSize;
 let loadError = false;
-let request;
+let loading = false;
 
 function issueRow(issue) {
   const row = document.createElement("li");
@@ -53,55 +53,41 @@ function issueRow(issue) {
 
 function renderIssues() {
   const query = search.value.trim().toLocaleLowerCase();
-  const matches = issues.filter((issue) =>
+  const inState = issues.filter((issue) => state === "all" || issue.state === state);
+  const matches = inState.filter((issue) =>
     [issue.title, String(issue.number), `#${issue.number}`, ...issue.labels].some(
       (part) => part.toLocaleLowerCase().includes(query)));
-  list.replaceChildren(...matches.map(issueRow));
+  list.replaceChildren(...matches.slice(0, visibleCount).map(issueRow));
   let message = "";
   if (loadError) message = copy.unavailable;
-  else if (request) message = copy.loading;
+  else if (loading) message = copy.loading;
   else if (!matches.length && query) message = copy.noMatch;
-  else if (!issues.length && !hasMore) message = copy.empty;
+  else if (!inState.length) message = copy.empty;
   listStatus.textContent = message;
   listStatus.hidden = listStatus.textContent === "";
-  more.hidden = !hasMore || loadError;
-  more.disabled = Boolean(request);
+  more.hidden = matches.length <= visibleCount;
   retry.hidden = !loadError;
-  list.setAttribute("aria-busy", String(Boolean(request)));
+  list.setAttribute("aria-busy", String(loading));
 }
 
 async function loadIssues() {
-  const pending = new AbortController();
-  const timeout = setTimeout(() => pending.abort(), 12000);
-  request = pending;
+  if (loading) return;
+  loading = true;
   loadError = false;
   renderIssues();
   try {
-    const params = new URLSearchParams({ state, page, per_page: 40, sort: "updated" });
-    const res = await fetch(`${issuesApi}?${params}`, { credentials: "omit", signal: pending.signal });
+    const res = await fetch(issuesApi, { credentials: "omit", signal: AbortSignal.timeout(12000) });
     if (!res.ok) throw new Error("issues");
-    const rows = await res.json();
-    if (request !== pending) return;
+    const { issues: rows } = await res.json();
     if (!Array.isArray(rows)) throw new Error("issues");
-    const known = new Set(issues.map((issue) => issue.number));
-    for (const row of rows) {
-      if (!row || row.pull_request || !Number.isSafeInteger(row.number) || row.number < 1 ||
-          known.has(row.number) || typeof row.title !== "string" || !["open", "closed"].includes(row.state)) continue;
-      const labels = Array.isArray(row.labels) ?
-        row.labels.flatMap((label) => typeof label?.name === "string" ? [label.name] : []) : [];
-      issues.push({ number: row.number, title: row.title, state: row.state, labels });
-      known.add(row.number);
-    }
-    hasMore = Boolean(res.headers.get("link")?.includes('rel="next"'));
-    page += 1;
+    issues = rows.filter((row) => row && Number.isSafeInteger(row.number) && row.number > 0 &&
+      typeof row.title === "string" && ["open", "closed"].includes(row.state) &&
+      Array.isArray(row.labels) && row.labels.every((label) => typeof label === "string"));
   } catch {
-    if (request === pending) loadError = true;
+    loadError = true;
   } finally {
-    clearTimeout(timeout);
-    if (request === pending) {
-      request = undefined;
-      renderIssues();
-    }
+    loading = false;
+    renderIssues();
   }
 }
 
@@ -109,19 +95,22 @@ for (const filter of filters) {
   filter.disabled = false;
   filter.addEventListener("click", () => {
     if (filter.dataset.issueState === state) return;
-    request?.abort();
     state = filter.dataset.issueState;
     for (const button of filters) button.setAttribute("aria-pressed", String(button === filter));
-    issues = [];
-    page = 1;
-    hasMore = true;
-    void loadIssues();
+    visibleCount = pageSize;
+    renderIssues();
   });
 }
 
 search.disabled = false;
-search.addEventListener("input", renderIssues);
-more.addEventListener("click", loadIssues);
+search.addEventListener("input", () => {
+  visibleCount = pageSize;
+  renderIssues();
+});
+more.addEventListener("click", () => {
+  visibleCount += pageSize;
+  renderIssues();
+});
 retry.addEventListener("click", loadIssues);
 void loadIssues();
 

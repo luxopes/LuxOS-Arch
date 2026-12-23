@@ -102,7 +102,7 @@ window) are started **like normal apps** – nothing to set up:
 - **Commands:** every program in `/usr/bin` of an app package gets a small wrapper script in
   `~/.local/share/luxos/sandbox/bin/<command>` that runs
   `luxos-sandbox run --net --launcher -- /usr/bin/<command> "$@"`. That folder is always the **last**
-  entry of `PATH` (`/etc/profile.d/zz-luxos-sandbox.sh` at login, the LuxOS `bashrc`/`zshrc`/lsh in every
+  entry of `PATH` (`/etc/profile.d/zz-luxos-sandbox.sh` at login, the LSH configuration in every
   new terminal – also in a session started before the update), so **a system program of the same name
   always wins**: after `lux install --system pi`, `pi` runs `/usr/bin/pi`. No wrapper is made for a
   name the system already has, nor for `sudo`, `su`, `pkexec`, `passwd`, `ssh`, `gpg`, shells, `lux`,

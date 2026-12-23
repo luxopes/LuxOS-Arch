@@ -53,7 +53,7 @@ queries, but all changes should go through `lux`.
 
 Typing `pacman` (or `lux -Syu`, `lux -S x` …) shows the matching lux command instead of
 "command not found". The helper is `/usr/lib/lux/pacman-hint`, called from the shell's
-command-not-found handler (bashrc/zshrc/lsh) and by lux for pacman-style arguments. It never
+command-not-found handler in LSH and by lux for pacman-style arguments. It never
 installs or runs anything and exits with code 1.
 
 ```
