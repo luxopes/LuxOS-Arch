@@ -38,6 +38,11 @@ on:
         type: choice
         options: [stable, staging, development]
         default: stable
+      packages_from:
+        description: "Repository with the packages of the ISO (iso); staging + channel stable = final ISO prepared before the release"
+        type: choice
+        options: [same as channel, staging]
+        default: same as channel
 
 permissions:
   contents: read
@@ -69,12 +74,11 @@ jobs:
 
       - name: Signed packages from luxos.lux-ai.cz
         if: inputs.target == 'iso'
+        env:
+          SOURCE: ${{ inputs.packages_from == 'staging' && 'staging' || inputs.channel }}
         run: |
-          if [ "${{ inputs.channel }}" = staging ] || [ "${{ inputs.channel }}" = development ]; then
-            scripts/fetch-published-repo.sh "https://luxos.lux-ai.cz/${{ inputs.channel }}"
-          else
-            scripts/fetch-published-repo.sh
-          fi
+          case "$SOURCE" in stable) SOURCE=repo ;; esac
+          scripts/fetch-published-repo.sh "https://luxos.lux-ai.cz/$SOURCE"
 
       - name: Build
         env:

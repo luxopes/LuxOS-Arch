@@ -13,7 +13,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - LuxOS Studio > Ikony a ukazatel: výběr sady ikon s náhledem, instalace dalších sad z repozitářů a přidání stažené sady ze souboru. Vlastní vzhled si pamatuje i ikony a ukazatel a jde uložit do souboru `.luxlook` a poslat dál (`luxos-desktop` 1.1.0-233, `luxos-i18n` 1.0.0-150).
 - Animované tapety: vlastní video jako tapeta v Nastavení > Plocha a Dock. Na baterii a za maximalizovaným oknem se zastaví, vypnout jdou jedním přepínačem (`luxos-desktop` 1.1.0-232, `luxos-branding` 1.1.0-49, `luxwm` 0.1.0-66, `luxos-i18n` 1.0.0-149).
 
-### Opraveno po 1.1.0-x11
+### Opraveno v 1.1.0
 
 - Výpadek proudu během aktualizace: LuxOS po něm znovu naběhne a další aktualizace nedokončené balíčky doinstaluje (`luxos-care` 1.0.0-38, `lux` 0.3.0-48, `luxos-secureboot` 1.0.0-5).
 - Kontrola systémových souborů už nehlásí mezipaměť VLC jako změněný soubor (`luxos-care` 1.0.0-37).
