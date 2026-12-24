@@ -8,6 +8,10 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno po 1.1.0
+
+- Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).
+
 ### Nové v 1.1.0-x11
 
 - LuxOS Studio > Ikony a ukazatel: výběr sady ikon s náhledem, instalace dalších sad z repozitářů a přidání stažené sady ze souboru. Vlastní vzhled si pamatuje i ikony a ukazatel a jde uložit do souboru `.luxlook` a poslat dál (`luxos-desktop` 1.1.0-233, `luxos-i18n` 1.0.0-150).

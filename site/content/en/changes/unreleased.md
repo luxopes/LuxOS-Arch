@@ -2,6 +2,10 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### Fixed after 1.1.0
+
+- You can keep typing right after a screenshot. Before, the preview in the corner took the keyboard until it disappeared.
+
 ### New in 1.1.0-x11
 
 - LuxOS Studio has an Icons and Pointer page: choose an icon set by its preview, install more sets or add a downloaded one from a file. Your own looks also keep the icons and pointer, and you can save them to a file and share them.

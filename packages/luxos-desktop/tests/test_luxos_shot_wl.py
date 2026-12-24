@@ -421,6 +421,16 @@ class ShotWayland(unittest.TestCase):
         code, _, err = self.finish(second)
         self.assertEqual(code, 0, err)
 
+    def test_preview_leaves_the_keyboard_to_the_window(self):
+        self.wlt("run", str(self.session), "--bg", "wlt-client", "--events", "--title", "Text", "--size", "400x300")
+        time.sleep(0.8)
+        self.ui("--screen", thumbnail=True)
+        self.wait_log("thumb ")
+        time.sleep(0.5)
+        self.wlt("input", str(self.session), "key Shift_L", "key a")
+        time.sleep(0.4)
+        self.assertIn("key a down", (self.session / "clients.log").read_text())
+
     def test_recording_not_available(self):
         code, out, err = self.finish(self.ui("--record-screen"))
         self.assertEqual(code, 1)

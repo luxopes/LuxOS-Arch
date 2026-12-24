@@ -496,8 +496,6 @@ function build_ui():
     call build_toolbar()
     call build_options_menu()
     call build_thumb()
-    call layer.set_keyboard_mode(W["thumb"], layer.KEYBOARD_ON_DEMAND)
-    call gtk.connect_data(W["thumb"], "key-press-event", 1, on_thumb_key, 0)
     return 0
 end
 
@@ -1501,14 +1499,6 @@ end
 function on_thumb_button(key, button):
     call thumb_act(key)
     return 0
-end
-
-function on_thumb_key(bound, event, win):
-    if gtk.event_key_keyval(event) == KEY_ESCAPE:
-        call thumb_finish()
-        return True
-    end
-    return False
 end
 
 function on_thumb_menu_item(key, item):
