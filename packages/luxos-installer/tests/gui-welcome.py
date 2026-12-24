@@ -213,6 +213,39 @@ def region():
     check("nezjistene pasmo: seznam rovnou otevreny", revs[1].get_reveal_child())
     win.destroy()
 
+    original = staticmethod(gui.Installer.detect_timezone)
+    detected = []
+    gui.Installer.detect_timezone = staticmethod(lambda: detected[-1])
+    detected.append("")
+    win = gui.Installer()
+    pump(0.3)
+    check("offline at the start: no time zone detected", win.s["timezone"] == "UTC" and not win.s["tz_detected"])
+    detected.append("Europe/Prague")
+    win.online = False
+    if "network" not in win.steps:
+        win.steps.insert(1, "network")
+    win.idx = win.steps.index("network")
+    win.render()
+    pump(0.3)
+    next(row for row in walk(win.scroll) if isinstance(row, Gtk.ListBoxRow)).activate()
+    connect = [b for b in walk(win.scroll) if isinstance(b, Gtk.Button) and b.get_label() == "Connect"][0]
+    connect.set_sensitive(True)
+    connect.clicked()
+    pump(1.5)
+    check("connected to Wi-Fi: the time zone is detected again", win.s["timezone"] == "Europe/Prague",
+          win.s["timezone"])
+    win.destroy()
+    gui.Installer.detect_timezone = original
+
+    fake, output, urlopen = gui.FAKE, gui.cmd_out, gui.urllib.request.urlopen
+    gui.FAKE = False
+    gui.urllib.request.urlopen = lambda *_a, **_k: (_ for _ in ()).throw(OSError("offline"))
+    gui.cmd_out = lambda *_a: "UTC\n"
+    check("UTC of the live system is not a detected time zone", gui.Installer.detect_timezone() == "")
+    gui.cmd_out = lambda *_a: "Europe/Prague\n"
+    check("time zone set in the live system is used", gui.Installer.detect_timezone() == "Europe/Prague")
+    gui.FAKE, gui.cmd_out, gui.urllib.request.urlopen = fake, output, urlopen
+
     os.environ["LUXOS_INSTALL_FAKE_STEP"] = "keyboard"
     win = gui.Installer()
     del os.environ["LUXOS_INSTALL_FAKE_STEP"]

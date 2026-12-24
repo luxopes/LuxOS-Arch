@@ -1531,7 +1531,9 @@ class Installer(Gtk.Window):
                 return tz
         except Exception:  # noqa: BLE001
             pass
-        return cmd_out("timedatectl", "show", "-p", "Timezone", "--value").strip()
+        # UTC is only the default of the live system, not a detected time zone
+        tz = cmd_out("timedatectl", "show", "-p", "Timezone", "--value").strip()
+        return "" if tz == "UTC" else tz
 
     def tz_detected(self, tz, _err):
         if tz and self.s["timezone"] == "UTC":
@@ -2070,6 +2072,8 @@ class Installer(Gtk.Window):
         def after_check(ok, _err):
             self.online = bool(ok)
             if ok:
+                # The first try at the start had no internet
+                run_async(self.detect_timezone, self.tz_detected)
                 say(status, _("Connected."))
                 self.update_nav()
             else:

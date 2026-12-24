@@ -14,6 +14,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Kontrola disku (`luxos-care disk-check` a nabídka obnovy) funguje i na ext4. Upozornění na chyby disku řekne, o který disk jde (`luxos-care` 1.0.0-39, `luxos-docs` 1.0.0-135).
 - LuxOS v klidu hlásí asi o 100 MB méně použité paměti a programy ji mohou využít. Jádro si zbytečně drželo velkou rezervu (`luxos-tweaks` 1.0.0-42).
 - Okno s vánočním dárkem má v Docku vlastní ikonu místo loga LuxOS (`luxos-desktop` 1.1.0-237).
+- Instalátor zjistí časové pásmo i po připojení k Wi-Fi. Dřív to zkusil jen při spuštění, takže na notebooku bez sítě zůstalo UTC (`luxos-installer` 1.1.0-62).
 
 ### Nové v 1.1.0-x11
 
