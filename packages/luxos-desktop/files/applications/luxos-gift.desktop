@@ -15,7 +15,7 @@ Name[nl]=Een cadeau van LuxOS
 Name[sv]=En present från LuxOS
 # Only for the icon and the name in the Dock, the menu bar and Alt+Tab
 Exec=luxos-gift
-Icon=luxos-app
+Icon=luxos-gift
 Terminal=false
 NoDisplay=true
 StartupWMClass=luxos-gift

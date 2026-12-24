@@ -7,6 +7,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - You can keep typing right after a screenshot. Before, the preview in the corner took the keyboard until it disappeared.
 - The disk check (`luxos-care disk-check` and the recovery menu) also works on ext4. The warning about disk errors names the disk.
 - An idle LuxOS shows about 100 MB less memory in use, and programs can use it. The kernel kept a needlessly large reserve.
+- The Christmas gift window has its own icon in the Dock instead of the LuxOS logo.
 
 ### New in 1.1.0-x11
 

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- A Gift from LuxOS: the box from the gift window (own drawing) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2a6c"/>
+      <stop offset="1" stop-color="#5566b8"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8394a"/>
+      <stop offset="1" stop-color="#a81c30"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd96e"/>
+      <stop offset="1" stop-color="#e3a136"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect x="40" y="40" width="432" height="432" rx="100"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="40" y="40" width="432" height="432" fill="url(#sky)"/>
+    <path d="M40 384Q256 326 472 384V472H40z" fill="#eef3ff"/>
+  </g>
+  <g fill="#ffffff" opacity="0.85">
+    <circle cx="112" cy="150" r="9"/>
+    <circle cx="396" cy="126" r="10"/>
+    <circle cx="96" cy="276" r="7"/>
+    <circle cx="420" cy="262" r="8"/>
+  </g>
+  <rect x="142" y="240" width="228" height="172" rx="16" fill="url(#red)"/>
+  <rect x="234" y="240" width="44" height="172" fill="url(#gold)"/>
+  <rect x="122" y="196" width="268" height="62" rx="14" fill="url(#red)"/>
+  <rect x="122" y="250" width="268" height="8" rx="4" fill="#7d1022" opacity="0.45"/>
+  <rect x="234" y="196" width="44" height="62" fill="url(#gold)"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="24" stroke-linejoin="round">
+    <path d="M256 192C216 192 156 170 166 130 176 94 238 116 256 192z"/>
+    <path d="M256 192C296 192 356 170 346 130 336 94 274 116 256 192z"/>
+  </g>
+  <circle cx="256" cy="188" r="22" fill="#e3a136"/>
+</svg>

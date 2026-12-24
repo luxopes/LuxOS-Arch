@@ -333,7 +333,7 @@ function show():
     call glib.set_prgname("luxos-gift")
     call gtk.init()
     call gtk.css_load(CSS)
-    window = ui.window(i18n.T("A Gift from LuxOS"), "luxos-app", 760, 560, 0, 0)
+    window = ui.window(i18n.T("A Gift from LuxOS"), "luxos-gift", 760, 560, 0, 0)
     call gtk.window_set_wmclass(window, "luxos-gift", "luxos-gift")
     # GTK_WIN_POS_CENTER = 1
     call gtk.window_set_position(window, 1)

@@ -199,6 +199,14 @@ class Window(Base):
         app.shot(out / "gift-cs.png")
 
 
+class Icon(unittest.TestCase):
+    def test_gift_has_its_own_icon(self):
+        files = h.REPO / "packages/luxos-desktop/files"
+        launcher = (files / "applications/luxos-gift.desktop").read_text()
+        self.assertIn("\nIcon=luxos-gift\n", launcher)
+        self.assertTrue((files / "icons/luxos-gift.svg").exists())
+
+
 class Secret(Base):
     def test_screen_saver_does_not_show_the_wallpapers_early(self):
         saver = h.build("luxos-screensaver")
