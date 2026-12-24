@@ -9,6 +9,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - An idle LuxOS shows about 100 MB less memory in use, and programs can use it. The kernel kept a needlessly large reserve.
 - The Christmas gift window has its own icon in the Dock instead of the LuxOS logo.
 - The installer detects the time zone after you connect to Wi-Fi. Before, it tried only at its start, so a laptop without a network stayed on UTC.
+- Control Center shows the same remaining battery time as the top bar and Settings. Before, it used the momentary power draw, which jumps.
 
 ### New in 1.1.0-x11
 

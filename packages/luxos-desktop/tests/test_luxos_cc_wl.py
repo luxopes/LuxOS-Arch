@@ -61,6 +61,11 @@ HISTORY = """<node><interface name="cz.luxos.NotificationHistory">
 <method name="GetDoNotDisturb"><arg type="b" direction="out"/></method>
 <method name="SetDoNotDisturb"><arg type="b" direction="in"/></method>
 </interface></node>"""
+UPOWER = """<node><interface name="org.freedesktop.UPower.Device">
+<property name="TimeToEmpty" type="x" access="read"/><property name="TimeToFull" type="x" access="read"/>
+</interface></node>"""
+def upower_get(conn, sender, path, name, prop):
+    return GLib.Variant("x", {"TimeToEmpty": 8530, "TimeToFull": 0}[prop])
 def bus(address):
     return Gio.DBusConnection.new_for_address_sync(address, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
                                                    | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
@@ -91,13 +96,14 @@ def player(conn, sender, path, name, method, params, inv):
     print("player", method, file=log)
     inv.return_value(None)
 sys_bus, ses_bus = bus(system), bus(session)
-want = [(sys_bus, "org.freedesktop.login1"), (ses_bus, "org.freedesktop.Notifications")]
+want = [(sys_bus, "org.freedesktop.login1"), (sys_bus, "org.freedesktop.UPower"), (ses_bus, "org.freedesktop.Notifications")]
 if with_bluez:
     sys_bus.register_object("/org/bluez/hci0", iface(BLUEZ), None, bluez_get, bluez_set)
     want.append((sys_bus, "org.bluez"))
 if with_player:
     ses_bus.register_object("/org/mpris/MediaPlayer2", iface(PLAYER), player, player_get, None)
     want.append((ses_bus, "org.mpris.MediaPlayer2.fake"))
+sys_bus.register_object("/org/freedesktop/UPower/devices/DisplayDevice", iface(UPOWER), None, upower_get, None)
 sys_bus.register_object("/org/freedesktop/login1/session/auto", iface(LOGIND), logind, None, None)
 ses_bus.register_object("/cz/luxos/NotificationHistory", iface(HISTORY), history, None, None)
 names = []
@@ -307,7 +313,7 @@ class ControlCenter:
         bat.mkdir(parents=True)
         if battery:
             for key, value in {"capacity": 76, "status": "Discharging", "energy_now": 38000000, "energy_full": 50000000,
-                               "power_now": 16000000}.items():
+                               "power_now": 5000000}.items():
                 (bat / key).write_text(f"{value}\n")
         else:
             bat.rmdir()
@@ -650,6 +656,11 @@ class InteractionLuxwm(Interaction, ControlCenter, unittest.TestCase):
             if self.cc.wait("focus ", mark, timeout=2) == f"focus {name}":
                 return
         self.fail(f"Tab nedosel na {name}: {self.cc.lines()[-10:]}")
+
+    def test_battery_time_is_from_upower_like_in_the_bar(self):
+        self.start()
+        self.open()
+        self.cc.wait("battery On battery · 2 h 22 min remaining", 0, timeout=5)
 
     def test_keyboard(self):
         # luxwm da vrstve klavesnici hned po zobrazeni: Tab prochazi prvky, mezernik prepina, sipky posouvaji

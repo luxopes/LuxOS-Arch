@@ -555,7 +555,7 @@ end
 SIGUSR1 = 10
 SIGUSR2 = 12
 
-cc = {}            # stav okna (widgety a priznaky)
+cc = {"bat_times": {}}   # stav okna (widgety a priznaky)
 created = False
 
 function config_dir():
@@ -658,7 +658,7 @@ function read_int(path):
     return text.to_int(glib.read_text(path), None)
 end
 
-# [kapacita %, stav, minuty do vybiti/nabiti nebo None] nebo None - stejny odhad jako luxos-battery
+# [percent, status] or None; the remaining time comes from UPower (on_battery_time)
 function battery():
     base = power_supply_dir()
     for name in glib.list_dir(base):
@@ -668,47 +668,10 @@ function battery():
             if cap == None or status == "":
                 return None
             end
-            return [cap, status, battery_minutes(base + "/" + name, status)]
+            return [cap, status]
         end
     end
     return None
-end
-
-function battery_minutes(bat, status):
-    values = read_triplet(bat, "energy_now", "energy_full", "power_now")
-    if values == None:
-        values = read_triplet(bat, "charge_now", "charge_full", "current_now")
-    end
-    if values == None or values[2] <= 0:
-        return None
-    end
-    now = values[0]
-    full = values[1]
-    rate = values[2]
-    mins = 0
-    if status == "Discharging":
-        mins = now * 60 // rate
-    elif status == "Charging" and full > now:
-        mins = (full - now) * 60 // rate
-    else:
-        return None
-    end
-    if mins > 0 and mins < 6000:
-        return mins
-    end
-    return None
-end
-
-function read_triplet(bat, a, b, c):
-    out = []
-    for name in [a, b, c]:
-        value = read_int(bat + "/" + name)
-        if value == None:
-            return None
-        end
-        out.append(abs(value))
-    end
-    return out
 end
 
 function fmt_minutes(mins):
@@ -1813,7 +1776,6 @@ function refresh_fast():
     if bat != None:
         cap = bat[0]
         status = bat[1]
-        mins = bat[2]
         level = min(100, (cap + 5) // 10 * 10)
         icon = "battery-level-" + String(level)
         if status == "Charging":
@@ -1826,20 +1788,43 @@ function refresh_fast():
             call gtk.image_set_from_icon_name(cc["bat_icon"], icon + "-symbolic", gtk.ICON_LARGE_TOOLBAR)
             call gtk.label_set_text(cc["bat_title"], i18n.T("Battery") + "  " + String(cap) + " %")
         end
-        sub = i18n.T("Fully charged")
-        if status == "Charging":
-            sub = i18n.T("Charging")
-        elif status == "Discharging":
-            sub = i18n.T("On battery")
-        end
-        if mins != None:
-            if status == "Discharging":
-                sub = sub + " · " + i18n.TF("%s remaining", [fmt_minutes(mins)])
-            else:
-                sub = sub + " · " + i18n.TF("%s until full", [fmt_minutes(mins)])
-            end
-        end
-        call gtk.label_set_text(cc["bat_sub"], sub)
+        call show_battery_text(status)
+    end
+    return 0
+end
+
+function show_battery_text(status):
+    label = i18n.T("Fully charged")
+    seconds = 0
+    template = "%s remaining"
+    if status == "Discharging":
+        label = i18n.T("On battery")
+        seconds = cc["bat_times"].get("TimeToEmpty", 0)
+    elif status == "Charging":
+        label = i18n.T("Charging")
+        seconds = cc["bat_times"].get("TimeToFull", 0)
+        template = "%s until full"
+    end
+    if seconds > 60 and seconds < 360000:
+        label = label + " · " + i18n.TF(template, [fmt_minutes(seconds // 60)])
+    end
+    call log_test("battery " + label)
+    return gtk.label_set_text(cc["bat_sub"], label)
+end
+
+# The same estimate as in the top bar and Settings; the momentary power draw jumps too much
+function request_battery_time():
+    safe:
+        call gio.call_async(gio.system_bus(), "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice", "org.freedesktop.DBus.Properties", "GetAll", ["org.freedesktop.UPower.Device"], "(s)", 3000, on_battery_time, 0)
+    end
+    return 0
+end
+
+function on_battery_time(unused, values, error):
+    cc["bat_times"] = {} if values == None else values[0]
+    bat = battery()
+    if bat != None:
+        call show_battery_text(bat[1])
     end
     return 0
 end
@@ -1855,6 +1840,7 @@ end
 function refresh_slow():
     call glib.spawn_capture(["env", "LC_ALL=C", "nmcli", "radio", "wifi"], on_wifi_radio, 0)
     call show_bt(bluetooth_state())
+    call request_battery_time()
     if wayland():
         call notify_call("GetDoNotDisturb", [], "", on_dnd_reply)
     else:

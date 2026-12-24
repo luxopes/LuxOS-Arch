@@ -15,6 +15,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - LuxOS v klidu hlásí asi o 100 MB méně použité paměti a programy ji mohou využít. Jádro si zbytečně drželo velkou rezervu (`luxos-tweaks` 1.0.0-42).
 - Okno s vánočním dárkem má v Docku vlastní ikonu místo loga LuxOS (`luxos-desktop` 1.1.0-237).
 - Instalátor zjistí časové pásmo i po připojení k Wi-Fi. Dřív to zkusil jen při spuštění, takže na notebooku bez sítě zůstalo UTC (`luxos-installer` 1.1.0-62).
+- Ovládací centrum ukazuje stejný zbývající čas baterie jako horní lišta a Nastavení. Dřív ho počítalo z okamžité spotřeby, která skáče (`luxos-desktop` 1.1.0-238).
 
 ### Nové v 1.1.0-x11
 
