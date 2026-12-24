@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """The Christmas gift (luxos-gift): when it appears, opening it, and that the presents stay secret until then."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 
@@ -70,6 +73,76 @@ class When(Base):
         out = subprocess.run(["date", "+%s", "-d", 'TZ="Europe/Prague" ' + line.split("=")[1].replace(" Europe/Prague", "")],
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(out.strip(), OPENS)
+
+
+class Server(BaseHTTPRequestHandler):
+    """Plays the LuxAI account: only the session "good" gets the credits."""
+    def do_POST(self):
+        self.server.requests.append((self.path, self.headers["Cookie"], self.headers["X-Lux-Client"]))
+        ok = self.headers["Cookie"] == "lux_account_session=good"
+        body = json.dumps({"credits": 20000} if ok else {"error": self.server.error[1]}).encode()
+        self.send_response(200 if ok else self.server.error[0])
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *arguments):
+        pass
+
+
+class Credits(Base):
+    def setUp(self):
+        super().setUp()
+        self.server = HTTPServer(("127.0.0.1", 0), Server)
+        self.server.requests, self.server.error = [], (401, "auth")
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.env["LUXAI_ORIGIN"] = f"http://127.0.0.1:{self.server.server_port}"
+
+    def sign_in(self, token):
+        account = self.tmp / "config/luxai/account.json"
+        account.parent.mkdir(parents=True, exist_ok=True)
+        account.write_text(json.dumps({"sessionToken": token}))
+
+    def claim(self):
+        return subprocess.run([h.build("luxos-gift"), "--claim"], env=self.env, timeout=30).returncode
+
+    def test_signed_in(self):
+        self.sign_in("good")
+        self.assertEqual(self.claim(), 0)
+        self.assertEqual(self.server.requests, [("/api/gift/christmas-2026", "lux_account_session=good", "luxos")])
+
+    def test_not_signed_in(self):
+        self.assertEqual(self.claim(), 2)
+        self.assertEqual(self.server.requests, [])
+
+    def test_expired_session_asks_to_sign_in(self):
+        self.sign_in("old")
+        self.assertEqual(self.claim(), 2)
+
+    def test_refused_or_offline(self):
+        self.sign_in("old")
+        self.server.error = (403, "gift_closed")
+        self.assertEqual(self.claim(), 1)
+        self.env["LUXAI_ORIGIN"] = "http://127.0.0.1:1"
+        self.assertEqual(self.claim(), 1)
+
+    @unittest.skipUnless(h.HAVE_WAYLAND, "luxwm (LUXWM_BUILD) or wl-test sysroot missing")
+    def test_button_signs_in_first(self):
+        good = self.tmp / "config/luxai/account.json"
+        login = self.tmp / "bin/luxos-account"
+        login.unlink(missing_ok=True)
+        login.write_text(f"#!/bin/sh\nmkdir -p {good.parent}\necho '{{\"sessionToken\": \"good\"}}' >{good}\n")
+        login.chmod(0o755)
+        app = h.WaylandApp([str(h.build("luxos-gift"))], self.env, ["click Open the Gift", "wait 2500", "click Get the Credits",
+                           "wait 3000", "dump", "wait 9000"], tmp=self.tmp)
+        self.addCleanup(app.close)
+        self.assertTrue(any("The credits are in your LuxAI account." in line for line in app.wait_dump()))
+        out = h.REPO / "out/gift-test"
+        out.mkdir(parents=True, exist_ok=True)
+        app.shot(out / "credits.png")
+        self.assertEqual(len(self.server.requests), 1)
 
 
 @unittest.skipUnless(h.HAVE_WAYLAND, "luxwm (LUXWM_BUILD) or wl-test sysroot missing")

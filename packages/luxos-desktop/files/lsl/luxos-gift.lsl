@@ -1,12 +1,14 @@
-# The Christmas gift from LuxOS: a box that opens with light and confetti; inside are wallpapers and ringtones.
+# The Christmas gift from LuxOS: a box that opens with light and confetti; inside are wallpapers, ringtones and LuxAI credits.
 #
 #   luxos-gift          the window
+#   luxos-gift --claim  adds the LuxAI credits to the signed-in account: 0 = added, 1 = failed, 2 = not signed in
 #   luxos-gift --auto   from luxos-gift.timer and after signing in: only at Christmas and only until it is opened
 load env, json, time
 load luxos_glib, glib as glib
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
 load luxos_settings_ui as ui
+load luxos_feedback as feedback
 load luxos_gift as gift
 load luxos_gift_draw as draw
 
@@ -22,7 +24,7 @@ OPENING_SECONDS = 1.6
 SNOW_SECONDS = 60.0
 
 S = {"time": 0.0, "opened_at": -1.0, "scene": 0, "confetti_area": 0, "pages": 0, "snow": [], "confetti": [], "cards": {},
-     "player": 0, "playing": "", "sounds": {}}
+     "player": 0, "playing": "", "sounds": {}, "credits_note": 0, "credits_button": 0}
 
 # ---- animation --------------------------------------------------------------------------------------------------
 
@@ -218,6 +220,61 @@ function add_rows(page, widgets):
     return 0
 end
 
+# ---- LuxAI credits ----------------------------------------------------------------------------------------------
+
+# Its own process, so the window does not freeze while the server answers
+function start_claim(may_sign_in):
+    call gtk.widget_set_sensitive(S["credits_button"], False)
+    return glib.spawn_watched_data([glib.readlink("/proc/self/exe"), "--claim"], on_claimed, may_sign_in)
+end
+
+function on_claimed(may_sign_in, pid, status):
+    # wait status: the exit code is in the upper byte
+    code = status // 256
+    if code == 2 and may_sign_in:
+        return glib.spawn_watched_data(["luxos-account", "login"], on_signed_in, 0)
+    end
+    if code == 0 and status == 0:
+        return gtk.label_set_text(S["credits_note"], i18n.T("The credits are in your LuxAI account."))
+    end
+    call gtk.label_set_text(S["credits_note"], i18n.T("The credits could not be added. Please try again later."))
+    return gtk.widget_set_sensitive(S["credits_button"], True)
+end
+
+function on_signed_in(unused, pid, status):
+    if status == 0:
+        return start_claim(False)
+    end
+    return gtk.widget_set_sensitive(S["credits_button"], True)
+end
+
+function on_credits(button):
+    return start_claim(True)
+end
+
+function build_credits(page):
+    S["credits_note"] = note(i18n.T("20,000 bonus credits for LuxAI. They are used after your monthly credits and last until the end of 2027."))
+    S["credits_button"] = gtk.button_new(i18n.T("Get the Credits"))
+    call gtk.widget_set_halign(S["credits_button"], gtk.ALIGN_CENTER)
+    call gtk.connect(S["credits_button"], "clicked", on_credits)
+    call gtk.box_pack_start(page, S["credits_note"], False, False, 0)
+    return gtk.box_pack_start(page, S["credits_button"], False, False, 0)
+end
+
+function claim():
+    account = feedback.load_account()
+    if account == None:
+        return 2
+    end
+    reply = feedback.request({}, account["sessionToken"], feedback.default_origin(), "/api/gift/christmas-2026")
+    if reply.get("status", 200) == 401:
+        return 2
+    end
+    return 0 if "data" in reply.keys() else 1
+end
+
+# ---- the last page ----------------------------------------------------------------------------------------------
+
 function on_clock(button):
     return glib.spawn_app(["luxos-clock-app"])
 end
@@ -241,6 +298,7 @@ function build_presents(window):
         call gtk.connect(clock, "clicked", on_clock)
         call gtk.box_pack_start(buttons, clock, False, False, 0)
     end
+    call build_credits(page)
     done = gtk.button_new(i18n.T("Done"))
     call gtk.widget_add_class(done, "suggested-action")
     call glib.connect_data(done, "clicked", 0, on_done, window)
@@ -312,6 +370,9 @@ function fullscreen_window():
 end
 
 function main():
+    if "--claim" in args:
+        return claim()
+    end
     if "--auto" in args:
         if exists("/run/archiso") or not gift.waiting():
             return 0
