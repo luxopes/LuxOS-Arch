@@ -12,6 +12,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 - Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).
 - Kontrola disku (`luxos-care disk-check` a nabídka obnovy) funguje i na ext4. Upozornění na chyby disku řekne, o který disk jde (`luxos-care` 1.0.0-39, `luxos-docs` 1.0.0-135).
+- LuxOS v klidu hlásí asi o 100 MB méně použité paměti a programy ji mohou využít. Jádro si zbytečně drželo velkou rezervu (`luxos-tweaks` 1.0.0-42).
 
 ### Nové v 1.1.0-x11
 

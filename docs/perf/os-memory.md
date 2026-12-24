@@ -153,3 +153,22 @@ Start a prihlaseni (systemd-analyze; okno plank od startu xfce4-session): pred 1
 
 Opakovani: `scripts/perf/mem-snapshot.py OUT.json` jako root ve VM (`scripts/vmctl.py put` + `exec`),
 login a klid jako ve `scripts/perf/vm-measure.sh`.
+
+## Kernel reserve vm.min_free_kbytes (2026-12-24)
+
+LuxOS 1.1.0 from the final ISO, KVM, 4 GB of RAM, 4 vCPU, 1280x800. `khugepaged` raises `vm.min_free_kbytes`
+to 67584 on every computer with huge pages. Nothing uses that memory, but `free` counts it as used.
+`luxos-tweaks 1.0.0-42` sets 32768.
+
+| `vm.min_free_kbytes` | Used when idle (MiB) | Kernel out of page | Runs |
+|---|---:|---:|---:|
+| 67584 | 618-679 | 0 | 7 |
+| 32768 | 537-548 | 3 | 7 |
+| 16384 | 494-517 | 1 | 2 |
+
+Every run filled the RAM and 1.2-1.9 GB of swap while downloading, writing files and starting programs.
+The time to fill the memory, the memory pressure and the answers of the compositor did not differ beyond
+the noise between runs. "Kernel out of page" is `page allocation failure` in `swap_cluster_alloc_table`:
+the kernel keeps the page in RAM and goes on. It killed one program for lack of memory with 67584 and one
+with 32768. `scx_lavd` kept running. The saving is a smaller reserve, not smaller programs.
+Not measured on a real computer.

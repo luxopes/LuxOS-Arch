@@ -20,6 +20,7 @@ DESC="user.slice protects at least the compositor and the desktop services toget
 ok test "$(low memory-protect.conf)" -ge $(( $(low memory-session.conf) + $(low memory-desktop.conf) ))
 DESC="user@.service passes on the whole protection of session.slice"
 ok test "$(low memory-manager.conf)" -ge "$(low memory-desktop.conf)"
+DESC="kernel reserve is 32 MB"; ok grep -qx 'vm.min_free_kbytes = 32768' "$F/99-luxos.conf"
 for pair in "memory-protect.conf usr/lib/systemd/system/user.slice.d/" "memory-protect.conf usr/lib/systemd/system/user-.slice.d/" \
             "memory-manager.conf usr/lib/systemd/system/user@.service.d/" "memory-desktop.conf usr/lib/systemd/user/session.slice.d/" \
             "memory-apps.conf usr/lib/systemd/user/app.slice.d/" "memory-session.conf usr/lib/systemd/system/session-.scope.d/" \
