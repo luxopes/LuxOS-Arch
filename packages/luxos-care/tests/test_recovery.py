@@ -266,6 +266,24 @@ class Recovery(Env):
         self.assertFalse(any(c[0] in ("umount", "mount") for c in self.cmds))
         self.assertFalse(any("--repair" in c for c in self.cmds))
 
+    EXT4 = [("/", "ext4", "/dev/sda2", "/", "rw"), ("/home", "ext4", "/dev/sdb1", "/", "rw"),
+            ("/boot", "vfat", "/dev/sda3", "/", "rw")]
+
+    def ext4_check(self, repair):
+        with mock.patch.object(snap, "mounts", lambda: self.EXT4):
+            self.assertFalse(snap.on_btrfs())
+            return rec.disk_check("", repair=repair, out=lambda *a: None)
+
+    def test_disk_check_ext4(self):
+        res = self.ext4_check(repair=False)
+        self.assertEqual([t for t, _ok, _o in res], ["e2fsck /", "e2fsck /home", "fsck /boot"])
+        self.assertIn(["e2fsck", "-n", "-f", "/dev/sda2"], self.cmds)
+        self.assertFalse(any(c[0] == "btrfs" for c in self.cmds))
+
+    def test_disk_check_never_repairs_mounted_ext4(self):
+        self.ext4_check(repair=True)
+        self.assertFalse(any(c[0] == "e2fsck" and "-n" not in c for c in self.cmds))
+
     def test_disk_check_repair(self):
         rec.disk_check(self.top, repair=True, out=lambda *a: None)
         self.assertIn(["btrfs", "scrub", "start", "-B", "-d", self.top], self.cmds)

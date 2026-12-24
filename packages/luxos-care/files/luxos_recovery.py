@@ -169,8 +169,13 @@ def repair_boot_partition(fstype, dev):
     return rc2 == 0, (log + "\n" + o2).strip()
 
 
+def ext_mounts():
+    """Mounted ext4 file systems with the system and home folders. -> [(mount point, device)]."""
+    return [(m[0], m[2]) for m in snap.mounts() if m[0] in ("/", "/home") and m[1] in ("ext2", "ext3", "ext4")]
+
+
 def disk_check(top, repair=False, out=print):
-    """Kontrola (repair=False: nic se nezapisuje). -> [(krok, ok, vystup)]."""
+    """Kontrola (repair=False: nic se nezapisuje). -> [(krok, ok, vystup)]. top is empty without btrfs."""
     results = []
     dev = snap.root_device()
 
@@ -181,11 +186,15 @@ def disk_check(top, repair=False, out=print):
         results.append((title, ok, o.strip()[-4000:]))
         return ok
 
-    step("btrfs device stats", ["btrfs", "device", "stats", "-c", top])
-    step("btrfs scrub", ["btrfs", "scrub", "start", "-B", "-d"] + ([] if repair else ["-r"]) + [top])
-    if dev:
+    if top:
+        step("btrfs device stats", ["btrfs", "device", "stats", "-c", top])
+        step("btrfs scrub", ["btrfs", "scrub", "start", "-B", "-d"] + ([] if repair else ["-r"]) + [top])
+    if top and dev:
         # Na pripojenem souboroveho systemu jen pro cteni (--force); opravu (--repair) LuxOS nedela nikdy
         step("btrfs check --readonly", ["btrfs", "check", "--readonly", "--force", dev])
+    for mp, bdev in ext_mounts():
+        # Never repaired here: the file system is mounted
+        step(f"e2fsck {mp}", fsck_cmd("ext4", bdev, False))
     for mp, fstype, bdev in boot_mounts():
         if not repair:
             # Pripojeny FAT ma vzdy priznak "dirty" (jadro) - samotny neni chyba

@@ -51,6 +51,10 @@ If a problem is found, LuxOS offers to repair what is safe: data that has a seco
 and the boot partition. It repairs only after you confirm it. LuxOS never runs the risky
 `btrfs check --repair`.
 
+On an ext4 disk it checks the system, `/home` and the boot partition with `e2fsck -n`. A mounted ext4
+file system cannot be repaired safely: start LuxOS from the USB installer and run
+`sudo e2fsck -f /dev/...` there.
+
 **2 Restore a snapshot.** Shows the snapshots, newest first, with the apps that were being installed
 or updated at that time. After you choose one and confirm it, LuxOS will start as it was at that
 moment after the next restart. Your files in `/home` do not change. The current system is not

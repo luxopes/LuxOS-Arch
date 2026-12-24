@@ -14,6 +14,7 @@ Stav pro aplikaci a relaci (vse citelne pro uzivatele, nic tajneho):
 
 LUXOS_CARE_ROOT predradi vsem cestam jiny koren (testy).
 """
+import collections
 import contextlib
 import fcntl
 import json
@@ -3015,12 +3016,31 @@ def esp_check():
     return 0, []
 
 
+def disk_of(device):
+    """sdd1 -> "sdd (WDC WD5000BPVT)"."""
+    path = os.path.realpath(P(f"/sys/class/block/{device}"))
+    if os.path.exists(path + "/partition"):
+        path = os.path.dirname(path)
+    name = os.path.basename(path)
+    try:
+        return f"{name} ({Path(path, 'device/model').read_text().strip()})"
+    except OSError:
+        return name
+
+
+def errors_by_disk(text):
+    """Kernel messages -> "sdd (WDC WD5000BPVT): 23, sda: 1"."""
+    names = re.findall(r"(?:\bdev |\bdevice |-fs \()([\w-]+)", text)
+    counts = collections.Counter(disk_of(name) for name in names)
+    return ", ".join(f"{disk}: {count}" for disk, count in counts.most_common())
+
+
 def fs_errors():
     out = []
     rc, txt = run(["journalctl", "-b", "-k", "-p", "err", "--no-pager", "-q", "-o", "cat",
-                   "--grep", "(EXT4-fs error|BTRFS (error|critical)|I/O error|FAT-fs.*error)"], timeout=60)
+                   "--grep", "(EXT4-fs error|Remounting filesystem read-only|BTRFS (error|critical)|I/O error|FAT-fs.*error)"], timeout=60)
     if rc == 0 and txt.strip():
-        out.append(f"{len(txt.splitlines())} kernel file system errors in this boot")
+        out.append(f"{len(txt.splitlines())} kernel file system errors in this boot ({errors_by_disk(txt)})")
     for u in failed_units():
         if u.startswith("systemd-fsck@"):
             out.append(f"file system check failed ({u})")

@@ -200,6 +200,11 @@ def root_info():
     return {"fstype": m[1], "source": source, "subvol": subvol}
 
 
+def on_btrfs():
+    """False only when the system runs directly from another file system (a started snapshot is an overlay)."""
+    return root_info()["fstype"] not in ("ext2", "ext3", "ext4")
+
+
 def root_device():
     """Blokove zarizeni systemoveho btrfs (i pri startu ze snimku, kdy je / overlay)."""
     info = root_info()

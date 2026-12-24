@@ -1614,6 +1614,24 @@ class HideAutoEntries(Root):
         self.assertEqual(self.r("/boot/loader/loader.conf"), "default arch.conf\ntimeout 5\n")
 
 
+class DiskErrors(Root):
+    def test_names_the_disk(self):
+        partition = os.path.join(self.root, "sys/devices/usb1/block/sdd/sdd1")
+        os.makedirs(partition)
+        os.makedirs(os.path.join(self.root, "sys/class/block"))
+        os.makedirs(os.path.join(os.path.dirname(partition), "device"))
+        for path, text in ((partition + "/partition", "1"), (os.path.dirname(partition) + "/device/model", "WDC 500\n")):
+            with open(path, "w") as f:
+                f.write(text)
+        for name, target in (("sdd", os.path.dirname(partition)), ("sdd1", partition)):
+            os.symlink(target, os.path.join(self.root, "sys/class/block", name))
+        text = ("I/O error, dev sdd, sector 236677120 op 0x0:(READ)\n"
+                "Buffer I/O error on dev sdd1, logical block 29584391, async page read\n"
+                "EXT4-fs error (device sda2): ext4_lookup:1: inode #2\n")
+        self.assertEqual(care.errors_by_disk(text), "sdd (WDC 500): 2, sda2: 1")
+        self.assertEqual(care.errors_by_disk("EXT4-fs (sda2): Remounting filesystem read-only"), "sda2: 1")
+
+
 class UpdateDetails(Root):
     """Historie: co presne se aktualizovalo (stara -> nova verze) - ulozene pri transakci, u starsich
     zaznamu dohledane v zaznamu jadra (jen cteni)."""

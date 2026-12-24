@@ -52,6 +52,7 @@ Obnova (LuxOS Recovery, /usr/lib/luxos/care/luxos-recovery):
                                     (root) kontrola disku, bez --repair nic nezapisuje
   luxos-care reinstall --yes        (root) preinstalace systemu se zachovanim /home a uctu
 """
+import contextlib
 import json
 import os
 import sys
@@ -306,7 +307,7 @@ def cmd_disk_check(args):
     need_root()
     repair = "--repair" in args
     try:
-        with snap.snapshot_lock(), snap.top_level() as top:
+        with snap.snapshot_lock(), snap.top_level() if snap.on_btrfs() else contextlib.nullcontext("") as top:
             res = rec.disk_check(top, repair=repair, out=lambda t: None if "--json" in args else print("… " + t))
     except snap.SnapshotError as e:
         sys.exit(snap_error(e))
