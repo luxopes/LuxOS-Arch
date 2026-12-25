@@ -7,6 +7,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - The terminal store (`lux` without a command) can also search the AUR and Flathub: type a name and press Alt-C. Before, these apps were missing there.
 - `lux search` with more words shows only AUR packages that match all of them.
 - `lux install` and `lux search` no longer print the needless error `curl: (22) … 404`.
+- On a slow connection a repeated download in `lux` waits longer than 10 s without data. When three servers in a row fail, it says that the connection is the problem.
 
 ### Fixed after 1.1.1
 

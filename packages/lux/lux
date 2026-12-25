@@ -179,14 +179,20 @@ repo_install() {
 
 # Chyby site od jadra citelne: "failed retrieving file X from Y" -> jedna kratka radka
 pac_net_filter() {  # pac_net_filter ZNACKA_SOUBOR (do souboru zapise "net", kdyz selhalo stahovani)
-    local line="" c host seen=""
+    local line="" c host seen=()
     pac_net_line() {
         # anglicky i cesky vystup jadra ("failed retrieving file 'X' from H" / "selhalo ziskani souboru 'X' z H")
         if [[ $line =~ (failed\ retrieving\ file|selhalo\ získání\ souboru)\ \'([^\']+)\'\ (from|z)\ ([^ :]+) ]]; then
             host=${BASH_REMATCH[4]}
-            [[ " $seen " == *" $host "* ]] ||
-                printf '%s  ↻ %s%s\n' "$D" "$(T "Server %s is not responding, trying another one…" "$host")" "$R" >&2
-            seen+=" $host"
+            if [[ " ${seen[*]} " != *" $host "* ]]; then
+                seen+=("$host")
+                # several servers in a row: the connection is the problem, so the rest is not listed
+                if ((${#seen[@]} < 3)); then
+                    printf '%s  ↻ %s%s\n' "$D" "$(T "Server %s is not responding, trying another one…" "$host")" "$R" >&2
+                elif ((${#seen[@]} == 3)); then
+                    printf '%s!%s %s\n' "$Y" "$R" "$(T "Your internet connection seems to be down or very slow.")" >&2
+                fi
+            fi
             echo net >"$1"
         elif [[ $line == *"too many errors from"* || $line == *"failed to retrieve some files"* ||
                 $line == *"příliš mnoho chyb"* || $line == *"získání některých souborů"* ]]; then
@@ -220,7 +226,8 @@ pac_run() {
         : >"$mark"
         if ((attempt > 1)); then
             printf '\n%s↻%s %s\n' "$Y" "$R" "$(T "Download failed, trying again (%s/3)…" "$attempt")"
-            extra=(--noconfirm)      # souhlas uz padl pri prvnim pokusu
+            # souhlas uz padl pri prvnim pokusu; a slow connection gets more time than 10 s without data
+            extra=(--noconfirm --disable-download-timeout)
             sleep 2
         fi
         as_root "$LUX_ENGINE" "$@" "${extra[@]}" 2> >(pac_net_filter "$mark")

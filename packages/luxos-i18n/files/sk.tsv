@@ -1032,6 +1032,7 @@ Connected to the network, but the internet is not available	Pripojené k sieti, 
 Sign in to the network to use the internet.	Na používanie internetu sa prihláste do siete.
 You are connected to the network, but the internet is not available.	Ste pripojení k sieti, ale internet nie je dostupný.
 Server %s is not responding, trying another one…	Server %s neodpovedá, skúšam iný…
+Your internet connection seems to be down or very slow.	Pripojenie k internetu zrejme nefunguje alebo je veľmi pomalé.
 Download failed, trying again (%s/3)…	Sťahovanie zlyhalo, skúšam znova (%s/3)…
 Some packages could not be downloaded. Check your internet connection and try again.	Niektoré balíky sa nepodarilo stiahnuť. Skontrolujte pripojenie k internetu a skúste to znova.
 Installed: %s	Nainštalované: %s

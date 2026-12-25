@@ -1032,6 +1032,7 @@ Connected to the network, but the internet is not available	Verbonden met het ne
 Sign in to the network to use the internet.	Log in bij het netwerk om internet te gebruiken.
 You are connected to the network, but the internet is not available.	Je bent verbonden met het netwerk, maar internet is niet beschikbaar.
 Server %s is not responding, trying another one…	Server %s reageert niet, er wordt een andere geprobeerd…
+Your internet connection seems to be down or very slow.	De internetverbinding lijkt verbroken of erg traag.
 Download failed, trying again (%s/3)…	Download mislukt, opnieuw proberen (%s/3)…
 Some packages could not be downloaded. Check your internet connection and try again.	Sommige pakketten konden niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw.
 Installed: %s	Geïnstalleerd: %s

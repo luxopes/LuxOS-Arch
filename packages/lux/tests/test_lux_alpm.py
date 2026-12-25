@@ -5,6 +5,7 @@
 Overuje formatovani vystupu, prikazovou radku, cteni konfigurace, prubeh transakci, strojovy
 rezim a srozumitelne chyby. Skutecne libalpm (podpisy, hooky, konflikty) se tu neoveruje.
 """
+import contextlib
 import importlib.util
 import io
 import os
@@ -486,6 +487,10 @@ class Config(unittest.TestCase):
             dirs.append(item.data.decode())
             node = item.next
         self.assertEqual(dirs[-2:], ["/etc/lux/hooks/", root + "/dalsi/"])
+        lib.alpm_option_get_disable_dl_timeout.argtypes = [ctypes.c_void_p]
+        self.assertEqual(lib.alpm_option_get_disable_dl_timeout(ptr), 0)
+        lux_alpm.allow_slow_downloads(h)
+        self.assertEqual(lib.alpm_option_get_disable_dl_timeout(ptr), 1)
         self.assertIsNone(lux_alpm._libalpm_handle(object()))
 
     def test_available_without_pyalpm(self):
@@ -805,6 +810,23 @@ class Transactions(unittest.TestCase):
         self.assertIn("trying again (2/3)", out)
         self.assertIn("Server mirror.example is not responding", out)
         self.assertEqual(h.local.get_pkg("htop").version, "3.3.0-2")
+
+    def test_slow_server_gets_more_time_after_first_failure(self):
+        def prep(h):
+            h.commit_errors.append(fake.error("failed to retrieve some files", 54, None))
+        _rc, _out, h = run(["-y", "install", "htop"], prepare=prep)
+        self.assertTrue(h.disable_dl_timeout)
+        _rc, _out, h = run(["-y", "install", "htop"])
+        self.assertFalse(getattr(h, "disable_dl_timeout", False))
+
+    def test_many_failed_servers_mean_broken_connection(self):
+        out = io.StringIO()
+        cb = lux_alpm.Callbacks(lux_alpm.UI(color="never", out=out))
+        with contextlib.redirect_stderr(out):
+            for n in range(1, 6):
+                cb.log(lux_alpm.LOG_ERROR, f"failed retrieving file 'x.db' from m{n}.example : Connection timed out")
+        self.assertEqual(out.getvalue().count("is not responding"), 2)
+        self.assertEqual(out.getvalue().count("Your internet connection seems to be down or very slow."), 1)
 
     def test_network_gives_up_after_three(self):
         def prep(h):

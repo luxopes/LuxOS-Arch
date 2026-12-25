@@ -301,6 +301,7 @@ PKG_MANAGERS = {"lux-engine", "lux-engine-key", "pacman", "makepkg", "pacstrap",
                 "pamac-daemon", "packagekitd"}
 PKG_SCRIPTS = {"lux_alpm.py": "lux", "luxos-care": "LuxOS Care", "luxos_care.py": "LuxOS Care",
                "luxos-update": "LuxOS Care", "luxos-store-helper": "LuxOS Store"}
+SERVERS_DOWN = 3      # so many failed servers in a row mean a broken connection
 LOCK_WAIT = float(os.environ.get("LUX_LOCK_WAIT", "300"))     # s: jak dlouho cekat na jinou aktualizaci
 
 
@@ -648,6 +649,16 @@ def _add_hookdirs(h, dirs):
     return all(lib.alpm_option_add_hookdir(ptr, os.fsencode(d)) == 0 for d in dirs)
 
 
+def allow_slow_downloads(h):
+    """libalpm gives up on a server after 10 s without data, which is too early on a slow connection."""
+    if _try_set(h, "disable_dl_timeout", True):
+        return
+    found = _libalpm_handle(h)
+    if found:
+        lib, handle = found
+        lib.alpm_option_set_disable_dl_timeout(ctypes.c_void_p(handle), 1)
+
+
 def build_handle(api, conf):
     """pyalpm.Handle nastaveny jako jadro. Co pyalpm neumi a v konfiguraci se pouziva, je chyba
     (vyjimka s rc 3) - lux pak radeji pouzije lux-engine, nez aby se choval jinak."""
@@ -703,7 +714,7 @@ def build_handle(api, conf):
     if conf.has("UseSyslog"):
         _try_set(h, "usesyslog", True)
     if conf.has("DisableDownloadTimeout"):
-        _try_set(h, "disable_dl_timeout", True)
+        allow_slow_downloads(h)
     if conf.get("ParallelDownloads", "").isdigit():
         _try_set(h, "parallel_downloads", int(conf.get("ParallelDownloads")))
     if conf.get("XferCommand"):
@@ -1365,8 +1376,7 @@ class Callbacks:
             m = re.search(r"failed retrieving file '[^']*' from (\S+?)\s*:", msg)
             if m and m.group(1) not in self.hosts and not self.ui.machine:
                 self.hosts.add(m.group(1))
-                self.ui.write(self.ui.dim("  ↻ " + _("Server %s is not responding, trying another one…") % m.group(1)),
-                              err=True)
+                self.server_failed(m.group(1), len(self.hosts))
         elif level == LOG_WARNING:
             self.log_warnings.append(msg)
             self.ui.compat(f"warning: {msg}")
@@ -1374,6 +1384,13 @@ class Callbacks:
                 self.pacnew += 1
             if self.ui.verbose and not self.ui.machine:
                 self.ui.write(self.ui.yellow("! ") + msg, err=True)
+
+    def server_failed(self, host, count):
+        """Several servers in a row: the connection is the problem, so the rest is not listed."""
+        if count < SERVERS_DOWN:
+            self.ui.write(self.ui.dim("  ↻ " + _("Server %s is not responding, trying another one…") % host), err=True)
+        elif count == SERVERS_DOWN:
+            self.ui.write(self.ui.yellow("! ") + _("Your internet connection seems to be down or very slow."), err=True)
 
     def question(self, *args):
         """Otazky libalpm. S -y (a ve strojovem rezimu) odpovi jako pacman --noconfirm."""
@@ -1611,6 +1628,7 @@ class Lux:
             time.sleep(1)
 
     def retry_notice(self, attempt, attempts):
+        allow_slow_downloads(self.h)
         self.ui.emit("RETRY", attempt)
         if not self.ui.machine:
             self.ui.write(self.ui.yellow("↻ ") + _("Download failed, trying again (%s/3)…") % attempt)

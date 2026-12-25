@@ -13,6 +13,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Terminálový obchod (`lux` bez příkazu) umí hledat i v AUR a na Flathubu: napsat název a stisknout Alt-C. Dřív v něm tyto aplikace nebyly (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154, `luxos-docs` 1.0.0-137).
 - `lux search` s více slovy ukáže z AUR jen balíčky, kterým odpovídají všechna slova (`lux` 0.3.0-49).
 - `lux install` a `lux search` už nevypisují zbytečnou chybu `curl: (22) … 404` (`lux` 0.3.0-49).
+- Na pomalém připojení `lux` při opakování čeká déle než 10 s bez dat. Když neodpovídají tři servery po sobě, řekne, že je problém v připojení (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154).
 
 ### Opraveno po 1.1.1
 

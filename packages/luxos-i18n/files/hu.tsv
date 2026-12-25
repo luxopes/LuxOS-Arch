@@ -1032,6 +1032,7 @@ Connected to the network, but the internet is not available	Csatlakozva a háló
 Sign in to the network to use the internet.	Az internet használatához jelentkezz be a hálózatba.
 You are connected to the network, but the internet is not available.	Csatlakoztál a hálózathoz, de az internet nem érhető el.
 Server %s is not responding, trying another one…	A(z) %s szerver nem válaszol, másik kipróbálása…
+Your internet connection seems to be down or very slow.	Úgy tűnik, az internetkapcsolat nem működik vagy nagyon lassú.
 Download failed, trying again (%s/3)…	A letöltés nem sikerült, újrapróbálás (%s/3)…
 Some packages could not be downloaded. Check your internet connection and try again.	Néhány csomagot nem sikerült letölteni. Ellenőrizd az internetkapcsolatot, és próbáld újra.
 Installed: %s	Telepítve: %s

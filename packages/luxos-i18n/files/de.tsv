@@ -1032,6 +1032,7 @@ Connected to the network, but the internet is not available	Mit dem Netzwerk ver
 Sign in to the network to use the internet.	Melden Sie sich beim Netzwerk an, um das Internet zu nutzen.
 You are connected to the network, but the internet is not available.	Sie sind mit dem Netzwerk verbunden, aber das Internet ist nicht verfügbar.
 Server %s is not responding, trying another one…	Server %s antwortet nicht, ein anderer wird versucht …
+Your internet connection seems to be down or very slow.	Die Internetverbindung ist anscheinend unterbrochen oder sehr langsam.
 Download failed, trying again (%s/3)…	Download fehlgeschlagen, neuer Versuch (%s/3) …
 Some packages could not be downloaded. Check your internet connection and try again.	Einige Pakete konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.
 Installed: %s	Installiert: %s
