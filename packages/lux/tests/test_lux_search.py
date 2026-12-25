@@ -118,6 +118,12 @@ class AUR(unittest.TestCase):
         self.assertEqual(rpc.calls, [("/search/vim", {"by": "name-desc"})])
         self.assertEqual([r[0] for r in rows], ["editor-x", "vim-plug", "neovim-git", "vim-git", "gvim-gtk2"])
 
+    def test_more_words_must_all_match(self):
+        rpc = FakeRPC()
+        rows = lc.aur_search(["vim git"], fetch=rpc)
+        self.assertEqual(rpc.calls, [("/search/vim", {"by": "name-desc"})])
+        self.assertEqual([r[0] for r in rows], ["neovim-git", "vim-git"])
+
     def test_starts_with_filters_locally(self):
         rpc = FakeRPC()
         rows = lc.aur_search(["^vim"], fetch=rpc)

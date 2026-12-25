@@ -559,24 +559,26 @@ def aur_get(path, params=None, timeout=20):
 
 def aur_search(terms, fetch=None, limit=20):
     """[(nazev, verze, popis)] podle oblibenosti; None = nedostupne, AUR_SHORT = vzor bez 2 pismen.
-    Obycejne slovo: jako drive (by=name-desc, prvni slovo). Vzor: AUR umi jen podretezec nazvu
+    Obycejna slova: dotaz na nejdelsi (by=name-desc), ostatni musi byt v nazvu nebo popisu. Vzor: AUR umi jen podretezec nazvu
     (by=name), proto dotaz na nejdelsi text vzoru a presna shoda (^, $, *, ?) az tady."""
     import urllib.parse  # noqa: PLC0415
     fetch = fetch or aur_get
     terms = [t for t in terms if t]
     if not terms:
         return []
-    if any(is_pattern(t) for t in terms):
+    pattern = any(is_pattern(t) for t in terms)
+    if pattern:
         lit = search_literal(terms)
         if len(lit) < 2:
             return AUR_SHORT
         d = fetch("/search/" + urllib.parse.quote(lit, safe=""), {"by": "name"})
     else:
-        d = fetch("/search/" + urllib.parse.quote(terms[0], safe=""), {"by": "name-desc"})
+        terms = " ".join(terms).split()
+        d = fetch("/search/" + urllib.parse.quote(max(terms, key=len), safe=""), {"by": "name-desc"})
     if not isinstance(d, dict):
         return None
     res = [r for r in d.get("results") or [] if isinstance(r, dict) and r.get("Name")]
-    if any(is_pattern(t) for t in terms):
+    if pattern or len(terms) > 1:
         res = [r for r in res if search_match(terms, str(r["Name"]), str(r.get("Description") or ""))]
     res.sort(key=lambda r: -float(r.get("Popularity") or 0))
     return [(clean(r["Name"]), clean(r.get("Version") or ""), clean(r.get("Description") or ""))

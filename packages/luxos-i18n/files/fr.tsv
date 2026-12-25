@@ -159,6 +159,7 @@ The interactive mode needs fzf (lux install fzf)	Le mode interactif nécessite f
 The interactive mode needs expac (lux install expac)	Le mode interactif nécessite expac (lux install expac)
 Enter install · Ctrl-R remove · Ctrl-U update system · Tab select more	Enter installer · Ctrl-R supprimer · Ctrl-U mettre à jour le système · Tab sélection multiple
 Alt-L LuxOS apps · Alt-I installed · Alt-A all · Esc quit	Alt-L apps LuxOS · Alt-I installés · Alt-A tous · Esc quitter
+Alt-C search the typed text in the community (AUR, Flathub)	Alt-C chercher le texte saisi dans la communauté (AUR, Flathub)
 LuxOS apps	Apps LuxOS
 Installed	Installés
 All packages	Tous les paquets

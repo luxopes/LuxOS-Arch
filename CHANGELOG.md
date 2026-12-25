@@ -8,6 +8,12 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Nové po 1.1.1
+
+- Terminálový obchod (`lux` bez příkazu) umí hledat i v AUR a na Flathubu: napsat název a stisknout Alt-C. Dřív v něm tyto aplikace nebyly (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154, `luxos-docs` 1.0.0-137).
+- `lux search` s více slovy ukáže z AUR jen balíčky, kterým odpovídají všechna slova (`lux` 0.3.0-49).
+- `lux install` a `lux search` už nevypisují zbytečnou chybu `curl: (22) … 404` (`lux` 0.3.0-49).
+
 ### Opraveno v 1.1.1
 
 - Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).

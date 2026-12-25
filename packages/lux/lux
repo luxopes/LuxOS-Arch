@@ -1519,6 +1519,28 @@ tui_sync_list() {  # repo<TAB>nazev<TAB>verze<TAB>popis
     fi
 }
 
+# AUR and Flathub are searched only on request: every search asks their servers.
+tui_community() {  # tui_community TEXT -> lines "shown<TAB>package or app ID<TAB>description"
+    ((AUR)) && LUX_AUR_RPC=$LUX_AUR_RPC "$LUX_COMMUNITY" aur-search -- "$1" 2>/dev/null | tui_community_rows AUR
+    ((FLATPAK)) && "$LUX_COMMUNITY" flathub-search -- "$1" 2>/dev/null | tui_community_rows Flathub
+}
+tui_community_rows() {  # tui_community_rows SOURCE
+    awk -F'\t' -v source="$1" '{
+        printf "\033[2m  %-7s\033[0m \033[1m%-26.26s\033[0m \033[2m%-14.14s\033[0m %s\t%s\t%s\n", source, $1, $2, $3, $1, $3
+    }'
+}
+# The selected row decides the source. A failed installation must not close the store.
+tui_install_community() {
+    local p
+    for p; do
+        if [[ $p =~ $APP_ID_RE ]]; then
+            (cmd_install "$p")
+        else
+            (ONLY=aur; cmd_install "$p")
+        fi
+    done
+}
+
 cmd_tui() {
     command -v fzf &>/dev/null || die "$(T "The interactive mode needs fzf (lux install fzf)")"
     # cerstvy system (napr. live ISO) jeste nema seznamy baliku z repozitaru
@@ -1526,33 +1548,42 @@ cmd_tui() {
         say "$(T "Downloading the list of available software first")"
         if alpm_ok; then alpm_root sync || exit 1; else pac_run -Sy || exit 1; fi
     fi
-    local filter=all out key label
+    local filter=all query="" out key label rc preview
     local -a sel
     local header
     header="$(T "Enter install · Ctrl-R remove · Ctrl-U update system · Tab select more")"$'\n'
-    header+="$(T "Alt-L LuxOS apps · Alt-I installed · Alt-A all · Esc quit")"
+    header+="$(T "Alt-L LuxOS apps · Alt-I installed · Alt-A all · Esc quit")"$'\n'
+    header+="$(T "Alt-C search the typed text in the community (AUR, Flathub)")"
     while :; do
         case $filter in
             luxos) label=" ✦ lux · $(T "LuxOS apps") " ;;
             installed) label=" ✦ lux · $(T "Installed") " ;;
+            community) label=" ✦ lux · AUR + Flathub: $query " ;;
             *) label=" ✦ lux · $(T "All packages") " ;;
         esac
-        out=$(tui_list "$filter" | fzf --ansi --multi --layout=reverse --height=100% \
+        preview='lux __preview {2}'
+        [[ $filter == community ]] && preview='printf "%s\n\n%s\n" {2} {3}'
+        out=$(if [[ $filter == community ]]; then tui_community "$query"; else tui_list "$filter"; fi | fzf --ansi --multi --layout=reverse --height=100% \
             --border=rounded --border-label="$label" --prompt="$(T "Search") › " \
             --header="$header" --header-first --delimiter=$'\t' --with-nth=1 \
-            --preview='lux __preview {2}' --preview-window='right,45%,border-left,wrap' \
+            --preview="$preview" --preview-window='right,45%,border-left,wrap' \
             --color='border:#7b6cff,label:#a77bff,prompt:#a77bff,pointer:#a77bff,marker:#5fd7a7,hl:#ffb86c,hl+:#ffb86c' \
             --pointer='▌' --marker='✓' --tiebreak=begin,length --no-hscroll --ellipsis='…' \
-            --expect=enter,ctrl-r,ctrl-u,alt-l,alt-i,alt-a) || return 0
-        key=$(head -n1 <<<"$out")
-        mapfile -t sel < <(tail -n +2 <<<"$out" | cut -f2)
+            --print-query --expect=enter,ctrl-r,ctrl-u,alt-l,alt-i,alt-a,alt-c)
+        rc=$?
+        ((rc > 1)) && return 0      # 1 = no row matches the typed text
+        key=$(sed -n 2p <<<"$out")
+        mapfile -t sel < <(tail -n +3 <<<"$out" | cut -f2)
         case $key in
             alt-l) filter=luxos; continue ;;
             alt-i) filter=installed; continue ;;
             alt-a) filter=all; continue ;;
+            alt-c) filter=community; query=$(head -n1 <<<"$out"); continue ;;
             ctrl-u) cmd_update ;;
             ctrl-r) ((${#sel[@]})) && cmd_remove "${sel[@]}" ;;
-            *) ((${#sel[@]})) && cmd_install "${sel[@]}" ;;
+            *)
+                ((${#sel[@]})) || continue
+                if [[ $filter == community ]]; then tui_install_community "${sel[@]}"; else cmd_install "${sel[@]}"; fi ;;
         esac
         printf '\n'
         read -rp "$(T "Press Enter to continue")" _

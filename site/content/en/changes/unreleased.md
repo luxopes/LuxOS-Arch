@@ -2,6 +2,12 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### New after 1.1.1
+
+- The terminal store (`lux` without a command) can also search the AUR and Flathub: type a name and press Alt-C. Before, these apps were missing there.
+- `lux search` with more words shows only AUR packages that match all of them.
+- `lux install` and `lux search` no longer print the needless error `curl: (22) … 404`.
+
 ### Fixed in 1.1.1
 
 - You can keep typing right after a screenshot. Before, the preview in the corner took the keyboard until it disappeared.

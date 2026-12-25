@@ -48,8 +48,9 @@ lp_index() {
         rm -f "$file" "$file.src"
     fi
     if [[ ! -s $file || -n $(find "$file" -mmin +30 2>/dev/null) || ${LUX_REFRESH:-0} == 1 ]]; then
-        if curl -fsSL --connect-timeout 5 --max-time 15 -o "$file.new" "$LUX_INDEX_URL/index.json" &&
-           curl -fsSL --connect-timeout 5 --max-time 15 -o "$file.new.sig" "$LUX_INDEX_URL/index.json.sig" &&
+        # quiet: the server has no index while there are no .lux packages
+        if curl -fsL --connect-timeout 5 --max-time 15 -o "$file.new" "$LUX_INDEX_URL/index.json" &&
+           curl -fsL --connect-timeout 5 --max-time 15 -o "$file.new.sig" "$LUX_INDEX_URL/index.json.sig" &&
            lp_verify "$file.new" "$file.new.sig" &&
            new=$(jq -r '.generated // 0 | floor' "$file.new" 2>/dev/null) &&
            old=$( { [[ -s $file ]] && jq -r '.generated // 0 | floor' "$file"; } 2>/dev/null || echo 0) &&

@@ -58,7 +58,7 @@ case "$(basename "$0")" in
   lux-config)
     case $1 in
       env) [[ ${LUX_CONFIG_RC:-0} == 0 ]] || { echo "lux: error in the configuration: /etc/lux/lux.conf:3: unknown key 'x'" >&2; exit 1; }
-           printf 'AUR=0\nREVIEW_PKGBUILD=1\nFLATPAK=0\nCLEAN_KEEP=3\nLUX_ENGINE_CONF=/run/lux/engine.conf\n' ;;
+           printf 'AUR=%s\nREVIEW_PKGBUILD=1\nFLATPAK=%s\nCLEAN_KEEP=3\nLUX_ENGINE_CONF=/run/lux/engine.conf\n' "${FAKE_COMMUNITY:-0}" "${FAKE_COMMUNITY:-0}" ;;
       check) exit ${LUX_CONFIG_RC:-0} ;;
       mirrors-import) cp "$2" "$4.converted" ;;
     esac ;;
@@ -75,7 +75,7 @@ exit 0
 """
 
 
-class CLI(unittest.TestCase):
+class CLIBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="lux-cli-test-")
         self.bin = os.path.join(self.tmp, "bin")
@@ -148,6 +148,8 @@ class CLI(unittest.TestCase):
             out.append(" ".join(words))
         return out
 
+
+class CLI(CLIBase):
     def test_domain(self):
         """lux domain: preda vse prikazu lux-domain (balik luxos-domain), -y jako --yes; bez baliku rada."""
         stub = os.path.join(self.bin, "lux-domain")
@@ -671,6 +673,65 @@ class CLI(unittest.TestCase):
         self.assertIn("config file(s) to merge", out)
         self.assertNotIn("No pending config files", out)
         self.assertEqual(rc, 1)
+
+
+class CommunityInStore(CLIBase):
+    """Alt-C in the terminal store searches the AUR and Flathub for the typed text."""
+    FZF = """#!/bin/bash
+n=$(($(cat "$LOG/count" 2>/dev/null) + 1))
+echo $n >"$LOG/count"
+cat >"$LOG/rows$n"
+cat "$LOG/answer$n" 2>/dev/null || exit 130
+[[ $(wc -l <"$LOG/answer$n") -gt 2 ]]
+"""
+    COMMUNITY = """#!/bin/bash
+echo "$*" >>"$LOG/community.log"
+case $1 in
+  aur-search) printf 'claude-code\\t2.1-1\\tCoding tool\\n' ;;
+  flathub-search) printf 'org.example.App\\tExample\\tAn app\\ticon\\n' ;;
+esac
+"""
+
+    def setUp(self):
+        super().setUp()
+        for name, text in (("fzf", self.FZF), ("community", self.COMMUNITY)):
+            path = os.path.join(self.bin, name)
+            with open(path, "w") as f:
+                f.write(text)
+            os.chmod(path, 0o755)
+        sync = os.path.join(self.tmp, "sync")
+        os.makedirs(sync)
+        open(os.path.join(sync, "core.db"), "w").close()
+        self.env.update(LUX_COMMUNITY=os.path.join(self.bin, "community"), LUX_SYNC_DIR=sync,
+                        FAKE_COMMUNITY="1")
+
+    def store(self, *answers):
+        """Runs the store; every answer is what fzf prints: the typed text, the key, the selected rows."""
+        for number, answer in enumerate(answers, 1):
+            with open(os.path.join(self.log, f"answer{number}"), "w") as f:
+                f.write(answer)
+        code, out = self.lux("tui")
+        self.assertEqual(code, 0, out)
+        return out
+
+    def rows(self, number):
+        with open(os.path.join(self.log, f"rows{number}")) as f:
+            return [line.split("\t")[1:] for line in f.read().splitlines()]
+
+    def test_search_without_a_match_in_repositories(self):
+        self.store("claude code\nalt-c\n")
+        self.assertEqual(self.calls("community"), ["aur-search -- claude code", "flathub-search -- claude code"])
+        self.assertEqual(self.rows(2), [["claude-code", "Coding tool"], ["org.example.App", "An app"]])
+
+    def test_failed_installation_keeps_the_store_open(self):
+        out = self.store("claude\nalt-c\n", "\nenter\nshown\tclaude-code\tCoding tool\n")
+        self.assertIn("'claude-code' not found", out)       # the stub of the AUR knows no package
+        self.assertFalse([c for c in self.backend() if c.startswith("resolve")])   # the AUR only
+        self.assertEqual(len(self.rows(3)), 2)
+
+    def test_enter_without_a_match_keeps_the_store_open(self):
+        self.store("nothing\nenter\n")
+        self.assertTrue(os.path.exists(os.path.join(self.log, "rows2")))
 
 
 class CommunityUpdate(unittest.TestCase):
