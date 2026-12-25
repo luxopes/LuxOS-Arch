@@ -306,9 +306,9 @@ Automatic background updates are done by LuxOS Care — see [care-updates.md](ca
 
 ## Interactive terminal store (TUI)
 
-`lux` without arguments opens an fzf store (LuxOS apps first, `●` = installed). Keys: Enter install,
+`lux` alone opens an fzf store (LuxOS apps first, `●` = installed). Keys: Enter install,
 Ctrl-R remove, Ctrl-U update, Tab select more, Alt-L LuxOS apps, Alt-I installed, Alt-A all,
-Alt-C search the typed name in the AUR and Flathub (not in the list), Esc quit.
+Alt-C AUR and Flathub, Esc quit.
 
 ## Machine mode (for apps)
 
