@@ -90,12 +90,26 @@ class CsdWindows(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("celluloid"), "Celluloid is not installed")
     def test_celluloid_keeps_only_its_client_side_title_bar(self):
+        self.check_celluloid(maximized=False)
+
+    @unittest.skipUnless(shutil.which("celluloid"), "Celluloid is not installed")
+    def test_celluloid_opened_maximized_has_one_title_bar(self):
+        self.check_celluloid(maximized=True)
+
+    def check_celluloid(self, maximized):
+        config = os.path.join(self.s.dir, "config")
+        settings = os.path.join(config, "glib-2.0", "settings")
+        os.makedirs(settings)
+        with open(os.path.join(settings, "keyfile"), "w") as f:
+            f.write(f"[io/github/celluloid-player/celluloid/window-state]\nmaximized={str(maximized).lower()}\n")
+        self.env.update(XDG_CONFIG_HOME=config, GSETTINGS_BACKEND="keyfile")
         app = subprocess.Popen(["celluloid"], env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.procs.append(app)
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             window = self.s.state()["views"].get("Celluloid")
             if window is not None:
+                self.assertEqual(window["maximized"], int(maximized))
                 self.assertEqual(window["top"], 0, "Celluloid already draws its own header bar")
                 return
             self.assertIsNone(app.poll(), "Celluloid exited before mapping a window")

@@ -14,6 +14,10 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - `lux search` s více slovy ukáže z AUR jen balíčky, kterým odpovídají všechna slova (`lux` 0.3.0-49).
 - `lux install` a `lux search` už nevypisují zbytečnou chybu `curl: (22) … 404` (`lux` 0.3.0-49).
 
+### Opraveno po 1.1.1
+
+- Videa (Celluloid) už nemají dvě lišty s tlačítky, když se otevřou rovnou maximalizovaná. Totéž platí pro další aplikace GTK 4 s vlastní lištou (`luxcomp` 0.1.0-63).
+
 ### Opraveno v 1.1.1
 
 - Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).

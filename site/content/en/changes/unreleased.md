@@ -8,6 +8,10 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - `lux search` with more words shows only AUR packages that match all of them.
 - `lux install` and `lux search` no longer print the needless error `curl: (22) … 404`.
 
+### Fixed after 1.1.1
+
+- Videos (Celluloid) no longer has two title bars when it opens maximized. The same goes for other GTK 4 apps with their own title bar.
+
 ### Fixed in 1.1.1
 
 - You can keep typing right after a screenshot. Before, the preview in the corner took the keyboard until it disappeared.

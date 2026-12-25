@@ -657,6 +657,23 @@ new_kde_decoration(struct wl_listener *listener, void *data)
 	kde_mode_request(k->d);
 }
 
+static enum wl_iterator_result
+find_kde_manager(struct wl_resource *resource, void *data)
+{
+	bool *found = data;
+	*found = strcmp(wl_resource_get_class(resource), "org_kde_kwin_server_decoration_manager") == 0;
+	return *found ? WL_ITERATOR_STOP : WL_ITERATOR_CONTINUE;
+}
+
+/* GTK asks for our title bar through the KDE protocol. A client that knows it and did not ask draws its own. */
+static bool
+client_knows_kde_decoration(struct wlr_surface *s)
+{
+	bool found = false;
+	wl_client_for_each_resource(wl_resource_get_client(s->resource), find_kde_manager, &found);
+	return found;
+}
+
 /* Dekorace KDE může vzniknout ještě před rolí okna, proto ji zkontrolujeme při mapování. */
 static void
 check_client_decoration(struct view *v, bool mapping)
@@ -682,8 +699,9 @@ check_client_decoration(struct view *v, bool mapping)
 		}
 	}
 	/* GTK 4 s vlastním záhlavím nemusí vyjednat dekorace. Geometrii okna odsazuje
-	 * dovnitř povrchu kvůli vlastnímu stínu, takže další záhlaví nepřidáváme. */
-	if (client_shadow && !view_sandbox(v)) {
+	 * dovnitř povrchu kvůli vlastnímu stínu, takže další záhlaví nepřidáváme.
+	 * A window opened maximized has no shadow. */
+	if ((client_shadow || client_knows_kde_decoration(s)) && !view_sandbox(v)) {
 		emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_DECORATION, 0,
 			LUXCOMP_ORIGIN_CLIENT);
 	}
