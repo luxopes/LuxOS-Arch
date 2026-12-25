@@ -2,7 +2,7 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
-### Fixed after 1.1.0
+### Fixed in 1.1.1
 
 - You can keep typing right after a screenshot. Before, the preview in the corner took the keyboard until it disappeared.
 - The disk check (`luxos-care disk-check` and the recovery menu) also works on ext4. The warning about disk errors names the disk.

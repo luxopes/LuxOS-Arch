@@ -1,0 +1,72 @@
+{
+ "version": "1.1.1",
+ "codename": "Vega",
+ "items": [
+  {
+   "icon": "network-wired-symbolic",
+   "title": {
+    "en": "Switch for the wired network",
+    "cs": "Přepínač kabelové sítě",
+    "sk": "Prepínač káblovej siete",
+    "pl": "Przełącznik sieci przewodowej",
+    "uk": "Перемикач дротової мережі",
+    "hu": "Kapcsoló a vezetékes hálózathoz",
+    "de": "Schalter für das Kabelnetzwerk",
+    "fr": "Interrupteur du réseau filaire",
+    "es": "Interruptor de la red por cable",
+    "it": "Interruttore della rete cablata",
+    "pt": "Interruptor da rede com fio",
+    "nl": "Schakelaar voor het bekabelde netwerk",
+    "sv": "Reglage för trådbundet nätverk"
+   },
+   "text": {
+    "en": "With a cable plugged in, the network window in the top bar can turn the wired connection off and on.",
+    "cs": "Se zapojeným kabelem jde v okně sítí v horní liště kabelové připojení vypnout a zapnout.",
+    "sk": "So zapojeným káblom sa dá v okne sietí v hornej lište káblové pripojenie vypnúť a zapnúť.",
+    "pl": "Po podłączeniu kabla w oknie sieci na górnym pasku można wyłączyć i włączyć połączenie przewodowe.",
+    "uk": "Коли кабель під’єднано, у вікні мереж на верхній панелі можна вимкнути й увімкнути дротове з’єднання.",
+    "hu": "Csatlakoztatott kábellel a felső sáv hálózati ablakában ki- és bekapcsolhatod a vezetékes kapcsolatot.",
+    "de": "Bei eingestecktem Kabel lässt sich die Kabelverbindung im Netzwerkfenster der oberen Leiste aus- und einschalten.",
+    "fr": "Quand un câble est branché, la fenêtre des réseaux de la barre supérieure permet de couper et de rétablir la connexion filaire.",
+    "es": "Con un cable conectado, la ventana de redes de la barra superior permite apagar y encender la conexión por cable.",
+    "it": "Con un cavo collegato, la finestra delle reti nella barra superiore può spegnere e accendere la connessione cablata.",
+    "pt": "Com um cabo conectado, a janela de redes da barra superior permite desligar e ligar a conexão com fio.",
+    "nl": "Met een aangesloten kabel kun je de bekabelde verbinding in het netwerkvenster van de bovenste balk uit- en inschakelen.",
+    "sv": "När en kabel är ansluten kan du stänga av och slå på den trådbundna anslutningen i nätverksfönstret i den övre panelen."
+   }
+  },
+  {
+   "icon": "object-select-symbolic",
+   "title": {
+    "en": "Fixes",
+    "cs": "Opravy",
+    "sk": "Opravy",
+    "pl": "Poprawki",
+    "uk": "Виправлення",
+    "hu": "Javítások",
+    "de": "Fehlerbehebungen",
+    "fr": "Corrections",
+    "es": "Correcciones",
+    "it": "Correzioni",
+    "pt": "Correções",
+    "nl": "Verbeteringen",
+    "sv": "Rättningar"
+   },
+   "text": {
+    "en": "You can type right after a screenshot, Control Center shows the same battery time as the top bar, and the disk check works on ext4 too.",
+    "cs": "Po snímku obrazovky jde hned psát, Ovládací centrum ukazuje stejný čas baterie jako horní lišta a kontrola disku funguje i na ext4.",
+    "sk": "Po snímke obrazovky sa dá hneď písať, Ovládacie centrum ukazuje rovnaký čas batérie ako horná lišta a kontrola disku funguje aj na ext4.",
+    "pl": "Po zrzucie ekranu można od razu pisać, Centrum sterowania pokazuje ten sam czas baterii co górny pasek, a sprawdzanie dysku działa też na ext4.",
+    "uk": "Після знімка екрана можна одразу друкувати, Центр керування показує той самий час батареї, що й верхня панель, а перевірка диска працює і на ext4.",
+    "hu": "Képernyőkép után azonnal írhatsz, a Vezérlőközpont ugyanazt az akkumulátoridőt mutatja, mint a felső sáv, és a lemezellenőrzés ext4-en is működik.",
+    "de": "Nach einem Screenshot können Sie sofort weiterschreiben, das Kontrollzentrum zeigt dieselbe Akkulaufzeit wie die obere Leiste, und die Festplattenprüfung funktioniert auch mit ext4.",
+    "fr": "Vous pouvez écrire juste après une capture d’écran, le Centre de contrôle affiche la même autonomie que la barre supérieure et la vérification du disque fonctionne aussi avec ext4.",
+    "es": "Puedes escribir justo después de una captura, el Centro de control muestra el mismo tiempo de batería que la barra superior y la comprobación del disco también funciona en ext4.",
+    "it": "Puoi scrivere subito dopo uno screenshot, il Centro di Controllo mostra la stessa autonomia della barra superiore e il controllo del disco funziona anche su ext4.",
+    "pt": "Você pode digitar logo após uma captura de tela, a Central de Controle mostra o mesmo tempo de bateria da barra superior e a verificação do disco também funciona em ext4.",
+    "nl": "Je kunt direct na een schermafbeelding typen, het Bedieningspaneel toont dezelfde accutijd als de bovenste balk en de schijfcontrole werkt ook op ext4.",
+    "sv": "Du kan skriva direkt efter en skärmbild, Kontrollcenter visar samma batteritid som den övre panelen och diskkontrollen fungerar även på ext4."
+   }
+  }
+ ]
+}

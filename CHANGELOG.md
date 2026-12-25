@@ -8,7 +8,7 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
-### Opraveno po 1.1.0
+### Opraveno v 1.1.1
 
 - Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).
 - Kontrola disku (`luxos-care disk-check` a nabídka obnovy) funguje i na ext4. Upozornění na chyby disku řekne, o který disk jde (`luxos-care` 1.0.0-39, `luxos-docs` 1.0.0-135).
