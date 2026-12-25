@@ -308,10 +308,7 @@ Automatic background updates are done by LuxOS Care — see [care-updates.md](ca
 
 `lux` without arguments opens an fzf store (LuxOS apps first, `●` = installed). Keys: Enter install,
 Ctrl-R remove, Ctrl-U update, Tab select more, Alt-L LuxOS apps, Alt-I installed, Alt-A all,
-Alt-C community, Esc quit.
-
-The list has only the repositories of LuxOS and Arch Linux. For apps from the AUR and Flathub (for
-example `claude-code`) type the name and press Alt-C.
+Alt-C search the typed name in the AUR and Flathub (not in the list), Esc quit.
 
 ## Machine mode (for apps)
 
