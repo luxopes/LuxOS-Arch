@@ -38,8 +38,9 @@ luxos-screenshot --record-screen | --record-portion | --stop
 luxos-screenshot --close   close an open bar, selection or thumbnail
 ```
 
-**Esc** closes the tool in every state (bar, selection, timer countdown, thumbnail) even when another
-app has the keyboard focus; an open Options or thumbnail menu closes first. While recording, Esc is
+**Esc** closes the tool in every state (bar, selection, timer countdown) even when another
+app has the keyboard focus; an open Options or thumbnail menu closes first. The thumbnail never takes
+the keyboard, so you can type right away; it closes by itself or with its close button. While recording, Esc is
 left to the recorded apps – use **Stop** or run the tool again. The bar and its windows live in the
 session process `luxos-hub`, so the bar appears instantly; without it `luxos-screenshot` starts the
 same tool on its own (`/usr/lib/luxos/luxos-screenshot-ui`).

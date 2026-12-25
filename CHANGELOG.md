@@ -8,6 +8,23 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím nic.
 
+## 1.1.1 „Vega“ – 2026-12-25
+
+Opravy po vydání 1.1 a nové ISO. Počítače s LuxOS 1.1 je dostanou běžnou aktualizací.
+
+### Nové
+
+- Okno sítí v horní liště má přepínač kabelového připojení, když je kabel zapojený (`luxos-desktop` 1.1.0-239).
+
+### Opraveno
+
+- Po snímku obrazovky jde hned psát dál. Náhled v rohu dřív převzal klávesnici, dokud nezmizel (`luxos-desktop` 1.1.0-235, `luxos-docs` 1.0.0-134).
+- Kontrola disku (`luxos-care disk-check` a nabídka obnovy) funguje i na ext4. Upozornění na chyby disku řekne, o který disk jde (`luxos-care` 1.0.0-39, `luxos-docs` 1.0.0-135).
+- LuxOS v klidu hlásí asi o 100 MB méně použité paměti a programy ji mohou využít. Jádro si zbytečně drželo velkou rezervu (`luxos-tweaks` 1.0.0-42).
+- Instalátor zjistí časové pásmo i po připojení k Wi-Fi. Dřív to zkusil jen při spuštění, takže na notebooku bez sítě zůstalo UTC (`luxos-installer` 1.1.0-62).
+- Ovládací centrum ukazuje stejný zbývající čas baterie jako horní lišta a Nastavení. Dřív ho počítalo z okamžité spotřeby, která skáče (`luxos-desktop` 1.1.0-238).
+- Instalační ISO nabíhá z USB disku podstatně rychleji. Na počítači s dostatkem paměti se celý systém nejdřív kopíroval do RAM a obrazovka se třemi čtverečky přitom několik minut vypadala jako zamrzlá (ISO, `luxos-installer` 1.1.0-63, `luxos-i18n` 1.0.0-153, `luxos-docs` 1.0.0-136).
+
 ## 1.1.0 „Vega“ – 2026-12-24
 
 Počítače s LuxOS 1.0 dostanou LuxOS 1.1 běžnou aktualizací (`lux update` nebo Nastavení › Aktualizace softwaru). LuxOS 1.0.x má podporu do 1. 1. 2027.
