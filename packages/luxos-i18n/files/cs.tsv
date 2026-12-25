@@ -305,7 +305,7 @@ Configuring the system	Nastavuji systém
 Could not add UEFI boot entry (fallback loader will be used)	Nepodařilo se přidat položku UEFI (použije se záložní zavaděč)
 Finishing	Dokončuji
 LuxOS is installed	LuxOS je nainstalovaný
-Remove the installation media and restart your computer.	Vyjměte instalační médium a restartujte počítač.
+Restart your computer and remove the installation media when the screen goes black.	Restartujte počítač a instalační médium vyjměte, až obrazovka zčerná.
 Restart	Restartovat
 Later	Později
 Restart now?	Restartovat teď?

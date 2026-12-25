@@ -305,7 +305,7 @@ Configuring the system	Systeem wordt geconfigureerd
 Could not add UEFI boot entry (fallback loader will be used)	Kan geen UEFI-opstartitem toevoegen (de reservelader wordt gebruikt)
 Finishing	Afronden
 LuxOS is installed	LuxOS is geïnstalleerd
-Remove the installation media and restart your computer.	Verwijder het installatiemedium en herstart je computer.
+Restart your computer and remove the installation media when the screen goes black.	Herstart je computer en verwijder het installatiemedium zodra het scherm zwart wordt.
 Restart	Herstart
 Later	Later
 Restart now?	Nu herstarten?

@@ -4180,7 +4180,7 @@ class Installer(Gtk.Window):
         t.get_style_context().add_class("big-title")
         page.pack_start(t, False, False, 0)
         if ok:
-            s = Gtk.Label(label=_("Remove the installation media and restart your computer."), wrap=True)
+            s = Gtk.Label(label=_("Restart your computer and remove the installation media when the screen goes black."), wrap=True)
             s.get_style_context().add_class("page-subtitle")
             page.pack_start(s, False, False, 0)
             for text in self.notices:

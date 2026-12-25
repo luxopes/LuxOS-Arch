@@ -241,7 +241,8 @@ See [luxai-account.md](luxai-account.md).
 
 ## After installation
 
-"LuxOS is installed — Remove the installation media and restart your computer."
+"LuxOS is installed — Restart your computer and remove the installation media when the screen goes black."
+The live system runs from the USB drive, so leave it plugged in until then.
 On first login the LuxOS Tour starts. Updates afterwards: `lux update` or Software Update.
 
 ## Live system security

@@ -305,7 +305,7 @@ Configuring the system	Configurando o sistema
 Could not add UEFI boot entry (fallback loader will be used)	Não foi possível adicionar a entrada de inicialização UEFI (será usado o carregador de reserva)
 Finishing	Finalizando
 LuxOS is installed	O LuxOS está instalado
-Remove the installation media and restart your computer.	Remova a mídia de instalação e reinicie o computador.
+Restart your computer and remove the installation media when the screen goes black.	Reinicie o computador e remova a mídia de instalação quando a tela ficar preta.
 Restart	Reiniciar
 Later	Mais Tarde
 Restart now?	Reiniciar agora?

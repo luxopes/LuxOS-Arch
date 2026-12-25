@@ -305,7 +305,7 @@ Configuring the system	Konfigurerar systemet
 Could not add UEFI boot entry (fallback loader will be used)	Det gick inte att lägga till UEFI-startpost (reservstartladdaren används)
 Finishing	Slutför
 LuxOS is installed	LuxOS är installerat
-Remove the installation media and restart your computer.	Ta bort installationsmediet och starta om datorn.
+Restart your computer and remove the installation media when the screen goes black.	Starta om datorn och ta bort installationsmediet när skärmen blir svart.
 Restart	Starta om
 Later	Senare
 Restart now?	Vill du starta om nu?

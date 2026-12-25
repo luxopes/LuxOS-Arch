@@ -305,7 +305,7 @@ Configuring the system	Налаштування системи
 Could not add UEFI boot entry (fallback loader will be used)	Не вдалося додати запис завантаження UEFI (буде використано резервний завантажувач)
 Finishing	Завершення
 LuxOS is installed	LuxOS інстальовано
-Remove the installation media and restart your computer.	Вийміть інсталяційний носій і перезавантажте комп’ютер.
+Restart your computer and remove the installation media when the screen goes black.	Перезавантажте комп’ютер і вийміть інсталяційний носій, коли екран стане чорним.
 Restart	Перезавантажити
 Later	Пізніше
 Restart now?	Перезавантажити зараз?

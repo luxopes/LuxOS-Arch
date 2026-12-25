@@ -2609,7 +2609,7 @@ finish() {
     echo
     gum style --border rounded --border-foreground "$ACCENT" --padding "1 4" --margin "1 2" --align center \
         "$(gum style --foreground "$ACCENT" --bold "✦  $(T "LuxOS is installed")")" "" \
-        "$(T "Remove the installation media and restart your computer.")"
+        "$(T "Restart your computer and remove the installation media when the screen goes black.")"
     [[ -n $DOMAIN_NOTICE ]] && gum style --foreground 214 "  ! $DOMAIN_NOTICE"
     ((ASSUME_YES)) && return 0
     if gum confirm --affirmative "$(T "Restart")" --negative "$(T "Later")" "$(T "Restart now?")"; then systemctl reboot; fi

@@ -10,6 +10,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - The Christmas gift window has its own icon in the Dock instead of the LuxOS logo.
 - The installer detects the time zone after you connect to Wi-Fi. Before, it tried only at its start, so a laptop without a network stayed on UTC.
 - Control Center shows the same remaining battery time as the top bar and Settings. Before, it used the momentary power draw, which jumps.
+- The installation ISO starts much faster from a USB drive. On a computer with enough memory it first copied the whole system to RAM, and the screen with three squares looked frozen for minutes.
 
 ### New in 1.1.0-x11
 

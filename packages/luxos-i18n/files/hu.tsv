@@ -305,7 +305,7 @@ Configuring the system	A rendszer beállítása
 Could not add UEFI boot entry (fallback loader will be used)	Nem sikerült UEFI rendszerindítási bejegyzést hozzáadni (a tartalék betöltő lesz használva)
 Finishing	Befejezés
 LuxOS is installed	A LuxOS telepítve van
-Remove the installation media and restart your computer.	Távolítsd el a telepítőadathordozót, és indítsd újra a számítógépet.
+Restart your computer and remove the installation media when the screen goes black.	Indítsd újra a számítógépet, és távolítsd el a telepítőadathordozót, amikor a képernyő elsötétül.
 Restart	Újraindítás
 Later	Később
 Restart now?	Újraindítod most?
