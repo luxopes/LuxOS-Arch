@@ -499,8 +499,21 @@ function nm_fields(line):
     return out
 end
 
+# Ethernet switch above Wi-Fi, visible only while a cable is plugged in
+function wired_build(box):
+    W = P["w"]
+    W["wired"] = gtk.box_new(gtk.VERTICAL, 0)
+    W["wired_switch"] = header(W["wired"], i18n.T("Ethernet"), on_wired_switch)
+    call gtk.widget_show_all(W["wired"])
+    call gtk.widget_set_visible(W["wired"], False)
+    call luxos_gtk.widget_set_no_show_all(W["wired"], True)
+    call gtk.box_pack_start(box, W["wired"], False, False, 0)
+    return 0
+end
+
 function wifi_build(box):
     W = P["w"]
+    call wired_build(box)
     W["wifi_switch"] = header(box, i18n.T("Wi-Fi"), on_wifi_switch)
     W["wifi_caption"] = label(i18n.T("Networks"), ["lx-caption"], 0.0)
     call gtk.box_pack_start(box, W["wifi_caption"], False, False, 0)
@@ -651,7 +664,7 @@ function wifi_refresh(scan):
     end
     gen = P["wifi"]["generation"]
     call lglib.spawn_capture(["nmcli", "-t", "-f", "WIFI", "general"], on_wifi_radio, gen)
-    call lglib.spawn_capture(["nmcli", "-t", "-f", "DEVICE,TYPE", "device"], on_wifi_iface, gen)
+    call lglib.spawn_capture(["env", "LC_ALL=C", "nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "device"], on_devices, gen)
     # Výsledek portálu se promítne přes NetworkManager do stejného stavu jako ikona v liště.
     call lglib.spawn_quiet(["nmcli", "networking", "connectivity", "check"])
     call wifi_read_list()
@@ -699,18 +712,50 @@ function on_wifi_radio(gen, output, status):
     return 0
 end
 
-function on_wifi_iface(gen, output, status):
+function on_devices(gen, output, status):
     if gen != P["wifi"]["generation"] or status != 0:
         return 0
     end
+    wifi = ""
+    wired = ["", ""]
     for line in output.split("\n"):
         f = nm_fields(line)
-        if len(f) >= 2 and f[1] == "wifi":
-            P["wifi"]["iface"] = f[0]
-            return 0
+        if len(f) < 3:
+            continue
+        end
+        if f[1] == "wifi" and wifi == "":
+            wifi = f[0]
+        elif f[1] == "ethernet" and wired[0] == "" and f[2] != "unavailable" and f[2] != "unmanaged":
+            wired = [f[0], f[2]]
         end
     end
+    P["wifi"]["iface"] = wifi
+    call wired_show(wired[0], wired[1])
     return 0
+end
+
+function wired_show(device, state):
+    W = P["w"]
+    P["wifi"]["wired"] = device
+    if W.get("wired", 0) == 0:
+        return 0
+    end
+    P["wifi"]["lock"] = True
+    call gtk.switch_set_active(W["wired_switch"], state.startswith("connect"))
+    P["wifi"]["lock"] = False
+    call gtk.widget_set_visible(W["wired"], device != "")
+    call fit("wifi")
+    call trace("wired " + device + " " + state)
+    return 0
+end
+
+function on_wired_switch(state, switch):
+    if P["wifi"].get("lock", False):
+        return False
+    end
+    action = "connect" if state != 0 else "disconnect"
+    call lglib.spawn_watched_data(["nmcli", "device", action, P["wifi"]["wired"]], on_wifi_changed, 0)
+    return False
 end
 
 # Site: jedna polozka na SSID (nejsilnejsi), pripojena nahore, ostatni podle signalu

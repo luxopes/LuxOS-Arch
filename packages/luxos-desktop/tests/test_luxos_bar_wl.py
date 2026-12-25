@@ -992,7 +992,7 @@ case "$*" in
         printf '%s\\n' "$data"
     fi ;;
   *"WIFI general") echo enabled ;;
-  *"DEVICE,TYPE device") echo wlan0:wifi ;;
+  *"DEVICE,TYPE,STATE device") echo wlan0:wifi:connected ;;
   *"connectivity check"|*"CONNECTIVITY general") echo portal ;;
 esac
 ''')
@@ -1049,7 +1049,7 @@ case "$*" in
   *"wifi rescan"*) echo x >> "$FAKE_NM/rescans"; sleep 1 ;;
   *"wifi list"*) echo "*:Home Wi-Fi:75:WPA2" ;;
   *"WIFI general") echo enabled ;;
-  *"DEVICE,TYPE device") echo wlan0:wifi ;;
+  *"DEVICE,TYPE,STATE device") echo wlan0:wifi:connected ;;
 esac
 ''')
         nmcli.chmod(0o755)
@@ -1065,6 +1065,42 @@ esac
         self.assertTrue(any(line == "wifi active Home Wi-Fi" for line in bar.lines[on:off]))
         self.assertTrue((tools / "rescans").exists())
         self.assertIsNone(bar.proc.poll())
+
+    def test_wired_switch_turns_the_cable_connection_off(self):
+        """With a cable plugged in the network window has an Ethernet switch, without it only Wi-Fi."""
+        self.start(size="800x600")
+        tools = self.session / "fake-nm"
+        tools.mkdir()
+        (tools / "wired").write_text("unavailable")
+        nmcli = tools / "nmcli"
+        nmcli.write_text('''#!/bin/sh
+case "$*" in
+  "device disconnect "*) echo "$*" >> "$FAKE_NM/calls"; printf disconnected > "$FAKE_NM/wired" ;;
+  *"WIFI general") echo disabled ;;
+  *"DEVICE,TYPE,STATE device") echo "wlan0:wifi:unavailable"; echo "eth0:ethernet:$(cat "$FAKE_NM/wired")" ;;
+esac
+''')
+        nmcli.chmod(0o755)
+        bar = self.bar(dict(self.env, FAKE_NM=str(tools), PATH=f"{tools}:{self.env['PATH']}"))
+        bar.wait(r"^drawn ")
+        bar.proc.send_signal(signal.SIGUSR1)
+        bar.wait(r"^wired  $")
+        bar.wait(r"^popup wifi shown")
+        self.input("key Escape", "key Escape")
+        bar.wait(r"^popup wifi hidden")
+        (tools / "wired").write_text("connected")
+        mark = bar.mark()
+        bar.proc.send_signal(signal.SIGUSR1)
+        bar.wait(r"^wired eth0 connected$", start=mark)
+        time.sleep(1)
+        width, height, pixels = self.shot()
+        blue = [(x, y) for y in range(40, height) for x in range(width // 2, width)
+                if pixels[(y * width + x) * 3] < 90 and pixels[(y * width + x) * 3 + 2] > 200]
+        self.assertTrue(blue, "the Ethernet switch should be on")
+        x, y = blue[len(blue) // 2]
+        self.input(f"move {x} {y}", "click")
+        bar.wait(r"^wired eth0 disconnected$", start=mark)
+        self.assertEqual((tools / "calls").read_text(), "device disconnect eth0\n")
 
     @unittest.skipUnless(shutil.which("dbus-daemon"), "chybi dbus-daemon")
     def test_status_items_from_dbus(self):
