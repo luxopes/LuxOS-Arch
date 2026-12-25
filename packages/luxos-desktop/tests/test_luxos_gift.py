@@ -208,14 +208,17 @@ class Icon(unittest.TestCase):
 
 
 class Secret(Base):
-    def test_screen_saver_does_not_show_the_wallpapers_early(self):
+    def test_screen_saver_shows_the_wallpapers_only_from_an_opened_gift(self):
         saver = h.build("luxos-screensaver")
         self.env["LUXOS_SCREENSAVER_WALLS"] = str(WALLPAPERS)
-        for moment, count in ((BEFORE, 0), (OPENS, 4)):
+        self.opened.parent.mkdir(parents=True, exist_ok=True)
+        for moment, opened, count in ((BEFORE, False, 0), (OPENS, False, 0), (AFTER_CHRISTMAS, False, 4), (OPENS, True, 4)):
             self.env["LUXOS_GIFT_NOW"] = moment
+            if opened:
+                self.opened.touch()
             out = subprocess.run([saver, "--walls"], env=self.env, capture_output=True, text=True, timeout=20).stdout
             names = ("silent-night", "christmas-tram", "northern-lights", "christmas-lantern")
-            self.assertEqual(sum(name in out for name in names), count, moment)
+            self.assertEqual(sum(name in out for name in names), count, (moment, opened))
 
 
 if __name__ == "__main__":

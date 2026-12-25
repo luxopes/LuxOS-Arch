@@ -18,6 +18,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Ovládací centrum ukazuje stejný zbývající čas baterie jako horní lišta a Nastavení. Dřív ho počítalo z okamžité spotřeby, která skáče (`luxos-desktop` 1.1.0-238).
 - Instalační ISO nabíhá z USB disku podstatně rychleji. Na počítači s dostatkem paměti se celý systém nejdřív kopíroval do RAM a obrazovka se třemi čtverečky přitom několik minut vypadala jako zamrzlá (ISO, `luxos-installer` 1.1.0-63, `luxos-i18n` 1.0.0-153, `luxos-docs` 1.0.0-136).
 - Okno sítí v horní liště má přepínač kabelového připojení, když je kabel zapojený (`luxos-desktop` 1.1.0-239).
+- Vánoční tapety a zvonění se objeví až po otevření dárku. Dřív je zamykací obrazovka, Nastavení a Hodiny ukázaly už před tím (`luxos-desktop` 1.1.0-240).
 
 ### Nové v 1.1.0-x11
 

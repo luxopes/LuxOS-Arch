@@ -197,11 +197,11 @@ class X11(unittest.TestCase):
         if walls:
             self.assertGreater(len(thumbs), 0)
 
-    def test_gift_wallpapers_wait_for_christmas_eve(self):
-        """The wallpapers of luxos-gift are not offered before 24 December 15:00 CET."""
+    def test_gift_wallpapers_wait_for_the_opened_gift(self):
+        """The wallpapers of luxos-gift are not offered until it is opened or Christmas ends."""
         wallpapers = Path(__file__).resolve().parents[2] / "luxos-branding/files/wallpapers"
         counts = []
-        for moment in ("1798120799", "1798120800"):
+        for moment in ("1798120800", "1799276400"):
             tmp, env = make_env()
             env["LUXOS_GIFT_NOW"] = moment
             env["HOME"] = str(tmp / "home")

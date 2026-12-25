@@ -455,8 +455,8 @@ function all_sounds():
     for snd in SOUNDS:
         out.append([snd[0], i18n.T(snd[1]), snd[2]])
     end
-    for snd in gift.sounds():
-        out.append(snd)
+    if not gift.is_sealed():
+        out += gift.sounds()
     end
     for name in glib.list_dir(own_dir()):
         if not name.startswith("."):

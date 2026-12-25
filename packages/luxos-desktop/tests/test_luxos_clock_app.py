@@ -263,12 +263,12 @@ class ClockApp(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: len(self.stored()["alarms"]) == 1), "budik ulozen")
         self.assertEqual(self.stored()["alarms"][0]["sound"], "file:Moje znelka.oga")
 
-    def test_gift_ringtones_after_christmas_eve(self):
-        """The ringtones of luxos-gift are the last ones in the list and only after 24 December 15:00 CET."""
+    def test_gift_ringtones_only_from_an_opened_gift(self):
+        """The ringtones of luxos-gift are the last ones in the list and only after the gift is opened or Christmas ends."""
         gift = os.path.join(self.t, "gift")
         os.mkdir(gift)
         shutil.copy(os.path.join(SOUNDS, "chimes.oga"), os.path.join(gift, "jingle-bells.oga"))
-        for moment, expected in (("1798120799", "pulse"), ("1798120800", "gift:jingle-bells.oga")):
+        for moment, expected in (("1798120800", "pulse"), ("1799276400", "gift:jingle-bells.oga")):
             self.write([])
             self.env.update(LUXOS_GIFT_SOUNDS=gift, LUXOS_GIFT_NOW=moment)
             app = self.start()

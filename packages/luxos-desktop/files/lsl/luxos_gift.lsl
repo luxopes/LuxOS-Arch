@@ -1,7 +1,7 @@
 # The Christmas gift of 2026: four animated wallpapers and ringtones for Clock.
 #
-#   gift.unlocked()             after 24 December 2026 15:00 CET; before, the files are on the disk but not shown
-#   gift.waiting()              the window should appear by itself: unlocked, not opened yet and still Christmas
+#   gift.is_sealed()            the presents are on the disk but not shown: until the gift is opened or Christmas ends
+#   gift.waiting()              the window should appear by itself: after 24 December 2026 15:00 CET until it is opened or Christmas ends
 #   gift.is_secret(path)        a wallpaper that must not be offered yet
 #   gift.wallpapers()           [[path, title]]
 #   gift.sounds()               [[id, title, path]] of the ringtones
@@ -23,17 +23,17 @@ function now():
     return Int(env.get("LUXOS_GIFT_NOW", String(glib.now())))
 end
 
-function unlocked():
-    return now() >= OPENS
+function is_sealed():
+    return now() < OPENS or waiting()
 end
 
 function waiting():
-    return unlocked() and now() < ENDS and not exists(OPENED)
+    return now() >= OPENS and now() < ENDS and not exists(OPENED)
 end
 
 function is_secret(path):
     name = path[text.rfind(path, "/") + 1:].replace(".jpg", "")
-    return not unlocked() and name in [item[0] for item in WALLPAPERS]
+    return is_sealed() and name in [item[0] for item in WALLPAPERS]
 end
 
 function wallpapers():
@@ -47,9 +47,6 @@ function title_of(name):
 end
 
 function sounds():
-    if not unlocked():
-        return []
-    end
     names = [name for name in glib.list_dir(SOUND_DIR) if name.endswith(".oga")]
     return [["gift:" + name, title_of(name), SOUND_DIR + "/" + name] for name in sorted(names)]
 end

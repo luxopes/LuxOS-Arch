@@ -184,7 +184,7 @@ class Slides(Env, unittest.TestCase):
         self.assertEqual(self.run_saver("--styles").split(), STYLES)
 
     def test_photos_from_pictures_or_wallpapers(self):
-        self.env["LUXOS_GIFT_NOW"] = "1798120800"       # before it the wallpapers of luxos-gift are left out
+        self.env["LUXOS_GIFT_NOW"] = "1799276400"       # before it the wallpapers of an unopened gift are left out
         pictures = [name for name in os.listdir(WALLS) if name.endswith(".jpg")]
         self.assertEqual(self.run_saver("--info", "photos").split(), ["photos", "15", str(len(pictures))])
         pics = os.path.join(self.tmp, "Fotky")
