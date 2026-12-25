@@ -1013,10 +1013,8 @@ function on_reply(reply):
         ui["busy"] = False
         restart = state["restart_auth"] or state["pending"] != None
         state["restart_auth"] = False
-        if kind != "success":
-            state["pending"] = None
-            call set_hint(i18n.T("Could not start the session."), True)
-        elif restart:
+        # greetd reports an error when the failed sign-in has already ended: nothing is left to cancel
+        if restart:
             call start_auth()
         end
         call redraw()

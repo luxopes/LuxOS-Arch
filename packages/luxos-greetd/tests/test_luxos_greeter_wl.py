@@ -111,6 +111,7 @@ class FakeGreetd:
                 if PASSWORDS.get(self.user) == req["response"]:
                     self.send(conn, {"type": "success"})
                 else:
+                    self.user = None
                     self.send(conn, {"type": "error", "error_type": "auth_error", "description": "Authentication failed"})
             elif t == "start_session":
                 with self.lock:
@@ -121,8 +122,10 @@ class FakeGreetd:
                 else:
                     self.send(conn, {"type": "success"})
             elif t == "cancel_session":
+                # like greetd: the process of a failed sign-in has already ended
+                reply = {"type": "success"} if self.user else {"type": "error", "error_type": "error", "description": "Broken pipe"}
                 self.user = None
-                self.send(conn, {"type": "success"})
+                self.send(conn, reply)
             else:
                 self.send(conn, {"type": "error", "error_type": "error", "description": "unknown"})
 
@@ -440,6 +443,7 @@ class GreeterTest(unittest.TestCase):
         self.assertIn("cancel_session", g.greetd.kinds())
         self.assertEqual(g.greetd.sessions, [])
         self.assertTrue(g.alive())
+        self.assertNotIn("Could not start the session", g.trace())
         n = len(g.trace())
         g.input("type luxos", "key Return")
         g.wait_for("leaving", after=n)

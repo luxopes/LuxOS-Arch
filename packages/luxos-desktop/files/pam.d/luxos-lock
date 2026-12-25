@@ -7,8 +7,11 @@
 # s heslem a necekalo se na nej.
 auth       optional                    pam_faildelay.so     delay=500000
 auth       required                    pam_faillock.so      preauth nodelay
--auth      [success=2 default=ignore]  pam_systemd_home.so
-auth       [success=1 default=bad]     pam_unix.so          try_first_pass nullok nodelay
+-auth      [success=4 default=ignore]  pam_systemd_home.so
+auth       [success=3 default=ignore]  pam_unix.so          try_first_pass nullok nodelay
+# Account of an organization (luxos-domain): SSSD checks the password. Never asked for a local account.
+auth       [success=1 default=ignore]  pam_localuser.so
+-auth      [success=1 default=ignore]  pam_sss.so           use_first_pass
 auth       [default=die]               pam_faillock.so      authfail nodelay
 auth       optional                    pam_permit.so
 auth       required                    pam_env.so

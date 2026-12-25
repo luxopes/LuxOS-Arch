@@ -16,6 +16,7 @@
 """
 import ctypes
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -399,6 +400,47 @@ class PamStackTest(unittest.TestCase):
             rc, msgs, prompts, calls = self.auth("lightdm-nofp", "match", "secret", skip)
             self.assertEqual((rc, prompts, calls), (0, 1, ["password"]), skip)
             self.assertNotEqual(self.auth("lightdm-nofp", "match", "wrong", skip)[0], 0, skip)
+
+
+@unittest.skipUnless(LIBPAM and shutil.which("gcc"), "needs libpam >= 1.4 and gcc")
+class LockScreenTest(unittest.TestCase):
+    """The PAM file of the lock screen evaluated by the real libpam; the password of a local account is "secret"."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="luxos-lock-stack-")
+        cls.fake = os.path.join(cls.tmp, "fake_pam.so")
+        subprocess.run(["gcc", "-shared", "-fPIC", "-o", cls.fake, FAKE_SRC, "-l:libpam.so.0"], check=True)
+        write(os.path.join(cls.tmp, "passwd"), "anna:x:1000:1000::/home/anna:/bin/sh\n")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def unlock(self, user, password, sssd, locked="0"):
+        text = read(os.path.join(HERE, "..", "files", "pam.d", "luxos-lock"))
+        text = text.replace("pam_unix.so", f"{self.fake} password").replace("pam_sss.so", sssd)
+        text = text.replace("pam_localuser.so", f"pam_localuser.so file={self.tmp}/passwd")
+        text = text.replace("pam_faillock.so      authfail", f"pam_faillock.so dir={self.tmp}/tally authfail")
+        text = text.replace("pam_faillock.so      ", f"{self.fake} faillock ")
+        text = re.sub(r".*(pam_faildelay|pam_systemd_home|pam_gnome_keyring|pam_env).*\n", "", text)
+        write(os.path.join(self.tmp, "pam.d", "luxos-lock"), text)
+        os.environ["FAKE_LOCKED"] = locked
+        return pam_auth(os.path.join(self.tmp, "pam.d"), "luxos-lock", user, password)[0] == 0
+
+    def test_local_account(self):
+        for sssd in ("pam_permit.so", "pam_deny.so", "/nonexistent/pam_sss.so"):
+            self.assertTrue(self.unlock("anna", "secret", sssd), sssd)
+            self.assertFalse(self.unlock("anna", "wrong", sssd), f"{sssd}: SSSD must not unlock a local account")
+
+    def test_organization_account(self):
+        self.assertTrue(self.unlock("jan", "domain", "pam_permit.so"))
+        self.assertFalse(self.unlock("jan", "domain", "pam_deny.so"))
+        self.assertFalse(self.unlock("jan", "domain", "/nonexistent/pam_sss.so"))
+
+    def test_locked_account(self):
+        self.assertFalse(self.unlock("anna", "secret", "pam_deny.so", locked="1"))
+        self.assertFalse(self.unlock("jan", "domain", "pam_permit.so", locked="1"))
 
 
 if __name__ == "__main__":

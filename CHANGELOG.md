@@ -18,6 +18,10 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 ### Opraveno po 1.1.1
 
 - Videa (Celluloid) už nemají dvě lišty s tlačítky, když se otevřou rovnou maximalizovaná. Totéž platí pro další aplikace GTK 4 s vlastní lištou (`luxcomp` 0.1.0-63).
+- Po připojení k doméně Active Directory se dá přihlásit účtem organizace i na přihlašovací obrazovce LuxOS 1.1. Stačí aktualizace, znovu připojovat se není potřeba (`luxos-domain` 1.0.0-5).
+- Zamčenou obrazovku jde odemknout i heslem účtu organizace (`luxos-desktop` 1.1.0-241).
+- Přihlašovací obrazovka po špatném hesle zase píše „Nesprávné heslo". V 1.1 místo toho hlásila, že se nepodařilo spustit relaci (`luxos-greetd` 1.1.0-19).
+- Připojení k doméně funguje i z Nastavení > Firemní síť, dřív skončilo chybou `pkexec`. Stav připojení se obnovuje hned po připojení (`luxos-domain` 1.0.0-5).
 
 ### Opraveno v 1.1.1
 

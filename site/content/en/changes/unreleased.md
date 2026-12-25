@@ -12,6 +12,10 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 ### Fixed after 1.1.1
 
 - Videos (Celluloid) no longer has two title bars when it opens maximized. The same goes for other GTK 4 apps with their own title bar.
+- After joining an Active Directory domain, organization accounts can sign in on the login screen of LuxOS 1.1. The update is enough, no need to join again.
+- The locked screen can be unlocked with the password of an organization account.
+- The login screen says "Incorrect password" again after a wrong password. In 1.1 it said that the session could not be started.
+- Joining a domain works in Settings > Organization Network too; before, it ended with a `pkexec` error. The connection state is refreshed right after joining.
 
 ### Fixed in 1.1.1
 
