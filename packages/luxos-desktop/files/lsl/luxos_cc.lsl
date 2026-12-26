@@ -16,6 +16,7 @@ load luxos_glib, glib as glib
 load luxos_gio, gio as gio
 load luxos_gtk, gtk as gtk
 load luxos_i18n as i18n
+load luxos_battery_time as battery_time
 load luxos_layer as layer
 load luxos_bt_power as bt_power
 load luxos_mpris as mpris
@@ -555,7 +556,7 @@ end
 SIGUSR1 = 10
 SIGUSR2 = 12
 
-cc = {"bat_times": {}}   # stav okna (widgety a priznaky)
+cc = {"bat_props": {}, "bat_time": {}}   # stav okna (widgety a priznaky)
 created = False
 
 function config_dir():
@@ -658,7 +659,7 @@ function read_int(path):
     return text.to_int(glib.read_text(path), None)
 end
 
-# [percent, status] or None; the remaining time comes from UPower (on_battery_time)
+# [percent, status] or None; the remaining time comes from UPower (watch_battery_time)
 function battery():
     base = power_supply_dir()
     for name in glib.list_dir(base):
@@ -672,13 +673,6 @@ function battery():
         end
     end
     return None
-end
-
-function fmt_minutes(mins):
-    if mins >= 60:
-        return String(mins // 60) + " h " + String(mins % 60) + " min"
-    end
-    return String(mins) + " min"
 end
 
 # Cesta k podsviceni (notebook) nebo ""
@@ -1412,6 +1406,7 @@ function create():
     call gtk.connect(win, "delete-event", on_delete)
     call refresh_fast()
     call refresh_slow()
+    call watch_battery_time()
     return 0
 end
 
@@ -1788,45 +1783,39 @@ function refresh_fast():
             call gtk.image_set_from_icon_name(cc["bat_icon"], icon + "-symbolic", gtk.ICON_LARGE_TOOLBAR)
             call gtk.label_set_text(cc["bat_title"], i18n.T("Battery") + "  " + String(cap) + " %")
         end
-        call show_battery_text(status)
     end
     return 0
 end
 
-function show_battery_text(status):
-    label = i18n.T("Fully charged")
-    seconds = 0
-    template = "%s remaining"
-    if status == "Discharging":
-        label = i18n.T("On battery")
-        seconds = cc["bat_times"].get("TimeToEmpty", 0)
-    elif status == "Charging":
-        label = i18n.T("Charging")
-        seconds = cc["bat_times"].get("TimeToFull", 0)
-        template = "%s until full"
+# The same updates of UPower as in the top bar, so both change together
+function watch_battery_time():
+    device = "/org/freedesktop/UPower/devices/DisplayDevice"
+    safe:
+        call gio.subscribe_values(gio.system_bus(), "org.freedesktop.UPower", "org.freedesktop.DBus.Properties", "PropertiesChanged", device, on_battery_changed)
+        call gio.call_async(gio.system_bus(), "org.freedesktop.UPower", device, "org.freedesktop.DBus.Properties", "GetAll", ["org.freedesktop.UPower.Device"], "(s)", 3000, on_battery_read, 0)
     end
-    if seconds > 60 and seconds < 360000:
-        label = label + " · " + i18n.TF(template, [fmt_minutes(seconds // 60)])
+    return 0
+end
+
+function on_battery_read(unused, values, error):
+    if values != None:
+        call show_battery_time(values[0])
     end
+    return 0
+end
+
+function on_battery_changed(sender, path, interface, signal, values):
+    return show_battery_time(values[1])
+end
+
+function show_battery_time(changed):
+    for key in changed.keys():
+        cc["bat_props"][key] = changed[key]
+    end
+    cc["bat_time"] = battery_time.steady(cc["bat_time"], cc["bat_props"])
+    label = battery_time.describe(cc["bat_time"])
     call log_test("battery " + label)
     return gtk.label_set_text(cc["bat_sub"], label)
-end
-
-# The same estimate as in the top bar and Settings; the momentary power draw jumps too much
-function request_battery_time():
-    safe:
-        call gio.call_async(gio.system_bus(), "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice", "org.freedesktop.DBus.Properties", "GetAll", ["org.freedesktop.UPower.Device"], "(s)", 3000, on_battery_time, 0)
-    end
-    return 0
-end
-
-function on_battery_time(unused, values, error):
-    cc["bat_times"] = {} if values == None else values[0]
-    bat = battery()
-    if bat != None:
-        call show_battery_text(bat[1])
-    end
-    return 0
 end
 
 function text_value(value):
@@ -1840,7 +1829,6 @@ end
 function refresh_slow():
     call glib.spawn_capture(["env", "LC_ALL=C", "nmcli", "radio", "wifi"], on_wifi_radio, 0)
     call show_bt(bluetooth_state())
-    call request_battery_time()
     if wayland():
         call notify_call("GetDoNotDisturb", [], "", on_dnd_reply)
     else:

@@ -14,6 +14,7 @@ load glib, gio
 load luxos_glib as lglib
 load luxos_gio, gio as lgio
 load luxos_i18n as i18n
+load luxos_battery_time as battery_time
 load luxos_text as text
 load luxos_luxwm as wm
 
@@ -37,7 +38,7 @@ NET_RECHECK_LIMIT = 180
 state = {
     "network": {"icon": "", "tip": "", "portal": False, "props": {}, "ap": {}, "id": ""},
     "sound": {"icon": "", "tip": "", "volume": -1, "muted": False},
-    "battery": {"icon": "", "tip": "", "text": "", "props": {}},
+    "battery": {"icon": "", "tip": "", "text": "", "props": {}, "time": {}},
     "keyboard": {"short": "", "tip": "", "layouts": [], "names": [], "current": 0, "caps": False},
     "notifications": {"icon": "notification-symbolic", "unread": False}
 }
@@ -371,14 +372,6 @@ function upower_vanished(unused, name):
     return 0
 end
 
-function duration(seconds):
-    mins = seconds // 60
-    if mins >= 60:
-        return String(mins // 60) + " h " + String(mins % 60) + " min"
-    end
-    return String(mins) + " min"
-end
-
 # Automaticky Sporic baterie pri 20 % (zapina Baterie a napajeni), jako luxos-battery na X11; po pripojeni
 # nabijecky ho vypne, ale jen kdyz ho zapnul on (znacka v XDG_RUNTIME_DIR, cte ji i luxos_lid_saver)
 function auto_saver(cap, code):
@@ -421,20 +414,8 @@ function render_battery(unused):
         if st_code == 4 or (st_code == 5 and cap >= 95):
             icon = "battery-level-100-charged"
         end
-        if st_code == 1:
-            tip = i18n.T("Charging")
-        elif st_code == 2:
-            tip = i18n.T("On battery")
-        else:
-            tip = i18n.T("Fully charged")
-        end
-        empty = p.get("TimeToEmpty", 0)
-        full = p.get("TimeToFull", 0)
-        if st_code == 2 and empty > 60 and empty < 360000:
-            tip = tip + " · " + i18n.TF("%s remaining", [duration(empty)])
-        elif st_code == 1 and full > 60 and full < 360000:
-            tip = tip + " · " + i18n.TF("%s until full", [duration(full)])
-        end
+        bat["time"] = battery_time.steady(bat["time"], p)
+        tip = battery_time.describe(bat["time"])
         if exists(glib.user_config_dir() + "/luxos/powersaver"):
             tip = tip + " · " + i18n.T("Battery Saver")
         end

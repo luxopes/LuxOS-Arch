@@ -134,15 +134,21 @@ def labels(dump):
 
 class Model(unittest.TestCase):
     def test_model(self):
+        self.check("luxos-power-model-test.lsl", 26)
+
+    def test_time_shared_by_the_bar_and_control_center(self):
+        self.check("luxos-battery-time-test.lsl", 7)
+
+    def check(self, source, count):
         out = Path(tempfile.mkdtemp(prefix="pmodel-", dir=h.private_dir())) / "t"
         r = subprocess.run([h.LSLC, "--target", "linux-x86_64-gnu", "--system-bindings", str(h.LSL_DIR),
-                            str(HERE / "lsl/luxos-power-model-test.lsl"), str(out)], capture_output=True, text=True)
+                            str(HERE / "lsl" / source), str(out)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         r = subprocess.run([str(out)], capture_output=True, text=True, timeout=30,
                            env={"LANG": "C", "LUXOS_I18N_DIR": str(h.I18N), "PATH": os.environ["PATH"]})
         self.assertEqual([line for line in r.stdout.splitlines() if not line.startswith("ok ")], [])
         self.assertEqual(r.returncode, 0)
-        self.assertGreater(len(r.stdout.splitlines()), 25)
+        self.assertGreaterEqual(len(r.stdout.splitlines()), count)
 
 
 class Base(unittest.TestCase):

@@ -24,6 +24,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Připojení k doméně funguje i z Nastavení > Firemní síť, dřív skončilo chybou `pkexec`. Stav připojení se obnovuje hned po připojení (`luxos-domain` 1.0.0-5).
 - LuxAI se při dlouhé práci sama nezastaví: agent už nemá limit 40 kroků a po prázdné nebo přerušené odpovědi pokračuje sám (`luxai` 2.1.0-14).
 - LuxAI je rychlejší v konverzacích se snímky obrazovky a tlačítko Stop zabere do sekundy (`luxai` 2.1.0-14).
+- Zbývající čas baterie v ovládacím centru už neposkakuje každou vteřinu. Mění se nejvýš jednou za 30 sekund a zároveň s horní lištou (`luxos-desktop` 1.1.0-242).
 
 ### Opraveno v 1.1.1
 

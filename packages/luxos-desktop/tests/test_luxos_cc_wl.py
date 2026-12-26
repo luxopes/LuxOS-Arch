@@ -62,10 +62,21 @@ HISTORY = """<node><interface name="cz.luxos.NotificationHistory">
 <method name="SetDoNotDisturb"><arg type="b" direction="in"/></method>
 </interface></node>"""
 UPOWER = """<node><interface name="org.freedesktop.UPower.Device">
+<property name="State" type="u" access="read"/><property name="UpdateTime" type="t" access="read"/>
 <property name="TimeToEmpty" type="x" access="read"/><property name="TimeToFull" type="x" access="read"/>
 </interface></node>"""
+upower = {"State": GLib.Variant("u", 2), "UpdateTime": GLib.Variant("t", 3000), "TimeToEmpty": GLib.Variant("x", 8530),
+          "TimeToFull": GLib.Variant("x", 0)}
 def upower_get(conn, sender, path, name, prop):
-    return GLib.Variant("x", {"TimeToEmpty": 8530, "TimeToFull": 0}[prop])
+    return upower[prop]
+def upower_jump():
+    """SIGUSR1: 10 s later the estimate is 10 minutes shorter."""
+    changed = {"UpdateTime": GLib.Variant("t", upower["UpdateTime"].unpack() + 10),
+               "TimeToEmpty": GLib.Variant("x", upower["TimeToEmpty"].unpack() - 600)}
+    upower.update(changed)
+    sys_bus.emit_signal(None, "/org/freedesktop/UPower/devices/DisplayDevice", "org.freedesktop.DBus.Properties",
+                        "PropertiesChanged", GLib.Variant("(sa{sv}as)", ("org.freedesktop.UPower.Device", changed, [])))
+    return True
 def bus(address):
     return Gio.DBusConnection.new_for_address_sync(address, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
                                                    | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
@@ -113,6 +124,7 @@ def owned(conn, name):
         print("ready", flush=True)
 for conn, name in want:
     Gio.bus_own_name_on_connection(conn, name, 0, owned, None)
+GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 10, upower_jump)
 GLib.MainLoop().run()
 '''
 
@@ -279,6 +291,7 @@ class ControlCenter:
                                  "1" if media else "0"], stdout=subprocess.PIPE,
                                 env=dict(os.environ, PYTHONUNBUFFERED="1"))
         self.procs.append(fake)
+        self.fake = fake
         Bar(fake).wait(r"^ready$")
         conf = self.session / "config"
         (conf / "luxos").mkdir(parents=True, exist_ok=True)
@@ -661,6 +674,15 @@ class InteractionLuxwm(Interaction, ControlCenter, unittest.TestCase):
         self.start()
         self.open()
         self.cc.wait("battery On battery · 2 h 22 min remaining", 0, timeout=5)
+
+    def test_battery_time_does_not_jump(self):
+        self.start()
+        self.open()
+        for _ in range(3):
+            self.fake.send_signal(signal.SIGUSR1)
+            time.sleep(1.2)
+        times = [line for line in self.cc.lines() if line.startswith("battery ")]
+        self.assertEqual(times, ["battery On battery · 2 h 22 min remaining"] * 3 + ["battery On battery · 1 h 52 min remaining"])
 
     def test_keyboard(self):
         # luxwm da vrstve klavesnici hned po zobrazeni: Tab prochazi prvky, mezernik prepina, sipky posouvaji
