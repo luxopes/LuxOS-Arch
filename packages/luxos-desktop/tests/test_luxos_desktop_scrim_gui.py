@@ -205,6 +205,7 @@ class DesktopScrim(unittest.TestCase):
         env.update(HOME=home, XDG_CONFIG_HOME=cfg, XDG_DATA_HOME=data, XDG_CACHE_HOME=os.path.join(t, "cache"),
                    XDG_RUNTIME_DIR=os.path.join(t, "run"), XDG_CONFIG_DIRS="/nonexistent",
                    XDG_DATA_DIRS="/usr/share", DISPLAY=":85", T=t, SUNRISE=SUNRISE, GTK_MODULES="",
+                   DBUS_SYSTEM_BUS_ADDRESS="unix:path=/nonexistent",  # the login wallpaper of the user stays
                    NO_AT_BRIDGE="1", GIO_USE_VFS="local", GVFS_DISABLE_FUSE="1", LANG="C.UTF-8")
         xvfb = subprocess.Popen(["Xvfb", ":85", "-screen", "0", "1920x1080x24", "-nolisten", "tcp"],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

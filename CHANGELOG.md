@@ -30,6 +30,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Alt+Tab ukazuje ikonu aplikace nainstalované až po přihlášení (`luxos-desktop` 1.1.0-243).
 - Když se nečekaně ukončí systém relace (`systemd --user`), LuxOS vrátí přihlašovací obrazovku. Dřív zůstala šedá plocha s myší a pomohl jen restart (`luxos-desktop` 1.1.0-244).
 - Druhý `luxwm` spuštěný ručně už při ukončení nezavře aplikace a plochu skutečné relace (`luxwm` 0.1.0-68).
+- „Nastavit jako tapetu“ v Thunaru tapetu opravdu nastaví, i z videa. Dřív se nestalo nic, protože doplněk Thunaru zná jen XFCE a GNOME (`luxos-desktop` 1.1.0-245).
+- Tapeta s apostrofem v názvu už nerozbije nastavení vzhledu (`luxos-desktop` 1.1.0-245).
 
 ### Opraveno v 1.1.1
 

@@ -29,8 +29,21 @@ DESKTOP_SCRIM=1      # 0 = bez ztmaveni velmi svetle tapety pod listou a widgety
 WALLPAPER=           # tapeta na Waylandu (luxos-backdrop, sklo listy a Docku); WALLPAPER_<VYSTUP> pro jeden monitor,
                      # WALLPAPER_MODE[_<VYSTUP>]=fill|fit|center|tile, WALLPAPER_COLOR=#rrggbb,
                      # WALLPAPER_ANIMATE=0 = animated wallpapers show only their picture
+# Reads KEY='value' lines like the programs in files/lsl do. The file is not run as a script, because the name of
+# a wallpaper can hold an apostrophe.
+read_prefs() {
+    local line key value
+    [[ -r $prefs ]] || return 0
+    while IFS= read -r line || [[ -n $line ]]; do
+        key=${line%%=*}
+        value=${line#*=}
+        [[ $line == *=* && $key =~ ^[A-Z][A-Z0-9_]*$ ]] || continue
+        [[ $value == \'*\' || $value == \"*\" ]] && value=${value:1:-1}
+        printf -v "$key" %s "$value"
+    done <"$prefs"
+}
 load_prefs() {
-    [[ -r $prefs ]] && . "$prefs"
+    read_prefs
     # prazdna nebo neplatna pruhlednost listy = vychozi 62 % (jako plugin luxos-bar a Nastaveni), ne 0
     [[ $BAR_OPACITY =~ ^[0-9]+$ && $BAR_OPACITY -le 100 ]] || BAR_OPACITY=62
 }

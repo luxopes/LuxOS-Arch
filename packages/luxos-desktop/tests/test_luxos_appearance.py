@@ -96,6 +96,20 @@ class GreeterSync(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r
 
+    def test_wallpaper_name_is_never_run(self):
+        """An apostrophe in the name broke the settings after it, and the rest of the name ran as a command."""
+        name = os.path.join(self.tmp, "Mom's $(touch hacked)'; touch hacked; '.jpg")
+        with open(name, "w") as f:
+            f.write("x")
+        self.env["WAYLAND_DISPLAY"] = "none"
+        self.run_sync("wallpaper", name)
+        r = subprocess.run(["bash", APPEARANCE, "bar-shade", "40"], env=self.env, cwd=self.tmp, capture_output=True,
+                           text=True, timeout=20)
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "hacked")))
+        with open(os.path.join(self.state, "appearance.conf")) as f:
+            self.assertEqual(f.read(), f"WALLPAPER='{name}'\nBAR_SHADE=40\n")
+
     def test_empty_background_gets_desktop_wallpaper(self):
         self.wallpapers({"monitoreDP-1/workspace0": READABLE, "monitoreDP-1/workspace1": "/x/other.jpg"})
         self.run_sync()

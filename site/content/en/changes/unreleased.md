@@ -24,6 +24,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - Alt+Tab shows the icon of an app that was installed after you signed in.
 - When the system part of your session (`systemd --user`) ends unexpectedly, LuxOS returns to the login screen. Before, only a grey screen with the pointer stayed and only a restart helped.
 - A second `luxwm` started by hand no longer closes the apps and the desktop of the real session when it ends.
+- *Set as wallpaper* in the file manager sets the wallpaper again, also from a video. Before, nothing happened.
+- A wallpaper with an apostrophe in its file name no longer breaks the appearance settings.
 
 ### Fixed in 1.1.1
 

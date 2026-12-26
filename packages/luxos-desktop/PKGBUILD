@@ -3,7 +3,7 @@
 
 pkgname=luxos-desktop
 pkgver=1.1.0
-pkgrel=244
+pkgrel=245
 pkgdesc="LuxOS macOS-like desktop (Xfce, Plank dock, Search, Launchpad) and default apps"
 arch=(x86_64)
 # !strip: programy v LSL (dynamicky linkovane ELF cile linux-x86_64-gnu) po strip nejdou spustit
@@ -32,7 +32,7 @@ sha256sums=('1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda'
 # xfce4-panel + xfconf: hlavicky pro plugin luxos-bar (libxfce4panel-2.0, libxfconf-0)
 # wayland + libxkbcommon: libluxos-wl (wayland-scanner, XML protokolu jsou pripnute v files/src/luxos-wl/protocol)
 # pam: hlavicky pro luxos-auth (overeni zamku obrazovky na Waylandu)
-makedepends=(python xfce4-settings xfce4-session xfce4-panel xfconf libxi xorgproto libxtst libxrandr libxfixes libxcomposite libxrender gtk3 cairo pango pkgconf 'lsl>=0.11.0' libwnck3 wayland libxkbcommon pam)
+makedepends=(python xfce4-settings xfce4-session xfce4-panel xfconf libxi xorgproto libxtst libxrandr libxfixes libxcomposite libxrender gtk3 cairo pango pkgconf 'lsl>=0.11.0' libwnck3 wayland libxkbcommon pam thunar)
 # hlidac tlacitek okna Firefoxu: selektory luxos/titlebar.css proti omni.ja nainstalovaneho Firefoxu
 checkdepends=(python firefox unzip nodejs)
 install=luxos-desktop.install
@@ -146,6 +146,8 @@ build() {
     gcc $CFLAGS $LDFLAGS -o luxos-session-cover "$startdir/files/src/luxos-session-cover.c" \
         -lX11 -lXfixes -lXcomposite -lXrandr -lXrender -lcairo -lm -pthread
     # Kontextove nabidky horni listy bez sedeho nazvu pluginu
+    gcc $CFLAGS $LDFLAGS -shared -fPIC -o luxos-wallpaper.so "$startdir/files/src/luxos-thunar-wallpaper.c" \
+        $(pkg-config --cflags --libs thunarx-3)
     gcc $CFLAGS $LDFLAGS -shared -fPIC -o libluxos-panel-menus.so "$startdir/files/src/luxos-panel-menus.c" \
         $(pkg-config --cflags --libs gtk+-3.0)
     # Nabidka plochy (xfdesktop) s polozkou "Upravit widgety..."
@@ -171,7 +173,7 @@ build() {
     gcc $CFLAGS $LDFLAGS -o luxos-realtime "$startdir/files/src/luxos-realtime.c"
     strip --strip-all luxos-menubar luxos-session-cover luxos-forkguard luxos-auth
     strip --strip-unneeded libluxos-lock-fix.so libluxos-panel-menus.so libluxos-desktop-menu.so libluxos-bar.so \
-        libluxos-scroll.so luxos-wl/libluxos-wl.so.0 luxos-video/libluxos-video.so.0
+        libluxos-scroll.so luxos-wallpaper.so luxos-wl/libluxos-wl.so.0 luxos-video/libluxos-video.so.0
 
     # Casto spoustene programy horni listy v LSL (files/lsl, viz docs/perf/lsl-rewrite-plan.md):
     # hodiny kazde 3 s, baterie kazdych 20 s, nazev aplikace pri kazdem prepnuti okna, prepinace
@@ -491,6 +493,7 @@ package() {
     install -Dm755 libluxos-lock-fix.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-lock-fix.so"
     install -Dm755 libluxos-panel-menus.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-panel-menus.so"
     install -Dm755 libluxos-desktop-menu.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-desktop-menu.so"
+    install -Dm755 luxos-wallpaper.so "$pkgdir/usr/lib/thunarx-3/luxos-wallpaper.so"
     install -Dm755 libluxos-scroll.so "$pkgdir/usr/lib/gtk-3.0/modules/libluxos-scroll.so"
     install -Dm644 "$f/lightdm/lightdm-gtk-greeter.conf" \
         "$pkgdir/usr/share/lightdm/lightdm-gtk-greeter.conf.d/50-luxos.conf"
