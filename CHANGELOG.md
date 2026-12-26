@@ -26,6 +26,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - LuxAI je rychlejší v konverzacích se snímky obrazovky a tlačítko Stop zabere do sekundy (`luxai` 2.1.0-14).
 - Zbývající čas baterie v ovládacím centru už neposkakuje každou vteřinu. Mění se nejvýš jednou za 30 sekund a zároveň s horní lištou (`luxos-desktop` 1.1.0-242).
 - LuxAI má průhledný boční panel jako Nastavení a vybraná konverzace má bílý text místo černého na modré. Záhlaví a tlačítka ladí s oknem i v tmavém režimu (`luxai` 2.1.0-15).
+- Okno, které se otevře rovnou maximalizované, už nezajede pod horní lištu ani pod Dock a okna Windows aplikací si nechají lištu s tlačítky (`luxwm` 0.1.0-67, `luxcomp` 0.1.0-64).
 
 ### Opraveno v 1.1.1
 

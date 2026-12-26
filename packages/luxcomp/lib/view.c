@@ -176,6 +176,9 @@ view_commit(struct wl_listener *listener, void *data)
 		if (v->toplevel->requested.fullscreen) {
 			request(v, LUXCOMP_REQ_FULLSCREEN, 1);
 		}
+		if (v->toplevel->requested.maximized) {
+			request(v, LUXCOMP_REQ_MAXIMIZE, 1);
+		}
 		return;
 	}
 	if (v->mapped && v->decorated) {
@@ -358,7 +361,10 @@ static void
 request_maximize(struct wl_listener *listener, void *data)
 {
 	struct view *v = wl_container_of(listener, v, request_maximize);
-	request(v, LUXCOMP_REQ_MAXIMIZE, v->toplevel->requested.maximized);
+	/* the state cannot be sent before the first commit; view_commit repeats the request then */
+	if (v->toplevel->base->initialized) {
+		request(v, LUXCOMP_REQ_MAXIMIZE, v->toplevel->requested.maximized);
+	}
 }
 
 static void
@@ -684,7 +690,9 @@ check_client_decoration(struct view *v, bool mapping)
 		return;
 	}
 	struct wlr_box geometry = v->toplevel->base->geometry;
-	bool client_shadow = geometry.x > 0 && geometry.y > 0
+	/* No client draws a shadow around a maximized or full screen window, but Wine crops its frame there. */
+	bool framed = v->toplevel->current.maximized || v->toplevel->current.fullscreen;
+	bool client_shadow = !framed && geometry.x > 0 && geometry.y > 0
 		&& geometry.width < s->current.width - geometry.x
 		&& geometry.height < s->current.height - geometry.y;
 	if (!mapping && !client_shadow) {

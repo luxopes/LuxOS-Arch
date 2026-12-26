@@ -55,6 +55,11 @@ class CsdWindows(unittest.TestCase):
         time.sleep(0.8)
         return self.s.state()["views"][title]
 
+    def test_cropped_maximized_window_keeps_the_title_bar(self):
+        s = self.s
+        s.client("A", extra=("--maximized", "--crop", "4"))
+        self.assertGreater(s.state()["views"]["A"]["top"], 0)
+
     def test_headerbar_window_gets_shadow_and_rounded_corners(self):
         v = self.window("--headerbar", "Header")
         self.assertEqual(v["top"], 0, "headerbar: zahlavi kresli klient")

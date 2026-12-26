@@ -39,6 +39,9 @@ static int width = 400, height = 300, pending_w, pending_h, running = 1, events,
 static uint32_t color = 0x3b82f6;
 static double ptr_x, ptr_y;
 static struct xdg_surface *main_xdg;
+/* --crop N: the geometry of the maximized window leaves out N px on each side, like a maximized window of Wine,
+ * which does not ask for a decoration either */
+static int crop, is_maximized;
 static struct xdg_popup *popup;
 static struct wl_surface *popup_surface;
 
@@ -84,6 +87,8 @@ static void draw(void)
 	wl_buffer_add_listener(buf, &buffer_listener, NULL);
 	wl_surface_attach(surface, buf, 0, 0);
 	wl_surface_damage_buffer(surface, 0, 0, width, height);
+	if (crop && is_maximized)
+		xdg_surface_set_window_geometry(main_xdg, crop, crop, width - 2 * crop, height - 2 * crop);
 	wl_surface_commit(surface);
 }
 
@@ -162,7 +167,9 @@ static void xdg_surface_configure(void *data, struct xdg_surface *xs, uint32_t s
 static const struct xdg_surface_listener xdg_surface_listener = { xdg_surface_configure };
 
 /* --dblmax: dvojklik do klientske casti = zadost o (od)maximalizaci jako zahlavi GTK/Firefoxu s vlastni dekoraci */
-static int dblmax, is_maximized;
+static int dblmax;
+/* --maximized: asks for the maximized state before the window is shown, like Photoshop */
+static int maximized;
 static int drag, late_move, want_popup;
 static uint32_t press_serial;
 static uint32_t last_down;
@@ -412,6 +419,10 @@ int main(int argc, char **argv)
 			client_decorated = true;
 		else if (!strcmp(argv[i], "--dblmax"))
 			dblmax = 1;
+		else if (!strcmp(argv[i], "--maximized"))
+			maximized = 1;
+		else if (!strcmp(argv[i], "--crop"))
+			crop = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--drag"))
 			drag = 1;
 		else if (!strcmp(argv[i], "--late-move"))
@@ -458,11 +469,13 @@ int main(int argc, char **argv)
 	xdg_toplevel_set_title(toplevel, title);
 	xdg_toplevel_set_app_id(toplevel, app_id);
 	/* Výchozí testovací okno má záhlaví od kompozitoru. */
-	if (deco_manager)
+	if (deco_manager && !crop)
 		zxdg_toplevel_decoration_v1_set_mode(
 			zxdg_decoration_manager_v1_get_toplevel_decoration(deco_manager, toplevel),
 			client_decorated ? ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE
 				: ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+	if (maximized)
+		xdg_toplevel_set_maximized(toplevel);
 	wl_surface_commit(surface);
 	while (running && wl_display_dispatch(display) != -1)
 		;

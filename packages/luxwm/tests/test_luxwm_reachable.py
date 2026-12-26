@@ -57,6 +57,17 @@ class Reachable(unittest.TestCase):
         self.assertEqual(self.drag_frame_to("A", W - w - 6, H - h - 7), (W - w, H - h, w, h))
         self.assertEqual(self.drag_frame_to("A", 6, BAR + 7), (0, BAR, w, h))
 
+    def test_window_shown_maximized_fills_the_usable_area(self):
+        s = self.s
+        s.bar()
+        s.client("A", extra=("--maximized",))
+        self.assertEqual(frame(self.view("A")), (0, BAR, W, H - BAR))
+        s.input("key super+Up", wait=0.6)
+        _, y, w, h = frame(self.view("A"))
+        self.assertGreaterEqual(y, BAR)
+        self.assertLess(w, W)
+        self.assertLess(h, H - BAR)
+
     def test_drag_snaps_on_each_monitor_and_can_cross(self):
         self.s = Session(env="WLR_HEADLESS_OUTPUTS=2")
         self.addCleanup(self.s.stop)

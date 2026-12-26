@@ -1538,6 +1538,14 @@ function remember_geometry(v):
     end
 end
 
+# A window that starts full screen or maximized has no own size yet: later it gets 2/3 of the area.
+function save_default_geometry(v, out):
+    u = place_area(out)
+    w = u[2] * 2 // 3
+    h = u[3] * 2 // 3
+    saved[v] = [u[0] + (u[2] - w) // 2, u[1] + (u[3] - h) // 2, w, h]
+end
+
 function restore_geometry(v):
     if v in saved:
         g = saved.pop(v)
@@ -2232,12 +2240,12 @@ function view_mapped(v):
     # cela obrazovka uz od startu: xdg pozadavek pred prvnim commitem (SDL, mpv --fs) uz je ve full, X11 okno
     # s _NET_WM_STATE_FULLSCREEN pred namapovanim (Wine/Proton) zadny pozadavek neposle
     if v in full:
-        # klient mel od zacatku velikost obrazovky: okno po opusteni cele obrazovky na 2/3 plochy
-        u = place_area(fullscreen_output(v))
-        w = u[2] * 2 // 3
-        h = u[3] * 2 // 3
-        saved[v] = [u[0] + (u[2] - w) // 2, u[1] + (u[3] - h) // 2, w, h]
+        call save_default_geometry(v, fullscreen_output(v))
         call fit_fullscreen(v)
+    elif v in maxed:
+        # maximized before it was shown (Photoshop): place() moved it like a normal window
+        call save_default_geometry(v, output_of(v))
+        call fit_maximized(v)
     elif vget(v, lc.VIEW_FULLSCREEN) == 1:
         call set_fullscreen(v, True)
     elif covers_output(v):

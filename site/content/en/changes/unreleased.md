@@ -20,6 +20,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - LuxAI is faster in conversations with screenshots, and the Stop button takes effect within a second.
 - The remaining battery time in Control Center no longer jumps every second. It changes at most once in 30 seconds, together with the top bar.
 - LuxAI has a translucent sidebar like Settings, and the selected conversation has white text instead of black on blue. The title bar and buttons match the window in dark mode too.
+- A window that opens maximized no longer slides under the top bar or the Dock, and windows of Windows apps keep their title bar with buttons.
 
 ### Fixed in 1.1.1
 
