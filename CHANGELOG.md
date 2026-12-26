@@ -25,6 +25,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - LuxAI se při dlouhé práci sama nezastaví: agent už nemá limit 40 kroků a po prázdné nebo přerušené odpovědi pokračuje sám (`luxai` 2.1.0-14).
 - LuxAI je rychlejší v konverzacích se snímky obrazovky a tlačítko Stop zabere do sekundy (`luxai` 2.1.0-14).
 - Zbývající čas baterie v ovládacím centru už neposkakuje každou vteřinu. Mění se nejvýš jednou za 30 sekund a zároveň s horní lištou (`luxos-desktop` 1.1.0-242).
+- LuxAI má průhledný boční panel jako Nastavení a vybraná konverzace má bílý text místo černého na modré. Záhlaví a tlačítka ladí s oknem i v tmavém režimu (`luxai` 2.1.0-15).
 
 ### Opraveno v 1.1.1
 
