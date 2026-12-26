@@ -227,6 +227,15 @@ cleanup() {
     systemctl --user unset-environment "${VARS[@]}" 2>/dev/null
     dbus-update-activation-environment "${VARS[@]/%/=}" 2>/dev/null
 }
+# Every app and the whole shell run under systemd --user. When it ends on its own, only the compositor would stay:
+# a grey screen with a pointer. Stop the compositor too, so the login screen comes back.
+watch_user_manager() {
+    local manager
+    manager=$(systemctl show -P MainPID "user@$(id -u).service")
+    [[ ${manager:-0} -gt 1 ]] || return
+    tail --pid="$manager" -s 2 -f /dev/null
+    kill -TERM "$1"
+}
 # odhlaseni (loginctl terminate-session) posle SIGTERM cele relaci: luxwm konci sam, tady jen uklid
 trap 'kill -TERM "$wm" 2>/dev/null' TERM HUP INT
 
@@ -236,9 +245,12 @@ rt=(/usr/lib/luxos/luxos-realtime)
 "${rt[@]}" --check 2>/dev/null || rt=()
 "${rt[@]}" /usr/bin/luxwm --intro "$0 --started" >"$log" 2>&1 &
 wm=$!
+watch_user_manager "$wm" &
+watcher=$!
 wait "$wm"
 rc=$?
 # wait prerusene signalem: pockat na skutecny konec luxwm
 while kill -0 "$wm" 2>/dev/null; do wait "$wm"; rc=$?; done
+kill "$watcher" 2>/dev/null
 cleanup
 exit "$rc"

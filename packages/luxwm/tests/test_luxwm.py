@@ -566,14 +566,17 @@ class LuxwmNested(unittest.TestCase):
         self.assertNotIn("error in", s.log())
 
     def test_nested_end_keeps_the_real_session(self):
-        self.assertNotIn("systemctl", self.systemctl_calls("nested"))
+        self.assertNotIn("systemctl", self.systemctl_calls("nested", ["--intro"]))
+
+    def test_headless_end_keeps_the_real_session(self):
+        self.assertNotIn("systemctl", self.systemctl_calls("headless", []))
 
     def test_session_end_stops_apps_and_shell(self):
-        calls = self.systemctl_calls("headless")
+        calls = self.systemctl_calls("headless", ["--intro"])
         self.assertIn("app-luxos-*.scope", calls)
         self.assertIn("luxos-session.target", calls)
 
-    def systemctl_calls(self, mode):
+    def systemctl_calls(self, mode, args):
         """Calls of a fake systemctl while luxwm ends in a LuxOS session"""
         with tempfile.TemporaryDirectory() as tmp:
             calls = os.path.join(tmp, "calls")
@@ -581,7 +584,7 @@ class LuxwmNested(unittest.TestCase):
             with open(fake, "w") as f:
                 f.write(f'#!/bin/sh\necho "systemctl $*" >>{calls}\n')
             os.chmod(fake, 0o755)
-            s = Session(mode=mode, env=f"XDG_SESSION_DESKTOP=luxos PATH={tmp}:/usr/bin:/bin")
+            s = Session(mode=mode, env=f"XDG_SESSION_DESKTOP=luxos PATH={tmp}:/usr/bin:/bin", args=args)
             try:
                 os.kill(s.pid, signal.SIGTERM)
                 for _ in range(100):

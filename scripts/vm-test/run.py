@@ -18,7 +18,8 @@ from pathlib import Path
 import sys
 import time
 
-from common import (DISK_PASSWORD, USER, Failed, Machine, check, install, log_in, step, update, wait_until, windows)
+from common import (DISK_PASSWORD, USER, Failed, Machine, check, install, log_in, session_runs, step, update, wait_until,
+                    windows)
 import thorough
 
 
@@ -67,6 +68,15 @@ def test_touch(vm):
     vm.shot("touch-done")
 
 
+def test_lost_session(vm, version):
+    """When systemd of the user ends, the sign-in screen has to come back and signing in has to work again."""
+    step("ending systemd of the user")
+    vm.must_run(f"pkill -u {USER} -x systemd")
+    wait_until(lambda: not session_runs(vm, "luxwm"), 60, "the desktop stayed without its session")
+    log_in(vm)
+    check(vm, version, "after-lost-session")
+
+
 def scenario_install(vm, arguments):
     """The ISO alone first, then with the newest packages of the channel."""
     install(vm, autologin=False)
@@ -81,6 +91,7 @@ def scenario_install(vm, arguments):
     log_in(vm)
     check(vm, arguments.version, "after-update")
     test_touch(vm)
+    test_lost_session(vm, arguments.version)
     vm.shut_down()
 
 

@@ -3586,8 +3586,9 @@ end
 function stop():
     # V relaci LuxOS nejdriv ukoncit shell (lista, Dock, zamek...) signalem, dokud kompozitor bezi: jinak pri
     # odhlaseni a vypnuti spadnou na ztrate displeje a systemd je hlasi jako selhane
-    # A nested luxwm must leave the apps and the shell of the real session running.
-    if glib.getenv("XDG_SESSION_DESKTOP") == "luxos" and not nested and not session_stopped["done"]:
+    # Only the luxwm of the session (--intro) may end its apps and shell. One started by hand, nested or headless,
+    # must leave them running.
+    if intro_wanted and not nested and not session_stopped["done"]:
         session_stopped["done"] = True
         # Aplikace spustene v relaci (Spoustec, Dock, terminal: jednotky v app.slice bez vazby na relaci) skonci
         # s odhlasenim jako na X11: jinak hraje hudba z Firefoxu dal a pristi spusteni Firefoxu jen posle "otevri

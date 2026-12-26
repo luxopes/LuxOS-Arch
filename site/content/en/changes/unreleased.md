@@ -22,6 +22,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - LuxAI has a translucent sidebar like Settings, and the selected conversation has white text instead of black on blue. The title bar and buttons match the window in dark mode too.
 - A window that opens maximized no longer slides under the top bar or the Dock, and windows of Windows apps keep their title bar with buttons.
 - Alt+Tab shows the icon of an app that was installed after you signed in.
+- When the system part of your session (`systemd --user`) ends unexpectedly, LuxOS returns to the login screen. Before, only a grey screen with the pointer stayed and only a restart helped.
+- A second `luxwm` started by hand no longer closes the apps and the desktop of the real session when it ends.
 
 ### Fixed in 1.1.1
 

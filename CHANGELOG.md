@@ -28,6 +28,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - LuxAI má průhledný boční panel jako Nastavení a vybraná konverzace má bílý text místo černého na modré. Záhlaví a tlačítka ladí s oknem i v tmavém režimu (`luxai` 2.1.0-15).
 - Okno, které se otevře rovnou maximalizované, už nezajede pod horní lištu ani pod Dock a okna Windows aplikací si nechají lištu s tlačítky (`luxwm` 0.1.0-67, `luxcomp` 0.1.0-64).
 - Alt+Tab ukazuje ikonu aplikace nainstalované až po přihlášení (`luxos-desktop` 1.1.0-243).
+- Když se nečekaně ukončí systém relace (`systemd --user`), LuxOS vrátí přihlašovací obrazovku. Dřív zůstala šedá plocha s myší a pomohl jen restart (`luxos-desktop` 1.1.0-244).
+- Druhý `luxwm` spuštěný ručně už při ukončení nezavře aplikace a plochu skutečné relace (`luxwm` 0.1.0-68).
 
 ### Opraveno v 1.1.1
 

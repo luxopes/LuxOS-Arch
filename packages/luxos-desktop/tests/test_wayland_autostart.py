@@ -11,8 +11,10 @@ Misto systemd-run zapise falesny program jmena jednotek; nic se nespousti.
 import os
 import configparser
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +53,26 @@ class Autostart(unittest.TestCase):
         units = self.started("LuxOS")
         self.assertEqual(units, ["app-luxos-autostart-org.fcitx.Fcitx5",
                                  "app-luxos-autostart-other-app"], units)
+
+    def test_session_ends_with_the_user_manager(self):
+        """Without systemd --user only a grey screen would stay, so the compositor has to end too."""
+        script = SESSION.read_text()
+        start = script.index("watch_user_manager() {")
+        func = script[start:script.index("\n}\n", start) + 3]
+        manager = subprocess.Popen(["sleep", "60"])
+        compositor = subprocess.Popen(["sleep", "60"])
+        fake = f"systemctl() {{ echo {manager.pid}; }}\n"
+        watcher = subprocess.Popen(["bash", "-c", f"{fake}{func}\nwatch_user_manager {compositor.pid}"])
+        try:
+            time.sleep(1)
+            self.assertIsNone(compositor.poll())
+            manager.kill()
+            manager.wait()
+            self.assertEqual(compositor.wait(timeout=10), -signal.SIGTERM)
+        finally:
+            for process in (manager, compositor, watcher):
+                process.kill()
+                process.wait()
 
     def test_x11_session_keeps_nm_applet(self):
         # X11 spousti Xfce autostart, nikoli funkci autostart() z Wayland relace.
