@@ -16,6 +16,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - The locked screen can be unlocked with the password of an organization account.
 - The login screen says "Incorrect password" again after a wrong password. In 1.1 it said that the session could not be started.
 - Joining a domain works in Settings > Organization Network too; before, it ended with a `pkexec` error. The connection state is refreshed right after joining.
+- LuxAI no longer stops by itself during long work: the agent has no limit of 40 steps and continues after an empty or interrupted answer.
+- LuxAI is faster in conversations with screenshots, and the Stop button takes effect within a second.
 
 ### Fixed in 1.1.1
 

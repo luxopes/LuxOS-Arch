@@ -22,6 +22,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Zamčenou obrazovku jde odemknout i heslem účtu organizace (`luxos-desktop` 1.1.0-241).
 - Přihlašovací obrazovka po špatném hesle zase píše „Nesprávné heslo". V 1.1 místo toho hlásila, že se nepodařilo spustit relaci (`luxos-greetd` 1.1.0-19).
 - Připojení k doméně funguje i z Nastavení > Firemní síť, dřív skončilo chybou `pkexec`. Stav připojení se obnovuje hned po připojení (`luxos-domain` 1.0.0-5).
+- LuxAI se při dlouhé práci sama nezastaví: agent už nemá limit 40 kroků a po prázdné nebo přerušené odpovědi pokračuje sám (`luxai` 2.1.0-14).
+- LuxAI je rychlejší v konverzacích se snímky obrazovky a tlačítko Stop zabere do sekundy (`luxai` 2.1.0-14).
 
 ### Opraveno v 1.1.1
 
