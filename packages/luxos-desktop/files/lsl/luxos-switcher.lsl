@@ -568,6 +568,13 @@ function on_wm_event(event):
     return 0
 end
 
+# An app installed while the switcher runs
+function on_apps_changed(monitor):
+    call apps.reload()
+    S["icons"].clear()
+    return 0
+end
+
 # ---- start -------------------------------------------------------------------------------------------
 
 call glib.setlocale()
@@ -601,6 +608,7 @@ call gtk.box_pack_end(vbox, label, True, True, 0)
 S["win"] = win
 S["vbox"] = vbox
 S["label"] = label
+call glib.signal_connect(apps.monitor(), "changed", on_apps_changed, 0)
 call wm.connect(on_wm_event)
 call wm.subscribe(["cycle", "workspace"])
 call gtk.main()

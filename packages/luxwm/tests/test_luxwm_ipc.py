@@ -1017,6 +1017,38 @@ class LuxwmIpc(unittest.TestCase):
         self.assertIn("event start items 2", trace, "dve aplikace = dve polozky\n" + trace)
         self.assertIn("show", trace, trace)
 
+    def test_alt_tab_shows_icon_of_new_app(self):
+        """An app installed while the switcher runs gets its icon without a new login."""
+        s = self.session(user_conf="alt_tab = apps\n")
+        exe = os.path.join(self.tmp, "luxos-switcher")
+        s.allow(exe)
+        data = os.path.join(s.dir, "data")
+        os.makedirs(os.path.join(data, "applications"))
+        s.spawn(exe, env={**s.env, "LUXOS_WL_LIB": self.wl_lib, "XDG_DATA_HOME": data})
+        time.sleep(1.0)
+        s.client("Paint", app="paint.exe", size="160x100")
+        s.client("Other", app="other", size="160x100")
+        red_before = self.red_in_alt_tab(s, "before")
+        icon = os.path.join(data, "paint.svg")
+        with open(icon, "w") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+                    '<rect width="64" height="64" fill="#ff0000"/></svg>')
+        with open(os.path.join(data, "applications", "wine-paint.desktop"), "w") as f:
+            f.write(f"[Desktop Entry]\nType=Application\nName=Paint\nExec=true\nIcon={icon}\n"
+                    "StartupWMClass=paint.exe\n")
+        time.sleep(1.5)
+        self.assertEqual(red_before, 0)
+        self.assertGreater(self.red_in_alt_tab(s, "after"), 500)
+
+    def red_in_alt_tab(self, s, name):
+        with subprocess.Popen([WLT, "input", s.dir, "keydown alt", "key Tab", "sleep 1.0", "keyup alt"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL):
+            time.sleep(0.7)
+            shot = s.shot(f"sw-icon-{name}.ppm")
+        time.sleep(0.5)
+        width, height, pixels = shot[:3]
+        return sum(pixels[i:i + 3] == b"\xff\x00\x00" for i in range(0, width * height * 3, 3))
+
     def test_screen_off_and_input_turns_it_on(self):
         """DPMS: screen_off vypne vystup (rozlozeni zustane), pohyb mysi ho zapne se stejnym obrazem."""
         s = self.session()
