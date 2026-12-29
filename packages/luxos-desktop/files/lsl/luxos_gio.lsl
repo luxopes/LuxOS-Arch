@@ -44,6 +44,12 @@ function call_async(bus, name, path, interface, method, values, signature, timeo
     return call_flags(bus, name, path, interface, method, values, signature, timeout, 0, handler, bound)
 end
 
+# Asks the file manager to empty the Trash; it shows its own confirmation first
+function empty_trash(handler):
+    return call_async(gio.session_bus(), "org.xfce.FileManager", "/org/xfce/FileManager", "org.xfce.Trash", "EmptyTrash",
+                      ["", ""], "(ss)", 10000, handler, 0)
+end
+
 # G_DBUS_CALL_FLAGS_ALLOW_INTERACTIVE_AUTHORIZATION: sluzba smi pockat na heslo v okne polkitu
 function call_interactive(bus, name, path, interface, method, values, signature, timeout, handler, bound):
     return call_flags(bus, name, path, interface, method, values, signature, timeout, 2, handler, bound)

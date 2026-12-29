@@ -26,6 +26,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - A second `luxwm` started by hand no longer closes the apps and the desktop of the real session when it ends.
 - *Set as wallpaper* in the file manager sets the wallpaper again, also from a video. Before, nothing happened.
 - A wallpaper with an apostrophe in its file name no longer breaks the appearance settings.
+- A file on the desktop can be dragged into a folder window, into another app, and onto a folder or the Trash on the desktop. Before, it stayed on the desktop below the window.
+- The menu of the Trash in the Dock has "Empty Trash…".
 
 ### Fixed in 1.1.1
 

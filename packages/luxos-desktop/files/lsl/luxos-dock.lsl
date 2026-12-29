@@ -35,6 +35,7 @@ load luxos_tokens as tokens
 load luxos_apps as apps
 load luxos_dock_model as model
 load luxos_i18n as i18n
+load luxos_gio as lgio
 load luxos_text as text
 
 ZOOM_IN_MS = 180
@@ -1519,6 +1520,17 @@ function on_menu_pin(widget):
     return 0
 end
 
+function on_menu_empty(widget):
+    return lgio.empty_trash(on_trash_emptied)
+end
+
+function on_trash_emptied(unused, reply, error):
+    if reply == None:
+        call debug("empty trash: " + error)
+    end
+    return 0
+end
+
 function window_objects(handles):
     objects = [wl.toplevel_object_id(handle) for handle in handles]
     return [object for object in objects if object > 0]
@@ -1583,15 +1595,17 @@ function build_menu():
     menu["title"] = gtk.menu_item_new("")
     call gtk.widget_set_sensitive(menu["title"], False)
     menu["new"] = gtk.menu_item_new(i18n.T("New Window"))
+    menu["empty"] = gtk.menu_item_new(i18n.T("Empty Trash…"))
     menu["pin"] = gtk.menu_item_new(i18n.T("Keep in Dock"))
     menu["sep"] = gtk.separator_menu_item_new()
     menu["quit"] = gtk.menu_item_new(i18n.T("Quit"))
     menu["force"] = gtk.menu_item_new(i18n.T("Force Quit"))
     menu["customize"] = gtk.menu_item_new(i18n.T("Customize Dock…"))
-    for name in ["title", "new", "pin", "customize", "sep", "quit", "force"]:
+    for name in ["title", "new", "empty", "pin", "customize", "sep", "quit", "force"]:
         call gtk.menu_append(m, menu[name])
     end
     call gtk.connect(menu["new"], "activate", on_menu_new)
+    call gtk.connect(menu["empty"], "activate", on_menu_empty)
     call gtk.connect(menu["pin"], "activate", on_menu_pin)
     call gtk.connect(menu["quit"], "activate", on_menu_quit)
     call gtk.connect(menu["force"], "activate", on_menu_force_quit)
@@ -1615,6 +1629,8 @@ function open_menu(item):
         call gtk.menu_item_set_label(menu["new"], i18n.T("New Window"))
     end
     call gtk.widget_set_visible(menu["new"], item["key"] == "trash" or item["info"] != 0)
+    call gtk.widget_set_visible(menu["empty"], item["key"] == "trash")
+    call gtk.widget_set_sensitive(menu["empty"], view["trash_full"])
     if item["pinned"]:
         call gtk.menu_item_set_label(menu["pin"], i18n.T("Remove from Dock"))
     else:

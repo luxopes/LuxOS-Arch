@@ -76,9 +76,9 @@ backdrops = []
 images = {}
 ui = {"trace": env.get("LUXOS_BACKDROP_TRACE", "") == "1", "menu": 0, "menu_owner": None, "reload": 0, "names": 0}
 # Ikony plochy: owner = plocha prvniho monitoru, layer = vrstva ikon [povrch, x, y] (prekresli se jen pri dirty),
-# icons = sdilene ikony podle GIcon, press/drag/band = rozpracovane tazeni, pending = misto puszteni souboru
+# icons = sdilene ikony podle GIcon, press/drag/band = rozpracovane tazeni, files = tazene soubory (i do jinych oken), pending = misto puszteni souboru
 icons = {"owner": None, "conf": None, "items": [], "grid": None, "saved": {}, "selected": {}, "icons": {}, "layer": None,
-         "dirty": True, "rescan": 0, "press": None, "drag": None, "band": None, "dark": False, "vm": 0, "dir": "",
+         "dirty": True, "rescan": 0, "press": None, "drag": None, "files": [], "band": None, "dark": False, "vm": 0, "dir": "",
          "editor": 0, "renaming": None, "pending": {}, "watch": 0, "watch_dir": None}
 
 function trace(message):
@@ -308,6 +308,8 @@ function add_backdrop(monitor):
     call lglib.connect_data(win, "grab-broken-event", 1, on_grab_broken, b)
     call lglib.connect_data(win, "key-press-event", 1, on_key, b)
     call lglib.connect_data(win, "drag-data-received", 4, on_drop, b)
+    call lglib.connect_data(win, "drag-data-get", 4, on_drag_get, b)
+    call lglib.connect_data(win, "drag-end", 1, on_drag_end, b)
     call drop_target(win)
     # zaznam se neuvolnuje: GdkMonitor muze zit i po odpojeni a signal poslat pozdeji
     call lglib.connect_data(monitor, "notify::geometry", 1, on_monitor_changed, b)
@@ -1121,14 +1123,54 @@ function drag_rect(dx, dy):
     return [Float(x0) + dx, Float(y0) + dy, Float(x1 - x0), Float(y1 - y0)]
 end
 
+# Selected files as one picture; its corner is at x, y from the pointer
+function drag_picture(b, items, x, y):
+    r = drag_rect(0.0, 0.0)
+    surface = cairo.image_surface_create(cairo.FORMAT_ARGB32, Int(r[2]) * b["scale"], Int(r[3]) * b["scale"])
+    call material.set_device_scale(surface, b["scale"])
+    cr = cairo.create(surface)
+    for item in items:
+        cell = desk.cell_rect(icons["grid"], item["col"], item["row"])
+        call desk.draw_item(cr, item, icons["grid"], cell[0] - Int(r[0]), cell[1] - Int(r[1]), True, icons["dark"], icon_for(item))
+    end
+    call cairo.destroy(cr)
+    return [surface, (r[0] - x) * Float(b["scale"]), (r[1] - y) * Float(b["scale"])]
+end
+
+# Files can be dropped into other windows too, so the drag goes through the compositor
+function drag_files(b, event):
+    press = icons["press"]
+    icons["files"] = [item for item in selected_items() if item["path"] != ""]
+    picture = drag_picture(b, icons["files"], press[0], press[1])
+    call luxos_gtk.drag_files_begin(b["win"], event, picture[0], picture[1], picture[2])
+    call cairo.surface_destroy(picture[0])
+    call trace("drag files " + String(len(icons["files"])))
+    return 0
+end
+
+function on_drag_get(b, context, selection, info, time, widget):
+    return luxos_gtk.selection_set_uris(selection, [glib.filename_to_uri(item["path"]) for item in icons["files"]])
+end
+
+function on_drag_end(b, context, widget):
+    icons["files"] = []
+    icons["press"] = None
+    call trace("drag end")
+    return 0
+end
+
 function on_motion(b, event, widget):
-    if icons["owner"] != b:
+    if icons["owner"] != b or len(icons["files"]) > 0:
         return False
     end
     x = gtk.event_x(event)
     y = gtk.event_y(event)
     press = icons["press"]
     if press != None and icons["drag"] == None and abs(x - press[0]) + abs(y - press[1]) >= DRAG_START:
+        if press[2]["path"] != "":
+            call drag_files(b, event)
+            return True
+        end
         icons["drag"] = [0.0, 0.0]
         call icons_changed()
     end
@@ -1291,7 +1333,7 @@ end
 function on_paste(try_links, content):
     found = desk.clipboard_files(content)
     if len(found[1]) > 0:
-        return send_to_desktop(found[0], found[1])
+        return send_files(found[0], found[1], lglib.desktop_dir())
     elif try_links:
         return luxos_gtk.clipboard_request("text/uri-list", on_paste, False)
     end
@@ -1300,12 +1342,11 @@ function on_paste(try_links, content):
 end
 
 # Thunar shows the progress, copies folders and asks before it replaces a file
-function send_to_desktop(move, uris):
+function send_files(move, uris, dir):
     method = "CopyInto"
     if move:
         method = "MoveInto"
     end
-    dir = lglib.desktop_dir()
     call trace("files " + method + " " + String(len(uris)))
     safe:
         call lgio.call_async(gio.session_bus(), "org.xfce.FileManager", "/org/xfce/FileManager", "org.xfce.FileManager", method, [dir, uris, dir, "", ""], "(sassss)", 10000, on_sent, 0)
@@ -1485,9 +1526,27 @@ function drop_target(win):
     return 0
 end
 
+# Own files: into a folder or the Trash under the pointer, else only to a new place
+function drop_own_files(target, x, y):
+    files = icons["files"]
+    if target != None and target["kind"] == "dir" and not (target in files):
+        return send_files(True, [glib.filename_to_uri(item["path"]) for item in files], target["path"])
+    elif target != None and target["kind"] == "trash":
+        return trash_items(files)
+    end
+    press = icons["press"]
+    call drop_items(x - press[0], y - press[1])
+    call trace_icons()
+    return icons_changed()
+end
+
 function on_drop(b, context, x, y, data):
     if icons["owner"] != b:
         return 0
+    end
+    target = desk.item_at(icons["items"], icons["grid"], Float(luxos_gtk.s32(x)), Float(luxos_gtk.s32(y)))
+    if len(icons["files"]) > 0:
+        return drop_own_files(target, Float(luxos_gtk.s32(x)), Float(luxos_gtk.s32(y)))
     end
     uris = []
     unsafe:
@@ -1525,6 +1584,9 @@ function on_drop(b, context, x, y, data):
     if len(sources) == 0:
         return 0
     end
+    if target != None and target["kind"] == "dir":
+        return send_files(action == ACTION_MOVE, sources, target["path"])
+    end
     # prvni soubor na misto puszteni
     first = sources[0].rstrip("/")
     name = glib.filename_from_uri(first)
@@ -1536,7 +1598,7 @@ function on_drop(b, context, x, y, data):
     if icons["grid"] != None:
         icons["pending"][name] = desk.cell_at(icons["grid"], Float(px), Float(py))
     end
-    return send_to_desktop(action == ACTION_MOVE, sources)
+    return send_files(action == ACTION_MOVE, sources, lglib.desktop_dir())
 end
 
 # ---- start -------------------------------------------------------------------------------------------

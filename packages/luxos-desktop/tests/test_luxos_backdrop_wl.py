@@ -1251,6 +1251,37 @@ class WaylandBackdrop(unittest.TestCase):
         self.assertEqual((desktop / "same.txt").read_text(), "same.txt\n")
         self.assertFalse(any(l.startswith("files failed") for _, l in d.lines))
 
+    @unittest.skipUnless(Path("/usr/bin/thunar").exists(), "Thunar is missing")
+    def test_drag_file_into_folder_and_other_window(self):
+        self.start(size="1024x640")
+        desktop = self.desktop_files("folder/", "a.txt", "b.txt")
+        self.file_manager()
+        d = self.backdrop()
+        d.wait(r"^icons drawn")
+        # onto a folder on the desktop
+        pos = self.icons(d)
+        x, y = self.center(pos["a.txt"])
+        tx, ty = self.center(pos["folder"])
+        self.input(f"drag {x} {y} {tx} {ty} 500")
+        self.assertTrue(self.until((desktop / "folder/a.txt").exists))
+        self.assertFalse((desktop / "a.txt").exists())
+        # into an open window of the file manager
+        target = self.session / "target"
+        target.mkdir()
+        time.sleep(1)
+        before = self.shot()
+        self.procs.append(subprocess.Popen(["/usr/bin/thunar", str(target)], env=self.env, stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL))
+        self.assertTrue(self.until(lambda: self.shot() != before, 15), "no window of Thunar")
+        time.sleep(1)
+        wx, wy = self.new_window_center(before)
+        mark = d.mark()
+        x, y = self.center(self.icons(d)["b.txt"])
+        self.input(f"drag {x} {y} {wx} {wy} 700")
+        d.wait(r"^drag end$", start=mark)
+        self.assertTrue(self.until((target / "b.txt").exists))
+        self.assertTrue(self.until(lambda: not (desktop / "b.txt").exists()))
+
     def icon_golden(self, mode):
         self.start(size="640x400")
         (self.conf / "appearance").write_text(mode + "\n")

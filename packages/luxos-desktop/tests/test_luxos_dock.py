@@ -1027,6 +1027,28 @@ class DockLuxwm(DockBase):
         self.assertEqual(app.wait(5), -signal.SIGKILL)
         self.assertIsNone(other.poll(), "another app must keep running")
 
+    @unittest.skipUnless(Path("/usr/bin/thunar").exists(), "Thunar is missing")
+    def test_empty_trash_from_menu(self):
+        bus = self.home / "bus"
+        self.spawn(["dbus-daemon", f"--config-file={HERE / 'dbus-private.conf'}", f"--address=unix:path={bus}", "--nofork", "--nopidfile"])
+        time.sleep(1)
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={bus}"
+        self.spawn(["dbus-monitor", "interface=org.xfce.Trash"])
+        monitor = self.procs[-1]
+        self.spawn(["/usr/bin/thunar", "--daemon"])
+        trash = Path(self.env.get("XDG_DATA_HOME") or self.home / ".local/share") / "Trash/files"
+        trash.mkdir(parents=True)
+        (trash / "old.txt").write_text("old")
+        self.conf(items=["trash"], zoom=100)
+        self.start_dock()
+        self.input(f"move {self.slots()[0]} {H - 30}", "click right", "sleep 0.6", "key Down", "sleep 0.2", "key Down", "sleep 0.2",
+                   "key Return")
+        self.wait_line(monitor, r"member=EmptyTrash")
+        # the file manager asks first
+        time.sleep(0.5)
+        self.assertTrue((trash / "old.txt").exists())
+        self.assertFalse([line for line in self.dock.lines if "empty trash:" in line])
+
     def test_ctrl_click_opens_window_and_two_indicators(self):
         self.conf(items=["test-alpha.desktop", "trash"])
         self.start_dock()

@@ -896,10 +896,27 @@ function drag_source_setup(widget, uris, pixbuf):
 end
 
 function selection_set_uri(selection, uri):
+    return selection_set_uris(selection, [uri])
+end
+
+function selection_set_uris(selection, uris):
     unsafe:
-        array = glib.cstr_array([uri])
+        array = glib.cstr_array(uris)
         return __lsl_qbe_call2(__lsl_symbol("gtk_selection_data_set_uris"), ptr(selection), glib.array_data(array))
     end
+end
+
+# Starts dragging files from a pressed button (GDK_ACTION_COPY | GDK_ACTION_MOVE); icon: cairo surface at x, y from the pointer
+function drag_files_begin(widget, event, icon, x, y):
+    unsafe:
+        targets = __lsl_qbe_call2(__lsl_symbol("gtk_target_list_new"), 0, 0)
+        call __lsl_qbe_call2(__lsl_symbol("gtk_target_list_add_uri_targets"), targets, 0)
+        context = __lsl_qbe_call7(__lsl_symbol("gtk_drag_begin_with_coordinates"), ptr(widget), targets, 6, 1, ptr(event), -1, -1)
+        call __lsl_qbe_call1(__lsl_symbol("gtk_target_list_unref"), targets)
+        call __lsl_qbe_call3(__lsl_symbol("cairo_surface_set_device_offset"), ptr(icon), Float(x), Float(y))
+        call __lsl_qbe_call2(__lsl_symbol("gtk_drag_set_icon_surface"), context, ptr(icon))
+    end
+    return 0
 end
 
 function selection_set_pixbuf(selection, pixbuf):

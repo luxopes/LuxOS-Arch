@@ -32,6 +32,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Druhý `luxwm` spuštěný ručně už při ukončení nezavře aplikace a plochu skutečné relace (`luxwm` 0.1.0-68).
 - „Nastavit jako tapetu“ v Thunaru tapetu opravdu nastaví, i z videa. Dřív se nestalo nic, protože doplněk Thunaru zná jen XFCE a GNOME (`luxos-desktop` 1.1.0-245).
 - Tapeta s apostrofem v názvu už nerozbije nastavení vzhledu (`luxos-desktop` 1.1.0-245).
+- Soubor z plochy jde myší přetáhnout do okna složky, do jiné aplikace i na složku nebo Koš na ploše. Dřív zůstal na ploše pod oknem (`luxos-desktop` 1.1.0-246).
+- Nabídka Koše v Docku má „Vysypat koš…“ (`luxos-desktop` 1.1.0-246, `luxos-i18n` 1.0.0-155).
 
 ### Opraveno v 1.1.1
 
