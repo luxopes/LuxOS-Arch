@@ -11,6 +11,9 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed in 1.1.2
 
+- Flathub apps with their own title bar no longer have a second title bar of LuxOS above it. The "Sandbox" badge stays on windows whose title bar is drawn by LuxOS.
+- A maximized window can be dragged by its title bar and gets its size back. Before, it did not react, for example Videos (Celluloid) right after opening.
+- Recording and sharing the screen shows a list of screens and windows with an explanation. Before, the screen only turned grey and waited for a click, and a window could not be shared.
 - With kernel 7.4 some NVMe SSDs read outside of their data. This could lead to disk errors and, at worst, to damaged files. The fix covers all NVMe drives.
 - Videos (Celluloid) no longer has two title bars when it opens maximized. The same goes for other GTK 4 apps with their own title bar.
 - After joining an Active Directory domain, organization accounts can sign in on the login screen of LuxOS 1.1. The update is enough, no need to join again.

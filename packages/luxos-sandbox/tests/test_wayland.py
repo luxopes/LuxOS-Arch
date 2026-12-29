@@ -293,6 +293,13 @@ class WaylandSandbox(unittest.TestCase):
         # po skonceni behu: zadne sokety sandboxu v XDG_RUNTIME_DIR
         self.assertEqual(os.listdir(os.path.join(self.run_dir, "luxos-sandbox")), [])
 
+    def test_app_with_its_own_title_bar_has_only_one(self):
+        s = self.session()
+        app = self.spawn(s, "/usr/bin/wl-sandbox-app", "--window", "sbx.own", "Own", "--own-bar", "1")
+        self.wait_line(app, "mapped")
+        view = self.view(s, "Own")
+        self.assertEqual((view["sandbox"], view["top"]), ("wl-sandbox-app", 0))
+
     def test_window_marker_input_clipboard_and_activation(self):
         s = self.session()
         a = self.spawn(s, "/usr/bin/wl-sandbox-app", "--window", "sbx.fake", "Fake", "--stay", "40000")

@@ -225,6 +225,7 @@ struct comp {
 	double grab_x, grab_y;
 	struct wlr_box grab_box;
 	uint32_t grab_edges;
+	bool grab_maximized;	/* still maximized, waits for a real drag */
 	int grab_frames;		/* LUXCOMP_STATS: render times while dragging */
 	int64_t grab_render_max_ns, grab_render_sum_ns;
 

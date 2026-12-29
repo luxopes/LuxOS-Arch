@@ -1,0 +1,14 @@
+#!/bin/bash
+# LuxOS - list of screens and windows an app may record or share (chooser of xdg-desktop-portal-wlr).
+# Reads one source per line, prints the chosen line unchanged. Nothing chosen = nothing is shared.
+set -u
+. /usr/lib/luxos/i18n.sh 2>/dev/null || T() { printf "$@"; }
+
+mapfile -t sources
+labels() {
+    printf '%s\n' "${sources[@]}" | sed -E "s/ \([0-9a-f]{32}\)$//; s/^Monitor:/$(T "Screen"):/; s/^Window:/$(T "Window"):/"
+}
+
+chosen=$(labels | rofi -dmenu -i -no-custom -format i -p "$(T "Share")" \
+    -mesg "$(T "An app wants to record or share your screen. Choose what it may see, or press Esc.")") || exit 1
+printf '%s\n' "${sources[chosen]}"

@@ -1327,7 +1327,7 @@ function same_process(a, b):
     return pid > 0 and vget(b, lc.VIEW_PID) == pid and sandbox_id(a) == sandbox_id(b)
 end
 
-# Okno ze sandboxu ma vzdy zahlavi kompozitoru se znackou (nejde vypnout ani podvrhnout z aplikace)
+# The badge is in our title bar. An app that draws its own title bar keeps only that one.
 function sandbox_window(v):
     if vget(v, lc.VIEW_SANDBOXED) != 1:
         return
@@ -1652,6 +1652,16 @@ function set_maximized(v, on):
         call lc.view_set_state(v, lc.STATE_MAXIMIZED, 1 if on else 0)
     end
     call note("maximize " + String(v) + " " + String(on))
+end
+
+# A maximized window dragged by its title bar gets its size back and stays under the pointer.
+function restore_under_pointer(v):
+    f = frame(v)
+    size = saved[v]
+    px = lc.cursor_x()
+    x = px - (px - f[0]) * size[2] // f[2]
+    saved[v] = [x, vget(v, lc.VIEW_Y), size[2], size[3]]
+    call set_maximized(v, False)
 end
 
 function set_tiled(v, side):
@@ -2457,7 +2467,7 @@ function button(v, pressed, part):
         end
         last_title_click[0] = v
         last_title_click[1] = now
-        if not (v in maxed) and v not in full:
+        if v not in full:
             call lc.view_begin_move(v)
         end
     elif part == lc.PART_MAXIMIZE:
@@ -2520,7 +2530,7 @@ end
 
 function request(v, what, arg, origin):
     if what == lc.REQ_MOVE:
-        if not (v in maxed) and v not in full:
+        if v not in full:
             call lc.view_begin_move(v)
         end
     elif what == lc.REQ_RESIZE:
@@ -2545,7 +2555,7 @@ function request(v, what, arg, origin):
         call activate(v, arg, origin)
     elif what == lc.REQ_DECORATION:
         has_xdg_deco[v] = True
-        call lc.view_set_decorated(v, 1 if vget(v, lc.VIEW_SANDBOXED) == 1 else arg)
+        call lc.view_set_decorated(v, arg)
     elif what == lc.REQ_CLOSE:
         call lc.view_close(v)
     end
@@ -2736,6 +2746,8 @@ function handle(event, id, a, b, c):
         end
     elif event == lc.EV_MODS_RELEASED:
         call cycle_end(False)
+    elif event == lc.EV_MOVE_RESTORE:
+        call restore_under_pointer(id)
     elif event == lc.EV_MOVE_EDGE:
         call move_wrap(id, a, b, c)
     elif event == lc.EV_SUPER_ALONE:

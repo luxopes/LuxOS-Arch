@@ -69,6 +69,7 @@ enum luxcomp_event {
 					 * text-input-v3), 0 disabled; for the on-screen keyboard. 1 comes
 					 * again after a tap into a field that is active already */
 	LUXCOMP_EV_TOUCH_DEVICES,	/* a=number of touch screens (hotplug) */
+	LUXCOMP_EV_MOVE_RESTORE,	/* id=maximized view dragged by its title bar: restore it under the pointer */
 };
 
 enum luxcomp_gesture {

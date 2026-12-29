@@ -803,6 +803,7 @@ luxcomp_set_wrap_resistance(int64_t events)
 /* Vzdalenosti v logickych pixelech. Vetsi vzdalenost pro odtrzeni omezuje cukani u hrany. */
 #define SNAP_DISTANCE 10
 #define SNAP_RELEASE 16
+#define RESTORE_DISTANCE 12
 
 struct snap_target {
 	int pos;
@@ -909,12 +910,29 @@ move_grab(struct view *v, int x, int y)
 	luxcomp_view_move(v->id, x, y);
 }
 
+/* A maximized window starts to move only after a real drag, so a click on its title bar changes nothing. */
+static bool
+restore_for_move(struct view *v)
+{
+	double cx = comp.cursor->x, cy = comp.cursor->y;
+	if (hypot(cx - v->x - comp.grab_x, cy - v->y - comp.grab_y) < RESTORE_DISTANCE) {
+		return false;
+	}
+	comp.grab_maximized = false;
+	emit(LUXCOMP_EV_MOVE_RESTORE, v->id, 0, 0, 0);
+	comp.grab_x = cx - v->x;
+	return true;
+}
+
 static void
 process_grab(void)
 {
 	struct view *v = comp.grab_view;
 	double cx = comp.cursor->x, cy = comp.cursor->y;
 	if (comp.grab == GRAB_MOVE) {
+		if (comp.grab_maximized && !restore_for_move(v)) {
+			return;
+		}
 		move_grab(v, lround(cx - comp.grab_x), lround(cy - comp.grab_y));
 		wrap_check(v, cx, cy);
 		return;
@@ -1394,6 +1412,7 @@ begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 	comp.grab_view = v;
 	snap_x.active = snap_y.active = false;
 	comp.grab_edges = edges;
+	comp.grab_maximized = mode == GRAB_MOVE && luxcomp_view_get(v->id, LUXCOMP_VIEW_MAXIMIZED);
 	comp.grab_x = comp.cursor->x - (mode == GRAB_MOVE ? v->x : 0);
 	comp.grab_y = comp.cursor->y - (mode == GRAB_MOVE ? v->y : 0);
 	comp.grab_box = (struct wlr_box){ v->x, v->y, view_width(v), view_height(v) };

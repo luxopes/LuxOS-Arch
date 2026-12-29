@@ -4,11 +4,12 @@
  *   wl-sandbox-app --globals              "global JMENO CISLO" za kazdy nabizeny global
  *   wl-sandbox-app --bind JMENO CISLO     zkusi global bindnout i bez nabidky: "bound" / "refused"
  *   wl-sandbox-app --connect CESTA        spojeni na soket UNIX (@jmeno = abstraktni): "connected" / "refused"
- *   wl-sandbox-app --window APP TITULEK [--copy TEXT] [--activate-ms MS] [--stay MS]
+ *   wl-sandbox-app --window APP TITULEK [--copy TEXT] [--activate-ms MS] [--stay MS] [--own-bar 1]
  *       okno 320x200 (zahlavi od kompozitoru, kdyz nabizi xdg-decoration); vypisuje "mapped",
  *       "focus-in", "focus-out", "key KOD", "button", "selection" a "clip TEXT" (obsah schranky
  *       text/plain, kdyz ji kompozitor posle). --copy: pri prvnim zamereni nastavi schranku na TEXT.
  *       --activate-ms: po MS ms pozada o aktivaci vlastnim tokenem (bez vstupu), vypise "activate".
+ *       --own-bar 1: the app draws its own title bar.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -36,6 +37,7 @@ static struct wl_shm *shm;
 static struct wl_seat *seat;
 static struct xdg_wm_base *wm_base;
 static struct zxdg_decoration_manager_v1 *deco_manager;
+static bool own_bar;
 static struct xdg_activation_v1 *activation;
 static struct wl_data_device_manager *ddm;
 static bool print_globals;
@@ -423,7 +425,8 @@ window(const char *app, const char *title, int activate_ms, int stay_ms)
 	if (deco_manager) {
 		struct zxdg_toplevel_decoration_v1 *deco =
 			zxdg_decoration_manager_v1_get_toplevel_decoration(deco_manager, top);
-		zxdg_toplevel_decoration_v1_set_mode(deco, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+		zxdg_toplevel_decoration_v1_set_mode(deco, own_bar
+			? ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE : ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
 	}
 	wl_surface_commit(surface);
 	while (!configured && wl_display_dispatch(display) >= 0) {
@@ -488,6 +491,8 @@ main(int argc, char *argv[])
 				activate_ms = atoi(argv[i + 1]);
 			} else if (!strcmp(argv[i], "--stay")) {
 				stay_ms = atoi(argv[i + 1]);
+			} else if (!strcmp(argv[i], "--own-bar")) {
+				own_bar = true;
 			}
 		}
 		return window(argv[2], argv[3], activate_ms, stay_ms);

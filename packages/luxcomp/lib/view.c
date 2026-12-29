@@ -611,7 +611,6 @@ deco_destroy_handler(struct wl_listener *listener, void *data)
 	wl_list_remove(&v->deco_request_mode.link);
 	wl_list_remove(&v->deco_destroy.link);
 	v->xdg_deco = NULL;
-	/* rozhoduje politika: aplikace v sandboxu si zahlavi se znackou odebrat nesmi */
 	emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_DECORATION, 0, LUXCOMP_ORIGIN_CLIENT);
 }
 
@@ -709,7 +708,7 @@ check_client_decoration(struct view *v, bool mapping)
 	/* GTK 4 s vlastním záhlavím nemusí vyjednat dekorace. Geometrii okna odsazuje
 	 * dovnitř povrchu kvůli vlastnímu stínu, takže další záhlaví nepřidáváme.
 	 * A window opened maximized has no shadow. */
-	if ((client_shadow || client_knows_kde_decoration(s)) && !view_sandbox(v)) {
+	if (client_shadow || client_knows_kde_decoration(s)) {
 		emit(LUXCOMP_EV_VIEW_REQUEST, v->id, LUXCOMP_REQ_DECORATION, 0,
 			LUXCOMP_ORIGIN_CLIENT);
 	}

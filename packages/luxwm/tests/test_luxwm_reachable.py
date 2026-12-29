@@ -243,6 +243,25 @@ class Reachable(unittest.TestCase):
         moved = self.view("Drag")
         self.assertEqual((moved["x"] - d["x"], moved["y"] - d["y"]), (100, 60))
 
+    def test_maximized_window_dragged_by_its_title_bar(self):
+        """A click keeps the window maximized, a drag gives it its size back and keeps it under the pointer."""
+        s = self.s
+        s.client("Plain", size="400x300")
+        s.client("Own", size="400x300", extra=("--drag",))
+        for title, offset in (("Plain", -TITLE // 2), ("Own", 10)):
+            old = self.view(title)
+            s.input(f"move {old['x'] + 200} {old['y'] + 150}", "click", "key super+Up", wait=0.6)
+            big = self.view(title)
+            self.assertEqual(big["maximized"], 1)
+            x, y = big["x"] + big["w"] * 3 // 4, big["y"] + offset
+            s.input(f"move {x} {y}", "click", wait=0.6)
+            self.assertEqual(self.view(title)["maximized"], 1, "a click must not restore it")
+            s.input(f"drag {x} {y} {x - 200} {y + 200} 400", wait=0.6)
+            v = self.view(title)
+            self.assertEqual((title, v["maximized"], v["w"], v["h"]), (title, 0, old["w"], old["h"]))
+            self.assertAlmostEqual(v["x"] + v["w"] * 3 // 4, x - 200, delta=8)
+            self.assertAlmostEqual(v["y"] + offset, y + 200, delta=2)
+
     def test_super_tap_opens_launchpad_only_alone(self):
         s = self.s
         s.client("A", size="400x300")

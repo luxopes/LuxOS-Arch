@@ -17,6 +17,9 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno v 1.1.2
 
+- Aplikace z Flathubu s vlastní lištou už nemají nad ní druhou lištu LuxOS. Značka „Sandbox“ zůstává u oken, kterým lištu kreslí LuxOS (`luxcomp` 0.1.0-65, `luxwm` 0.1.0-69).
+- Maximalizované okno jde chytit za lištu a odtáhnout, vrátí se mu původní velikost. Dřív nereagovalo, třeba Celluloid po otevření (`luxcomp` 0.1.0-65, `luxwm` 0.1.0-69).
+- Při nahrávání a sdílení obrazovky se ukáže seznam obrazovek a oken s vysvětlením. Dřív jen zešedla obrazovka a čekala na kliknutí a sdílet okno nešlo (`luxos-desktop` 1.1.0-246, `luxwm` 0.1.0-69, `luxos-i18n` 1.0.0-155).
 - Jádro 7.4 posílalo NVMe diskům požadavky, při kterých některé SSD četly mimo svá data. Mohlo to vést k chybám disku, v krajním případě i k poškození souborů. Oprava platí pro všechny NVMe disky (`linux-luxos` 7.4-8).
 - Videa (Celluloid) už nemají dvě lišty s tlačítky, když se otevřou rovnou maximalizovaná. Totéž platí pro další aplikace GTK 4 s vlastní lištou (`luxcomp` 0.1.0-63).
 - Po připojení k doméně Active Directory se dá přihlásit účtem organizace i na přihlašovací obrazovce LuxOS 1.1. Stačí aktualizace, znovu připojovat se není potřeba (`luxos-domain` 1.0.0-5).
