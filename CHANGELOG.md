@@ -10,6 +10,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno po 1.1.2
 
+- LuxOS Store: při instalaci a odebírání se tlačítko Získat změní na modré s točícím se kolečkem a procenty, v seznamu i na stránce aplikace. Na stránce aplikace se dřív neměnilo vůbec a průběh ukazovala jen lišta dole. Ostatní tlačítka Získat během instalace zešednou a po najetí myší řeknou proč (`luxos-store` pkgrel 32).
 - Kamera funguje i s webkamerami, které nabízejí jen nekomprimovaný obraz. Dřív skončila chybou „nelze připojit element src … DMA_DRM“. Navíc vybere i rozlišení, která kamera nabízí jako seznam, takže obraz nebude zbytečně malý. Platí i pro fotku profilu a čtení QR kódů (`luxos-desktop` 1.1.0-247).
 - Live systém dokončí restart i vypnutí, když se USB disk vytáhne moc brzo. Dřív se zastavil na nekonečném výpisu „SQUASHFS error“ a počítač se musel vypnout tlačítkem (nové ISO).
 - Instalace na celý disk projde i přes jiný Linux s LVM, šifrováním nebo RAID. Dřív skončila chybou „Oddíly nebyly vytvořeny správně“, protože starý systém disk držel obsazený. Disk, který uvolnit nejde, instalátor odmítne dřív, než z něj cokoli smaže (`luxos-installer` 1.1.0-64).

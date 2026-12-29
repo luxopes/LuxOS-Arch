@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import weakref
 from html import unescape
 from typing import NamedTuple
 
@@ -240,6 +241,18 @@ CSS = b"""
 .get.primary {
   background-color: #3d7bff;
   color: white;
+}
+
+.get.busy,
+.get.busy label,
+.get.busy spinner {
+  background-color: #3d7bff;
+  color: white;
+  opacity: 1;
+}
+
+.get.busy spinner {
+  margin-right: 6px;
 }
 
 .get:focus,
@@ -1487,6 +1500,43 @@ def desktop_installed(desktop_id):
         return False
 
 
+class ActionButton(Gtk.Button):
+    """Get, Open or Update of an app; a spinner with the percent while the app is being installed or removed."""
+
+    def __init__(self, store, app):
+        super().__init__(valign=Gtk.Align.CENTER, can_focus=True, always_show_image=True)
+        self.store, self.app = store, app
+        self.spinner = Gtk.Spinner(active=True)
+        self.get_style_context().add_class("get")
+        self.connect("clicked", lambda _b: store.primary_action(self.app))
+        store.action_buttons.add(self)
+        self.update()
+
+    def update(self):
+        percent = self.store.busy.get(self.app.pkg)
+        state = self.store.app_state(self.app)
+        waits = state == "get" and self.store.is_working()
+        self.set_label(percent or ACTION_LABELS[state]())
+        self.set_image(self.spinner if percent else None)
+        style = self.get_style_context()
+        style.add_class("busy") if percent else style.remove_class("busy")
+        self.set_sensitive(not percent and not waits)
+        self.set_tooltip_text(_("Another app is installing software right now. Try it again in a moment.")
+                              if waits and not percent else None)
+
+
+class RemoveButton(Gtk.Button):
+    def __init__(self, store, app):
+        super().__init__(label=_("Remove"))
+        self.store, self.app = store, app
+        self.connect("clicked", lambda _b: store.confirm_remove(app))
+        store.action_buttons.add(self)
+        self.update()
+
+    def update(self):
+        self.set_sensitive(not self.store.is_working())
+
+
 class AppCard(Gtk.EventBox):
     def __init__(self, store, app):
         super().__init__()
@@ -1510,14 +1560,10 @@ class AppCard(Gtk.EventBox):
         sub.get_style_context().add_class("card-sub")
         text.pack_start(sub, False, False, 0)
         box.pack_start(text, True, True, 0)
-        self.button = Gtk.Button(valign=Gtk.Align.CENTER, can_focus=True)
-        self.button.get_style_context().add_class("get")
-        # self.app: po obnoveni katalogu muze karta dostat novejsi objekt teze aplikace (rebind)
-        self.button.connect("clicked", lambda _b: store.primary_action(self.app))
+        self.button = ActionButton(store, app)
         box.pack_end(self.button, False, False, 0)
         self.add(box)
         self.connect("button-release-event", self.on_click)
-        self.update()
         self.load_icon()
 
     def load_icon(self):
@@ -1527,7 +1573,7 @@ class AppCard(Gtk.EventBox):
 
     def rebind(self, app):
         """Novejsi zaznam teze aplikace (stejny nazev a popis): jen stav tlacitka a ikona."""
-        self.app = app
+        self.app = self.button.app = app
         self.update()
         self.load_icon()
 
@@ -1536,13 +1582,7 @@ class AppCard(Gtk.EventBox):
             self.store.show_detail(self.app)
 
     def update(self):
-        busy = self.store.busy.get(self.app.pkg)
-        if busy:
-            self.button.set_label(busy)
-            self.button.set_sensitive(False)
-        else:
-            self.button.set_sensitive(True)
-            self.button.set_label(ACTION_LABELS[self.store.app_state(self.app)]())
+        self.button.update()
 
 
 class UpdateView:
@@ -2197,6 +2237,7 @@ class Store(Gtk.Window):
         self.connect("key-press-event", self.on_window_key)
         self.catalog = Catalog()
         self.busy = {}
+        self.action_buttons = weakref.WeakSet()
         self.cards = []
         self.update_view = None
         self.update_required = False
@@ -2614,6 +2655,28 @@ class Store(Gtk.Window):
         return sorted((a for a in self.catalog.apps.values() if a.is_luxos),
                       key=lambda a: (not a.luxos, a.featured or 999, a.name.lower()))
 
+    def is_working(self):
+        """An app or updates are being installed; the package manager does one thing at a time."""
+        return bool(self.busy) or bool(self.update_view and self.update_view.running)
+
+    def set_busy(self, app, percent):
+        """Shows the progress in the buttons of the app; None = finished."""
+        started = app.pkg not in self.busy
+        if percent is None:
+            self.busy.pop(app.pkg, None)
+        else:
+            self.busy[app.pkg] = percent
+        if started or percent is None:
+            self.update_buttons()
+            return
+        for button in self.action_buttons:
+            if button.app.pkg == app.pkg:
+                button.update()
+
+    def update_buttons(self):
+        for button in self.action_buttons:
+            button.update()
+
     def app_state(self, app):
         """open = nainstalovana, get = k instalaci, update = nainstalovany balik ma aktualizaci nebo
         aplikace prisla az v novejsi verzi balicku (jeji .desktop zatim neni v systemu)."""
@@ -2856,15 +2919,11 @@ class Store(Gtk.Window):
         top.pack_start(text, True, True, 0)
         actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
         installed = app.pkg in self.catalog.installed or (app.is_deb and local_version(app.pkg) is not None)
-        main = Gtk.Button(label=ACTION_LABELS[self.app_state(app)]())
-        main.get_style_context().add_class("get")
+        main = ActionButton(self, app)
         main.get_style_context().add_class("primary")
-        main.connect("clicked", lambda _b: self.primary_action(app))
         actions.pack_start(main, False, False, 0)
         if installed and not app.system:
-            rm = Gtk.Button(label=_("Remove"))
-            rm.connect("clicked", lambda _b: self.confirm_remove(app))
-            actions.pack_start(rm, False, False, 0)
+            actions.pack_start(RemoveButton(self, app), False, False, 0)
         top.pack_end(actions, False, False, 0)
         box.pack_start(top, False, False, 0)
 
@@ -3057,7 +3116,7 @@ class Store(Gtk.Window):
             self.run_helper("install", [app.pkg], _("Installing %s…") % app.name, app)
 
     def confirm_remove(self, app):
-        if self.busy or (self.update_view and self.update_view.running):
+        if self.is_working():
             return
         dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                 buttons=Gtk.ButtonsType.OK_CANCEL, text=_("Remove %s?") % app.name)
@@ -3087,12 +3146,9 @@ class Store(Gtk.Window):
     def run_lux(self, action, app, message):
         """Flatpak aplikace pres lux (bez pkexec - lux a flatpak si o opravneni reknou samy, kdyz je treba).
         With LUX_PROGRESS=1 lux reports the install as "@@PROGRESS download <percent>"; until then the bar pulses."""
-        if self.busy or (self.update_view and self.update_view.running):
+        if self.is_working():
             return
-        self.busy[app.pkg] = "…"
-        for c in self.cards:
-            if c.app.pkg == app.pkg:
-                c.update()
+        self.set_busy(app, "…")
         self.flash(message)
         self.progress.show()
         self.progress_pct.hide()
@@ -3110,10 +3166,7 @@ class Store(Gtk.Window):
             self.progress.set_fraction(percent / 100)
             self.progress_pct.set_text("%d %%" % percent)
             self.progress_pct.show()
-            self.busy[app.pkg] = "%d %%" % percent
-            for c in self.cards:
-                if c.app.pkg == app.pkg:
-                    c.update()
+            self.set_busy(app, "%d %%" % percent)
             return False
         GLib.timeout_add(150, pulse)
 
@@ -3139,15 +3192,13 @@ class Store(Gtk.Window):
             state["running"] = False
             self.progress.hide()
             self.progress_pct.hide()
-            self.busy.pop(app.pkg, None)
             self.catalog.refresh_installed()
+            self.set_busy(app, None)
             self.save_snapshot()
             if rc == 0:
                 self.flash(_("Done."), temporary=True)
             else:
                 self.flash(_("Failed: %s") % (last or _("unknown error")))
-            for c in self.cards:
-                c.update()
             if self.current[0] == "detail":
                 self.show_detail(self.current[1], push=False)
             return False
@@ -3157,13 +3208,12 @@ class Store(Gtk.Window):
     def run_helper(self, action, pkgs, message, app=None, view=None, argv=None):
         """Operace pres pkexec s prubehem (stahovani 0-50 %, instalace 50-100 %). lux posila radky
         "@@PHASE/@@PROGRESS/@@ERROR" (/usr/share/doc/lux/lux.md), zalozni lux-engine svuj bezny vystup."""
-        if view is None and (self.busy or (self.update_view and self.update_view.running)):
+        if view is None and self.is_working():
             return
         if app:
-            self.busy[app.pkg] = "0 %"
-            for c in self.cards:
-                if c.app.pkg == app.pkg:
-                    c.update()
+            self.set_busy(app, "0 %")
+        else:
+            self.update_buttons()
         self.flash(message)
         self.progress.set_fraction(0)
         self.progress.show()
@@ -3226,10 +3276,7 @@ class Store(Gtk.Window):
             if text and not view:
                 self.status.set_text(text)
             if app:
-                self.busy[app.pkg] = "%d %%" % round(frac * 100)
-                for c in self.cards:
-                    if c.app.pkg == app.pkg:
-                        c.update()
+                self.set_busy(app, "%d %%" % round(frac * 100))
             return False
 
         def parse(line):
@@ -3303,12 +3350,11 @@ class Store(Gtk.Window):
                 if rc == 0:
                     self.catalog.updates, self.catalog.update_info = [], {}
                     self.update_required = False
-                    for card in self.cards:
-                        card.update()
                 message = errors["network"] if prog["net"] and rc != 0 else err
                 # 126/127 je selhani spusteni helperu, zruseni je jen zavrene okno (prazdny text)
                 cancelled = rc in (126, 127) and not message and not err
                 view.finish(rc == 0, message, cancelled=cancelled)
+                self.update_buttons()
                 if rc == 0:
                     self.flash(_("Done."), temporary=True)
                     self.refresh_installed_page()
@@ -3317,9 +3363,9 @@ class Store(Gtk.Window):
                 else:
                     self.flash(_("Failed: %s") % (message or _("unknown error")))
                 return False
-            if app:
-                self.busy.pop(app.pkg, None)
             self.catalog.refresh_installed()
+            if app:
+                self.set_busy(app, None)
             self.save_snapshot()
             auth = pkexec_failure(rc, prog["auth"])
             if auth:
@@ -3338,8 +3384,6 @@ class Store(Gtk.Window):
                 self.catalog.updates = []
                 if self.current[0] == "updates":
                     self.show_page("updates")
-            for c in self.cards:
-                c.update()
             if self.current[0] == "detail":
                 self.show_detail(self.current[1], push=False)
             return False

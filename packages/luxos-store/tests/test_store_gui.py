@@ -882,12 +882,31 @@ class StoreGui(unittest.TestCase):
             mail.button.clicked()
             self.assertTrue(pump(lambda: mail.button.get_label().endswith("%") and
                                  not mail.button.get_sensitive(), 5))
+            self.assertTrue(mail.button.spinner.get_mapped())
+            # Another app cannot be installed now, but an installed one can be opened
+            other = card(self.win, "LuxAI").button
+            self.assertFalse(other.get_sensitive())
+            self.assertIn("Another app", other.get_tooltip_text())
+            self.assertTrue(card(self.win, "Terminal").button.get_sensitive())
+            shot(self.win, "installing-list")
+            # The page of the app shows the same (the button there stayed on Get, report 29 Dec 2026)
+            self.win.show_detail(mail.app)
+            main = next(b for b in widgets(self.win) if isinstance(b, store.ActionButton) and b.get_mapped())
+            self.assertTrue(pump(lambda: main.spinner.get_mapped(), 5))
+            self.assertTrue(main.get_label().endswith("%"))
+            self.assertFalse(main.get_sensitive())
+            shot(self.win, "installing-detail")
+            self.win.go_back()
+            self.assertTrue(pump(mail.button.get_mapped, 5))
             store.Catalog.query_installed = lambda cat: old_query(cat) | {"luxos-mail"}
             with open(desktop, "w") as f:
                 f.write("[Desktop Entry]\nType=Application\nName=Mail\nExec=true\n")
             lines.set()
             self.assertTrue(pump(lambda: mail.button.get_label() == "Open", 5))
             self.assertTrue(mail.button.get_sensitive())
+            self.assertFalse(mail.button.spinner.get_mapped())
+            self.assertTrue(other.get_sensitive())
+            self.assertIsNone(other.get_tooltip_text())
             self.assertEqual(calls, [("pkexec", store.HELPER, "install", "luxos-mail")])
         finally:
             lines.set()

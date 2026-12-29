@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed after 1.1.2
 
+- LuxOS Store: while an app is being installed or removed, the Get button turns blue with a spinner and the percent, in the list and on the page of the app. Before, the page of the app showed the progress only in the bar at the bottom. The other Get buttons wait until it is finished.
 - The Camera app works with webcams that offer only an uncompressed picture. Before, it ended with the error "DMA_DRM". It also finds larger sizes of some cameras. The same goes for the profile picture and reading QR codes.
 - The live system finishes the restart or shutdown even when its USB drive is unplugged too early. Before, it stopped with endless "SQUASHFS error" lines and had to be turned off by the power button.
 - Installing on the whole disk works over another Linux with LVM, encryption or RAID. Before, it ended with "Partitions were not created correctly", because the old system kept the disk in use. A disk that cannot be released is refused before anything on it is erased.
