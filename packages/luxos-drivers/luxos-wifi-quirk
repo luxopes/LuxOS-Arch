@@ -66,7 +66,7 @@ case ${1-} in
         stuck >/dev/null || exit 0
         notify-send -a "$(T "Wi-Fi")" -i network-wireless-disabled-symbolic -u critical \
             "$(T "Wi-Fi adapter did not start")" \
-            "$(T "The Wi-Fi adapter got stuck after restarting from another system. Shut down the computer, hold the power button for 30 seconds, then turn it on again. Restarting is not enough.")" \
+            "$(T "Shut down the computer, hold the power button for 30 seconds, then turn it on again.")" \
             2>/dev/null
         exit 0 ;;
     *)

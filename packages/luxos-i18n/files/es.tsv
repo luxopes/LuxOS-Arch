@@ -5570,7 +5570,7 @@ Makes text, buttons, window title bars, the menu bar and the Dock bigger – use
 Window buttons	Botones de ventana
 Close, minimize and maximize buttons in the title bar. Automatic makes them larger on touch screens.	Botones de cerrar, minimizar y maximizar de la barra de título. «Automático» los agranda en pantallas táctiles.
 Wi-Fi adapter did not start	El adaptador Wi-Fi no se ha iniciado
-The Wi-Fi adapter got stuck after restarting from another system. Shut down the computer, hold the power button for 30 seconds, then turn it on again. Restarting is not enough.	El adaptador Wi-Fi se ha bloqueado tras reiniciar desde otro sistema. Apague el ordenador, mantenga pulsado el botón de encendido 30 segundos y vuelva a encenderlo. Reiniciar no es suficiente.
+Shut down the computer, hold the power button for 30 seconds, then turn it on again.	Apague el ordenador, mantenga pulsado el botón de encendido 30 segundos y vuelva a encenderlo.
 # Rozlozeni klavesnice: metody zadavani (psani vietnamsky, fcitx5)
 Input Methods	Métodos de entrada
 Vietnamese	Vietnamita

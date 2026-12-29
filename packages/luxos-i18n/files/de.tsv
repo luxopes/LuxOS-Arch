@@ -5570,7 +5570,7 @@ Makes text, buttons, window title bars, the menu bar and the Dock bigger – use
 Window buttons	Fensterschaltflächen
 Close, minimize and maximize buttons in the title bar. Automatic makes them larger on touch screens.	Schaltflächen zum Schließen, Minimieren und Maximieren in der Titelleiste. „Automatisch“ macht sie auf Touchscreens größer.
 Wi-Fi adapter did not start	WLAN-Adapter wurde nicht gestartet
-The Wi-Fi adapter got stuck after restarting from another system. Shut down the computer, hold the power button for 30 seconds, then turn it on again. Restarting is not enough.	Der WLAN-Adapter hängt nach einem Neustart aus einem anderen System. Fahren Sie den Computer herunter, halten Sie den Ein-/Ausschalter 30 Sekunden lang gedrückt und schalten Sie ihn dann wieder ein. Ein Neustart reicht nicht.
+Shut down the computer, hold the power button for 30 seconds, then turn it on again.	Fahren Sie den Computer herunter, halten Sie den Ein-/Ausschalter 30 Sekunden lang gedrückt und schalten Sie ihn dann wieder ein.
 # Rozlozeni klavesnice: metody zadavani (psani vietnamsky, fcitx5)
 Input Methods	Eingabemethoden
 Vietnamese	Vietnamesisch

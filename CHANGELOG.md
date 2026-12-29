@@ -8,6 +8,11 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
+### Opraveno po 1.1.2
+
+- Wi-Fi a Bluetooth Realtek RTL8723DE (často notebooky HP) naběhnou i po restartu se zapnutým Bluetooth. Ovladač Bluetooth teď čip před restartem řádně vypne, dřív se mohl zaseknout (`linux-luxos` 7.4-9).
+- Upozornění na zaseknutou kartu Wi-Fi se vejde celé, dřív byl postup uříznutý (`luxos-drivers` 1.0.0-16, `luxos-i18n` 1.0.0-156).
+
 ### Nové v 1.1.2
 
 - Terminálový obchod (`lux` bez příkazu) umí hledat i v AUR a na Flathubu: napsat název a stisknout Alt-C. Dřív v něm tyto aplikace nebyly (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154, `luxos-docs` 1.0.0-137).

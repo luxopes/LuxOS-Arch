@@ -2,6 +2,11 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
+### Fixed after 1.1.2
+
+- Wi-Fi and Bluetooth of the Realtek RTL8723DE card (common in HP laptops) start after a restart with Bluetooth on. The Bluetooth driver now resets the chip before the restart; before, the chip could hang.
+- The notification about a stuck Wi-Fi card shows all the steps. Before, the text was cut off.
+
 ### New in 1.1.2
 
 - The terminal store (`lux` without a command) can also search the AUR and Flathub: type a name and press Alt-C. Before, these apps were missing there.
