@@ -8,6 +8,41 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím nic.
 
+## 1.1.2 „Vega“ – 2026-12-29
+
+Důležitá oprava jádra pro NVMe disky, další opravy a nové ISO. Počítače s LuxOS 1.1 je dostanou běžnou aktualizací, potom je potřeba restart.
+
+### Nové
+
+- Terminálový obchod (`lux` bez příkazu) umí hledat i v AUR a na Flathubu: napsat název a stisknout Alt-C. Dřív v něm tyto aplikace nebyly (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154, `luxos-docs` 1.0.0-137).
+- `lux search` s více slovy ukáže z AUR jen balíčky, kterým odpovídají všechna slova (`lux` 0.3.0-49).
+- `lux install` a `lux search` už nevypisují zbytečnou chybu `curl: (22) … 404` (`lux` 0.3.0-49).
+- Na pomalém připojení `lux` při opakování čeká déle než 10 s bez dat. Když neodpovídají tři servery po sobě, řekne, že je problém v připojení (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154).
+
+### Opraveno
+
+- Jádro 7.4 posílalo NVMe diskům požadavky, při kterých některé SSD četly mimo svá data. Mohlo to vést k chybám disku, v krajním případě i k poškození souborů. Oprava platí pro všechny NVMe disky (`linux-luxos` 7.4-8).
+- Aplikace z Flathubu s vlastní lištou už nemají nad ní druhou lištu LuxOS. Značka „Sandbox“ zůstává u oken, kterým lištu kreslí LuxOS (`luxcomp` 0.1.0-65, `luxwm` 0.1.0-69).
+- Maximalizované okno jde chytit za lištu a odtáhnout, vrátí se mu původní velikost. Dřív nereagovalo, třeba Celluloid po otevření (`luxcomp` 0.1.0-65, `luxwm` 0.1.0-69).
+- Při nahrávání a sdílení obrazovky se ukáže seznam obrazovek a oken s vysvětlením. Dřív jen zešedla obrazovka a čekala na kliknutí a sdílet okno nešlo (`luxos-desktop` 1.1.0-246, `luxwm` 0.1.0-69, `luxos-i18n` 1.0.0-155).
+- Videa (Celluloid) už nemají dvě lišty s tlačítky, když se otevřou rovnou maximalizovaná. Totéž platí pro další aplikace GTK 4 s vlastní lištou (`luxcomp` 0.1.0-63).
+- Po připojení k doméně Active Directory se dá přihlásit účtem organizace i na přihlašovací obrazovce LuxOS 1.1. Stačí aktualizace, znovu připojovat se není potřeba (`luxos-domain` 1.0.0-5).
+- Zamčenou obrazovku jde odemknout i heslem účtu organizace (`luxos-desktop` 1.1.0-241).
+- Přihlašovací obrazovka po špatném hesle zase píše „Nesprávné heslo". V 1.1 místo toho hlásila, že se nepodařilo spustit relaci (`luxos-greetd` 1.1.0-19).
+- Připojení k doméně funguje i z Nastavení > Firemní síť, dřív skončilo chybou `pkexec`. Stav připojení se obnovuje hned po připojení (`luxos-domain` 1.0.0-5).
+- LuxAI se při dlouhé práci sama nezastaví: agent už nemá limit 40 kroků a po prázdné nebo přerušené odpovědi pokračuje sám (`luxai` 2.1.0-14).
+- LuxAI je rychlejší v konverzacích se snímky obrazovky a tlačítko Stop zabere do sekundy (`luxai` 2.1.0-14).
+- Zbývající čas baterie v ovládacím centru už neposkakuje každou vteřinu. Mění se nejvýš jednou za 30 sekund a zároveň s horní lištou (`luxos-desktop` 1.1.0-242).
+- LuxAI má průhledný boční panel jako Nastavení a vybraná konverzace má bílý text místo černého na modré. Záhlaví a tlačítka ladí s oknem i v tmavém režimu (`luxai` 2.1.0-15).
+- Okno, které se otevře rovnou maximalizované, už nezajede pod horní lištu ani pod Dock a okna Windows aplikací si nechají lištu s tlačítky (`luxwm` 0.1.0-67, `luxcomp` 0.1.0-64).
+- Alt+Tab ukazuje ikonu aplikace nainstalované až po přihlášení (`luxos-desktop` 1.1.0-243).
+- Když se nečekaně ukončí systém relace (`systemd --user`), LuxOS vrátí přihlašovací obrazovku. Dřív zůstala šedá plocha s myší a pomohl jen restart (`luxos-desktop` 1.1.0-244).
+- Druhý `luxwm` spuštěný ručně už při ukončení nezavře aplikace a plochu skutečné relace (`luxwm` 0.1.0-68).
+- „Nastavit jako tapetu“ v Thunaru tapetu opravdu nastaví, i z videa. Dřív se nestalo nic, protože doplněk Thunaru zná jen XFCE a GNOME (`luxos-desktop` 1.1.0-245).
+- Tapeta s apostrofem v názvu už nerozbije nastavení vzhledu (`luxos-desktop` 1.1.0-245).
+- Soubor z plochy jde myší přetáhnout do okna složky, do jiné aplikace i na složku nebo Koš na ploše. Dřív zůstal na ploše pod oknem (`luxos-desktop` 1.1.0-246).
+- Nabídka Koše v Docku má „Vysypat koš…“ (`luxos-desktop` 1.1.0-246, `luxos-i18n` 1.0.0-155).
+
 ## 1.1.1 „Vega“ – 2026-12-25
 
 Opravy po vydání 1.1 a nové ISO. Počítače s LuxOS 1.1 je dostanou běžnou aktualizací.
