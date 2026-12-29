@@ -8,15 +8,16 @@ LuxOS je průběžně aktualizovaný systém (`lux update`): verze označuje, z 
 
 Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.conf`).
 
-### Nové po 1.1.1
+### Nové v 1.1.2
 
 - Terminálový obchod (`lux` bez příkazu) umí hledat i v AUR a na Flathubu: napsat název a stisknout Alt-C. Dřív v něm tyto aplikace nebyly (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154, `luxos-docs` 1.0.0-137).
 - `lux search` s více slovy ukáže z AUR jen balíčky, kterým odpovídají všechna slova (`lux` 0.3.0-49).
 - `lux install` a `lux search` už nevypisují zbytečnou chybu `curl: (22) … 404` (`lux` 0.3.0-49).
 - Na pomalém připojení `lux` při opakování čeká déle než 10 s bez dat. Když neodpovídají tři servery po sobě, řekne, že je problém v připojení (`lux` 0.3.0-49, `luxos-i18n` 1.0.0-154).
 
-### Opraveno po 1.1.1
+### Opraveno v 1.1.2
 
+- Jádro 7.4 posílalo NVMe diskům požadavky, při kterých některé SSD četly mimo svá data. Mohlo to vést k chybám disku, v krajním případě i k poškození souborů. Oprava platí pro všechny NVMe disky (`linux-luxos` 7.4-8).
 - Videa (Celluloid) už nemají dvě lišty s tlačítky, když se otevřou rovnou maximalizovaná. Totéž platí pro další aplikace GTK 4 s vlastní lištou (`luxcomp` 0.1.0-63).
 - Po připojení k doméně Active Directory se dá přihlásit účtem organizace i na přihlašovací obrazovce LuxOS 1.1. Stačí aktualizace, znovu připojovat se není potřeba (`luxos-domain` 1.0.0-5).
 - Zamčenou obrazovku jde odemknout i heslem účtu organizace (`luxos-desktop` 1.1.0-241).

@@ -2,15 +2,16 @@
 
 So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.conf`).
 
-### New after 1.1.1
+### New in 1.1.2
 
 - The terminal store (`lux` without a command) can also search the AUR and Flathub: type a name and press Alt-C. Before, these apps were missing there.
 - `lux search` with more words shows only AUR packages that match all of them.
 - `lux install` and `lux search` no longer print the needless error `curl: (22) … 404`.
 - On a slow connection a repeated download in `lux` waits longer than 10 s without data. When three servers in a row fail, it says that the connection is the problem.
 
-### Fixed after 1.1.1
+### Fixed in 1.1.2
 
+- With kernel 7.4 some NVMe SSDs read outside of their data. This could lead to disk errors and, at worst, to damaged files. The fix covers all NVMe drives.
 - Videos (Celluloid) no longer has two title bars when it opens maximized. The same goes for other GTK 4 apps with their own title bar.
 - After joining an Active Directory domain, organization accounts can sign in on the login screen of LuxOS 1.1. The update is enough, no need to join again.
 - The locked screen can be unlocked with the password of an organization account.

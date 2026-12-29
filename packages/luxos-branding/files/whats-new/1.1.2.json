@@ -1,0 +1,72 @@
+{
+ "version": "1.1.2",
+ "codename": "Vega",
+ "items": [
+  {
+   "icon": "system-search-symbolic",
+   "title": {
+    "en": "More apps in the terminal store",
+    "cs": "Víc aplikací v terminálovém obchodě",
+    "sk": "Viac aplikácií v termináli",
+    "pl": "Więcej aplikacji w sklepie w terminalu",
+    "uk": "Більше програм у термінальній крамниці",
+    "hu": "Több alkalmazás a terminálos áruházban",
+    "de": "Mehr Apps im Terminal-Store",
+    "fr": "Plus d’applications dans la boutique du terminal",
+    "es": "Más aplicaciones en la tienda del terminal",
+    "it": "Più app nello store del terminale",
+    "pt": "Mais aplicativos na loja do terminal",
+    "nl": "Meer apps in de terminalwinkel",
+    "sv": "Fler appar i terminalbutiken"
+   },
+   "text": {
+    "en": "Run lux in the terminal, type a name and press Alt-C to search the AUR and Flathub too.",
+    "cs": "Spusťte v terminálu lux, napište název a stiskněte Alt-C. Hledá se pak i v AUR a na Flathubu.",
+    "sk": "Spustite v termináli lux, napíšte názov a stlačte Alt-C. Hľadá sa potom aj v AUR a na Flathube.",
+    "pl": "Uruchom lux w terminalu, wpisz nazwę i naciśnij Alt-C, aby szukać także w AUR i na Flathubie.",
+    "uk": "Запустіть lux у терміналі, введіть назву й натисніть Alt-C, щоб шукати також в AUR і на Flathub.",
+    "hu": "Indítsd el a lux parancsot a terminálban, írj be egy nevet, és nyomd meg az Alt-C-t: így az AUR-ban és a Flathubon is keres.",
+    "de": "Starten Sie lux im Terminal, geben Sie einen Namen ein und drücken Sie Alt-C, um auch im AUR und auf Flathub zu suchen.",
+    "fr": "Lancez lux dans le terminal, saisissez un nom et appuyez sur Alt-C pour chercher aussi dans l’AUR et sur Flathub.",
+    "es": "Ejecuta lux en el terminal, escribe un nombre y pulsa Alt-C para buscar también en el AUR y en Flathub.",
+    "it": "Avvia lux nel terminale, scrivi un nome e premi Alt-C per cercare anche nell’AUR e su Flathub.",
+    "pt": "Execute lux no terminal, digite um nome e pressione Alt-C para pesquisar também no AUR e no Flathub.",
+    "nl": "Start lux in de terminal, typ een naam en druk op Alt-C om ook in de AUR en op Flathub te zoeken.",
+    "sv": "Kör lux i terminalen, skriv ett namn och tryck på Alt-C för att även söka i AUR och på Flathub."
+   }
+  },
+  {
+   "icon": "object-select-symbolic",
+   "title": {
+    "en": "Fixes",
+    "cs": "Opravy",
+    "sk": "Opravy",
+    "pl": "Poprawki",
+    "uk": "Виправлення",
+    "hu": "Javítások",
+    "de": "Fehlerbehebungen",
+    "fr": "Corrections",
+    "es": "Correcciones",
+    "it": "Correzioni",
+    "pt": "Correções",
+    "nl": "Verbeteringen",
+    "sv": "Rättningar"
+   },
+   "text": {
+    "en": "The kernel fixes disk errors on some NVMe drives. Files can be dragged from the desktop into folders, and the Trash can be emptied from the Dock.",
+    "cs": "Jádro opravuje chyby disku u některých NVMe disků. Soubory jde přetáhnout z plochy do složek a Koš vysypat z Docku.",
+    "sk": "Jadro opravuje chyby disku pri niektorých NVMe diskoch. Súbory sa dajú pretiahnuť z plochy do priečinkov a Kôš vysypať z Docku.",
+    "pl": "Jądro naprawia błędy niektórych dysków NVMe. Pliki można przeciągać z pulpitu do folderów, a Kosz opróżnić z Docka.",
+    "uk": "Ядро виправляє помилки деяких дисків NVMe. Файли можна перетягувати зі стільниці до тек, а Кошик — спорожнити з Дока.",
+    "hu": "A kernel javítja egyes NVMe-meghajtók hibáit. A fájlok az asztalról mappákba húzhatók, a Kuka pedig a Dockból is kiüríthető.",
+    "de": "Der Kernel behebt Fehler bei einigen NVMe-Laufwerken. Dateien lassen sich vom Schreibtisch in Ordner ziehen, und der Papierkorb lässt sich im Dock leeren.",
+    "fr": "Le noyau corrige des erreurs sur certains disques NVMe. Les fichiers peuvent être glissés du bureau vers des dossiers et la corbeille vidée depuis le Dock.",
+    "es": "El kernel corrige errores en algunas unidades NVMe. Los archivos se pueden arrastrar del escritorio a carpetas y la papelera se vacía desde el Dock.",
+    "it": "Il kernel corregge errori su alcune unità NVMe. I file si possono trascinare dalla scrivania nelle cartelle e il cestino si svuota dal Dock.",
+    "pt": "O kernel corrige erros em algumas unidades NVMe. Os arquivos podem ser arrastados da área de trabalho para pastas e o lixo pode ser esvaziado pelo Dock.",
+    "nl": "De kernel verhelpt fouten bij sommige NVMe-schijven. Bestanden kun je van het bureaublad naar mappen slepen en de prullenbak leeg je via het Dock.",
+    "sv": "Kärnan rättar fel på vissa NVMe-diskar. Filer kan dras från skrivbordet till mappar och papperskorgen kan tömmas från Dock."
+   }
+  }
+ ]
+}
