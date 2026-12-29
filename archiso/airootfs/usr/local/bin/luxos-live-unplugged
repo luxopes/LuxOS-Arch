@@ -3,17 +3,25 @@
 
     luxos-live-unplugged reboot|poweroff
 
-The live system runs from the drive, without it systemd cannot even turn off the computer. The service starts at
-the beginning of the shutdown, keeps itself in memory and asks the kernel directly.
+The live system runs from the drive, without it systemd cannot even turn off the computer. This keeps itself in
+memory from the start and asks the kernel directly. systemd sends SIGTERM when the restart or shutdown begins.
 """
 import ctypes
 import os
+import signal
 import subprocess
 import sys
 import time
 
 COMMANDS = {"reboot": 0x01234567, "poweroff": 0x4321FEDC}   # linux/reboot.h
 MCL_CURRENT = 1
+
+ending = False
+
+
+def begin(_signal, _frame):
+    global ending
+    ending = True
 
 
 def live_drive():
@@ -26,9 +34,10 @@ def main():
     command = COMMANDS[sys.argv[1]]
     drive = f"/sys/block/{live_drive()}"
     libc = ctypes.CDLL(None, use_errno=True)
+    signal.signal(signal.SIGTERM, begin)
     if libc.mlockall(MCL_CURRENT) != 0:
         sys.exit("cannot stay in memory")
-    while os.path.exists(drive):
+    while not ending or os.path.exists(drive):
         time.sleep(0.5)
     os.sync()
     libc.reboot(command)

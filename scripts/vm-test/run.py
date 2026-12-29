@@ -122,11 +122,13 @@ lsblk /dev/vda
 
 
 def scenario_old_system(vm, arguments):
-    """The whole disk is installed over another Linux whose LVM is open; with the installer of the channel."""
+    """The whole disk is installed over another Linux whose LVM is open; with the installer of this source."""
     def prepare(vm):
         step("creating the old system")
-        vm.must_run(f"/usr/lib/lux/lux-config set-channel {arguments.channel}")
-        vm.must_run("/usr/lib/lux/alpm/bin/lux-engine -Sy --noconfirm luxos-installer")
+        installer = Path(__file__).parents[2] / "packages/luxos-installer/files"
+        for name, path in (("luxos-install", "/usr/bin/luxos-install"),
+                           ("layout.sh", "/usr/share/luxos/installer/layout.sh")):
+            vm.put((installer / name).read_text(), path)
         vm.put(OLD_SYSTEM, "/root/old-system.sh")
         vm.must_run("bash /root/old-system.sh")
 
@@ -148,9 +150,8 @@ def scenario_unplugged(vm, arguments):
         time.sleep(15)
         for path in (watcher, service):
             vm.put((live / path[1:]).read_text(), path)
-        wants = f"/etc/systemd/system/{action}.target.wants"
-        vm.must_run(f"chmod 755 {watcher}; mkdir -p {wants}; systemctl daemon-reload; "
-                    f"ln -sfn {service} {wants}/luxos-live-unplugged@{action}.service")
+        vm.must_run(f"chmod 755 {watcher} && systemctl daemon-reload && "
+                    "systemctl restart luxos-live-unplugged@reboot luxos-live-unplugged@poweroff")
         step(f"unplugging the drive during {action}")
         # An empty cache: nothing of the drive stays in memory, as on a computer with little of it
         vm.must_run("systemd-run --on-active=1 bash -c 'systemctl --no-block " + action +

@@ -2,11 +2,13 @@
 Description=LuxOS live: finish the %i when the USB drive is unplugged
 ConditionPathExists=/run/archiso/bootmnt
 DefaultDependencies=no
-Before=shutdown.target
+# SIGTERM at the beginning of the restart or shutdown, the watcher then stays until the end
+Conflicts=%i.target
 SurviveFinalKillSignal=yes
 
 [Service]
 Type=exec
 ExecStart=/usr/local/bin/luxos-live-unplugged %i
-# The own slice of a template is stopped at shutdown, and the service would not start
+TimeoutStopSec=infinity
+# The own slice of a template is stopped at shutdown together with the watcher
 Slice=system.slice
