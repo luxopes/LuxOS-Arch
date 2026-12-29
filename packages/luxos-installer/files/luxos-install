@@ -1699,23 +1699,18 @@ prepare_disk() {
     # Stejny disk jako pri vyberu (velikost, model, seriove cislo, WWN); zapis pres stalou cestu by-id
     disk_verify
     local w=${DISK_BYID:-$DISK}
-    run wipefs -af "$w"
-    run sgdisk --zap-all "$w"
+    ly_clear_disk "$DISK" "$w"
     if [[ $BOOTMODE == uefi ]]; then
         run sgdisk -n1:0:+1G -t1:ef00 -c1:EFI -n2:0:0 -t2:8304 -c2:LuxOS "$w"
     else
         run sgdisk -n1:0:+1M -t1:ef02 -c1:BIOS -n2:0:+1G -t2:8300 -c2:boot -n3:0:0 -t3:8304 -c3:LuxOS "$w"
     fi
-    run partprobe "$DISK" || true
-    run udevadm settle
+    ly_settle "$DISK"
 
-    local rootpart
-    if [[ $BOOTMODE == uefi ]]; then
-        BOOTPART=$(part_path "$DISK" 1); rootpart=$(part_path "$DISK" 2)
-    else
-        BOOTPART=$(part_path "$DISK" 2); rootpart=$(part_path "$DISK" 3)
-    fi
-    [[ -b $BOOTPART && -b $rootpart ]] || fail "$(T "Partitions were not created correctly")"
+    local rootpart bootnum=1
+    [[ $BOOTMODE == uefi ]] || bootnum=2
+    BOOTPART=$(ly_wait_dev "$DISK" "$bootnum") || fail "$(T "Partitions were not created correctly")"
+    rootpart=$(ly_wait_dev "$DISK" "$((bootnum + 1))") || fail "$(T "Partitions were not created correctly")"
     wipe_new_parts "$BOOTPART" "$rootpart"
 
     # Volitelne smazani: jen nove oddily LuxOS, po rozdeleni a pred LUKS/mkfs
@@ -1742,7 +1737,7 @@ prepare_freespace() {
 
     check_freespace "$DISK"
     [[ -z $FS_ERR ]] || fail "$(freespace_error "$FS_ERR")"
-    local num before after rootpart i
+    local num before after rootpart
     num=$(free_partnum "$DISK") || fail "$(T "The partition table on %s is full." "$DISK")"
     before=$(sgdisk -p "$DISK" | awk '$1 ~ /^[0-9]+$/ && NF >= 6')
     info "$(T "New partition %s: %s GB of free space" "$num" "$((FS_BYTES / 1000000000))")"
@@ -1755,14 +1750,7 @@ prepare_freespace() {
     # Ostatni oddily mohou byt pouzivane - kernelu ohlasit jen novy oddil
     run partprobe "$DISK" || true
     run udevadm settle || true
-    for i in 1 2 3 4 5; do
-        rootpart=$(part_path "$DISK" "$num")
-        [[ -b $rootpart ]] && break
-        run partx -a --nr "$num" "$DISK" || true
-        run udevadm settle || true
-        sleep 1
-    done
-    [[ -b $rootpart ]] || fail "$(T "Partitions were not created correctly")"
+    rootpart=$(ly_wait_dev "$DISK" "$num") || fail "$(T "Partitions were not created correctly")"
     wipe_new_parts "$rootpart"
     BOOTPART=$ESP_PART
 

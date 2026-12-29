@@ -4,6 +4,7 @@
     scripts/vm-test/run.py install   --iso luxos-1.1.0.iso --version 1.1
     scripts/vm-test/run.py bios      --iso luxos-1.1.0.iso --version 1.1
     scripts/vm-test/run.py encrypted --iso luxos-1.1.0.iso --version 1.1
+    scripts/vm-test/run.py old-system --iso luxos-1.1.0.iso --version 1.1 --channel staging
     scripts/vm-test/run.py upgrade   --iso luxos-1.0.7.iso --version 1.1 --channel staging
 
 The long scenarios for big releases are in thorough.py.
@@ -103,6 +104,36 @@ def scenario_bios(vm, arguments):
     vm.shut_down()
 
 
+# Debian with LVM, open like after the start of the live system
+OLD_SYSTEM = """set -e
+printf 'label: dos\\nsize=976M,type=83\\ntype=5\\ntype=8e\\n' | sfdisk /dev/vda
+udevadm settle
+mkfs.ext4 -qF /dev/vda1
+pvcreate -y /dev/vda5
+vgcreate oldvg /dev/vda5
+lvcreate -y -L 2G -n root oldvg
+lvcreate -y -L 1G -n swap oldvg
+mkfs.ext4 -qF /dev/oldvg/root
+lsblk /dev/vda
+"""
+
+
+def scenario_old_system(vm, arguments):
+    """The whole disk is installed over another Linux whose LVM is open; with the installer of the channel."""
+    def prepare(vm):
+        step("creating the old system")
+        vm.must_run(f"/usr/lib/lux/lux-config set-channel {arguments.channel}")
+        vm.must_run("/usr/lib/lux/alpm/bin/lux-engine -Sy --noconfirm luxos-installer")
+        vm.put(OLD_SYSTEM, "/root/old-system.sh")
+        vm.must_run("bash /root/old-system.sh")
+
+    install(vm, autologin=True, prepare=prepare)
+    vm.start("disk")
+    vm.wait()
+    check(vm, arguments.version, "desktop")
+    vm.shut_down()
+
+
 def scenario_encrypted(vm, arguments):
     install(vm, autologin=True, extra=f"ENCRYPT=1\nLUKS_PASS={DISK_PASSWORD}\n")
     vm.start("disk")
@@ -144,7 +175,8 @@ def scenario_upgrade(vm, arguments):
 
 # name: (function, options of test-vm.sh, its environment)
 SCENARIOS = {"install": (scenario_install, [], {}), "bios": (scenario_bios, ["--bios"], {}),
-             "encrypted": (scenario_encrypted, [], {}), "upgrade": (scenario_upgrade, [], {}), **thorough.SCENARIOS}
+             "encrypted": (scenario_encrypted, [], {}), "old-system": (scenario_old_system, [], {}),
+             "upgrade": (scenario_upgrade, [], {}), **thorough.SCENARIOS}
 
 
 def save_logs(vm):

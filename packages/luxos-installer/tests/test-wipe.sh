@@ -374,9 +374,7 @@ echo "## D: automaticke rezimy (prepare_disk, prepare_freespace z luxos-install)
 for f in part_path encrypt_root wipe_new_parts mount_root prepare_disk prepare_freespace free_partnum \
          disk_check require_disk part_reason disk_capture disk_verify; do
     sed -n "/^$f() {/,/^}/p" "$FILES/luxos-install"
-done | sed -e 's/\[\[ -b \$BOOTPART && -b \$rootpart \]\]/{ ly_isblk "$BOOTPART" \&\& ly_isblk "$rootpart"; }/' \
-           -e 's/\[\[ -b \$rootpart \]\]/ly_isblk "$rootpart"/' \
-           -e 's/\[\[ -b \$p \]\]/ly_isblk "$p"/' >"$OUT/auto.sh"
+done | sed -e 's/\[\[ -b \$p \]\]/ly_isblk "$p"/' >"$OUT/auto.sh"
 expect "D: extrakce a nahrada -b" bash -c "grep -q '^prepare_disk() {' '$OUT/auto.sh' && ! grep -q '\[\[ -b' '$OUT/auto.sh'"
 auto_case() {  # auto_case JMENO DISKY KOD
     run_case "$1" "$2" '. "'"$OUT"'/auto.sh"; ENCRYPT=${ENCRYPT:-1}; iso_disk() { :; }
@@ -429,6 +427,29 @@ auto_case D4 "vda:32G" 'DISK=/dev/vda; disk_capture; echo $((64 * 1024 * 2048)) 
 expect "D4: jina velikost -> nic nezapsano" nowrite D4
 auto_case D5 "vda:32G" 'DISK=/dev/vda; prepare_disk'
 expect "D5: bez identity z vyberu -> nic nezapsano" nowrite D5
+
+# What the previous system left open above the disk (LVM of Debian, RAID) has to be closed first
+old_system() {  # old_system TYPE NAME
+    echo "mkdir \"\$MOCK/above\"; echo \"$2 $1\" >\"\$MOCK/above/vda\"; addp vda 1 512 8300; addp vda 5 20480 8e00"
+}
+auto_case D7 "vda:32G" "$(old_system lvm /dev/mapper/oldvg-root)
+    DISK=/dev/vda; disk_capture; prepare_disk"
+c=$OUT/D7/cmds
+expect "D7: installed over an old LVM" rc_is D7 0
+expect "D7: the group is closed before anything is erased" before "$c" "vgchange -an oldvg" "wipefs"
+expect "D7: signature of the old LVM erased before the table" before "$c" "wipefs -af /dev/vda5" "sgdisk --zap-all"
+auto_case D8 "vda:32G" "$(old_system raid1 /dev/md127)
+    DISK=/dev/vda; disk_capture; prepare_disk"
+expect "D8: installed over an old RAID" rc_is D8 0
+expect "D8: the array is stopped before anything is erased" before "$OUT/D8/cmds" "mdadm --stop /dev/md127" "wipefs"
+auto_case D9 "vda:32G" "$(old_system lvm /dev/mapper/oldvg-root); touch \"\$MOCK/stuck\"
+    DISK=/dev/vda; disk_capture; prepare_disk"
+expect "D9: a disk that stays in use is an error" grep -q "^FAIL /dev/vda cannot be used for LuxOS" "$OUT/D9/cmds"
+expect "D9: nothing was erased" bash -c "! grep -qE '^(wipefs|sgdisk (--zap-all|-o|-n))' '$OUT/D9/cmds'"
+auto_case D10 "vda:32G" 'touch "$MOCK/old-table"; DISK=/dev/vda; disk_capture; prepare_disk'
+expect "D10: old partitions in the kernel are an error" grep -q "^FAIL Partitions were not created correctly" "$OUT/D10/cmds"
+expect "D10: no file system at the old place" bash -c "! grep -qE '^(mkfs|cryptsetup luksFormat)' '$OUT/D10/cmds'"
+
 auto_case D6 "vda:32G" 'ln -s /dev/vda "$MOCK/by-id/nvme-Mock_SN1"; ln -s /dev/vda "$MOCK/by-id/wwn-0x1234"
     DISK=/dev/vda; disk_capture; prepare_disk'
 expect "D6: probehlo" rc_is D6 0

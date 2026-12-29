@@ -125,6 +125,7 @@ lsblk() {
             if [[ -e $MOCK/disks/$name.tbl ]]; then
                 echo "$dev disk"
                 awk '{print $1}' "$MOCK/disks/$name.tbl" | while read -r n; do echo "$(mock_partpath "$name" "$n") part"; done
+                cat "$MOCK/above/$name" 2>/dev/null || true   # "NAME TYPE" of what an old system left open above the disk
             else
                 echo "$dev part"
             fi ;;
@@ -252,11 +253,16 @@ vgs() {  # vgs NAME | vgs ... -o vg_free NAME (volne misto z $MOCK/vgfree/NAME, 
     if [[ " $* " == *" -o "* ]]; then cat "$MOCK/vgfree/$name" 2>/dev/null || echo $((10 * 1024 ** 3)); fi
     return 0
 }
-vgchange() { mock_log "vgchange $*"; }
+mock_close() { [[ -e $MOCK/stuck ]] || rm -rf "$MOCK/above"; }
+vgchange() { mock_log "vgchange $*"; [[ $1 != -an ]] || mock_close; }
+mdadm() { mock_log "mdadm $*"; mock_close; }
+dmsetup() { mock_log "dmsetup $*"; }
+ly_part_current() { [[ ! -e $MOCK/old-table ]]; }   # old-table: the kernel kept the previous partitions
 lvs() {  # lvs VG/LV | lvs ... -o lv_size DEV (velikost z $MOCK/lvsize/<vg-lv>, jinak 1 GiB)
     local d=${!#} k
     k=${d#/dev/}; k=${k//\//-}
     if [[ " $* " == *" -o lv_size "* ]]; then cat "$MOCK/lvsize/$k" 2>/dev/null || echo $((1024 ** 3)); return 0; fi
+    [[ " $* " == *" -o vg_name "* && -e $MOCK/above ]] && echo oldvg
     [[ " $* " == *" -o "* ]] && return 0
     [[ -e $MOCK/lv/$k ]]
 }
@@ -282,6 +288,7 @@ btrfs()      { mock_log "btrfs $*"; }
 partprobe()  { mock_log "partprobe $*"; }
 partx()      { mock_log "partx $*"; }
 udevadm()    { :; }
+systemctl()  { :; }
 swapoff()    { :; }
 e2fsck()     { mock_log "e2fsck $*"; }
 resize2fs()  { mock_log "resize2fs $*"; }

@@ -907,7 +907,12 @@ ly_parent_disk() {  # disk, na kterem lezi oddil
     if [[ -n $p ]]; then echo "/dev/$p"; else sed -E 's/p?[0-9]+$//' <<<"$1"; fi
 }
 
-ly_release() {  # ly_release DEV: zavrit LUKS/LVM/swap nad zarizenim, ktere se bude prepisovat
+ly_open_above() {  # LUKS, LVM, RAID or another mapping is open above DEV
+    lsblk -nrpo NAME,TYPE "$1" 2>/dev/null |
+        awk 'NR > 1 && $2 != "part" {found = 1} END {exit !found}'
+}
+
+ly_release() {  # ly_release DEV: closes LUKS, LVM, RAID and swap above a device that will be overwritten
     local dev=$1 name type
     ly_isblk "$dev" || return 0
     while read -r name type; do
@@ -917,11 +922,17 @@ ly_release() {  # ly_release DEV: zavrit LUKS/LVM/swap nad zarizenim, ktere se b
             lvm)
                 local vg
                 vg=$(lvs --noheadings -o vg_name "$name" 2>/dev/null | tr -d ' ' || true)
-                [[ -n $vg ]] && { run vgchange -an "$vg" || true; } ;;
+                [[ -n $vg ]] && { run vgchange -an "$vg" || true; }
+                # LVM does not find a volume whose signature is erased already
+                [[ ! -e $name ]] || run dmsetup remove "$name" || true ;;
+            raid*|linear|md) run mdadm --stop "$name" || true ;;
         esac
     done < <(lsblk -nrpo NAME,TYPE "$dev" 2>/dev/null | tail -n +2 | tac)   # 1. radek = zarizeni samo
     swapoff "$dev" 2>/dev/null || true
-    return 0
+    # The kernel keeps the old partitions of a disk in use, so nothing may be written to it
+    if ly_open_above "$dev"; then
+        fail "$(T "%s cannot be used for LuxOS: %s" "$dev" "$(T "in use (mounted)")")"
+    fi
 }
 
 ly_settle() {  # novy stav tabulky oddilu jadru (ostatni oddily mohou byt pouzivane)
@@ -929,12 +940,36 @@ ly_settle() {  # novy stav tabulky oddilu jadru (ostatni oddily mohou byt pouziv
     run udevadm settle || true
 }
 
-ly_wait_dev() {  # ly_wait_dev DISK N -> cesta noveho oddilu
+ly_clear_disk() {  # ly_clear_disk DISK PATH: erases the whole disk (PATH = its stable name)
+    local part pass
+    # Twice: systemd can open the old LVM or RAID again until its signature is erased
+    for pass in 1 2; do
+        run udevadm settle || true
+        run systemctl stop 'lvm-activate-*.service' || true
+        ly_release "$1"
+        for part in $(lsblk -nrpo NAME,TYPE "$1" | awk '$2 == "part" {print $1}'); do
+            swapoff "$part" 2>/dev/null || true
+            run wipefs -af "$part" || true
+        done
+    done
+    run wipefs -af "$2"
+    run sgdisk --zap-all "$2"
+    ly_settle "$1"
+}
+
+ly_part_current() {  # ly_part_current DISK N PART: the kernel knows PART where the partition table has it
+    local table kernel
+    table=$(partx -rgo START,SECTORS --nr "$2" "$1")
+    kernel=$(cat "/sys/class/block/${3##*/}/"{start,size} 2>/dev/null | xargs)
+    [[ -n $table && $table == "$kernel" ]]
+}
+
+ly_wait_dev() {  # ly_wait_dev DISK N -> path of the new partition
     local i p
     for i in 1 2 3 4 5; do
         p=$(ly_part_path "$1" "$2")
-        ly_isblk "$p" && { echo "$p"; return 0; }
-        run partx -a --nr "$2" "$1" || true
+        ly_isblk "$p" && ly_part_current "$1" "$2" "$p" && { echo "$p"; return 0; }
+        run partx -u --nr "$2" "$1" || true
         run udevadm settle || true
         sleep 1
     done
@@ -1110,12 +1145,9 @@ ly_partitions() {  # tabulky oddilu: zmenseni, mazani, zvetseni, nove oddily (v 
         # Stejny disk jako pri kontrole (velikost, model, seriove cislo, WWN), jinak nic nemazat
         ly_disk_same "$dev" "${L[$id.ident]-}" "${L[$id.byid]-}" ||
             fail "$(T "The disk %s changed since it was selected (a disk was connected or removed?). Nothing was erased - select the disk again." "$dev")"
-        ly_release "$dev"
-        local p w=${L[$id.byid]:-$dev}
-        for p in $(lsblk -nrpo NAME,TYPE "$dev" | awk '$2 == "part" {print $1}'); do ly_release "$p"; done
         # zapis pres stalou cestu (by-id): jmeno /dev/sdX se mezitim nemuze premapovat na jiny disk
-        run wipefs -af "$w"
-        run sgdisk --zap-all "$w"
+        local w=${L[$id.byid]:-$dev}
+        ly_clear_disk "$dev" "$w"
         run sgdisk -o "$w"
         ly_settle "$dev"
     done

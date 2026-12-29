@@ -53,8 +53,8 @@ jobs:
       fail-fast: false
       matrix:
         scenario: ${{ fromJSON((inputs.full || github.ref_name == 'vm-tests-full')
-          && '["install", "bios", "encrypted", "upgrade", "upgrade-bios", "upgrade-encrypted", "power-loss", "gift", "gift-new", "apps", "suspend", "restarts", "small", "cyrillic", "unit", "soak"]'
-          || '["install", "bios", "encrypted", "upgrade"]') }}
+          && '["install", "bios", "encrypted", "old-system", "upgrade", "upgrade-bios", "upgrade-encrypted", "power-loss", "gift", "gift-new", "apps", "suspend", "restarts", "small", "cyrillic", "unit", "soak"]'
+          || '["install", "bios", "encrypted", "old-system", "upgrade"]') }}
     steps:
       - uses: actions/checkout@v4
 

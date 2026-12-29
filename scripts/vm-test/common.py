@@ -133,11 +133,13 @@ class Machine:
             self.process.wait()
 
 
-def install(vm, autologin, extra=""):
+def install(vm, autologin, extra="", prepare=None):
     vm.start("live")
     vm.wait()
     wait_until(lambda: vm.run("curl -fsS -o /dev/null https://luxos.lux-ai.cz/")[0] == 0, 120, "no network in the live system")
     vm.shot("live")
+    if prepare:
+        prepare(vm)
     step("installing")
     vm.put(INSTALL_CONFIG + f"AUTOLOGIN={int(autologin)}\n{extra}", "/root/install.conf")
     code, output = vm.run("luxos-install --config /root/install.conf --yes", timeout=2400)
