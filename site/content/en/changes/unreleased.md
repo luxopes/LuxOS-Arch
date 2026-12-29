@@ -4,6 +4,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 
 ### Fixed after 1.1.2
 
+- The live system finishes the restart or shutdown even when its USB drive is unplugged too early. Before, it stopped with endless "SQUASHFS error" lines and had to be turned off by the power button.
 - Installing on the whole disk works over another Linux with LVM, encryption or RAID. Before, it ended with "Partitions were not created correctly", because the old system kept the disk in use. A disk that cannot be released is refused before anything on it is erased.
 - Wi-Fi and Bluetooth of the Realtek RTL8723DE card (common in HP laptops) start after a restart with Bluetooth on. The Bluetooth driver now resets the chip before the restart; before, the chip could hang.
 - The notification about a stuck Wi-Fi card shows all the steps. Before, the text was cut off.

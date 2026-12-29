@@ -20,7 +20,7 @@ What that means in practice:
   updates, Lux Guard, drivers and signing.
 - **Releases go through `staging` first**, and only then to `stable`.
 - **Every larger update passes the VM tests** (`.github/workflows/vm-test.yml`) before it goes to `stable`:
-  a clean installation (UEFI, BIOS, encrypted disk, over another Linux), signing in, the touch screen and the update from the
+  a clean installation (UEFI, BIOS, encrypted disk, over another Linux), unplugging the USB drive of the live system, signing in, the touch screen and the update from the
   previous version, all in QEMU. The tests run with the packages of `staging`,
   and `scripts/promote-staging.sh` refuses to publish a release that did not pass them.
 - **Commits name a human author.** Tools are tools; they are not co-authors.

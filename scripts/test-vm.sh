@@ -2,6 +2,7 @@
 # LuxOS - spusteni ISO nebo nainstalovaneho systemu v QEMU/KVM
 #   (LUXOS_VM_DIR, LUXOS_VM_MEM, LUXOS_VM_MEMFILE, LUXOS_VM_ISO, LUXOS_VM_NAME, LUXOS_VM_OUTPUTS, LUXOS_VM_VGA)
 #   LUXOS_VM_VGA=VGA: standardni graficka karta (virtio-vga se po uspani S3 zasekne)
+#   LUXOS_VM_USB=1: the ISO is a USB drive "stick" that can be unplugged; the VM ends instead of a restart
 #   LUXOS_VM_VNC=N: cislo displeje VNC pro --headless (vychozi 7 = 127.0.0.1:5907)
 #   LUXOS_VM_CACHE=writeback: the disk keeps what the system saved even when the machine is killed
 #   LUXOS_VM_CLOCK=2026-12-24T13:50:00: time of the computer (UTC)
@@ -92,7 +93,12 @@ fi
 if [[ $mode == live ]]; then
     [[ -n $iso ]] || { echo "No ISO in out/ - run ./build.sh first" >&2; exit 1; }
     # bootindex: UEFI jinak upredni nainstalovany system podle ulozenych NVRAM polozek
-    args+=(-drive file="$iso",if=none,id=cd0,media=cdrom,readonly=on -device ide-cd,drive=cd0,bootindex=0)
+    if [[ -n ${LUXOS_VM_USB-} ]]; then
+        args+=(-drive file="$iso",if=none,id=usb0,format=raw,readonly=on -device qemu-xhci,id=xhci
+               -device usb-storage,drive=usb0,id=stick,bus=xhci.0,bootindex=0 -no-reboot)
+    else
+        args+=(-drive file="$iso",if=none,id=cd0,media=cdrom,readonly=on -device ide-cd,drive=cd0,bootindex=0)
+    fi
 fi
 if ((!headless)) && ! qemu-system-x86_64 -display help 2>/dev/null | grep -x gtk >/dev/null; then
     echo "QEMU has no window backend: install it with 'sudo lux install qemu-ui-gtk', or use --headless (VNC 127.0.0.1:5907)" >&2

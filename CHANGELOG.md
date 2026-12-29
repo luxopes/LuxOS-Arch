@@ -10,6 +10,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 
 ### Opraveno po 1.1.2
 
+- Live systém dokončí restart i vypnutí, když se USB disk vytáhne moc brzo. Dřív se zastavil na nekonečném výpisu „SQUASHFS error“ a počítač se musel vypnout tlačítkem (nové ISO).
 - Instalace na celý disk projde i přes jiný Linux s LVM, šifrováním nebo RAID. Dřív skončila chybou „Oddíly nebyly vytvořeny správně“, protože starý systém disk držel obsazený. Disk, který uvolnit nejde, instalátor odmítne dřív, než z něj cokoli smaže (`luxos-installer` 1.1.0-64).
 - Wi-Fi a Bluetooth Realtek RTL8723DE (často notebooky HP) naběhnou i po restartu se zapnutým Bluetooth. Ovladač Bluetooth teď čip před restartem řádně vypne, dřív se mohl zaseknout (`linux-luxos` 7.4-9).
 - Upozornění na zaseknutou kartu Wi-Fi se vejde celé, dřív byl postup uříznutý (`luxos-drivers` 1.0.0-16, `luxos-i18n` 1.0.0-156).

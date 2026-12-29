@@ -4,6 +4,7 @@
     scripts/vm-test/run.py install   --iso luxos-1.1.0.iso --version 1.1
     scripts/vm-test/run.py bios      --iso luxos-1.1.0.iso --version 1.1
     scripts/vm-test/run.py encrypted --iso luxos-1.1.0.iso --version 1.1
+    scripts/vm-test/run.py unplugged --iso luxos-1.1.0.iso --version 1.1
     scripts/vm-test/run.py old-system --iso luxos-1.1.0.iso --version 1.1 --channel staging
     scripts/vm-test/run.py upgrade   --iso luxos-1.0.7.iso --version 1.1 --channel staging
 
@@ -16,12 +17,14 @@ stay in --out.
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import sys
 import time
 
 from common import (DISK_PASSWORD, USER, Failed, Machine, check, install, log_in, session_runs, step, update, wait_until,
                     windows)
 import thorough
+import vmctl
 
 
 def text_window(vm):
@@ -134,6 +137,32 @@ def scenario_old_system(vm, arguments):
     vm.shut_down()
 
 
+def scenario_unplugged(vm, arguments):
+    """The live system finishes the restart and shutdown without its USB drive; with the watcher of this source."""
+    live = Path(__file__).parents[2] / "archiso/airootfs"
+    watcher = "/usr/local/bin/luxos-live-unplugged"
+    service = "/etc/systemd/system/luxos-live-unplugged@.service"
+    for action in ("reboot", "poweroff"):
+        vm.start("live")
+        vm.wait()
+        time.sleep(15)
+        for path in (watcher, service):
+            vm.put((live / path[1:]).read_text(), path)
+        wants = f"/etc/systemd/system/{action}.target.wants"
+        vm.must_run(f"chmod 755 {watcher}; mkdir -p {wants}; systemctl daemon-reload; "
+                    f"ln -sfn {service} {wants}/luxos-live-unplugged@{action}.service")
+        step(f"unplugging the drive during {action}")
+        # An empty cache: nothing of the drive stays in memory, as on a computer with little of it
+        vm.must_run("systemd-run --on-active=1 bash -c 'systemctl --no-block " + action +
+                    "; for i in {1..8}; do echo 3 > /proc/sys/vm/drop_caches; sleep 0.2; done'")
+        time.sleep(2.2)
+        vmctl.qmp("device_del", {"id": "stick"})
+        try:
+            vm.process.wait(10)
+        except subprocess.TimeoutExpired:
+            raise Failed(f"{action} did not finish without the USB drive")
+
+
 def scenario_encrypted(vm, arguments):
     install(vm, autologin=True, extra=f"ENCRYPT=1\nLUKS_PASS={DISK_PASSWORD}\n")
     vm.start("disk")
@@ -176,6 +205,7 @@ def scenario_upgrade(vm, arguments):
 # name: (function, options of test-vm.sh, its environment)
 SCENARIOS = {"install": (scenario_install, [], {}), "bios": (scenario_bios, ["--bios"], {}),
              "encrypted": (scenario_encrypted, [], {}), "old-system": (scenario_old_system, [], {}),
+             "unplugged": (scenario_unplugged, [], {"LUXOS_VM_USB": "1"}),
              "upgrade": (scenario_upgrade, [], {}), **thorough.SCENARIOS}
 
 
