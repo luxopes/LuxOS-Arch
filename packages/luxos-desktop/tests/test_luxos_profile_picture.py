@@ -371,6 +371,15 @@ class Camera(Fixture):
         raw = ("video/x-raw, format=(string)YUY2, width=(int)640, height=(int)480, framerate=(fraction){ 60/1, 30/1 }; "
                "image/jpeg, width=(int)640, height=(int)480, framerate=(fraction)30/1")
         self.assertEqual(pick(raw), ["video/x-raw,width=640,height=480,framerate=30/1,format=YUY2", False])
+        # GStreamer 1.28 offers every raw format as DMA_DRM first; sizes can be a list
+        listed = ("video/x-raw(memory:DMABuf), format=(string)DMA_DRM, drm-format=(string)YUYV, width=(int)640, "
+                  "height=(int){ 480, 360 }, framerate=(fraction)30/1; "
+                  "video/x-raw(memory:DMABuf), format=(string)DMA_DRM, drm-format=(string)YUYV, width=(int)352, "
+                  "height=(int)288, framerate=(fraction)30/1; "
+                  "video/x-raw, format=(string)YUY2, width=(int)1280, height=(int)720, framerate=(fraction)10/1; "
+                  "video/x-raw, format=(string)YUY2, width=(int)640, height=(int){ 480, 360 }, framerate=(fraction)30/1; "
+                  "video/x-raw, format=(string)YUY2, width=(int)352, height=(int)288, framerate=(fraction)30/1")
+        self.assertEqual(pick(listed), ["video/x-raw,width=640,height=480,framerate=30/1,format=YUY2", False])
         # rozsah frekvenci vyjedna v4l2src (bez framerate v caps)
         self.assertEqual(pick("video/x-raw, format=(string)NV12, width=(int)1280, height=(int)720, "
                               "framerate=(fraction)[ 1/1, 30/1 ]"),

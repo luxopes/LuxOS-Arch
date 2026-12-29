@@ -177,50 +177,20 @@ function fractions(spec):
     return out
 end
 
-# Nejvyssi snimkova frekvence <= 30 z popisu struktury caps; [fps, "n/d" nebo ""]
-function best_fps(description):
+# Frame rate of a normalized caps structure: [fps, "n/d"], "" for a range that v4l2src negotiates
+function frame_rate(description):
     key = "framerate=(fraction)"
     at = description.find(key)
     if at < 0:
         return [0.0, ""]
     end
     value = description[at + len(key):]
-    if value.startswith("{"):
-        value = value[:value.find("}") + 1]
-    elif value.startswith("["):
-        value = value[:value.find("]") + 1]
-    else:
-        stop = len(value)
-        for sep in [",", ";", " "]:
-            if value.find(sep) >= 0 and value.find(sep) < stop:
-                stop = value.find(sep)
-            end
-        end
-        value = value[:stop]
-    end
-    rates = fractions(value)
-    if len(rates) == 0:
-        return [0.0, ""]
-    end
     if value.startswith("["):
-        # rozsah - frekvenci necht vyjedna v4l2src
-        top = 0.0
-        for r in rates:
-            top = max(top, Float(r[0]) / r[1])
-        end
-        return [min(top, 30.0), ""]
+        top = fractions(value[:value.find("]")])[1]
+        return [min(Float(top[0]) / top[1], 30.0), ""]
     end
-    low = [r for r in rates if Float(r[0]) / r[1] <= 30.5]
-    if len(low) == 0:
-        low = rates
-    end
-    best = low[0]
-    for r in low:
-        if Float(r[0]) / r[1] > Float(best[0]) / best[1]:
-            best = r
-        end
-    end
-    return [Float(best[0]) / best[1], String(best[0]) + "/" + String(best[1])]
+    rate = fractions(value.split(",")[0].split(";")[0])[0]
+    return [Float(rate[0]) / rate[1], String(rate[0]) + "/" + String(rate[1])]
 end
 
 # Porovnani skore [mala, >= 20 fps, plocha, raw, fps] jako n-tice v Pythonu
@@ -256,6 +226,8 @@ function pick_caps(caps_text):
         return None
     end
     unsafe:
+        # One structure for every size and frame rate, the camera offers them as lists too
+        caps = __lsl_qbe_call1(__lsl_symbol("gst_caps_normalize"), caps)
         count = __lsl_qbe_s32(__lsl_qbe_call1(__lsl_symbol("gst_caps_get_size"), caps))
     end
     for i in range(count):
@@ -268,15 +240,19 @@ function pick_caps(caps_text):
         if name != "video/x-raw" and name != "image/jpeg":
             continue
         end
+        # The same picture as a buffer of the graphics card, videoconvert cannot read it
+        if fmt == "DMA_DRM":
+            continue
+        end
         w = structure_int(s, "width")
         h = structure_int(s, "height")
         if w == None or h == None:
             continue
         end
-        fps = best_fps(description)
+        fps = frame_rate(description)
         small = w <= MAX_WIDTH
         area = w * h if small else -w * h
-        score = [small, fps[0] >= 20, area, name == "video/x-raw", fps[0]]
+        score = [small, fps[0] >= 20, area, name == "video/x-raw", fps[0] if fps[0] <= 30.5 else -fps[0]]
         if best_score == None or better(score, best_score):
             out = name + ",width=" + String(w) + ",height=" + String(h)
             if fps[1] != "":
