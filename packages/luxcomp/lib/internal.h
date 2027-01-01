@@ -402,6 +402,7 @@ bool gaming_offer_output(struct wlr_output *wo);	/* non-desktop (VR) output: lea
 void gaming_pointer_update(void);		/* after the pointer or keyboard focus changed */
 void gaming_pointer_motion(uint32_t time_msec, double *dx, double *dy, double udx, double udy);
 bool gaming_pointer_focus(struct wlr_surface **surface, double *sx, double *sy);
+void gaming_view_moved(struct view *v, int dx, int dy);
 struct xkb_state;
 bool gaming_shortcuts_inhibited(void);
 bool gaming_shortcut_escape(struct xkb_state *state, uint32_t keycode, uint32_t mods);
@@ -445,6 +446,7 @@ void workspaces_frame_done(int64_t frame_ns);
 void anim_init(void);
 void anim_frame(void);			/* before rendering a frame */
 void anim_frame_done(int64_t render_ns);
+bool anim_running(struct view *v);
 
 /* cover.c */
 void cover_init(double time_scale);

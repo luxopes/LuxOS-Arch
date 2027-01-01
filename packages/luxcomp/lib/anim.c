@@ -256,13 +256,17 @@ anim_finish(struct anim *a)
 		wlr_log(WLR_ERROR, "luxcomp: anim %d %d frames, slowest render %.2f ms",
 			a->kind, a->frames, a->render_max_ns / 1e6);
 	}
-	if (a->view) {
+	bool live = a->view;
+	if (live) {
 		int x, y;
 		root_position(a, &x, &y);
 		wlr_scene_node_set_position(&a->root->node, x, y);
 		apply_tree(a, a->root, 1, 1, true, 0, 0, 0, 0);
 	}
 	anim_free(a);
+	if (live) {
+		cursor_rebase();	/* the window under the pointer has its real size now */
+	}
 }
 
 static void
@@ -315,6 +319,12 @@ anim_of_view(struct view *v)
 		}
 	}
 	return NULL;
+}
+
+bool
+anim_running(struct view *v)
+{
+	return anim_of_view(v) != NULL;
 }
 
 /* Kopie obrazu okna: stejne buffery (zamcene), bez vstupu. Pri VIEW_UNMAP scena uz strom povrchu

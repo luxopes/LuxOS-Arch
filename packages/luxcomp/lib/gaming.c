@@ -185,14 +185,14 @@ constraint_region(struct wlr_pointer_constraint_v1 *c)
 }
 
 /* Omezeni plati pro povrch pod ukazatelem jen v zamerenem okne: hra v pozadi nesmi chytit
- * kurzor, ktery pres ni jen projede */
+ * kurzor, ktery pres ni jen projede. While the window opens, it is drawn smaller and the position would be off. */
 void
 gaming_pointer_update(void)
 {
 	struct wlr_surface *s = comp.seat->pointer_state.focused_surface;
 	struct wlr_pointer_constraint_v1 *c = NULL;
 	if (s && !comp.locked && comp.grab == GRAB_NONE && comp.focused
-			&& view_from_surface(s) == comp.focused) {
+			&& view_from_surface(s) == comp.focused && !anim_running(comp.focused)) {
 		c = wlr_pointer_constraints_v1_constraint_for_surface(g.constraints, s, comp.seat);
 	}
 	if (c == g.active) {
@@ -245,6 +245,16 @@ gaming_pointer_focus(struct wlr_surface **surface, double *sx, double *sy)
 	*sy = comp.seat->pointer_state.sy + g.dy;
 	g.dx = g.dy = 0;
 	return true;
+}
+
+/* A limited pointer keeps its place in the window, so the cursor moves together with the window. Otherwise clicks
+ * would be off by the distance of the move. */
+void
+gaming_view_moved(struct view *v, int dx, int dy)
+{
+	if (g.active && view_from_surface(g.active->surface) == v) {
+		wlr_cursor_warp_closest(comp.cursor, NULL, comp.cursor->x + dx, comp.cursor->y + dy);
+	}
 }
 
 int64_t

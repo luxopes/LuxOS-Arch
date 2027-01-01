@@ -412,6 +412,24 @@ class Gaming(unittest.TestCase):
         self.assertEqual(len([l for l in game.since(mark) if l.startswith("rel ")]), 12)
         print(f"\n  confine: last motion {motion[-1]} in {v['w']}x{v['h']}", file=sys.stderr)
 
+    def test_confined_pointer_moves_with_the_window(self):
+        s = self.session()
+        game = self.game(s, "--confine")
+        x, y = self.center(s, "game")
+        s.input(f"move {x} {y}")
+        game.wait("confined")
+        for dx, key in enumerate(("super+Up", "super+Up", "super+Right", "super+Left")):
+            old = self.view(s, "game")
+            s.input(f"key {key}", wait=0.8)
+            v = self.view(s, "game")
+            self.assertNotEqual((old["x"], old["y"]), (v["x"], v["y"]), key)
+            self.assertEqual(seat(s)["pointer"], 2, key)
+            mark = len(game.lines)
+            s.input(f"move {v['x'] + 60 + dx} {v['y'] + 50}")
+            game.drain()
+            motion = [line for line in game.since(mark) if line.startswith("motion")]
+            self.assertEqual(motion[-1:], [f"motion {60 + dx} 50"], key)
+
     @unittest.skipUnless(os.path.exists(XWAYLAND) and os.path.exists("/usr/include/X11/extensions/Xfixes.h"),
                          "Xwayland in the sysroot and libXfixes headers")
     def test_xwayland_game_pointer_lock(self):

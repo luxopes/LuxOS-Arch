@@ -1001,6 +1001,7 @@ luxcomp_view_move(int64_t id, int64_t x, int64_t y)
 	if (!v) {
 		return;
 	}
+	gaming_view_moved(v, x - v->x, y - v->y);
 	v->x = x;
 	v->y = y;
 	wlr_scene_node_set_position(&v->tree->node, x, y);

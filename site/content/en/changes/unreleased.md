@@ -15,6 +15,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - Windows of Windows programs (Wine) can be resized by dragging their edge. Before, they did not react.
 - PackageKit (for example packages in Cockpit) no longer crashes right after it starts. It uses the repositories and the database of `lux`.
 - Anonymous problem reports name a system service such as `user@.service`. Before, it was hidden by mistake as an e-mail address.
+- Games and programs that keep the mouse in their window get clicks in the right place after a switch to full screen or a move of the window. Before, the clicks were off, for example by the height of the title bar. The same goes for a game that takes the mouse right when its window opens.
 
 ### New in 1.1.2
 

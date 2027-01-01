@@ -21,6 +21,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Okna programů z Windows (Wine) jde zvětšit a zmenšit tažením za okraj. Dřív na tažení nereagovala (`luxcomp` 0.1.0-66).
 - PackageKit (třeba balíčky v Cockpitu) už hned po spuštění nespadne a používá zdroje a databázi `lux` (`lux-engine` 3.12).
 - Anonymní hlášení potíží píše jméno systémové služby jako `user@.service`. Dřív ho omylem skrylo jako e-mail (`luxos-desktop` 1.1.0-248).
+- Hry a programy, které drží myš ve svém okně, dostanou kliknutí na správném místě i po přepnutí na celou obrazovku nebo přesunu okna. Dřív bylo posunuté, třeba o výšku lišty. Totéž platí, když hra chytí myš hned při otevření okna (`luxcomp` 0.1.0-67).
 
 ### Nové v 1.1.2
 
