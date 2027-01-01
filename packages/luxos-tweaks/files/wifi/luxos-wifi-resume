@@ -1,22 +1,58 @@
 #!/bin/bash
 # Starts the Wi-Fi driver again when the card did not wake up after sleep (often MediaTek MT7921: the driver says
 # it recovered, but the card connects to no network until a restart). Run by systemd-sleep, before NetworkManager.
+# From then on the card sleeps without its driver. A driver started right after a wake-up gets its firmware from the
+# kernel's cache, and the kernel then does not prepare that firmware for the next sleep. The driver would read it from
+# the disk during the wake-up, when btrfs is still frozen, and the whole computer would hang.
 #   luxos-wifi-resume pre|post
-[[ $1 == post ]] || exit 0
 shopt -s nullglob
 
-sys=${LUXOS_SYSFS:-/sys}      # LUXOS_SYSFS is only for tests
+sys=${LUXOS_SYSFS:-/sys}                      # LUXOS_SYSFS and LUXOS_RUN are only for tests
+restarted=${LUXOS_RUN:-/run}/luxos-wifi-restarted  # lines "ADDRESS DRIVER_DIRECTORY"
+touch "$restarted"
 
-# Kernel messages since the computer went to sleep
-messages=$(dmesg | tac | sed -E '/PM: (suspend|hibernation: hibernation) entry/q')
+stop_restarted() {
+    local address driver
+    while read -r address driver; do
+        if [[ -e $driver/$address ]]; then
+            echo "$address" >"$driver/unbind"
+        fi
+    done <"$restarted"
+}
 
-for phy in "$sys"/class/net/*/phy80211; do
-    device=$(realpath "${phy%/phy80211}/device")
-    address=${device##*/}
-    driver=$(realpath "$device/driver")
-    if grep -qF " $address: PM: failed to resume" <<<"$messages"; then
-        echo "Wi-Fi card $address did not wake up, starting its driver again"
-        echo "$address" >"$driver/unbind"
-        echo "$address" >"$driver/bind"
-    fi
-done
+start_restarted() {
+    local address driver
+    while read -r address driver; do
+        if [[ ! -e $driver/$address ]]; then
+            echo "$address" >"$driver/bind"
+        fi
+    done <"$restarted"
+}
+
+restart_failed() {
+    local messages phy device address driver
+    # Kernel messages since the computer went to sleep
+    messages=$(dmesg | tac | sed -E '/PM: (suspend|hibernation: hibernation) entry/q')
+
+    for phy in "$sys"/class/net/*/phy80211; do
+        device=$(realpath "${phy%/phy80211}/device")
+        address=${device##*/}
+        driver=$(realpath "$device/driver")
+        if grep -qF " $address: PM: failed to resume" <<<"$messages"; then
+            echo "Wi-Fi card $address did not wake up, starting its driver again"
+            echo "$address" >"$driver/unbind"
+            echo "$address" >"$driver/bind"
+            echo "$address $driver" >>"$restarted"
+        fi
+    done
+}
+
+case $1 in
+    pre)
+        stop_restarted
+        ;;
+    post)
+        restart_failed
+        start_restarted
+        ;;
+esac

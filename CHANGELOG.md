@@ -16,6 +16,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Instalace na celý disk projde i přes jiný Linux s LVM, šifrováním nebo RAID. Dřív skončila chybou „Oddíly nebyly vytvořeny správně“, protože starý systém disk držel obsazený. Disk, který uvolnit nejde, instalátor odmítne dřív, než z něj cokoli smaže (`luxos-installer` 1.1.0-64).
 - Wi-Fi a Bluetooth Realtek RTL8723DE (často notebooky HP) naběhnou i po restartu se zapnutým Bluetooth. Ovladač Bluetooth teď čip před restartem řádně vypne, dřív se mohl zaseknout (`linux-luxos` 7.4-9).
 - Upozornění na zaseknutou kartu Wi-Fi se vejde celé, dřív byl postup uříznutý (`luxos-drivers` 1.0.0-16, `luxos-i18n` 1.0.0-156).
+- Počítač s Wi-Fi, která po uspání nenaběhne (často MediaTek MT7921), se už po některém z dalších uspání nezasekne na černé obrazovce. Způsobovala to oprava Wi-Fi z `luxos-tweaks` 1.0.0-41. Ovladač karty se teď v takovém počítači před uspáním vypne a po probuzení zase spustí (`luxos-tweaks` 1.0.0-43).
 
 ### Nové v 1.1.2
 

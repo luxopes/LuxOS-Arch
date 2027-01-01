@@ -10,6 +10,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - Installing on the whole disk works over another Linux with LVM, encryption or RAID. Before, it ended with "Partitions were not created correctly", because the old system kept the disk in use. A disk that cannot be released is refused before anything on it is erased.
 - Wi-Fi and Bluetooth of the Realtek RTL8723DE card (common in HP laptops) start after a restart with Bluetooth on. The Bluetooth driver now resets the chip before the restart; before, the chip could hang.
 - The notification about a stuck Wi-Fi card shows all the steps. Before, the text was cut off.
+- A computer whose Wi-Fi card fails to wake up after sleep (often MediaTek MT7921) no longer freezes on a black screen after one of the next sleeps. Our earlier Wi-Fi fix caused it. On such a computer the driver of the card is now stopped before sleep and started again afterwards.
 
 ### New in 1.1.2
 
