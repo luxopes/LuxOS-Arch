@@ -2361,15 +2361,16 @@ function forget(v):
 end
 
 # Lista nebo Dock zmenily pouzitelnou plochu (exkluzivni zony): prizpusobit okna na monitoru
-# Velikost monitoru pri posledni zmene pouzitelne plochy: zmena rozliseni (okno virtualniho stroje, Nastaveni >
-# Monitory) vrati okna cela na obrazovku jako xfwm4; zmena jen pouzitelne plochy (Dock, lista) okna nehybe
-output_size = {}
+# Place and size of each monitor at the last change: another resolution or position (virtual machine, Settings >
+# Displays) brings whole windows back to the screen; a change of the usable area only (Dock, bar) leaves them
+output_box = {}
 
 function usable_changed(out):
     u = usable(out)
-    size = [lc.output_get(out, lc.OUT_W), lc.output_get(out, lc.OUT_H)]
-    resized = out in output_size and output_size[out] != size
-    output_size[out] = size
+    box = [lc.output_get(out, lc.OUT_X), lc.output_get(out, lc.OUT_Y),
+           lc.output_get(out, lc.OUT_W), lc.output_get(out, lc.OUT_H)]
+    changed = out in output_box and output_box[out] != box
+    output_box[out] = box
     o = lc.view_next(0)
     while o != 0:
         if (fullscreen_output(o) if o in full else output_of(o)) == out:
@@ -2379,7 +2380,7 @@ function usable_changed(out):
                 call fit_maximized(o)
             elif o in tiled:
                 call fit_tiled(o)
-            elif resized and vget(o, lc.VIEW_MAPPED) == 1:
+            elif changed and vget(o, lc.VIEW_MAPPED) == 1:
                 call keep_inside(o, u)
             else:
                 call keep_reachable(o)

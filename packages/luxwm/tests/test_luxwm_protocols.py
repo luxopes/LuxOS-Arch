@@ -173,6 +173,18 @@ class Protocols(unittest.TestCase):
         self.assertEqual(st["views"]["Prvni"]["focused"], 1)
         self.assertIn("origin 3", s.log())
 
+    # ---- Keyboards ----
+
+    def test_keymap_after_the_last_used_keyboard_is_gone(self):
+        s = self.session()
+        other = subprocess.Popen([os.path.join(ROOT, "scripts/wl-test/wlt"), "input", s.dir, "sleep 5"])
+        self.addCleanup(other.wait, 20)
+        time.sleep(1)
+        s.input("key a")        # a second keyboard: used last, then disconnected
+        s.client("New")
+        with open(os.path.join(s.dir, "clients.log")) as log:
+            self.assertIn("keymap\n", log.readlines())
+
     # ---- wlr-output-management ----
 
     def test_output_reenabled_while_client_holds_output_manager(self):

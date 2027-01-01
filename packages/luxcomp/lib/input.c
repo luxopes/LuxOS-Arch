@@ -387,10 +387,31 @@ keyboard_keymap(struct wl_listener *listener, void *data)
 	kb->resend_mods = true;
 }
 
+/* The seat loses its keyboard when it goes away. Give it another one, a physical one if possible:
+ * without it a program started before the next key press gets no keymap. */
+static void
+replace_seat_keyboard(struct keyboard *gone)
+{
+	if (wlr_seat_get_keyboard(comp.seat) != gone->wlr) {
+		return;
+	}
+	struct keyboard *kb, *next = NULL;
+	wl_list_for_each(kb, &comp.keyboards, link) {
+		if (kb != gone && (!next || next->own_keymap)) {
+			next = kb;
+		}
+	}
+	if (next) {
+		wlr_seat_set_keyboard(comp.seat, next->wlr);
+		wlr_seat_keyboard_notify_modifiers(comp.seat, &next->wlr->modifiers);
+	}
+}
+
 static void
 keyboard_destroy(struct wl_listener *listener, void *data)
 {
 	struct keyboard *kb = wl_container_of(listener, kb, destroy);
+	replace_seat_keyboard(kb);
 	if (kb->repeat_timer)
 		wl_event_source_remove(kb->repeat_timer);
 	wl_list_remove(&kb->key.link);

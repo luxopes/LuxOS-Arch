@@ -211,6 +211,21 @@ class MultiMonitor(unittest.TestCase):
         r, g, b = ipc.pixel(ipc.ppm(os.path.join(frames, names[-1])), v["x"] + 200, row)
         self.assertTrue(r > 90 and g < 70 and b < 70, "the window is shown on the first monitor after the switch")
 
+    def test_window_stays_whole_when_its_monitor_moves(self):
+        s = self.s
+        self.client("Low", size="600x300")
+        v = s.view("Low")
+        x, y = v["x"] + 100, v["y"] - TITLE // 2
+        s.input(f"drag {x} {y} {x + W + 560 - v['x']} {y + 300} 400", wait=0.5)
+        before = s.view("Low")
+        self.assertGreater(before["x"], W)
+        subprocess.run(["wlr-randr", "--output", "HEADLESS-2", "--pos", f"{W},-100"], env=s.env, check=True, timeout=10)
+        time.sleep(0.5)
+        v = s.view("Low")
+        self.assertGreaterEqual(v["x"], W)
+        self.assertLessEqual(v["x"] + v["w"], 2 * W)
+        self.assertLessEqual(v["y"] + v["h"], 700, "the window hangs below its monitor")
+
 
 if __name__ == "__main__":
     unittest.main()

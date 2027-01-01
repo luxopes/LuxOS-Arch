@@ -285,6 +285,7 @@ static void k_keymap(void *d, struct wl_keyboard *k, uint32_t fmt, int fd, uint3
 		xkb_state_unref(xkb_state);
 	xkb_state = xkb_state_new(km);
 	xkb_keymap_unref(km);
+	say("keymap");
 }
 static void k_enter(void *d, struct wl_keyboard *k, uint32_t s, struct wl_surface *sf, struct wl_array *keys)
 {
