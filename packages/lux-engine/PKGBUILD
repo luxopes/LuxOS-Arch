@@ -49,7 +49,7 @@
 pkgname=lux-engine
 _srcname=pacman
 pkgver=7.1.0.r9.g54d9411
-pkgrel=3.11
+pkgrel=3.12
 # use annotated tag and patch level commit from release branch (can be empty for no patches)
 _git_tag=7.1.0
 _git_patch_level_commit=54d94116164b0b2202c6061c4a59c6f3e70820d8
@@ -257,6 +257,10 @@ package() {
   install -Dm644 "$startdir/systemd/archlinux-keyring-wkd-sync.conf" \
     "$pkgdir/usr/lib/systemd/system/archlinux-keyring-wkd-sync.service.d/lux-engine.conf"
   install -Dm755 "$startdir/lux-engine-wkd-sync" "$engine/lux-engine-wkd-sync"
+  # PackageKit reads the configuration of lux
+  install -Dm644 "$startdir/systemd/packagekit-service.conf" \
+    "$pkgdir/usr/lib/systemd/system/packagekit.service.d/lux-engine.conf"
+  install -Dm644 "$startdir/systemd/packagekit.conf" "$engine/packagekit.conf"
   # konfigurace jadra hned po startu (pro nastroje, ktere nespousti lux)
   install -Dm644 "$startdir/systemd/lux-engine-config.service" "$pkgdir/usr/lib/systemd/system/lux-engine-config.service"
   install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"

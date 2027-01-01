@@ -348,6 +348,8 @@ function silent_problems(ctx):
     for scope in [["_PID=1"], ["--user"]]:
         for line in txt.lines(command(["journalctl"] + scope + [since, "-q", "-n", "200", "--no-pager", "-o", "cat", "-g", "Failed with result"], 10)):
             if not line.startswith("run-media") and not line.startswith("media-"):
+                # user@1000.service -> user@.service, it would look like an e-mail address
+                line = re.sub("@[^ ]+(\\.[a-z]+: )", line, "@\\1")
                 call count_line(services, "service", line)
             end
         end

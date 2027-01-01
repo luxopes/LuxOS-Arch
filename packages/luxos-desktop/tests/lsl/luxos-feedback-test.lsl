@@ -51,6 +51,7 @@ if env.get("FB_FAKE_TOOLS", "") == "1":
     call expect("silent", fb.silent_problems(ctx), [
         "crash: /usr/bin/luxos-dock signal 11 (2x)",
         "service: wpa_supplicant.service: Failed with result 'exit-code'.",
+        "service: user@.service: Failed with result 'signal'.",
         "service: <user>.service: Failed with result 'signal'.",
         "kernel: mt7921e 0000:04:00.0: Message 00020007 (seq 2) timeout (3x)",
         "kernel: usb 1-2: device descriptor read error for <host>"])

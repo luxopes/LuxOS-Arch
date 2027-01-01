@@ -19,6 +19,8 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Počítač s Wi-Fi, která po uspání nenaběhne (často MediaTek MT7921), se už po některém z dalších uspání nezasekne na černé obrazovce. Způsobovala to oprava Wi-Fi z `luxos-tweaks` 1.0.0-41. Ovladač karty se teď v takovém počítači před uspáním vypne a po probuzení zase spustí (`luxos-tweaks` 1.0.0-43).
 - Okno, které po režimu celé obrazovky rovnou požádá o maximalizaci (Photoshop), má zase vidět záhlaví. Dřív skončilo schované pod horní lištou (`luxcomp` 0.1.0-66).
 - Okna programů z Windows (Wine) jde zvětšit a zmenšit tažením za okraj. Dřív na tažení nereagovala (`luxcomp` 0.1.0-66).
+- PackageKit (třeba balíčky v Cockpitu) už hned po spuštění nespadne a používá zdroje a databázi `lux` (`lux-engine` 3.12).
+- Anonymní hlášení potíží píše jméno systémové služby jako `user@.service`. Dřív ho omylem skrylo jako e-mail (`luxos-desktop` 1.1.0-248).
 
 ### Nové v 1.1.2
 

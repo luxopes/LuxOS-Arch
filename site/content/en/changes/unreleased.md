@@ -13,6 +13,8 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - A computer whose Wi-Fi card fails to wake up after sleep (often MediaTek MT7921) no longer freezes on a black screen after one of the next sleeps. Our earlier Wi-Fi fix caused it. On such a computer the driver of the card is now stopped before sleep and started again afterwards.
 - A window that leaves full screen and is maximized at once (Photoshop) shows its title bar again. Before, the title bar was hidden under the top panel.
 - Windows of Windows programs (Wine) can be resized by dragging their edge. Before, they did not react.
+- PackageKit (for example packages in Cockpit) no longer crashes right after it starts. It uses the repositories and the database of `lux`.
+- Anonymous problem reports name a system service such as `user@.service`. Before, it was hidden by mistake as an e-mail address.
 
 ### New in 1.1.2
 

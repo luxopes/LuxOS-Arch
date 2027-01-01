@@ -116,6 +116,7 @@ usb 1-2: device descriptor read error for novak-pc
 E
 ;;
 *" _PID=1 "*) echo "wpa_supplicant.service: Failed with result 'exit-code'."
+    echo "user@1000.service: Failed with result 'signal'."
     echo "run-media-novak-FOTKY.mount: Failed with result 'exit-code'." ;;
 *" --user "*) echo "novak.service: Failed with result 'signal'." ;;
 esac

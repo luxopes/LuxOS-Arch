@@ -349,6 +349,14 @@ error() {{ echo "ERROR: $*" >&2; }}
         # zadna globalni zmena PATH (system.conf.d by se dostala i do relaci uzivatelu pres lightdm)
         self.assertFalse(os.path.exists(self.p("usr/lib/systemd/system.conf.d")))
 
+    def test_packagekit_uses_the_paths_of_lux(self):
+        with open(self.p("usr/lib/systemd/system/packagekit.service.d/lux-engine.conf")) as f:
+            self.assertIn("BindReadOnlyPaths=/usr/lib/lux/alpm/packagekit.conf:/etc/PackageKit/alpm.d/pacman.conf\n", f.read())
+        with open(self.p("usr/lib/lux/alpm/packagekit.conf")) as f:
+            text = f.read()
+        for line in ("DBPath = /var/lib/lux/", "GPGDir = /etc/lux/keyring/", "Include = /run/lux/engine.conf"):
+            self.assertIn(line + "\n", text)
+
     def test_keyring_hook_installed(self):
         hook = self.p("usr/share/libalpm/hooks/lux-engine-keyrings.hook")
         with open(hook) as f:
