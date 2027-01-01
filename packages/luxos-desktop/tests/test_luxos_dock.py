@@ -662,6 +662,19 @@ class Dock(DockBase):
             self.assertGreater(len(plate), len(box) // 3, f"slot {slot}: no neutral plate")
             self.assertGreater(len(ink), 15, f"slot {slot}: no letter")
 
+    def test_new_icon_of_a_shown_app(self):
+        self.conf(items=["test-alpha.desktop", "trash"])
+        self.start_dock()
+        before = self.shot()
+        launcher = self.apps / "test-alpha.desktop"
+        launcher.write_text(launcher.read_text().replace("utilities-terminal", "luxos-no-such-icon"))
+        time.sleep(2)
+        after = self.shot("new-icon")
+        x, y = self.slots()[0], before[1] - 34
+        box = [(x + dx, y + dy) for dx in range(-18, 19) for dy in range(-18, 19)]
+        changed = sum(differs(px(before[2], before[0], *p), px(after[2], after[0], *p)) for p in box)
+        self.assertGreater(changed, len(box) // 3, "the Dock kept the old icon")
+
     def test_luxos_windows_without_launcher_have_icons(self):
         """Okna LuxOS bez spoustece v Launchpadu (volba po aktualizaci na 1.1, heslo polkitu) maji skryty .desktop
         balicku: Dock je k nemu priradi a vezme jeho ikonu, ne ctverec s pismenem (stiznost: Vitejte v LuxOS 1.1

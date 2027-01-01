@@ -24,6 +24,7 @@ Zatím jen v testovacím kanálu staging (`channel = "staging"` v `/etc/lux/lux.
 - Hry a programy, které drží myš ve svém okně, dostanou kliknutí na správném místě i po přepnutí na celou obrazovku nebo přesunu okna. Dřív bylo posunuté, třeba o výšku lišty. Totéž platí, když hra chytí myš hned při otevření okna (`luxcomp` 0.1.0-67).
 - Aplikace spuštěná hned po odpojení klávesnice (bezdrátové nebo na obrazovce) zná rozložení kláves. Dřív ho dostala až po prvním stisku a některé programy při startu spadly (`luxcomp` 0.1.0-67).
 - Po přesunutí monitoru v Nastavení > Monitory zůstanou okna celá na obrazovce, dřív mohla viset přes okraj (`luxwm` 0.1.0-70).
+- Dock ukáže novou ikonu a název aplikace hned po její aktualizaci, dřív až po dalším přihlášení (`luxos-desktop` 1.1.0-249).
 
 ### Nové v 1.1.2
 

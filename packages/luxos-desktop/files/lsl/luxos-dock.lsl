@@ -353,6 +353,12 @@ function sync_items():
         item = old.get(spec[0])
         if item == None:
             item = new_item(spec[0], spec[1], spec[2])
+        elif spec[1] != item["info"]:
+            # its launcher was rewritten: another name or icon
+            item["info"] = spec[1]
+            if item["icon"] != 0:
+                call load_icons(item)
+            end
         end
         item["pinned"] = spec[2]
         item["windows"] = []
