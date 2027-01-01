@@ -170,6 +170,8 @@ static const struct xdg_surface_listener xdg_surface_listener = { xdg_surface_co
 static int dblmax;
 /* --maximized: asks for the maximized state before the window is shown, like Photoshop */
 static int maximized;
+/* --full-key: F12 enters full screen, the next F12 leaves it and asks for the maximized state at once, like Photoshop */
+static int full_key, is_fullscreen;
 static int drag, late_move, want_popup;
 static uint32_t press_serial;
 static uint32_t last_down;
@@ -249,6 +251,18 @@ static const struct wl_pointer_listener pointer_listener = {
 	.frame = p_frame, .axis_source = p_axis_source, .axis_stop = p_axis_stop, .axis_discrete = p_axis_discrete,
 };
 
+static void toggle_fullscreen(void)
+{
+	is_fullscreen = !is_fullscreen;
+	if (is_fullscreen) {
+		xdg_toplevel_unset_maximized(toplevel);
+		xdg_toplevel_set_fullscreen(toplevel, NULL);
+	} else {
+		xdg_toplevel_unset_fullscreen(toplevel);
+		xdg_toplevel_set_maximized(toplevel);
+	}
+}
+
 static void k_keymap(void *d, struct wl_keyboard *k, uint32_t fmt, int fd, uint32_t size)
 {
 	char *map = mmap(NULL, size, PROT_READ, MAP_PRIVATE, fd, 0);
@@ -278,6 +292,8 @@ static void k_key(void *d, struct wl_keyboard *k, uint32_t s, uint32_t t, uint32
 	if (xkb_state)
 		xkb_keysym_get_name(xkb_state_key_get_one_sym(xkb_state, key + 8), name, sizeof name);
 	say("key %s %s", name, st ? "down" : "up");
+	if (full_key && st && !strcmp(name, "F12"))
+		toggle_fullscreen();
 }
 static void k_mods(void *d, struct wl_keyboard *k, uint32_t s, uint32_t dep, uint32_t lat, uint32_t lock, uint32_t grp)
 {
@@ -423,6 +439,8 @@ int main(int argc, char **argv)
 			maximized = 1;
 		else if (!strcmp(argv[i], "--crop"))
 			crop = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--full-key"))
+			full_key = 1;
 		else if (!strcmp(argv[i], "--drag"))
 			drag = 1;
 		else if (!strcmp(argv[i], "--late-move"))

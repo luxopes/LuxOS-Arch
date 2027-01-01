@@ -11,6 +11,7 @@ So far only in the staging test channel (`channel = "staging"` in `/etc/lux/lux.
 - Wi-Fi and Bluetooth of the Realtek RTL8723DE card (common in HP laptops) start after a restart with Bluetooth on. The Bluetooth driver now resets the chip before the restart; before, the chip could hang.
 - The notification about a stuck Wi-Fi card shows all the steps. Before, the text was cut off.
 - A computer whose Wi-Fi card fails to wake up after sleep (often MediaTek MT7921) no longer freezes on a black screen after one of the next sleeps. Our earlier Wi-Fi fix caused it. On such a computer the driver of the card is now stopped before sleep and started again afterwards.
+- A window that leaves full screen and is maximized at once (Photoshop) shows its title bar again. Before, the title bar was hidden under the top panel.
 
 ### New in 1.1.2
 

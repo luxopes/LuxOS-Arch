@@ -769,7 +769,10 @@ view_fullscreen(struct view *v)
 int
 view_deco_top(struct view *v)
 {
-	return v->decorated && v->deco && !view_fullscreen(v) ? deco_height(v->deco) : 0;
+	/* The state we asked for, not the one the client has confirmed: Photoshop leaves full screen and asks to be
+	 * maximized at once, and the title bar would end up under the panel. */
+	bool fullscreen = v->toplevel ? v->toplevel->scheduled.fullscreen : view_fullscreen(v);
+	return v->decorated && v->deco && !fullscreen ? deco_height(v->deco) : 0;
 }
 
 /* ---- API ---- */

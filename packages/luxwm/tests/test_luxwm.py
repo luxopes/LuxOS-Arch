@@ -255,6 +255,19 @@ class LuxwmHeadless(unittest.TestCase):
         v = s.state()["views"]["V"]
         self.assertEqual(frame(v), (0, BAR, W, H - BAR))
 
+    def test_maximized_by_the_client_right_after_fullscreen(self):
+        s = self.s
+        s.bar()
+        s.client("V", extra=("--full-key",))
+        s.input("key super+Up", wait=0.5)
+        for _ in range(2):
+            s.input("key F12", wait=0.6)
+            self.assertEqual(s.state()["views"]["V"]["fullscreen"], 1)
+            s.input("key F12", wait=0.6)
+            v = s.state()["views"]["V"]
+            self.assertGreater(v["top"], 0)
+            self.assertEqual(frame(v), (0, BAR, W, H - BAR))
+
     def test_maximize_minimize(self):
         s = self.s
         s.bar()
