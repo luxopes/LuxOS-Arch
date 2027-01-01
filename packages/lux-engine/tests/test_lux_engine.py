@@ -414,8 +414,9 @@ class MakepkgDropin(unittest.TestCase):
     CONF = os.path.join(PKG, "makepkg-lux-engine.conf")
 
     def source(self, pre, show):
+        # without stdin, bash reads ~/.bashrc when stdin is a socket
         r = subprocess.run(["bash", "-c", f'{pre}; source "{self.CONF}"; source "{self.CONF}"; {show}'],
-                           capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip()
 
