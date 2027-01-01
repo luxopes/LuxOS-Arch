@@ -1151,8 +1151,7 @@ cursor_button(struct wl_listener *listener, void *data)
 				comp.grab_frames, comp.grab_render_max_ns / 1e6,
 				comp.grab_render_sum_ns / 1e6 / comp.grab_frames);
 		}
-		comp.grab = GRAB_NONE;
-		comp.grab_view = NULL;
+		end_grab();
 		wlr_seat_pointer_notify_button(comp.seat, e->time_msec, e->button, e->state);
 		cursor_rebase();
 		emit(LUXCOMP_EV_BUTTON, v ? v->id : 0, e->button, 0, part);
@@ -1401,6 +1400,25 @@ luxcomp_cursor_y(void)
 	return comp.cursor->y;
 }
 
+/* Wine accepts a new size only while it knows that the window is being resized. */
+static void
+set_resizing(struct view *v, bool on)
+{
+	if (v->toplevel) {
+		wlr_xdg_toplevel_set_resizing(v->toplevel, on);
+	}
+}
+
+void
+end_grab(void)
+{
+	if (comp.grab == GRAB_RESIZE) {
+		set_resizing(comp.grab_view, false);
+	}
+	comp.grab = GRAB_NONE;
+	comp.grab_view = NULL;
+}
+
 static void
 begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 {
@@ -1410,6 +1428,9 @@ begin_grab(struct view *v, enum grab_mode mode, uint32_t edges)
 	}
 	comp.grab = mode;
 	comp.grab_view = v;
+	if (mode == GRAB_RESIZE) {
+		set_resizing(v, true);
+	}
 	snap_x.active = snap_y.active = false;
 	comp.grab_edges = edges;
 	comp.grab_maximized = mode == GRAB_MOVE && luxcomp_view_get(v->id, LUXCOMP_VIEW_MAXIMIZED);

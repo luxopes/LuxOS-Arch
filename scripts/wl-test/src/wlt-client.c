@@ -172,6 +172,7 @@ static int dblmax;
 static int maximized;
 /* --full-key: F12 enters full screen, the next F12 leaves it and asks for the maximized state at once, like Photoshop */
 static int full_key, is_fullscreen;
+static bool is_resizing;
 static int drag, late_move, want_popup;
 static uint32_t press_serial;
 static uint32_t last_down;
@@ -181,10 +182,17 @@ static void tl_configure(void *data, struct xdg_toplevel *t, int32_t w, int32_t 
 	pending_w = w;
 	pending_h = h;
 	is_maximized = 0;
+	bool resizing = false;
 	uint32_t *st;
-	wl_array_for_each(st, states)
+	wl_array_for_each(st, states) {
 		if (*st == XDG_TOPLEVEL_STATE_MAXIMIZED)
 			is_maximized = 1;
+		if (*st == XDG_TOPLEVEL_STATE_RESIZING)
+			resizing = true;
+	}
+	if (resizing != is_resizing)
+		say("resizing %d", resizing);
+	is_resizing = resizing;
 }
 
 static void tl_close(void *data, struct xdg_toplevel *t)

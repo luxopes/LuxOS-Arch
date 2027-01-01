@@ -345,6 +345,7 @@ void input_emulate_cancel(uint32_t time);
 void cursor_hide_for_touch(void);
 void cursor_show(int kind);		/* pointer image back, LUXCOMP_INPUT_KIND_* now in use */
 void cursor_default(void);		/* the theme arrow (no client cursor yet) */
+void end_grab(void);
 bool input_press_held(struct view *v, uint32_t serial, bool check_serial);
 bool touch_press_on(struct view *v);
 bool tablet_press_on(struct view *v, uint32_t serial, bool check_serial);

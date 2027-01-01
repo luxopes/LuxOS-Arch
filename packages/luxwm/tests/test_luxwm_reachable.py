@@ -148,6 +148,17 @@ class Reachable(unittest.TestCase):
         self.s.input(f"drag {right} {middle} {right - 120} {middle} 350")
         self.assertEqual(frame(self.view("ClientFrame")), (x, y, w - 120, h))
 
+    def test_client_knows_about_the_resize(self):
+        s = self.s
+        s.client("A", size="600x420")
+        x, y, w, h = frame(self.view("A"))
+        right, middle = x + w - 2, y + h // 2
+        s.input(f"drag {right} {middle} {right - 120} {middle} 350")
+        self.drag_title("A", 640, 300)
+        with open(os.path.join(s.dir, "clients.log")) as f:
+            states = [line.strip() for line in f if line.startswith("resizing")]
+        self.assertEqual(states, ["resizing 1", "resizing 0"])
+
     def test_drag_under_bar_and_off_screen(self):
         s = self.s
         s.bar()

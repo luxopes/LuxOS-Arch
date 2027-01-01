@@ -187,8 +187,7 @@ luxcomp_lock_begin(void)
 		return;
 	}
 	comp.locked = true;
-	comp.grab = GRAB_NONE;
-	comp.grab_view = NULL;
+	end_grab();
 	set_cover_color();
 	wlr_scene_node_set_enabled(&comp.desktop_tree->node, false);
 	foreign_stop_captures();
